@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Report · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .ready { list-style: none; margin: 0; padding: 0; display: grid; }
+  .ready li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .ready li:first-child { border-top: 0; padding-top: 0; }
+  .ready p { font-size: 12.5px; color: var(--muted); }
+  .ex-ctl { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; padding: 0 18px 14px; }
+  .ex-ctl label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }
+  .ex-ctl .select { width: auto; max-width: 100%; }
+  .card-b { padding: 0 18px 16px; display: grid; gap: 10px; }
+  .tbl td .el { font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+  .tbl td.wrap { white-space: normal; min-width: 180px; }
+  .claim-q { font-weight: 600; color: var(--ink-strong); }
+  .hist-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .hist-l li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; font-size: 13px; overflow-wrap: anywhere; }
+  .hist-l li:first-child { border-top: 0; padding-top: 0; }
+  .hist-l .m { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body data-page="report">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 5 of 5 · CSRD sustainability statement FY2028</div>
+          <h1>Report</h1>
+          <p class="sub">When the data is approved, Circolis builds the report: tables from the approved data, a first draft of the text by AI, and the digital tags. Your team edits the text in the statement editor and approves it chapter by chapter.</p>
+          <div data-reqs="FR-016,FR-015,FR-017,FR-007,FR-020"></div>
+          <p class="muted" style="font-size:12.5px" data-optional="EXT-08">AI first drafts of the text are optional. The statement editor, linked figures, checks and exports are in the pilot.</p>
+        </div>
+      </div>
+
+      <section class="card" id="ready-card"></section>
+      <div id="gen"></div>
+
+      <section class="card pad-0" id="exports" aria-label="Exports"></section>
+      <section class="card pad-0" id="tagging" aria-label="XBRL tagging"></section>
+      <section class="card pad-0" id="claims" aria-label="Impact report claims"></section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D;
+  function C(id, label) { return '<button class="cite" type="button" data-trace="' + id + '">' + icon('link', 'sm') + label + '</button>'; }
+
+  function inScope() {
+    var ratings = Store.get('dmaRatings', {});
+    return D.STDS.filter(function (s) {
+      if (s.always) return true;
+      var t = D.TOPICS.filter(function (x) { return x.code === s.code; })[0];
+      var r = ratings[s.code] && !ratings[s.code].ai ? ratings[s.code] : t.p;
+      return D.score(r).mat;
+    });
+  }
+  /* Writer and approver per chapter (Flavia #91), from Users and roles. Dummy names. */
+  var ROLES = { 'ESRS 2': ['Sarah Collins', 'Daniel Moore'], E1: ['Tom Reid', 'Daniel Moore'], S1: ['Priya Shah', 'Daniel Moore'], S4: ['Leah Grant', 'Daniel Moore'], G1: ['Leah Grant', 'Daniel Moore'] };
+  function roles(code) { var r = ROLES[code] || ['Sarah Collins', 'Daniel Moore']; return r[0] + ' <span class="muted">writes</span> · ' + r[1] + ' <span class="muted">approves</span>'; }
+  function stdOf(dr) { return /^(BP|GOV|SBM|IRO)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; }
+
+  function renderReady() {
+    var ds = UI.dataState(), dma = Store.get('dmaApproved', false), sent = Store.get('scopeSent', false);
+    var items = [
+      [dma, 'Double materiality approved', dma ? 'Approved by Daniel Moore (CFO).' : 'Not approved yet.', 'dma.html'],
+      [sent, 'Disclosures confirmed', sent ? inScope().reduce(function (a, s) { return a + s.drs.length; }, 0) + ' disclosures; data requests sent.' : 'Not confirmed yet.', 'scope.html'],
+      [!ds.missing, 'Required data collected', ds.collected + ' of ' + ds.required + ' datapoints.' + (ds.missing ? ' ' + ds.missing + ' still missing.' : ''), 'review.html'],
+      [!ds.checksOpen, 'Unusual values checked', ds.checksOpen ? ds.checksOpen + ' still to check.' : 'All checked.', 'review.html'],
+      [Store.get('approvedCount', 0) >= 18, 'Figures approved', Store.get('approvedCount', 0) >= 18 ? 'All 18 items approved and locked.' : (18 - Store.get('approvedCount', 0)) + ' items waiting for approval.', 'approvals.html']
+    ];
+    var all = items.every(function (i) { return i[0]; });
+    var gen = Store.get('reportGenerated', false);
+    document.getElementById('ready-card').innerHTML =
+      '<div class="card-h"><div class="t"><h2>Ready to generate?</h2><p>' + (all ? 'Everything is in place.' : 'You can still make a draft now; missing values are marked in it.') + '</p></div>' +
+      (gen ? '<span class="badge ok">Draft ' + (Store.get('reportVer', 1)) + ' generated</span>' : '') + '</div>' +
+      '<ol class="ready">' + items.map(function (i) {
+        return '<li><span class="ic-box ' + (i[0] ? '' : 'warn') + '">' + icon(i[0] ? 'check' : 'alert') + '</span><div><strong>' + i[1] + '</strong><p>' + i[2] + '</p></div>' + (i[0] ? '' : '<a class="btn sm" href="' + i[3] + '">Open</a>') + '</li>';
+      }).join('') + '</ol>' +
+      '<div class="row">' + (all ? '<button class="btn primary" type="button" id="generate">' + icon('file', 'sm') + (gen ? 'Generate again' : 'Generate the report') + '</button>' :
+        '<button class="btn primary" type="button" id="generate">' + icon('file', 'sm') + 'Generate a draft with gaps marked</button>') +
+      '<span class="muted" style="font-size:12.5px">Takes about a minute in the full build. Every run is versioned in the audit log.</span></div>';
+  }
+
+  function runGenerate() {
+    var ds = UI.dataState(), stds = inScope();
+    var off = D.STDS.length - stds.length;
+    var steps = [
+      ['Building tables from ' + ds.ready + ' checked datapoints', stds.map(function (s) { return s.code; }).join(', ')],
+      ['Writing a first draft of the text (AI)', 'Every figure in the text links to its source'],
+      ['Adding the reasons for the ' + off + ' topics that are not material', 'One line each, from the DMA'],
+      ['Tagging datapoints for the digital format', 'XBRL tag-ready, ESRS taxonomy; tagging decisions kept'],
+      ['Checking consistency', 'Figures in the text match the data; 2027 comparatives present']
+    ];
+    var box = document.getElementById('gen'), i = 0;
+    document.getElementById('generate').disabled = true;
+    function draw() {
+      box.innerHTML = '<section class="card"><h2>Generating</h2><ol class="run">' + steps.map(function (s, k) {
+        return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s[0] + '</strong>' + (k < i ? '<p>' + s[1] + '</p>' : '') + '</div></li>';
+      }).join('') + '</ol></section>';
+    }
+    draw();
+    var t = setInterval(function () {
+      i++; draw();
+      if (i >= steps.length) {
+        clearInterval(t);
+        var ver = Store.get('reportGenerated', false) ? Store.get('reportVer', 1) + 1 : 1;
+        Store.set('reportGenerated', true); Store.set('reportVer', ver);
+        Store.set('reportGaps', ds.missing);
+        UI.log('Report', 'Generated report draft ' + ver, stds.length + ' chapters, ' + ds.ready + ' datapoints' + (ds.missing ? ', ' + ds.missing + ' missing values marked' : '') + '. Text drafted by AI, not yet reviewed');
+        UI.rebuild(); renderReady(); renderResult(); renderAll();
+        UI.toast('Draft ' + ver + ' is ready.');
+      }
+    }, 550);
+  }
+
+  var SEC = {
+    'ESRS 2': 'The Board has overall responsibility for sustainability. Its Risk Committee reviews climate, people and conduct risks every quarter, and the CFO approves the double materiality assessment and this statement.',
+    E1: 'In 2028 Kestrel’s gross Scope 1 emissions fell 9.5% to 412 tCO₂e ' + C('s1', 'Scope 1') + '. Market-based Scope 2 emissions fell 30.6% to 418 tCO₂e ' + C('s2m', 'Scope 2 market') + ' after London HQ moved to a renewable tariff in March 2028. Business travel rose 34% to 6,210 tCO₂e ' + C('s3c6', 'Business travel') + ' as in-person client renewals returned. Total market-based emissions were 170,682 tCO₂e ' + C('total', 'Total') + ', 5.7% lower than in 2027.',
+    S1: 'Kestrel employed 4,812 people at the end of 2028. Women make up 51% of the workforce and 34% of senior management. The mean gender pay gap narrowed to 24.1% (2027: 25.3%).',
+    S4: 'Customer complaints fell 9% to 2,184. Three personal data breaches were reported to the regulator (2027: 5); none involved financial data.',
+    G1: 'Kestrel paid its suppliers in 31 days on average, three days faster than in 2027. Whistle-blowing reports rose to 17.'
+  };
+  function renderResult() {
+    if (!Store.get('reportGenerated', false)) { document.getElementById('gen').innerHTML = ''; return; }
+    var gs = Store.get('gapState', {}), stds = inScope(), accepted = Store.get('secAccepted', {}), secStatus = Store.get('secStatus', {});
+    var off = D.STDS.filter(function (s) { return stds.indexOf(s) < 0; });
+    var rows = stds.map(function (s) {
+      var gaps = D.GAPS.filter(function (g) { return !g.relief && gs[g.id] !== 'received' && stdOf(g.dr) === s.code; }).reduce(function (a, g) { return a + g.n; }, 0);
+      var relief = s.drs.filter(function (d) { return d[3]; }).length;
+      var ss = secStatus[s.code];
+      var st = ss === 'approved' ? '<span class="badge ok">Approved · locked</span>' : ss === 'review' ? '<span class="badge info">In review</span>' :
+        gaps ? '<span class="badge warn">' + gaps + ' values marked missing</span>' : (accepted[s.code] ? '<span class="badge ok">Text reviewed</span>' : '<span class="ai-tag">' + icon('spark', 'sm') + 'AI draft to review</span>');
+      return '<tr class="clickable" data-sec="' + s.code + '" tabindex="0"><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td class="n">' + (s.drs.length - relief) + '</td><td>' + roles(s.code) + '</td><td>' + st + '</td><td class="n"><span class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn sm" type="button" data-sec="' + s.code + '">Review</button><a class="btn sm primary" href="report-editor.html#' + encodeURIComponent(s.code) + '">' + icon('edit', 'sm') + 'Edit text</a></span></td></tr>';
+    }).join('') + '<tr class="dim"><td>Not material: ' + off.map(function (s) { return s.code; }).join(', ') + '</td><td class="n">—</td><td></td><td>Reason given for each</td><td></td></tr>';
+    var reviewed = stds.filter(function (s) { return accepted[s.code]; }).length;
+    document.getElementById('gen').innerHTML = '<section class="card pad-0"><div class="card-h"><div class="t"><h2>Sustainability statement FY2028 · draft ' + Store.get('reportVer', 1) + '</h2><p>' + reviewed + ' of ' + stds.length + ' chapters reviewed. Edit the text in the statement editor: tracked changes, comments, linked figures and chapter approval.</p></div>' +
+      '<div class="row"><a class="btn primary" href="report-editor.html" id="edit-text">' + icon('edit', 'sm') + 'Edit text</a><a class="btn" href="report-preview.html">' + icon('eye', 'sm') + 'Preview</a><button class="btn" type="button" data-export-open="stmt">' + icon('download', 'sm') + 'Export .docx</button>' +
+      (Store.get('reportSent', false) ? '<span class="badge info">With Daniel Moore for approval</span>' : '<button class="btn" type="button" id="send-appr">' + icon('send', 'sm') + 'Send for approval</button>') + '</div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Chapter</th><th class="n">Disclosures</th><th>Writer · approver</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+    UI.hydrate(document.getElementById('gen'));
+  }
+  function openSection(code) {
+    var s = D.STDS.filter(function (x) { return x.code === code; })[0], acc = Store.get('secAccepted', {});
+    var edited = Store.get('secEdited', {})[code], ss = Store.get('secStatus', {})[code];
+    var href = 'report-editor.html#' + encodeURIComponent(code);
+    UI.openDrawer({
+      eyebrow: 'Quick review · chapter ' + code, title: s.name, sub: s.drs.length + ' disclosures · tables are built from approved data and update automatically',
+      body: '<div class="stack tight"><div class="row between"><h3>Narrative</h3>' + (ss === 'approved' ? '<span class="badge ok">Approved · locked</span>' : acc[code] ? '<span class="badge ok">Reviewed by Sarah Collins</span>' : '<span class="ai-tag">' + icon('spark', 'sm') + 'AI draft · not reviewed</span>') + '</div><div class="prose' + (acc[code] ? '' : ' ai-draft') + '"><p>' + (SEC[code] || 'Draft text for this section, written from its checked datapoints.') + '</p></div>' +
+        (edited ? '<p class="muted" style="font-size:12.5px">' + icon('edit', 'sm') + ' This chapter has tracked changes. Open it in the editor to see who changed what.</p>' : '') +
+        (code === 'E1' ? '<p class="muted detail" style="font-size:12.5px">Each linked figure stays tied to its datapoint, calculation, evidence and approval. If the data changes, the text is flagged. Click a source tag to trace it.</p>' : '') + '</div>' +
+        '<div class="stack tight"><h3>Roles</h3><p style="font-size:13px">' + roles(code) + '</p></div><div class="stack tight"><h3>Disclosures in this chapter</h3><div class="list">' + s.drs.map(function (d) { return '<div class="list-item" style="padding:8px 0"><span class="code">' + d[0] + '</span><div class="grow">' + d[1] + '</div>' + (d[3] ? '<span class="badge">Left out: relief</span>' : '') + '</div>'; }).join('') + '</div></div>',
+      foot: (acc[code] ? '' : '<button class="btn" type="button" data-acc="' + code + '">Accept the draft</button>') + '<a class="btn primary" href="' + href + '">' + icon('edit', 'sm') + 'Edit text</a>',
+      wide: true
+    });
+  }
+
+  /* ---------- Exports: governed templates with built-in checks (FR-017) ---------- */
+  var ME = D.USER.name, APPROVER = 'Daniel Moore';
+  function stamp() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  var OUTS = { stmt: 'Sustainability statement', index: 'ESRS content index', tables: 'Data tables' };
+  var SCOPES = [['all', 'All in-scope disclosures'], ['E1-6', 'E1-6 Gross GHG emissions'], ['S1-6', 'S1-6 Employee characteristics'], ['G1-6', 'G1-6 Payment practices']];
+  function templates() {
+    var v3 = Store.get('tplV3Approved', false);
+    return [
+      { out: 'stmt', name: 'Kestrel brand template', v: 'v2', st: v3 ? 'old' : 'ok', note: 'Fonts, colours and styles from Kestrel’s brand guidelines' },
+      { out: 'stmt', name: 'Kestrel brand template', v: 'v3', st: v3 ? 'ok' : 'edited', note: v3 ? 'Approved by ' + APPROVER : 'Edited 17 Feb by Sarah Collins, waiting for approval' },
+      { out: 'index', name: 'Circolis ESRS content index', v: 'v1', st: 'ok', note: 'Every disclosure with its page or omission reason' },
+      { out: 'tables', name: 'Circolis data tables', v: 'v1', st: 'ok', note: 'Quantitative datapoints with prior year' }
+    ];
+  }
+  function tplFor(out) { return templates().filter(function (t) { return t.out === out && t.st === 'ok'; })[0]; }
+  function missingFor(scope) {
+    var gs = Store.get('gapState', {});
+    return D.GAPS.filter(function (g) { return !g.relief && gs[g.id] !== 'received' && (scope === 'all' || g.dr === scope); }).reduce(function (a, g) { return a + g.n; }, 0);
+  }
+  function approvedSections() { var st = Store.get('secStatus', {}); return inScope().filter(function (s) { return st[s.code] === 'approved'; }).length; }
+  function checks(out, scope) {
+    var miss = missingFor(scope), tv = tagsValid(), t = tplFor(out), list = [
+      [!miss, 'Completeness', miss ? miss + ' values still missing' + (scope === 'all' ? '' : ' in ' + scope) : 'Every disclosure has content or a relief note'],
+      [true, 'Cross-references', scope === 'all' ? 'All 38 references to other sections resolve' : 'All references resolve'],
+      [true, 'Totals reconcile', 'Totals and figures in the text match the approved data'],
+      [tv, 'XBRL tags', tv ? 'Every tagged value maps to a valid taxonomy element' : 'A tag fails validation']
+    ];
+    if (out === 'stmt' && scope === 'all') { var n = approvedSections(), all = inScope().length; list.push([n === all, 'Chapters approved', n + ' of ' + all + ' chapters approved and locked in the statement editor']); }
+    list.push([!!t, 'Approved template', t ? t.name + ' ' + t.v : 'No approved template']);
+    return list;
+  }
+  function renderExports() {
+    var el = document.getElementById('exports'); if (!Store.get('reportGenerated', false)) { el.hidden = true; return; }
+    el.hidden = false;
+    var out = Store.get('exOut', 'stmt'), scope = Store.get('exScope', 'all'), recent = Store.get('exRecent', []);
+    var badge = { ok: '<span class="badge ok">Approved · available</span>', edited: '<span class="badge warn">Edited · not approved</span>', old: '<span class="badge">Replaced</span>' };
+    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>Exports</h2><p>Governed templates with built-in checks. Files are .docx with XBRL tags in tag-ready form. Only approved templates can be used.</p></div></div>' +
+      '<div class="ex-ctl"><label>Output<select class="select" id="ex-out">' + Object.keys(OUTS).map(function (k) { return '<option value="' + k + '"' + (k === out ? ' selected' : '') + '>' + OUTS[k] + '</option>'; }).join('') + '</select></label>' +
+        '<label>Disclosures<select class="select" id="ex-scope">' + SCOPES.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === scope ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
+        '<button class="btn primary" type="button" id="ex-run">' + icon('check', 'sm') + 'Run checks and export</button></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Output</th><th>Template</th><th>Version</th><th>Status</th><th></th></tr></thead><tbody>' +
+        templates().map(function (t) {
+          return '<tr><td>' + OUTS[t.out] + '</td><td class="wrap">' + t.name + '<span class="sub">' + t.note + '</span></td><td>' + t.v + '</td><td>' + badge[t.st] + '</td><td class="n">' +
+            (t.st === 'edited' ? '<span class="muted" style="font-size:12px">Not available for export</span> <button class="btn sm" type="button" id="tpl-approve">Approve (demo as ' + APPROVER + ')</button>' : '') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+      (recent.length ? '<div class="card-b"><div class="label">Recent exports</div><ul class="hist-l">' + recent.map(function (r) { return '<li><strong>' + r.f + '</strong><span class="m">' + r.who + ' · ' + r.at + ' · ' + r.tpl + '</span></li>'; }).join('') + '</ul></div>' : '');
+  }
+  function openExport(out, scope) {
+    var list = checks(out, scope), ok = list.every(function (c) { return c[0]; }), t = tplFor(out);
+    var scopeName = SCOPES.filter(function (s) { return s[0] === scope; })[0][1];
+    UI.openModal({
+      eyebrow: 'Export · ' + OUTS[out] + ' · ' + scopeName, title: ok ? 'All checks passed' : 'Export blocked: a check failed',
+      body: '<div class="list">' + list.map(function (c) { return '<div class="list-item"><span class="ic-box ' + (c[0] ? 'ok' : 'bad') + '">' + icon(c[0] ? 'check' : 'x') + '</span><div class="grow"><strong>' + c[1] + '</strong><p>' + c[2] + '</p></div></div>'; }).join('') + '</div>' +
+        (ok ? '<p class="muted" style="font-size:12.5px">The file is produced as .docx in ' + t.name + ' ' + t.v + ', with XBRL tags in tag-ready form.</p>' : '<p class="muted" style="font-size:12.5px">Fix the failed checks, then export again.</p>'),
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (ok ? '<button class="btn primary" type="button" data-produce="' + out + '|' + scope + '">' + icon('download', 'sm') + 'Produce .docx</button>' : '')
+    });
+    UI.log('Report', 'Ran export checks: ' + OUTS[out] + ', ' + scopeName, ok ? 'All passed' : 'Blocked: ' + list.filter(function (c) { return !c[0]; }).map(function (c) { return c[1]; }).join(', '));
+  }
+
+  /* ---------- XBRL tagging (FR-007): tag-ready output, decisions kept as assurance evidence ---------- */
+  var TAXO = 'ESRS XBRL taxonomy (EFRAG, 2024)';
+  var TAGS = [
+    { id: 't1', dp: 'E1-6', label: 'Gross Scope 1 GHG emissions', v: '412 tCO₂e', el: 'esrs:GrossScope1GreenhouseGasEmissions', alt: ['esrs:GrossScope1GreenhouseGasEmissions', 'esrs:TotalGHGEmissions'], why: 'Direct match to the datapoint definition' },
+    { id: 't2', dp: 'E1-6', label: 'Gross Scope 2 GHG emissions, market-based', v: '418 tCO₂e', el: 'esrs:GrossMarketBasedScope2GreenhouseGasEmissions', alt: ['esrs:GrossMarketBasedScope2GreenhouseGasEmissions', 'esrs:GrossLocationBasedScope2GreenhouseGasEmissions'], why: 'Market-based method used for the headline figure' },
+    { id: 't3', dp: 'E1-6', label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', el: 'esrs:TotalGHGEmissionsMarketBased', alt: ['esrs:TotalGHGEmissionsMarketBased', 'esrs:TotalGHGEmissionsLocationBased'], why: 'Total reported on the market-based method' },
+    { id: 't4', dp: 'S1-6', label: 'Employees at year end (head count)', v: '4,812', el: 'esrs:NumberOfEmployeesHeadCount', alt: ['esrs:NumberOfEmployeesHeadCount', 'esrs:AverageNumberOfEmployeesHeadCount'], why: 'Year-end head count, as reported' },
+    { id: 't5', dp: 'G1-6', label: 'Average time to pay invoices', v: '31 days', el: 'esrs:AverageNumberOfDaysToPayInvoice', alt: ['esrs:AverageNumberOfDaysToPayInvoice'], why: 'Direct match to the datapoint definition' },
+    { id: 't6', dp: 'GOV-1', label: 'Role of the board (narrative block)', v: 'Text block', el: 'esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory', alt: ['esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory'], why: 'Narrative text block for GOV-1' }
+  ];
+  function tagState() { return Store.get('tagState', {}); }
+  function tagHist() {
+    return Store.get('tagHist', TAGS.map(function (t) { return { dp: t.dp + ' ' + t.label, to: t.el, why: t.why, by: 'Sarah Collins', appr: APPROVER, at: '12 Feb 2029' }; }));
+  }
+  function curEl(t) { var s = tagState()[t.id]; return s && s.el ? s.el : t.el; }
+  function tagsValid() { return TAGS.every(function (t) { return t.alt.indexOf(curEl(t)) >= 0; }); }
+  function renderTags() {
+    var el = document.getElementById('tagging'); if (!Store.get('reportGenerated', false)) { el.hidden = true; return; }
+    el.hidden = false;
+    var st = tagState();
+    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>XBRL tagging</h2><p>Tag-ready output: final tagging is done in the filing tool. ' + TAXO + ' · 312 datapoints mapped, a sample is shown.</p></div>' +
+      '<div class="row"><button class="btn" type="button" id="tag-hist">' + icon('history', 'sm') + 'Tagging history</button><button class="btn" type="button" id="tag-val">' + icon('check', 'sm') + 'Validate and export tag-ready output</button></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Value</th><th>Taxonomy element</th><th>Decision</th><th></th></tr></thead><tbody>' +
+        TAGS.map(function (t) {
+          var s = st[t.id] || {}, pend = s.pend;
+          var dec = s.at ? 'Changed by ' + s.by + ' · approved by ' + APPROVER + ' · ' + s.at : 'Sarah Collins · approved by ' + APPROVER + ' · 12 Feb 2029';
+          return '<tr><td><span class="code">' + t.dp + '</span><span class="sub">' + t.label + '</span></td><td>' + t.v + '</td><td class="wrap"><span class="el">' + curEl(t) + '</span>' + (pend ? '<span class="sub">Proposed: <span class="el">' + pend.to + '</span></span>' : '') + '</td>' +
+            '<td class="wrap">' + (pend ? '<span class="badge info">Change waiting for approval</span><span class="sub">' + UI.esc(pend.why) + ' · ' + pend.by + '</span>' : '<span class="sub" style="margin:0">' + dec + '</span>') + '</td>' +
+            '<td class="n">' + (pend ? '<button class="btn sm primary" type="button" data-tag-ok="' + t.id + '">Approve (demo as ' + APPROVER + ')</button>' : '<button class="btn sm" type="button" data-tag-chg="' + t.id + '">Change tag</button>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+      '<p class="muted detail" style="font-size:12px;padding:10px 18px 16px">Element names are illustrative. Mapping a datapoint to a taxonomy element is configuration; a new taxonomy version is loaded without a code change and the mappings are validated again.</p>';
+    UI.hydrate(el);
+  }
+
+  /* ---------- Impact report claims (FR-020): every claim linked to governed data and reviewed ---------- */
+  var DPS = [['s1', 'E1-6 · Gross Scope 1 emissions (412 tCO₂e)'], ['s2m', 'E1-6 · Scope 2, market-based (418 tCO₂e)'], ['total', 'E1-6 · Total, market-based (170,682 tCO₂e)'], ['hc', 'S1-6 · Employees at year end']];
+  var CLAIMS = [
+    { id: 'k1', text: 'We cut our own heating and fleet emissions by 9.5%', dp: 's1', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'Matches Scope 1: 412 against 455 tCO₂e.' } },
+    { id: 'k2', text: 'Our London HQ runs on renewable electricity', dp: 's2m', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'REGO RG-2028-55183 covers the HQ tariff from March 2028.' } },
+    { id: 'k3', text: '4,812 colleagues across the group', dp: 'hc', rev: { by: 'Leah Grant', at: '9 Feb 2029', out: 'Substantiated', c: 'Matches S1-6.' }, changed: 'Source changed after the review: 4,812 → 4,826 (Workday load, 10 Feb)' },
+    { id: 'k4', text: 'Total emissions down 5.7% on 2027', dp: 'total', rev: null },
+    { id: 'k5', text: 'A greener insurer', dp: null, rev: null, ai: 'Too general to substantiate under the Green Claims Code. Suggest a specific, measurable claim.' }
+  ];
+  function claimList() {
+    var st = Store.get('claimState', {});
+    return CLAIMS.map(function (c) { var s = st[c.id] || {}; return Object.assign({}, c, { dp: s.dp || c.dp, rev: s.rev || c.rev, changed: s.rev ? null : c.changed }); });
+  }
+  function claimStatus(c) {
+    if (!c.dp) return ['bad', 'No source link'];
+    if (c.changed) return ['warn', 'Source changed · re-review'];
+    if (!c.rev) return ['warn', 'Not reviewed'];
+    if (c.rev.out !== 'Substantiated') return ['warn', c.rev.out];
+    return ['ok', 'Linked and reviewed'];
+  }
+  function dpName(id) { var d = DPS.filter(function (x) { return x[0] === id; })[0]; return d ? d[1] : ''; }
+  function renderClaims() {
+    var el = document.getElementById('claims'), list = claimList(), flagged = list.filter(function (c) { return claimStatus(c)[0] !== 'ok'; });
+    var checked = Store.get('claimsChecked', null);
+    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>Impact report claims · traceability view</h2><p>Uploaded draft: Kestrel_Impact_Report_2028_draft.pdf. Every quantitative claim must link to a governed datapoint and have a recorded Green Claims Code review.</p></div>' +
+      '<div class="row"><button class="btn" type="button" data-toast="Upload a new draft of the impact report (prototype)." data-icon="upload">Upload a new draft</button><button class="btn" type="button" id="claims-check">' + icon('flag', 'sm') + 'Check the report</button></div></div>' +
+      (checked ? '<div class="card-b"><div class="banner ' + (flagged.length ? 'warn' : 'ok') + '">' + icon(flagged.length ? 'alert' : 'check') + '<div class="grow"><strong>' + (flagged.length ? flagged.length + ' of ' + list.length + ' claims flagged' : 'Every claim is linked and reviewed') + '</strong><p>Checked by ' + checked.by + ' · ' + checked.at + '</p></div></div></div>' : '') +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Claim</th><th>Source datapoint</th><th>Green Claims Code review</th><th>Status</th><th></th></tr></thead><tbody>' +
+        list.map(function (c) {
+          var s = claimStatus(c), tr = c.dp && c.dp !== 'hc' ? c.dp : null;
+          return '<tr><td class="wrap"><span class="claim-q">“' + c.text + '”</span>' + (c.ai && !c.dp ? '<span class="sub"><span class="ai-tag">' + icon('spark', 'sm') + 'AI pre-check</span> ' + c.ai + '</span>' : '') + '</td>' +
+            '<td class="wrap">' + (c.dp ? dpName(c.dp) : '<span class="muted">None</span>') + (c.changed ? '<span class="sub">' + c.changed + '</span>' : '') + '</td>' +
+            '<td class="wrap">' + (c.rev ? c.rev.out + '<span class="sub">' + c.rev.by + ' · ' + c.rev.at + (c.rev.c ? ' · ' + UI.esc(c.rev.c) : '') + '</span>' : '<span class="muted">No review recorded</span>') + '</td>' +
+            '<td><span class="badge ' + s[0] + '">' + s[1] + '</span></td>' +
+            '<td class="n"><span class="row" style="justify-content:flex-end;flex-wrap:nowrap">' + (tr ? '<button class="btn sm" type="button" data-trace="' + tr + '">Trace</button>' : '') +
+              (!c.dp ? '<button class="btn sm" type="button" data-claim-link="' + c.id + '">Link a datapoint</button>' : s[0] !== 'ok' ? '<button class="btn sm primary" type="button" data-claim-rev="' + c.id + '">Record review</button>' : '') + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    UI.hydrate(el);
+  }
+  function setClaim(id, patch) { var st = Store.get('claimState', {}); st[id] = Object.assign(st[id] || {}, patch); Store.set('claimState', st); }
+  function renderAll() { renderExports(); renderTags(); renderClaims(); }
+
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'ex-out') Store.set('exOut', e.target.value);
+    if (e.target.id === 'ex-scope') Store.set('exScope', e.target.value);
+  });
+  document.addEventListener('click', function (e) {
+    var x;
+    if ((x = e.target.closest('[data-export-open]'))) { openExport(x.getAttribute('data-export-open'), 'all'); return; }
+    if (e.target.closest('#ex-run')) { openExport(Store.get('exOut', 'stmt'), Store.get('exScope', 'all')); return; }
+    if ((x = e.target.closest('[data-produce]'))) {
+      var p = x.getAttribute('data-produce').split('|'), t = tplFor(p[0]);
+      var f = 'Kestrel_' + OUTS[p[0]].replace(/\s+/g, '_') + '_FY2028' + (p[1] === 'all' ? '' : '_' + p[1]) + '.docx';
+      var rec = Store.get('exRecent', []); rec.unshift({ f: f, who: ME, at: stamp(), tpl: t.name + ' ' + t.v + ' · XBRL tags (tag-ready)' }); Store.set('exRecent', rec.slice(0, 3));
+      UI.log('Report', 'Exported ' + f, t.name + ' ' + t.v + '; all checks passed; XBRL tags tag-ready');
+      UI.closeLayer(); renderExports(); UI.toast(f + ' produced with tags (prototype).');
+      return;
+    }
+    if (e.target.closest('#tpl-approve')) {
+      Store.set('tplV3Approved', true);
+      UI.log('Report', 'Approved the Kestrel brand template v3', 'v2 replaced; v3 is now the only statement template available for export', APPROVER + ' (CFO)');
+      renderExports(); UI.toast('Template v3 approved. It is now available for export.');
+      return;
+    }
+    if ((x = e.target.closest('[data-tag-chg]'))) {
+      var tg = TAGS.filter(function (t) { return t.id === x.getAttribute('data-tag-chg'); })[0], cur = curEl(tg);
+      var opts = tg.alt.filter(function (a) { return a !== cur; });
+      UI.openModal({
+        eyebrow: 'Change a tagging decision · ' + tg.dp, title: tg.label,
+        sub: 'Current element: ' + cur,
+        body: (opts.length ? '<label class="label" for="tag-to">New element</label><select class="select" id="tag-to">' + opts.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '</select>' : '<p class="muted">No other valid element in ' + TAXO + ' for this datapoint.</p>') +
+          '<label class="label" for="tag-why" style="margin-top:10px">Rationale (required)</label><textarea class="input" id="tag-why" rows="3" placeholder="Why this element fits the datapoint"></textarea>' +
+          '<p class="muted" style="font-size:12.5px">The change goes to ' + APPROVER + ' for approval and is recorded with your rationale, your name, the approver and the date.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button>' + (opts.length ? '<button class="btn primary" type="button" data-tag-send="' + tg.id + '">Send for approval</button>' : '')
+      });
+      return;
+    }
+    if ((x = e.target.closest('[data-tag-send]'))) {
+      var why = (document.getElementById('tag-why').value || '').trim(); if (!why) { UI.toast('Add a rationale first.'); return; }
+      var to = document.getElementById('tag-to').value, st = tagState(); st[x.getAttribute('data-tag-send')] = Object.assign(st[x.getAttribute('data-tag-send')] || {}, { pend: { to: to, why: why, by: ME, at: stamp() } }); Store.set('tagState', st);
+      UI.log('Report', 'Proposed a tagging change', to + ' · ' + why); UI.closeLayer(); renderTags(); UI.toast('Sent to ' + APPROVER + ' for approval.');
+      return;
+    }
+    if ((x = e.target.closest('[data-tag-ok]'))) {
+      var id = x.getAttribute('data-tag-ok'), s2 = tagState(), pd = s2[id].pend, tg2 = TAGS.filter(function (t) { return t.id === id; })[0], from = curEl(tg2);
+      s2[id] = { el: pd.to, by: pd.by, at: stamp() }; Store.set('tagState', s2);
+      var h = tagHist(); h.unshift({ dp: tg2.dp + ' ' + tg2.label, from: from, to: pd.to, why: pd.why, by: pd.by, appr: APPROVER, at: stamp() }); Store.set('tagHist', h);
+      UI.log('Report', 'Approved a tagging change', tg2.dp + ': ' + from + ' → ' + pd.to, APPROVER + ' (CFO)'); renderTags(); UI.toast('Tagging change approved and recorded.');
+      return;
+    }
+    if (e.target.closest('#tag-hist')) {
+      UI.openDrawer({
+        eyebrow: 'Auditor view · read-only', title: 'Tagging history', sub: TAXO + ' · every decision with its rationale, user, approver and date',
+        body: '<div class="lockbar">' + icon('lock', 'sm') + '<span>Read-only. Decisions cannot be changed from this view.</span></div><ul class="hist-l">' + tagHist().map(function (h) {
+          return '<li><strong>' + h.dp + '</strong><span class="el" style="font-family:var(--mono);font-size:11.5px">' + (h.from ? h.from + ' → ' : '') + h.to + '</span><span>' + UI.esc(h.why) + '</span><span class="m">' + h.by + ' · approved by ' + h.appr + ' · ' + h.at + '</span></li>';
+        }).join('') + '</ul>',
+        wide: true
+      });
+      UI.log('Report', 'Opened the tagging history (read-only)', '');
+      return;
+    }
+    if (e.target.closest('#tag-val')) {
+      var ok = tagsValid(), pendN = TAGS.filter(function (t) { return (tagState()[t.id] || {}).pend; }).length;
+      UI.openModal({
+        eyebrow: 'Validation · ' + TAXO, title: ok ? 'Tagged output passes validation' : 'Validation failed',
+        body: '<div class="list"><div class="list-item"><span class="ic-box ok">' + icon('check') + '</span><div class="grow"><strong>Every tagged value maps to a valid element</strong><p>312 of 312 datapoints, including ' + TAGS.length + ' shown on this page</p></div></div>' +
+          '<div class="list-item"><span class="ic-box ok">' + icon('check') + '</span><div class="grow"><strong>Taxonomy rules</strong><p>Data types, units and periods match the taxonomy; 0 errors</p></div></div>' +
+          (pendN ? '<div class="list-item"><span class="ic-box warn">' + icon('alert') + '</span><div class="grow"><strong>' + pendN + ' change waiting for approval</strong><p>The approved mapping is used until it is approved.</p></div></div>' : '') + '</div>',
+        foot: '<button class="btn" type="button" data-close>Close</button>' + (ok ? '<button class="btn primary" type="button" data-close data-tag-export>' + icon('download', 'sm') + 'Export tag-ready output</button>' : '')
+      });
+      return;
+    }
+    if (e.target.closest('[data-tag-export]')) { UI.log('Report', 'Exported the tag-ready output', TAXO + '; validation passed; tagging decisions attached'); UI.toast('Tag-ready output exported with the tagging decisions (prototype).'); return; }
+    if (e.target.closest('#claims-check')) {
+      var fl = claimList().filter(function (c) { return claimStatus(c)[0] !== 'ok'; });
+      Store.set('claimsChecked', { by: ME, at: stamp() });
+      UI.log('Report', 'Checked the impact report claims', fl.length + ' flagged: ' + fl.map(function (c) { return '“' + c.text + '” (' + claimStatus(c)[1] + ')'; }).join('; '));
+      renderClaims(); return;
+    }
+    if ((x = e.target.closest('[data-claim-link]'))) {
+      var cid = x.getAttribute('data-claim-link');
+      UI.openModal({ eyebrow: 'Link a source datapoint', title: '“' + CLAIMS.filter(function (c) { return c.id === cid; })[0].text + '”',
+        body: '<div class="list">' + DPS.map(function (d) { return '<div class="list-item"><div class="grow">' + d[1] + '</div><button class="btn sm" type="button" data-claim-dp="' + cid + '|' + d[0] + '">Link</button></div>'; }).join('') + '</div><p class="muted" style="font-size:12.5px">A claim that cannot be linked to governed data should be reworded or removed.</p>' });
+      return;
+    }
+    if ((x = e.target.closest('[data-claim-dp]'))) {
+      var pr = x.getAttribute('data-claim-dp').split('|'); setClaim(pr[0], { dp: pr[1] });
+      UI.log('Report', 'Linked an impact report claim to ' + dpName(pr[1]), ''); UI.closeLayer(); renderClaims(); UI.toast('Linked. The claim now needs a Green Claims Code review.');
+      return;
+    }
+    if ((x = e.target.closest('[data-claim-rev]'))) {
+      var c2 = claimList().filter(function (c) { return c.id === x.getAttribute('data-claim-rev'); })[0];
+      UI.openModal({ eyebrow: 'Green Claims Code review', title: '“' + c2.text + '”', sub: 'Source: ' + dpName(c2.dp) + (c2.changed ? ' · ' + c2.changed : ''),
+        body: '<div class="kv" style="font-size:13px"><span class="muted">Reviewer</span> ' + ME + ' · ' + D.TENANT.today + '</div><label class="label" for="rev-out" style="margin-top:10px">Outcome</label><select class="select" id="rev-out"><option>Substantiated</option><option>Needs rewording</option><option>Not substantiated</option></select>' +
+          '<label class="label" for="rev-c" style="margin-top:10px">Comments</label><textarea class="input" id="rev-c" rows="3" placeholder="What you checked"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-rev-save="' + c2.id + '">Record review</button>' });
+      return;
+    }
+    if ((x = e.target.closest('[data-rev-save]'))) {
+      var rid = x.getAttribute('data-rev-save'), outc = document.getElementById('rev-out').value, cm = document.getElementById('rev-c').value.trim();
+      setClaim(rid, { rev: { by: ME, at: D.TENANT.today, out: outc, c: cm } });
+      UI.log('Report', 'Recorded a Green Claims Code review', '“' + CLAIMS.filter(function (c) { return c.id === rid; })[0].text + '”: ' + outc + (cm ? ' · ' + cm : '')); UI.closeLayer(); renderClaims(); UI.toast('Review recorded.');
+      return;
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#generate')) { runGenerate(); return; }
+    var sb = e.target.closest('[data-sec]');
+    if (sb && !e.target.closest('[data-trace]') && !e.target.closest('a[href]')) { openSection(sb.getAttribute('data-sec')); return; }
+    var ac = e.target.closest('[data-acc]');
+    if (ac) {
+      var acc = Store.get('secAccepted', {}); acc[ac.getAttribute('data-acc')] = true; Store.set('secAccepted', acc);
+      UI.log('Report', 'Reviewed and accepted the ' + ac.getAttribute('data-acc') + ' text', 'Started from an AI draft');
+      UI.closeLayer(); renderResult(); UI.toast('Accepted. Your name is recorded as the reviewer.');
+      return;
+    }
+    if (e.target.closest('#send-appr')) {
+      Store.set('reportSent', true);
+      UI.log('Report', 'Sent report draft ' + Store.get('reportVer', 1) + ' for approval', 'Approver: Daniel Moore (CFO)');
+      renderResult(); UI.toast('Sent to Daniel Moore for approval.');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-sec]')) openSection(e.target.getAttribute('data-sec'));
+  });
+  renderReady(); renderResult(); renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Approvals · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .states { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .states .s { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; display: grid; gap: 1px; }
+  .states .s small { color: var(--muted); font-size: 11px; }
+  .states .s.on { border-color: var(--info); background: var(--info-soft); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 18px 12px; }
+  .filters .select { width: auto; max-width: 190px; }
+  .tbl td.act { text-align: right; white-space: nowrap; }
+  .tbl td .sub { display: block; font-size: 12px; color: var(--muted); }
+  .err-msg { color: var(--bad); font-size: 12.5px; font-weight: 500; }
+  .card-h .row { justify-content: flex-end; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .one-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+</style>
+</head>
+<body data-page="approvals">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 4 of 5 · Approvals · FY2028 · <span id="ap-status" class="badge info"></span></div>
+          <h1>Approvals</h1>
+          <p class="sub">Each datapoint is approved by a named person who did not submit it. Approved datapoints are locked.</p>
+          <div data-reqs="FR-054,FR-055,FR-052,FR-014,FR-024,FR-037,FR-057,FR-058,FR-056,FR-046"></div>
+        </div>
+        <div class="row"><button class="btn ghost" type="button" id="how" data-icon="info">How approval works</button></div>
+      </div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="t-q" id="tb-q" type="button">Waiting for me</button>
+        <button role="tab" aria-controls="t-sign" id="tb-sign" type="button">Sign-off by disclosure</button>
+        <button role="tab" aria-controls="t-ov" id="tb-ov" type="button">Changes to approved datapoints <span class="badge info" id="ov-count"></span></button>
+        <button role="tab" aria-controls="t-lock" id="tb-lock" type="button">Locks by step</button>
+        <button role="tab" aria-controls="t-del" id="tb-del" type="button">Control register</button>
+      </div>
+
+      <!-- Queue (FR-014, FR-052, FR-054): datapoint level -->
+      <section id="t-q" role="tabpanel" aria-labelledby="tb-q" class="stack">
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2 id="q-title">Datapoints waiting for your approval</h2><p>Select, then approve, or return with one comment. Approving confirms each value is correct.</p></div>
+            <div class="row"><button class="btn" type="button" id="bulk-back" disabled>Return selected</button><button class="btn primary" type="button" id="bulk" disabled data-icon="check">Approve selected</button></div></div>
+          <div class="filters">
+            <select class="select" id="q-f" aria-label="Filter by topic"><option value="">All topics</option><option>ESRS 2</option><option>E1</option><option>S1</option><option>S4</option><option>G1</option></select>
+            <select class="select" id="q-ent" aria-label="Filter by entity"></select>
+            <select class="select" id="q-who" aria-label="Filter by contributor"></select>
+            <select class="select" id="q-flag" aria-label="Filter by checks"><option value="">All checks</option><option value="ok">Checks passed</option><option value="flag">Flag explained</option><option value="exc">Open exception</option></select>
+            <select class="select" id="q-st" aria-label="Filter by status"><option value="">All statuses</option><option value="wait">Waiting for approval</option><option value="ok">Approved</option><option value="back">Returned</option></select>
+          </div>
+          <div id="q-msg"></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Datapoint</th><th>Entity</th><th>Submitted by</th><th>Reviewed by</th><th>Checks</th><th>Approver</th><th>Status</th><th></th></tr></thead><tbody id="q-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Sign-off tracker (FR-055) -->
+      <section id="t-sign" role="tabpanel" aria-labelledby="tb-sign" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Sign-off by disclosure, FY2028</h2><p id="sign-sub"></p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure</th><th class="n">Datapoints approved</th><th>Signs off</th><th>Status</th><th></th></tr></thead><tbody id="sign-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Changes to approved data (FR-024, FR-037) -->
+      <section id="t-ov" role="tabpanel" aria-labelledby="tb-ov" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Changes to approved datapoints</h2><p>A change needs a reason, evidence and an approver. It takes effect only once approved.</p></div><button class="btn primary sm" type="button" id="ov-new" data-icon="plus">Request a change</button></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Type</th><th>Before → after</th><th>Reason</th><th>Evidence</th><th>Asked by</th><th>Status</th></tr></thead><tbody id="ov-body"></tbody></table></div>
+          <p class="muted" style="font-size:12.5px;padding:0 18px 14px">Changes go back to the person who approved the original value, and every change is in the <a href="audit.html#log">audit trail</a>.</p>
+        </div>
+      </section>
+
+      <!-- Locks by step (FR-057, FR-058): the steps are the DMA, data collection and report drafting -->
+      <section id="t-lock" role="tabpanel" aria-labelledby="tb-lock" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Locks by step</h2><p>When a step is done it is locked. Only the master administrator can reopen it, with a reason.</p></div>
+            <div class="row"><label for="lock-as" class="muted" style="font-size:12.5px">Acting as</label><select class="select" id="lock-as" style="width:auto"><option value="sarah">Sarah Collins, master administrator</option><option value="aisha">Aisha Khan, administrator</option></select></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Locks when</th><th>What gets locked</th><th>Status</th><th></th></tr></thead><tbody id="lock-body"></tbody></table></div>
+          <div id="lock-msg"></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Reopening history</h2><p>Each reopening and re-lock, with reason, approver and the changes made</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Event</th><th>Scope</th><th>Reason</th><th>By</th></tr></thead><tbody id="rl-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Control register (FR-052, FR-056 exception report). Backups and delegation are set up with the user roles (admin.html#backups). -->
+      <section id="t-del" role="tabpanel" aria-labelledby="tb-del" class="stack" hidden>
+        <p class="one-line" id="bk-link">Backups and delegation are set up with the user roles. <a href="admin.html#backups">Open backups and delegation</a></p>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Control register</h2><p>Every submission, review, approval, send-back, delegation, escalation and blocked action</p></div>
+            <div class="row"><div class="seg" role="group" aria-label="Show" id="reg-f"></div><button class="btn sm ghost" type="button" data-toast="Control register exported: Control_Register_FY2028.xlsx (prototype)." data-icon="download">Export</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Event</th><th>Datapoint</th><th>By</th><th>Detail</th></tr></thead><tbody id="reg-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc;
+  function now() { var d = new Date(); return '18 Feb ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function dpHref(dr, dp) { return 'datapoint.html?dr=' + encodeURIComponent(dr) + (dp ? '&dp=' + encodeURIComponent(dp) : ''); }
+  function mail(to, tpl, trig) { var m = Store.get('mailLog', []); m.unshift({ t: now(), to: to, tpl: tpl, trig: trig, st: 'Delivered' }); Store.set('mailLog', m.slice(0, 60)); }
+  /* Control register (FR-052 AC-3, FR-056): every workflow event, also written to the audit log. */
+  var REG0 = [
+    { t: '17 Feb 09:12', ev: 'Delegation', item: 'All approvals of Daniel Moore', by: 'Daniel Moore', d: 'To Sarah Collins, 20–24 Feb, except items she submitted' },
+    { t: '17 Feb 08:00', ev: 'Escalation', item: 'GOV-3 Sustainability targets in executive pay', by: 'Circolis', d: 'Review 5 days overdue; escalated to Daniel Moore' },
+    { t: '14 Feb 15:12', ev: 'Send-back', item: 'S1-13 Training and skills, Kestrel Benelux', by: 'Aisha Khan', d: '“Hours exclude e-learning; please add them.”' },
+    { t: '14 Feb 15:10', ev: 'Review', item: '18 items', by: 'Aisha Khan', d: 'Checks passed; 1 flag explained' },
+    { t: '12 Feb 09:30', ev: 'Submission', item: 'E1-1 Transition plan', by: 'Sarah Collins', d: 'Approver set to Daniel Moore (segregation of duties)' },
+    { t: '10 Feb 09:40', ev: 'Submission', item: '17 items', by: 'Data owners', d: 'Submitted for review' }
+  ];
+  function reg(ev, item, d, by) {
+    var r = Store.get('ctrlReg', []); r.unshift({ t: now(), ev: ev, item: item, by: by || 'Sarah Collins', d: d || '' }); Store.set('ctrlReg', r.slice(0, 200));
+    UI.log('Approval', ev + ': ' + item, d, by);
+  }
+
+  /* ---------- Queue: one row per datapoint (Flavia, 25 Nov: "dp level") ----------
+     [id, DR, datapoint, topic, entity, submitted by, reviewed by, checks, value, quality score, datapoint id in the workspace]
+     checks: ok | flag (explained at review) | exc (open exception until Checks accepts check c3) | sod (you submitted it) */
+  var Q = [
+    ['a1', 'E1-5', 'Electricity consumed from purchased sources', 'E1', 'Kestrel Underwriting', 'Tom Reid', 'Aisha Khan', 'ok', '641.2 MWh', 91, 'E1-5_01'],
+    ['a2', 'E1-6', 'Gross Scope 1 GHG emissions', 'E1', 'Group', 'Tom Reid', 'Aisha Khan', 'ok', '412 tCO₂e', 88],
+    ['a3', 'E1-6', 'Gross market-based Scope 2 GHG emissions', 'E1', 'Group', 'Tom Reid', 'Aisha Khan', 'ok', '418 tCO₂e', 90],
+    ['a4', 'E1-6', 'Gross Scope 3 GHG emissions, categories 1, 6 and 7', 'E1', 'Group', 'Tom Reid', 'Aisha Khan', 'flag', '21,552 tCO₂e', 84],
+    ['a5', 'E1-1', 'Transition plan for climate change mitigation', 'E1', 'Group', 'Sarah Collins', 'Aisha Khan', 'sod', 'Text', 92],
+    ['a14', 'E1-5', 'Natural gas consumed', 'E1', 'Kestrel Benelux', 'Niamh Byrne', 'Aisha Khan', 'exc', '103,608 kWh', 79, 'E1-5_02'],
+    ['a6', 'S1-6', 'Total number of employees (head count)', 'S1', 'Group', 'Priya Shah', 'Aisha Khan', 'ok', '4,812', 93],
+    ['a7', 'S1-9', 'Gender distribution in top management', 'S1', 'Group', 'Priya Shah', 'Aisha Khan', 'ok', '34% women', 90],
+    ['a8', 'S1-13', 'Average training hours per employee', 'S1', 'Kestrel Europe DAC', 'Niamh Byrne', 'Aisha Khan', 'ok', '', 82],
+    ['a9', 'S1-16', 'Gender pay gap', 'S1', 'Group', 'Priya Shah', 'Aisha Khan', 'ok', '24.1%', 89],
+    ['a10', 'S4-5', 'Number of customer complaints', 'S4', 'Kestrel UK Broking', 'Tom Reid', 'Aisha Khan', 'ok', '', 80],
+    ['a11', 'S4-5', 'Number of customer complaints', 'S4', 'Kestrel Europe DAC', 'Niamh Byrne', 'Aisha Khan', 'ok', '', 78],
+    ['a12', 'G1-1', 'Policies on business conduct and corporate culture', 'G1', 'Group', 'Leah Grant', 'Aisha Khan', 'ok', 'Text', 90],
+    ['a13', 'G1-3', 'Share of functions-at-risk covered by anti-bribery training', 'G1', 'Kestrel UK Broking', 'Tom Reid', 'Aisha Khan', 'ok', '96%', 86],
+    ['a15', 'G1-6', 'Average number of days to pay an invoice', 'G1', 'Group', 'Daniel Moore', 'Aisha Khan', 'ok', '31 days', 85],
+    ['a16', 'GOV-1', 'Role of the board in sustainability matters', 'ESRS 2', 'Group', 'Leah Grant', 'Aisha Khan', 'ok', 'Text', 94],
+    ['a17', 'SBM-1', 'Description of the business model and value chain', 'ESRS 2', 'Group', 'Leah Grant', 'Aisha Khan', 'ok', 'Text', 93],
+    ['a18', 'IRO-1', 'Process to identify material impacts, risks and opportunities', 'ESRS 2', 'Group', 'Aisha Khan', 'Leah Grant', 'ok', 'Text', 92],
+    ['a19', 'BP-1', 'Basis of consolidation of the statement', 'ESRS 2', 'Group', 'Aisha Khan', 'Leah Grant', 'ok', 'Text', 95]
+  ];
+  var NAMES = {}; UI.D.STDS.forEach(function (s) { s.drs.forEach(function (d) { NAMES[d[0]] = d[1]; }); });
+  var st = Store.get('apState', {}), meta = Store.get('apMeta', {}), sel = {}, F = { std: '', ent: '', who: '', flag: '', st: '' };
+  function q(id) { return Q.filter(function (x) { return x[0] === id; })[0]; }
+  function excOpen(r) { return r[7] === 'exc' && (Store.get('checkState', {}).c3 !== 'accepted'); }
+  function approvable(r) { return r[7] !== 'sod'; }
+  function done(r) { return st[r[0]] === 'ok'; }
+  function stKey(r) { return st[r[0]] === 'ok' ? 'ok' : st[r[0]] === 'back' ? 'back' : 'wait'; }
+  function shown(r) {
+    return (!F.std || r[3] === F.std) && (!F.ent || r[4] === F.ent) && (!F.who || r[5] === F.who) && (!F.st || stKey(r) === F.st) &&
+      (!F.flag || (F.flag === 'exc' ? excOpen(r) : F.flag === 'ok' ? (r[7] === 'ok' || r[7] === 'sod' || (r[7] === 'exc' && !excOpen(r))) : r[7] === F.flag));
+  }
+  function opts(id, label, vals) {
+    var el = document.getElementById(id); el.innerHTML = '<option value="">' + label + '</option>' + vals.map(function (v) { return '<option>' + v + '</option>'; }).join('');
+  }
+  function uniq(i) { return Q.map(function (r) { return r[i]; }).filter(function (v, k, a) { return a.indexOf(v) === k; }); }
+  opts('q-ent', 'All entities', uniq(4)); opts('q-who', 'All contributors', uniq(5));
+
+  function statusCell(r) {
+    var m = meta[r[0]] || {};
+    if (st[r[0]] === 'ok') return '<span class="badge ok">Approved</span><span class="sub">' + (m.by || 'Sarah Collins') + ', ' + (m.at || '') + '</span>';
+    if (st[r[0]] === 'back') return '<span class="badge warn">Returned · rework</span><span class="sub">“' + esc(m.cm || '') + '”</span>';
+    if (r[7] === 'sod') return '<span class="badge info">Waiting for Daniel Moore</span>';
+    if (excOpen(r)) return '<span class="badge bad">Blocked: open exception</span>';
+    return '<span class="badge info">Waiting for you</span>';
+  }
+  function render() {
+    var left = Q.filter(function (r) { return !done(r) && approvable(r); }).length;
+    Store.set('approvedCount', 18 - left);
+    var b = document.getElementById('ap-status'); b.className = 'badge ' + (left ? 'info' : 'ok'); b.textContent = left ? left + ' waiting for approval' : 'All approved';
+    document.getElementById('q-body').innerHTML = Q.filter(shown).map(function (r) {
+      var s = st[r[0]];
+      var chk = r[7] === 'flag' ? '<span class="badge info">1 flag explained</span>' : excOpen(r) ? '<a class="badge bad" href="review.html#t-issues">1 open exception</a>' : '<span class="badge ok">Passed</span>';
+      var action = s === 'ok' ? '' : s === 'back' ? '<button class="btn ghost sm" type="button" data-resub="' + r[0] + '">Contributor resubmitted (demo)</button>' : '<button class="btn sm" type="button" data-open="' + r[0] + '">Open</button>';
+      var box = s === 'ok' || r[7] === 'sod' ? '<input type="checkbox" disabled aria-label="Not selectable">' : '<input type="checkbox" data-sel="' + r[0] + '"' + (sel[r[0]] ? ' checked' : '') + ' aria-label="Select ' + r[1] + ' ' + r[2] + '">';
+      return '<tr' + (s === 'ok' ? ' class="dim"' : '') + '><td>' + box + '</td><td><a href="' + dpHref(r[1], r[10]) + '"><strong>' + r[2] + '</strong></a><span class="sub"><span class="code">' + r[1] + '</span> ' + (NAMES[r[1]] || '') + (r[8] ? ' · ' + r[8] : '') + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + chk + '<span class="sub">Quality ' + r[9] + '</span></td><td>' + (r[7] === 'sod' ? 'Daniel Moore' : 'You') + '</td><td>' + statusCell(r) + '</td><td class="act">' + action + '</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="muted">No items match these filters.</td></tr>';
+    var n = Object.keys(sel).filter(function (k) { return sel[k]; }).length;
+    var bb = document.getElementById('bulk'); bb.disabled = !n; bb.lastChild.textContent = n ? 'Approve ' + n + ' selected' : 'Approve selected';
+    var rb = document.getElementById('bulk-back'); rb.disabled = !n; rb.textContent = n ? 'Return ' + n + ' selected' : 'Return selected';
+    renderSign();
+    UI.rebuild();
+  }
+
+  /* ---------- Sign-off tracker (FR-055) ---------- */
+  function renderSign() {
+    var so = Store.get('signOff', {}), drs = Q.map(function (r) { return r[1]; }).filter(function (v, k, a) { return a.indexOf(v) === k; });
+    var signed = 0;
+    document.getElementById('sign-body').innerHTML = drs.map(function (dr) {
+      var items = Q.filter(function (r) { return r[1] === dr; }), ok = items.filter(function (r) { return done(r) || (r[7] === 'sod' && (meta[r[0]] || {}).sodOk); }).length;
+      var back = items.some(function (r) { return st[r[0]] === 'back'; }), all = ok === items.length, sod = items.some(function (r) { return r[7] === 'sod'; });
+      var signer = sod ? 'Daniel Moore' : 'You';
+      var stx, act = '';
+      if (so[dr]) { signed++; stx = '<span class="badge ok">Signed off</span><span class="sub">' + so[dr].by + ', ' + so[dr].at + '</span>'; }
+      else if (all) { stx = '<span class="badge info">Ready to sign off</span>'; act = '<button class="btn sm primary" type="button" data-sign="' + dr + '">' + (sod ? 'Daniel Moore signs off (demo)' : 'Sign off') + '</button>'; }
+      else { stx = back ? '<span class="badge warn">Rework</span>' : '<span class="badge plain">Waiting for approvals</span>'; act = '<button class="btn sm" type="button" disabled title="All datapoints must be approved first">Sign off</button>'; }
+      return '<tr><td><span class="code">' + dr + '</span> ' + (NAMES[dr] || '') + '</td><td class="n">' + ok + ' of ' + items.length + '</td><td>' + signer + '</td><td>' + stx + '</td><td class="act">' + act + '</td></tr>';
+    }).join('');
+    document.getElementById('sign-sub').textContent = signed + ' of ' + drs.length + ' disclosures signed off. Sign-off opens once every datapoint in the disclosure is approved.';
+  }
+
+  /* ---------- Changes to approved data (FR-024, FR-037) ---------- */
+  var OV0 = [
+    { id: 'o1', item: 'E1-6 Scope 1, Kestrel Iberia', type: 'Value', ch: '33.0 → 35.4 tCO₂e', why: 'Q4 fleet fuel received; replaces the proxy', ev: 'Fuel card statement Q4', by: 'Marta López' },
+    { id: 'o2', item: 'S1-6 Employees, Kestrel Benelux', type: 'Value', ch: '412 → 409', why: 'Three contractors were counted as employees', ev: 'Workday correction ticket', by: 'Niamh Byrne' },
+    { id: 'o3', item: 'S4-1 Policies, group', type: 'Narrative', ch: '“2026 complaints policy” → “2028 complaints policy”', why: 'The policy was re-issued in 2028', ev: 'Complaints_Policy_2028.pdf', by: 'Leah Grant' }
+  ];
+  function ovList() { return OV0.concat(Store.get('ovExtra', [])); }
+  function renderOv() {
+    var os = Store.get('ovState', {}), pend = 0;
+    document.getElementById('ov-body').innerHTML = ovList().map(function (o) {
+      var s = os[o.id], cell;
+      if (s === 'ok') cell = '<span class="badge ok">Approved, original kept</span><span class="sub">Sarah Collins · marked “Adjusted” in the <a href="report.html">report</a></span>';
+      else if (s === 'no') cell = '<span class="badge bad">Rejected</span><span class="sub">Not applied; the approved value stays</span>';
+      else { pend++; cell = '<span class="badge info">Waiting for you</span><span class="sub">Not applied until approved</span><div class="row" style="margin-top:6px"><button class="btn sm primary" type="button" data-ov="' + o.id + '|ok">Approve</button><button class="btn sm" type="button" data-ov="' + o.id + '|no">Reject</button></div>'; }
+      return '<tr><td><strong>' + esc(o.item) + '</strong></td><td>' + o.type + '</td><td class="mono">' + esc(o.ch) + '</td><td>' + esc(o.why) + '</td><td><a href="evidence.html">' + esc(o.ev) + '</a></td><td>' + o.by + '</td><td>' + cell + '</td></tr>';
+    }).join('');
+    var c = document.getElementById('ov-count'); c.textContent = pend; c.hidden = !pend;
+  }
+
+  /* ---------- Locks by step (FR-057, FR-058). The steps are the DMA, data collection and report drafting (Flavia, 25 Nov). ---------- */
+  function isMaster() { return document.getElementById('lock-as').value === 'sarah'; }
+  function renderLock() {
+    var l = Store.get('locked', false), ro = Store.get('reopened', null), m = isMaster();
+    var status = !l ? '<span class="badge info">Open</span>' : ro ? '<span class="badge warn">Reopened</span><span class="sub">' + esc(ro.scope) + ', by ' + ro.by + '</span>' : '<span class="badge ok">Locked</span><span class="sub">By Sarah Collins</span>';
+    var act = !l ? '<button class="btn sm primary" type="button" id="lock">Lock now</button>' :
+      ro ? '<button class="btn sm primary" type="button" id="relock">Re-lock</button>' :
+      '<button class="btn sm ghost" type="button" id="lock-try">Try to edit a value</button><button class="btn sm" type="button" id="reopen"' + (m ? '' : ' disabled title="Only the master administrator can reopen"') + '>Reopen</button>';
+    var dmaOk = Store.get('dmaApproved', false), rep = Store.get('secStatus', {}), repN = Object.keys(rep).filter(function (k) { return rep[k] === 'approved'; }).length;
+    document.getElementById('lock-body').innerHTML =
+      '<tr><td><strong>Double materiality</strong></td><td>When the DMA is approved</td><td>Scores, thresholds and the list of material topics</td><td>' + (dmaOk ? '<span class="badge ok">Locked</span><span class="sub">Approved by Daniel Moore</span>' : '<span class="badge info">Open</span>') + '</td><td></td></tr>' +
+      '<tr><td><strong>Data collection</strong></td><td class="num">28 Feb 2029</td><td>All datapoints for FY2028</td><td>' + status + '</td><td class="act">' + act + '</td></tr>' +
+      '<tr><td><strong>Report drafting</strong></td><td>As each chapter is approved</td><td>The statement text, chapter by chapter</td><td>' + (repN ? '<span class="badge info">' + repN + ' section' + (repN === 1 ? '' : 's') + ' locked</span>' : '<span class="badge plain">Not started</span>') + '</td><td class="act"><a class="btn sm ghost" href="report-editor.html">Open the editor</a></td></tr>' +
+      '<tr class="dim"><td>FY2027, every step</td><td class="num">31 May 2028</td><td>FY2027 datapoints and statement (comparatives)</td><td><span class="badge ok">Locked</span></td><td></td></tr>';
+    document.getElementById('lock-msg').innerHTML = l && !ro && !m ? '<p class="muted" style="font-size:12.5px;padding:0 18px 14px">' + icon('lock', 'sm') + ' Reopen is disabled: only the master administrator can reopen locked data.</p>' : '';
+    var h = Store.get('relockLog', []).concat([{ t: '31 May 2028', ev: 'Locked', scope: 'FY2027, whole period', why: 'Assurance sign-off', by: 'Sarah Collins' }]);
+    document.getElementById('rl-body').innerHTML = h.map(function (x) { return '<tr><td class="num">' + x.t + '</td><td>' + x.ev + '</td><td>' + esc(x.scope) + '</td><td>' + esc(x.why) + '</td><td>' + x.by + '</td></tr>'; }).join('');
+  }
+
+  /* ---------- Control register (FR-052) with the delegation and escalation exception report (FR-056 US-2).
+     Backups and delegation themselves are set up in Users and roles (Flavia, 25 Nov). ---------- */
+  var regF = 'all';
+  var REGF = [['all', 'All events'], ['de', 'Delegations and escalations'], ['blk', 'Blocked actions']];
+  function renderBk() {
+    document.getElementById('reg-f').innerHTML = REGF.map(function (f) { return '<button class="chip" type="button" data-regf="' + f[0] + '" aria-pressed="' + (regF === f[0]) + '">' + f[1] + '</button>'; }).join('');
+    var rows = Store.get('ctrlReg', []).concat(REG0).filter(function (r) { return regF === 'all' || (regF === 'de' ? /Delegation|Escalation/.test(r.ev) : /Blocked/.test(r.ev)); });
+    document.getElementById('reg-body').innerHTML = rows.length ? rows.map(function (r) {
+      return '<tr><td class="num">' + r.t + '</td><td><span class="badge ' + (/Blocked/.test(r.ev) ? 'bad' : /Send-back|Return|Escalation|Reopen/.test(r.ev) ? 'warn' : /Approv|Sign-off|Lock/.test(r.ev) ? 'ok' : 'plain') + '">' + r.ev + '</span></td><td>' + esc(r.item) + '</td><td>' + r.by + '</td><td>' + esc(r.d) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted">Nothing recorded yet.</td></tr>';
+  }
+
+  render(); renderOv(); renderLock(); renderBk();
+
+  function err(id, msg) { var el = document.getElementById(id); if (el) el.innerHTML = '<p class="err-msg" role="alert">' + msg + '</p>'; }
+  function approveOne(id, cm) {
+    var r = q(id); st[id] = 'ok'; meta[id] = { by: 'Sarah Collins', at: now(), cm: cm || '' }; Store.set('apState', st); Store.set('apMeta', meta);
+    reg('Approval', r[1] + ' ' + r[2] + ' (' + r[4] + ')', (cm ? '“' + cm + '” · ' : '') + 'Value confirmed and locked; reviewed by ' + r[6]);
+    mail(r[5], 'Approval and lock confirmation', r[1] + ' ' + r[2] + ' approved');
+  }
+  function returnOne(id, cm, bulk) {
+    var r = q(id); st[id] = 'back'; meta[id] = { by: 'Sarah Collins', at: now(), cm: cm }; Store.set('apState', st); Store.set('apMeta', meta);
+    reg('Send-back', r[1] + ' ' + r[2] + ' (' + r[4] + ')', '“' + cm + '”' + (bulk ? ' · bulk send-back' : '') + '; ' + r[5] + ' notified');
+    mail(r[5], 'Revision request', r[1] + ': ' + cm);
+  }
+  document.querySelectorAll('.filters select').forEach(function (s) {
+    s.addEventListener('change', function () { F = { std: document.getElementById('q-f').value, ent: document.getElementById('q-ent').value, who: document.getElementById('q-who').value, flag: document.getElementById('q-flag').value, st: document.getElementById('q-st').value }; render(); });
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'all') { Q.forEach(function (r) { if (!st[r[0]] && approvable(r) && shown(r)) sel[r[0]] = e.target.checked; }); render(); return; }
+    var s = e.target.closest('[data-sel]'); if (s) { sel[s.getAttribute('data-sel')] = s.checked; render(); return; }
+    if (e.target.id === 'lock-as') { renderLock(); }
+  });
+  document.addEventListener('click', function (e) {
+    var t;
+    /* Bulk approve (FR-014): items with an open exception are excluded, each approval is logged on its own. */
+    if (e.target.closest('#bulk')) {
+      var ids = Object.keys(sel).filter(function (k) { return sel[k]; });
+      var skip = ids.filter(function (k) { return excOpen(q(k)); }), go = ids.filter(function (k) { return skip.indexOf(k) < 0; });
+      go.forEach(function (k) { approveOne(k, ''); }); sel = {};
+      UI.log('Approval', 'Bulk approval of ' + go.length + ' datapoints', 'Filter: ' + (F.std || 'all topics') + '; each datapoint logged separately');
+      document.getElementById('q-msg').innerHTML = skip.length ? '<div class="banner warn" style="margin:0 18px 12px">' + icon('alert') + '<div class="grow"><strong>' + skip.length + ' item not approved</strong><p>' + skip.map(function (k) { return q(k)[1] + ' ' + q(k)[2] + ', ' + q(k)[4]; }).join('; ') + ' has an open exception. Explain or resolve it in Checks first.</p></div><a class="btn sm" href="review.html#t-issues">Open Checks</a></div>' : '';
+      render();
+      UI.toast(go.length + ' datapoint' + (go.length === 1 ? '' : 's') + ' approved and locked' + (skip.length ? '; ' + skip.length + ' excluded' : '') + '.'); return;
+    }
+    if (e.target.closest('#bulk-back')) {
+      var n = Object.keys(sel).filter(function (k) { return sel[k]; }).length;
+      UI.openModal({ eyebrow: 'Bulk send-back', title: 'Return ' + n + ' datapoint' + (n === 1 ? '' : 's') + ' for correction', sub: 'Each submitter gets your comment by email, with a link to the datapoint. Status shows rework.',
+        body: '<div class="field"><label for="bk-cm">Comment for all selected datapoints (required)</label><textarea class="input" id="bk-cm" rows="3"></textarea><div id="bk-err"></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bkb-ok">Return datapoints</button>' });
+      return;
+    }
+    if (e.target.closest('#bkb-ok')) {
+      var cm = document.getElementById('bk-cm').value.trim();
+      if (!cm) { err('bk-err', 'A comment is required so each submitter knows what to fix.'); return; }
+      var bids = Object.keys(sel).filter(function (k) { return sel[k]; });
+      bids.forEach(function (k) { returnOne(k, cm, true); }); sel = {};
+      UI.closeLayer(); render(); UI.toast(bids.length + ' datapoint' + (bids.length === 1 ? '' : 's') + ' returned. Each submitter has been notified.'); return;
+    }
+    if ((t = e.target.closest('[data-open]'))) {
+      var r = q(t.getAttribute('data-open')), m = meta[r[0]] || {}, exc = excOpen(r);
+      UI.openDrawer({ eyebrow: r[3] + ' · ' + r[4], title: r[2], sub: r[1] + ' ' + (NAMES[r[1]] || '') + ' · ' + 'approver: ' + (r[7] === 'sod' ? 'Daniel Moore (you submitted it)' : 'you, backup Aisha Khan') + (r[8] ? ' · ' + r[8] : ''),
+        body: (exc ? '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>Open exception: Benelux gas was reported in cubic metres</strong><p>Approval is blocked until the exception is explained or resolved in Checks.</p></div><a class="btn sm" href="review.html#t-issues">Open</a></div>' : '') +
+          '<ol class="timeline"><li class="past"><span class="date">10 Feb 09:40</span><span class="rail"></span><div class="what"><strong>Submitted</strong><p>' + r[5] + '</p></div></li>' +
+          (m.resub ? '<li class="past"><span class="date">' + m.resub + '</span><span class="rail"></span><div class="what"><strong>Resubmitted after rework</strong><p>' + r[5] + '</p></div></li>' : '') +
+          '<li class="past"><span class="date">14 Feb 15:10</span><span class="rail"></span><div class="what"><strong>Reviewed</strong><p>' + r[6] + ': checks passed' + (r[7] === 'flag' ? '; +34% travel explained' : '') + ' · quality ' + r[9] + '</p></div></li>' +
+          '<li><span class="date">Now</span><span class="rail"></span><div class="what"><strong>Approval</strong><p>Approve to confirm the value is correct, or return it with a comment</p></div></li></ol>' +
+          '<div class="field"><label for="cm">Comment (required to return; optional when approving)</label><textarea class="input" id="cm" rows="3" placeholder="What needs fixing, or a note for the record"></textarea></div>' +
+          '<a class="btn sm ghost" href="' + dpHref(r[1], r[10]) + '" style="justify-self:start">' + icon('eye', 'sm') + 'Open the datapoint</a>',
+        foot: (r[7] === 'sod' ? '<button class="btn ghost" type="button" data-sodok="' + r[0] + '">Daniel Moore approved (demo)</button>' : '') + '<button class="btn" type="button" data-back="' + r[0] + '">Return for correction</button><button class="btn primary" type="button" data-one="' + r[0] + '">Approve</button>' });
+      return;
+    }
+    if ((t = e.target.closest('[data-one]'))) {
+      var id = t.getAttribute('data-one'), r1 = q(id);
+      if (r1[7] === 'sod') { reg('Blocked self-approval', r1[1] + ' ' + r1[2], 'Sarah Collins submitted this datapoint; Daniel Moore must approve it'); UI.toast('Blocked: you submitted this datapoint, so Daniel Moore approves it.'); renderBk(); return; }
+      if (excOpen(r1)) { reg('Blocked approval', r1[1] + ' ' + r1[2] + ' (' + r1[4] + ')', 'Open exception not yet resolved'); UI.toast('Blocked: resolve the open exception in Checks first.'); renderBk(); return; }
+      var c0 = document.getElementById('cm'); approveOne(id, c0 ? c0.value.trim() : '');
+      UI.closeLayer(); render(); renderBk(); UI.toast('Approved and locked.'); return;
+    }
+    if ((t = e.target.closest('[data-sodok]'))) {
+      var sid = t.getAttribute('data-sodok'), r2 = q(sid); meta[sid] = { by: 'Daniel Moore', at: now(), sodOk: true }; Store.set('apMeta', meta);
+      reg('Approval', r2[1] + ' ' + r2[2], 'Approved by Daniel Moore (segregation of duties)', 'Daniel Moore');
+      UI.closeLayer(); render(); renderBk(); UI.toast('Daniel Moore approved ' + r2[1] + '.'); return;
+    }
+    if ((t = e.target.closest('[data-back]'))) {
+      var c = document.getElementById('cm'); if (!c.value.trim()) { c.focus(); UI.toast('Add a comment so the submitter knows what to fix.'); return; }
+      var bid = t.getAttribute('data-back'); returnOne(bid, c.value.trim(), false);
+      UI.closeLayer(); render(); renderBk(); UI.toast('Returned to ' + q(bid)[5] + ' with your comment. They have been notified.'); return;
+    }
+    if ((t = e.target.closest('[data-resub]'))) {
+      var rid = t.getAttribute('data-resub'), r3 = q(rid); delete st[rid]; meta[rid] = { resub: now() }; Store.set('apState', st); Store.set('apMeta', meta);
+      reg('Submission', r3[1] + ' ' + r3[2] + ' (' + r3[4] + ')', 'Resubmitted after rework', r3[5]);
+      render(); renderBk(); UI.toast(r3[5] + ' resubmitted it. It is back in your queue.'); return;
+    }
+    if ((t = e.target.closest('[data-sign]'))) {
+      var dr = t.getAttribute('data-sign'), so = Store.get('signOff', {}), who = Q.some(function (x) { return x[1] === dr && x[7] === 'sod'; }) ? 'Daniel Moore' : 'Sarah Collins';
+      so[dr] = { by: who, at: now() }; Store.set('signOff', so);
+      reg('Sign-off', dr + ' ' + (NAMES[dr] || ''), 'FY2028; all datapoints approved', who);
+      renderSign(); renderBk(); UI.toast(dr + ' signed off for FY2028.'); return;
+    }
+    /* Changes to approved data */
+    if ((t = e.target.closest('[data-ov]'))) {
+      var p = t.getAttribute('data-ov').split('|'), os = Store.get('ovState', {}); os[p[0]] = p[1]; Store.set('ovState', os);
+      var o = ovList().filter(function (x) { return x.id === p[0]; })[0];
+      reg(p[1] === 'ok' ? 'Approved a change' : 'Rejected a change', o.item, o.type + ': ' + o.ch + ' · reason: ' + o.why + ' · evidence: ' + o.ev);
+      renderOv(); renderBk(); UI.toast(p[1] === 'ok' ? 'Change approved. The original value is kept in the history.' : 'Change rejected. The approved value stays.'); return;
+    }
+    if (e.target.closest('#ov-new')) {
+      UI.openModal({ eyebrow: 'Change to an approved datapoint', title: 'Request a change', sub: 'It goes to the approver of the original value and takes effect only once approved.',
+        body: '<div class="form-grid"><div class="field"><label for="ov-i">Datapoint</label><select class="select" id="ov-i"><option>E1-6 Gross Scope 1 GHG emissions, group</option><option>S1-9 Gender distribution in top management, group</option><option>G1-6 Average number of days to pay an invoice, group</option></select></div>' +
+          '<div class="field"><label for="ov-t">Type</label><select class="select" id="ov-t"><option>Value</option><option>Metadata</option><option>Narrative</option></select></div>' +
+          '<div class="field"><label for="ov-b">Before</label><input class="input" id="ov-b" value="412 tCO₂e" disabled></div><div class="field"><label for="ov-a">After</label><input class="input" id="ov-a" value="415 tCO₂e"></div></div>' +
+          '<div class="field"><label for="ov-r">Reason (required)</label><textarea class="input" id="ov-r" rows="2"></textarea></div>' +
+          '<div class="field"><label for="ov-e">Evidence (required)</label><select class="select" id="ov-e"><option value="">Choose…</option><option>Corrected meter read (PDF)</option><option>Supplier statement</option><option>Upload a file…</option></select></div><div id="ov-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ov-save">Send for approval</button>' });
+      return;
+    }
+    if (e.target.closest('#ov-save')) {
+      var why = document.getElementById('ov-r').value.trim(), ev = document.getElementById('ov-e').value;
+      if (!why || !ev) { err('ov-err', 'Cannot save: every change to an approved datapoint needs a reason and evidence.' + (!why ? ' Add a reason.' : '') + (!ev ? ' Choose the evidence.' : '')); return; }
+      var ex = Store.get('ovExtra', []), nid = 'o' + (4 + ex.length);
+      ex.push({ id: nid, item: document.getElementById('ov-i').value, type: document.getElementById('ov-t').value, ch: document.getElementById('ov-b').value + ' → ' + document.getElementById('ov-a').value, why: why, ev: ev, by: 'Sarah Collins' });
+      Store.set('ovExtra', ex);
+      reg('Change requested', ex[ex.length - 1].item, ex[ex.length - 1].ch + ' · reason: ' + why + ' · evidence: ' + ev);
+      UI.closeLayer(); renderOv(); renderBk(); UI.toast('Change sent for approval. Nothing changes until it is approved.'); return;
+    }
+    /* Locks */
+    if (e.target.closest('#lock')) { Store.set('locked', true); renderLock(); reg('Lock', 'FY2028 datapoints, data collection step', 'Changes now need a reopening by the master administrator'); renderBk(); UI.toast('FY2028 datapoints locked.'); return; }
+    if (e.target.closest('#lock-try')) { UI.toast('Locked: FY2028 data cannot be edited. The master administrator can reopen it with a reason.'); return; }
+    if (e.target.closest('#reopen')) {
+      if (!isMaster()) { UI.toast('Only the master administrator can reopen.'); return; }
+      UI.openModal({ eyebrow: 'Controlled reopening · master administrator', title: 'Reopen FY2028 data', sub: 'The reason, scope and every change made while open are logged. Re-lock when done.',
+        body: '<div class="field"><label for="rr">Reason (required)</label><textarea class="input" id="rr" rows="3">Iberia Q4 fleet fuel arrived after the lock.</textarea></div><div class="field"><label for="rs">Scope</label><select class="select" id="rs"><option>Kestrel Iberia SL, E1-6 only</option><option>Whole period</option></select></div><div id="rr-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="reopen-ok">Reopen</button>' });
+      return;
+    }
+    if (e.target.closest('#reopen-ok')) {
+      var rr = document.getElementById('rr').value.trim(), rs = document.getElementById('rs').value;
+      if (!rr) { err('rr-err', 'A reason is required to reopen locked data.'); return; }
+      Store.set('reopened', { scope: rs, why: rr, by: 'Sarah Collins', at: now() }); Store.set('reopenAsked', true);
+      var hl = Store.get('relockLog', []); hl.unshift({ t: now(), ev: 'Reopened', scope: rs, why: rr, by: 'Sarah Collins (master administrator)' }); Store.set('relockLog', hl);
+      reg('Reopen', 'FY2028 data: ' + rs, rr);
+      UI.closeLayer(); renderLock(); renderBk(); UI.toast('Reopened: ' + rs + '. Re-lock when the correction is made.'); return;
+    }
+    if (e.target.closest('#relock')) {
+      var ch = (Store.get('ovState', {}).o1 === 'ok') ? ['E1-6 Scope 1, Kestrel Iberia: 33.0 → 35.4 tCO₂e · reason: Q4 fleet fuel received · approved by Sarah Collins'] : [];
+      UI.openModal({ eyebrow: 'Re-lock', title: 'Re-lock FY2028 data', sub: 'Changes made while reopened are logged with their reason and approver.',
+        body: ch.length ? '<ul style="margin:0;padding-left:18px;font-size:13px">' + ch.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="font-size:13px">No changes were approved while the data was open.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="relock-ok">Re-lock</button>' });
+      return;
+    }
+    if (e.target.closest('#relock-ok')) {
+      var ro = Store.get('reopened', null), n2 = Store.get('ovState', {}).o1 === 'ok' ? 1 : 0;
+      Store.set('reopened', null);
+      var hl2 = Store.get('relockLog', []); hl2.unshift({ t: now(), ev: 'Re-locked', scope: ro ? ro.scope : '', why: n2 + ' change' + (n2 === 1 ? '' : 's') + ' made, each with reason and approver', by: 'Sarah Collins' }); Store.set('relockLog', hl2);
+      reg('Lock', 'FY2028 data re-locked', n2 + ' change(s) logged with reason and approver');
+      UI.closeLayer(); renderLock(); renderBk(); UI.toast('FY2028 data locked again.'); return;
+    }
+    /* Control register filter */
+    if ((t = e.target.closest('[data-regf]'))) { regF = t.getAttribute('data-regf'); renderBk(); return; }
+    /* How approval works: the informative part opens on request (Flavia, 25 Nov) */
+    if (e.target.closest('#how')) {
+      UI.openDrawer({ eyebrow: 'Approvals', title: 'How approval works', sub: 'The same path for every datapoint',
+        body: '<div class="states"><span class="s">Draft<small>Contributor</small></span>›<span class="s">Submitted<small>Contributor</small></span>›<span class="s">Reviewed<small>Disclosure owner</small></span>›<span class="s on">Approved<small>Approver, never the submitter</small></span>›<span class="s">Signed off<small>Per disclosure</small></span>›<span class="s">Locked<small>When the step closes</small></span></div>' +
+          '<ul style="margin:0;padding-left:18px;font-size:13px;display:grid;gap:6px"><li>Only datapoints that passed <a href="review.html">Checks</a> reach you. An open exception blocks approval.</li><li>Nobody approves their own datapoint: you submitted E1-1, so Daniel Moore approves it.</li><li>An approved datapoint is locked. A change needs a reason, evidence and the original approver.</li><li>Every action is in the control register and the <a href="audit.html">audit trail</a>.</li></ul>',
+        foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+      return;
+    }
+  });
+})();
+</script>
+</body>
+</html>

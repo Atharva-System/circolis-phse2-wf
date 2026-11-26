@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Statement editor · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body[data-page="report-editor"] .page { max-width: none; }
+  html { scroll-padding-top: 170px; scroll-padding-bottom: 24px; }
+  @media (max-width: 960px) { html { scroll-padding-top: 72px; } }
+  .ed { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px 16px; align-items: start; }
+  .ed-out { grid-column: 1 / -1; padding: 6px 8px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ed-out .label { flex: none; }
+  .ed-out .outline { display: flex; gap: 4px; overflow-x: auto; min-width: 0; }
+  .ed-out .outline button { white-space: nowrap; flex: none; }
+  .ed-out .outline button .badge { font-size: 10.5px; padding: 0 7px; }
+  .ed-doc { min-width: 0; display: grid; }
+  /* Toolbar */
+  .ed-chrome { position: sticky; top: 57px; z-index: 6; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; }
+  .menubar { display: flex; gap: 2px; align-items: center; padding: 4px 8px 2px; flex-wrap: wrap; }
+  .menubar > div { position: relative; }
+  .menubar .mb { font: inherit; font-size: 12.5px; color: var(--ink); background: none; border: 0; border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+  .menubar .mb:hover, .menubar .mb[aria-expanded="true"] { background: var(--surface-2); }
+  .menu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 30; min-width: 230px; max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; display: grid; }
+  .menu button { display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-size: 13px; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+  .menu button:hover { background: var(--surface-2); }
+  .menu button.on::after { content: "✓"; margin-left: auto; color: var(--ok); font-weight: 600; }
+  .ribbon { display: flex; flex-wrap: wrap; gap: 4px 0; align-items: stretch; padding: 4px 6px 6px; border-top: 1px solid var(--line); }
+  .ribbon .grp { display: flex; gap: 2px; align-items: stretch; padding: 0 6px; border-right: 1px solid var(--line); }
+  .ribbon .grp:last-child { border-right: 0; }
+  .rb { display: inline-grid; justify-items: center; align-content: center; gap: 3px; min-width: 42px; padding: 4px 5px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink); font: inherit; font-size: 10.5px; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+  /* One-row toolbar at laptop width (26 Nov): compact labels and spacing */
+  .ribbon .rb { font-size: 11px; min-width: 38px; padding: 4px 4px; }
+  .ribbon .grp { padding: 0 4px; }
+  .ed { grid-template-columns: minmax(0, 1fr) 300px; }
+  .rb:hover { background: var(--surface-2); border-color: var(--line); }
+  .rb .gl { font-size: 14px; line-height: 16px; font-family: var(--serif); }
+  .rb .ic { width: 16px; height: 16px; }
+  .rb-sel .select { height: 26px; padding: 0 6px; font-size: 12px; width: auto; }
+  .rb-sw input { width: 30px; height: 18px; appearance: none; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; margin: 0; }
+  .rb-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); transition: left .15s; }
+  .rb-sw input:checked { background: var(--brand); }
+  .rb-sw input:checked::after { left: 15px; }
+  .menubar .saved { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; padding-right: 4px; }
+  .doc-title { display: grid; gap: 4px; border-bottom: 3px solid #1f4a2f; padding-bottom: 14px; font-family: var(--font); }
+  .doc-title .kicker { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #1f4a2f; }
+  .doc-title h1 { color: #14201a; font-size: 26px; }
+  .doc-title p { color: #5c6560; font-size: 12.5px; margin: 0; }
+  /* Authorship view: text underlined in the colour of its last author; tracked changes tinted */
+  .sec-body[data-au="Sarah Collins"], [data-by="Sarah Collins"] { --au: #1f8a70; }
+  .sec-body[data-au="Tom Reid"], [data-by="Tom Reid"] { --au: #b0479a; }
+  .sec-body[data-au="Priya Shah"], [data-by="Priya Shah"] { --au: #3b6fc4; }
+  .sec-body[data-au="Leah Grant"], [data-by="Leah Grant"] { --au: #d9822b; }
+  .sec-body .ai-para { --au: #7c5cd6; }
+  .ed.authorship .sec-body p, .ed.authorship .sec-body li, .ed.authorship .sec-body h3, .ed.authorship .sec-body h4 { text-decoration: underline; text-decoration-color: var(--au, #8a9099); text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+  .ed.authorship ins.tc { background: color-mix(in srgb, var(--au) 22%, transparent); color: inherit; text-decoration-color: var(--au); }
+  .ed.authorship del.tc { background: color-mix(in srgb, var(--au) 14%, transparent); color: inherit; text-decoration-color: var(--au); }
+  .au { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--ink-strong); font-size: 12.5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .au-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .h-month { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .hist li.ms .when { color: var(--ink-strong); font-weight: 600; }
+  .cell-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: 12.5px; }
+  .cell-v { font-size: 22px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .cell-box dl.lk { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 12.5px; }
+  .cell-box dl.lk dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; margin-top: 6px; }
+  .cell-box dl.lk dd { margin: 0; overflow-wrap: anywhere; }
+  button.lnk { text-align: left; font: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--ink); display: grid; gap: 3px; }
+  button.lnk:hover, button.lnk.on { border-color: var(--info); background: var(--info-soft); }
+  .fld.sel { box-shadow: 0 0 0 2px #2c5a88; }
+  .tb { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tb:hover { background: var(--surface-2); border-color: var(--line); }
+  .tb:disabled { opacity: .4; cursor: not-allowed; }
+  .tb.txt { font-weight: 500; font-size: 12.5px; gap: 6px; grid-auto-flow: column; }
+  /* Document page: the customer's brand template */
+  .ed-page { background: var(--doc-bg); color: var(--doc-ink); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r) var(--r); padding: 40px 48px; display: grid; gap: 36px; font-family: var(--serif); font-size: 15px; line-height: 1.7; min-width: 0; }
+  .sec { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 170px; }
+  .sec-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 16px; flex-wrap: wrap; border-bottom: 2px solid #1f4a2f; padding-bottom: 8px; font-family: var(--font); }
+  .sec-h .kicker { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #1f4a2f; }
+  .sec-h h2 { color: #14201a; font-size: 22px; }
+  .sec-h .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sec .lockbar { font-family: var(--font); }
+  .sec .lockbar .btn { margin-left: auto; }
+  .sec .banner { font-family: var(--font); }
+  .sec-body { display: grid; gap: 12px; outline: none; border-radius: 6px; padding: 6px 8px; margin: 0 -8px; min-width: 0; overflow-wrap: anywhere; }
+  .sec-body[contenteditable="true"]:focus { box-shadow: 0 0 0 2px #cfe0d5; }
+  .sec-body[contenteditable="false"] { cursor: default; }
+  .sec.locked .sec-body { background: #f6f7f6; }
+  .sec-body h3, .sec-body h4 { font-family: var(--font); color: #14201a; font-size: 16px; margin: 6px 0 0; }
+  .sec-body h4 { font-size: 14px; }
+  .sec-body p, .sec-body ul, .sec-body ol { margin: 0; }
+  .sec-body table { width: 100%; border-collapse: collapse; font-family: var(--font); font-size: 12.5px; }
+  .sec-body th, .sec-body td { padding: 7px 8px; border-bottom: 1px solid #d9ddd9; text-align: left; color: #22262c; }
+  .sec-body th { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #5c6560; border-bottom: 2px solid #1f4a2f; }
+  .sec-body td.r, .sec-body th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .sec-body tr.tot td { font-weight: 600; border-top: 2px solid #1f4a2f; }
+  .sec-body .dp { font-family: var(--mono); font-size: 10px; font-weight: 600; color: #1f4a2f; background: #e6f1ea; border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: middle; }
+  .tblx { overflow-x: auto; }
+  .live { border: 1px solid #d9ddd9; border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; }
+  .live .lt-h { font-family: var(--font); font-size: 11.5px; color: #5c6560; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sec-f { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-family: var(--font); }
+  .sec-f .muted { font-size: 12.5px; }
+  /* Linked figures: locked fields from approved data */
+  .fld { display: inline; font-family: var(--font); font-size: .86em; font-weight: 600; color: #14201a; background: #eef1f3; border-bottom: 1.5px solid #1f4a2f; border-radius: 3px; padding: 1px 5px; cursor: pointer; white-space: nowrap; }
+  .fld:hover, .fld:focus-visible { background: #e1e6ea; outline: none; }
+  .fld.chg { background: #fff0d9; color: #7a4800; border-bottom-color: #9a5b00; }
+  .fld.pend { background: #fff; color: #7a4800; border: 1px dashed #9a5b00; }
+  /* AI drafts: violet outline, never a fill */
+  .ai-para { border: 1px dashed #cdbff3; box-shadow: inset 3px 0 0 #7c5cd6; border-radius: 8px; padding: 10px 12px 12px 14px; display: grid; gap: 8px; }
+  .ai-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-family: var(--font); user-select: none; }
+  .ai-bar .grow { flex: 1; }
+  .ai-bar .ai-tag { color: #5a3fb0; border-color: #cdbff3; }
+  /* Tracked changes and comments */
+  ins.tc { background: #e2f3e8; color: #17603a; text-decoration: underline; text-decoration-thickness: 1px; }
+  del.tc { background: #fde9e7; color: #a3261a; text-decoration: line-through; }
+  mark.cmt { background: #e6eef8; color: inherit; border-bottom: 2px solid #2c5a88; padding: 0 1px; }
+  mark.cmt.on { background: #cfe0f4; }
+  .ed.no-marks ins.tc { background: none; color: inherit; text-decoration: none; }
+  .ed.no-marks del.tc { display: none; }
+  /* Side panel */
+  .ed-side { position: sticky; top: 72px; display: grid; gap: 0; max-height: calc(100vh - 90px); overflow: auto; }
+  .ed-side .tabs { padding: 0 6px; }
+  .ed-side .tabs { gap: 0; }
+  .ed-side .tabs button { padding: 10px 5px; font-size: 12px; }
+  .ed-side .tabs .badge { font-size: 10px; padding: 0 5px; }
+  .ed-side .tabs .badge::before { display: none; }
+  .ed-side .pan { padding: 12px 14px; display: grid; gap: 10px; align-content: start; }
+  .ed-side .scope { font-size: 12px; color: var(--muted); }
+  .thr { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; font-size: 12.5px; cursor: pointer; }
+  .thr.res { opacity: .6; }
+  .thr .q { border-left: 3px solid #2c5a88; padding-left: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .thr .who { font-weight: 600; color: var(--ink-strong); }
+  .thr .when, .chg-it .when { color: var(--muted); font-size: 11.5px; }
+  .thr .rep { border-top: 1px solid var(--line); padding-top: 6px; }
+  .thr .row { gap: 6px; }
+  .chg-it { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; font-size: 12.5px; overflow-wrap: anywhere; }
+  .chg-it:first-of-type { border-top: 0; padding-top: 0; }
+  .chg-it .txt { font-family: var(--serif); font-size: 13.5px; }
+  .lnk .v { font-weight: 600; color: var(--ink-strong); }
+  .lnk .s { color: var(--muted); font-size: 12px; }
+  .lnk dl.lk { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; font-size: 12px; }
+  .lnk dl.lk dt { color: var(--muted); }
+  .lnk dl.lk dd { margin: 0; color: var(--ink); }
+  @media (max-width: 640px) { .lnk dl.lk { grid-template-columns: minmax(0, 1fr); } .lnk dl.lk dd { margin-bottom: 4px; } }
+  .presence { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .presence .av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; background: var(--neutral-soft); color: var(--ink-strong); border: 1.5px solid var(--surface); }
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12.5px; }
+  .hist li { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .hist li:first-child { border-top: 0; padding-top: 0; }
+  .hist .when { color: var(--muted); font-size: 11.5px; }
+  .tpl { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .tpl .select { width: auto; max-width: 100%; }
+  @media (max-width: 1180px) {
+    .ed { grid-template-columns: minmax(0, 1fr); }
+    .ed-side { position: static; max-height: none; }
+  }
+  @media (max-width: 960px) {
+    .ed-chrome { position: static; }
+    .ed-out .label { display: none; }
+  }
+  @media (max-width: 640px) {
+    .ed-page { padding: 24px 16px; }
+    .ribbon .grp { border-right: 0; padding: 0 2px; }
+    .rb { min-width: 44px; }
+    .tpl { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body data-page="report-editor">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 5 of 5 · Sustainability statement FY2028 · <span id="ver">draft 1</span></div>
+          <h1>Statement editor</h1>
+          <p class="sub">Write and edit the statement. Figures stay linked to approved data, and every change is recorded with a name and a time.</p>
+          <div data-reqs="FR-016,FR-015,FR-017"></div>
+          <p class="muted detail" style="font-size:12.5px">The brand template sets the fonts, colours and styles from Kestrel’s brand guidelines. Several people can work in the statement at once; each chapter is locked to one editor at a time, and every edit autosaves.</p>
+          <p class="muted detail" style="font-size:12.5px" data-optional="EXT-08">AI first drafts are optional. The editor, linked figures, chapter locks, tracked changes, comments and approval are in the pilot.</p>
+        </div>
+        <div class="row" id="head-actions">
+          <a class="btn" href="report.html" id="ed-close" data-icon="back" title="Every edit is already saved">Close editor</a>
+          <label class="tpl detail">Template <select class="select" id="tpl" aria-label="Brand template"><option>Kestrel brand template 2028 · v2 · approved</option><option disabled>Kestrel brand template 2029 · v3 · not approved</option></select></label>
+          <a class="btn" href="report-preview.html" data-icon="eye">Preview</a>
+          <button class="btn primary" type="button" id="export" data-icon="download">Download .docx</button>
+        </div>
+      </div>
+
+      <div id="ed-root"></div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
+  var ME = D.USER.name, APPROVER = 'Daniel Moore';
+  var root = document.getElementById('ed-root');
+
+  /* ---------- Empty states: new reporting year, or no draft yet ---------- */
+  if (UI.isNew && UI.isNew()) {
+    document.getElementById('head-actions').hidden = true;
+    root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('cal') + '</span><h2>Nothing here yet for ' + UI.cycleFy() + '</h2><p>The statement for reporting year 2029 can be edited once its report draft is generated.</p>' +
+      '<div class="row"><a class="btn primary" href="dashboard.html">Open the 2029 checklist' + icon('arrow', 'sm') + '</a><button class="btn" type="button" data-year="FY2028">Back to 2028 (work in progress)</button></div></section>';
+    return;
+  }
+  if (!Store.get('reportGenerated', false)) {
+    document.getElementById('head-actions').hidden = true;
+    root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft to edit yet</h2><p>Generate the report first. Circolis then builds the statement from the approved data, and you edit it here.</p>' +
+      '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a></div></section>';
+    return;
+  }
+  document.getElementById('ver').textContent = 'draft ' + Store.get('reportVer', 1);
+
+  /* ---------- Linked figures (FR-015): each one points at an approved datapoint ---------- */
+  /* calc = dataset or calculation behind the figure; ev = evidence; proxy = assumptions or proxies (FR-015 US-2).
+     Methods and proxies match the notes already in the report preview. */
+  var GHG = 'Calculation run 12 Feb · GHG Protocol, financial control · DESNZ factors, IPCC AR5';
+  var FIELDS = {
+    mat: { label: 'Material topics', v: 'four', dr: 'IRO-1', calc: 'Scores and thresholds in the approved DMA FY2028', ev: 'DMA workbook and approval record', sign: 'Approved by Daniel Moore (CFO)', go: 'dma.html' },
+    s1: { label: 'Gross Scope 1 emissions', v: '412 tCO₂e', dr: 'E1-6', trace: 's1', calc: GHG, ev: 'Gas and fuel invoices; 1 validation flag reviewed', proxy: 'Iberia fleet fuel for Q4 estimated from Q1 to Q3', sign: 'Approved by Daniel Moore (CFO)' },
+    s2l: { label: 'Scope 2, location-based', v: '1,236', dr: 'E1-6', trace: 's2l', calc: GHG + ' · grid factor', ev: 'Electricity invoices', sign: 'Approved by Daniel Moore (CFO)' },
+    s2m: { label: 'Scope 2, market-based', v: '418 tCO₂e', dr: 'E1-6', trace: 's2m', calc: GHG + ' · market-based method', ev: 'REGO RG-2028-55183 and 4 invoices', sign: 'Approved by Daniel Moore (CFO)' },
+    s3c6: { label: 'Business travel (Scope 3, category 6)', v: '6,210 tCO₂e', dr: 'E1-6', trace: 's3c6', calc: 'Travel booking feed, 2,311 trips · ' + GHG, ev: 'Booking feed extract; rise explained at the data check', sign: 'Approved by Daniel Moore (CFO)' },
+    total: { label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
+    tot2: { label: 'Total GHG emissions, market-based', v: '170,682', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
+    int: { label: 'GHG intensity per net revenue', v: 'awaiting approval', dr: 'E1-6', calc: 'Total emissions ÷ net revenue', ev: 'Waiting for the final net revenue figure from Finance', sign: 'Not approved yet · owner Daniel Moore', st: 'pend' },
+    hc: { label: 'Employees at year end', v: '4,812', nv: '4,826', dr: 'S1-6', calc: 'Workday headcount', ev: 'Workday load R-2029-0210-03 on 10 Feb changed the value after it was inserted', sign: 'Approved by Priya Shah', st: 'chg' },
+    women: { label: 'Women in the workforce', v: '51%', dr: 'S1-9', calc: 'Workday headcount by gender', ev: 'Workday report', sign: 'Approved by Priya Shah' },
+    gpg: { label: 'Mean gender pay gap', v: '24.1%', dr: 'S1-16', calc: 'Payroll extract', ev: 'Payroll extract attached', sign: 'Approved by Priya Shah' },
+    cmp: { label: 'Customer complaints', v: '2,184', dr: 'S4-5', calc: 'Complaints register', ev: 'Register extract', sign: 'Approved by Leah Grant' },
+    brc: { label: 'Personal data breaches reported to the regulator', v: 'Three', dr: 'S4-5', calc: 'Data protection incident log', ev: 'Incident log extract', sign: 'Approved by Leah Grant' },
+    pay: { label: 'Average time to pay suppliers', v: '31 days', dr: 'G1-6', calc: 'NetSuite accounts payable', ev: 'AP ageing report', sign: 'Approved by Daniel Moore (CFO)' },
+    wb: { label: 'Whistle-blowing reports', v: '17', dr: 'G1-1', calc: 'SafeCall case export', ev: 'Case export', sign: 'Approved by Leah Grant' }
+  };
+  if (Store.get('stmtHcFixed', false)) { FIELDS.hc.v = FIELDS.hc.nv; FIELDS.hc.st = ''; FIELDS.hc.ev = 'Workday load R-2029-0210-03 on 10 Feb'; }
+  function F(id) {
+    var f = FIELDS[id];
+    return '<span class="fld' + (f.st ? ' ' + f.st : '') + '" contenteditable="false" data-f="' + id + '" tabindex="0" role="button" title="' + esc(f.label + ' · ' + f.dr + ' · linked to approved data. Click to trace.') + '">' + f.v + '</span>';
+  }
+  function dp(code) { return '<span class="dp" contenteditable="false">' + code + '</span>'; }
+  function ai(code, html) {
+    return '<div class="ai-para" data-ai="' + code + '"><div class="ai-bar" contenteditable="false"><span class="ai-tag">' + icon('spark', 'sm') + 'AI draft · not reviewed</span><span class="grow"></span><button class="btn sm" type="button" data-ai-acc="' + code + '">Accept</button><button class="btn sm ghost" type="button" data-ai-drop="' + code + '">Discard</button></div>' + html + '</div>';
+  }
+
+  /* ---------- Sections: one per standard in scope, with a heading per disclosure requirement ---------- */
+  var BASE_AU = { 'ESRS 2': 'Sarah Collins', E1: 'Tom Reid', S1: 'Priya Shah', S4: 'Leah Grant', G1: 'Leah Grant' };   // last author of each section (demo)
+  var TITLE = { 'ESRS 2': 'General disclosures', E1: 'Climate change', S1: 'Own workforce', S4: 'Consumers and end-users', G1: 'Business conduct' };
+  var DRAFT = {
+    'ESRS 2': function (acc) {
+      var p = '<p>The Board has overall responsibility for sustainability. Its Risk Committee reviews climate, people and conduct risks every quarter, and the CFO approves the double materiality assessment and this statement.</p>';
+      return '<h3>Role of the board and management' + dp('GOV-1') + '</h3>' + (acc ? p : ai('ESRS 2', p)) +
+        '<h3>Identifying material impacts, risks and opportunities' + dp('IRO-1') + '</h3><p>The 2028 double materiality assessment, approved by the CFO, identified ' + F('mat') + ' material topics: climate change, own workforce, consumers and end-users, and business conduct. The other topics were assessed and found not material; the reason for each is given in the index.</p>';
+    },
+    E1: function (acc) {
+      var p = '<p>In 2028 Kestrel’s gross Scope 1 emissions fell 9.5% to ' + F('s1') + '. Market-based Scope 2 emissions fell 30.6% to ' + F('s2m') + ' after London HQ moved to a renewable tariff in March 2028. <mark class="cmt" data-c="c1">Business travel rose 34% to ' + F('s3c6') + ' as in-person client renewals returned.</mark> Total market-based emissions were ' + F('total') + ', 5.7% lower than in 2027.</p>';
+      return '<h3>Gross Scope 1, 2, 3 and total GHG emissions' + dp('E1-6') + '</h3>' + (acc ? p : ai('E1', p)) +
+        '<div class="live" contenteditable="false"><div class="lt-h">' + icon('db', 'sm') + 'Table from approved data · E1-6 · updates when the data changes</div><div class="tblx"><table><thead><tr><th>tCO₂e</th><th class="r">2028</th><th class="r">2027</th><th class="r">Change</th></tr></thead><tbody>' +
+          '<tr><td>Scope 1</td><td class="r">' + F('s1').replace('412 tCO₂e', '412') + '</td><td class="r">455</td><td class="r">−9.5%</td></tr>' +
+          '<tr><td>Scope 2, location-based</td><td class="r">' + F('s2l') + '</td><td class="r">1,301</td><td class="r">−5.0%</td></tr>' +
+          '<tr><td>Scope 2, market-based</td><td class="r">' + F('s2m').replace('418 tCO₂e', '418') + '</td><td class="r">602</td><td class="r">−30.6%</td></tr>' +
+          '<tr><td>Scope 3, categories 1–7</td><td class="r">21,552</td><td class="r">23,100</td><td class="r">−6.7%</td></tr>' +
+          '<tr><td>Scope 3, category 15 investments (estimate)</td><td class="r">148,300</td><td class="r">156,900</td><td class="r">−5.5%</td></tr>' +
+          '<tr class="tot"><td>Total, market-based</td><td class="r">' + F('tot2') + '</td><td class="r">181,057</td><td class="r">−5.7%</td></tr></tbody></table></div></div>' +
+        '<h3>GHG intensity' + dp('E1-6') + '</h3><p>GHG intensity per net revenue was ' + F('int') + ' tCO₂e per £ million of net revenue.</p>';
+    },
+    S1: function (acc) {
+      var p = '<p>Kestrel employed ' + F('hc') + ' people at the end of 2028. Women make up ' + F('women') + ' of the workforce and 34% of senior management. The mean gender pay gap narrowed to ' + F('gpg') + ' (2027: 25.3%).</p>';
+      return '<h3>Characteristics of employees' + dp('S1-6') + '</h3>' + (acc ? p : ai('S1', p)) +
+        '<p>Disclosures S1-10, S1-11, S1-12 and S1-14 are omitted this year under the transition reliefs available to non-EU groups.</p>';
+    },
+    S4: function (acc) {
+      var p = '<p>Customer complaints fell 9% to ' + F('cmp') + '. ' + F('brc') + ' personal data breaches were reported to the regulator (2027: 5); none involved financial data.</p>';
+      return '<h3>Targets and performance' + dp('S4-5') + '</h3>' + (acc ? p : ai('S4', p)) + '<p>Disclosures S4-1 to S4-4 are partly omitted this year under the transition reliefs.</p>';
+    },
+    G1: function (acc) {
+      var p = '<p>Kestrel paid its suppliers in ' + F('pay') + ' on average, three days faster than in 2027. Whistle-blowing reports rose to ' + F('wb') + '<del class="tc" data-by="Leah Grant" data-at="18 Feb 2029 09:40" title="Deleted by Leah Grant · 18 Feb 2029 09:40">, which shows that staff trust the channel</del>.</p>';
+      return '<h3>Payment practices and business conduct' + dp('G1-6') + '</h3>' + (acc ? p : ai('G1', p));
+    }
+  };
+
+  // Same sections as the report page: the standards in scope after the DMA.
+  function inScope() {
+    var list = [];
+    try {
+      var ratings = Store.get('dmaRatings', {});
+      list = D.STDS.filter(function (s) {
+        if (s.always) return true;
+        var t = D.TOPICS.filter(function (x) { return x.code === s.code; })[0];
+        var r = ratings[s.code] && !ratings[s.code].ai ? ratings[s.code] : t.p;
+        return D.score(r).mat;
+      }).map(function (s) { return s.code; });
+    } catch (e) { list = []; }
+    if (!list.length) list = ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
+    return list;
+  }
+  var CODES = inScope();
+  function slug(c) { return c.replace(/\s+/g, ''); }
+
+  /* ---------- Demo state ---------- */
+  var docs = Store.get('stmtDoc', {});
+  var status = Store.get('secStatus', {});          // code -> 'review' | 'approved'
+  var comments = Store.get('stmtComments', [
+    { id: 'c1', sec: 'E1', by: 'Leah Grant', at: '18 Feb 2029 09:52', text: 'Please add that three long-haul trips to Singapore explain 22% of the rise, as recorded at the data check.', replies: [], res: false }
+  ]);
+  var history = Store.get('stmtHistory', [
+    { at: '18 Feb 2029 09:52', who: 'Leah Grant', what: 'Commented on E1' },
+    { at: '18 Feb 2029 09:40', who: 'Leah Grant', what: 'Edited G1: 1 tracked deletion' },
+    { at: '18 Feb 2029 09:10', who: 'Circolis', what: 'Draft ' + Store.get('reportVer', 1) + ' generated in the Kestrel brand template. AI text not yet reviewed' }
+  ]);
+  var leahHolds = !Store.get('stmtS4Released', false);   // S4 is being edited by Leah Grant (chapter lock)
+  var cur = CODES[0], myLock = null, showMarks = true;
+
+  function now() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function addHistory(what) { history.unshift({ at: now(), who: ME, what: what }); Store.set('stmtHistory', history.slice(0, 60)); }
+  function track() { return Store.get('stmtTrack', true); }
+  function bodyOf(code) { return document.querySelector('.sec-body[data-body="' + code + '"]'); }
+  function secOf(node) { var el = node && (node.nodeType === 1 ? node : node.parentElement); var b = el && el.closest('.sec-body'); return b ? b.getAttribute('data-body') : null; }
+  function up(node, sel) { var el = node && (node.nodeType === 1 ? node : node.parentElement); var hit = el && el.closest(sel); return hit && hit.closest('.sec-body') ? hit : null; }
+  function editable(code) { return status[code] !== 'approved' && !(code === 'S4' && leahHolds); }
+
+  /* ---------- Render ---------- */
+  function badgeFor(code) {
+    if (status[code] === 'approved') return '<span class="badge ok">Approved · locked</span>';
+    if (status[code] === 'review') return '<span class="badge info">In review</span>';
+    return '<span class="badge">Draft</span>';
+  }
+  function lockbar(code) {
+    if (status[code] === 'approved') return '<div class="lockbar">' + icon('lock', 'sm') + '<span>Approved by ' + APPROVER + ' and locked. Editing is blocked.</span></div>';
+    if (code === 'S4' && leahHolds) return '<div class="lockbar">' + icon('lock', 'sm') + '<span>Leah Grant is editing this chapter. It is read-only for you until she releases it.</span><button class="btn sm" type="button" data-ask-release>Ask to release</button></div>';
+    return '';
+  }
+  // Your own editing lock sits in the header row, so taking it does not move the text you clicked.
+  function meta(code) {
+    return badgeFor(code) + (myLock === code && editable(code) ? '<span class="badge info" title="Others see this chapter read-only">' + icon('edit', 'sm') + 'You are editing</span><button class="btn sm ghost" type="button" data-release="' + code + '">Release</button>' : '');
+  }
+  function flagBanner(code) {
+    if (code !== 'S1' || Store.get('stmtHcFixed', false)) return '';
+    return '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Flagged for review: a linked figure changed</strong><p>Employees at year end changed from 4,812 to 4,826 after the Workday load on 10 Feb.</p></div><button class="btn sm" type="button" data-open-links="S1">Review</button></div>';
+  }
+  function foot(code) {
+    if (status[code] === 'approved') return '<span class="muted">Reopening needs the approver.</span><button class="btn sm" type="button" data-toast="Only the approver can reopen a locked chapter. Reopening is recorded in the audit trail.">Request reopen</button>';
+    if (status[code] === 'review') return '<span class="muted">With ' + APPROVER + ' for approval.</span><button class="btn sm" type="button" data-back="' + code + '">Return to draft</button><button class="btn sm primary" type="button" data-approve="' + code + '">Approve and lock (demo as ' + APPROVER + ')</button>';
+    return '<button class="btn sm primary" type="button" data-submit="' + code + '">' + icon('send', 'sm') + 'Submit for review</button>';
+  }
+  function sectionHtml(code) {
+    var acc = !!Store.get('secAccepted', {})[code];
+    var body = docs[code] || (DRAFT[code] ? DRAFT[code](acc) : '<p>Draft text for this chapter, written from its checked datapoints.</p>');
+    return '<section class="sec' + (status[code] === 'approved' ? ' locked' : '') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
+      '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div><div class="meta" data-meta="' + code + '">' + meta(code) + '</div></div>' +
+      '<div data-lock="' + code + '">' + lockbar(code) + '</div>' + flagBanner(code) +
+      '<div class="sec-body" data-body="' + code + '" data-au="' + (BASE_AU[code] || '') + '" contenteditable="' + editable(code) + '" spellcheck="true" aria-label="' + esc((TITLE[code] || code) + ' text') + '">' + body + '</div>' +
+      '<div class="sec-f" data-foot="' + code + '">' + foot(code) + '</div></section>';
+  }
+  function outline() {
+    return '<div class="label" style="padding:4px 6px">Chapters</div><div class="outline">' + CODES.map(function (c) {
+      return '<button type="button" data-goto-sec="' + c + '" aria-current="' + (c === cur) + '"><span class="code">' + (c === 'ESRS 2' ? 'ESRS 2' : c) + '</span>' + badgeFor(c) + '</button>';
+    }).join('') + '</div>' +
+      '<div class="presence" title="People in this statement now" style="margin-left:auto"><span class="av">SC</span>You' + (leahHolds ? '<span class="av">LG</span>Leah Grant, editing S4' : '') + '<span class="av">TR</span>Tom Reid, viewing</div>';
+  }
+  /* Word-like chrome: a menu bar above a ribbon of icon + label buttons (Flavia's Figma, 25 Nov 2026). */
+  function rb(cmd, ic, label, title) { return '<button class="rb tb" type="button" data-cmd="' + cmd + '" title="' + (title || label) + '">' + ic + '<span>' + label + '</span></button>'; }
+  var MENUS = {
+    File: [['milestone', 'Create milestone'], ['history', 'Version history'], ['export', 'Download .docx'], ['preview', 'Preview']],
+    Edit: [['cmd:undo', 'Undo'], ['cmd:redo', 'Redo']],
+    Data: [['cmd:field', 'Link a datapoint'], ['cmd:table', 'Insert table'], ['cell', 'Linked figures in this chapter']],
+    View: [['tg:marks', 'Show changes'], ['tg:authorship', 'Authorship colours']],
+    Review: [['tg:track', 'Track changes'], ['cmd:comment', 'Comment'], ['acceptall', 'Accept all changes in this chapter'], ['submit', 'Submit this chapter for review']]
+  };
+  function toggleOn(k) { return k === 'track' ? track() : k === 'marks' ? showMarks : authorship; }
+  function menubar() {
+    return '<div class="menubar" role="menubar" aria-label="Editor menu">' + Object.keys(MENUS).map(function (m) {
+      return '<div><button class="mb" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu-open="' + m + '">' + m + '</button></div>';
+    }).join('') + '<span class="saved" id="saved" aria-live="polite">Saved</span></div>';
+  }
+  function render() {
+    root.innerHTML = '<div class="ed" id="ed">' +
+      '<nav class="card ed-out" id="ed-out" aria-label="Statement chapters">' + outline() + '</nav>' +
+      '<div class="ed-doc">' +
+        '<div class="ed-chrome">' + menubar() +
+          '<div class="ribbon" role="toolbar" aria-label="Formatting">' +
+            '<div class="grp">' + rb('undo', icon('back', 'sm'), 'Undo') + rb('redo', icon('arrow', 'sm'), 'Redo') + '</div>' +
+            '<div class="grp"><label class="rb rb-sel"><select class="select" id="tb-style" aria-label="Paragraph style"><option value="p">Body text</option><option value="h3">Heading</option><option value="h4">Subheading</option></select><span>Style</span></label>' +
+              rb('bold', '<b class="gl">B</b>', 'Bold') + rb('italic', '<i class="gl">I</i>', 'Italic') + rb('insertUnorderedList', icon('list', 'sm'), 'Bullets', 'Bulleted list') + rb('insertOrderedList', '<b class="gl">1.</b>', 'Numbers', 'Numbered list') + '</div>' +
+            '<div class="grp">' + rb('table', icon('grid', 'sm'), 'Table', 'Insert table') + rb('field', icon('link', 'sm'), 'Datapoint', 'Insert a figure linked to approved data') + '</div>' +
+            '<div class="grp">' + rb('comment', icon('chat', 'sm'), 'Comment', 'Comment on the selected text') +
+              '<label class="rb rb-sw" title="Record every insertion and deletion with name and time"><input type="checkbox" id="track"' + (track() ? ' checked' : '') + '><span>Track changes</span></label>' +
+              '<input type="checkbox" id="marks" hidden' + (showMarks ? ' checked' : '') + '></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ed-page" id="ed-page"><header class="doc-title"><div class="kicker">' + esc(D.TENANT.name) + ' · ' + esc(D.TENANT.report) + '</div><h1>Sustainability statement 2028</h1><p>Draft ' + Store.get('reportVer', 1) + ' · Kestrel brand template</p></header>' + CODES.map(sectionHtml).join('') + '</div>' +
+      '</div>' +
+      '<aside class="card pad-0 ed-side" aria-label="Document, cell, comments and changes">' +
+        '<div class="tabs" role="tablist">' +
+          '<button role="tab" type="button" id="pt-doc" data-pan="doc" aria-selected="true">Document</button>' +
+          '<button role="tab" type="button" id="pt-cell" data-pan="cell" aria-selected="false">Cell</button>' +
+          '<button role="tab" type="button" id="pt-cmt" data-pan="cmt" aria-selected="false">Comments <span class="badge plain" id="n-cmt">0</span></button>' +
+          '<button role="tab" type="button" id="pt-chg" data-pan="chg" aria-selected="false">Changes <span class="badge plain" id="n-chg">0</span></button>' +
+        '</div><div class="pan" id="pan"></div></aside>' +
+    '</div>';
+    UI.hydrate(root);
+    document.getElementById('ed').classList.toggle('no-marks', !showMarks);
+    document.getElementById('ed').classList.toggle('authorship', authorship);
+    renderPanel();
+  }
+
+  /* ---------- Side panel ---------- */
+  var pan = 'doc', draftCmt = null, cellSel = null, histAll = false, authorship = Store.get('stmtAuthorship', false);
+  function inSec(el) { return secOf(el) === cur; }
+  function changes() { var b = bodyOf(cur); return b ? Array.prototype.slice.call(b.querySelectorAll('ins.tc, del.tc')) : []; }
+  function fieldsIn(code) {
+    var b = bodyOf(code), seen = {}, out = [];
+    if (!b) return out;
+    b.querySelectorAll('.fld[data-f]').forEach(function (f) { var id = f.getAttribute('data-f'); if (!seen[id] && !f.closest('del.tc')) { seen[id] = 1; out.push(id); } });
+    return out;
+  }
+  function openComments(code) { return comments.filter(function (c) { return c.sec === code && !c.res; }); }
+  /* Authors and their colours (Authorship view). Circolis AI drafts keep the AI violet. */
+  var AUTH = { 'Sarah Collins': '#1f8a70', 'Tom Reid': '#b0479a', 'Priya Shah': '#3b6fc4', 'Leah Grant': '#d9822b', 'Daniel Moore': '#6b7280', 'Circolis': '#7c5cd6' };
+  function sw(name) { return '<span class="au"><span class="swatch" style="background:' + (AUTH[name] || '#8a9099') + '"></span>' + esc(name) + '</span>'; }
+  function ownerOf(dr) { var code = /^(BP|GOV|SBM|IRO)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; var s = D.STDS.filter(function (x) { return x.code === code; })[0]; return s ? s.owner : ''; }
+  function fstatus(f) { return f.st === 'chg' ? '<span class="badge warn">Source changed · review</span>' : f.st === 'pend' ? '<span class="badge warn">Not approved yet</span>' : '<span class="badge ok">Approved</span>'; }
+  function renderPanel() {
+    var el = document.getElementById('pan'); if (!el) return;
+    var keep = document.getElementById('cmt-new'), keepV = keep ? keep.value : '';
+    document.querySelectorAll('.ed-side [data-pan]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-pan') === pan ? 'true' : 'false'); });
+    var chs = changes(), lks = fieldsIn(cur), cms = comments.filter(function (c) { return c.sec === cur; });
+    document.getElementById('n-cmt').textContent = cms.filter(function (c) { return !c.res; }).length;
+    document.getElementById('n-chg').textContent = chs.length;
+    var head = '<div class="scope">Chapter: <strong>' + (cur === 'ESRS 2' ? 'ESRS 2' : cur) + ' · ' + (TITLE[cur] || '') + '</strong></div>';
+    var h = '';
+    if (pan === 'doc') {
+      head = '';
+      var months = {}, order = [];
+      history.forEach(function (x, i) { var m = x.at.split(' ').slice(1, 3).join(' '); if (!months[m]) { months[m] = []; order.push(m); } months[m].push(i); });
+      var shown = 0, LIMIT = histAll ? 1e9 : 6;
+      h = '<div class="row between"><h3 style="font-size:14px">History</h3><span class="row" style="gap:6px"><button class="btn sm" type="button" data-milestone>' + icon('flag', 'sm') + 'Create milestone</button><button class="btn sm ghost" type="button" title="Download the change log" aria-label="Download the change log" data-toast="Change log exported: every change with its author and time (prototype)." data-icon="download"></button></span></div>' +
+        '<label class="switch" style="justify-self:end;font-size:12.5px">Authorship <input type="checkbox" id="authorship"' + (authorship ? ' checked' : '') + '></label>' +
+        (authorship ? '<div class="au-legend">' + Object.keys(AUTH).filter(function (n) { return n !== 'Daniel Moore'; }).map(function (n) { return sw(n === 'Circolis' ? 'Circolis' : n); }).join('') + '</div><p class="muted" style="font-size:12px">Text is underlined in the colour of the person who last wrote it; tracked changes are tinted in their author’s colour. Circolis marks AI drafts.</p>' : '') +
+        order.map(function (m) {
+          var items = months[m].filter(function () { return shown++ < LIMIT; });
+          if (!items.length) return '';
+          return '<div class="h-month">' + m.replace(/^(\w+)/, function (x) { return { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }[x] || x; }) + '</div><ol class="hist">' + items.map(function (i) {
+            var x = history[i];
+            return '<li class="' + (x.ms ? 'ms' : '') + '"><span class="when">' + (x.ms ? '★ ' : '☆ ') + x.at + '</span>' + sw(x.who) + '<span>' + esc(x.what) + '</span></li>';
+          }).join('') + '</ol>';
+        }).join('') +
+        (history.length > 6 ? '<button class="btn sm ghost" type="button" data-hist-more>' + (histAll ? 'Show less' : 'Show ' + (history.length - 6) + ' more') + '</button>' : '');
+    } else if (pan === 'cell') {
+      var f = cellSel && FIELDS[cellSel];
+      h = (f ? '<div class="cell-box"><div class="row between"><span class="code">' + f.dr + '</span>' + fstatus(f) + '</div><div class="cell-v">' + (f.st === 'chg' ? f.v + ' → ' + f.nv : f.v) + '</div><div>' + esc(f.label) + '</div>' +
+          '<dl class="lk"><dt>Datapoint</dt><dd>' + f.dr + ' · ' + esc(f.label) + '</dd><dt>Data and calculation</dt><dd>' + esc(f.calc) + '</dd><dt>Evidence</dt><dd>' + esc(f.ev) + '</dd><dt>Assumptions and proxies</dt><dd>' + esc(f.proxy || 'None recorded') + '</dd><dt>Owner</dt><dd>' + esc(ownerOf(f.dr)) + '</dd><dt>Approval</dt><dd>' + esc(f.sign) + '</dd></dl>' +
+          (f.st === 'chg' && editable(cur) ? '<div class="row"><button class="btn sm primary" type="button" data-fix="' + cellSel + '">Use ' + f.nv + '</button><button class="btn sm" type="button" data-toast="Kept 4,812. A note is added for the reviewer (prototype).">Keep ' + f.v + '</button></div>' : '') +
+          (f.trace || f.go ? '<div><button class="btn sm" type="button" data-fld-open="' + cellSel + '">' + icon('eye', 'sm') + (f.trace ? 'Trace to source' : 'Open the DMA') + '</button></div>' : '') + '</div>'
+        : '<p class="muted" style="font-size:12.5px">Select a linked figure in the text to see its datapoint, source, owner and approval.</p>') +
+        head + '<div class="label">Linked figures in this chapter</div>' +
+        (lks.length ? lks.map(function (id) {
+          var g = FIELDS[id];
+          return '<button type="button" class="lnk' + (id === cellSel ? ' on' : '') + '" data-cell="' + id + '"><span class="row between"><span>' + esc(g.label) + ': <span class="v">' + (g.st === 'chg' ? g.v + ' → ' + g.nv : g.v) + '</span></span>' + fstatus(g) + '</span><span class="s">' + g.dr + ' · Evidence: ' + esc(g.ev) + ' · ' + esc(g.sign) + '</span></button>';
+        }).join('') : '<p class="muted" style="font-size:12.5px">No linked figures in this chapter.</p>');
+      head = '';
+    } else if (pan === 'cmt') {
+      h = (draftCmt ? '<div class="thr"><div class="q">' + esc(draftCmt.quote) + '</div><label class="sr" for="cmt-new">Your comment</label><textarea class="input" id="cmt-new" rows="3" placeholder="Add a comment"></textarea><div class="row"><button class="btn sm primary" type="button" data-cmt-post>Post</button><button class="btn sm" type="button" data-cmt-cancel>Cancel</button></div></div>' : '') +
+        (cms.length ? cms.map(function (c) {
+          var m = document.querySelector('mark.cmt[data-c="' + c.id + '"]');
+          return '<div class="thr' + (c.res ? ' res' : '') + '" data-thr="' + c.id + '"><div class="q">' + esc(m ? m.textContent : 'Text removed') + '</div><div>' + sw(c.by) + ' <span class="when">' + c.at + '</span></div><div>' + esc(c.text) + '</div>' +
+            c.replies.map(function (r) { return '<div class="rep">' + sw(r.by) + ' <span class="when">' + r.at + '</span><div>' + esc(r.text) + '</div></div>'; }).join('') +
+            (c.res ? '<span class="badge ok">Resolved</span>' : '<label class="sr" for="rep-' + c.id + '">Reply</label><input class="input" id="rep-' + c.id + '" placeholder="Reply"><div class="row"><button class="btn sm" type="button" data-cmt-reply="' + c.id + '">Reply</button><button class="btn sm" type="button" data-cmt-res="' + c.id + '">' + icon('check', 'sm') + 'Resolve</button></div>') + '</div>';
+        }).join('') : (draftCmt ? '' : '<p class="muted" style="font-size:12.5px">No comments in this chapter. Select text and choose Comment.</p>'));
+    } else {
+      h = chs.length ? '<div class="row"><button class="btn sm" type="button" data-ch-all="acc">Accept all</button><button class="btn sm" type="button" data-ch-all="rej">Reject all</button></div>' + chs.map(function (c, i) {
+        c.setAttribute('data-chid', i);
+        var ins = c.tagName === 'INS';
+        return '<div class="chg-it"><div><span class="badge ' + (ins ? 'ok' : 'bad') + ' plain">' + (ins ? 'Added' : 'Deleted') + '</span> ' + sw(c.getAttribute('data-by') || '') + ' <span class="when">' + esc(c.getAttribute('data-at') || '') + '</span></div><div class="txt">“' + esc(c.textContent.slice(0, 90)) + (c.textContent.length > 90 ? '…' : '') + '”</div>' +
+          (editable(cur) ? '<div class="row"><button class="btn sm" type="button" data-ch-acc="' + i + '">' + icon('check', 'sm') + 'Accept</button><button class="btn sm" type="button" data-ch-rej="' + i + '">' + icon('x', 'sm') + 'Reject</button></div>' : '') + '</div>';
+      }).join('') : '<p class="muted" style="font-size:12.5px">No tracked changes in this chapter.' + (track() ? '' : ' Track changes is off.') + '</p>';
+      h += '<p class="muted detail" style="font-size:12px">Each change keeps its author and time. The full change history goes out as a separate log with the .docx.</p>';
+    }
+    el.innerHTML = head + h;
+    var ta = document.getElementById('cmt-new'); if (ta && keepV) ta.value = keepV;
+    UI.hydrate(el);
+  }
+  var panTimer;
+  function refreshSoon() { clearTimeout(panTimer); panTimer = setTimeout(renderPanel, 250); }
+  function refreshChrome() {
+    document.querySelectorAll('[data-meta]').forEach(function (m) { m.innerHTML = meta(m.getAttribute('data-meta')); });
+    var o = document.getElementById('ed-out'); if (o) o.innerHTML = outline();
+  }
+  function setCur(code, scroll) {
+    if (!code) return;
+    var changed = code !== cur; cur = code;
+    if (changed) { draftCmt = null; var o = document.getElementById('ed-out'); if (o) o.innerHTML = outline(); renderPanel(); }
+    if (scroll) { var s = document.getElementById('sec-' + slug(code)); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
+  /* ---------- Saving, history and undo ---------- */
+  var saveTimer, edited = {}, undoStack = [], redoStack = [], lastSnap = 0, lastSnapCode = null;
+  function collect() { CODES.forEach(function (c) { var b = bodyOf(c); if (b) docs[c] = b.innerHTML; }); }
+  function saveNow() {
+    collect(); Store.set('stmtDoc', docs);
+    var d = new Date(), s = document.getElementById('saved');
+    if (s) s.textContent = 'Saved ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function scheduleSave() { var s = document.getElementById('saved'); if (s) s.textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); }
+  function markEdited(code) {
+    var se = Store.get('secEdited', {}); se[code] = true; Store.set('secEdited', se);
+    if (!edited[code]) {
+      edited[code] = true;
+      UI.log('Report', 'Edited the ' + code + ' text' + (track() ? ' with tracked changes' : ''), 'Statement editor · draft ' + Store.get('reportVer', 1));
+      addHistory('Edited ' + code + (track() ? ' (tracked changes on)' : ''));
+    }
+  }
+  function afterEdit(code) { setTimeout(function () { markEdited(code); scheduleSave(); refreshSoon(); }, 0); }
+  function snapshot(code, force) {
+    var b = bodyOf(code); if (!b) return;
+    var t = Date.now();
+    if (!force && code === lastSnapCode && t - lastSnap < 900) { lastSnap = t; return; }
+    undoStack.push({ code: code, html: b.innerHTML }); if (undoStack.length > 100) undoStack.shift();
+    redoStack = []; lastSnap = t; lastSnapCode = code;
+  }
+  function restore(from, to) {
+    var e = from.pop(); if (!e) { UI.toast('Nothing to ' + (from === undoStack ? 'undo' : 'redo') + '.'); return; }
+    var b = bodyOf(e.code); if (!b || !editable(e.code)) return;
+    to.push({ code: e.code, html: b.innerHTML });
+    b.innerHTML = e.html; lastSnapCode = null;
+    setCur(e.code); scheduleSave(); renderPanel();
+  }
+
+  /* ---------- Tracked changes ---------- */
+  function mk(tag) {
+    var el = document.createElement(tag), at = now();
+    el.className = 'tc'; el.setAttribute('data-by', ME); el.setAttribute('data-at', at);
+    el.title = (tag === 'ins' ? 'Added by ' : 'Deleted by ') + ME + ' · ' + at;
+    return el;
+  }
+  function caret(node, off) { var r = document.createRange(); r.setStart(node, off); r.collapse(true); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function caretAt(node, after) { var r = document.createRange(); if (after) r.setStartAfter(node); else r.setStartBefore(node); r.collapse(true); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function blockOf(n) { var el = n.nodeType === 1 ? n : n.parentElement; return el.closest('p,li,h3,h4,td,th'); }
+  function mine(el) { return el && el.getAttribute('data-by') === ME; }
+  function unwrap(el) { var p = el.parentNode; while (el.firstChild) p.insertBefore(el.firstChild, el); p.removeChild(el); }
+  function wrapDel(r, caretBefore) {
+    var sel = getSelection();
+    if (blockOf(r.startContainer) !== blockOf(r.endContainer)) { sel.collapseToEnd(); UI.toast('With track changes on, delete within one paragraph at a time.'); return false; }
+    var own = up(r.commonAncestorContainer, 'ins.tc');
+    if (own && mine(own)) { r.deleteContents(); var k = own; if (!k.textContent) { caretAt(k, false); k.remove(); } return true; }
+    var frag = r.extractContents();
+    Array.prototype.forEach.call(frag.querySelectorAll('ins.tc'), function (i) { if (mine(i)) i.remove(); });
+    Array.prototype.forEach.call(frag.querySelectorAll('del.tc'), unwrap);
+    if (!frag.textContent && !frag.querySelector('.fld')) return true;
+    var del = mk('del'); del.appendChild(frag); r.insertNode(del);
+    var sib = function (n, k) { n = n[k]; while (n && n.nodeType === 3 && !n.textContent) { var e = n; n = n[k]; e.remove(); } return n; };
+    var prev = sib(del, 'previousSibling'), next = sib(del, 'nextSibling');
+    if (prev && prev.nodeType === 1 && prev.matches('del.tc') && mine(prev)) { while (del.firstChild) prev.appendChild(del.firstChild); del.remove(); del = prev; }
+    if (next && next.nodeType === 1 && next.matches('del.tc') && mine(next)) { while (next.firstChild) del.appendChild(next.firstChild); next.remove(); }
+    caretAt(del, !caretBefore);
+    return true;
+  }
+  function delTracked(dir, unit) {
+    var sel = getSelection(); if (!sel.rangeCount) return;
+    if (sel.isCollapsed) {
+      for (var i = 0; i < 60; i++) {
+        sel.modify('extend', dir, unit);
+        if (sel.isCollapsed) return;
+        var r0 = sel.getRangeAt(0), d = up(dir === 'backward' ? r0.startContainer : r0.endContainer, 'del.tc');
+        if (!d) break;
+        caretAt(d, dir !== 'backward');   // step over text that is already deleted
+      }
+    }
+    var r = sel.getRangeAt(0); if (r.collapsed) return;
+    wrapDel(r, dir === 'backward');
+  }
+  function insTracked(text) {
+    var sel = getSelection(); if (!sel.rangeCount) return;
+    var r = sel.getRangeAt(0);
+    if (!r.collapsed) { if (!wrapDel(r, false)) return; r = sel.getRangeAt(0); }
+    var d = up(r.startContainer, 'del.tc'); if (d) { caretAt(d, true); r = sel.getRangeAt(0); }
+    var host = up(r.startContainer, 'ins.tc');
+    if (host && mine(host)) {
+      var n = r.startContainer;
+      if (n.nodeType === 3) { n.insertData(r.startOffset, text); caret(n, r.startOffset + text.length); }
+      else { var tn = document.createTextNode(text); r.insertNode(tn); caret(tn, text.length); }
+      return;
+    }
+    var prev = r.startContainer.nodeType === 1 ? r.startContainer.childNodes[r.startOffset - 1] : (r.startOffset === 0 ? r.startContainer.previousSibling : null);
+    if (prev && prev.nodeType === 1 && prev.matches('ins.tc') && mine(prev)) { var t2 = document.createTextNode(text); prev.appendChild(t2); caret(t2, text.length); return; }
+    var ins = mk('ins'); ins.textContent = text; r.insertNode(ins); caret(ins.firstChild, text.length);
+  }
+
+  document.addEventListener('beforeinput', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.sec-body'); if (!b) return;
+    var code = b.getAttribute('data-body'), t = e.inputType;
+    if (t === 'historyUndo') { e.preventDefault(); restore(undoStack, redoStack); return; }
+    if (t === 'historyRedo') { e.preventDefault(); restore(redoStack, undoStack); return; }
+    snapshot(code);
+    if (track()) {
+      if (/^insert(Text|ReplacementText|FromPaste|FromDrop)$/.test(t)) {
+        var text = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+        if (text) { e.preventDefault(); insTracked(text); }
+      } else if (/^delete(Content|Word|SoftLine|HardLine)(Backward|Forward)$|^deleteByCut$/.test(t)) {
+        e.preventDefault();
+        delTracked(/Forward/.test(t) ? 'forward' : 'backward', /Word/.test(t) ? 'word' : 'character');
+      }
+    }
+    afterEdit(code);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || !e.target.closest || !e.target.closest('.sec-body')) return;
+    var k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); restore(undoStack, redoStack); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); restore(redoStack, undoStack); }
+  });
+
+  /* ---------- Selection, focus and toolbar ---------- */
+  var saved = null;
+  document.addEventListener('selectionchange', function () {
+    var s = getSelection(); if (!s.rangeCount) return;
+    var code = secOf(s.anchorNode); if (!code) return;
+    saved = s.getRangeAt(0).cloneRange(); setCur(code);
+    var blk = blockOf(s.anchorNode), st = document.getElementById('tb-style');
+    if (blk && st) st.value = blk.tagName === 'H3' ? 'h3' : blk.tagName === 'H4' ? 'h4' : 'p';
+  });
+  var mouseDown = false, lockLater = false;
+  document.addEventListener('mousedown', function () { mouseDown = true; }, true);
+  document.addEventListener('mouseup', function () { mouseDown = false; if (lockLater) { lockLater = false; setTimeout(refreshChrome, 0); } }, true);
+  document.addEventListener('focusin', function (e) {
+    var b = e.target.closest && e.target.closest('.sec-body'); if (!b || b.getAttribute('contenteditable') !== 'true') return;
+    var code = b.getAttribute('data-body');
+    if (myLock === code) return;
+    myLock = code; UI.log('Report', 'Took the editing lock on ' + code, 'Others see it read-only');
+    // Redraw the header after the click finishes, so the text under the pointer does not move mid-click.
+    if (mouseDown) lockLater = true; else refreshChrome();
+  });
+  function useRange() {
+    if (!saved) { UI.toast('Click into the text first.'); return null; }
+    var code = secOf(saved.startContainer);
+    if (!code || !editable(code)) { UI.toast(code && status[code] === 'approved' ? 'This chapter is approved and locked. Editing is blocked.' : 'This chapter is read-only for you right now.'); return null; }
+    var b = bodyOf(code); b.focus({ preventScroll: true });
+    var s = getSelection(); s.removeAllRanges(); s.addRange(saved);
+    return { code: code, range: saved };
+  }
+  function exec(cmd, val) { var u = useRange(); if (!u) return; snapshot(u.code, true); document.execCommand(cmd, false, val || null); afterEdit(u.code); }
+  // Figures and tables go in by direct DOM insertion: predictable at paragraph ends, and tracked when track changes is on.
+  function insertField(id) {
+    var u = useRange(); if (!u) return;
+    snapshot(u.code, true);
+    var r = u.range.cloneRange(); r.collapse(false);
+    var tmp = document.createElement('span'); tmp.innerHTML = F(id);
+    var node = tmp.firstChild, wrap = node;
+    if (track()) { wrap = mk('ins'); wrap.appendChild(node); }
+    r.insertNode(wrap);
+    var sp = document.createTextNode(' '); wrap.parentNode.insertBefore(sp, wrap.nextSibling); caret(sp, 1);
+    afterEdit(u.code);
+  }
+  function insertTable() {
+    var u = useRange(); if (!u) return;
+    snapshot(u.code, true);
+    var b = bodyOf(u.code), blk = blockOf(u.range.startContainer), anchor = blk ? (blk.closest('table') || blk.closest('.ai-para') || blk) : null;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = '<div class="tblx"><table><thead><tr><th>Heading</th><th class="r">2028</th><th class="r">2027</th></tr></thead><tbody><tr><td>Row</td><td class="r">&nbsp;</td><td class="r">&nbsp;</td></tr><tr><td>Row</td><td class="r">&nbsp;</td><td class="r">&nbsp;</td></tr></tbody></table></div>';
+    var tbl = tmp.firstChild; if (track()) tbl.querySelectorAll('td,th').forEach(function (c) { var i = mk('ins'); while (c.firstChild) i.appendChild(c.firstChild); c.appendChild(i); });
+    if (anchor && anchor.parentNode && b.contains(anchor)) anchor.parentNode.insertBefore(tbl, anchor.nextSibling); else b.appendChild(tbl);
+    caret(tbl.querySelector('th').lastChild.nodeType === 3 ? tbl.querySelector('th').lastChild : tbl.querySelector('th').firstChild, 0);
+    afterEdit(u.code); UI.toast('Table inserted below the paragraph.');
+  }
+
+  function linkField() {
+    var u = useRange(); if (!u) return;
+    var ids = Object.keys(FIELDS).filter(function (id) { return !FIELDS[id].st && id !== 'tot2'; });
+    UI.openModal({
+      eyebrow: 'Link a datapoint · ' + u.code, title: 'Insert a figure from approved data',
+      sub: 'The figure stays linked. If the approved value changes, this chapter is flagged for review.',
+      body: '<div class="list">' + ids.map(function (id) { var f = FIELDS[id]; return '<div class="list-item"><span class="code">' + f.dr + '</span><div class="grow"><strong>' + esc(f.label) + '</strong><p>' + esc(f.v) + ' · ' + esc(f.sign) + '</p></div><button class="btn sm" type="button" data-ins-f="' + id + '">Insert</button></div>'; }).join('') + '</div>'
+    });
+  }
+  function startComment() {
+    var u = useRange(); if (!u) return;
+    var r = u.range;
+    if (r.collapsed) { UI.toast('Select the text you want to comment on.'); return; }
+    if (blockOf(r.startContainer) !== blockOf(r.endContainer)) { UI.toast('Select text within one paragraph.'); return; }
+    snapshot(u.code, true);
+    var id = 'c' + Date.now(), m = document.createElement('mark');
+    m.className = 'cmt on'; m.setAttribute('data-c', id);
+    m.appendChild(r.extractContents()); r.insertNode(m);
+    draftCmt = { id: id, sec: u.code, quote: m.textContent };
+    pan = 'cmt'; setCur(u.code); renderPanel();
+    var ta = document.getElementById('cmt-new'); if (ta) ta.focus();
+    scheduleSave();
+  }
+
+  /* ---------- Submit, approve, export ---------- */
+  function issues(code) {
+    var b = bodyOf(code), out = { block: [], warn: [] };
+    if (b.querySelector('.ai-para')) out.block.push('An AI draft has not been reviewed. Accept or edit it first.');
+    fieldsIn(code).forEach(function (id) {
+      var f = FIELDS[id];
+      if (f.st === 'pend') out.warn.push(f.label + ' (' + f.dr + ') is not approved yet. Owner: Daniel Moore.');
+      if (f.st === 'chg') out.warn.push(f.label + ' changed in the source (' + f.v + ' → ' + f.nv + ').');
+    });
+    var oc = openComments(code).length; if (oc) out.warn.push(oc + ' open comment' + (oc > 1 ? 's' : '') + '.');
+    var tc = b.querySelectorAll('ins.tc, del.tc').length; if (tc) out.warn.push(tc + ' tracked change' + (tc > 1 ? 's' : '') + ' not yet accepted or rejected.');
+    return out;
+  }
+  function doSubmit(code) {
+    saveNow(); status[code] = 'review'; Store.set('secStatus', status);
+    if (myLock === code) myLock = null;
+    UI.log('Report', 'Submitted the ' + code + ' chapter for review', 'Approver: ' + APPROVER + ' (CFO)');
+    addHistory('Submitted ' + code + ' for review');
+    rerender(); UI.toast(code + ' sent to ' + APPROVER + ' for review.');
+  }
+  function submit(code) {
+    var is = issues(code);
+    if (!is.block.length && !is.warn.length) { doSubmit(code); return; }
+    UI.openModal({
+      eyebrow: 'Submit for review · ' + code, title: is.block.length ? 'This chapter cannot be submitted yet' : 'Submit with these open points?',
+      body: '<div class="list">' + is.block.map(function (x) { return '<div class="list-item"><span class="ic-box bad">' + icon('x') + '</span><div class="grow">' + esc(x) + '</div></div>'; }).join('') +
+        is.warn.map(function (x) { return '<div class="list-item"><span class="ic-box warn">' + icon('alert') + '</span><div class="grow">' + esc(x) + '</div></div>'; }).join('') + '</div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button>' + (is.block.length ? '' : '<button class="btn primary" type="button" data-submit-ok="' + code + '">Submit anyway</button>')
+    });
+  }
+  function rerender() { collect(); render(); }
+  function exportDocx() {
+    collect();
+    var appr = CODES.filter(function (c) { return status[c] === 'approved'; }).length;
+    var pend = CODES.reduce(function (a, c) { return a + fieldsIn(c).filter(function (id) { return FIELDS[id].st; }).length; }, 0);
+    var tcs = document.querySelectorAll('.ed-page ins.tc, .ed-page del.tc').length;
+    var oc = comments.filter(function (c) { return !c.res; }).length;
+    var checks = [
+      [appr === CODES.length, 'Chapters approved and locked', appr + ' of ' + CODES.length],
+      [!pend, 'Every linked figure approved and current', pend ? pend + ' to resolve' : 'All current'],
+      [!tcs, 'Tracked changes resolved', tcs ? tcs + ' open' : 'None open'],
+      [!oc, 'Comments resolved', oc ? oc + ' open' : 'None open'],
+      [true, 'Approved brand template', 'Kestrel 2028 · v2']
+    ];
+    var ok = checks.every(function (c) { return c[0]; });
+    UI.openModal({
+      eyebrow: 'Download · sustainability statement FY2028', title: ok ? 'Ready to release' : 'Release is blocked until every check passes',
+      body: '<div class="list">' + checks.map(function (c) { return '<div class="list-item"><span class="ic-box ' + (c[0] ? 'ok' : 'warn') + '">' + icon(c[0] ? 'check' : 'alert') + '</span><div class="grow"><strong>' + c[1] + '</strong><p>' + c[2] + '</p></div></div>'; }).join('') + '</div>' +
+        '<p class="muted" style="font-size:12.5px">The .docx uses the approved brand template. The change history comes as a separate log.</p>',
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (ok ? '<button class="btn primary" type="button" data-export="final">Download .docx</button>' : '<button class="btn" type="button" data-export="review">Download a review copy (marked Draft)</button>')
+    });
+  }
+
+  /* ---------- Clicks ---------- */
+  document.addEventListener('mousedown', function (e) { if (e.target.closest('.ed-chrome button')) e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('.fld[data-f]')) || (t = e.target.closest('[data-fld-open]'))) {
+      var id = t.getAttribute('data-f') || t.getAttribute('data-fld-open'), f = FIELDS[id];
+      if (!t.hasAttribute('data-fld-open')) { setCur(secOf(t) || cur); selectCell(id); return; }
+      if (f.trace) UI.openTrace(f.trace); else if (f.go) location.href = f.go;
+      return;
+    }
+    if ((t = e.target.closest('[data-cmd]'))) {
+      var c = t.getAttribute('data-cmd');
+      if (c === 'undo') restore(undoStack, redoStack);
+      else if (c === 'redo') restore(redoStack, undoStack);
+      else if (c === 'table') insertTable();
+      else if (c === 'field') linkField();
+      else if (c === 'comment') startComment();
+      else exec(c);
+      return;
+    }
+    if ((t = e.target.closest('[data-ins-f]'))) {
+      var fid = t.getAttribute('data-ins-f'); UI.closeLayer();
+      setTimeout(function () { insertField(fid); UI.log('Report', 'Inserted a linked figure in ' + cur, FIELDS[fid].label + ' (' + FIELDS[fid].dr + ')'); UI.toast('Linked figure inserted.'); }, 220);
+      return;
+    }
+    if ((t = e.target.closest('[data-pan]'))) { pan = t.getAttribute('data-pan'); renderPanel(); return; }
+    if ((t = e.target.closest('[data-goto-sec]'))) { setCur(t.getAttribute('data-goto-sec'), true); return; }
+    if ((t = e.target.closest('[data-cell]'))) { selectCell(t.getAttribute('data-cell')); return; }
+    if ((t = e.target.closest('[data-menu-open]'))) { openMenu(t); return; }
+    if ((t = e.target.closest('[data-mi]'))) { closeMenu(); menuAction(t.getAttribute('data-mi')); return; }
+    if (!e.target.closest('.menu')) closeMenu();
+    if (e.target.closest('[data-milestone]')) { milestone(); return; }
+    if ((t = e.target.closest('[data-ms-save]'))) {
+      var nm = (document.getElementById('ms-name').value || '').trim(); if (!nm) { UI.toast('Name the milestone first.'); return; }
+      saveNow(); history.unshift({ at: now(), who: ME, what: 'Milestone: ' + nm, ms: true }); Store.set('stmtHistory', history.slice(0, 60));
+      var vs = Store.get('stmtVersions', []); vs.unshift({ name: nm, at: now(), docs: docs }); Store.set('stmtVersions', vs.slice(0, 5));
+      UI.log('Report', 'Created a milestone: ' + nm, 'Named version of the statement saved'); UI.closeLayer(); pan = 'doc'; renderPanel(); UI.toast('Milestone saved: ' + nm + '.');
+      return;
+    }
+    if (e.target.closest('[data-hist-more]')) { histAll = !histAll; renderPanel(); return; }
+    if ((t = e.target.closest('[data-open-links]'))) { setCur(t.getAttribute('data-open-links')); selectCell('hc'); document.querySelector('.ed-side').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    if ((t = e.target.closest('[data-ai-acc],[data-ai-drop]')) && !editable(t.getAttribute('data-ai-acc') || t.getAttribute('data-ai-drop'))) {
+      UI.toast('This chapter is read-only for you right now.'); return;
+    }
+    if ((t = e.target.closest('[data-ai-acc]'))) {
+      var code = t.getAttribute('data-ai-acc'), p = t.closest('.ai-para');
+      snapshot(code, true); p.querySelector('.ai-bar').remove(); unwrap(p);
+      var acc = Store.get('secAccepted', {}); acc[code] = true; Store.set('secAccepted', acc);
+      UI.log('Report', 'Reviewed and accepted the ' + code + ' text', 'Started from an AI draft');
+      addHistory('Accepted the AI draft in ' + code); saveNow(); renderPanel(); refreshChrome(code);
+      UI.toast('Accepted. Your name is recorded as the reviewer.');
+      return;
+    }
+    if ((t = e.target.closest('[data-ai-drop]'))) {
+      var dc = t.getAttribute('data-ai-drop'), dp2 = t.closest('.ai-para');
+      snapshot(dc, true); dp2.outerHTML = '<p>Write the text for this disclosure here.</p>';
+      var acc2 = Store.get('secAccepted', {}); acc2[dc] = true; Store.set('secAccepted', acc2);
+      UI.log('Report', 'Discarded the AI draft in ' + dc, 'To be written by hand'); addHistory('Discarded the AI draft in ' + dc); saveNow(); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-ch-acc],[data-ch-rej]'))) {
+      var acc3 = t.hasAttribute('data-ch-acc'), el = document.querySelector('[data-chid="' + (t.getAttribute('data-ch-acc') || t.getAttribute('data-ch-rej')) + '"]');
+      if (!el) return;
+      snapshot(cur, true);
+      var isIns = el.tagName === 'INS';
+      if (isIns === acc3) unwrap(el); else el.remove();
+      UI.log('Report', (acc3 ? 'Accepted' : 'Rejected') + ' a tracked ' + (isIns ? 'insertion' : 'deletion') + ' in ' + cur, '“' + el.textContent.slice(0, 60) + '”');
+      addHistory((acc3 ? 'Accepted' : 'Rejected') + ' a tracked change in ' + cur); saveNow(); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-ch-all]'))) {
+      var all = t.getAttribute('data-ch-all') === 'acc', list = changes(); snapshot(cur, true);
+      list.forEach(function (x) { var ins = x.tagName === 'INS'; if (ins === all) unwrap(x); else x.remove(); });
+      UI.log('Report', (all ? 'Accepted' : 'Rejected') + ' all ' + list.length + ' tracked changes in ' + cur, ''); addHistory((all ? 'Accepted' : 'Rejected') + ' all tracked changes in ' + cur); saveNow(); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-cmt-post]'))) {
+      var ta = document.getElementById('cmt-new'), txt = ta ? ta.value.trim() : '';
+      if (!txt) { UI.toast('Write the comment first.'); return; }
+      comments.push({ id: draftCmt.id, sec: draftCmt.sec, by: ME, at: now(), text: txt, replies: [], res: false });
+      Store.set('stmtComments', comments);
+      var mm = document.querySelector('mark.cmt[data-c="' + draftCmt.id + '"]'); if (mm) mm.classList.remove('on');
+      UI.log('Report', 'Commented on ' + draftCmt.sec, '“' + txt.slice(0, 80) + '”'); addHistory('Commented on ' + draftCmt.sec);
+      draftCmt = null; saveNow(); renderPanel(); UI.toast('Comment posted.');
+      return;
+    }
+    if ((t = e.target.closest('[data-cmt-cancel]'))) { var dm = draftCmt && document.querySelector('mark.cmt[data-c="' + draftCmt.id + '"]'); if (dm) unwrap(dm); draftCmt = null; saveNow(); renderPanel(); return; }
+    if ((t = e.target.closest('[data-cmt-reply]'))) {
+      var cid = t.getAttribute('data-cmt-reply'), inp = document.getElementById('rep-' + cid), rt = inp ? inp.value.trim() : '';
+      if (!rt) { UI.toast('Write a reply first.'); return; }
+      comments.forEach(function (c) { if (c.id === cid) c.replies.push({ by: ME, at: now(), text: rt }); });
+      Store.set('stmtComments', comments); UI.log('Report', 'Replied to a comment in ' + cur, ''); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-cmt-res]'))) {
+      var rid = t.getAttribute('data-cmt-res');
+      comments.forEach(function (c) { if (c.id === rid) c.res = true; });
+      Store.set('stmtComments', comments);
+      var rm = document.querySelector('mark.cmt[data-c="' + rid + '"]'); if (rm) { unwrap(rm); saveNow(); }
+      UI.log('Report', 'Resolved a comment in ' + cur, ''); addHistory('Resolved a comment in ' + cur); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-thr]')) && !e.target.closest('button,input,textarea')) {
+      var mk2 = document.querySelector('mark.cmt[data-c="' + t.getAttribute('data-thr') + '"]');
+      document.querySelectorAll('mark.cmt.on').forEach(function (x) { x.classList.remove('on'); });
+      if (mk2) { mk2.classList.add('on'); mk2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return;
+    }
+    if ((t = e.target.closest('[data-fix]'))) {
+      var fx = t.getAttribute('data-fix'), fo = FIELDS[fx], old = fo.v;
+      document.querySelectorAll('.fld[data-f="' + fx + '"]').forEach(function (n) { n.textContent = fo.nv; n.classList.remove('chg'); });
+      fo.v = fo.nv; fo.st = ''; Store.set('stmtHcFixed', true);
+      UI.log('Report', 'Updated a linked figure in S1', fo.label + ': ' + old + ' → ' + fo.v + ' (Workday load 10 Feb)');
+      addHistory('Updated ' + fo.label + ' in S1: ' + old + ' → ' + fo.v);
+      rerender(); UI.toast('Figure updated. The review flag is cleared.');
+      return;
+    }
+    if ((t = e.target.closest('[data-submit]'))) { saveNow(); submit(t.getAttribute('data-submit')); return; }
+    if ((t = e.target.closest('[data-submit-ok]'))) { UI.closeLayer(); doSubmit(t.getAttribute('data-submit-ok')); return; }
+    if ((t = e.target.closest('[data-back]'))) { var bc = t.getAttribute('data-back'); delete status[bc]; Store.set('secStatus', status); UI.log('Report', 'Returned ' + bc + ' to draft', ''); addHistory('Returned ' + bc + ' to draft'); rerender(); return; }
+    if ((t = e.target.closest('[data-approve]'))) {
+      var ac = t.getAttribute('data-approve');
+      UI.openModal({
+        eyebrow: 'Approval · demo as ' + APPROVER + ', CFO', title: 'Approve and lock ' + ac + '?',
+        body: '<p>Approving locks the chapter. Nobody can edit it until the approver reopens it, and the approval is recorded with your name and the time.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-approve-ok="' + ac + '">Approve and lock</button>'
+      });
+      return;
+    }
+    if ((t = e.target.closest('[data-approve-ok]'))) {
+      var ao = t.getAttribute('data-approve-ok'); UI.closeLayer();
+      status[ao] = 'approved'; Store.set('secStatus', status);
+      UI.log('Report', 'Approved and locked the ' + ao + ' chapter', 'Statement editor', APPROVER + ' (CFO)');
+      history.unshift({ at: now(), who: APPROVER, what: 'Approved and locked ' + ao }); Store.set('stmtHistory', history);
+      rerender(); UI.toast(ao + ' approved and locked.');
+      return;
+    }
+    if ((t = e.target.closest('[data-release]'))) { var rc = t.getAttribute('data-release'); myLock = null; var bb = bodyOf(rc); if (bb) bb.blur(); refreshChrome(rc); UI.toast('Lock released. Others can edit ' + rc + ' now.'); return; }
+    if (e.target.closest('[data-ask-release]')) {
+      UI.toast('Request sent to Leah Grant.');
+      setTimeout(function () { leahHolds = false; Store.set('stmtS4Released', true); UI.log('Report', 'Leah Grant released the S4 chapter', '', 'Leah Grant'); rerender(); UI.toast('Leah Grant released S4. You can edit it now.'); }, 1200);
+      return;
+    }
+    if (e.target.closest('#export')) { exportDocx(); return; }
+    if ((t = e.target.closest('[data-export]'))) {
+      var fin = t.getAttribute('data-export') === 'final'; UI.closeLayer();
+      UI.log('Report', fin ? 'Downloaded the statement (.docx) for release' : 'Downloaded a review copy (.docx, marked Draft)', 'Kestrel brand template 2028 v2 · change log attached');
+      UI.toast(fin ? 'Kestrel_Statement_FY2028.docx prepared with the change log (prototype).' : 'Review copy prepared, marked Draft (prototype).');
+      return;
+    }
+    var lockedBody = e.target.closest('.sec-body[contenteditable="false"]');
+    if (lockedBody) { var lc = lockedBody.getAttribute('data-body'); setCur(lc); UI.toast(status[lc] === 'approved' ? 'This chapter is approved and locked. Editing is blocked.' : 'Leah Grant is editing this chapter. Ask her to release it.'); }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'track') { Store.set('stmtTrack', e.target.checked); UI.log('Report', 'Turned track changes ' + (e.target.checked ? 'on' : 'off'), 'Statement editor'); UI.toast('Track changes ' + (e.target.checked ? 'on: every insertion and deletion is recorded.' : 'off.')); renderPanel(); }
+    if (e.target.id === 'authorship') setAuthorship(e.target.checked);
+    if (e.target.id === 'marks') { showMarks = e.target.checked; document.getElementById('ed').classList.toggle('no-marks', !showMarks); }
+    if (e.target.id === 'tb-style') exec('formatBlock', e.target.value);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('.fld[data-f]')) { e.preventDefault(); e.target.click(); }
+  });
+
+  /* ---------- Menus, cell selection, authorship, milestones ---------- */
+  function closeMenu() { document.querySelectorAll('.menu').forEach(function (m) { m.remove(); }); document.querySelectorAll('[data-menu-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+  function openMenu(btn) {
+    var open = btn.getAttribute('aria-expanded') === 'true'; closeMenu(); if (open) return;
+    var name = btn.getAttribute('data-menu-open'), m = document.createElement('div');
+    m.className = 'menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = MENUS[name].map(function (it) { var tg = it[0].indexOf('tg:') === 0; return '<button type="button" role="menuitem" data-mi="' + it[0] + '"' + (tg && toggleOn(it[0].slice(3)) ? ' class="on"' : '') + '>' + it[1] + '</button>'; }).join('');
+    btn.parentNode.appendChild(m); btn.setAttribute('aria-expanded', 'true');
+    var r = m.getBoundingClientRect(); if (r.right > window.innerWidth - 8) m.style.left = (window.innerWidth - 8 - r.right) + 'px';
+  }
+  function flip(id) { var cb = document.getElementById(id); if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } else if (id === 'authorship') setAuthorship(!authorship); }
+  function menuAction(a) {
+    if (a.indexOf('cmd:') === 0) { var b = document.querySelector('.ribbon [data-cmd="' + a.slice(4) + '"]'); if (b) b.click(); return; }
+    if (a.indexOf('tg:') === 0) { flip(a.slice(3)); return; }
+    if (a === 'milestone') milestone();
+    else if (a === 'history') { pan = 'doc'; renderPanel(); }
+    else if (a === 'export') exportDocx();
+    else if (a === 'preview') location.href = 'report-preview.html';
+    else if (a === 'cell') { pan = 'cell'; renderPanel(); }
+    else if (a === 'acceptall') { pan = 'chg'; renderPanel(); var all = document.querySelector('[data-ch-all="acc"]'); if (all) all.click(); else UI.toast('No tracked changes in this chapter.'); }
+    else if (a === 'submit') { var s = document.querySelector('[data-submit="' + cur + '"]'); if (s) s.click(); else UI.toast('This chapter is already ' + (status[cur] === 'approved' ? 'approved' : 'in review') + '.'); }
+  }
+  function selectCell(id) {
+    cellSel = id; pan = 'cell';
+    document.querySelectorAll('.fld.sel').forEach(function (x) { x.classList.remove('sel'); });
+    document.querySelectorAll('.sec-body[data-body="' + cur + '"] .fld[data-f="' + id + '"]').forEach(function (x) { x.classList.add('sel'); });
+    renderPanel();
+    if (window.innerWidth < 1180) { var s = document.querySelector('.ed-side'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+  function setAuthorship(on) {
+    authorship = on; Store.set('stmtAuthorship', on);
+    var ed = document.getElementById('ed'); if (ed) ed.classList.toggle('authorship', on);
+    if (pan === 'doc') renderPanel();
+  }
+  function milestone() {
+    UI.openModal({
+      eyebrow: 'Create milestone', title: 'Save a named version',
+      sub: 'A milestone keeps this version of the whole statement, so you can return to it or compare later.',
+      body: '<label class="label" for="ms-name">Name</label><input class="input" id="ms-name" data-autofocus value="Draft for board review">',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ms-save>Save milestone</button>'
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+  render();
+  var h = decodeURIComponent((location.hash || '').slice(1));
+  var start = CODES.filter(function (c) { return c === h || slug(c) === h; })[0];
+  if (start) setTimeout(function () { setCur(start, true); }, 60);
+})();
+</script>
+</body>
+</html>

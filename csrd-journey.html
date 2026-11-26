@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>CSRD Reporting Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* The whole CSRD journey on one page: three quick answers, the disclosure funnel,
+   how the DMA switches disclosures on, then onboarding → yearly cycle → after the report. */
+:root {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --ink: #363a42;
+  --ink-strong: #14201a;
+  --muted: #6d717f;
+  --line: #e1e5e8;
+  --brand: #1f4a2f;
+  --brand-ink: #ffffff;
+  --always: #1f4a2f;
+  --material: #69bf8a;
+  --relief: #f8c005;
+  --off: #d5dbd8;
+  --pre: #1f4a2f; --pre-soft: #e4f0e8; --pre-line: #b9d6c3;
+  --cus: #2c5a88; --cus-soft: #e6eef8; --cus-line: #b8cde6;
+  --auto: #6b5200; --auto-soft: #fff5d6; --auto-line: #f0d77e;
+  --aud: #6a3d8f; --aud-soft: #f1e8f8; --aud-line: #d9c4ea;
+  --warn: #9a5b00; --warn-soft: #fff0d9;
+  --font: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1410; --surface: #141d18; --ink: #d0d9d3; --ink-strong: #eff4f0; --muted: #94a199; --line: #26332b;
+    --brand: #69bf8a; --brand-ink: #08160d; --always: #69bf8a; --material: #2f7a4c; --relief: #d9a800; --off: #35423b;
+    --pre: #7fcf9d; --pre-soft: #16291d; --pre-line: #2a4a35;
+    --cus: #8dbbea; --cus-soft: #142235; --cus-line: #29405c;
+    --auto: #f8d65a; --auto-soft: #2e2710; --auto-line: #594a17;
+    --aud: #c9a6ea; --aud-soft: #251a30; --aud-line: #47335c;
+    --warn: #f0a63a; --warn-soft: #33250f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1410; --surface: #141d18; --ink: #d0d9d3; --ink-strong: #eff4f0; --muted: #94a199; --line: #26332b;
+  --brand: #69bf8a; --brand-ink: #08160d; --always: #69bf8a; --material: #2f7a4c; --relief: #d9a800; --off: #35423b;
+  --pre: #7fcf9d; --pre-soft: #16291d; --pre-line: #2a4a35;
+  --cus: #8dbbea; --cus-soft: #142235; --cus-line: #29405c;
+  --auto: #f8d65a; --auto-soft: #2e2710; --auto-line: #594a17;
+  --aud: #c9a6ea; --aud-soft: #251a30; --aud-line: #47335c;
+  --warn: #f0a63a; --warn-soft: #33250f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 400 14.5px/1.6 var(--font);
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 52px; }
+h1, h2, h3, h4 { color: var(--ink-strong); margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(28px, 4.4vw, 40px); font-weight: 700; letter-spacing: -.015em; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+h4 { font-size: 13px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--brand); }
+ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.sec { display: grid; gap: 18px; }
+.sec-head { display: grid; gap: 6px; }
+.sec-head p { color: var(--muted); max-width: 74ch; }
+.code { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--brand); background: var(--pre-soft); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+/* Quick answers */
+.answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.answer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.answer .q { font-size: 13px; color: var(--muted); }
+.answer .a { font-size: 22px; font-weight: 700; color: var(--ink-strong); line-height: 1.1; }
+.answer p { font-size: 13.5px; }
+
+/* Funnel */
+.stackbar { display: flex; height: 44px; border-radius: 8px; overflow: hidden; }
+.stackbar span { display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.seg-always { background: var(--always); color: var(--brand-ink); }
+.seg-material { background: var(--material); color: #08160d; }
+.seg-relief { background: var(--relief); color: #2a2100; }
+.seg-off { background: var(--off); color: var(--ink-strong); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.funnel { display: grid; gap: 0; }
+.frow { display: grid; grid-template-columns: 40px minmax(0, 1fr) 150px 150px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.frow:first-child { border-top: 0; }
+.frow .n { width: 30px; height: 30px; border-radius: 50%; background: var(--pre-soft); color: var(--pre); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.frow strong { color: var(--ink-strong); }
+.frow p { font-size: 12.5px; color: var(--muted); }
+.frow .big { font-size: 22px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.frow .big small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+.fhead { display: grid; grid-template-columns: 40px minmax(0, 1fr) 150px 150px; gap: 14px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; }
+
+/* Standards catalogue */
+.stds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.std { border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; border: 1px solid var(--line); background: var(--surface); }
+.std .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.std .drs { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.std h3 { font-size: 14.5px; }
+.std p { font-size: 12.5px; color: var(--muted); }
+.std.always { border-color: var(--pre-line); box-shadow: inset 4px 0 0 var(--always); }
+.std.material { border-color: var(--pre-line); box-shadow: inset 4px 0 0 var(--material); }
+.std.off { background: transparent; border-style: dashed; }
+.std.off h3, .std.off .code { opacity: .7; }
+.chip { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; line-height: 18px; }
+.chip.always { background: var(--always); color: var(--brand-ink); }
+.chip.material { background: var(--material); color: #08160d; }
+.chip.off { background: var(--off); color: var(--ink-strong); }
+.chip.relief { background: var(--relief); color: #2a2100; }
+
+/* DMA → disclosures chain */
+.chain { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+.chain .box { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; align-content: start; margin-right: 22px; }
+.chain .box:last-child { margin-right: 0; }
+.chain .box:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+.chain .k { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.chain strong { font-size: 13px; color: var(--ink-strong); }
+.chain p { font-size: 12px; color: var(--muted); }
+.chain .box.yes { border-color: var(--pre-line); background: var(--pre-soft); }
+.chain .box.no { border-color: var(--line); border-style: dashed; }
+.chain-label { font-size: 13px; font-weight: 600; color: var(--ink-strong); display: flex; align-items: center; gap: 8px; }
+
+.callout { border-radius: 12px; padding: 16px 18px; display: grid; gap: 8px; }
+.callout.warn { background: var(--warn-soft); border: 1px solid var(--auto-line); }
+.callout.warn h3 { color: var(--warn); }
+.callout p, .callout li { font-size: 13.5px; }
+
+/* Journey */
+.phase { display: grid; gap: 12px; }
+.phase-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 2px solid var(--ink-strong); }
+.phase-head .tag { font-size: 12px; font-weight: 600; color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.jstep { display: grid; grid-template-columns: 44px minmax(0, 1.25fr) minmax(0, 1fr) 170px; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
+.jstep:first-child { border-top: 0; }
+.jstep .n { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+.phase.after .jstep .n { background: var(--surface); color: var(--brand); border: 2px solid var(--brand); }
+.phase.once .jstep .n { background: var(--cus-soft); color: var(--cus); border: 2px solid var(--cus); }
+.jstep .what { display: grid; gap: 4px; }
+.jstep .what p { font-size: 13px; }
+.jstep .who { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+.w { font-size: 11.5px; font-weight: 600; border-radius: 6px; padding: 2px 8px; border: 1px solid; white-space: nowrap; }
+.w.cus { color: var(--cus); background: var(--cus-soft); border-color: var(--cus-line); }
+.w.pre { color: var(--pre); background: var(--pre-soft); border-color: var(--pre-line); }
+.w.auto { color: var(--auto); background: var(--auto-soft); border-color: var(--auto-line); }
+.w.aud { color: var(--aud); background: var(--aud-soft); border-color: var(--aud-line); }
+.jstep .meta { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.jstep .meta a { font-weight: 600; text-decoration: none; }
+.jstep .meta .none { font-style: italic; }
+.mods { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* Calendar */
+.gantt-wrap { overflow-x: auto; }
+.gantt { min-width: 820px; display: grid; grid-template-columns: 190px repeat(15, minmax(0, 1fr)); gap: 4px 0; font-size: 12px; }
+.gantt .mh { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.gantt .mh.yr { color: var(--ink-strong); }
+.gantt .lab { color: var(--ink-strong); font-weight: 500; padding: 6px 10px 6px 0; }
+.gantt .bar { border-radius: 6px; padding: 6px 8px; font-size: 11.5px; font-weight: 600; margin: 2px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-cus { background: var(--cus-soft); color: var(--cus); border: 1px solid var(--cus-line); }
+.b-pre { background: var(--pre-soft); color: var(--pre); border: 1px solid var(--pre-line); }
+.b-aud { background: var(--aud-soft); color: var(--aud); border: 1px solid var(--aud-line); }
+.b-key { background: var(--relief); color: #2a2100; }
+
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { font-size: 13px; text-decoration: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink-strong); }
+.links a:hover { border-color: var(--brand); }
+.foot { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
+
+@media (max-width: 1000px) {
+  .answers { grid-template-columns: minmax(0, 1fr); }
+  .chain { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .chain .box { margin-right: 0; }
+  .chain .box::after { display: none; }
+  .jstep { grid-template-columns: 44px minmax(0, 1fr); }
+  .jstep .who, .jstep .meta { grid-column: 2; }
+  .frow, .fhead { grid-template-columns: 36px minmax(0, 1fr) 110px; }
+  .frow > :last-child, .fhead > :last-child { display: none; }
+}
+@media (max-width: 560px) {
+  .chain { grid-template-columns: minmax(0, 1fr); }
+  .frow, .fhead { grid-template-columns: 32px minmax(0, 1fr) 80px; gap: 10px; }
+  .stackbar span { font-size: 10.5px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="sec" style="gap:14px">
+    <span class="eyebrow">Circolis reporting platform · how CSRD works</span>
+    <h1>The CSRD journey, from company set-up to the published report and beyond</h1>
+    <p style="font-size:17px;max-width:66ch">The standards already list every disclosure a company could make. The double materiality assessment (DMA) decides which of them this company must make. Everything after that is collecting, checking and reporting the data for that list, then doing it again next year.</p>
+  </header>
+
+  <section class="answers" aria-label="Quick answers">
+    <div class="answer"><span class="q">Are disclosures predefined?</span><span class="a">Yes</span><p>The EU standards (ESRS) are a fixed catalogue. The 2023 set has <strong>82 disclosure requirements</strong> and about <strong>1,100 datapoints</strong>. Every company starts from the same list, and Circolis ships it pre-built.</p></div>
+    <div class="answer"><span class="q">Does industry decide which ones a company fills?</span><span class="a">Not directly</span><p>The EU dropped its plan for separate sector standards. Industry <strong>suggests</strong> likely topics in the DMA and adds a few sector metrics. The DMA makes the decision.</p></div>
+    <div class="answer"><span class="q">Are the DMA and disclosures connected?</span><span class="a">Yes: the DMA is the switch</span><p>ESRS 2 is always required. Each topic (climate, workforce and so on) is switched <strong>on</strong> only if the DMA finds its topic material. If a topic isn’t material, its disclosures are skipped with a short explanation.</p></div>
+  </section>
+
+  <section class="sec" aria-labelledby="funnel-h">
+    <div class="sec-head">
+      <h2 id="funnel-h">From 82 disclosures to this company’s list</h2>
+      <p>Worked example: the demo insurance group in the prototype. Counts of disclosure requirements, to scale.</p>
+    </div>
+    <div class="card">
+      <div class="stackbar" role="img" aria-label="82 disclosure requirements: 12 always required, 29 switched on and reported in year 1, 8 switched on but under transition relief, 33 not material">
+        <span class="seg-always" style="width:14.63%">12</span>
+        <span class="seg-material" style="width:35.37%">29</span>
+        <span class="seg-relief" style="width:9.76%">8</span>
+        <span class="seg-off" style="width:40.24%">33 not material</span>
+      </div>
+      <div class="legend">
+        <span><span class="sw seg-always"></span>Always required (ESRS 2)</span>
+        <span><span class="sw seg-material"></span>Switched on by the DMA</span>
+        <span><span class="sw seg-relief"></span>Switched on, but can wait (transition relief)</span>
+        <span><span class="sw seg-off"></span>Topic not material: skipped</span>
+      </div>
+      <div>
+        <div class="fhead" aria-hidden="true"><span></span><span>Step</span><span>Disclosures</span><span>Datapoints</span></div>
+        <div class="funnel">
+          <div class="frow"><span class="n">1</span><div><strong>Full catalogue in Circolis</strong><p>ESRS 2 plus 10 topics. Pre-built, the same for every customer.</p></div><span class="big">82</span><span class="big">~1,100</span></div>
+          <div class="frow"><span class="n">2</span><div><strong>Always required</strong><p>ESRS 2 general disclosures: governance, strategy, how the DMA was done.</p></div><span class="big">12</span><span class="big">64<small>in the demo</small></span></div>
+          <div class="frow"><span class="n">3</span><div><strong>After the DMA</strong><p>The demo DMA finds climate (E1), own workforce (S1), consumers (S4) and business conduct (G1) material: +37 disclosures. Six topics are skipped.</p></div><span class="big">49</span><span class="big">386<small>in the demo</small></span></div>
+          <div class="frow"><span class="n">4</span><div><strong>Year 1 after transition reliefs</strong><p>S1-10, S1-11, S1-12, S1-14 can wait one year; S4-1 to S4-4 two years.</p></div><span class="big">41</span><span class="big">339<small>in the demo</small></span></div>
+          <div class="frow"><span class="n">5</span><div><strong>Matched to data the company already has</strong><p>Circolis maps datapoints to existing systems. The rest become requests to people.</p></div><span class="big">—</span><span class="big">312<small>already exist</small></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="cat-h">
+    <div class="sec-head">
+      <h2 id="cat-h">The catalogue: 11 standards, and which ones the demo company fills</h2>
+      <p>ESRS 1 is the rulebook (how to report) and has no disclosures of its own. The other 11 hold the 82 disclosure requirements.</p>
+    </div>
+    <div class="stds">
+      <div class="std always"><div class="top"><span class="code">ESRS 2</span><span class="chip always">Always</span></div><h3>General disclosures</h3><span class="drs">12 disclosures</span><p>Governance, strategy, business model, how impacts, risks and opportunities were found.</p></div>
+      <div class="std material"><div class="top"><span class="code">E1</span><span class="chip material">Material</span></div><h3>Climate change</h3><span class="drs">9 disclosures</span><p>Transition plan, energy, Scope 1, 2 and 3 emissions, targets. Scored 4.3 impact.</p></div>
+      <div class="std off"><div class="top"><span class="code">E2</span><span class="chip off">Not material</span></div><h3>Pollution</h3><span class="drs">6 disclosures</span><p>Office-based business; scored 0.7. Skipped.</p></div>
+      <div class="std off"><div class="top"><span class="code">E3</span><span class="chip off">Not material</span></div><h3>Water and marine resources</h3><span class="drs">5 disclosures</span><p>Low water use in offices. Skipped.</p></div>
+      <div class="std off"><div class="top"><span class="code">E4</span><span class="chip off">Not material</span></div><h3>Biodiversity and ecosystems</h3><span class="drs">6 disclosures</span><p>Scored 2.1, below the 2.5 threshold. Skipped.</p></div>
+      <div class="std off"><div class="top"><span class="code">E5</span><span class="chip off">Not material</span></div><h3>Resource use and circular economy</h3><span class="drs">6 disclosures</span><p>Office waste and IT only; scored 1.0. Skipped.</p></div>
+      <div class="std material"><div class="top"><span class="code">S1</span><span class="chip material">Material</span></div><h3>Own workforce</h3><span class="drs">17 disclosures · 4 can wait</span><p>Headcount, diversity, pay gap, training, health and safety.</p></div>
+      <div class="std off"><div class="top"><span class="code">S2</span><span class="chip off">Not material</span></div><h3>Workers in the value chain</h3><span class="drs">5 disclosures</span><p>Outsourced claims handling; scored 1.2. Skipped.</p></div>
+      <div class="std off"><div class="top"><span class="code">S3</span><span class="chip off">Not material</span></div><h3>Affected communities</h3><span class="drs">5 disclosures</span><p>Scored 1.0. Skipped.</p></div>
+      <div class="std material"><div class="top"><span class="code">S4</span><span class="chip material">Material</span></div><h3>Consumers and end-users</h3><span class="drs">5 disclosures · 4 can wait</span><p>Customer data privacy, fair treatment, access to insurance.</p></div>
+      <div class="std material"><div class="top"><span class="code">G1</span><span class="chip material">Material</span></div><h3>Business conduct</h3><span class="drs">6 disclosures</span><p>Culture, anti-bribery, supplier payment practices.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="link-h">
+    <div class="sec-head">
+      <h2 id="link-h">How the DMA switches disclosures on</h2>
+      <p>The DMA scores 37 sub-topics (the list in DMA Structure.xlsx). Each sub-topic belongs to one topic, so its result decides whether that topic’s disclosures, and their datapoints, land on someone’s to-do list.</p>
+    </div>
+    <div class="card">
+      <span class="chain-label"><span class="chip material">Material</span>Example: climate</span>
+      <div class="chain">
+        <div class="box"><span class="k">DMA sub-topic</span><strong>Climate change mitigation</strong><p>Emissions linked to what the group insures and invests in</p></div>
+        <div class="box"><span class="k">Scored by the customer</span><strong>Impact 4.3 · financial 3.4</strong><p>Threshold 2.5</p></div>
+        <div class="box yes"><span class="k">Result</span><strong>Material</strong><p>Signed off by the CFO</p></div>
+        <div class="box yes"><span class="k">Standard switched on</span><strong>E1 Climate change</strong><p>9 disclosures, e.g. E1-6 GHG emissions</p></div>
+        <div class="box yes"><span class="k">Datapoint</span><strong>Gross Scope 1 emissions</strong><p>tCO₂e for the year, with last year</p></div>
+        <div class="box yes"><span class="k">Request</span><strong>Facilities: gas and fuel data</strong><p>Due 28 Feb, owner Tom Reid</p></div>
+      </div>
+      <span class="chain-label" style="margin-top:8px"><span class="chip off">Not material</span>Example: biodiversity</span>
+      <div class="chain">
+        <div class="box"><span class="k">DMA sub-topic</span><strong>Biodiversity and ecosystems</strong><p>Underwriting clients in extractive industries</p></div>
+        <div class="box"><span class="k">Scored by the customer</span><strong>Impact 2.1 · financial 1.6</strong><p>Threshold 2.5</p></div>
+        <div class="box no"><span class="k">Result</span><strong>Not material</strong><p>Reason recorded</p></div>
+        <div class="box no"><span class="k">Standard</span><strong>E4 stays off</strong><p>6 disclosures skipped</p></div>
+        <div class="box no"><span class="k">In the report</span><strong>One short statement</strong><p>Why the topic is not material</p></div>
+        <div class="box no"><span class="k">Request</span><strong>None</strong><p>Nobody is asked for E4 data</p></div>
+      </div>
+      <p class="muted" style="font-size:12.5px">Inside a material topic, the company also reports its policies, actions and targets for each material topic, and some datapoints apply only if a particular sub-topic is material. Circolis applies these rules automatically.</p>
+    </div>
+
+    <div class="card">
+      <h3>Where industry comes in</h3>
+      <ul>
+        <li><strong>It suggests the likely material topics in the DMA.</strong> For an insurer: climate (through what it insures and invests in), customer data and conduct. The customer still scores and decides.</li>
+        <li><strong>It adds sector metrics inside a standard.</strong> Insurers and banks report emissions linked to their investments and insurance (Scope 3 category 15). Energy-intensive sectors give a finer split of fossil energy in E1-5.</li>
+        <li><strong>It does not switch standards on by itself.</strong> Without sector standards, the DMA is the only switch.</li>
+      </ul>
+    </div>
+
+    <div class="callout warn">
+      <h3>To confirm with Parul: Article 40a and financial materiality</h3>
+      <p>Howden reports under Article 40a because its parent is outside the EU. As we read the draft standard for non-EU groups, that report is about the group’s <strong>impacts</strong> on people and the environment; financial materiality is optional. Does Howden want a full double materiality assessment (impact and financial), or impact only? The platform supports both; the answer changes the DMA screens and the Howden scope.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="journey-h">
+    <div class="sec-head">
+      <h2 id="journey-h">The whole journey</h2>
+      <p>Onboarding happens once. The reporting cycle runs every year. The work after the report runs all year and makes the next cycle easier. Module codes match the module map.</p>
+    </div>
+    <div class="legend">
+      <span><span class="w cus">Customer</span> adds or decides</span>
+      <span><span class="w pre">Circolis team</span> sets up or maintains</span>
+      <span><span class="w auto">Platform</span> works it out (incl. AI)</span>
+      <span><span class="w aud">Auditor</span> checks</span>
+    </div>
+
+    <div class="phase once">
+      <div class="phase-head"><h2>A · Onboarding</h2><span class="tag">Once per customer</span></div>
+      <ol class="steps">
+        <li class="jstep"><span class="n">A1</span><div class="what"><h3>Circolis sets up the customer</h3><p>A separate, secure space for the company; sign-in with work email, password and a two-step code; the first admin user.</p></div><div class="who"><span class="w pre">Circolis team</span></div><div class="meta"><div class="mods"><span class="code">M01</span></div><a href="signin.html">Screen: sign-in</a></div></li>
+        <li class="jstep"><span class="n">A2</span><div class="what"><h3>Company set-up</h3><p>Industry, head-office country, currency, financial year; group companies, ownership and offices; users and roles. AI pre-fills from the annual report.</p></div><div class="who"><span class="w cus">Customer</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M02</span><span class="code">M01</span></div><a href="company.html">Screen: company set-up</a></div></li>
+        <li class="jstep"><span class="n">A3</span><div class="what"><h3>Connect data sources</h3><p>Meter-read files from Facilities, HR system (Workday), finance and travel exports. Mapped once, reused every year.</p></div><div class="who"><span class="w cus">Customer IT</span><span class="w pre">Circolis team</span></div><div class="meta"><div class="mods"><span class="code">M20</span></div><a href="collect.html">Screen: data collection</a></div></li>
+      </ol>
+    </div>
+
+    <div class="phase">
+      <div class="phase-head"><h2>B · The yearly reporting cycle</h2><span class="tag">Every year · about 6 months of active work</span></div>
+      <ol class="steps">
+        <li class="jstep"><span class="n">1</span><div class="what"><h3>Find out which rules apply</h3><p>The profile is checked against the rules library: CSRD Article 40a, SECR, ESOS, PPN 006. This decides which standard set to use and the deadlines.</p></div><div class="who"><span class="w auto">Platform</span><span class="w cus">Customer confirms</span></div><div class="meta"><div class="mods"><span class="code">M09</span><span class="code">M12</span></div><a href="regulations.html">Screen: regulatory hub</a></div></li>
+        <li class="jstep"><span class="n">2</span><div class="what"><h3>Double materiality assessment</h3><p>Score the 37 sub-topics: impact (and financial, if chosen). Platform suggests sector topics, calculates scores and draws the matrix. Approver signs off.</p></div><div class="who"><span class="w cus">Customer</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M10</span></div><a href="dma.html">Screen: DMA</a></div></li>
+        <li class="jstep"><span class="n">3</span><div class="what"><h3>Disclosure scope</h3><p>The approved DMA switches topics on. The catalogue becomes this year’s list (82 → 49 → 41 in year 1), each with an owner and a due date.</p></div><div class="who"><span class="w auto">Platform</span><span class="w cus">Customer assigns owners</span></div><div class="meta"><div class="mods"><span class="code">M03</span><span class="code">M09</span></div><a href="scope.html">Screen: disclosure scope</a></div></li>
+        <li class="jstep"><span class="n">4</span><div class="what"><h3>Gap analysis</h3><p>What the company already has against the list: which datapoints map to existing systems and which need new collection.</p></div><div class="who"><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M11</span></div><span class="none">Shown inside the scope screen</span></div></li>
+        <li class="jstep"><span class="n">5</span><div class="what"><h3>Collect the data</h3><p>Files exported from the company’s systems and uploaded, documents uploaded and read by AI, short forms for data owners, reminders until done.</p></div><div class="who"><span class="w cus">Data owners</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M14</span><span class="code">M04</span><span class="code">M19</span><span class="code">M20</span></div><a href="collect.html">Screen: collection</a><a href="extract.html">Screen: AI extraction</a></div></li>
+        <li class="jstep"><span class="n">6</span><div class="what"><h3>Check and calculate</h3><p>Validation checks flag anything unusual with a likely reason. Emission factors and GHG Protocol rules turn activity data into emissions; companies roll up to group; figures reconcile with finance.</p></div><div class="who"><span class="w auto">Platform</span><span class="w cus">Customer decides on flags</span></div><div class="meta"><div class="mods"><span class="code">M15</span><span class="code">M16</span><span class="code">M17</span><span class="code">M21</span></div><a href="review.html">Screen: review and calculate</a></div></li>
+        <li class="jstep"><span class="n">7</span><div class="what"><h3>Approve</h3><p>One person enters, a second checks, a third approves. Approved figures are locked for the year.</p></div><div class="who"><span class="w cus">Customer</span></div><div class="meta"><div class="mods"><span class="code">M05</span></div><a href="review.html#approvals">Screen: approvals</a></div></li>
+        <li class="jstep"><span class="n">8</span><div class="what"><h3>Write the report</h3><p>Tables fill from approved figures. AI drafts narrative that cites every number; the team edits. Consistency check before sign-off.</p></div><div class="who"><span class="w cus">Customer</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M18</span><span class="code">M23</span><span class="code">M07</span></div><a href="report.html">Screen: report builder</a></div></li>
+        <li class="jstep"><span class="n">9</span><div class="what"><h3>Board sign-off and assurance</h3><p>The board approves. The auditor gets read-only access, traces figures to source documents and gives limited assurance.</p></div><div class="who"><span class="w cus">Board</span><span class="w aud">Auditor</span></div><div class="meta"><div class="mods"><span class="code">M06</span><span class="code">M05</span></div><a href="audit.html">Screen: audit trail</a></div></li>
+        <li class="jstep"><span class="n">10</span><div class="what"><h3>Publish and file</h3><p>Export the statement (Word, PDF) and datapoint workbook. For Article 40a, the EU subsidiary publishes it within 12 months of year end. Digital tagging (XBRL) when the EU format applies; we build tag-ready.</p></div><div class="who"><span class="w cus">Customer</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M18</span></div><a href="report-preview.html">Screen: report preview</a></div></li>
+      </ol>
+    </div>
+
+    <div class="phase after">
+      <div class="phase-head"><h2>C · After the report, and beyond</h2><span class="tag">All year · makes next year faster</span></div>
+      <ol class="steps">
+        <li class="jstep"><span class="n">C1</span><div class="what"><h3>Roll forward to next year</h3><p>Copy structure, owners and mappings to the new year. Review the DMA for changes instead of starting again. Recalculate the base year after acquisitions or disposals.</p></div><div class="who"><span class="w cus">Customer</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M22</span><span class="code">M02</span></div><span class="none">Not in the prototype yet</span></div></li>
+        <li class="jstep"><span class="n">C2</span><div class="what"><h3>Track targets and the transition plan</h3><p>Progress against reduction targets during the year; actions and their effect; a Carbon Reduction Plan for UK public tenders (PPN 006).</p></div><div class="who"><span class="w cus">Customer</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M22</span><span class="code">M13</span></div><span class="none">Not in the prototype yet</span></div></li>
+        <li class="jstep"><span class="n">C3</span><div class="what"><h3>Work with suppliers</h3><p>Ask suppliers for their data, verify it, and reuse it through the Sustainability Passport. Better Scope 3 data each year.</p></div><div class="who"><span class="w cus">Customer</span><span class="w cus">Suppliers</span></div><div class="meta"><div class="mods"><span class="code">M08</span><span class="code">M24</span></div><span class="none">Not in the prototype yet</span></div></li>
+        <li class="jstep"><span class="n">C4</span><div class="what"><h3>Reuse data for other reports</h3><p>The same approved data feeds SECR in the UK accounts, a voluntary UK SRS report and customer questionnaires. Collected once, reported many times.</p></div><div class="who"><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M09</span><span class="code">M18</span></div><span class="none">Not in the prototype yet</span></div></li>
+        <li class="jstep"><span class="n">C5</span><div class="what"><h3>Act on the results: marketplace and carbon credits</h3><p>Source lower-impact products and services through the Circolis marketplace; buy and retire carbon credits for remaining emissions, reported separately from gross emissions.</p></div><div class="who"><span class="w cus">Customer</span><span class="w pre">Circolis</span></div><div class="meta"><div class="mods"><span class="code">M25</span><span class="code">M26</span></div><span class="none">Marketplace exists today (circolis.co.uk)</span></div></li>
+        <li class="jstep"><span class="n">C6</span><div class="what"><h3>Keep up with rule changes</h3><p>Circolis updates the rules library, the catalogue and emission factors. The platform shows which disclosures a change affects and creates the requests.</p></div><div class="who"><span class="w pre">Circolis team</span><span class="w auto">Platform</span></div><div class="meta"><div class="mods"><span class="code">M12</span><span class="code">M03</span><span class="code">M16</span></div><a href="regulations.html">Screen: change alert</a></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="cal-h">
+    <div class="sec-head">
+      <h2 id="cal-h">One cycle on a calendar: reporting year 2028</h2>
+      <p>For a company with a calendar financial year, like Howden. The first Article 40a report covers 2028 and must be published by 31 Dec 2029.</p>
+    </div>
+    <div class="card gantt-wrap">
+      <div class="gantt" role="table" aria-label="Timeline from October 2028 to December 2029">
+        <span></span>
+        <span class="mh">Oct</span><span class="mh">Nov</span><span class="mh">Dec</span><span class="mh yr">Jan 29</span><span class="mh">Feb</span><span class="mh">Mar</span><span class="mh">Apr</span><span class="mh">May</span><span class="mh">Jun</span><span class="mh">Jul</span><span class="mh">Aug</span><span class="mh">Sep</span><span class="mh">Oct</span><span class="mh">Nov</span><span class="mh">Dec</span>
+
+        <span class="lab">Rules check and DMA</span><span class="bar b-cus" style="grid-column: 2 / span 3">DMA, signed off in Dec</span><span style="grid-column: 5 / span 12"></span>
+        <span class="lab">Scope and owners</span><span style="grid-column: 2 / span 2"></span><span class="bar b-cus" style="grid-column: 4 / span 2">Scope</span><span style="grid-column: 6 / span 11"></span>
+        <span class="lab">Data collection</span><span style="grid-column: 2 / span 3"></span><span class="bar b-cus" style="grid-column: 5 / span 2">Collect, closes 28 Feb</span><span style="grid-column: 7 / span 10"></span>
+        <span class="lab">Check, calculate, approve</span><span style="grid-column: 2 / span 4"></span><span class="bar b-cus" style="grid-column: 6 / span 2">Review</span><span style="grid-column: 8 / span 9"></span>
+        <span class="lab">Write the report</span><span style="grid-column: 2 / span 5"></span><span class="bar b-cus" style="grid-column: 7 / span 2">Draft by 31 Mar</span><span style="grid-column: 9 / span 8"></span>
+        <span class="lab">Board sign-off</span><span style="grid-column: 2 / span 6"></span><span class="bar b-key" style="grid-column: 8 / span 1">30 Apr</span><span style="grid-column: 9 / span 8"></span>
+        <span class="lab">Limited assurance</span><span style="grid-column: 2 / span 6"></span><span class="bar b-aud" style="grid-column: 8 / span 2">Auditor, by 31 May</span><span style="grid-column: 10 / span 7"></span>
+        <span class="lab">Publish (Article 40a)</span><span style="grid-column: 2 / span 8"></span><span class="bar b-key" style="grid-column: 10 / span 7">Any time up to the deadline: 31 Dec 2029</span>
+        <span class="lab">Next cycle (2029)</span><span style="grid-column: 2 / span 12"></span><span class="bar b-pre" style="grid-column: 14 / span 3">Roll forward, DMA review</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="see-h" style="gap:12px">
+    <h2 id="see-h">Related pages</h2>
+    <div class="links">
+      <a href="user-flow.html">What we are building (one page)</a>
+      <a href="dma.html">DMA screen</a>
+      <a href="scope.html">Disclosures screen</a>
+      <a href="index.html">Demo guide</a>
+    </div>
+    <div class="foot">
+      <span>Counts of standards and disclosure requirements are from the 2023 ESRS set (Delegated Regulation (EU) 2023/2772). The 2026 simplification cuts the number of datapoints, and the standard for non-EU groups (Article 40a) is expected in final form in mid-2027. The structure shown here stays the same: a fixed catalogue, ESRS 2 always, topics switched on by materiality.</span>
+      <span>Company figures (49, 386, 41, 339, 312) are dummy data from the prototype.</span>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

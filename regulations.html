@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Regulation hub · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); font-size: 12.5px; display: grid; gap: 4px; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; }
+  .kv span:last-child { font-weight: 600; color: var(--ink-strong); text-align: right; }
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .hist li { display: grid; gap: 2px; padding-left: 14px; border-left: 2px solid var(--line-strong); font-size: 12.5px; }
+  .hist li .c { color: var(--muted); }
+  .err { color: var(--bad); font-size: 12px; }
+  #thr-line { flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .card-h .row { flex-wrap: wrap; }
+  @media (max-width: 960px) { .card-h .top-search { display: flex; width: 100%; } }
+</style>
+</head>
+<body data-page="regulations">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Settings · <span class="badge ok" id="reg-status">Confirmed 3 Jan 2029</span></div>
+          <h1>Regulation hub</h1>
+          <p class="sub">Which regulations and standards apply to Kestrel, and why.</p>
+          <div data-reqs="FR-004,FR-021,FR-006,TR-005,TR-010"></div>
+        </div>
+        <div class="row">
+          <button class="btn ai" type="button" data-open-assistant="What does Article 40a require from us?" data-icon="spark">Explain Article 40a</button>
+          <button class="btn" type="button" id="recheck" data-icon="refresh">Re-check applicability</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="t-you" id="tb-you" type="button">Applies to you</button>
+        <button role="tab" aria-controls="t-lib" id="tb-lib" type="button">Library</button>
+        <button role="tab" aria-controls="t-country" id="tb-country" type="button">By country</button>
+        <button role="tab" aria-controls="t-industry" id="tb-industry" type="button">By industry</button>
+        <button role="tab" aria-controls="t-cal" id="tb-cal" type="button">Calendar</button>
+        <button role="tab" aria-controls="t-chg" id="tb-chg" type="button">Changes and versions <span class="badge info">1</span></button>
+      </div>
+
+      <!-- Applies to you -->
+      <section id="t-you" role="tabpanel" aria-labelledby="tb-you" class="stack">
+        <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-03">For the Circolis platform. Howden’s framework is fixed (Article 40a), so AI applicability is not needed for the pilot.</p>
+        <section class="g4" aria-label="Summary">
+          <div class="card"><div class="kpi"><span class="label">Regulations that apply</span><span class="v">5</span><span class="d">Must report or comply</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Voluntary standards</span><span class="v">2</span><span class="d">Same datapoints, nothing extra to collect</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Watch list</span><span class="v">2</span><span class="d">Regulations and standards not in scope yet</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Regulations not required</span><span class="v">1</span><span class="d">Reason in the register</span></div></div>
+        </section>
+        <div class="ai-panel detail">
+          <div class="ai-h" data-icon="spark">How this list was made</div>
+          <p style="font-size:13px">Applicability rules check each entity’s country, the group’s industry (insurance and broking), employees, turnover and EU presence against the <a href="#t-country" data-tab-go="t-country">country</a> and <a href="#t-industry" data-tab-go="t-industry">industry</a> matrices. AI explains each result in plain English. <strong>Sarah Collins confirmed the list on 3 Jan 2029.</strong> Rules decide; AI never changes your scope on its own.</p>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Regulations and standards</h2><p>Open one to see why it applies.</p></div>
+            <div class="row" role="group" aria-label="Filter by applicability"><button class="chip" type="button" aria-pressed="true" data-filter="all">All</button><button class="chip" type="button" aria-pressed="false" data-filter="applies">Applies</button><button class="chip" type="button" aria-pressed="false" data-filter="voluntary">Voluntary</button><button class="chip" type="button" aria-pressed="false" data-filter="monitor">Watch</button></div>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Regulation or standard</th><th>Applicability</th><th>Why</th><th>Entities</th><th>Next due</th><th>Assurance</th></tr></thead><tbody id="reg-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Frameworks library -->
+      <section id="t-lib" role="tabpanel" aria-labelledby="tb-lib" class="stack" hidden>
+        <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-04">Library of regulations and standards for the Circolis platform.</p>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Regulations and standards library</h2><p>Overlap is the share of datapoints already collected for ESRS.</p></div>
+            <label class="top-search" style="margin:0;width:min(260px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="lib-q" type="search" placeholder="Search regulations and standards"></label></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Regulation or standard</th><th>Jurisdiction</th><th>Who it covers</th><th>Type</th><th class="n">Overlap with ESRS</th><th>Library version</th></tr></thead><tbody id="lib-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Country matrix -->
+      <section id="t-country" role="tabpanel" aria-labelledby="tb-country" class="stack" hidden>
+        <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-04">Country matrix for the Circolis platform.</p>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Regulations and standards by country</h2><p>Shaded rows are countries where Kestrel has an entity or branch.</p></div></div>
+          <div class="tbl-wrap"><table class="mx" id="mx-country"></table></div>
+          <div style="padding:12px 18px" class="legend" id="lg-country"></div>
+        </div>
+      </section>
+
+      <!-- Industry matrix -->
+      <section id="t-industry" role="tabpanel" aria-labelledby="tb-industry" class="stack" hidden>
+        <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-04">Industry matrix for the Circolis platform.</p>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Regulations and standards by industry</h2><p>Kestrel’s NACE Rev. 2.1 codes are L 65.12 and L 66.22.</p></div>
+            <select class="select" id="ind-pick" aria-label="Your industry" style="width:auto;max-width:280px"></select></div>
+          <div class="tbl-wrap"><table class="mx" id="mx-industry"></table></div>
+          <div style="padding:12px 18px" class="legend" id="lg-industry"></div>
+        </div>
+      </section>
+
+      <!-- Calendar -->
+      <section id="t-cal" role="tabpanel" aria-labelledby="tb-cal" class="stack" hidden>
+        <div id="dep-alert"></div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2 id="cal-title">Linked deadlines</h2><p>SECR, ESOS and the Luxembourg filing held as dependencies of the CSRD cycle, each with an owner and reminders</p></div><div class="row"><button class="btn sm" type="button" id="move-ms" data-icon="edit">Move a CSRD milestone</button><button class="btn ghost sm" type="button" data-toast="Calendar exported as an .ics file for Outlook (prototype)." data-icon="cal">Export .ics</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Due</th><th>Deadline</th><th>Depends on</th><th>Owner</th><th>Reminders</th><th>Status</th></tr></thead><tbody id="cal-body"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Dependencies</h2><p>Each linked deadline can only be met once the CSRD step before it is done</p></div></div>
+          <div class="stack tight" id="dep-chains"></div>
+          <p class="muted detail" style="font-size:12px;margin-top:8px">CSRD milestone dates come from the reporting calendar in Organisation and entities. Moving one there or here alerts the owners of the deadlines that depend on it.</p>
+        </div>
+      </section>
+
+      <!-- Changes and versions -->
+      <section id="t-chg" role="tabpanel" aria-labelledby="tb-chg" class="stack" hidden>
+        <div class="ai-panel" id="reg-update">
+          <div class="ai-h" data-icon="spark">Regulatory change detected · 6 Feb 2029 <span class="badge plain" style="margin-left:auto">Example</span></div>
+          <p>The standard for non-EU groups was updated. Circolis compared the old and new text with your disclosure scope: <strong>3 of your 49 disclosures are affected</strong> (E1-6, S1-6, G1-4).</p>
+          <div class="row"><button class="btn primary sm" type="button" id="impact-btn">See impact</button></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Catalogue versions</h2><p>Every change to disclosures and datapoints is a new version, with who proposed it, who approved it and when. Past reports keep the version they used.</p></div><div class="row"><button class="btn sm" type="button" id="cmp-btn" data-icon="layers">Compare versions</button><button class="btn sm" type="button" id="remap-btn" data-icon="edit">Re-map datapoints</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>What changed</th><th>Proposed by</th><th>Approved by</th><th>Material change?</th><th>Status</th></tr></thead><tbody id="ver-body"></tbody></table></div>
+          <div class="row" style="padding:10px 18px 14px;font-size:12.5px" id="thr-line"></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Disclosure text and history</h2><p>The current text of the standard for each disclosure, its earlier versions, and every datapoint change. Click a disclosure.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure</th><th>Text version</th><th class="n">Datapoints</th><th>Last change</th></tr></thead><tbody id="drh-body"></tbody></table></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Mapped to other standards</h2><p>One approved value feeds several regulations and standards without being collected again.</p></div><div class="row"><button class="btn sm" type="button" data-out="SECR">Generate SECR output</button><button class="btn sm" type="button" data-out="UK SRS">Generate UK SRS output</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint (ESRS)</th><th class="n">FY2028 value</th><th>UK SRS / IFRS S2</th><th>SECR</th><th>GRI</th></tr></thead><tbody id="map-body"></tbody></table></div>
+          <p class="muted detail" style="font-size:12px;padding:10px 18px">References are illustrative; the regulatory content team validates every mapping before release. The mapping table is versioned with the catalogue.</p>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, icon = UI.icon, Store = UI.Store;
+  var REGS = [
+    { id: 'csrd40a', name: 'CSRD Article 40a', what: 'EU group sustainability report for groups whose parent is outside the EU', st: 'applies', ents: 'Group (published by Europe DAC)',
+      why: 'UK parent. EU net turnover €715m, above €450m. Kestrel Europe DAC turnover €410m, above €200m.', due: 'FY2028 report by 31 Dec 2029', ass: 'Limited',
+      detail: '<p>The group publishes one sustainability report covering the impacts of the whole group, using the standard for non-EU groups. It is published in the EU by Kestrel Europe DAC.</p><ul><li>Covers impacts on people and the environment, plus the governance and strategy that manage them.</li><li>Needs limited assurance from an independent provider.</li><li>Feeds the 49 disclosures in your scope after the DMA.</li></ul>' },
+    { id: 'secr', name: 'SECR', what: 'UK Streamlined Energy and Carbon Reporting', st: 'applies', ents: 'UK Broking, Underwriting',
+      why: 'Large UK companies: above the employee and size thresholds.', due: 'In the 2028 directors’ report, 30 Sep 2029', ass: 'None required',
+      detail: '<p>UK energy use, Scope 1 and 2 emissions, an intensity ratio and energy-efficiency actions, in the directors’ report. Circolis reuses the E1 data: nothing extra to collect.</p>' },
+    { id: 'esos', name: 'ESOS', what: 'UK Energy Savings Opportunity Scheme', st: 'applies', ents: 'UK group',
+      why: 'Large UK undertaking. Next qualification date 31 Dec 2030.', due: 'Next phase, after 31 Dec 2030', ass: 'Lead assessor',
+      detail: '<p>An energy audit every four years, signed off by a lead assessor. Circolis keeps the energy data and site list ready for the next phase.</p>' },
+    { id: 'ukcfd', name: 'UK climate-related financial disclosures', what: 'Companies Act climate disclosures for large UK companies', st: 'applies', ents: 'Group',
+      why: 'UK group above the employee and turnover thresholds.', due: 'With the 2028 annual report', ass: 'None required',
+      detail: '<p>Climate governance, risks, scenario analysis and metrics in the strategic report. Mostly covered by E1 and ESRS 2 content.</p>' },
+    { id: 'ppn', name: 'Carbon Reduction Plan (PPN 006)', what: 'UK public-sector procurement rule', st: 'applies', ents: 'UK Broking',
+      why: 'You bid for UK central government contracts above £5m a year.', due: 'Refresh by 30 Jun 2029', ass: 'Board sign-off',
+      detail: '<p>A published plan with baseline and current emissions and a net zero commitment, filled from your approved data.</p>' },
+    { id: 'uksrs', name: 'UK SRS (S1 and S2)', what: 'UK Sustainability Reporting Standards, based on ISSB', st: 'voluntary', ents: 'Group',
+      why: 'Endorsed in the UK; not yet required for private companies.', due: 'Optional', ass: 'Optional',
+      detail: '<p>About 70% of the datapoints overlap with your E1 scope, so a voluntary report needs little extra work.</p>' },
+    { id: 'issb', name: 'IFRS S1 and S2', what: 'ISSB global baseline standards', st: 'voluntary', ents: 'Group',
+      why: 'Covered through UK SRS if you choose to report.', due: 'Optional', ass: 'Optional', detail: '<p>Covered through UK SRS. No separate collection.</p>' },
+    { id: 'csddd', name: 'EU CSDDD', what: 'EU Corporate Sustainability Due Diligence Directive', st: 'monitor', ents: '—',
+      why: 'EU turnover is below the threshold for non-EU companies.', due: 'Watch', ass: '—',
+      detail: '<p>Not in scope today. Circolis re-checks every year against your EU turnover and alerts you if the threshold is crossed.</p>' },
+    { id: 'tnfd', name: 'TNFD', what: 'Nature-related financial disclosures framework', st: 'monitor', ents: '—',
+      why: 'Voluntary. Biodiversity was not material in your DMA.', due: 'Watch', ass: '—', detail: '<p>Revisit if biodiversity becomes material.</p>' },
+    { id: 'tax', name: 'EU Taxonomy', what: 'EU classification of sustainable activities', st: 'none', ents: '—',
+      why: 'Not part of the Article 40a group report.', due: '—', ass: '—', detail: '<p>Taxonomy disclosures are not required in the Article 40a group report.</p>' }
+  ];
+  var BADGE = { applies: '<span class="badge ok">Applies</span>', voluntary: '<span class="badge info">Voluntary</span>', monitor: '<span class="badge">Watch</span>', none: '<span class="badge">Not required</span>' };
+  var filter = 'all';
+  function renderReg() {
+    document.getElementById('reg-body').innerHTML = REGS.filter(function (r) { return filter === 'all' || r.st === filter; }).map(function (r) {
+      return '<tr class="clickable" data-reg="' + r.id + '" tabindex="0"><td><strong>' + r.name + '</strong><span class="sub">' + r.what + '</span></td><td>' + BADGE[r.st] + '</td><td style="min-width:220px">' + r.why + '</td><td>' + r.ents + '</td><td>' + r.due + '</td><td>' + r.ass + '</td></tr>';
+    }).join('');
+  }
+  function openReg(id) {
+    var r = REGS.filter(function (x) { return x.id === id; })[0];
+    UI.openDrawer({
+      eyebrow: 'Applicability', title: r.name, sub: r.what,
+      body: '<div class="row">' + BADGE[r.st] + '<span class="muted">Next due: ' + r.due + '</span></div>' +
+        '<div class="ai-panel"><div class="ai-h">' + icon('spark', 'sm') + 'Why this applies to Kestrel</div><p>' + r.why + '</p><div class="ai-foot">Checked against: headquarters country, entity countries, industry, EU turnover, employees, public contracts. Confirmed by Sarah Collins, 3 Jan 2029.</div></div>' +
+        '<div class="stack tight"><h3>What it asks for</h3><div class="stack tight" style="font-size:13.5px">' + r.detail + '</div></div>',
+      foot: '<a class="btn" href="scope.html">See linked disclosures</a><button class="btn primary" type="button" data-close>Done</button>'
+    });
+  }
+
+  /* Frameworks: key, short name, full name, jurisdiction, who, type, overlap with ESRS */
+  var FW = [
+    ['csrd', 'CSRD / ESRS', 'Corporate Sustainability Reporting Directive with the European Sustainability Reporting Standards', 'EU', 'Large EU companies and listed companies, by size', 'Mandatory', 100],
+    ['a40a', 'Article 40a', 'CSRD report for groups with a non-EU parent and significant EU turnover', 'EU', 'Non-EU parent groups above the EU turnover threshold', 'Mandatory', 85],
+    ['vsme', 'VSME', 'Voluntary standard for smaller companies', 'EU', 'Any company; used for value-chain requests', 'Voluntary', 30],
+    ['tax', 'EU Taxonomy', 'Share of turnover, capex and opex in sustainable activities', 'EU', 'Companies in CSRD scope; financial firms have their own KPIs', 'Mandatory', 20],
+    ['sfdr', 'SFDR', 'Sustainable Finance Disclosure Regulation', 'EU', 'Financial market participants and advisers', 'Mandatory', 35],
+    ['csddd', 'CSDDD', 'Corporate Sustainability Due Diligence Directive', 'EU', 'Very large EU and non-EU companies, phased', 'Mandatory (phased)', 25],
+    ['cbam', 'CBAM', 'Carbon Border Adjustment Mechanism', 'EU', 'Importers of steel, aluminium, cement, fertilisers, hydrogen, electricity', 'Mandatory', 10],
+    ['ets', 'EU ETS', 'EU Emissions Trading System', 'EU', 'Power, heavy industry, aviation, maritime', 'Mandatory', 15],
+    ['eudr', 'EUDR', 'EU Deforestation Regulation', 'EU', 'Operators placing cattle, cocoa, coffee, palm oil, rubber, soya or wood on the EU market', 'Mandatory', 5],
+    ['uksrs', 'UK SRS', 'UK Sustainability Reporting Standards (based on IFRS S1 and S2)', 'UK', 'Voluntary now; may become required for listed companies', 'Voluntary', 70],
+    ['ukcfd', 'UK CFD', 'Climate-related financial disclosures under the Companies Act', 'UK', 'Large UK companies and LLPs', 'Mandatory', 60],
+    ['secr', 'SECR', 'Streamlined Energy and Carbon Reporting', 'UK', 'Quoted companies and large unquoted companies and LLPs', 'Mandatory', 90],
+    ['esos', 'ESOS', 'Energy Savings Opportunity Scheme', 'UK', 'Large UK undertakings', 'Mandatory', 40],
+    ['issb', 'ISSB local rules', 'National rules based on IFRS S1 and S2', 'Various', 'Listed and large companies, by country', 'Mandatory (varies)', 65],
+    ['ca', 'California SB 253/261', 'Emissions and climate-risk disclosure laws', 'US (California)', 'Large companies doing business in California', 'Mandatory', 55],
+    ['solv', 'Solvency II sustainability', 'Sustainability risk in insurers’ risk management and reporting', 'EU / UK', 'Insurers and reinsurers', 'Mandatory', 15],
+    ['p3', 'Pillar 3 ESG', 'Banks’ ESG risk disclosures', 'EU', 'Large listed banks', 'Mandatory', 25],
+    ['pcaf', 'PCAF', 'Financed and insurance-associated emissions standard', 'Global', 'Banks, investors, insurers', 'Voluntary', 30],
+    ['bld', 'Building energy rules', 'EPBD (EU) and MEES (UK)', 'EU / UK', 'Owners and landlords of buildings', 'Mandatory', 10],
+    ['gri', 'GRI', 'Global Reporting Initiative standards', 'Global', 'Any organisation', 'Voluntary', 60]
+  ];
+  var FWM = {}; FW.forEach(function (f) { FWM[f[0]] = f; });
+  function renderLib(q) {
+    q = (q || '').toLowerCase();
+    document.getElementById('lib-body').innerHTML = FW.filter(function (f) { return !q || (f[1] + ' ' + f[2] + ' ' + f[3]).toLowerCase().indexOf(q) >= 0; }).map(function (f) {
+      var t = f[5].indexOf('Voluntary') === 0 ? 'info' : 'ok';
+      return '<tr class="clickable" data-fw="' + f[0] + '"><td><strong>' + f[1] + '</strong><span class="sub">' + f[2] + '</span></td><td>' + f[3] + '</td><td style="min-width:200px">' + f[4] + '</td><td><span class="badge ' + t + '">' + f[5] + '</span></td><td class="n"><div class="row" style="justify-content:flex-end;gap:6px"><div class="bar" style="width:60px"><span style="width:' + f[6] + '%"></span></div>' + f[6] + '%</div></td><td><span class="mono" style="font-size:12px">2028.2</span></td></tr>';
+    }).join('');
+  }
+
+  /* Matrices. m mandatory, c conditional (size, listing or activity), v voluntary, p proposed or emerging, n not applicable */
+  var LBL = { m: 'Mandatory', c: 'Conditional', v: 'Voluntary', p: 'Proposed', n: '' };
+  var CCOLS = ['csrd', 'a40a', 'tax', 'sfdr', 'csddd', 'uksrs', 'ukcfd', 'secr', 'esos', 'issb', 'ca'];
+  var COUNTRIES = [
+    ['United Kingdom', 'Group, UK Broking, Underwriting', 'n c n n c v c c c p n'],
+    ['Ireland', 'Kestrel Europe DAC', 'c n c c c n n n n n n'],
+    ['Spain', 'Kestrel Iberia SL', 'c n c c c n n n n n n'],
+    ['Netherlands', 'Kestrel Benelux BV', 'c n c c c n n n n n n'],
+    ['Luxembourg', 'Branch of Europe DAC', 'c n c c c n n n n n n'],
+    ['United Arab Emirates', 'Dubai branch', 'n n n n n n n n n p n'],
+    ['Singapore', 'Singapore office', 'n n n n n n n n n c n'],
+    ['Germany', '', 'c n c c c n n n n n n'],
+    ['France', '', 'c n c c c n n n n n n'],
+    ['United States', '', 'n c n n c n n n n n c'],
+    ['Australia', '', 'n c n n c n n n n c n']
+  ];
+  var ICOLS = ['csrd', 'tax', 'sfdr', 'solv', 'p3', 'pcaf', 'cbam', 'ets', 'eudr', 'bld'];
+  var INDUSTRIES = [
+    ['Insurance and broking', 'NACE L 65, L 66.2', 'c c c c n v n n n v'],
+    ['Banking', 'NACE L 64', 'c c c n c v n n n v'],
+    ['Asset management', 'NACE L 66.3', 'c c m n n v n n n v'],
+    ['Manufacturing (steel, cement, chemicals)', 'NACE C 20, C 23, C 24', 'c c n n n n c c n v'],
+    ['Energy and utilities', 'NACE D 35', 'c c n n n n c c n v'],
+    ['Real estate', 'NACE M 68', 'c c c n n n n n n m'],
+    ['Retail and consumer goods', 'NACE G 47', 'c c n n n n n n c v'],
+    ['Food and agriculture', 'NACE A, C 10', 'c c n n n n n n c v'],
+    ['Transport and logistics', 'NACE H', 'c c n n n n n c n v'],
+    ['Technology and software', 'NACE K 62', 'c c n n n n n n n v']
+  ];
+  var NOTE = {
+    'United Kingdom|a40a': 'A UK parent with EU subsidiaries reports under Article 40a when the group’s EU turnover is above the threshold. Applies to Kestrel.',
+    'United Kingdom|csddd': 'Non-EU companies come into scope above an EU turnover threshold. Kestrel is below it today (watch list).',
+    'United Kingdom|secr': 'Quoted companies and large unquoted companies. Applies to UK Broking and Underwriting.',
+    'United Kingdom|esos': 'Large UK undertakings. Applies to the UK group.',
+    'United Kingdom|ukcfd': 'Large UK companies above the employee and turnover thresholds. Applies to the group.',
+    'Ireland|csrd': 'Applies to large Irish companies. Kestrel Europe DAC is covered by the group’s Article 40a report and publishes it in the EU.',
+    'Luxembourg|csrd': 'The Luxembourg branch is covered by the group report. Local regulator filings are tracked in the calendar.',
+    'Insurance and broking|solv': 'Insurers and reinsurers must include sustainability risks in risk management and reporting. Applies to Kestrel Underwriting.',
+    'Insurance and broking|sfdr': 'Applies to insurers offering insurance-based investment products and to intermediaries advising on them.',
+    'Insurance and broking|pcaf': 'Insurance-associated emissions can be estimated with PCAF. Kestrel uses it for the Scope 3 category 15 estimate.'
+  };
+  function cellNote(row, col, st) { return NOTE[row + '|' + col] || (FWM[col][1] + ' is ' + LBL[st].toLowerCase() + ' here: ' + FWM[col][4].charAt(0).toLowerCase() + FWM[col][4].slice(1) + '.'); }
+  function matrix(id, cols, rows, you, first) {
+    var h = '<thead><tr><th>' + first + '</th>' + cols.map(function (c) { return '<th title="' + FWM[c][2] + '">' + FWM[c][1] + '</th>'; }).join('') + '</tr></thead><tbody>';
+    h += rows.map(function (r) {
+      var v = r[2].split(' '), me = you(r);
+      return '<tr' + (me ? ' class="you"' : '') + '><td>' + r[0] + (r[1] ? '<span class="sub" style="display:block;font-size:11px;color:var(--muted);font-weight:400">' + r[1] + '</span>' : '') + '</td>' + cols.map(function (c, i) {
+        var s = v[i];
+        return '<td>' + (s === 'n' ? '<span class="cell n">·</span>' : '<button class="cell ' + s + '" type="button" data-cell="' + r[0] + '|' + c + '|' + s + '" aria-label="' + r[0] + ', ' + FWM[c][1] + ': ' + LBL[s] + '">' + s.toUpperCase() + '</button>') + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    document.getElementById(id).innerHTML = h + '</tbody>';
+  }
+  var LEG = ['m', 'c', 'v', 'p'].map(function (k) { return '<span><span class="cell ' + k + '">' + k.toUpperCase() + '</span> ' + LBL[k] + '</span>'; }).join('') + '<span>Illustrative content; the regulatory team validates it before release.</span>';
+  var myInd = Store.get('myIndustry', 'Insurance and broking');
+  function renderMx() {
+    matrix('mx-country', CCOLS, COUNTRIES, function (r) { return !!r[1]; }, 'Country');
+    matrix('mx-industry', ICOLS, INDUSTRIES, function (r) { return r[0] === myInd; }, 'Industry (NACE Rev. 2.1)');
+    document.getElementById('lg-country').innerHTML = LEG;
+    document.getElementById('lg-industry').innerHTML = LEG;
+    document.getElementById('ind-pick').innerHTML = INDUSTRIES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === myInd ? ' selected' : '') + '>' + r[0] + ' · ' + r[1] + '</option>'; }).join('');
+  }
+
+  /* ---------- Calendar: linked deadlines (FR-021), built on the reporting calendar (FR-008) ---------- */
+  var NEW = UI.isNew(), FY = NEW ? 'FY2029' : 'FY2028', Y = NEW ? 1 : 0, esc = UI.esc;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function pd(s) { var p = String(s).trim().split(/\s+/); return new Date(+p[2], MON.indexOf(p[1]), +p[0]); }
+  function fd(d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+  function addDays(s, n) { var d = pd(s); d.setDate(d.getDate() + n); return fd(d); }
+  function days(a, b) { return Math.round((pd(b) - pd(a)) / 86400000); }
+  function stamp() { var d = new Date(); return UI.D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  var TODAY = pd(UI.D.TENANT.today);
+  function yr(s) { var p = s.split(' '); return p[0] + ' ' + p[1] + ' ' + (+p[2] + Y); }
+  if (NEW) { var rs = document.getElementById('reg-status'); rs.className = 'badge info'; rs.textContent = 'Carried over from 2028 · re-check for 2029'; }
+  function calDate(ms, base) {
+    var ch = Store.get('calChanges', []);
+    if (!ch.length && Store.get('calMoved', false) && !NEW && ms === 'due') return { d: '7 Mar 2029', from: '28 Feb 2029' };
+    ch = ch.filter(function (c) { return c.fy === FY && c.ms === ms; });
+    return ch.length ? { d: ch[ch.length - 1].to, from: ch[0].from } : { d: base };
+  }
+  function cal() {
+    var dc = calDate('due', yr('28 Feb 2029')), bd = calDate('approve', yr('30 Apr 2029'));
+    return [
+      { id: 'dc', due: dc.d, from: dc.from, name: 'Data collection closes', dep: '', depTxt: 'CSRD cycle', owner: 'Sarah Collins', rem: [-14, -3], csrd: true },
+      { id: 'lux', due: yr('31 Mar 2029'), name: 'Luxembourg regulator annual filing (Luxembourg branch)', dep: 'dc', depTxt: 'Approved E1 and S1 figures', owner: 'Niamh Byrne', rem: [-30, -7] },
+      { id: 'board', due: bd.d, from: bd.from, name: 'Board approves the statement', dep: 'dc', depTxt: 'Data check complete', owner: 'Daniel Moore', rem: [-14], csrd: true },
+      { id: 'assur', due: yr('31 May 2029'), name: 'Limited assurance complete', dep: 'board', depTxt: 'Board approval', owner: 'Daniel Moore', rem: [-14], csrd: true },
+      { id: 'crp', due: yr('30 Jun 2029'), name: 'Carbon Reduction Plan refresh (PPN 006)', dep: 'assur', depTxt: 'Assured Scope 1, 2 and 3', owner: 'Tom Reid', rem: [-30] },
+      { id: 'secr', due: yr('30 Sep 2029'), name: 'SECR in the directors’ report', dep: 'board', depTxt: 'Approved E1-5 and E1-6', owner: 'Daniel Moore', rem: [-60, -14] },
+      { id: 'pub', due: yr('31 Dec 2029'), name: 'Publish the Article 40a report', dep: 'assur', depTxt: 'Assurance opinion', owner: 'Sarah Collins', rem: [-30], csrd: true },
+      { id: 'esos', due: yr('31 Dec 2030'), name: 'ESOS qualification date, next phase', dep: 'dc', depTxt: 'Energy data by site', owner: 'Tom Reid', rem: [-90, -30] }
+    ];
+  }
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function affected(list, c) { var d = c.dep && byId(list, c.dep); return !c.csrd && d && d.from ? d : null; }
+  function status(list, c) {
+    var dep = affected(list, c);
+    if (dep) return days(dep.due, c.due) < 30 ? ['warn', 'At risk · ' + c.owner + ' alerted'] : ['info', 'Affected · ' + c.owner + ' alerted'];
+    if (pd(c.due) < TODAY) return ['ok', 'Done'];
+    var first = addDays(c.due, c.rem[0]);
+    if (days(fd(TODAY), c.due) <= 14) return ['warn', 'Due soon · reminder sent ' + first.replace(/ 20\d\d$/, '')];
+    if (pd(first) <= TODAY) return ['info', 'Reminder sent ' + first.replace(/ 20\d\d$/, '')];
+    return ['', 'Scheduled'];
+  }
+  function remTxt(c) {
+    var next = c.rem.map(function (o) { return addDays(c.due, o); }).filter(function (d) { return pd(d) > TODAY; })[0];
+    return c.rem.map(function (o) { return -o; }).join(' and ') + ' days before' + (next ? '<span class="sub">Next: ' + next + '</span>' : '');
+  }
+  function renderCal() {
+    var list = cal();
+    document.getElementById('cal-title').textContent = 'Linked deadlines · ' + FY;
+    document.getElementById('cal-body').innerHTML = list.map(function (c) {
+      var s = status(list, c), dep = c.dep ? byId(list, c.dep) : null;
+      return '<tr><td class="num" style="white-space:nowrap">' + (c.from ? '<span class="diff"><del>' + c.from + '</del> <ins>' + c.due + '</ins></span>' : c.due) + '</td><td><strong>' + c.name + '</strong>' + (c.csrd ? '<span class="sub">CSRD milestone</span>' : '') + '</td><td>' + c.depTxt + (dep ? '<span class="sub">After: ' + dep.name + '</span>' : '') + '</td><td>' + c.owner + '</td><td>' + remTxt(c) + '</td><td><span class="badge ' + s[0] + '">' + s[1] + '</span></td></tr>';
+    }).join('');
+    var CH = [['dc', 'lux'], ['dc', 'board', 'secr'], ['board', 'assur', 'pub'], ['assur', 'crp'], ['dc', 'esos']];
+    document.getElementById('dep-chains').innerHTML = CH.map(function (ch) {
+      return '<div class="pipe">' + ch.map(function (id) { var c = byId(list, id), cls = c.from || affected(list, c) ? 'warn' : pd(c.due) < TODAY ? '' : 'wait'; return '<span class="stg ' + cls + '">' + c.name.replace(' (Luxembourg branch)', '') + ' · ' + c.due + '</span>'; }).join('<span class="arr">›</span>') + '</div>';
+    }).join('');
+    var moved = list.filter(function (c) { return c.from; });
+    document.getElementById('dep-alert').innerHTML = moved.map(function (m) {
+      var hit = list.filter(function (c) { return affected(list, c) === m; });
+      return '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>' + m.name + ' moved from ' + m.from + ' to ' + m.due + '</strong><p>' + (hit.length ? hit.length + ' linked deadline' + (hit.length > 1 ? 's' : '') + ' affected. Owners alerted: ' + hit.map(function (h) { return h.owner + ' (' + h.name.replace(' (Luxembourg branch)', '') + ')'; }).join(', ') + '.' : 'No linked deadline depends on it directly.') + '</p></div></div>';
+    }).join('');
+  }
+  renderCal();
+
+  /* ---------- Catalogue versions, re-mapping and text history (FR-006, TR-005) ---------- */
+  var THR = Store.get('catThr', { drs: 1, pct: 5 });
+  function extras() { return Store.get('catExtra', []); }
+  function nextVer() { return '2028.' + (3 + extras().length); }
+  function renderThr() {
+    document.getElementById('thr-line').innerHTML = '<strong>Material business change</strong><span>A re-mapping that affects</span><input class="input" id="thr-drs" type="number" min="1" value="' + THR.drs + '" style="width:64px" aria-label="Disclosures in scope"><span>or more disclosures in scope, or</span><input class="input" id="thr-pct" type="number" min="1" value="' + THR.pct + '" style="width:64px" aria-label="Percent of datapoints"><span>% or more of datapoints. Material changes need approval; others apply on save and are logged.</span><button class="btn sm" type="button" id="thr-save">Save threshold</button><span class="muted detail">Default set by Circolis; TR-005 leaves the definition to be agreed.</span>';
+  }
+  function renderVer() {
+    var ok = Store.get('catV3', false), ex = extras();
+    var approved = ['2027.1', '2028.1'].concat(ok ? ['2028.2'] : []).concat(ex.filter(function (x) { return x.status === 'active'; }).map(function (x) { return x.v; }));
+    var active = approved[approved.length - 1];
+    function st(v) { return v === active ? '<span class="badge ok">Active</span>' : v === '2027.1' ? '<span class="badge">Archived, read-only</span>' : '<span class="badge">Kept for comparison</span>'; }
+    document.getElementById('ver-body').innerHTML =
+      ex.slice().reverse().map(function (x) {
+        return '<tr><td><span class="mono">' + x.v + '</span></td><td>' + esc(x.what) + '<span class="sub">Reason: ' + esc(x.reason) + '</span></td><td>' + x.by + '</td><td>' + (x.appr || '—') + '</td><td>' + (x.material ? '<span class="badge warn">Yes, needs approval</span>' : '<span class="badge">No</span>') + '</td><td>' + (x.status === 'pending' ? '<button class="btn sm primary" type="button" data-ver-approve="' + x.v + '">Approve</button>' : st(x.v)) + '</td></tr>';
+      }).join('') +
+      '<tr><td><span class="mono">2028.2</span></td><td>3 datapoints changed (E1-6, S1-6, G1-4) after the update to the standard for non-EU groups</td><td>Circolis content team, 6 Feb 2029</td><td>' + (ok ? Store.get('catV3By', 'Sarah Collins, ' + UI.D.TENANT.today) : '—') + '</td><td><span class="badge warn">Yes, 3 of 49 disclosures</span></td><td>' + (ok ? st('2028.2') : '<button class="btn sm primary" type="button" id="approve-ver">Review and approve</button>') + '</td></tr>' +
+      '<tr><td><span class="mono">2028.1</span></td><td>Article 40a disclosure set configured: 49 disclosures, 386 datapoints, transition reliefs</td><td>Aisha Khan, 2 Jan 2029</td><td>Sarah Collins, 3 Jan 2029</td><td>—</td><td>' + st('2028.1') + '</td></tr>' +
+      '<tr><td><span class="mono">2027.1</span></td><td>Voluntary FY2027 baseline set</td><td>Aisha Khan, 10 Jan 2028</td><td>Sarah Collins, 12 Jan 2028</td><td>—</td><td>' + st('2027.1') + '</td></tr>';
+  }
+  function D_today() { return UI.D.TENANT.today; }
+
+  /* Disclosure text and per-DR / per-DP history (FR-006 US-2, AC-1; TR-005 AC-1) */
+  var DRH = {
+    'E1-6': { name: 'Gross Scopes 1, 2, 3 and total GHG emissions', dps: 32,
+      t: [['2028.1', 'Disclose gross Scope 1, 2 and 3 and total GHG emissions in tCO₂e, with the GHG intensity per net revenue.'], ['2028.2', 'Disclose gross Scope 1, 2 and 3 and total GHG emissions in tCO₂e, with the GHG intensity per net revenue and per employee.']],
+      h: [['2027.1', 'Disclosure added (voluntary baseline)', 'Aisha Khan · 10 Jan 2028', 'Sarah Collins · 12 Jan 2028'], ['2028.1', 'Configured for Article 40a, 32 datapoints', 'Aisha Khan · 2 Jan 2029', 'Sarah Collins · 3 Jan 2029'], ['2028.2', 'Text updated. Datapoint E1-6.DP21 GHG intensity per employee added', 'Circolis content team · 6 Feb 2029', '2028.2']] },
+    'S1-6': { name: 'Characteristics of the undertaking’s employees', dps: 12,
+      t: [['2028.1', 'Disclose the number of employees by gender, by contract type and by country.'], ['2028.2', 'Disclose the number of employees by gender and by country, and by contract type for each country.']],
+      h: [['2027.1', 'Disclosure added (voluntary baseline)', 'Aisha Khan · 10 Jan 2028', 'Sarah Collins · 12 Jan 2028'], ['2028.1', 'Configured for Article 40a, 12 datapoints', 'Aisha Khan · 2 Jan 2029', 'Sarah Collins · 3 Jan 2029'], ['2028.2', 'Datapoint S1-6.DP04 employees by contract type now split by country', 'Circolis content team · 6 Feb 2029', '2028.2']] },
+    'G1-4': { name: 'Confirmed incidents of corruption or bribery', dps: 7,
+      t: [['2028.1', 'Disclose convictions and fines for breaches of anti-corruption and anti-bribery laws.'], ['2028.2', 'Disclose the number of confirmed incidents of corruption or bribery, and convictions and fines for breaches of anti-corruption and anti-bribery laws.']],
+      h: [['2028.1', 'Disclosure added for Article 40a, 7 datapoints', 'Aisha Khan · 2 Jan 2029', 'Sarah Collins · 3 Jan 2029'], ['2028.2', 'Datapoint G1-4.DP03 number of confirmed incidents added', 'Circolis content team · 6 Feb 2029', '2028.2']] },
+    'E1-5': { name: 'Energy consumption and mix', dps: 18,
+      t: [['2028.1', 'Disclose total energy consumption in MWh, split by fossil, nuclear and renewable sources.']],
+      h: [['2027.1', 'Disclosure added (voluntary baseline)', 'Aisha Khan · 10 Jan 2028', 'Sarah Collins · 12 Jan 2028'], ['2028.1', 'Configured for Article 40a, 18 datapoints', 'Aisha Khan · 2 Jan 2029', 'Sarah Collins · 3 Jan 2029']] }
+  };
+  function drState(code) {
+    var r = DRH[code], ok = Store.get('catV3', false);
+    var texts = r.t.filter(function (x) { return x[0] !== '2028.2' || ok; });
+    var hist = r.h.map(function (h) { return h[3] === '2028.2' ? [h[0], h[1], h[2], ok ? Store.get('catV3By', 'Sarah Collins, ' + D_today()) : null] : h; });
+    extras().filter(function (x) { return x.dr === code; }).forEach(function (x) {
+      if (x.text && x.status === 'active') texts = texts.concat([[x.v, x.text]]);
+      hist = hist.concat([[x.v, x.what, x.by, x.status === 'active' ? (x.appr || 'Not material, applied on save') : null]]);
+    });
+    return { name: r.name, dps: r.dps, texts: texts, hist: hist };
+  }
+  function renderDrh() {
+    document.getElementById('drh-body').innerHTML = Object.keys(DRH).map(function (k) {
+      var s = drState(k), last = s.hist[s.hist.length - 1];
+      return '<tr class="clickable" data-drh="' + k + '" tabindex="0"><td><span class="code">' + k + '</span> ' + s.name + '</td><td class="mono">' + s.texts[s.texts.length - 1][0] + '</td><td class="n">' + s.dps + '</td><td>' + last[0] + ' · ' + esc(last[1]) + (last[3] ? '' : ' <span class="badge info">Waiting for approval</span>') + '</td></tr>';
+    }).join('');
+  }
+  function openDrh(code) {
+    var s = drState(code), cur = s.texts[s.texts.length - 1], prev = s.texts.slice(0, -1).reverse();
+    UI.openDrawer({ eyebrow: 'Disclosure ' + code + ' · catalogue history', title: s.name, sub: 'Current text of the standard, earlier text and every change with who proposed and approved it.', wide: true,
+      body: '<div class="box"><div class="label">Current text · version ' + cur[0] + '</div><p style="margin:4px 0 0">' + esc(cur[1]) + '</p></div>' +
+        '<div class="box"><div class="label">Shown to data owners in Data collection · ' + code + ' requests</div><p style="margin:4px 0 0;color:var(--muted)">“' + esc(cur[1]) + '” (standard text, version ' + cur[0] + ')</p></div>' +
+        (prev.length ? '<h3>Earlier text</h3><ul class="hist">' + prev.map(function (t) { return '<li><strong>Version ' + t[0] + '</strong><span class="c">' + esc(t[1]) + '</span></li>'; }).join('') + '</ul>' : '') +
+        '<h3>Changes to this disclosure and its datapoints</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Change</th><th>Proposed</th><th>Approved</th></tr></thead><tbody>' +
+        s.hist.map(function (h) { return '<tr><td class="mono">' + h[0] + '</td><td>' + esc(h[1]) + '</td><td>' + h[2] + '</td><td>' + (h[3] || '<span class="badge info">Waiting for approval</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div class="field"><label for="drt-new">Update the standard text (administrator)</label><textarea class="input" id="drt-new" rows="3">' + esc(cur[1]) + '</textarea><span class="err" id="drt-err" hidden>Change the text first.</span></div>',
+      foot: '<button class="btn" type="button" data-close>Close</button><button class="btn primary" type="button" data-drtext-save="' + code + '">Save as new version</button>' });
+  }
+
+  /* Compare two versions (TR-005 AC-3) */
+  var DIFF = {
+    '2028.1': [['Scope', '41 disclosures, voluntary', '49 disclosures, Article 40a'], ['Transition reliefs', '—', 'S1-10, S1-11, S1-12, S1-14: one year; S4-1 to S4-4: two years']],
+    '2028.2': [['E1-6 text', '… with the GHG intensity per net revenue.', '… with the GHG intensity per net revenue and per employee.'], ['E1-6.DP21', '—', 'GHG intensity per employee (new)'], ['S1-6.DP04', 'Employees by contract type', 'Employees by contract type and country'], ['G1-4.DP03', '—', 'Number of confirmed incidents (new)']]
+  };
+  function allVers() { return ['2027.1', '2028.1', '2028.2'].concat(extras().map(function (x) { return x.v; })); }
+  function diffOf(v) { var x = extras().filter(function (e) { return e.v === v; })[0]; return x ? x.diff : DIFF[v] || []; }
+  function renderCmp() {
+    var vs = allVers(), a = vs.indexOf(document.getElementById('cmp-a').value), b = vs.indexOf(document.getElementById('cmp-b').value);
+    if (a > b) { var t = a; a = b; b = t; }
+    var rows = []; for (var i = a + 1; i <= b; i++) diffOf(vs[i]).forEach(function (d) { rows.push('<tr><td class="mono">' + vs[i] + '</td><td>' + esc(d[0]) + '</td><td class="diff">' + (d[1] === '—' ? '—' : '<del>' + esc(d[1]) + '</del>') + '</td><td class="diff"><ins>' + esc(d[2]) + '</ins></td></tr>'); });
+    document.getElementById('cmp-out').innerHTML = a === b ? '<p class="muted">Pick two different versions.</p>' : '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>In</th><th>Item</th><th>' + vs[a] + '</th><th>' + vs[b] + '</th></tr></thead><tbody>' + (rows.join('') || '<tr><td colspan="4">No differences</td></tr>') + '</tbody></table></div>';
+  }
+
+  /* Mapped to other standards (TR-010) */
+  var MAPS = [
+    ['E1-6', 'Gross Scope 1 emissions', 412, 'tCO₂e', 'S2 29(a)(i)(1)', 'Scope 1 emissions', '305-1'],
+    ['E1-6', 'Scope 2, location-based', 1236, 'tCO₂e', 'S2 29(a)(i)(2)', 'Scope 2 emissions', '305-2'],
+    ['E1-5', 'Total energy consumption', 7533, 'MWh', '—', 'Energy use (kWh)', '302-1']
+  ];
+  function val(i) { return i === 0 && Store.get('dpCorr', false) ? 415 : MAPS[i][2]; }
+  function renderMaps() {
+    document.getElementById('map-body').innerHTML = MAPS.map(function (m, i) { return '<tr class="clickable" data-dp="' + i + '" tabindex="0"><td><span class="code">' + m[0] + '</span> ' + m[1] + '</td><td class="n">' + UI.fmt(val(i)) + ' ' + m[3] + '</td><td>' + m[4] + '</td><td>' + m[5] + '</td><td>' + m[6] + '</td></tr>'; }).join('');
+  }
+  function openDp(i) {
+    var m = MAPS[i], v = UI.fmt(val(i)) + ' ' + m[3];
+    var outs = [['ESRS / Article 40a', m[0]], ['UK SRS / IFRS S2', m[4]], ['SECR', m[5]], ['GRI', m[6]]].filter(function (o) { return o[1] !== '—'; });
+    UI.openDrawer({ eyebrow: 'Datapoint · ' + m[0], title: m[1], sub: 'Collected once, approved once. Every standard it feeds reads the same value.',
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Standard it feeds</th><th>Reference</th><th class="n">Value used</th></tr></thead><tbody>' + outs.map(function (o) { return '<tr><td>' + o[0] + '</td><td>' + o[1] + '</td><td class="n">' + v + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        (i === 0 && !Store.get('dpCorr', false) ? '<p class="muted" style="font-size:12.5px">Example: an approved correction to this value updates every output above, with no new data request.</p>' : ''),
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (i === 0 && !Store.get('dpCorr', false) ? '<button class="btn primary" type="button" id="dp-corr">Apply an approved correction (412 → 415)</button>' : '') });
+  }
+  renderThr(); renderVer(); renderDrh(); renderMaps();
+
+  renderReg(); renderLib(); renderMx();
+  document.getElementById('lib-q').addEventListener('input', function (e) { renderLib(e.target.value); });
+  document.getElementById('ind-pick').addEventListener('change', function (e) { myInd = e.target.value; Store.set('myIndustry', myInd); renderMx(); UI.toast('Industry set to ' + myInd + '. Applicability is re-checked.'); });
+
+  document.addEventListener('click', function (e) {
+    /* ---- Linked deadlines (FR-021) ---- */
+    if (e.target.closest('#move-ms')) {
+      var l0 = cal();
+      UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Move a CSRD milestone', sub: 'The owners of deadlines that depend on it are alerted. The previous date stays in history.',
+        body: '<div class="field"><label for="mv-ms">Milestone</label><select class="select" id="mv-ms"><option value="due">Data collection closes · now ' + byId(l0, 'dc').due + '</option><option value="approve">Board approves the statement · now ' + byId(l0, 'board').due + '</option></select></div>' +
+          '<div class="field"><label for="mv-date">New date</label><input class="input" id="mv-date" value="' + addDays(byId(l0, 'dc').due, 7) + '"></div>' +
+          '<div class="field"><label for="mv-reason">Reason</label><textarea class="input" id="mv-reason" rows="2" placeholder="For example: Finance close moved by one week"></textarea><span class="err" id="mv-err" hidden>Give a reason. It is kept with the change.</span></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="mv-ok">Move and alert owners</button>' });
+      return;
+    }
+    if (e.target.closest('#mv-ok')) {
+      var why = document.getElementById('mv-reason').value.trim(), ms = document.getElementById('mv-ms').value, nd = document.getElementById('mv-date').value.trim();
+      if (!why) { document.getElementById('mv-err').hidden = false; return; }
+      if (isNaN(pd(nd).getTime())) { UI.toast('Use a date like 7 Mar 2029.'); return; }
+      var l1 = cal(), cur = byId(l1, ms === 'due' ? 'dc' : 'board');
+      var chg = Store.get('calChanges', []);
+      if (!chg.length && Store.get('calMoved', false) && !NEW) chg.push({ fy: 'FY2028', ms: 'due', from: '28 Feb 2029', to: '7 Mar 2029', by: 'Sarah Collins', at: UI.D.TENANT.today, reason: 'Recorded before change history was kept.' });
+      chg.push({ fy: FY, ms: ms, from: cur.due, to: nd, by: UI.D.USER.name, at: stamp(), reason: why });
+      Store.set('calChanges', chg); if (ms === 'due' && !NEW) Store.set('calMoved', true);
+      UI.log('Organisation', 'Moved ' + cur.name + ' (' + FY + ')', cur.due + ' → ' + nd + '. Reason: ' + why);
+      var l2 = cal(), hit = l2.filter(function (c) { return affected(l2, c) && affected(l2, c).id === cur.id; });
+      hit.forEach(function (h) { UI.log('Organisation', 'Alerted ' + h.owner + ': ' + h.name + ' depends on a moved milestone', cur.name + ' now ' + nd, 'Circolis'); });
+      UI.closeLayer(); renderCal();
+      UI.toast(cur.name + ' moved to ' + nd + '. ' + (hit.length ? 'Alerted: ' + hit.map(function (h) { return h.owner; }).join(', ') + '.' : 'No linked deadline affected.'));
+      return;
+    }
+    /* ---- Threshold, re-mapping, compare (FR-006, TR-005) ---- */
+    if (e.target.closest('#thr-save')) {
+      THR = { drs: Math.max(1, +document.getElementById('thr-drs').value || 1), pct: Math.max(1, +document.getElementById('thr-pct').value || 5) };
+      Store.set('catThr', THR); UI.log('Organisation', 'Changed the material-change threshold', THR.drs + ' disclosure(s) in scope or ' + THR.pct + '% of datapoints');
+      UI.toast('Threshold saved. It applies to the next re-mapping.'); return;
+    }
+    if (e.target.closest('#remap-btn')) {
+      UI.openDrawer({ eyebrow: 'Catalogue · re-map', title: 'Re-map datapoints', sub: 'For a change to the standard: add, retire, split, merge or rename. Saved as a new catalogue version.', wide: true,
+        body: '<div class="form-grid"><div class="field"><label for="rm-dr">Disclosure</label><select class="select" id="rm-dr"><option>E1-6</option></select></div>' +
+          '<div class="field"><label for="rm-dp">Datapoint</label><select class="select" id="rm-dp"><option value="DP14">E1-6.DP14 Scope 3 category 6, business travel</option><option value="DP20">E1-6.DP20 GHG intensity per net revenue</option></select></div>' +
+          '<div class="field"><label for="rm-act">Change</label><select class="select" id="rm-act"><option>Split into two</option><option>Rename</option><option>Retire</option><option>Merge</option><option>Add</option></select></div>' +
+          '<div class="field"><label for="rm-eff">Effective from</label><select class="select" id="rm-eff"><option>1 Jan 2029</option><option>1 Jan 2030</option></select></div></div>' +
+          '<div class="field"><label for="rm-new">New datapoints</label><input class="input" id="rm-new" value="DP14a Business travel, air; DP14b Business travel, rail and road"></div>' +
+          '<div class="field"><label for="rm-reason">Reason</label><textarea class="input" id="rm-reason" rows="2" placeholder="For example: the standard now asks for air travel separately"></textarea><span class="err" id="rm-err" hidden>Give a reason. It is kept with the version.</span></div>' +
+          '<div class="banner info">' + icon('history') + '<div class="grow"><strong>Historic values stay linked</strong><p>FY2027 and FY2028 values stay on the original datapoint. The new datapoints start on the effective date, so past reports do not change.</p></div></div>' +
+          '<p class="muted" style="font-size:12.5px">Affects 1 disclosure in scope. Under the current threshold (' + THR.drs + ' disclosure' + (THR.drs > 1 ? 's' : '') + ' or ' + THR.pct + '% of datapoints) this is ' + (1 >= THR.drs ? '<strong>material: it needs approval</strong>' : '<strong>not material: it applies on save</strong>') + '.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="remap-ok">Save as version ' + nextVer() + '</button>' });
+      return;
+    }
+    if (e.target.closest('#remap-ok')) {
+      var rw = document.getElementById('rm-reason').value.trim(); if (!rw) { document.getElementById('rm-err').hidden = false; return; }
+      var dp = document.getElementById('rm-dp').value, ac = document.getElementById('rm-act').value, nw = document.getElementById('rm-new').value.trim(), ef = document.getElementById('rm-eff').value;
+      var mat = 1 >= THR.drs || (2 / 386 * 100) >= THR.pct, v = nextVer();
+      var x = { v: v, dr: 'E1-6', what: 'E1-6.' + dp + ': ' + ac.toLowerCase() + (nw ? ' → ' + nw : '') + ', from ' + ef + '. Historic values stay on E1-6.' + dp, reason: rw, by: UI.D.USER.name + ', ' + stamp(), appr: mat ? null : 'Not material, applied on save', material: mat, status: mat ? 'pending' : 'active', diff: [['E1-6.' + dp, dp === 'DP14' ? 'Scope 3 category 6, business travel' : 'GHG intensity per net revenue', ac + ': ' + (nw || '—') + ' (from ' + ef + ')']] };
+      var list = extras(); list.push(x); Store.set('catExtra', list);
+      UI.log('Organisation', 'Re-mapped E1-6.' + dp + ' (' + ac.toLowerCase() + ')', 'Catalogue version ' + v + (mat ? ', waiting for approval' : ', applied') + '. Reason: ' + rw);
+      UI.closeLayer(); renderVer(); renderDrh();
+      UI.toast('Version ' + v + ' created. ' + (mat ? 'Material change: it takes effect once approved.' : 'Not material: applied and logged.'));
+      return;
+    }
+    var va = e.target.closest('[data-ver-approve]');
+    if (va) {
+      var lst = extras(), xv = lst.filter(function (y) { return y.v === va.getAttribute('data-ver-approve'); })[0];
+      xv.status = 'active'; xv.appr = 'Daniel Moore, ' + stamp(); Store.set('catExtra', lst);
+      UI.log('Organisation', 'Approved catalogue version ' + xv.v, xv.what, 'Daniel Moore');
+      renderVer(); renderDrh(); UI.toast('Version ' + xv.v + ' approved and active. Past reports keep their version.'); return;
+    }
+    if (e.target.closest('#cmp-btn')) {
+      var vs = allVers();
+      var opts = function (sel) { return vs.map(function (v) { return '<option' + (v === sel ? ' selected' : '') + '>' + v + '</option>'; }).join(''); };
+      UI.openModal({ eyebrow: 'Catalogue', title: 'Compare two versions', wide: true,
+        body: '<div class="form-grid"><div class="field"><label for="cmp-a">From</label><select class="select" id="cmp-a">' + opts('2028.1') + '</select></div><div class="field"><label for="cmp-b">To</label><select class="select" id="cmp-b">' + opts(vs[vs.length - 1]) + '</select></div></div><div id="cmp-out"></div>',
+        foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+      renderCmp(); return;
+    }
+    var dh = e.target.closest('[data-drh]');
+    if (dh) { openDrh(dh.getAttribute('data-drh')); return; }
+    var ds = e.target.closest('[data-drtext-save]');
+    if (ds) {
+      var code = ds.getAttribute('data-drtext-save'), txt = document.getElementById('drt-new').value.trim(), s0 = drState(code);
+      if (!txt || txt === s0.texts[s0.texts.length - 1][1]) { document.getElementById('drt-err').hidden = false; return; }
+      var v2 = nextVer(), l3 = extras();
+      l3.push({ v: v2, dr: code, text: txt, what: 'Standard text of ' + code + ' updated', reason: 'Standard text changed', by: UI.D.USER.name + ', ' + stamp(), appr: 'Not material (text only), applied on save', material: false, status: 'active', diff: [[code + ' text', s0.texts[s0.texts.length - 1][1], txt]] });
+      Store.set('catExtra', l3);
+      UI.log('Organisation', 'Updated the standard text of ' + code, 'Catalogue version ' + v2 + '; previous text kept in history');
+      renderVer(); renderDrh(); openDrh(code);
+      UI.toast('Text saved as version ' + v2 + '. Data owners see it in data collection; the old text stays in history.');
+      return;
+    }
+    /* ---- Other standards (TR-010) ---- */
+    var dpr = e.target.closest('[data-dp]');
+    if (dpr) { openDp(+dpr.getAttribute('data-dp')); return; }
+    if (e.target.closest('#dp-corr')) {
+      Store.set('dpCorr', true); UI.log('Organisation', 'Applied an approved correction to E1-6 gross Scope 1', '412 → 415 tCO₂e; ESRS, UK SRS, SECR and GRI outputs updated');
+      renderMaps(); openDp(0); UI.toast('Value corrected once. All four outputs now show 415 tCO₂e.'); return;
+    }
+    var out = e.target.closest('[data-out]');
+    if (out) {
+      var fw = out.getAttribute('data-out'), rows = MAPS.map(function (m, i) { return [m, i]; }).filter(function (p) { return (fw === 'SECR' ? p[0][5] : p[0][4]) !== '—'; });
+      UI.openModal({ eyebrow: 'Output · ' + fw, title: fw + ' output generated', sub: 'Built from approved ESRS values through the mapping table. No data was collected again.',
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + fw + ' line</th><th>From ESRS datapoint</th><th class="n">Value</th></tr></thead><tbody>' + rows.map(function (p) { return '<tr><td>' + (fw === 'SECR' ? p[0][5] : p[0][4]) + '</td><td><span class="code">' + p[0][0] + '</span> ' + p[0][1] + '</td><td class="n">' + UI.fmt(val(p[1])) + ' ' + p[0][3] + '</td></tr>'; }).join('') + '</tbody></table></div><div class="banner ok">' + icon('check') + '<div class="grow"><strong>New data requests needed: 0</strong><p>' + rows.length + ' approved values reused.</p></div></div>',
+        foot: '<button class="btn" type="button" data-close>Close</button><button class="btn primary" type="button" data-close data-toast="' + fw + ' output downloaded (.xlsx, prototype).">Download</button>' });
+      UI.log('Organisation', 'Generated the ' + fw + ' output', rows.length + ' approved ESRS values reused; no new data requests');
+      return;
+    }
+    var row = e.target.closest('[data-reg]');
+    if (row) { openReg(row.getAttribute('data-reg')); return; }
+    var fw = e.target.closest('[data-fw]');
+    if (fw) {
+      var f = FWM[fw.getAttribute('data-fw')];
+      UI.openDrawer({ eyebrow: 'Regulation or standard · ' + f[3], title: f[1], sub: f[2],
+        body: '<div class="box"><div class="kv"><span>Who it covers</span><span>' + f[4] + '</span></div><div class="kv"><span>Type</span><span>' + f[5] + '</span></div><div class="kv"><span>Datapoints shared with ESRS</span><span>' + f[6] + '%</span></div><div class="kv"><span>Library version</span><span>2028.2, checked 6 Feb 2029</span></div></div><p class="muted" style="font-size:12.5px">Shared datapoints are collected once and reused. Only the difference needs extra collection.</p>',
+        foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+      return;
+    }
+    var cell = e.target.closest('[data-cell]');
+    if (cell) {
+      var p = cell.getAttribute('data-cell').split('|');
+      UI.openDrawer({ eyebrow: p[0] + ' · ' + LBL[p[2]], title: FWM[p[1]][1], sub: FWM[p[1]][2],
+        body: '<div class="ai-panel"><div class="ai-h">' + icon('spark', 'sm') + 'The rule in plain English</div><p>' + cellNote(p[0], p[1], p[2]) + '</p></div><div class="box"><div class="kv"><span>Jurisdiction</span><span>' + FWM[p[1]][3] + '</span></div><div class="kv"><span>Applies to</span><span>' + FWM[p[1]][4] + '</span></div><div class="kv"><span>Status in this matrix</span><span>' + LBL[p[2]] + '</span></div></div><p class="muted" style="font-size:12px">Illustrative content. Each rule is stored as data with its source and version, so a change needs no new release.</p>',
+        foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+      return;
+    }
+    var tg = e.target.closest('[data-tab-go]');
+    if (tg) { e.preventDefault(); document.getElementById('tb-' + tg.getAttribute('data-tab-go').slice(2)).click(); return; }
+    var fl = e.target.closest('[data-filter]');
+    if (fl) { filter = fl.getAttribute('data-filter'); document.querySelectorAll('[data-filter]').forEach(function (b) { b.setAttribute('aria-pressed', b === fl ? 'true' : 'false'); }); renderReg(); return; }
+    if (e.target.closest('#recheck')) { UI.log('Organisation', 'Re-checked applicability', 'No change: 5 apply, 2 voluntary, 2 watch'); UI.toast('Applicability re-checked against 6 entities: no change.'); return; }
+    if (e.target.closest('#impact-btn') || e.target.closest('#approve-ver')) {
+      UI.openModal({
+        eyebrow: 'Catalogue version 2028.2', title: '3 disclosures affected', sub: 'Compared by Circolis AI. Nothing changes in your scope until you approve.', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure</th><th>What changed</th><th>Effect on you</th><th>Effort</th></tr></thead><tbody>' +
+          '<tr><td><span class="code">E1-6</span></td><td>GHG intensity must also be shown per employee</td><td>New datapoint. Headcount already in Workday.</td><td><span class="badge ok">Low</span></td></tr>' +
+          '<tr><td><span class="code">S1-6</span></td><td>Employees by contract type now by country</td><td>Workday export needs one more field.</td><td><span class="badge warn">Medium</span></td></tr>' +
+          '<tr><td><span class="code">G1-4</span></td><td>Count of confirmed corruption incidents now required</td><td>Compliance team to provide; no data yet.</td><td><span class="badge warn">Medium</span></td></tr>' +
+          '</tbody></table></div><div class="banner info">' + icon('history') + '<div class="grow"><strong>Version control</strong><p>Approving creates version 2028.2 with your name and the time. FY2027 figures stay on version 2028.1, so past reports do not change.</p></div></div>',
+        foot: '<button class="btn" type="button" data-close>Later</button><button class="btn primary" type="button" id="ver-ok">Approve version 2028.2</button>'
+      });
+      return;
+    }
+    if (e.target.closest('#ver-ok')) {
+      Store.set('catV3', true); Store.set('catV3By', UI.D.USER.name + ', ' + stamp()); UI.closeLayer(); renderVer(); renderDrh();
+      UI.log('Organisation', 'Approved catalogue version 2028.2', '3 datapoints re-mapped (E1-6, S1-6, G1-4); 2028.1 kept for comparison');
+      UI.toast('Version 2028.2 approved. 3 collection requests created.');
+      var pnl = document.getElementById('reg-update');
+      pnl.innerHTML = '<div class="ai-h">' + icon('check', 'sm') + 'Regulatory change handled</div><p>Version 2028.2 is active. 3 collection requests were created for E1-6, S1-6 and G1-4.</p>';
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target.matches) return;
+    if (e.target.matches('[data-reg]')) openReg(e.target.getAttribute('data-reg'));
+    if (e.target.matches('[data-drh]')) openDrh(e.target.getAttribute('data-drh'));
+    if (e.target.matches('[data-dp]')) openDp(+e.target.getAttribute('data-dp'));
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'cmp-a' || e.target.id === 'cmp-b') renderCmp(); });
+})();
+</script>
+</body>
+</html>

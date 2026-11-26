@@ -1,0 +1,669 @@
+/* Shared shell and interactions for every prototype page.
+   Each page sets <body data-page="..."> and includes data.js then app.js.
+   Exposes window.UI for page scripts. */
+(function () {
+  var D = window.CIRCOLIS;
+  var page = document.body.getAttribute('data-page') || '';
+
+  /* ---------- Storage (per-viewer demo state; works without it) ---------- */
+  var mem = {};
+  var PREFIX = 'circolis-demo:';
+  var Store = {
+    get: function (k, d) {
+      try { var v = localStorage.getItem(PREFIX + k); if (v !== null) return JSON.parse(v); } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d;
+    },
+    set: function (k, v) {
+      mem[k] = v;
+      try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) {}
+    },
+    reset: function () {
+      try {
+        var keys = [];
+        for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (key && key.indexOf(PREFIX) === 0) keys.push(key); }
+        keys.forEach(function (key) { localStorage.removeItem(key); });
+      } catch (e) {}
+      Object.keys(mem).forEach(function (k) { delete mem[k]; });
+    }
+  };
+
+  /* ---------- Icons ---------- */
+  var ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    building: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    list: '<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+    spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+    check: '<path d="M5 12l4 4 10-10"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2M16 12v4"/>',
+    file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',
+    link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 010 8M22 21c0-3-2-5-4-5.6"/>',
+    plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0zM12 18v4"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    edit: '<path d="M4 20h4L20 8l-4-4L4 16z"/>',
+    refresh: '<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    send: '<path d="M4 12l16-8-6 16-3-7z"/>',
+    flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    db: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    tree: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>',
+    cart: '<path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+    book: '<path d="M4 4h6a3 3 0 013 3v13a2 2 0 00-2-2H4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2 2 0 012-2h7z"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    history: '<path d="M3 12a9 9 0 103-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
+    branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>',
+    leaf: '<path d="M5 19c0-9 6-14 15-15-1 9-6 15-15 15z"/><path d="M5 19l7-7"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'
+  };
+  function icon(name, cls) {
+    return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(n) { return Number(n).toLocaleString('en-GB'); }
+
+  /* Fill {{tenant}} style tokens and [data-icon] placeholders in the static page. */
+  function hydrate(root) {
+    root = root || document;
+    root.querySelectorAll('[data-icon]').forEach(function (el) {
+      if (!el.querySelector('svg')) el.insertAdjacentHTML('afterbegin', icon(el.getAttribute('data-icon'), el.getAttribute('data-icon-cls') || ''));
+    });
+    root.querySelectorAll('[data-t]').forEach(function (el) {
+      var k = el.getAttribute('data-t');
+      if (D.TENANT[k]) el.textContent = D.TENANT[k];
+    });
+    /* data-optional="EXT-06": a feature shown in the prototype that is optional, not in the Howden pilot estimate. */
+    root.querySelectorAll('[data-optional]').forEach(function (el) {
+      if (el.getAttribute('data-opt-done')) return;
+      el.setAttribute('data-opt-done', '1');
+      var id = el.getAttribute('data-optional');
+      el.insertAdjacentHTML(el.getAttribute('data-optional-at') || 'beforeend', '<span class="opt-badge" data-ext="' + id + '" title="Circolis platform feature that comes after the Howden pilot (' + id + ').">Optional · after pilot</span>');
+    });
+    /* Less text (Flavia, 25 Nov): a card or page description becomes an info icon next to its title; the text shows on hover or focus.
+       In the simple view the paragraph itself is hidden by CSS; with Details on, the paragraph shows and the icon hides. */
+    root.querySelectorAll('.card-h .t, .page-head .titles').forEach(function (t) {
+      if (t.getAttribute('data-tip-done')) return;
+      var h = t.querySelector('h1, h2'), p = t.querySelector(':scope > p');
+      if (!h || !p || !p.textContent.trim()) return;
+      t.setAttribute('data-tip-done', '1');
+      var tip = p.textContent.replace(/\s+/g, ' ').trim();
+      h.insertAdjacentHTML('beforeend', '<span class="info-tip" tabindex="0" role="note" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '">i</span>');
+    });
+    /* data-reqs="FR-005,FR-010": the Howden requirements a screen covers, linked to the coverage page. */
+    root.querySelectorAll('[data-reqs]').forEach(function (el) {
+      if (el.getAttribute('data-done')) return;
+      el.setAttribute('data-done', '1');
+      el.classList.add('reqs');
+      el.innerHTML = '<span>Howden requirements</span>' + el.getAttribute('data-reqs').split(',').map(function (r) {
+        r = r.trim(); return '<a class="code" href="coverage.html#' + r + '">' + r + '</a>';
+      }).join('');
+    });
+  }
+
+  /* ---------- Shell ---------- */
+  function stepOf(p) {
+    for (var i = 0; i < D.STEPS.length; i++) if (D.STEPS[i].pages.indexOf(p) >= 0) return D.STEPS[i];
+    return null;
+  }
+  /* Where the data stands: missing datapoints, values to check, what is ready for the report. */
+  function dataState() {
+    var gs = Store.get('gapState', {});   // gap id -> 'notified' | 'received'
+    var cs = Store.get('checkState', {}); // check id -> 'asked' | 'accepted'
+    var st = { missing: 0, relief: 0, received: 0, gapRows: 0, notified: 0, checksOpen: 0, owners: {} };
+    D.GAPS.forEach(function (g) {
+      if (g.relief) { st.relief += g.n; return; }
+      if (gs[g.id] === 'received') { st.received += g.n; return; }
+      st.missing += g.n; st.gapRows++;
+      if (gs[g.id] === 'notified') st.notified++; else st.owners[g.owner] = true;
+    });
+    st.checksOpen = D.CHECKS.filter(function (c) { return cs[c.id] !== 'accepted'; }).length;
+    st.collected = D.TOTAL_DP - st.relief - st.missing;
+    st.ready = st.collected - st.checksOpen;
+    st.required = D.TOTAL_DP - st.relief;
+    st.pct = Math.round(st.collected / D.TOTAL_DP * 100);
+    st.issues = st.gapRows + st.checksOpen;
+    st.complete = st.issues === 0;
+    st.toNotify = Object.keys(st.owners);
+    return st;
+  }
+
+  /* Audit log: every action in the demo adds an entry (shown on the audit log page). */
+  function log(step, what, detail, who) {
+    var now = new Date();
+    var hh = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    var list = Store.get('auditLog', []);
+    list.unshift({ t: D.TENANT.today.replace(/ 20\d\d$/, '') + ' ' + hh, step: step, who: who || D.USER.name, what: what, detail: detail || '', you: true });
+    Store.set('auditLog', list.slice(0, 200));
+  }
+
+  /* ---------- Reporting year ----------
+     FY2028 is the work-in-progress demo. FY2029 is the same workspace on day zero of a new year: empty,
+     with a guided checklist on the dashboard. New-year demo state uses Store keys that start with "ny:". */
+  function cycleFy() { var fy = Store.get('cycle', 'FY2028'); return fy === 'FY2029' ? fy : 'FY2028'; }
+  function cycle() { var fy = cycleFy(); return D.YEARS.filter(function (y) { return y.fy === fy; })[0]; }
+  function isNew() { return cycleFy() === 'FY2029'; }
+  function setCycle(fy, toDash) {
+    if (fy === 'FY2027') { toast('FY2027 is published and locked. In the full build it opens read-only.'); return; }
+    Store.set('cycle', fy);
+    log('Platform', 'Switched to ' + fy, fy === 'FY2029' ? 'New reporting year, not started' : 'Work in progress');
+    location.href = fy === 'FY2029' || toDash ? 'dashboard.html' : location.pathname.split('/').pop() || 'dashboard.html';
+  }
+  function openYears() {
+    var cur = cycleFy();
+    openModal({
+      eyebrow: esc(D.TENANT.name), title: 'Reporting year',
+      sub: 'Each reporting year has its own double materiality assessment, data collection, approvals and report.',
+      body: '<div class="list">' + D.YEARS.map(function (y) {
+        var b = y.state === 'locked' ? '<span class="badge">' + y.st + '</span>' : y.state === 'new' ? '<span class="badge">' + y.st + '</span>' : '<span class="badge info">' + y.st + '</span>';
+        var act = y.fy === cur ? '<span class="muted" style="font-size:12.5px">Open now</span>' : '<button class="btn sm' + (y.state === 'new' ? ' primary' : '') + '" type="button" data-year="' + y.fy + '">' + (y.state === 'new' ? 'Start ' + y.fy : y.state === 'locked' ? 'View' : 'Open') + '</button>';
+        return '<div class="list-item"><span class="ic-box">' + icon(y.state === 'locked' ? 'lock' : 'cal') + '</span><div class="grow"><strong>' + y.label + '</strong><p>' + y.period + '</p></div>' + b + act + '</div>';
+      }).join('') + '</div>'
+    });
+  }
+  /* Step pages that have nothing to show on day zero of a new year. */
+  var NEW_EMPTY = { calculations: 'Data collection', review: 'Data collection', approvals: 'Data collection', report: 'Approval', 'report-preview': 'Approval', audit: '', extract: 'Data collection', datapoint: 'Data collection' };
+  function applyNewYear() {
+    if (!isNew()) return;
+    document.body.classList.add('new-year');
+    var main = document.querySelector('main.page');
+    if (!main || !Object.prototype.hasOwnProperty.call(NEW_EMPTY, page)) return;
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    var after = NEW_EMPTY[page];
+    var head = main.querySelector('.page-head');
+    var box = '<section class="card empty-state"><span class="ic-box">' + icon('cal') + '</span><h2>Nothing here yet for ' + cycleFy() + '</h2>' +
+      '<p>' + (after ? 'This step opens when ' + after.toLowerCase() + ' for reporting year 2029 is under way.' : 'Every action in reporting year 2029 will be recorded here.') + '</p>' +
+      '<div class="row"><a class="btn primary" href="dashboard.html">Open the 2029 checklist' + icon('arrow', 'sm') + '</a><button class="btn" type="button" data-year="FY2028">Back to 2028 (work in progress)</button></div></section>';
+    if (head) head.insertAdjacentHTML('afterend', box); else main.insertAdjacentHTML('afterbegin', box);
+  }
+
+  /* ---------- Demo mode and step order ----------
+     blank (default): FY2028 starts empty and each step opens when the one before it is done, so data appears as you go.
+     example: the work-in-progress example with every step already under way. "Reset demo" goes back to blank. */
+  function demoMode() { return Store.get('demoMode', 'blank') === 'example' ? 'example' : 'blank'; }
+  function isBlank() { return !isNew() && demoMode() === 'blank'; }
+  function setDemo(m) {
+    Store.reset();
+    if (m === 'example') {
+      Store.set('demoMode', 'example');
+      [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { Store.set(kv[0], kv[1]); });
+    }
+    location.href = 'dashboard.html';
+  }
+  var PRE = { org: null, dma: 'org', scope: 'dma', collect: 'scope', report: 'collect' };
+  /* Pages outside the steps that still fill in from them on a blank start. */
+  var AFTER = { calculations: 'collect' };
+  function stepDone(k) {
+    if (isNew()) {
+      var ny = function (x) { return Store.get('ny:' + x, false); };
+      return { org: ny('org') && ny('people'), dma: ny('dmaApproved'), scope: ny('scopeSent') }[k] || false;
+    }
+    var blank = isBlank();
+    switch (k) {
+      case 'org': return blank ? Store.get('setupDone', false) : true;
+      case 'dma': return Store.get('dmaApproved', false);
+      case 'scope': return Store.get('scopeSent', false);
+      case 'collect': return blank ? Store.get('dataIn', false) : dataState().complete;
+      case 'report': return Store.get('reportGenerated', false);
+      default: return false;
+    }
+  }
+  function stepOpen(k) {
+    if (!isBlank()) return true;
+    var p = PRE[k];
+    return !p || stepDone(p);
+  }
+  function stepByKey(k) { return D.STEPS.filter(function (s) { return s.key === k; })[0]; }
+
+  function stepStatus(s) {
+    if (isNew()) {
+      var ny = function (k) { return Store.get('ny:' + k, false); };
+      switch (s.key) {
+        case 'org': return stepDone('org') ? { status: 'done', st: 'Confirmed' } : { status: 'progress', st: 'Confirm carry-over' };
+        case 'dma': return ny('dmaApproved') ? { status: 'done', st: 'Approved' } : ny('dmaSubmitted') ? { status: 'review', st: 'Awaiting approval' } : { status: '', st: 'Not started' };
+        case 'scope': return ny('scopeSent') ? { status: 'done', st: 'Requests sent' } : { status: ny('dmaApproved') ? 'progress' : 'locked', st: ny('dmaApproved') ? 'Ready to confirm' : 'After the DMA' };
+        default: return { status: 'locked', st: 'Not started' };
+      }
+    }
+    if (isBlank()) {
+      if (s.key === 'audit') return { status: 'progress', st: 'Recording' };
+      if (stepDone(s.key)) return { status: 'done', st: { org: 'Confirmed', dma: 'Approved', scope: 'Requests sent', collect: 'Data in', report: 'Draft ready' }[s.key] };
+      if (!stepOpen(s.key)) { var pn = stepByKey(PRE[s.key]).n; return { status: 'locked', st: pn === s.n - 1 ? 'After step ' + pn : 'Opens with step ' + (s.n - 1) }; }
+      if (s.key === 'dma' && Store.get('dmaSubmitted', false)) return { status: 'review', st: 'Awaiting approval' };
+      return { status: 'progress', st: 'To do' };
+    }
+    var ds = dataState();
+    switch (s.key) {
+      case 'org': return { status: 'done', st: 'Done' };
+      case 'dma':
+        if (Store.get('dmaApproved', false)) return { status: 'done', st: 'Approved' };
+        if (Store.get('dmaSubmitted', false)) return { status: 'review', st: 'Awaiting approval' };
+        return { status: 'progress', st: 'In progress' };
+      case 'scope':
+        if (Store.get('scopeSent', false)) return { status: 'done', st: 'Requests sent' };
+        return { status: Store.get('dmaApproved', false) ? 'progress' : '', st: Store.get('dmaApproved', false) ? 'Ready to confirm' : 'After the DMA' };
+      case 'collect': return ds.complete ? { status: 'done', st: 'Complete' } : { status: 'progress', st: ds.pct + '% collected' };
+      case 'report': return Store.get('reportGenerated', false) ? { status: 'done', st: 'Draft ready' } : { status: '', st: 'Not started' };
+      default: return { status: 'progress', st: 'Recording' };
+    }
+  }
+
+  /* Blank start: a step page stays empty until the step before it is done. */
+  function applyGate() {
+    if (!isBlank()) return;
+    var s = stepOf(page), need = null;
+    if (s && !stepOpen(s.key)) need = stepByKey(PRE[s.key]);
+    else if (AFTER[page] && !stepDone(AFTER[page])) need = stepByKey(AFTER[page]);
+    if (!need) return;
+    var main = document.querySelector('main.page');
+    if (!main) return;
+    document.body.classList.add('gated');
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    var p = need;
+    var head = main.querySelector('.page-head');
+    var box = '<section class="card empty-state" id="gate"><span class="ic-box">' + icon('lock') + '</span><h2>' + (s ? 'Step ' + s.n + ' opens after step ' + p.n + ': ' + p.label : 'This fills in after step ' + p.n + ': ' + p.label) + '</h2>' +
+      '<p>' + (s ? s.does + '. ' : '') + 'Nothing to show yet: this page fills in from the step before it.</p>' +
+      '<div class="row"><a class="btn primary" href="' + p.href + '">Go to step ' + p.n + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">Dashboard</a></div></section>';
+    if (head) head.insertAdjacentHTML('afterend', box); else main.insertAdjacentHTML('afterbegin', box);
+  }
+
+  function buildShell() {
+    var side = document.getElementById('side');
+    var top = document.getElementById('top');
+    var flow = document.getElementById('flow');
+    var foot = document.getElementById('page-foot');
+
+    /* Sidebar (26 Nov 2026, kept from the design B test): one line per menu item. A step shows its status by its icon
+       (tick, number, or green ring when under way), with the status text on hover. Checks and Approvals fold under
+       Data collection. Log out and Reset demo sit in the menu that opens from the user's name. */
+    if (side) {
+      // A page with its own menu item lights up only that item. Detail pages without one (extract, report preview) light up their parent.
+      var inNav = D.NAV.some(function (g) { return g.items && g.items.some(function (it) { return it.p === page; }); });
+      var isCur = function (it) { return it.p === page || (!inNav && D.PARENT[page] === it.p); };
+      var cur = stepOf(page) || (D.PARENT[page] ? stepOf(D.PARENT[page]) : null);
+      var openSubs = Store.get('nav:subs', false);
+      var nav = D.NAV.map(function (g) {
+        if (g.steps) {
+          return '<div class="nav-group">' + D.STEPS.map(function (s) {
+            var st = stepStatus(s), subs = s.subs || [], onSub = subs.some(function (x) { return x.p === page; });
+            var inStep = !!(cur && cur.n === s.n), on = inStep && !onSub, open = subs.length && (inStep || openSubs);
+            var mark = '<span class="sb-st ' + (st.status || 'none') + '">' + (st.status === 'done' ? icon('check') : s.n) + '</span>';
+            var row = '<a class="step-link st-' + (st.status || 'none') + '" href="' + s.href + '" title="' + esc(st.st) + '"' + (on ? ' aria-current="page"' : '') + '>' + mark + '<span>' + s.label + '</span></a>';
+            if (!subs.length) return row;
+            return '<div class="sb-row">' + row + '<button class="sb-chev" type="button" data-sbsubs aria-expanded="' + !!open + '" aria-label="Show ' + subs.map(function (x) { return x.label; }).join(' and ') + '">' + (open ? '▾' : '▸') + '</button></div>' +
+              '<div class="sb-subs"' + (open ? '' : ' hidden') + '>' + subs.map(function (x) { return '<a class="sub-link" href="' + x.href + '"' + (x.p === page ? ' aria-current="page"' : '') + '>' + x.label + '</a>'; }).join('') + '</div>';
+          }).join('') + '</div>';
+        }
+        var links = g.items.map(function (it) {
+          return '<a href="' + it.href + '"' + (isCur(it) ? ' aria-current="page"' : '') + '>' + icon(it.icon) + '<span>' + it.label + '</span></a>';
+        }).join('');
+        if (!g.group) return '<div class="nav-group">' + links + '</div>';
+        var open = g.items.some(isCur) || Store.get('nav:' + g.key, !!g.open);
+        return '<div class="nav-group"><button class="nav-toggle" type="button" data-navgroup="' + g.key + '" aria-expanded="' + open + '">' + icon('gear') + '<span>' + g.group + '</span><span class="chev">' + (open ? '▾' : '▸') + '</span></button><div class="nav-items"' + (open ? '' : ' hidden') + '>' + links + '</div></div>';
+      }).join('');
+      side.className = 'side';
+      side.innerHTML =
+        '<a class="brand" href="index.html" aria-label="Circolis demo guide"><span class="brand-mark"><span></span></span><span class="brand-name">circolis</span></a>' +
+        '<div class="tenant"><strong>' + esc(D.TENANT.name) + '</strong><span>' + cycleFy() + ' · CSRD Article 40a</span><span class="tenant-proto">Prototype · dummy data</span></div>' +
+        '<nav class="nav" aria-label="Main">' + nav + '</nav>' +
+        '<div class="side-foot">' +
+          '<button class="side-ai" type="button" data-open-assistant>' + icon('spark') + '<span>Ask Circolis AI</span></button>' +
+          '<div class="sb-user-wrap"><button class="sb-user" type="button" data-usermenu aria-expanded="false" aria-haspopup="true"><span class="avatar">' + D.USER.initials + '</span><span class="grow"><strong>' + D.USER.name + '</strong><small>' + D.USER.role + '</small></span><span class="chev">▴</span></button>' +
+          '<div class="sb-menu" hidden><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
+        '</div>';
+    }
+
+    if (top) {
+      top.className = 'top';
+      top.innerHTML =
+        '<button class="icon-btn menu-btn" type="button" data-menu aria-label="Open menu">' + icon('menu') + '</button>' +
+        '<div class="crumbs"><span>' + esc(D.TENANT.short) + '</span><span>/</span><button class="year-btn" type="button" data-years title="Change reporting year">' + cycleFy() + '<span class="chev">▾</span></button><span>/</span><strong>' + (D.TITLES[page] || '') + '</strong></div>' +
+        '<span class="top-gap"></span>' +
+        '<label class="switch details-switch" title="Show explanations and requirement codes"><input type="checkbox" id="details-toggle"' + (Store.get('showDetails', false) ? ' checked' : '') + '> Details</label>' +
+        '<a class="icon-btn mkt-link" href="' + D.MARKETPLACE.url + '" target="_blank" rel="noopener" data-marketplace title="Open the Circolis Marketplace in a new tab" aria-label="Open the Circolis Marketplace">' + icon('cart') + '</a>' +
+        '<button class="btn ai sm" type="button" data-open-assistant data-ai-instant>' + icon('spark', 'sm') + '<span>Ask AI</span></button>' +
+        '<button class="icon-btn" type="button" data-notifications aria-label="Notifications">' + icon('bell') + '<span class="dot"></span></button>';
+    }
+
+    if (flow) { flow.className = ''; flow.innerHTML = ''; flow.hidden = true; }
+
+    if (foot) {
+      var parent = D.PARENT[page];
+      var i = D.ORDER.indexOf(parent || page);
+      var prev = parent || (i > 0 ? D.ORDER[i - 1] : null);
+      var next = i >= 0 && i < D.ORDER.length - 1 ? D.ORDER[i + 1] : null;
+      foot.className = 'page-foot';
+      foot.innerHTML =
+        (prev ? '<a href="' + prev + '.html">' + icon('back', 'sm') + (parent ? 'Back to ' : '') + D.TITLES[prev] + '</a>' : '<a href="index.html">' + icon('back', 'sm') + 'Demo guide</a>') +
+        (next ? '<a class="next btn primary" href="' + next + '.html">Next: ' + D.TITLES[next] + icon('arrow', 'sm') + '</a>' : '<a class="next btn primary" href="index.html">Back to demo guide' + icon('arrow', 'sm') + '</a>');
+    }
+  }
+
+  /* ---------- Toasts ---------- */
+  var toastBox;
+  function toast(msg) {
+    if (!toastBox) { toastBox = document.createElement('div'); toastBox.className = 'toasts'; toastBox.setAttribute('aria-live', 'polite'); document.body.appendChild(toastBox); }
+    var t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = icon('check') + '<span>' + msg + '</span>';
+    toastBox.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3600);
+  }
+
+  /* ---------- Overlay, drawer, modal ---------- */
+  var overlay, layer, lastFocus;
+  function ensureOverlay() {
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'overlay';
+      overlay.hidden = true;
+      overlay.addEventListener('click', closeLayer);
+      document.body.appendChild(overlay);
+    }
+  }
+  function closeLayer() {
+    if (!layer) return;
+    var l = layer; layer = null;
+    l.classList.remove('show');
+    overlay.classList.remove('show');
+    setTimeout(function () { l.remove(); overlay.hidden = true; }, 200);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function openLayer(kind, opts) {
+    ensureOverlay();
+    if (layer) { layer.remove(); layer = null; }
+    lastFocus = document.activeElement;
+    var el = document.createElement(kind === 'modal' ? 'div' : 'aside');
+    el.className = kind + (opts.wide ? ' wide' : '');
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', opts.title || '');
+    el.innerHTML =
+      '<div class="drawer-h"><div class="t">' + (opts.eyebrow ? '<div class="label">' + opts.eyebrow + '</div>' : '') + '<h2>' + opts.title + '</h2>' + (opts.sub ? '<p>' + opts.sub + '</p>' : '') + '</div>' +
+      '<button class="icon-btn" type="button" data-close aria-label="Close">' + icon('x') + '</button></div>' +
+      '<div class="drawer-b">' + (opts.body || '') + '</div>' +
+      (opts.foot ? '<div class="drawer-f">' + opts.foot + '</div>' : '');
+    document.body.appendChild(el);
+    hydrate(el);
+    overlay.hidden = false;
+    layer = el;
+    requestAnimationFrame(function () { overlay.classList.add('show'); el.classList.add('show'); });
+    var f = el.querySelector('[data-autofocus]') || el.querySelector('[data-close]');
+    if (f) setTimeout(function () { f.focus(); }, 60);
+    return el;
+  }
+  function openDrawer(opts) { return openLayer('drawer', opts); }
+  function openModal(opts) { return openLayer('modal', opts); }
+
+  /* ---------- Trace drawer ---------- */
+  function openTrace(id) {
+    var t = D.TRACE[id];
+    if (!t) { toast('Trace opens here in the full build.'); return; }
+    var steps = t.steps.map(function (s, i) {
+      var inner = '';
+      if (s.rows) inner = '<div class="box">' + s.rows.map(function (r) { return '<div class="kv' + (r[2] ? ' on' : '') + '"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>';
+      if (s.html) inner += s.html.split('%FILE%').join(icon('file'));
+      return '<li><span class="tn">' + (i + 1) + '</span><div class="tb"><div class="label">' + s.label + '</div><h4>' + s.title + '</h4>' + inner + '</div></li>';
+    }).join('');
+    openDrawer({
+      eyebrow: 'Trace to source · ' + t.dr + ' · ' + t.period,
+      title: t.title,
+      sub: '<span class="strong num" style="font-size:20px">' + t.value + '</span> ' + t.unit + ' · ' + t.status,
+      body: '<div class="ai-panel" style="padding:12px 14px"><div class="ai-h">' + icon('spark', 'sm') + 'In one line</div><p style="font-size:13px">' + traceSummary(id) + '</p></div><ol class="trace">' + steps + '</ol>',
+      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Open audit trail</a><button class="btn primary" type="button" data-toast="Added to the assurance evidence pack." data-close>' + icon('download', 'sm') + 'Add to assurance pack</button>',
+      wide: true
+    });
+  }
+  function traceSummary(id) {
+    return {
+      s2m: '418 t is the sum of 5 entities. The largest single input, London HQ (142 t), comes from 4 invoices; the Q3 invoice was read by AI and confirmed by Tom Reid.',
+      s2l: 'All 5,970 MWh of electricity across 18 sites multiplied by the grid factor.',
+      s1: 'Mostly office heating: gas is 69% of Scope 1. One validation flag (Manchester) was reviewed and accepted.',
+      s3c6: 'Built from 2,311 trips in the travel booking feed. The +34% rise was explained and accepted at review.',
+      total: '87% of the total is an estimate of investment-linked emissions (category 15), shown separately in the report.'
+    }[id] || '';
+  }
+
+  /* ---------- AI assistant ---------- */
+  var chatLog = [];
+  function answerFor(q) {
+    var s = q.toLowerCase();
+    for (var i = 0; i < D.ASSIST.length; i++) {
+      var a = D.ASSIST[i];
+      for (var j = 0; j < a.keys.length; j++) if (s.indexOf(a.keys[j]) >= 0) return a;
+    }
+    return null;
+  }
+  function botHtml(a) {
+    if (!a) {
+      return '<p>In this prototype I can answer a few example questions. Try one of these:</p><div class="srcs">' + D.ASSIST.map(function (x) { return '<button class="chip" type="button" data-ask="' + esc(x.q) + '">' + x.q + '</button>'; }).join('') + '</div>';
+    }
+    var src = (a.src || []).map(function (s) { return '<a class="chip" href="' + s[1] + '">' + icon('link', 'sm') + s[0] + '</a>'; }).join('');
+    if (a.trace) src = '<button class="chip" type="button" data-trace="' + a.trace + '">' + icon('eye', 'sm') + 'Trace the figure</button>' + src;
+    return a.a + (src ? '<div class="srcs"><span class="label" style="align-self:center">Sources</span>' + src + '</div>' : '');
+  }
+  function renderChat(el) {
+    var box = el.querySelector('.chat');
+    box.innerHTML = chatLog.map(function (m) {
+      return m.me ? '<div class="msg me">' + esc(m.text) + '</div>' : '<div class="msg bot">' + m.html + '</div>';
+    }).join('');
+    hydrate(box);
+    var b = el.querySelector('.drawer-b');
+    b.scrollTop = b.scrollHeight;
+  }
+  function ask(el, q) {
+    if (!q) return;
+    chatLog.push({ me: true, text: q });
+    chatLog.push({ html: '<span class="typing"><i></i><i></i><i></i></span>' });
+    renderChat(el);
+    setTimeout(function () {
+      chatLog.pop();
+      chatLog.push({ html: botHtml(answerFor(q)) });
+      renderChat(el);
+    }, 700);
+  }
+  function openAssistant(prefill) {
+    if (!chatLog.length) {
+      chatLog.push({ html: '<p>Hi ' + D.USER.name.split(' ')[0] + '. I can explain figures, find gaps and draft text from your approved data. I suggest; a person always decides.</p><div class="srcs">' + D.ASSIST.slice(0, 4).map(function (x) { return '<button class="chip" type="button" data-ask="' + esc(x.q) + '">' + x.q + '</button>'; }).join('') + '</div>' });
+    }
+    var el = openDrawer({
+      eyebrow: 'AI assistant · <span class="opt-badge" data-ext="EXT-09">Optional · after pilot</span>',
+      title: 'Ask Circolis AI',
+      sub: 'Answers come from ' + esc(D.TENANT.short) + '’s approved data and cite their sources.',
+      body: '<div class="chat"></div>',
+      foot: '<form class="chat-form" data-chat-form><label class="sr" for="chat-input">Your question</label><input class="input" id="chat-input" data-autofocus placeholder="Ask about your data, a disclosure or a figure" autocomplete="off"><button class="btn primary" type="submit">' + icon('send', 'sm') + '<span class="sr">Send</span></button></form>'
+    });
+    renderChat(el);
+    if (prefill) ask(el, prefill);
+  }
+
+  /* ---------- Notifications ---------- */
+  function openNotifications() {
+    var ds = dataState();
+    var items = [];
+    if (!Store.get('dmaApproved', false)) items.push('<div class="list-item"><span class="ic-box">' + icon('target') + '</span><div class="grow"><strong>Double materiality not approved yet</strong><p>' + (Store.get('dmaSubmitted', false) ? 'Submitted. Daniel Moore (CFO) is the approver.' : 'Rate the topics or upload your DMA, then submit.') + '</p></div><a class="btn sm" href="dma.html">Open</a></div>');
+    if (ds.missing) items.push('<div class="list-item"><span class="ic-box warn">' + icon('alert') + '</span><div class="grow"><strong>' + ds.missing + ' datapoints still missing</strong><p>' + (ds.toNotify.length ? ds.toNotify.length + ' owners not notified yet.' : 'All owners notified.') + '</p></div><a class="btn sm" href="review.html">Open</a></div>');
+    if (ds.checksOpen) items.push('<div class="list-item"><span class="ic-box ai">' + icon('spark') + '</span><div class="grow"><strong>' + ds.checksOpen + ' values need a check</strong><p>AI has suggested a likely reason for each one.</p></div><a class="btn sm" href="review.html">Review</a></div>');
+    items.push('<div class="list-item"><span class="ic-box info">' + icon('globe') + '</span><div class="grow"><strong>Regulatory update (example)</strong><p>3 disclosures affected by a change to the standard for non-EU groups.</p></div><a class="btn sm" href="regulations.html">See impact</a></div>');
+    openDrawer({ eyebrow: 'Notifications', title: 'What needs you', body: '<div class="list">' + items.join('') + '</div>' });
+  }
+
+  /* ---------- Tabs ---------- */
+  function initTabs(root) {
+    (root || document).querySelectorAll('[data-tabs]').forEach(function (tabs) {
+      var buttons = tabs.querySelectorAll('[role="tab"]');
+      function show(id, push) {
+        buttons.forEach(function (b) {
+          var on = b.getAttribute('aria-controls') === id;
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+          var panel = document.getElementById(b.getAttribute('aria-controls'));
+          if (panel) panel.hidden = !on;
+        });
+        // Simple view: tabs after the third stay behind More, except the one that is open.
+        buttons.forEach(function (b, i) { b.classList.toggle('tab-extra', i >= 3 && b.getAttribute('aria-selected') !== 'true'); });
+        if (more) more.hidden = buttons.length <= 3;
+        if (push && history.replaceState) history.replaceState(null, '', '#' + id);
+      }
+      var more = null;
+      if (buttons.length > 3) {
+        more = document.createElement('button');
+        more.type = 'button'; more.className = 'tab-more'; more.setAttribute('aria-expanded', 'false');
+        more.textContent = 'More (' + (buttons.length - 3) + ') ▾';
+        more.addEventListener('click', function () { var on = tabs.classList.toggle('show-all'); more.setAttribute('aria-expanded', on); more.textContent = on ? 'Fewer ▴' : 'More (' + (buttons.length - 3) + ') ▾'; });
+        tabs.appendChild(more);
+      }
+      buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('aria-controls'), true); }); });
+      var h = (location.hash || '').slice(1);
+      var match = Array.prototype.some.call(buttons, function (b) { return b.getAttribute('aria-controls') === h; });
+      show(match ? h : buttons[0].getAttribute('aria-controls'), false);
+    });
+  }
+
+  /* ---------- Global click handling ---------- */
+  document.addEventListener('click', function (e) {
+    var ng = e.target.closest('[data-navgroup]');
+    if (ng) {
+      var key = ng.getAttribute('data-navgroup'), items = ng.nextElementSibling, open = items.hidden;
+      items.hidden = !open; ng.setAttribute('aria-expanded', open); ng.querySelector('.chev').textContent = open ? '▾' : '▸';
+      Store.set('nav:' + key, open); e.stopPropagation(); return;
+    }
+    /* Sidebar: fold Checks and Approvals under Data collection; the user menu */
+    var sbs = e.target.closest('[data-sbsubs]');
+    if (sbs) {
+      var subBox = sbs.parentNode.nextElementSibling, show = subBox.hidden;
+      subBox.hidden = !show; sbs.setAttribute('aria-expanded', show); sbs.textContent = show ? '▾' : '▸';
+      Store.set('nav:subs', show); return;
+    }
+    var um = e.target.closest('[data-usermenu]'), menu = document.querySelector('.sb-menu');
+    if (um && menu) { menu.hidden = !menu.hidden; um.setAttribute('aria-expanded', !menu.hidden); return; }
+    if (menu && !menu.hidden && !e.target.closest('.sb-menu')) { menu.hidden = true; var umb = document.querySelector('[data-usermenu]'); if (umb) umb.setAttribute('aria-expanded', 'false'); }
+    if (e.target.closest('[data-years]')) { openYears(); return; }
+    var dm = e.target.closest('[data-demo]');
+    if (dm) { setDemo(dm.getAttribute('data-demo')); return; }
+    var yb = e.target.closest('[data-year]');
+    if (yb) { setCycle(yb.getAttribute('data-year'), yb.hasAttribute('data-to-dash')); return; }
+    var mk = e.target.closest('[data-marketplace]');
+    if (mk) { log('Platform', 'Opened the Circolis Marketplace', 'Signed hand-off token issued, valid 60 seconds'); toast('Opening the Marketplace in a new tab. Your sign-in is passed by a signed token.'); return; }
+    var t = e.target.closest('[data-close],[data-trace],[data-open-assistant],[data-ask],[data-toast],[data-menu],[data-reset],[data-logout],[data-notifications],[data-go]');
+    if (!t) {
+      var side = document.querySelector('.side.open');
+      if (side && !e.target.closest('.side')) side.classList.remove('open');
+      return;
+    }
+    if (t.hasAttribute('data-toast')) toast(t.getAttribute('data-toast'));
+    if (t.hasAttribute('data-close')) { closeLayer(); return; }
+    if (t.hasAttribute('data-trace')) { e.preventDefault(); openTrace(t.getAttribute('data-trace')); return; }
+    if (t.hasAttribute('data-open-assistant')) { e.preventDefault(); openAssistant(t.getAttribute('data-open-assistant') || ''); return; }
+    if (t.hasAttribute('data-ask')) {
+      e.preventDefault();
+      var dr = document.querySelector('.drawer.show [data-chat-form]');
+      if (dr) ask(dr.closest('.drawer'), t.getAttribute('data-ask')); else openAssistant(t.getAttribute('data-ask'));
+      return;
+    }
+    if (t.hasAttribute('data-menu')) { e.stopPropagation(); document.querySelector('.side').classList.toggle('open'); return; }
+    if (t.hasAttribute('data-notifications')) { openNotifications(); return; }
+    if (t.hasAttribute('data-go')) { location.href = t.getAttribute('data-go'); return; }
+    if (t.hasAttribute('data-logout')) { Store.reset(); location.href = 'index.html'; return; }
+    if (t.hasAttribute('data-reset')) { Store.reset(); toast('Demo reset. Reporting year 2028 starts blank again.'); setTimeout(function () { location.reload(); }, 700); }
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-chat-form]');
+    if (!f) return;
+    e.preventDefault();
+    var inp = f.querySelector('input');
+    var q = inp.value.trim();
+    inp.value = '';
+    ask(f.closest('.drawer'), q);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeLayer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.id === 'global-search') {
+      e.preventDefault();
+      var q = e.target.value.trim();
+      if (q) openAssistant(q);
+    }
+  });
+
+  /* Simple view by default: explanations, requirement codes and side notes stay hidden until "Details" is switched on. */
+  function applyDetails() { document.body.classList.toggle('simple', !Store.get('showDetails', false)); }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'details-toggle') { Store.set('showDetails', e.target.checked); applyDetails(); }
+  });
+  applyDetails();
+  buildShell();
+  applyNewYear();
+  applyGate();
+  hydrate(document);
+  initTabs(document);
+
+  window.UI = { Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
+})();
+
+/* ---------- AI at work (26 Nov 2026) ----------
+   Makes it visible on screen whenever the AI engine performs a task.
+   1. Steps in a progress list (.run) whose label ends with "(AI)" become AI steps: violet pulsing marker,
+      "Circolis AI is working" while running, "Done by Circolis AI · check before use" when done.
+   2. Every AI button (.btn.ai) shows a short "Circolis AI is working" state before its action runs.
+      Skipped under browser automation (navigator.webdriver) so test timings do not change. */
+(function () {
+  var UI = window.UI;
+  function markRuns(root) {
+    var items = (root.querySelectorAll ? root : document).querySelectorAll('.run li:not([data-ai-seen])');
+    Array.prototype.forEach.call(items, function (li) {
+      li.setAttribute('data-ai-seen', '1');
+      var st = li.querySelector('strong');
+      if (!st || !/\(AI\)\s*$/.test(st.textContent)) return;
+      li.classList.add('ai');
+      st.innerHTML = st.innerHTML.replace(/\s*\(AI\)\s*$/, '') + '<span class="ai-tag ai-step-tag">AI</span>';
+      var host = st.parentNode;
+      if (li.classList.contains('doing')) host.insertAdjacentHTML('beforeend', '<span class="ai-live" role="status">Circolis AI is working</span>');
+      else if (li.classList.contains('done')) host.insertAdjacentHTML('beforeend', '<span class="ai-done-note">Done by Circolis AI · check before use</span>');
+    });
+    /* One "done by AI" note per list: on the last finished AI step only */
+    Array.prototype.forEach.call(document.querySelectorAll('.run'), function (r) {
+      var notes = r.querySelectorAll('.ai-done-note');
+      for (var i = 0; i < notes.length - 1; i++) notes[i].remove();
+    });
+  }
+  markRuns(document);
+  new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) if (list[i].addedNodes.length) { markRuns(document); return; }
+  }).observe(document.body, { childList: true, subtree: true });
+
+  var automated = !!navigator.webdriver;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.btn.ai');
+    if (!b || b.disabled) return;
+    if (b.getAttribute('data-ai-go')) { b.removeAttribute('data-ai-go'); return; }
+    if (automated || b.hasAttribute('data-ai-instant') || b.hasAttribute('data-open-assistant')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var html = b.innerHTML;
+    b.classList.add('is-working'); b.setAttribute('aria-busy', 'true');
+    b.innerHTML = UI.icon('spark', 'sm') + 'Circolis AI is working…';
+    setTimeout(function () {
+      b.innerHTML = html; b.classList.remove('is-working'); b.removeAttribute('aria-busy');
+      b.setAttribute('data-ai-go', '1'); b.click();
+    }, 1100);
+  }, true);
+})();

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Howden coverage · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .tbl tr.hit td { background: var(--ai-soft); }
+  .tbl td.det { font-size: 12px; color: var(--muted); max-width: 46ch; }
+</style>
+</head>
+<body data-page="coverage">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Admin · For the Howden walkthrough and Gate 3</div>
+          <h1>Howden requirement coverage</h1>
+          <p class="sub">Every Howden line in the 16 Nov 2026 scope list, and the screen in this prototype that shows it. Click a screen to open it.</p>
+        </div>
+      </div>
+
+      <section class="card"><div class="tiles" id="tiles"></div></section>
+
+      <div class="card pad-0">
+        <div class="card-h"><div class="t"><h2>Requirements</h2><p id="sub"></p></div>
+          <div class="row">
+            <div class="row" role="group" aria-label="Filter by release" id="rel"></div>
+            <label class="top-search" style="margin:0;width:min(240px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="q" type="search" placeholder="Search ID or text"></label>
+          </div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Requirement</th><th>Detail</th><th>Release</th><th>One-pager</th><th>Shown in</th></tr></thead><tbody id="body"></tbody></table></div>
+      </div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/howden-reqs.js"></script>
+<script>
+(function () {
+  var UI = window.UI, R = window.HOWDEN_REQS || [], esc = UI.esc;
+  var RELS = ['All', 'Gate 3', 'Release 1', 'Release 2', 'Release 3', 'Gate 5', 'Integrations', 'Gate 6'];
+  var rel = 'All', q = '', hit = (location.hash || '').slice(1);
+  var screens = R.filter(function (r) { return r[6] === 'screen'; }).length;
+  document.getElementById('tiles').innerHTML =
+    '<div><strong>' + R.length + '</strong><span>Howden lines in the scope list</span></div>' +
+    '<div><strong>' + screens + '</strong><span>shown on a screen</span></div>' +
+    '<div class="mute"><strong>' + (R.length - screens) + '</strong><span>project deliverables, tracked in Settings › Go-live</span></div>' +
+    '<div class="warn"><strong>' + R.filter(function (r) { return !r[7]; }).length + '</strong><span>have no one-pager yet (shown from the scope-list text)</span></div>';
+  function render() {
+    document.getElementById('rel').innerHTML = RELS.map(function (r) { return '<button class="chip" type="button" aria-pressed="' + (r === rel) + '" data-rel="' + r + '">' + r + '</button>'; }).join('');
+    var rows = R.filter(function (r) { return (rel === 'All' || r[3] === rel) && (!q || (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().indexOf(q) >= 0); });
+    document.getElementById('sub').textContent = rows.length + ' of ' + R.length + ' lines';
+    document.getElementById('body').innerHTML = rows.map(function (r) {
+      return '<tr id="' + r[0] + '"' + (r[0] === hit ? ' class="hit"' : '') + '><td><span class="code">' + r[0] + '</span></td><td><strong>' + esc(r[1]) + '</strong></td><td class="det">' + esc(r[2].length > 180 ? r[2].slice(0, 177) + '…' : r[2]) + '</td><td style="white-space:nowrap">' + r[3] + '</td><td>' + (r[7] ? '<span class="badge ok">Yes</span>' : '<span class="badge warn">Not yet</span>') + '</td><td><a href="' + r[4] + '">' + esc(r[5]) + '</a>' + (r[6] === 'deliverable' ? '<span class="sub">Project deliverable</span>' : '') + '</td></tr>';
+    }).join('');
+  }
+  render();
+  if (hit) { var el = document.getElementById(hit); if (el) setTimeout(function () { el.scrollIntoView({ block: 'center' }); }, 100); }
+  document.getElementById('q').addEventListener('input', function (e) { q = e.target.value.toLowerCase(); render(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-rel]'); if (b) { rel = b.getAttribute('data-rel'); render(); } });
+})();
+</script>
+</body>
+</html>

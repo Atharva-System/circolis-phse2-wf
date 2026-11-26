@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Data collection · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .prog { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: center; }
+  .prog .bar { grid-column: 1 / -1; height: 10px; }
+  .prog strong.big { font-size: 22px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  /* Counters split by ESRS 2, Environment, Social, Governance (Flavia, 25 Nov 2026) */
+  .pillars { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .pillars > div { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); min-width: 0; }
+  .pillars .pv { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .pillars .pv strong { font-size: 18px; font-weight: 600; color: var(--ink-strong); }
+  .pillars .bar { height: 6px; }
+  .pillars .codes { font-size: 11.5px; color: var(--muted); }
+  .pcell { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+  .pcell.miss { color: var(--warn); font-weight: 600; }
+  @media (max-width: 760px) { .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .mini { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+  .mini .bar { flex: 1; height: 6px; }
+  .bar.bad > span { background: var(--bad); }
+  .found { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--ai); background: var(--surface); border-radius: 8px; font-size: 12.5px; }
+  .found strong { color: var(--ink-strong); }
+  .found .src { grid-column: 1 / -1; color: var(--muted); }
+</style>
+</head>
+<body data-page="collect">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 4 of 5 · Due 28 Feb 2029</div>
+          <h1>Data collection</h1>
+          <p class="sub">Owners and contributors answer each datapoint with evidence; checks and approval follow, datapoint by datapoint.</p>
+          <div data-reqs="FR-028,FR-088,FR-044,FR-045,FR-075,FR-030,FR-012"></div>
+        </div>
+        <div class="row" id="sub-pages"><a class="btn" href="review.html" id="go-checks" data-icon="flag">Checks</a><a class="btn" href="approvals.html" id="go-approvals" data-icon="check">Approvals</a></div>
+      </div>
+
+      <section class="card">
+        <div class="prog" id="prog"></div>
+      </section>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="by-owner" id="tab-owner" type="button">By owner</button>
+        <button role="tab" aria-controls="by-topic" id="tab-topic" type="button">By topic</button>
+        <button role="tab" aria-controls="by-entity" id="tab-ent" type="button">By entity</button>
+        <button role="tab" aria-controls="bulk" id="tab-bulk" type="button">Bulk upload for the whole group</button>
+        <button role="tab" aria-controls="templates" id="tab-tpl" type="button">Governed templates</button>
+      </div>
+
+      <section id="templates" role="tabpanel" aria-labelledby="tab-tpl" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Governed templates</h2><p>For any disclosure without a system of record: validated fields, evidence and approval on every submission.</p></div><button class="btn sm primary" type="button" id="tpl-new" data-icon="plus">Create template</button></div>
+          <p class="detail muted" style="font-size:12.5px;padding:0 20px 12px" id="tpl-cover"></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Template</th><th>Disclosures</th><th>Who fills it in</th><th class="n">Fields</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody id="tpl-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="by-owner" role="tabpanel" aria-labelledby="tab-owner" class="stack">
+        <div class="card pad-0" id="my-card"></div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Owners</h2><p>One owner per disclosure requirement; contributors answer under it.</p></div></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Owner</th><th class="n">Disclosures</th><th>Datapoints answered</th><th>Status</th><th></th></tr></thead>
+              <tbody id="owner-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="by-topic" role="tabpanel" aria-labelledby="tab-topic" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Topics</h2><p>The topic owner collects for the whole group.</p></div></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Topic</th><th>Owner</th><th class="n">Disclosures</th><th>Datapoints collected</th><th>Status</th><th></th></tr></thead>
+              <tbody id="topic-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="by-entity" role="tabpanel" aria-labelledby="tab-ent" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Entities</h2><p>Datapoints collected per entity, by ESRS 2, Environment, Social and Governance.</p></div></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Entity</th><th>Main contact</th><th class="n">Sites</th><th class="n">ESRS 2</th><th class="n">E</th><th class="n">S</th><th class="n">G</th><th>Status</th><th></th></tr></thead>
+              <tbody id="ent-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="bulk" role="tabpanel" aria-labelledby="tab-bulk" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Upload one file for the whole group</h2><p>Any export or spreadsheet; rows can mix entities and sites.</p></div></div>
+          <label class="drop" for="bulk-file" style="cursor:pointer">
+            <span data-icon="upload"></span><strong>Drop a file here or choose a file</strong><span>Excel or CSV, up to 50 MB</span>
+            <input id="bulk-file" type="file" accept=".xlsx,.xls,.csv" class="sr">
+          </label>
+          <div class="row"><button class="btn sm" type="button" id="bulk-sample">Use the sample file (Group_Energy_FY2028.xlsx)</button></div>
+          <div id="bulk-run"></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D;
+  if (UI.isNew()) {
+    var main = document.querySelector('main.page'), sent = Store.get('ny:scopeSent', false);
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    main.querySelector('.page-head').insertAdjacentHTML('afterend', '<section class="card empty-state"><span class="ic-box">' + icon('upload') + '</span><h2>' + (sent ? 'Requests sent for 2029, nothing received yet' : 'Data collection for 2029 has not started') + '</h2><p>' + (sent ? 'Contributors and owners see their 2029 requests. Values appear here as they come in.' : 'It opens when the 2029 disclosures and owners are confirmed and the data requests are sent.') + '</p><div class="row"><a class="btn primary" href="' + (sent ? 'dashboard.html' : 'scope.html') + '">' + (sent ? '2029 checklist' : 'Disclosures and owners') + icon('arrow', 'sm') + '</a></div></section>');
+    return;
+  }
+
+  /* ---------- Blank start (default demo) ----------
+     When step 4 first opens nothing has been received. Answers arrive from the disclosure workspaces (datapoint.html, Store dpwB:<DR>)
+     or from the demo control "Simulate contributors submitting", which counts up to the example level (the gaps that are
+     missing in the example stay missing) and then sets dataIn so step 5 opens. Example mode keeps today's populated page. */
+  var BLANK = !!(UI.isBlank && UI.isBlank());
+  var SIM = Store.get('collectSim', { all: false, owners: {} }); SIM.owners = SIM.owners || {};
+  var anim = null;   // { owner: name | null (everyone), f: 0..1 } while counting up
+  function simFor(owner) { return SIM.all || !!SIM.owners[owner || 'Unassigned']; }
+  function simFrac(owner) { if (simFor(owner)) return 1; if (anim && (anim.owner === null || anim.owner === (owner || 'Unassigned'))) return anim.f; return 0; }
+  function wsAnswered(dr) { var s = Store.get('dpwB:' + dr, null); if (!s || !s.rows) return 0; return Object.keys(s.rows).filter(function (k) { return ['submitted', 'reviewed', 'approved'].indexOf(s.rows[k].st) >= 0; }).length; }
+  // Share of the example's collected datapoints that has arrived so far (drives the progress card and the entity view).
+  function arrived() {
+    var ex = 0, now = 0;
+    drRows().forEach(function (r) { if (r.relief) return; ex += r.exGot; now += r.need - r.miss; });
+    return ex ? Math.min(1, now / ex) : 0;
+  }
+
+  // What AI finds in the sample documents for each missing item.
+  var FOUND = {
+    g1: ['Group_Climate_Risk_Report_2028.pdf', '20 values, for example: assets at high physical risk £214m', 93],
+    g2: ['FY2028_Group_Accounts.pdf', 'Net revenue £1,976m', 98],
+    g3: ['Repsol_FuelCard_Q4_2028.pdf', '4,180 litres of diesel', 96],
+    g4: ['LMS_Training_Export_IE.xlsx', '11,240 training hours, 3 values', 97],
+    g6: ['Compliance_Training_UKB.xlsx', '96% of staff completed, 4 values', 95],
+    g7: ['Compliance_Training_ES.xlsx', '93% of staff completed, 4 values', 95],
+    g8: ['Compliance_Training_NL.xlsx', '98% of staff completed, 4 values', 95],
+    g9: ['Conduct_Register_2028.xlsx', '0 confirmed incidents, 2 values', 99],
+    g10: ['Complaints_Log_UKB_2028.xlsx', '1,412 complaints, 2 data breaches', 94],
+    g11: ['Complaints_Log_IE_2028.xlsx', '488 complaints, 1 data breach', 94],
+    g12: ['Complaints_Log_NL_2028.xlsx', '284 complaints, 0 data breaches', 94],
+    g13: ['Remuneration_Report_2028.pdf', '10% of executive bonus linked to targets', 92]
+  };
+
+  function gapsFor(ent) {
+    var gs = Store.get('gapState', {});
+    return D.GAPS.filter(function (g) { return g.ent === ent && !g.relief && gs[g.id] !== 'received'; });
+  }
+  function entStats(e) {
+    var miss = gapsFor(e.id).reduce(function (a, g) { return a + g.n; }, 0);
+    var relief = D.GAPS.filter(function (g) { return g.ent === e.id && g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
+    return { miss: miss, relief: relief, got: e.total - miss - relief, need: e.total - relief };
+  }
+
+  /* ---------- Counters by ESRS 2, Environment, Social and Governance (Flavia, 25 Nov 2026) ----------
+     Same basis as the shell's dataState(): catalogue datapoints of each in-scope topic, minus those under relief, minus
+     the ones still missing. The four parts add up to the headline (301 of 359 in the example). */
+  var PILLARS = [['ESRS 2', 'ESRS 2', ['ESRS 2']], ['E', 'Environment', ['E1']], ['S', 'Social', ['S1', 'S4']], ['G', 'Governance', ['G1']]];
+  function pillarOf(code) { var s = stdOf(code); return s === 'ESRS 2' ? 'ESRS 2' : s.charAt(0); }
+  function pillarStats() {
+    var gs = Store.get('gapState', {}), rows = BLANK ? drRows() : null;
+    return PILLARS.map(function (p) {
+      var total = D.STDS.filter(function (s) { return p[2].indexOf(s.code) >= 0; }).reduce(function (a, s) { return a + s.drs.reduce(function (b, d) { return b + d[2]; }, 0); }, 0);
+      var gaps = D.GAPS.filter(function (g) { return pillarOf(g.dr) === p[0]; });
+      var relief = gaps.filter(function (g) { return g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
+      var miss = gaps.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; }).reduce(function (a, g) { return a + g.n; }, 0);
+      var need = total - relief, got = need - miss;
+      if (BLANK) {   // share of the example's collected datapoints that has arrived so far, per part
+        var mine = rows.filter(function (r) { return !r.relief && pillarOf(r.dr) === p[0]; });
+        var ex = mine.reduce(function (a, r) { return a + r.exGot; }, 0), now = mine.reduce(function (a, r) { return a + r.need - r.miss; }, 0);
+        got = Math.round(got * (ex ? Math.min(1, now / ex) : 0));
+      }
+      return { key: p[0], name: p[1], codes: p[2], need: need, got: got };
+    });
+  }
+  function collectedNow() { return pillarStats().reduce(function (a, p) { return a + p.got; }, 0); }
+  function pillarHtml(ps) {
+    return '<div class="pillars" id="pillars">' + ps.map(function (p) {
+      return '<div data-pillar="' + p.key + '"><span class="label">' + p.name + '</span><span class="pv"><strong>' + p.got + '</strong> of ' + p.need + '</span><div class="bar"><span style="width:' + (p.need ? Math.round(p.got / p.need * 100) : 0) + '%"></span></div>' + (p.key === 'ESRS 2' ? '' : '<span class="codes">' + p.codes.join(', ') + '</span>') + '</div>';
+    }).join('') + '</div>';
+  }
+  function renderProg() {
+    var ds = UI.dataState(), ps = pillarStats(), got = ps.reduce(function (a, p) { return a + p.got; }, 0);
+    var head = '<div class="stack tight"><span class="label">Datapoints collected</span><span><strong class="big" id="prog-n">' + got + '</strong> <span class="muted">of ' + ds.required + ' needed this year</span></span></div>' +
+      pillarHtml(ps);
+    if (BLANK) {
+      var dataIn = Store.get('dataIn', false), none = got === 0;
+      document.getElementById('prog').innerHTML = head +
+        '<div id="sim-box" style="grid-column:1/-1">' + (dataIn ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Data is in</strong><p>' + (ds.required - got) + ' datapoints are still missing; they stay open in Checks.</p></div><a class="btn" href="calculations.html">See emissions</a><a class="btn primary" href="report.html">Next: Report' + icon('arrow', 'sm') + '</a></div>' :
+          '<div class="banner">' + icon('send') + '<div class="grow"><strong>' + (none ? 'Requests sent. Nothing received yet.' : 'Answers are arriving') + '</strong><p>Owners and contributors answer in each disclosure’s workspace. For the demo, you can simulate their submissions.</p></div>' +
+          '<button class="btn primary" type="button" id="sim-all"' + (anim ? ' disabled' : '') + '>Simulate contributors submitting</button>' + (Object.keys(Store.get('wsSubmitted', {})).length ? '<button class="btn" type="button" id="blank-calc">Data is in: continue to Report</button>' : '') + '</div>') + '</div>';
+      return;
+    }
+    document.getElementById('prog').innerHTML = head;
+  }
+  /* Entry points to the sub-pages Checks and Approvals, with what is open there. */
+  function renderSubs() {
+    var ds = UI.dataState(), n = BLANK && !Store.get('dataIn', false) ? 0 : ds.issues;
+    var a = document.getElementById('go-checks');
+    if (a) a.innerHTML = icon('flag', 'sm') + 'Checks' + (n ? ' <span class="badge warn">' + n + ' to review</span>' : '');
+  }
+  /* Datapoints requested from each entity, split by ESRS 2, E, S and G (dummy split of D.ENTITIES[].total;
+     each row adds up to the entity total and each column to the topic totals: 64, 128, 150, 44). */
+  var ENT_SPLIT = { grp: { 'ESRS 2': 40, E: 23, S: 31, G: 2 }, ukb: { 'ESRS 2': 8, E: 50, S: 30, G: 16 }, ukw: { 'ESRS 2': 4, E: 18, S: 12, G: 6 },
+    ie: { 'ESRS 2': 4, E: 14, S: 26, G: 8 }, es: { 'ESRS 2': 4, E: 12, S: 24, G: 6 }, nl: { 'ESRS 2': 4, E: 11, S: 27, G: 6 } };
+  function entPillars(e, F) {
+    var gs = Store.get('gapState', {}), sp = ENT_SPLIT[e.id] || {};
+    return PILLARS.map(function (p) {
+      var gaps = D.GAPS.filter(function (g) { return g.ent === e.id && pillarOf(g.dr) === p[0]; });
+      var relief = gaps.filter(function (g) { return g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
+      var miss = gaps.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; }).reduce(function (a, g) { return a + g.n; }, 0);
+      var need = (sp[p[0]] || 0) - relief, got = need - miss;
+      if (F < 1) got = Math.round(got * F);
+      return { key: p[0], need: need, got: got, miss: need - got };
+    });
+  }
+  function renderEnt() {
+    var gs = Store.get('gapState', {});
+    var F = BLANK ? arrived() : 1;
+    document.getElementById('ent-body').innerHTML = D.ENTITIES.map(function (e) {
+      var s = entStats(e), ps = entPillars(e, F);
+      if (BLANK) s.got = Math.round(s.got * F);
+      var open = gapsFor(e.id);
+      // No counts in the status: the columns on the left already show them (Flavia, 25 Nov 2026).
+      var status = BLANK && F < 1 ? (s.got ? '<span class="badge info">In progress</span>' : '<span class="badge">Not started</span>') : !open.length ? '<span class="badge ok">Complete</span>' : (open.every(function (g) { return gs[g.id] === 'notified'; }) ? '<span class="badge info">Reminder sent</span>' : '<span class="badge warn">Due 28 Feb</span>');
+      return '<tr class="clickable" data-ent="' + e.id + '" tabindex="0"><td><strong>' + e.name + '</strong>' + (e.note ? '<span class="sub">' + e.note + '</span>' : '') + '</td><td>' + e.owner + '</td><td class="n">' + (e.sites || '—') + '</td>' +
+        ps.map(function (p) { return '<td class="n"><span class="pcell' + (p.need && p.got < p.need && (!BLANK || F >= 1) ? ' miss' : '') + '" title="' + p.key + ': ' + p.got + ' of ' + p.need + ' datapoints">' + (p.need ? p.got + '/' + p.need : '—') + '</span></td>'; }).join('') +
+        '<td>' + status + '</td><td class="n"><button class="btn sm" type="button" data-ent="' + e.id + '">Open</button></td></tr>';
+    }).join('');
+  }
+  /* By topic: owner per standard (set on the Disclosures page), progress from the open gaps. */
+  function stdOf(dr) { return /^(GOV|SBM|IRO|BP)/.test(dr) ? 'ESRS 2' : dr.slice(0, 2); }
+  function renderTopic() {
+    var gs = Store.get('gapState', {}), own = Store.get('stdOwners', {});
+    var on = ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
+    if (BLANK) {
+      var rows = drRows();
+      document.getElementById('topic-body').innerHTML = D.STDS.filter(function (s) { return on.indexOf(s.code) >= 0; }).map(function (s) {
+        var mine = rows.filter(function (r) { return r.std === s.code && !r.relief; }), need = mine.reduce(function (a, r) { return a + r.need; }, 0), got = mine.reduce(function (a, r) { return a + r.need - r.miss; }, 0), p = need ? Math.round(got / need * 100) : 100;
+        var status = !got ? '<span class="badge">Not started</span>' : got < need ? (mine.every(function (r) { return simFor(r.owner); }) ? '<span class="badge warn">Due 28 Feb</span>' : '<span class="badge info">In progress</span>') : '<span class="badge ok">Complete</span>';
+        return '<tr class="clickable" data-topic="' + s.code + '" tabindex="0"><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td>' + (own[s.code] || s.owner) + '</td><td class="n">' + s.drs.length + '</td>' +
+          '<td><div class="mini"><div class="bar"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + need + '</span></div></td><td>' + status + '</td><td class="n"><button class="btn sm" type="button" data-topic="' + s.code + '">Open</button></td></tr>';
+      }).join('');
+      return;
+    }
+    document.getElementById('topic-body').innerHTML = D.STDS.filter(function (s) { return on.indexOf(s.code) >= 0; }).map(function (s) {
+      var total = s.drs.reduce(function (a, d) { return a + d[2]; }, 0);
+      var mine = D.GAPS.filter(function (g) { return stdOf(g.dr) === s.code; });
+      var relief = mine.filter(function (g) { return g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
+      var open = mine.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; });
+      var miss = open.reduce(function (a, g) { return a + g.n; }, 0), need = total - relief, got = need - miss, p = Math.round(got / need * 100);
+      var status = !open.length ? '<span class="badge ok">Complete</span>' : open.every(function (g) { return gs[g.id] === 'notified'; }) ? '<span class="badge info">Reminder sent</span>' : '<span class="badge warn">Due 28 Feb</span>';
+      return '<tr class="clickable" data-topic="' + s.code + '" tabindex="0"><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td>' + (own[s.code] || s.owner) + '</td><td class="n">' + s.drs.length + '</td>' +
+        '<td><div class="mini"><div class="bar"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + need + '</span></div></td><td>' + status + '</td><td class="n"><button class="btn sm" type="button" data-topic="' + s.code + '">Open</button></td></tr>';
+    }).join('');
+  }
+  function openTopic(code) {
+    var s = D.STDS.filter(function (x) { return x.code === code; })[0], gs = Store.get('gapState', {}), own = Store.get('stdOwners', {})[code] || s.owner;
+    if (BLANK) {
+      UI.openDrawer({ eyebrow: 'Topic owner · ' + own, title: code + ' ' + s.name, sub: 'FY2028 data requests · due 28 Feb 2029', wide: true,
+        body: drList(drRows().filter(function (r) { return r.std === code; }), false) + '<p class="muted" style="font-size:12.5px">Open a disclosure requirement to answer it. To change who owns a disclosure, use the Disclosures page.</p>',
+        foot: '<a class="btn" href="scope.html">Owners and contributors</a><button class="btn" type="button" data-close>Close</button>' });
+      return;
+    }
+    var open = D.GAPS.filter(function (g) { return stdOf(g.dr) === code && !g.relief && gs[g.id] !== 'received'; });
+    var ent = function (id) { return D.ENTITIES.filter(function (e) { return e.id === id; })[0].short; };
+    UI.openDrawer({
+      eyebrow: 'Topic owner · ' + own, title: code + ' ' + s.name, sub: 'FY2028 data requests · due 28 Feb 2029', wide: true,
+      body: (open.length ? '<div class="stack tight"><h3>Still needed</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure</th><th>What</th><th>Entity</th><th>Contributor</th><th class="n">Datapoints</th><th></th></tr></thead><tbody>' +
+          open.map(function (g) { return '<tr><td><span class="code">' + g.dr + '</span></td><td>' + g.what + '</td><td>' + ent(g.ent) + '</td><td>' + g.owner + (gs[g.id] === 'notified' ? '<span class="sub">Reminder sent</span>' : '') + '</td><td class="n">' + g.n + '</td><td class="n"><a class="btn sm" href="' + dpHref(g) + '">Open</a></td></tr>'; }).join('') +
+          '</tbody></table></div></div>' : '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Everything for ' + code + ' is in</strong><p>Values go to Checks before they are used in the report.</p></div></div>') +
+        '<p class="muted" style="font-size:12.5px">To change who owns a disclosure, or who contributes for an entity, use the Disclosures page.</p>',
+      foot: '<a class="btn" href="scope.html">Owners and contributors</a><button class="btn" type="button" data-close>Close</button>'
+    });
+  }
+  /* ---------- By owner (Tejas, 25 Nov 2026: collection is shown per owner) ----------
+     Owner of each disclosure requirement: set on the Disclosures page (drOwners, stdOwners), else the standard's owner.
+     Contributors answer under the owner's disclosures, by function in each entity. Internal due dates are dummy. */
+  var IN_SCOPE = ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
+  var DUE = { 'E1-9': '14 Feb', 'GOV-3': '15 Feb', 'S1-13': '16 Feb' };   // earlier internal deadlines; everything else 28 Feb
+  var UNASSIGNED = { 'E1-9': true };                                   // no owner by default, as on the Disclosures page
+  var TODAY = 18;                                                         // 18 Feb 2029 (D.TENANT.today)
+  var ENT_FN = { 'E1-5': 'Facilities', 'E1-6': 'Facilities', 'S1-6': 'HR', 'S1-13': 'HR', 'S1-14': 'HR', 'S4-5': 'Customer operations', 'G1-3': 'Compliance', 'G1-4': 'Compliance' };
+  function dpHref(g) { if (!g) return 'datapoint.html'; var dr = g.dr.split(',')[0].trim(); return 'datapoint.html?dr=' + encodeURIComponent(dr) + (dr === 'G1-4' ? '' : '&dp=' + encodeURIComponent('gap:' + g.id)); }
+  function drRows() {
+    var gs = Store.get('gapState', {}), so = Store.get('stdOwners', {}), dro = Store.get('drOwners', {}), cfg = Store.get('drCfg', {}), out = [];
+    D.STDS.filter(function (s) { return IN_SCOPE.indexOf(s.code) >= 0; }).forEach(function (s) {
+      s.drs.forEach(function (d) {
+        var c = cfg[d[0]] || {};
+        if (!s.always && c.scope === false) return;   // out of scope on the Disclosures page
+        var own = dro[d[0]] || (UNASSIGNED[d[0]] ? '' : so[s.code] || s.owner); if (own === 'To assign') own = '';
+        var gaps = D.GAPS.filter(function (g) { return !g.relief && g.dr.split(',')[0].trim() === d[0] && gs[g.id] !== 'received'; });
+        var rl = Object.assign(d[3] ? { taken: true, first: 2028, years: parseInt(d[3], 10) } : { taken: false, first: 2028, years: 1 }, c.relief || {});
+        var relief = rl.taken && 2028 >= rl.first && 2028 < rl.first + rl.years;   // transition relief this year (FR-003)
+        var miss = Math.min(d[2], gaps.reduce(function (a, g) { return a + g.n; }, 0)), due = c.due ? c.due.replace(/ 20\d\d$/, '') : (DUE[d[0]] || '28 Feb'), late = miss > 0 && parseInt(due, 10) < TODAY;
+        var exGot = d[2] - miss;
+        if (BLANK) {
+          if (!c.due) { due = '28 Feb'; late = false; }   // requests have just gone out: nothing is overdue yet
+          var got = Math.max(Math.round(exGot * simFrac(own)), Math.min(d[2], wsAnswered(d[0])));
+          miss = d[2] - got;
+          late = late && simFor(own) && miss > 0;
+          if (!simFor(own)) gaps = [];
+        }
+        out.push({ dr: d[0], name: d[1], std: s.code, owner: own, need: d[2], miss: relief ? 0 : miss, exGot: exGot, relief: relief, due: due, late: late, gaps: gaps });
+      });
+    });
+    return out;
+  }
+  function owners() {
+    var m = {};
+    drRows().forEach(function (r) { var key = r.owner || 'Unassigned'; var o = m[key] = m[key] || { name: key, none: !r.owner, drs: [], need: 0, miss: 0, late: 0 }; o.drs.push(r); if (!r.relief) { o.need += r.need; o.miss += r.miss; } if (r.late) o.late += r.miss; });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (b.none - a.none) || b.late - a.late || b.miss - a.miss; });
+  }
+  function ownStatus(o) { if (BLANK && !simFor(o.none ? '' : o.name)) return o.need - o.miss ? '<span class="badge info">In progress</span>' : '<span class="badge">Not started</span>'; return o.late ? '<span class="badge bad">' + o.late + ' overdue</span>' : o.miss ? '<span class="badge warn">Due 28 Feb</span>' : '<span class="badge ok">Complete</span>'; }
+  function drStatus(r) { if (BLANK && !r.relief && !simFor(r.owner)) return r.miss === r.need ? '<span class="badge">Not started</span>' : r.miss ? '<span class="badge info">In progress</span>' : '<span class="badge ok">Answered</span>'; return r.relief ? '<span class="badge">Can wait (relief)</span>' : r.late ? '<span class="badge bad">Overdue since ' + r.due + '</span>' : r.miss ? '<span class="badge warn">Due ' + r.due + '</span>' : '<span class="badge ok">Answered</span>'; }
+  function drList(list, compact) {
+    return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure requirement</th><th>Datapoints answered</th><th>Status</th><th></th></tr></thead><tbody>' + list.map(function (r) {
+      var got = r.need - r.miss, p = Math.round(got / r.need * 100), fn = ENT_FN[r.dr];
+      return '<tr><td><span class="code">' + r.dr + '</span> ' + r.name + (fn && !compact ? '<span class="sub">Contributors: ' + fn + ' contacts in 5 entities</span>' : '') + (r.gaps.length && !compact ? '<span class="sub">Waiting on ' + r.gaps.map(function (g) { return g.owner; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + '</span>' : '') + '</td>' +
+        '<td>' + (r.relief ? '<span class="muted" style="font-size:12px">Optional this year</span>' : '<div class="mini"><div class="bar' + (r.late ? ' bad' : '') + '"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + r.need + '</span></div>') + '</td><td>' + drStatus(r) + '</td>' +
+        '<td class="n"><a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(r.dr) + '" data-open-dr="' + r.dr + '">Open</a></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  function renderOwner() {
+    var os = owners(), me = D.USER.name, mine = drRows().filter(function (r) { return r.owner === me; });
+    var mLate = mine.filter(function (r) { return r.late; }).length, mOpen = mine.filter(function (r) { return r.miss && !r.relief; }).length;
+    var focus = mine.filter(function (r) { return r.miss && !r.relief; }).concat(mine.filter(function (r) { return !r.miss || r.relief; })).slice(0, 5);
+    document.getElementById('my-card').innerHTML = '<div class="card-h"><div class="t"><h2>My disclosures</h2><p>The disclosure requirements you own' + (mLate ? ': ' + mLate + ' overdue' : '') + '.</p></div><button class="btn sm" type="button" data-owner-open="' + me + '">All ' + mine.length + '</button></div>' + drList(focus, true);
+    UI.hydrate(document.getElementById('my-card'));
+    document.getElementById('owner-body').innerHTML = os.map(function (o) {
+      var got = o.need - o.miss, p = o.need ? Math.round(got / o.need * 100) : 100;
+      return '<tr class="clickable" data-owner-open="' + o.name + '" tabindex="0"><td><strong>' + (o.none ? '<span class="badge bad">Unassigned</span>' : o.name) + '</strong>' + (o.name === me ? '<span class="sub">You</span>' : '') + (o.none ? '<span class="sub">Assign an owner on the Disclosures page</span>' : '') + '</td><td class="n">' + o.drs.length + '</td>' +
+        '<td><div class="mini"><div class="bar"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + o.need + '</span></div></td><td>' + ownStatus(o) + '</td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + (BLANK && !simFor(o.none ? '' : o.name) && !Store.get('dataIn', false) ? '<button class="btn sm ghost" type="button" data-sim-owner="' + o.name + '"' + (anim ? ' disabled' : '') + '>Simulate submissions</button>' : '') + '<button class="btn sm" type="button" data-owner-open="' + o.name + '">Open</button></div></td></tr>';
+    }).join('');
+  }
+  function openOwner(name) {
+    var o = owners().filter(function (x) { return x.name === name; })[0]; if (!o) return;
+    UI.openDrawer({ eyebrow: o.none ? 'No owner assigned' : 'Owner' + (name === D.USER.name ? ' · you' : ''), title: o.none ? 'Unassigned disclosures' : name, sub: o.drs.length + ' disclosure requirements · ' + (o.need - o.miss) + ' of ' + o.need + ' datapoints answered' + (o.late ? ' · ' + o.late + ' overdue' : ''), wide: true,
+      body: drList(o.drs.slice().sort(function (a, b) { return (b.late - a.late) || (b.miss - a.miss); }), false) + '<p class="muted" style="font-size:12.5px">Open a disclosure requirement to answer, review or approve its datapoints. Ownership is changed on the Disclosures page.</p>',
+      foot: '<a class="btn" href="scope.html">Owners and contributors</a><button class="btn" type="button" data-close>Close</button>' });
+  }
+  function renderAll() { renderProg(); renderSubs(); renderOwner(); renderTopic(); renderEnt(); }
+  function finishSim() {
+    var ds = UI.dataState(), got = collectedNow();
+    Store.set('dataIn', true);
+    UI.log('Data collection', 'Contributors submitted their data (demo simulation)', got + ' of ' + ds.required + ' datapoints received; ' + (ds.required - got) + ' still missing and open in Checks');
+    UI.rebuild(); renderAll();
+    UI.toast('Data is in: ' + got + ' of ' + ds.required + ' datapoints. Step 5, Report, is open.');
+  }
+  function simulate(owner) {
+    if (anim) return;
+    anim = { owner: owner, f: 0 }; renderAll();
+    var tm = setInterval(function () {
+      anim.f = Math.min(1, anim.f + 0.125); renderAll();
+      if (anim.f >= 1) {
+        clearInterval(tm);
+        if (owner === null) SIM.all = true; else SIM.owners[owner] = true;
+        Store.set('collectSim', SIM); anim = null;
+        if (owner !== null) UI.log('Data collection', 'Contributors for ' + owner + ' submitted (demo simulation)', '');
+        var allDone = SIM.all || owners().every(function (o) { return SIM.owners[o.none ? 'Unassigned' : o.name] || !o.need; });
+        if (allDone) finishSim(); else { renderAll(); UI.toast(owner + '’s disclosures are in.'); }
+      }
+    }, 110);
+  }
+
+  /* ---------- Entity drawer: what the data owner sees ---------- */
+  var curEnt = null;
+  function openEntity(id) {
+    curEnt = D.ENTITIES.filter(function (e) { return e.id === id; })[0];
+    var s = entStats(curEnt), open = gapsFor(id);
+    var gs = Store.get('gapState', {});
+    var body = '<div class="banner">' + icon('eye') + '<div class="grow"><strong>What ' + curEnt.owner + ' sees</strong><p>Only this entity’s requests. Owners can type values, upload documents, or both.</p></div></div>' +
+      '<div class="tiles c3"><div><strong>' + s.got + '</strong><span>datapoints sent</span></div><div class="' + (s.miss ? 'warn' : '') + '"><strong>' + s.miss + '</strong><span>still needed</span></div><div class="mute"><strong>' + (curEnt.sites || '—') + '</strong><span>sites</span></div></div>';
+    if (!open.length) {
+      body += '<div class="banner">' + icon('check') + '<div class="grow"><strong>Everything for this entity is in</strong><p>Values go to Checks before they are used in the report.</p></div></div>';
+    } else {
+      body += '<div class="stack tight"><h3>Still needed</h3><div class="list">' + open.map(function (g) {
+        return '<div class="list-item"><span class="code">' + g.dr + '</span><div class="grow"><strong>' + g.what + '</strong><p>' + g.n + ' datapoint' + (g.n > 1 ? 's' : '') + (gs[g.id] === 'notified' ? ' · reminder sent' : '') + '</p></div><a class="btn sm" href="' + dpHref(g) + '">Open</a></div>';
+      }).join('') + '</div></div>' +
+      '<div class="stack tight" id="ent-up"><h3>Send the data</h3><label class="drop" for="ent-file" style="cursor:pointer;padding:16px">' + icon('upload') + '<strong>Upload documents or a spreadsheet</strong><span>Invoices, statements, exports. AI reads them and fills in the values.</span><input id="ent-file" type="file" multiple class="sr"></label>' +
+      '<div class="row"><button class="btn sm" type="button" id="ent-sample">Use sample documents</button><a class="btn sm" href="' + dpHref(open[0]) + '">Type values instead</a></div></div>';
+    }
+    UI.openDrawer({ eyebrow: curEnt.country + ' · data owner ' + curEnt.owner, title: curEnt.name, sub: 'FY2028 data requests · due 28 Feb 2029', body: body, wide: true,
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (open.length ? '<button class="btn primary" type="button" id="ent-submit" disabled>Confirm and submit</button>' : '') });
+  }
+  function runEntity() {
+    var open = gapsFor(curEnt.id);
+    var box = document.getElementById('ent-up');
+    var steps = ['Reading ' + open.length + ' document' + (open.length > 1 ? 's' : ''), 'Finding the values (AI)', 'Matching each value to its disclosure and site'];
+    var i = 0;
+    function draw() {
+      box.innerHTML = '<h3>Send the data</h3><ol class="run">' + steps.map(function (s, k) { return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s + '</strong></div></li>'; }).join('') + '</ol>' +
+        (i >= steps.length ? '<div class="stack tight"><h3>AI found these values. Check them, then submit.</h3>' + open.map(function (g) {
+          var f = FOUND[g.id] || ['Document.pdf', 'Value found', 90];
+          return '<div class="found"><strong>' + g.dr + ' · ' + g.what + '</strong><span class="badge ' + (f[2] >= 90 ? 'ok' : 'warn') + '">' + f[2] + '% sure</span><span>' + f[1] + '</span><span></span><span class="src">From ' + f[0] + '</span></div>';
+        }).join('') + '</div>' : '');
+    }
+    draw();
+    var t = setInterval(function () { i++; draw(); if (i >= steps.length) { clearInterval(t); var b = document.getElementById('ent-submit'); if (b) b.disabled = false; } }, 600);
+  }
+  function submitEntity() {
+    var open = gapsFor(curEnt.id), gs = Store.get('gapState', {}), n = 0;
+    open.forEach(function (g) { gs[g.id] = 'received'; n += g.n; });
+    Store.set('gapState', gs);
+    UI.log('Data collection', curEnt.owner + ' submitted ' + n + ' datapoints for ' + curEnt.name, 'Read by AI from ' + open.length + ' document' + (open.length > 1 ? 's' : '') + ', confirmed by ' + curEnt.owner, curEnt.owner);
+    UI.closeLayer(); UI.rebuild(); renderAll();
+    UI.toast(curEnt.short + ': ' + n + ' datapoints submitted. They go to Checks.');
+  }
+
+  /* ---------- Bulk upload ---------- */
+  var heat = '';
+  function runBulk(name) {
+    var box = document.getElementById('bulk-run');
+    var steps = [
+      ['Reading ' + UI.esc(name), '2,402 rows, 15 columns'],
+      ['Matching columns to datapoints (AI)', '14 of 15 columns matched. 1 needs you (below).'],
+      ['Sorting rows by entity and site (AI)', '5 entities, 18 sites. 12 rows had no site name: matched from the address.'],
+      ['Checking the values', '6 duplicate rows skipped. 1 unusual value sent to Checks (Manchester gas +62%).']
+    ];
+    var i = 0;
+    function draw() {
+      box.innerHTML = '<div class="card" style="background:var(--surface-2)"><ol class="run">' + steps.map(function (s, k) {
+        return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s[0] + '</strong>' + (k < i ? '<p>' + s[1] + '</p>' : '') + '</div></li>';
+      }).join('') + '</ol>' + (i >= steps.length ? bulkResult() : '') + '</div>';
+    }
+    draw();
+    var t = setInterval(function () { i++; draw(); if (i >= steps.length) clearInterval(t); }, 650);
+  }
+  function bulkResult() {
+    var rows = [['Kestrel UK Broking Ltd', 9, 1180], ['Kestrel Underwriting Ltd', 2, 262], ['Kestrel Europe DAC', 3, 398], ['Kestrel Iberia SL', 2, 286], ['Kestrel Benelux BV', 2, 270]];
+    return '<div class="stack"><div class="list-item" style="border:0;padding:0"><span class="ic-box ai">' + icon('spark') + '</span><div class="grow"><strong>Column “Energy_Use_Type = Purchased Heat” (42,000 kWh): where does it go?</strong><p>AI is 54% sure. Please choose.</p></div>' +
+        '<label class="sr" for="heat">Purchased heat goes to</label><select class="select" id="heat" style="max-width:240px"><option value="">Choose…</option><option value="dh"' + (heat === 'dh' ? ' selected' : '') + '>District heating (Scope 2)</option><option value="gas"' + (heat === 'gas' ? ' selected' : '') + '>Natural gas (Scope 1)</option></select></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">Sites</th><th class="n">Rows</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td><td class="n">' + UI.fmt(r[2]) + '</td></tr>'; }).join('') + '<tr class="total"><td>Total</td><td class="n">18</td><td class="n">2,396</td></tr></tbody></table></div>' +
+      '<div class="row"><button class="btn primary" type="button" id="bulk-import">Import 2,396 rows</button><a class="btn ghost sm" href="extract.html">See how AI reads a document</a></div></div>';
+  }
+
+  document.addEventListener('click', function (e) {
+    var sm = e.target.closest('[data-sim-owner]');
+    if (sm) { e.stopPropagation(); var on = sm.getAttribute('data-sim-owner'); simulate(on === 'Unassigned' ? 'Unassigned' : on); return; }
+    if (e.target.closest('#sim-all')) { simulate(null); return; }
+    if (e.target.closest('#blank-calc')) { Store.set('dataIn', true); UI.log('Data collection', 'Marked the data as in and moved on to the report', 'With the answers submitted in the disclosure workspaces'); UI.rebuild(); location.href = 'report.html'; return; }
+    var ow = e.target.closest('[data-owner-open]');
+    if (ow && !e.target.closest('a')) { openOwner(ow.getAttribute('data-owner-open')); return; }
+    var tp = e.target.closest('[data-topic]');
+    if (tp) { openTopic(tp.getAttribute('data-topic')); return; }
+    var en = e.target.closest('[data-ent]');
+    if (en) { openEntity(en.getAttribute('data-ent')); return; }
+    if (e.target.closest('#ent-sample')) { runEntity(); return; }
+    if (e.target.closest('#ent-submit')) { submitEntity(); return; }
+    if (e.target.closest('#bulk-sample')) { runBulk('Group_Energy_FY2028.xlsx'); return; }
+    if (e.target.closest('#bulk-import')) {
+      if (!heat) { UI.toast('Choose where purchased heat goes first.'); document.getElementById('heat').focus(); return; }
+      var gs = Store.get('gapState', {}); gs.g3 = 'received'; Store.set('gapState', gs);
+      Store.set('bulkImported', true);
+      UI.log('Data collection', 'Bulk upload: imported 2,396 rows from Group_Energy_FY2028.xlsx', '5 entities, 18 sites; AI sorted rows by site; purchased heat mapped to ' + (heat === 'dh' ? 'district heating' : 'natural gas') + ' by hand');
+      document.getElementById('bulk-run').innerHTML = '<div class="banner">' + icon('check') + '<div class="grow"><strong>2,396 rows imported</strong><p>Every row is tagged with its entity and site. The file included Iberia’s Q4 fleet fuel, which was missing.</p></div><a class="btn sm" href="review.html">Open Checks' + icon('arrow', 'sm') + '</a></div>';
+      UI.rebuild(); renderAll();
+      UI.toast('2,396 rows imported for 5 entities and 18 sites.');
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'bulk-file' && e.target.files.length) runBulk(e.target.files[0].name);
+    if (e.target.id === 'ent-file' && e.target.files.length) runEntity();
+    if (e.target.id === 'heat') heat = e.target.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-ent]')) openEntity(e.target.getAttribute('data-ent'));
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-owner-open]')) openOwner(e.target.getAttribute('data-owner-open'));
+  });
+  renderAll();
+})();
+</script>
+<script>
+/* Governed templates (FR-028, FR-088, FR-044, FR-045, FR-075): mandatory fields, validation, tolerances, unit conversion,
+   completeness per submission, evidence and approval. Each template opens as the form the contributor fills in. */
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
+  if (UI.isNew()) return;
+  var APPROVER = 'Daniel Moore';
+  var TPL = [
+    { id: 't1', name: 'S4 Consumers: policies, engagement, actions', drs: 'S4-1 to S4-4', n: 4, who: 'Leah Grant', ent: 'Group', checks: 'Mandatory text with a minimum length, linked policy document, approver',
+      relief: 'Two-year transition relief: optional in FY2028. Collecting now prepares the first year it is required (FY2030).', ai: 'Customer_Data_Policy_2028.pdf',
+      ev: [{ f: 'Customer_Data_Policy_2028.pdf', by: 'Leah Grant', at: '5 Feb 2029' }],
+      fields: [
+        { k: 'pol', l: 'Policies for consumers and end-users in place (S4-1)', type: 'select', opts: ['Yes', 'No', 'In development'], req: 1, help: 'Answer for the group as a whole.' },
+        { k: 'desc', l: 'Describe the policies (S4-1)', type: 'textarea', req: 1, min: 120, ai: 1, help: 'Scope, accountable person, how the policy is communicated and reviewed. At least 120 characters.', ex: 'The Customer Data Policy covers how client data is collected, stored and shared across all entities. The Data Protection Officer is accountable and the Risk Committee reviews it each year.' },
+        { k: 'eng', l: 'How Kestrel engages with clients about these impacts (S4-2)', type: 'textarea', req: 1, min: 60, help: 'Channels used and how often. At least 60 characters.', ex: 'An annual client survey and a client panel that meets every quarter.' },
+        { k: 'act', l: 'Actions taken in the year (S4-4)', type: 'textarea', req: 0, help: 'Optional.' }
+      ] },
+    { id: 't2', name: 'S4 Consumers: complaints and data breaches', drs: 'S4-5', n: 1, who: 'Grace Lee', ent: 'Kestrel UK Broking Ltd', checks: 'Whole numbers; data privacy not more than the total; ±25% vs FY2027 needs a reason',
+      init: { total: '1,284', priv: '96' },
+      fields: [
+        { k: 'total', l: 'Customer complaints received in FY2028', type: 'int', req: 1, prior: 980, help: 'Count every complaint logged in the complaints system, including ones resolved the same day. Exclude internal staff complaints.', ex: '1,200' },
+        { k: 'priv', l: 'Of which: about data privacy', type: 'int', req: 1, max: 'total', help: 'Must not be more than the total above.' },
+        { k: 'breach', l: 'Confirmed data breaches reported to a regulator', type: 'int', req: 1, help: 'Breaches notified to a data protection regulator.' },
+        { k: 'why', l: 'Reason for the change from FY2027', type: 'textarea', tolOf: 'total', help: 'Required when complaints move more than 25% from FY2027 (980).' }
+      ] },
+    { id: 't3', name: 'G1 Business conduct: policies and culture', drs: 'G1-1, G1-2', n: 2, who: 'Leah Grant', ent: 'Group', checks: 'Mandatory text, linked policy, board approval date',
+      fields: [
+        { k: 'code', l: 'Code of conduct in place (G1-1)', type: 'select', opts: ['Yes', 'No'], req: 1 },
+        { k: 'date', l: 'Board approval date', type: 'date', req: 1 },
+        { k: 'desc', l: 'How the policies promote business conduct and culture (G1-1)', type: 'textarea', req: 1, min: 120, help: 'At least 120 characters.', ex: 'The Code of Conduct sets the standards expected of every employee, is approved by the Board, is part of induction and is acknowledged by all staff each year.' }
+      ] },
+    { id: 't4', name: 'G1 Anti-bribery and corruption', drs: 'G1-3, G1-4', n: 2, who: 'Owen Hughes', ent: 'Kestrel UK Broking Ltd', restricted: 1, aiSum: 'SafeCall_Cases_2028_export.csv', checks: 'Training % 0 to 100; incidents from SafeCall and ComplyAdvantage (systems of record) with a reference',
+      fields: [
+        { k: 'train', l: 'Staff in functions at risk who completed anti-bribery training, % (G1-3)', type: 'pct', req: 1, help: '0 to 100.' },
+        { k: 'inc', l: 'Confirmed incidents of corruption or bribery (G1-4)', type: 'int', req: 1, help: 'Cases closed as confirmed in SafeCall in the year.' },
+        { k: 'src', l: 'Reference in SafeCall or ComplyAdvantage (system of record)', type: 'text', req: 1, help: 'Case records stay in the system of record; only the count and the reference are held here.', ex: 'SafeCall annual case report SC-2028-ANN' }
+      ] },
+    { id: 't5', name: 'Refrigerant service logs', drs: 'E1-6 Scope 1', n: 1, who: 'Tom Reid', ent: 'Kestrel UK Broking Ltd', checks: 'Gas type from a list; quantity 0 to 50 kg after conversion from g or kg',
+      fields: [
+        { k: 'gas', l: 'Refrigerant gas', type: 'select', opts: ['R410A', 'R32', 'R134a'], req: 1 },
+        { k: 'qty', l: 'Quantity topped up', type: 'num', req: 1, units: { g: 0.001, kg: 1 }, base: 'kg', maxv: 50, help: 'Enter in g or kg; stored in kg.' },
+        { k: 'sdate', l: 'Service date', type: 'date', req: 1 }
+      ] },
+    { id: 't6', name: 'Governance and targets', drs: 'GOV-1 to GOV-5, E1-4', n: 6, who: 'Sarah Collins', ent: 'Group', checks: 'Mandatory text, board minutes as evidence',
+      fields: [
+        { k: 'board', l: 'How the Board oversees sustainability matters (GOV-1)', type: 'textarea', req: 1, min: 120, help: 'At least 120 characters.', ex: 'The Board has overall responsibility for sustainability. Its Risk Committee reviews progress each quarter and approves the annual statement.' },
+        { k: 'target', l: 'GHG reduction target (E1-4)', type: 'text', req: 1, ex: '42% cut in Scope 1 and 2 emissions by 2030 against 2022' }
+      ] }
+  ];
+  /* FR-088: a governed template for any in-scope disclosure without a system of record. */
+  var NO_SOURCE = [['S1-1', 'Policies related to own workforce'], ['S1-17', 'Incidents, complaints and human rights impacts'], ['E1-2', 'Policies related to climate change'], ['E1-3', 'Climate actions and resources'], ['G1-6', 'Payment practices'], ['SBM-1', 'Strategy, business model and value chain']];
+  var PEOPLE = ['Sarah Collins', 'Tom Reid', 'Priya Shah', 'Leah Grant', 'Niamh Byrne', 'Marta López', 'Daniel Moore', 'Aisha Khan'];
+  Store.get('tplCustom', []).forEach(function (c) { TPL.push(c); });
+
+  var ST = Store.get('tplState', {});
+  function st(id) { var t = tpl(id); var s = ST[id] || {}; return Object.assign({ st: 'draft', vals: Object.assign({}, t.init || {}), ev: (t.ev || []).slice(), unit: {} }, s); }
+  function put(id, patch) { ST[id] = Object.assign({}, st(id), patch); Store.set('tplState', ST); }
+  function tpl(id) { return TPL.filter(function (x) { return x.id === id; })[0]; }
+  function num(v) { return parseFloat(String(v).replace(/,/g, '')); }
+  function now() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function blank(v) { return v == null || String(v).trim() === ''; }
+  function tolNeeded(t, s, f) { var src = t.fields.filter(function (x) { return x.k === f.tolOf; })[0], v = num(s.vals[f.tolOf]); return src && src.prior && !isNaN(v) && Math.abs(v - src.prior) / src.prior > 0.25; }
+
+  /* Validation: AC-1 blank mandatory blocks; AC-2 invalid entries rejected with a message; AC-3 units converted. */
+  function validate(t, s) {
+    var e = {};
+    t.fields.forEach(function (f) {
+      var v = s.vals[f.k];
+      if (f.tolOf) { if (tolNeeded(t, s, f) && blank(v)) { var src = t.fields.filter(function (x) { return x.k === f.tolOf; })[0]; e[f.k] = 'Complaints are ' + Math.round(Math.abs(num(s.vals[f.tolOf]) - src.prior) / src.prior * 100) + '% different from FY2027 (' + src.prior + '). Give a reason before you submit.'; } return; }
+      if (blank(v)) { if (f.req) e[f.k] = f.l.replace(/ \(.*\)$/, '') + ' is mandatory.'; return; }
+      if (f.type === 'int' && !/^\d{1,3}(,\d{3})*$|^\d+$/.test(String(v).trim())) e[f.k] = 'Enter a whole number of zero or more, for example 1,200.';
+      else if (f.type === 'pct' && (isNaN(num(v)) || num(v) < 0 || num(v) > 100)) e[f.k] = 'Enter a percentage between 0 and 100.';
+      else if (f.type === 'num') { var n = num(v); if (isNaN(n) || n < 0) e[f.k] = 'Enter a number of zero or more.'; else { var kg = n * f.units[s.unit[f.k] || f.base]; if (kg > f.maxv) e[f.k] = 'Must be ' + f.maxv + ' ' + f.base + ' or less. You entered ' + kg.toLocaleString('en-GB') + ' ' + f.base + ' after conversion.'; } }
+      else if (f.max && num(v) > num(s.vals[f.max])) e[f.k] = 'Cannot be more than the total (' + s.vals[f.max] + ').';
+      else if (f.min && String(v).trim().length < f.min) e[f.k] = 'At least ' + f.min + ' characters (' + String(v).trim().length + ' so far).';
+    });
+    if (s.ai === 'draft') e.desc = 'Accept or edit the AI draft before you submit. A person must confirm AI text.';
+    if (t.aiSum && s.aiS === 'draft') e.inc = 'Use or discard the AI count before you submit.';
+    if (!s.ev.length) e.ev = 'Attach evidence. A submission cannot be made without it.';
+    return e;
+  }
+  function completeness(t, s) {
+    var need = 0, got = 0;
+    t.fields.forEach(function (f) { if (f.tolOf) { if (tolNeeded(t, s, f)) { need++; if (!blank(s.vals[f.k])) got++; } return; } if (f.req) { need++; if (!blank(s.vals[f.k])) got++; } });
+    need++; if (s.ev.length) got++;
+    return Math.round(got / need * 100);
+  }
+  function statusBadge(t) {
+    var s = st(t.id);
+    if (s.st === 'approved') return '<span class="badge ok">Approved</span>';
+    if (s.st === 'submitted') return '<span class="badge info">Submitted · waiting for ' + APPROVER + '</span>';
+    if (s.st === 'returned') return '<span class="badge warn">Returned for correction</span>';
+    var c = completeness(t, s); return c > 0 && Object.keys(s.vals).length ? '<span class="badge info">In progress · ' + c + '%</span>' : '<span class="badge">Not started</span>';
+  }
+  function renderTable() {
+    var covered = TPL.reduce(function (a, t) { return a + (t.n || 1); }, 0);
+    document.getElementById('tpl-cover').textContent = covered + ' disclosures without a system of record are covered by a governed template. Create one for any other in-scope disclosure without a source system.';
+    document.getElementById('tpl-body').innerHTML = TPL.map(function (t) {
+      var s = st(t.id);
+      return '<tr><td><strong>' + esc(t.name) + '</strong>' + (t.relief ? '<span class="sub">Two-year relief: optional in FY2028</span>' : '') + (s.st !== 'draft' && s.by ? '<span class="sub">Submitted by ' + esc(s.by) + ', ' + esc(s.at) + '</span>' : '') + '</td><td>' + esc(t.drs) + '</td><td>' + esc(t.who) + '<span class="sub">' + esc(t.ent) + '</span></td><td class="n">' + t.fields.length + '</td><td style="min-width:200px">' + esc(t.checks) + '</td><td>' + statusBadge(t) + '</td><td><button class="btn sm" type="button" data-tpl="' + t.id + '">Open</button></td></tr>';
+    }).join('');
+  }
+
+  /* ---------- The form (what the contributor sees) ---------- */
+  var cur = null, errs = {};
+  function fieldHtml(t, s, f, ro) {
+    var v = s.vals[f.k] == null ? '' : s.vals[f.k], id = 'tf-' + f.k, e = errs[f.k];
+    if (f.tolOf && !tolNeeded(t, s, f) && blank(v)) return '';
+    if (ro) return '<div class="kv"><span>' + esc(f.l) + '</span><span>' + (blank(v) ? '—' : esc(v) + (f.units ? ' ' + esc(s.unit[f.k] || f.base) : '')) + '</span></div>';
+    var cls = 'input' + (e ? ' bad' : '') + (f.ai && s.ai === 'draft' ? ' ai-filled' : '');
+    var ctl = f.type === 'select' ? '<select class="select' + (e ? ' bad' : '') + '" id="' + id + '" data-tf="' + f.k + '"><option value="">Choose…</option>' + f.opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' :
+      f.type === 'textarea' ? '<textarea class="' + cls + '" id="' + id + '" data-tf="' + f.k + '" rows="3">' + esc(v) + '</textarea>' :
+      f.type === 'num' ? '<div style="display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px"><input class="' + cls + '" id="' + id + '" data-tf="' + f.k + '" inputmode="decimal" value="' + esc(v) + '"><select class="select" id="tu-' + f.k + '" data-tu="' + f.k + '" aria-label="Unit">' + Object.keys(f.units).map(function (u) { return '<option' + (u === (s.unit[f.k] || f.base) ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select></div><span class="muted" style="font-size:12px" id="conv-' + f.k + '">' + convNote(f, s) + '</span>' :
+      '<input class="' + cls + '" id="' + id + '" data-tf="' + f.k + '" type="' + (f.type === 'date' ? 'date' : 'text') + '" inputmode="' + (f.type === 'int' || f.type === 'pct' ? 'numeric' : 'text') + '" value="' + esc(v) + '">';
+    var ai = '';
+    if (f.ai && t.ai) ai = s.ai === 'draft' ? '<div class="ai-panel" style="padding:10px 12px;gap:6px"><div class="ai-h">' + icon('spark', 'sm') + 'AI draft · needs your check</div><p style="font-size:12px">Drafted from ' + t.ai + ', sections 2 to 4. Edit it as needed. It is used only after you accept it and ' + APPROVER + ' approves.</p><button class="btn sm primary" type="button" id="tpl-ai-ok" style="justify-self:start">Accept the draft</button></div>' :
+      s.ai === 'accepted' ? '<span class="ai-tag">' + icon('spark', 'sm') + 'AI draft accepted · source: ' + t.ai + '</span>' : '<div><button class="btn ai sm" type="button" id="tpl-ai">' + icon('spark', 'sm') + 'Draft from the policy document</button></div>';
+    if (f.k === 'inc' && t.aiSum) ai = s.aiS === 'draft' ? '<div class="ai-panel" style="padding:10px 12px;gap:6px"><div class="ai-h">' + icon('spark', 'sm') + 'AI count · needs your check</div><p style="font-size:12px">12 reports logged in 2028; 2 investigated as possible bribery; 0 confirmed. Totals only: no names, roles or case narratives are copied from ' + t.aiSum + '.</p><div class="row" style="gap:6px"><button class="btn sm primary" type="button" id="tpl-sum-ok">Use this count</button><button class="btn sm" type="button" id="tpl-sum-no">Discard</button></div></div>' :
+      s.aiS === 'accepted' ? '<span class="ai-tag">' + icon('spark', 'sm') + 'AI count used · source: ' + t.aiSum + ' (totals only)</span>' : '<div><button class="btn ai sm" type="button" id="tpl-sum">' + icon('spark', 'sm') + 'Count from the SafeCall export</button></div>';
+    return '<div class="field"><label for="' + id + '">' + esc(f.l) + (f.req ? ' <span class="badge bad plain">Required</span>' : '') + '</label>' + ctl +
+      (f.help || f.ex ? '<span class="why">' + icon('info', 'sm') + '<span>' + (f.help ? esc(f.help) : '') + (f.ex ? ' <strong>What good looks like:</strong> ' + esc(f.ex) : '') + '</span></span>' : '') + ai +
+      (e ? '<span class="why" role="alert" style="color:var(--bad)">' + icon('alert', 'sm') + esc(e) + '</span>' : '') + '</div>';
+  }
+  function convNote(f, s) { var n = num(s.vals[f.k]), u = s.unit[f.k] || f.base; if (isNaN(n)) return 'Stored in ' + f.base + '.'; return u === f.base ? '' : '= ' + (n * f.units[u]).toLocaleString('en-GB') + ' ' + f.base + ' (converted from ' + u + ')'; }
+  function body() {
+    var t = tpl(cur), s = st(cur), ro = s.st === 'submitted' || s.st === 'approved';
+    var h = '';
+    if (t.relief) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Transition relief</strong><p>' + esc(t.relief) + '</p></div></div>';
+    if (t.restricted) h += '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Restricted access</strong><p>Visible to Compliance, the approver and the assurance provider. SafeCall and ComplyAdvantage stay the systems of record.</p></div></div>';
+    if (s.st === 'returned') h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned by ' + esc(s.retBy) + '</strong><p>' + esc(s.ret) + '</p></div></div>';
+    var n = Object.keys(errs).length;
+    if (n && !ro) h += '<div class="banner bad" role="alert" id="tpl-errors">' + icon('alert') + '<div class="grow"><strong>Not submitted: ' + n + ' thing' + (n > 1 ? 's' : '') + ' to fix</strong><p>' + Object.keys(errs).map(function (k) { return esc(errs[k]); }).join(' ') + '</p></div></div>';
+    if (ro) h += '<div class="trace"><div class="box">' + t.fields.map(function (f) { return fieldHtml(t, s, f, true); }).join('') + '</div></div>';
+    else h += t.fields.map(function (f) { return fieldHtml(t, s, f, false); }).join('');
+    h += '<div class="field"><label>Evidence <span class="badge bad plain">Required</span></label>' + (s.ev.length ? s.ev.map(function (e) { return '<div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>' + esc(e.f) + '</strong><p>Uploaded by ' + esc(e.by) + ', ' + esc(e.at) + ' · linked to this submission</p></div></div>'; }).join('') : '<p class="muted" style="font-size:12.5px">No evidence attached yet.</p>') +
+      (ro ? '' : '<div><button class="btn sm" type="button" id="tpl-ev">' + icon('upload', 'sm') + 'Attach a sample file</button></div>') + (errs.ev ? '<span class="why" role="alert" style="color:var(--bad)">' + icon('alert', 'sm') + esc(errs.ev) + '</span>' : '') + '</div>';
+    if (ro) h += '<p class="muted" style="font-size:12.5px">Submitted by ' + esc(s.by) + ', ' + esc(s.at) + ' · completeness ' + s.cmp + '%. ' + (s.st === 'approved' ? 'Approved by ' + esc(s.app) + '.' : APPROVER + ' approves. Nobody approves their own submission.') + '</p>';
+    return h;
+  }
+  function foot() {
+    var t = tpl(cur), s = st(cur);
+    if (s.st === 'submitted') return '<button class="btn" type="button" data-close>Close</button><button class="btn" type="button" id="tpl-return">Return for correction</button><button class="btn primary" type="button" id="tpl-approve">Approve as ' + APPROVER + '</button>';
+    if (s.st === 'approved') return '<button class="btn primary" type="button" data-close>Close</button>';
+    return '<span class="muted" style="font-size:12.5px;margin-right:auto" id="tpl-cmp">Completeness ' + completeness(t, s) + '%</span><button class="btn" type="button" data-close>Close</button><button class="btn" type="button" data-toast="' + esc(t.name) + '.xlsx downloaded with the same fields and checks, for offline use (prototype).">Download .xlsx</button><button class="btn primary" type="button" id="tpl-submit">Submit for approval</button>';
+  }
+  function paint() {
+    var dr = document.querySelector('aside.drawer'); if (!dr) return;
+    dr.querySelector('.drawer-b').innerHTML = body(); dr.querySelector('.drawer-f').innerHTML = foot(); UI.hydrate(dr);
+    var first = dr.querySelector('.bad'); if (first && first.focus) first.focus();
+  }
+  function open(id) {
+    cur = id; errs = {};
+    var t = tpl(id);
+    UI.openDrawer({ eyebrow: 'Governed template · filled in by ' + t.who, title: t.name, sub: t.drs + ' · ' + t.ent + ' · FY2028 · due 28 Feb 2029', wide: true, body: '', foot: ' ' });
+    paint();
+  }
+
+  document.addEventListener('input', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-tf'); if (!k || !cur) return;
+    var s = st(cur); s.vals[k] = e.target.value; put(cur, { vals: s.vals });
+    var c = document.getElementById('tpl-cmp'); if (c) c.textContent = 'Completeness ' + completeness(tpl(cur), st(cur)) + '%';
+    var f = tpl(cur).fields.filter(function (x) { return x.k === k; })[0], cv = document.getElementById('conv-' + k); if (f && cv) cv.textContent = convNote(f, st(cur));
+  });
+  document.addEventListener('change', function (e) {
+    if (!cur) return;
+    var k = e.target.getAttribute && e.target.getAttribute('data-tf');
+    if (k) { var s = st(cur); s.vals[k] = e.target.value; put(cur, { vals: s.vals }); if (tpl(cur).fields.some(function (f) { return f.tolOf === k; })) paint(); var c = document.getElementById('tpl-cmp'); if (c) c.textContent = 'Completeness ' + completeness(tpl(cur), st(cur)) + '%'; return; }
+    var u = e.target.getAttribute && e.target.getAttribute('data-tu');
+    if (u) { var s2 = st(cur); s2.unit[u] = e.target.value; put(cur, { unit: s2.unit }); var f = tpl(cur).fields.filter(function (x) { return x.k === u; })[0]; document.getElementById('conv-' + u).textContent = convNote(f, st(cur)); }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tpl]');
+    if (b) { open(b.getAttribute('data-tpl')); return; }
+    if (e.target.closest('#tpl-new')) {
+      var used = TPL.map(function (t) { return t.drs; }).join(' ');
+      UI.openModal({ eyebrow: 'Governed templates', title: 'Create a template', sub: 'For an in-scope disclosure that has no system of record.',
+        body: '<div class="form-grid"><div class="field" style="grid-column:1/-1"><label for="nt-dr">Disclosure</label><select class="select" id="nt-dr">' + NO_SOURCE.filter(function (d) { return used.indexOf(d[0]) < 0; }).map(function (d) { return '<option value="' + d[0] + '">' + d[0] + ' · ' + d[1] + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label for="nt-type">Type</label><select class="select" id="nt-type"><option value="text">Narrative</option><option value="int">Metric (whole number)</option></select></div><div class="field"><label for="nt-who">Filled in by</label><select class="select" id="nt-who">' + PEOPLE.filter(function (p) { return p !== APPROVER; }).map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div></div>' +
+          '<p class="muted" style="font-size:12.5px">Every template has mandatory fields, validation, evidence and approval by ' + APPROVER + '. Fields and checks can be edited before it is published.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="nt-ok">Create template</button>' });
+      return;
+    }
+    if (e.target.closest('#nt-ok')) {
+      var dr = document.getElementById('nt-dr').value, ty = document.getElementById('nt-type').value, who = document.getElementById('nt-who').value;
+      if (!dr) { UI.toast('Every listed disclosure already has a template.'); return; }
+      var nm = NO_SOURCE.filter(function (d) { return d[0] === dr; })[0][1];
+      var c = { id: 'c' + Date.now(), name: dr + ' ' + nm, drs: dr, n: 1, who: who, ent: 'Group', checks: ty === 'text' ? 'Mandatory text of at least 60 characters, evidence, approver' : 'Whole number, evidence, approver',
+        fields: [ty === 'text' ? { k: 'desc', l: nm, type: 'textarea', req: 1, min: 60, help: 'At least 60 characters.' } : { k: 'val', l: nm, type: 'int', req: 1 }] };
+      var list = Store.get('tplCustom', []); list.push(c); Store.set('tplCustom', list); TPL.push(c);
+      UI.log('Data collection', 'Created a governed template for ' + dr, ty === 'text' ? 'Narrative' : 'Metric');
+      UI.closeLayer(); renderTable(); UI.toast('Template created for ' + dr + '. ' + who + ' is asked to fill it in.');
+      return;
+    }
+    if (!cur) return;
+    if (e.target.closest('#tpl-ev')) { var s = st(cur); var nm2 = tpl(cur).drs.replace(/\W+/g, '_') + '_evidence_FY2028.pdf'; s.ev.push({ f: nm2, by: tpl(cur).who, at: D.TENANT.today }); put(cur, { ev: s.ev }); delete errs.ev; paint(); return; }
+    if (e.target.closest('#tpl-ai')) { var s3 = st(cur); s3.vals.desc = 'The Customer Data Policy sets how client personal data is collected, used, stored and shared by every Kestrel entity. The Data Protection Officer is accountable; the Risk Committee reviews the policy each year. Clients are told how to exercise their data rights and how to complain.'; put(cur, { vals: s3.vals, ai: 'draft' }); UI.log('Data collection', 'AI drafted S4-1 policy text from ' + tpl(cur).ai, 'Needs a person to accept it', 'Circolis AI'); paint(); return; }
+    if (e.target.closest('#tpl-ai-ok')) { put(cur, { ai: 'accepted' }); delete errs.desc; UI.log('Data collection', 'Accepted the AI draft for S4-1', 'Source: ' + tpl(cur).ai, tpl(cur).who); paint(); return; }
+    if (e.target.closest('#tpl-sum')) { put(cur, { aiS: 'draft' }); UI.log('Data collection', 'AI counted SafeCall cases', 'Totals only, no personal data', 'Circolis AI'); paint(); return; }
+    if (e.target.closest('#tpl-sum-ok')) { var s4 = st(cur); s4.vals.inc = '0'; put(cur, { vals: s4.vals, aiS: 'accepted' }); delete errs.inc; paint(); return; }
+    if (e.target.closest('#tpl-sum-no')) { put(cur, { aiS: null }); delete errs.inc; paint(); return; }
+    if (e.target.closest('#tpl-submit')) {
+      var t = tpl(cur), s5 = st(cur); errs = validate(t, s5);
+      if (Object.keys(errs).length) { paint(); UI.toast('Not submitted: fix the fields marked in red.'); return; }
+      put(cur, { st: 'submitted', by: t.who, at: now(), cmp: completeness(t, s5), ret: null, retBy: null });
+      UI.log('Data collection', t.who + ' submitted ' + t.name, t.drs + ' · ' + t.ent + ' · completeness 100%', t.who);
+      UI.closeLayer(); renderTable(); UI.toast('Submitted. ' + APPROVER + ' is asked to approve it.'); cur = null; return;
+    }
+    if (e.target.closest('#tpl-approve')) { var t2 = tpl(cur); put(cur, { st: 'approved', app: APPROVER }); UI.log('Data collection', 'Approved ' + t2.name, t2.drs, APPROVER); UI.closeLayer(); renderTable(); UI.toast(t2.name + ' approved.'); cur = null; return; }
+    if (e.target.closest('#tpl-return')) {
+      var dr2 = document.querySelector('aside.drawer');
+      dr2.querySelector('.drawer-b').insertAdjacentHTML('beforeend', '<div class="field" id="ret-box"><label for="tpl-ret">Reason for returning it</label><textarea class="input" id="tpl-ret" rows="2" data-autofocus></textarea><button class="btn primary sm" type="button" id="tpl-ret-ok" style="justify-self:start">Return to ' + esc(tpl(cur).who) + '</button></div>');
+      document.getElementById('tpl-ret').focus(); return;
+    }
+    if (e.target.closest('#tpl-ret-ok')) {
+      var why = document.getElementById('tpl-ret').value.trim(); if (!why) { UI.toast('Give a reason so the contributor knows what to fix.'); return; }
+      var t3 = tpl(cur); put(cur, { st: 'returned', ret: why, retBy: APPROVER });
+      UI.log('Data collection', 'Returned ' + t3.name + ' to ' + t3.who, why, APPROVER);
+      UI.closeLayer(); renderTable(); UI.toast(t3.who + ' is notified with the reason.'); cur = null; return;
+    }
+  });
+  renderTable();
+})();
+</script>
+</body>
+</html>

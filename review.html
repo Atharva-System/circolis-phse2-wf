@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Checks · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .tbl td.act { text-align: right; white-space: nowrap; }
+  .tbl td.act .row { justify-content: flex-end; flex-wrap: nowrap; gap: 6px; }
+  .tbl td .sub { display: block; font-size: 12px; color: var(--muted); }
+  .card-h .row { justify-content: flex-end; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tiles > div span.k { font-weight: 600; color: var(--ink-strong); }
+  .dq-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+  .dq-row:first-child { border-top: 0; }
+  .dq-row button.meter { all: unset; display: grid; grid-template-columns: 120px minmax(0, 1fr) 44px; align-items: center; gap: 10px; font-size: 13px; cursor: pointer; }
+  .dq-row button.meter:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .dq-row button.meter .n { text-align: right; font-weight: 600; color: var(--ink-strong); }
+  .res-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; }
+  .res-list li { display: flex; gap: 8px; align-items: baseline; }
+  .err-msg { color: var(--bad); font-size: 12.5px; font-weight: 500; }
+  .mail-prev { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 13px; background: var(--surface-2); display: grid; gap: 6px; }
+  .how-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 13px; }
+  @media (max-width: 560px) { .dq-row button.meter { grid-template-columns: 90px minmax(0, 1fr) 36px; } }
+</style>
+</head>
+<body data-page="review">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 4 of 5 · Data collection · Checks · FY2028</div>
+          <h1>Checks</h1>
+          <p class="sub">Every datapoint is checked before it can be approved. Missing or unusual datapoints go back to their contributor.</p>
+          <div data-reqs="FR-029,FR-069,FR-064,FR-034,FR-033,FR-035,FR-043,FR-042,FR-062,FR-047,FR-048"></div>
+        </div>
+        <div class="row"><button class="btn ghost" type="button" id="how" data-icon="info">How checks work</button></div>
+      </div>
+
+      <div id="done-banner"></div>
+
+      <section class="card" aria-label="Datapoints with issues by ESRS 2, Environment, Social and Governance"><div class="tiles" id="tiles"></div></section>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="t-issues" id="tb-issues" type="button">Datapoints with issues</button>
+        <button role="tab" aria-controls="t-track" id="tb-track" type="button">Progress by entity</button>
+        <button role="tab" aria-controls="t-rules" id="tb-rules" type="button">Rules and reminders</button>
+        <button role="tab" aria-controls="t-quality" id="tb-quality" type="button">Data quality</button>
+        <button role="tab" aria-controls="t-remed" id="tb-remed" type="button">Remediation</button>
+      </div>
+
+      <!-- Datapoints with issues (FR-029, FR-069): each row opens the datapoint workspace -->
+      <section id="t-issues" role="tabpanel" aria-labelledby="tb-issues" class="stack">
+        <section class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Datapoints with issues</h2><p>Open a datapoint for its definition, field type, method and evidence.</p></div>
+            <div class="row"><div class="seg" role="group" aria-label="Filter by topic" id="grp-chips"></div><button class="btn ai sm" type="button" id="gap-scan" data-ai-instant data-icon="spark">Find gaps with AI</button><span id="notify-all-wrap"></span></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Topic</th><th>Entity</th><th>Contributor</th><th>Issue</th><th>Due</th><th></th></tr></thead><tbody id="iss-body"></tbody></table></div>
+        </section>
+      </section>
+
+      <!-- Submission tracking (FR-047) -->
+      <section id="t-track" role="tabpanel" aria-labelledby="tb-track" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Progress, FY2028</h2><p>Open a row for the datapoints behind it, with root cause and corrective action.</p></div>
+            <div class="row"><div class="seg" role="group" aria-label="Show by"><button class="chip" type="button" data-trk="ent" aria-pressed="true">By entity</button><button class="chip" type="button" data-trk="topic" aria-pressed="false">By topic</button></div><button class="btn sm ghost" type="button" data-toast="Progress exported: Submission_Tracking_FY2028.xlsx (prototype)." data-icon="download">Export</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead id="trk-head"></thead><tbody id="trk-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Check rules and reminders (FR-029, FR-064, FR-069, FR-034, FR-048) -->
+      <section id="t-rules" role="tabpanel" aria-labelledby="tb-rules" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Check rules</h2><p>Run on every datapoint before it can be submitted, and again at review</p></div>
+            <div class="row"><button class="btn sm" type="button" id="rule-test" data-icon="check">Test on a sample file</button><button class="btn sm primary" type="button" id="rule-new" data-icon="plus">Create rule</button></div></div>
+          <div id="rule-res"></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Rule</th><th>Applies to</th><th>Threshold</th><th>When</th><th>If it fails</th><th></th></tr></thead><tbody id="rule-body"></tbody></table></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Reminder emails</h2><p>Each email links to the datapoint and never contains values</p></div>
+            <div class="row"><button class="btn sm ghost" type="button" id="mail-open" data-icon="history">Sent emails</button><button class="btn sm primary" type="button" id="tpl-new" data-icon="plus">Set up template</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Email</th><th>Trigger</th><th>Recipients</th><th>On</th><th></th></tr></thead><tbody id="tpl-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Data quality and coverage (FR-033, FR-034, FR-035, FR-043) -->
+      <section id="t-quality" role="tabpanel" aria-labelledby="tb-quality" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Data-quality score</h2><p id="dq-sub"></p></div>
+            <div class="row"><div class="seg" role="group" aria-label="Roll-up"><button class="chip" type="button" data-dqby="ent" aria-pressed="true">By entity</button><button class="chip" type="button" data-dqby="dr" aria-pressed="false">By disclosure</button></div><button class="btn sm ghost" type="button" id="dq-method" data-icon="calc">Scoring method</button></div></div>
+          <div id="dq-list"></div>
+          <p class="muted" style="font-size:12px">Below <strong>70</strong> an exception is raised; approval waits until it is resolved or commented. <span id="dq-ver"></span></p>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Coverage</h2><p>Datapoints that are actual, estimated, under review or missing. Refreshed daily at 08:00.</p></div>
+            <div class="row"><div class="seg" role="group" aria-label="Coverage by"><button class="chip" type="button" data-cov="entity" aria-pressed="true">Entity</button><button class="chip" type="button" data-cov="owner" aria-pressed="false">Owner</button><button class="chip" type="button" data-cov="division" aria-pressed="false">Division</button><button class="chip" type="button" data-cov="building" aria-pressed="false">Building</button></div>
+              <button class="btn sm ghost" type="button" id="mt-open">Actual, estimate or proxy</button><button class="btn sm ghost" type="button" id="e1-open">E1 by building</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th id="cov-h">Entity</th><th class="n">Actual</th><th class="n">Estimated</th><th class="n">Under review</th><th class="n">Missing</th><th>Status</th></tr></thead><tbody id="cov-body"></tbody></table></div>
+          <div class="ai-panel" style="margin:4px 18px 16px">
+            <div class="ai-h" data-icon="spark">AI suggestions <span class="ai-tag" style="margin-left:auto">Advisory</span></div>
+            <div id="cov-ai"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Remediation (FR-042) and gap actions (FR-062, behind a click) -->
+      <section id="t-remed" role="tabpanel" aria-labelledby="tb-remed" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Remediation</h2><p>Each data-quality exception has someone who fixes it, someone who approves the fix or waiver, and a deadline</p></div>
+            <div class="row"><button class="btn sm ghost" type="button" id="sev-open">Severity rules</button><button class="btn sm" type="button" id="ga-open" data-icon="list">Gap assessment actions</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Issue</th><th>Severity</th><th>Fixes it</th><th>Approves</th><th>Fix by</th><th>Root cause and action</th><th>Status</th><th></th></tr></thead><tbody id="rem-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
+  function ent(id) { return D.ENTITIES.filter(function (e) { return e.id === id; })[0]; }
+  function first(n) { return n.split(' ')[0]; }
+  function now() { var d = new Date(); return '18 Feb ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function mail(to, tpl, trig) { var m = Store.get('mailLog', []); m.unshift({ t: now(), to: to, tpl: tpl, trig: trig, st: 'Delivered' }); Store.set('mailLog', m.slice(0, 60)); }
+  function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  var TOPIC = {}; D.STDS.forEach(function (s) { TOPIC[s.code] = s.name; });
+  function topicOf(dr) { return /^(BP|GOV|SBM|IRO)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; }
+  function grpOf(dr) { var t = topicOf(dr); return t === 'ESRS 2' ? 'ESRS 2' : t.charAt(0); }
+  /* Datapoint workspace links: datapoint.html?dr=<DR>&dp=<id> */
+  function dpUrl(dr, dp) { return 'datapoint.html?dr=' + encodeURIComponent(dr) + (dp ? '&dp=' + encodeURIComponent(dp) : ''); }
+  function gapUrl(g) { var dr = g.dr.split(',')[0].trim(); return dpUrl(dr, dr === 'G1-4' ? '' : 'gap:' + g.id); }
+
+  /* ---------- Datapoints with issues ----------
+     Missing datapoints come from the requests (data.js GAPS); unusual values from the check rules (data.js CHECKS).
+     KIND: what kind of field the datapoint is (Flavia, 25 Nov: qualitative or quantitative, and the type of quantitative field). */
+  var KIND = { 'E1-9': 'Quantitative · £m', 'E1-6': 'Quantitative · litres', 'S1-13': 'Quantitative · hours', 'G1-3': 'Quantitative · %', 'G1-4': 'Quantitative · number', 'S4-5': 'Quantitative · number', 'GOV-3': 'Qualitative · text' };
+  var GAPKIND = { g2: 'Quantitative · £m' };
+  var DUE = { g3: { d: '12 Feb', late: 6 }, g4: { d: '21 Feb', soon: 3 } };   // everything else is due 28 Feb
+  /* The datapoint each flagged value belongs to, and the rule that flagged it (FR-029, FR-069). */
+  var CHK = {
+    c1: { dr: 'E1-5', dp: 'E1-5_02', name: 'Natural gas consumed · Manchester office', kind: 'Quantitative · MWh' },
+    c2: { dr: 'E1-6', dp: '', name: 'Scope 3 category 6: business travel', kind: 'Quantitative · tCO₂e' },
+    c3: { dr: 'E1-5', dp: 'E1-5_02', name: 'Natural gas consumed · Benelux', kind: 'Quantitative · MWh' },
+    c4: { dr: 'E1-5', dp: 'E1-5_01', name: 'Electricity consumed · Birmingham office', kind: 'Quantitative · MWh' }
+  };
+  var FLAG = {
+    c1: { rule: 'Variance', what: 'Year on year +62% (threshold ±25%)', level: 'Manchester office, and E1-6 Scope 1 for UK Broking', conf: 84 },
+    c2: { rule: 'Variance', what: 'Year on year +34% (threshold ±25%)', level: 'Group travel, and E1-6 Scope 3 category 6', conf: 78 },
+    c3: { rule: 'Units', what: 'Reported in m³, converted to kWh', level: 'Benelux gas, and E1-5 energy consumption', conf: 95 },
+    c4: { rule: 'Read confidence', what: 'AI read the invoice with 71% confidence (minimum 85%)', level: 'Birmingham electricity, and E1-5', conf: 71 }
+  };
+  var GRPS = [['ESRS 2', 'ESRS 2', 'General disclosures'], ['E', 'E', 'Environment'], ['S', 'S', 'Social'], ['G', 'G', 'Governance']];
+  var grp = '';
+  function issueRows() {
+    var gs = Store.get('gapState', {}), cs = Store.get('checkState', {}), out = [];
+    D.GAPS.forEach(function (g) {
+      if (g.relief) return;
+      var s = gs[g.id], due = DUE[g.id] || { d: '28 Feb' }, dr = g.dr.split(',')[0].trim();
+      var rank = s === 'received' ? 9 : due.late ? 0 : s === 'notified' ? 4 : 1;
+      out.push({ type: 'gap', id: g.id, dr: dr, name: g.what, kind: GAPKIND[g.id] || KIND[dr] || 'Quantitative', n: g.n, ent: g.ent, who: g.owner, s: s, due: due, href: gapUrl(g), rank: rank });
+    });
+    D.CHECKS.forEach(function (c) {
+      var m = CHK[c.id], s = cs[c.id];
+      out.push({ type: 'chk', id: c.id, dr: m.dr, name: m.name, kind: m.kind, n: 1, ent: c.ent, who: c.owner, s: s, due: { d: '28 Feb' }, href: dpUrl(m.dr, m.dp), rank: s === 'accepted' ? 9 : s === 'asked' ? 4 : 2, c: c });
+    });
+    return out.sort(function (a, b) { return a.rank - b.rank; });
+  }
+  function issueCell(r) {
+    if (r.type === 'gap') {
+      if (r.s === 'received') return '<span class="badge ok">Received</span>';
+      if (r.s === 'notified') return '<span class="badge info">Contributor notified</span>';
+      return r.due.late ? '<span class="badge bad">Overdue</span>' : '<span class="badge warn">Missing</span>';
+    }
+    var f = FLAG[r.id];
+    if (r.s === 'accepted') return '<span class="badge ok">Explained</span>';
+    if (r.s === 'asked') return '<span class="badge info">Sent back to ' + r.who + '</span>';
+    return '<span class="badge warn">Unusual value</span><span class="sub">' + f.what + '</span>';
+  }
+  function dueCell(r) {
+    if (r.s === 'received' || r.s === 'accepted') return '<span class="muted">—</span>';
+    if (r.due.late) return '<span class="badge bad">' + r.due.late + ' days overdue</span><span class="sub">Due ' + r.due.d + '</span>';
+    if (r.due.soon) return '<span class="badge warn">Due in ' + r.due.soon + ' days</span><span class="sub">' + r.due.d + '</span>';
+    return r.due.d;
+  }
+  function actCell(r) {
+    var open = '<a class="btn sm ghost" href="' + r.href + '">Open</a>', a = '';
+    if (r.type === 'gap') {
+      if (!r.s) a = '<button class="btn sm" type="button" data-notify="' + r.id + '">' + icon('send', 'sm') + 'Notify</button>';
+      else if (r.s === 'notified') a = '<button class="btn ghost sm" type="button" data-recv="' + r.id + '" title="Demo shortcut: pretend the contributor replied">Contributor replied (demo)</button>';
+    } else {
+      var person = r.who.indexOf(' ') > 0 && r.who.indexOf('feed') < 0;
+      if (!r.s) a = '<button class="btn sm primary" type="button" data-explain="' + r.id + '">Explain</button>' + (person ? '<button class="btn sm" type="button" data-sendback="' + r.id + '">Send back</button>' : '');
+      else if (r.s === 'asked') a = '<button class="btn ghost sm" type="button" data-fixed="' + r.id + '">Contributor corrected it (demo)</button>';
+    }
+    return '<div class="row">' + a + open + '</div>';
+  }
+  /* AI gap scan: the run list shows each AI step working; the result points to the rows below. */
+  function gapScan() {
+    var ds = UI.dataState(), noEv = 2;
+    var steps = [['Reading the datapoints in scope (AI)', ds.required + ' datapoints across ESRS 2, E, S and G'], ['Comparing with last year and the disclosure catalogue (AI)', 'Values, units and evidence checked against FY2027 and the ESRS list'], ['Finding gaps and unusual values (AI)', ds.missing + ' missing, ' + ds.checksOpen + ' unusual, ' + noEv + ' without evidence']];
+    var el = UI.openModal({ eyebrow: 'Checks', title: 'Finding gaps with AI', sub: 'Circolis AI suggests; a person decides what to do with each gap.', body: '<ol class="run" id="gs-run"></ol><div id="gs-out"></div>', foot: '<button class="btn primary" type="button" data-close id="gs-ok" disabled>See the gaps</button>' });
+    var i = 0;
+    (function draw() {
+      el.querySelector('#gs-run').innerHTML = steps.map(function (s, k) { return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s[0] + '</strong>' + (k < i ? '<p>' + s[1] + '</p>' : '') + '</div></li>'; }).join('');
+      if (i++ < steps.length) { setTimeout(draw, navigator.webdriver ? 60 : 900); return; }
+      el.querySelector('#gs-out').innerHTML = '<div class="ai-panel" style="margin-top:12px"><div class="ai-h">' + icon('spark', 'sm') + 'Gaps found <span class="ai-tag" style="margin-left:auto">Suggestions only</span></div><p>' + ds.missing + ' datapoints are missing, ' + ds.checksOpen + ' values look unusual and ' + noEv + ' have no evidence. They are listed in Datapoints with issues, each with its contributor.</p></div>';
+      el.querySelector('#gs-ok').disabled = false;
+      UI.log('Data check', 'Ran the AI gap scan', ds.missing + ' missing, ' + ds.checksOpen + ' unusual, ' + noEv + ' without evidence; listed for review', 'Circolis AI');
+    })();
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#gap-scan')) gapScan(); });
+  function renderIssues() {
+    var ds = UI.dataState(), rows = issueRows();
+    document.getElementById('done-banner').innerHTML = ds.complete ?
+      '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>All required datapoints are in and checked</strong><p>' + ds.ready + ' datapoints are ready for approval.</p></div><a class="btn primary" href="approvals.html">To approve' + icon('arrow', 'sm') + '</a></div>' : '';
+    /* Counters split by ESRS 2, E, S and G (Flavia, 25 Nov), not one big total. Red if anything is overdue, amber if anything is missing or unusual. */
+    document.getElementById('tiles').innerHTML = GRPS.map(function (g) {
+      var open = rows.filter(function (r) { return grpOf(r.dr) === g[0] && r.rank < 9; });
+      var miss = open.filter(function (r) { return r.type === 'gap'; }).reduce(function (a, r) { return a + r.n; }, 0), odd = open.filter(function (r) { return r.type === 'chk'; }).length;
+      var late = open.some(function (r) { return r.due.late; });
+      return '<div class="' + (late ? 'bad' : open.length ? 'warn' : '') + '"><strong>' + (miss + odd) + '</strong><span class="k">' + g[1] + ' · ' + g[2] + '</span><span>' + (miss + odd ? miss + ' missing · ' + odd + ' unusual' : 'No issues') + '</span></div>';
+    }).join('');
+    document.getElementById('grp-chips').innerHTML = [['', 'All']].concat(GRPS.map(function (g) { return [g[0], g[1]]; })).map(function (c) { return '<button class="chip" type="button" data-grp="' + c[0] + '" aria-pressed="' + (grp === c[0]) + '">' + c[1] + '</button>'; }).join('');
+    var n = ds.toNotify.length;
+    document.getElementById('notify-all-wrap').innerHTML = n ? '<button class="btn ai sm" type="button" data-notify="all">' + icon('spark', 'sm') + 'Notify ' + n + ' contributor' + (n > 1 ? 's' : '') + '</button>' : '';
+    var shown = rows.filter(function (r) { return !grp || grpOf(r.dr) === grp; });
+    document.getElementById('iss-body').innerHTML = shown.length ? shown.map(function (r) {
+      var e = ent(r.ent), t = topicOf(r.dr);
+      return '<tr class="' + (r.rank === 9 ? 'dim' : '') + '" data-row="' + r.id + '"><td><a href="' + r.href + '"><strong>' + r.name + '</strong></a><span class="sub"><span class="code">' + r.dr + '</span> ' + r.kind + (r.n > 1 ? ' · ' + r.n + ' datapoints' : '') + '</span></td>' +
+        '<td>' + t + '<span class="sub">' + (TOPIC[t] || '') + '</span></td><td>' + e.short + '</td><td>' + r.who + '</td><td>' + issueCell(r) + '</td><td>' + dueCell(r) + '</td><td class="act">' + actCell(r) + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted">No datapoints with issues in this topic.</td></tr>';
+  }
+
+  /* ---------- Data-quality score (FR-033) ---------- */
+  var FACTORS = ['Completeness', 'Source type', 'Evidence quality', 'Timeliness', 'Plausibility and outliers', 'Estimation level'];
+  var OFF = [6, -4, -9, 16, 11, -24];   // how each factor sits around the overall score (demo)
+  var DQ = {
+    ent: [['UK Broking', 88], ['Underwriting', 91], ['Europe DAC', 82], ['Iberia', 64], ['Benelux', 79], ['Group items', 84]],
+    dr: [['E1-5 Energy', 86], ['E1-6 GHG emissions', 81], ['S1-6 Employees', 93], ['S1-13 Training', 72], ['S4-5 Complaints', 77], ['G1-3 Anti-bribery', 68], ['GOV-3 Pay and targets', 74]]
+  };
+  var THR = 70, dqBy = 'ent';
+  function weights() { var v = Store.get('dqVersions', null); return v ? v[0].w : [25, 20, 20, 10, 15, 10]; }
+  function versions() { return Store.get('dqVersions', null) || [{ v: 2, w: [25, 20, 20, 10, 15, 10], from: '1 Jan 2028', by: 'Sarah Collins', note: 'FY2028 scores' }, { v: 1, w: [30, 20, 15, 10, 15, 10], from: '1 Jan 2027', by: 'Sarah Collins', note: 'FY2027 scores, unchanged' }]; }
+  function renderDq() {
+    var exc = Store.get('dqExc', {});
+    document.getElementById('dq-sub').textContent = dqBy === 'ent' ? 'Rolled up by entity, from every datapoint' : 'Rolled up by disclosure requirement';
+    document.getElementById('dq-list').innerHTML = DQ[dqBy].map(function (r) {
+      var low = r[1] < THR, k = dqBy + ':' + r[0];
+      var flag = low ? (exc[k] ? '<span class="badge ok">Commented</span>' : '<button class="btn sm" type="button" data-dqc="' + esc(k) + '">Below ' + THR + ': comment</button>') : '';
+      return '<div class="dq-row"><button class="meter" type="button" data-dq="' + esc(k) + '"><span>' + r[0] + '</span><div class="bar' + (low ? ' warn' : '') + '"><span style="width:' + r[1] + '%"></span></div><span class="n">' + r[1] + '</span></button>' + flag + '</div>';
+    }).join('');
+    var vs = versions();
+    document.getElementById('dq-ver').textContent = 'Scoring method version ' + vs[0].v + ', effective ' + vs[0].from + ', approved by ' + vs[0].by + '.';
+  }
+  /* Scoring method behind a click (Flavia, 25 Nov: "not sure this is needed"). FR-033 needs versioned, approved weights. */
+  function openMethod() {
+    var vs = versions(), w = vs[0].w;
+    UI.openDrawer({ eyebrow: 'Data quality · scoring method', title: 'Scoring method, version ' + vs[0].v, sub: 'Effective ' + vs[0].from + ' · approved by ' + vs[0].by,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th class="n">Weight</th></tr></thead><tbody id="dq-wbody">' + FACTORS.map(function (f, i) { return '<tr><td>' + f + '</td><td class="n">' + w[i] + '%</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div id="dq-versions" class="stack tight" style="font-size:12.5px"><span class="label">Versions</span>' + vs.map(function (v) { return '<span>v' + v.v + ' · from ' + v.from + ' · ' + v.note + '</span>'; }).join('') + '</div>',
+      foot: '<button class="btn" type="button" data-toast="Scoring method exported for the assurance provider: Data_Quality_Method.xlsx (prototype)." data-icon="download">Export</button><button class="btn primary" type="button" id="dq-weights" data-icon="edit">Change weights</button>' });
+  }
+  function openDq(k) {
+    var p = k.split(':'), row = DQ[p[0]].filter(function (r) { return r[0] === p[1]; })[0], w = weights();
+    var sc = OFF.map(function (o) { return Math.max(0, Math.min(100, row[1] + o)); });
+    var ovr = Store.get('dqEvOvr', {})[k];
+    if (ovr != null) sc[2] = ovr;
+    var total = Math.round(sc.reduce(function (a, s, i) { return a + s * w[i] / 100; }, 0));
+    var dr = p[0] === 'dr' ? p[1].split(' ')[0] : 'E1-6';
+    UI.openDrawer({
+      eyebrow: 'Data-quality score · ' + (p[0] === 'ent' ? 'entity' : 'disclosure'), title: p[1], sub: 'Rule-based score ' + total + ' of 100 · threshold ' + THR,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th class="n">Weight</th><th class="n">Score</th></tr></thead><tbody>' +
+        FACTORS.map(function (f, i) { return '<tr><td>' + f + (i === 2 ? '<span class="sub">Rated by the reviewer' + (ovr != null ? ' (changed)' : ', AI proposal confirmed') + '</span>' : '') + (i === 5 && row[1] < 70 ? '<span class="sub">Includes a proxy (M-05)</span>' : '') + '</td><td class="n">' + w[i] + '%</td><td class="n">' + sc[i] + '</td></tr>'; }).join('') +
+        '<tr class="total"><td>Weighted score</td><td class="n">100%</td><td class="n">' + total + '</td></tr></tbody></table></div>' +
+        '<div class="ai-panel" style="padding:12px 14px"><div class="ai-h">' + icon('spark', 'sm') + 'AI evidence rating <span class="ai-tag" style="margin-left:auto">Advisory · confidence 76%</span></div>' +
+        '<p style="font-size:13px">Proposed ' + Math.max(0, Math.min(100, row[1] - 9)) + ' for evidence quality: two landlord bills cover the floor-area share only, and one fuel statement is missing for Q4. Shown apart from the rule-based score; it never blocks approval on its own. Model: evidence-check v1.4.</p>' +
+        '<div class="field"><label for="ev-ovr">Evidence quality used in the score</label><select class="select" id="ev-ovr"><option value="">Keep the AI proposal (' + Math.max(0, Math.min(100, row[1] - 9)) + ')</option><option value="70">Override: 70</option><option value="45">Override: 45</option></select></div></div>',
+      foot: '<a class="btn" href="' + dpUrl(dr) + '">Open the datapoints</a><button class="btn primary" type="button" data-evsave="' + esc(k) + '">Save</button>'
+    });
+  }
+
+  /* ---------- Coverage (FR-035) and E1 coverage by building (FR-043, behind a click) ----------
+     Colour: red for overdue, amber for missing, blue under review, green complete (Flavia, 25 Nov). */
+  var covBy = 'entity';
+  var EST = { ukb: 6, ukw: 1, ie: 3, es: 4, nl: 3, grp: 2 };
+  function lateGap(id) { return DUE[id] && DUE[id].late && Store.get('gapState', {})[id] !== 'received'; }
+  function covRows() {
+    var gs = Store.get('gapState', {}), cs = Store.get('checkState', {});
+    function forEnt(id) {
+      var e = ent(id), miss = 0, rel = 0, rev = 0, late = false;
+      D.GAPS.forEach(function (g) { if (g.ent !== id) return; if (g.relief) rel += g.n; else if (gs[g.id] !== 'received') { miss += g.n; if (lateGap(g.id)) late = true; } });
+      D.CHECKS.forEach(function (c) { if (c.ent === id && cs[c.id] !== 'accepted') rev++; });
+      return [e.short, e.total - rel - miss - rev - EST[id], EST[id], rev, miss, late];
+    }
+    if (covBy === 'entity') return D.ENTITIES.map(function (e) { return forEnt(e.id); });
+    if (covBy === 'owner') {
+      var by = {};
+      D.ENTITIES.forEach(function (e) { var r = forEnt(e.id); var o = by[e.owner] || [e.owner, 0, 0, 0, 0, false]; for (var i = 1; i < 5; i++) o[i] += r[i]; o[5] = o[5] || r[5]; by[e.owner] = o; });
+      return Object.keys(by).map(function (k) { return by[k]; });
+    }
+    if (covBy === 'division') return [['Retail', 112, 9, 2, 6, lateGap('g3')], ['Specialty', 86, 5, 1, 4, false], ['Reinsurance', 74, 3, 0, 3, false], ['Group functions', 81, 2, 1, Math.max(0, forEnt('grp')[4]), false]];
+    return BLD.map(function (b) { var s = bStatus(b); return [b.n, s === 'Actual' ? 1 : 0, s === 'Estimated' ? 1 : 0, s === 'Under review' ? 1 : 0, s === 'Missing' ? 1 : 0, s === 'Missing' && b.gap && lateGap(b.gap)]; });
+  }
+  function covStatus(r) {
+    if (r[4] && r[5]) return '<span class="badge bad">Overdue</span><span class="sub">' + r[4] + ' missing</span>';
+    if (r[4]) return '<span class="badge warn">' + r[4] + ' missing</span>';
+    return r[3] ? '<span class="badge info">Under review</span>' : '<span class="badge ok">Complete</span>';
+  }
+  function renderCov() {
+    document.getElementById('cov-h').textContent = { entity: 'Entity', owner: 'Owner', division: 'Division', building: 'Building (E1 energy)' }[covBy];
+    document.getElementById('cov-body').innerHTML = covRows().map(function (r) {
+      return '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td><td class="n">' + r[2] + '</td><td class="n">' + r[3] + '</td><td class="n">' + (r[4] ? '<strong>' + r[4] + '</strong>' : 0) + '</td><td>' + covStatus(r) + '</td></tr>';
+    }).join('');
+    var ai = Store.get('covAi', {});
+    var SUG = [
+      ['s1', 'Lower Iberia’s timeliness factor by 10 points', 'Iberia revised 3 submissions after their due date in 2028.'],
+      ['s2', 'Valencia branch (Iberia) has no energy datapoints for 2028', 'It appears in the site register but no bill was loaded. Suggested contact: Marta López.']
+    ];
+    document.getElementById('cov-ai').innerHTML = SUG.map(function (s) {
+      return '<div class="ai-row"><div class="grow"><strong>' + s[1] + '</strong><p>' + s[2] + '</p></div>' + (ai[s[0]] ? '<span class="badge ' + (ai[s[0]] === 'ok' ? 'ok">Accepted' : 'plain">Dismissed') + '</span>' : '<div class="row"><button class="btn sm" type="button" data-covai="' + s[0] + '|ok">Accept</button><button class="btn sm ghost" type="button" data-covai="' + s[0] + '|no">Dismiss</button></div>') + '</div>';
+    }).join('');
+  }
+  /* Buildings (demo): 18 sites across 5 entities. c: named contact ('' = none); st: status; m: how estimated. */
+  var BLD = [
+    { n: 'London HQ', e: 'ukb', d: 'Retail', c: 'Tom Reid', st: 'Actual' },
+    { n: 'Manchester', e: 'ukb', d: 'Retail', c: 'Tom Reid', st: 'Under review', chk: 'c1' },
+    { n: 'Birmingham', e: 'ukb', d: 'Retail', c: 'Grace Lee', st: 'Actual' },
+    { n: 'Edinburgh', e: 'ukb', d: 'Specialty', c: 'Tom Reid', st: 'Estimated', m: 'Floor area × benchmark (M-02)' },
+    { n: 'Leeds', e: 'ukb', d: 'Retail', c: 'Grace Lee', st: 'Actual' },
+    { n: 'Bristol', e: 'ukb', d: 'Specialty', c: 'Grace Lee', st: 'Actual' },
+    { n: 'Glasgow', e: 'ukb', d: 'Retail', c: 'Owen Hughes', st: 'Actual' },
+    { n: 'Cardiff', e: 'ukb', d: 'Specialty', c: 'Owen Hughes', st: 'Actual' },
+    { n: 'Norwich', e: 'ukb', d: 'Retail', c: '', st: 'Actual' },
+    { n: 'London, Lime Street', e: 'ukw', d: 'Reinsurance', c: 'Tom Reid', st: 'Actual' },
+    { n: 'Chelmsford', e: 'ukw', d: 'Reinsurance', c: 'Tom Reid', st: 'Actual' },
+    { n: 'Dublin', e: 'ie', d: 'Reinsurance', c: 'Niamh Byrne', st: 'Actual' },
+    { n: 'Cork', e: 'ie', d: 'Reinsurance', c: '', st: 'Actual' },
+    { n: 'Paris branch', e: 'ie', d: 'Reinsurance', c: 'Niamh Byrne', st: 'Estimated', m: 'Landlord bill by floor area (M-03)' },
+    { n: 'Barcelona', e: 'es', d: 'Retail', c: 'Marta López', st: 'Estimated', m: 'Landlord bill by floor area (M-03)' },
+    { n: 'Madrid', e: 'es', d: 'Retail', c: '', st: 'Missing', gap: 'g3' },
+    { n: 'Amsterdam', e: 'nl', d: 'Specialty', c: 'Niamh Byrne', st: 'Actual' },
+    { n: 'Brussels', e: 'nl', d: 'Specialty', c: 'Niamh Byrne', st: 'Estimated', m: 'Landlord bill by floor area (M-03)' }
+  ];
+  function bStatus(b) {
+    if (b.chk && Store.get('checkState', {})[b.chk] === 'accepted') return 'Actual';
+    if (b.gap && Store.get('gapState', {})[b.gap] === 'received') return 'Actual';
+    return b.st;
+  }
+  var ST_BADGE = { 'Actual': 'ok', 'Estimated': 'plain', 'Under review': 'info', 'Missing': 'warn' };
+  function renderE1() {
+    var a = document.getElementById('e1-ent'), b2 = document.getElementById('e1-bld');
+    if (!a || !b2) return;
+    var asg = Store.get('bldAssign', {});
+    a.innerHTML = ['ukb', 'ukw', 'ie', 'es', 'nl'].map(function (id) {
+      var bs = BLD.filter(function (b) { return b.e === id; }), cnt = { 'Actual': 0, 'Estimated': 0, 'Under review': 0, 'Missing': 0 };
+      bs.forEach(function (b) { cnt[bStatus(b)]++; });
+      var divs = bs.map(function (b) { return b.d; }).filter(function (v, i, x) { return x.indexOf(v) === i; }).join(', ');
+      return '<tr><td>' + ent(id).name + '</td><td>' + divs + '</td><td class="n">' + bs.length + '</td><td class="n">' + cnt['Actual'] + '</td><td class="n">' + cnt['Estimated'] + '</td><td class="n">' + cnt['Under review'] + '</td><td class="n">' + cnt['Missing'] + '</td></tr>';
+    }).join('');
+    var PEOPLE = ['Tom Reid', 'Grace Lee', 'Owen Hughes', 'Niamh Byrne', 'Aoife Kelly', 'Marta López', 'Javier Ruiz'];
+    var noContact = BLD.filter(function (b) { return !b.c && !asg[b.n]; }).length;
+    b2.innerHTML = BLD.map(function (b) {
+      var s = bStatus(b), c = b.c || asg[b.n], late = s === 'Missing' && b.gap && lateGap(b.gap);
+      var contact = c ? c : '<label class="sr" for="as-' + b.n.replace(/\W/g, '') + '">Contact for ' + b.n + '</label><select class="select" id="as-' + b.n.replace(/\W/g, '') + '" data-assign="' + esc(b.n) + '" style="min-width:150px"><option value="">No contact: assign</option>' + PEOPLE.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select>';
+      return '<tr' + (!c ? ' class="hit"' : '') + '><td>' + b.n + '</td><td>' + ent(b.e).short + '</td><td>' + b.d + '</td><td><span class="badge ' + (late ? 'bad' : ST_BADGE[s]) + '">' + (late ? 'Overdue' : s) + '</span></td><td>' + (s === 'Estimated' ? b.m : '—') + '</td><td>' + contact + '</td></tr>';
+    }).join('') + (noContact ? '<tr><td colspan="6" class="muted" style="font-size:12.5px">' + noContact + ' building' + (noContact > 1 ? 's have' : ' has') + ' no named contact. Assign one so requests and reminders reach a person.</td></tr>' : '');
+  }
+  function openE1() {
+    UI.openDrawer({ eyebrow: 'Coverage · E1 energy · FY2028', title: 'E1 coverage by entity, division and building', sub: 'From Facilities’ bills and meter reads, with the estimation method for every building', wide: true,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Division</th><th class="n">Buildings</th><th class="n">Actual</th><th class="n">Estimated</th><th class="n">Under review</th><th class="n">Missing</th></tr></thead><tbody id="e1-ent"></tbody></table></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Building</th><th>Entity</th><th>Division</th><th>Status</th><th>How it was estimated</th><th>Named contact</th></tr></thead><tbody id="e1-bld"></tbody></table></div>',
+      foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+    renderE1();
+  }
+  function openMethodTags() {
+    UI.openDrawer({ eyebrow: 'Coverage · FR-034', title: 'Actual, estimate or proxy', sub: 'Every quantitative datapoint, in every topic, is tagged. Estimates and proxies carry a method from the register.', wide: true,
+      body: '<div class="stack tight"><div class="meter"><span>Actual</span><div class="bar"><span style="width:91%"></span></div><span class="n">91%</span></div><div class="meter"><span>Estimate</span><div class="bar"><span style="width:6%"></span></div><span class="n">6%</span></div><div class="meter"><span>Proxy</span><div class="bar warn"><span style="width:3%"></span></div><span class="n">3%</span></div></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Tag</th><th>Method</th></tr></thead><tbody>' +
+          '<tr><td><a href="' + dpUrl('E1-5', 'E1-5_01') + '">Electricity consumed · Edinburgh office</a><span class="sub">E1-5</span></td><td><span class="badge plain">Estimate</span></td><td>M-02 Floor area × energy benchmark</td></tr>' +
+          '<tr><td><a href="' + dpUrl('E1-5', 'E1-5_01') + '">Electricity consumed · Paris, Brussels and Barcelona</a><span class="sub">E1-5</span></td><td><span class="badge plain">Estimate</span></td><td>M-03 Landlord bill split by floor area</td></tr>' +
+          '<tr><td><a href="' + dpUrl('E1-6', 'gap:g3') + '">Fleet fuel, Q4 2028 · Iberia</a><span class="sub">E1-6</span></td><td><span class="badge plain">Proxy</span></td><td>M-05 Average of Q1 to Q3, same vehicles</td></tr>' +
+          '<tr><td><a href="' + dpUrl('S1-13', 'gap:g4') + '">Training hours · Benelux</a><span class="sub">S1-13</span></td><td><span class="badge plain">Estimate</span></td><td>M-07 Course catalogue hours × attendance</td></tr>' +
+        '</tbody></table></div>',
+      foot: '<a class="btn" href="evidence.html#t-meth">Method register</a><button class="btn primary" type="button" data-close>Done</button>' });
+  }
+
+  /* ---------- Submission tracking (FR-047), with % missing (Flavia, 25 Nov) ---------- */
+  var trkBy = 'ent';
+  var EMI = { ukb: '10,292', ukw: '1,982', ie: '2,300', es: '824', nl: '774', grp: '6,210' };
+  var PROG = { ukb: [92, 80], ukw: [100, 100], ie: [85, 60], es: [70, 52], nl: [88, 70], grp: [62, 55] };
+  var TOPP = [['ESRS 2', 'Sarah Collins', 84, 70, '—'], ['E1', 'Tom Reid', 86, 72, '22,382'], ['S1', 'Priya Shah', 78, 64, '—'], ['S4', 'Leah Grant', 71, 58, '—'], ['G1', 'Leah Grant', 74, 61, '—']];
+  function missingIn(test) { var gs = Store.get('gapState', {}); return D.GAPS.filter(function (g) { return !g.relief && gs[g.id] !== 'received' && test(g); }).reduce(function (a, g) { return a + g.n; }, 0); }
+  function topicTotal(code) { var s = D.STDS.filter(function (x) { return x.code === code; })[0]; return s ? s.drs.reduce(function (a, d) { return a + d[2]; }, 0) : 1; }
+  function pctCell(miss, total) { var p = Math.round(miss / total * 100); return '<td class="n">' + (p ? '<span class="badge warn">' + p + '%</span>' : '<span class="badge ok">0%</span>') + '<span class="sub">' + miss + ' of ' + total + '</span></td>'; }
+  function itemsFor(key) {
+    var gs = Store.get('gapState', {}), cs = Store.get('checkState', {}), ca = Store.get('trackCA', {}), out = [];
+    D.GAPS.forEach(function (g) {
+      if (g.relief || gs[g.id] === 'received') return;
+      if (trkBy === 'ent' ? g.ent !== key : topicOf(g.dr) !== key) return;
+      var due = DUE[g.id];
+      out.push({ id: g.id, dr: g.dr, what: g.what, href: gapUrl(g), issue: 'Missing', rc: g.id === 'g3' ? 'Fuel card statement arrives after the deadline' : 'Not yet submitted', owner: g.owner, due: due && due.late ? due.d + ' (' + due.late + ' days overdue)' : due ? due.d : '28 Feb', late: due && due.late, ca: ca[g.id] });
+    });
+    D.CHECKS.forEach(function (c) {
+      if (cs[c.id] === 'accepted') return;
+      var m = CHK[c.id];
+      if (trkBy === 'ent' ? c.ent !== key : topicOf(m.dr) !== key) return;
+      out.push({ id: c.id, dr: m.dr, what: m.name, href: dpUrl(m.dr, m.dp), issue: FLAG[c.id].rule + ' flag', rc: FLAG[c.id].what, owner: c.owner, due: '28 Feb', ca: ca[c.id] });
+    });
+    return out;
+  }
+  function renderTrack() {
+    var cs = Store.get('checkState', {});
+    if (trkBy === 'ent') {
+      document.getElementById('trk-head').innerHTML = '<tr><th>Entity</th><th>Main contact</th><th>Submitted</th><th>Reviewed</th><th class="n">% missing</th><th class="n">Open issues</th><th class="n">Quality flags</th><th class="n">Emissions tCO₂e</th><th>Next due</th></tr>';
+      document.getElementById('trk-body').innerHTML = D.ENTITIES.map(function (e) {
+        var flags = D.CHECKS.filter(function (c) { return c.ent === e.id && cs[c.id] !== 'accepted'; }).length, open = itemsFor(e.id).length, p = PROG[e.id];
+        var due = e.id === 'es' && lateGap('g3') ? '<span class="badge bad">Overdue 6 days</span><span class="sub">Q4 fleet fuel, due 12 Feb</span>' : e.id === 'ie' && Store.get('gapState', {}).g4 !== 'received' ? '<span class="badge warn">Due in 3 days</span><span class="sub">Training hours, 21 Feb</span>' : '28 Feb';
+        return '<tr class="clickable" data-trk-open="' + e.id + '" tabindex="0"><td><strong>' + e.name + '</strong></td><td>' + e.owner + '</td><td><div class="bar' + (p[0] < 75 ? ' warn' : '') + '"><span style="width:' + p[0] + '%"></span></div></td><td><div class="bar"><span style="width:' + p[1] + '%"></span></div></td>' +
+          pctCell(missingIn(function (g) { return g.ent === e.id; }), e.total) + '<td class="n">' + open + '</td><td class="n">' + flags + '</td><td class="n">' + EMI[e.id] + '</td><td>' + due + '</td></tr>';
+      }).join('');
+    } else {
+      document.getElementById('trk-head').innerHTML = '<tr><th>Topic</th><th>Owner</th><th>Submitted</th><th>Reviewed</th><th class="n">% missing</th><th class="n">Open issues</th><th class="n">Emissions tCO₂e</th></tr>';
+      document.getElementById('trk-body').innerHTML = TOPP.map(function (s) {
+        return '<tr class="clickable" data-trk-open="' + s[0] + '" tabindex="0"><td><span class="code">' + s[0] + '</span> ' + (TOPIC[s[0]] || '') + '</td><td>' + s[1] + '</td><td><div class="bar' + (s[2] < 75 ? ' warn' : '') + '"><span style="width:' + s[2] + '%"></span></div></td><td><div class="bar"><span style="width:' + s[3] + '%"></span></div></td>' +
+          pctCell(missingIn(function (g) { return topicOf(g.dr) === s[0]; }), topicTotal(s[0])) + '<td class="n">' + itemsFor(s[0]).length + '</td><td class="n">' + s[4] + '</td></tr>';
+      }).join('');
+    }
+  }
+  function openTrack(key) {
+    var items = itemsFor(key), title = trkBy === 'ent' ? ent(key).name : key + ' ' + (TOPIC[key] || '');
+    UI.openDrawer({
+      eyebrow: 'Progress · FY2028', title: title, sub: items.length + ' datapoint' + (items.length === 1 ? '' : 's') + ' with an open issue', wide: true,
+      body: items.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Issue and root cause</th><th>Owner</th><th>Due</th><th>Corrective action and closure evidence</th></tr></thead><tbody>' +
+        items.map(function (it) { return '<tr><td><a href="' + it.href + '">' + it.what + '</a><span class="sub">' + it.dr + '</span></td><td>' + it.issue + '<span class="sub">' + it.rc + '</span></td><td>' + it.owner + '</td><td>' + (it.late ? '<span class="badge bad">' + it.due + '</span>' : it.due) + '</td><td>' + (it.ca ? esc(it.ca.a) + '<span class="sub">Evidence: ' + esc(it.ca.e) + '</span>' : '<button class="btn sm" type="button" data-ca="' + it.id + '">Record action</button>') + '</td></tr>'; }).join('') +
+        '</tbody></table></div><p class="muted" style="font-size:12px">An overdue datapoint triggers a reminder to the contributor the day after it was due, copied to the disclosure owner.</p>' : '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>No open issues</strong><p>Every datapoint for ' + title + ' is submitted and checked.</p></div></div>',
+      foot: '<button class="btn" type="button" data-close>Close</button>'
+    });
+  }
+
+  /* ---------- Remediation (FR-042): who fixes it and who approves the fix or waiver ---------- */
+  var REM = [
+    { id: 'r1', t: 'Edinburgh office has no energy bill', dr: 'E1-5', sev: ['warn', 'Medium'], o: 'Tom Reid', ap: 'Sarah Collins', by: '31 Mar 2029', rc: 'Serviced office. Ask the landlord for a sub-meter reading from FY2029.', rec: '2nd year (FY2027, FY2028)', st: 'prog' },
+    { id: 'r2', t: 'Coupa export failed validation (14 rows)', dr: 'E1-6', sev: ['bad', 'High'], o: 'Niamh Byrne', ap: 'Daniel Moore', by: '15 Feb 2029', rc: 'Supplier country missing in Coupa. Root-cause action RC-02: make the field mandatory in Coupa.', rec: '3rd time (Nov, Dec, Feb)', st: 'overdue' },
+    { id: 'r3', t: 'Iberia fleet fuel Q4 is a proxy', dr: 'E1-6', sev: ['plain', 'Low'], o: 'Marta López', ap: 'Sarah Collins', by: '7 Mar 2029', rc: 'Fuel card statement arrives late. Request moved earlier.', rec: 'First time', st: 'waiver' }
+  ];
+  function renderRem() {
+    var rs = Store.get('remState', {});
+    document.getElementById('rem-body').innerHTML = REM.map(function (r) {
+      var s = rs[r.id], st, act = '';
+      if (s && s.fixed) st = '<span class="badge ok">Fixed</span><span class="sub">Evidence: ' + esc(s.fixed) + '</span>';
+      else if (s && s.waiver) st = '<span class="badge ok">Waived until ' + esc(s.waiver.exp) + '</span><span class="sub">Approved by ' + s.waiver.by + '</span>';
+      else if (s && s.refused) st = '<span class="badge warn">Waiver refused</span>';
+      else if (r.st === 'overdue') { st = '<span class="badge bad">Overdue 3 days</span><span class="sub">Escalated to ' + r.ap + '</span>'; act = '<button class="btn sm" type="button" data-rfix="' + r.id + '">Record fix</button>'; }
+      else if (r.st === 'waiver') { st = '<span class="badge info">Waiver requested</span>'; act = '<button class="btn sm" type="button" data-waiver="' + r.id + '">Decide waiver</button>'; }
+      else { st = '<span class="badge info">In progress</span>'; act = '<button class="btn sm" type="button" data-rfix="' + r.id + '">Record fix</button>'; }
+      var rec = /^(2nd|3rd)/.test(r.rec) ? '<span class="sub">Recurring: ' + r.rec + '</span>' : '';
+      return '<tr><td>' + r.t + '<span class="sub">' + r.dr + '</span></td><td><span class="badge ' + r.sev[0] + '">' + r.sev[1] + '</span></td><td>' + r.o + '</td><td>' + r.ap + '</td><td>' + r.by + '</td><td>' + r.rc + rec + '</td><td>' + st + '</td><td class="act">' + act + '</td></tr>';
+    }).join('');
+  }
+  function openSeverity() {
+    UI.openDrawer({ eyebrow: 'Remediation · FR-042', title: 'Severity rules', sub: 'How fast each kind of exception must be fixed, and who can approve a waiver', wide: true,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Severity</th><th>Example</th><th>Fix within</th><th>Blocks approval</th><th>Waiver approved by</th></tr></thead><tbody>' +
+        '<tr><td><span class="badge bad">High</span></td><td>Failed load, material value missing</td><td>5 working days</td><td>Yes</td><td>No waiver. Open issues escalate to Daniel Moore (approver)</td></tr>' +
+        '<tr><td><span class="badge warn">Medium</span></td><td>Estimate where an actual is expected</td><td>20 working days</td><td>Until commented</td><td>Sarah Collins (Head of Sustainability), until period end</td></tr>' +
+        '<tr><td><span class="badge plain">Low</span></td><td>Proxy within tolerance</td><td>60 days</td><td>No</td><td>Sarah Collins, up to 12 months</td></tr>' +
+        '</tbody></table></div><p class="muted" style="font-size:12.5px">The contributor of the datapoint fixes the issue. Nobody approves a waiver for their own datapoint. An issue that recurs is tracked to a root-cause action. The fix-within durations are proposals: FR-042 lists them as an open question.</p>',
+      foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+  }
+  /* Master ESRS Gap Assessment actions (FR-062): behind a click (Flavia, 25 Nov: "not sure this section needs to be on this page"). */
+  var GA0 = [
+    { id: 'a1', t: 'Write a human rights policy covering consumers', dr: 'S4-1', o: 'Leah Grant', due: '30 Jun 2029', st: 'prog' },
+    { id: 'a2', t: 'Set a target for complaint resolution time', dr: 'S4-5', o: 'Leah Grant', due: '31 Mar 2029', st: 'closed', ev: 'Board paper Feb 2029' },
+    { id: 'a3', t: 'Add sustainability KPIs to executive pay', dr: 'GOV-3', o: 'Priya Shah', due: '30 Apr 2029', st: 'risk' },
+    { id: 'a4', t: 'Map Scope 3 category 15 method to PCAF', dr: 'E1-6', o: 'Daniel Moore', due: '31 Jan 2029', st: 'closed', ev: 'Method M-04' },
+    { id: 'a5', t: 'Document the climate scenario analysis', dr: 'E1-9', o: 'Daniel Moore', due: '31 Jan 2029', st: 'overdue' }
+  ];
+  var GA_NEW = [
+    { id: 'a6', t: 'Define when the DMA is reassessed', dr: 'IRO-1', o: 'Sarah Collins', due: '30 Sep 2029', st: 'prog' },
+    { id: 'a7', t: 'Collect supplier payment terms by entity', dr: 'G1-6', o: 'Daniel Moore', due: '30 Jun 2029', st: 'prog' }
+  ];
+  function gaList() { return GA0.concat(Store.get('gapImported', false) ? GA_NEW : []); }
+  function openGa() {
+    var gc = Store.get('gaClosed', {}), imp = Store.get('gapImported', false);
+    UI.openDrawer({ eyebrow: 'Master ESRS Gap Assessment · FR-062', title: 'Gap assessment actions', sub: 'Imported from Master_ESRS_Gap_Assessment.xlsx on ' + (imp ? '18 Feb 2029 (v5)' : '12 Jan 2029 (v4)') + ' · ' + gaList().length + ' actions', wide: true,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>Evidence</th><th>Status</th><th></th></tr></thead><tbody id="ga-body">' + gaList().map(function (a) {
+        var closed = a.st === 'closed' || gc[a.id], ev = a.ev || gc[a.id];
+        var st = closed ? '<span class="badge ok">Closed</span>' : a.st === 'overdue' ? '<span class="badge bad">Overdue 18 days</span><span class="sub">Owner and programme lead notified</span>' : a.st === 'risk' ? '<span class="badge warn">At risk</span>' : '<span class="badge info">In progress</span>';
+        return '<tr><td>' + a.t + '<span class="sub">' + a.dr + '</span></td><td>' + a.o + '</td><td>' + a.due + '</td><td>' + (ev ? esc(ev) : '—') + '</td><td>' + st + '</td><td class="act">' + (closed ? '' : '<button class="btn sm" type="button" data-gclose="' + a.id + '">Close</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>',
+      foot: '<button class="btn" type="button" id="gap-import" data-icon="upload">Import an updated file</button><button class="btn primary" type="button" data-close>Done</button>' });
+  }
+
+  /* ---------- Check rules (FR-029, FR-064, FR-069, FR-034), with "Create rule" ---------- */
+  function ruleCfg() { return Store.get('ruleCfg', { yoy: 25, qoq: 30, mom: 40 }); }
+  function renderRules() {
+    var c = ruleCfg();
+    var R = [
+      ['Completeness', 'All datapoints', 'Every required field', 'Before submission', 'Cannot submit'],
+      ['Method tag', 'Every quantitative datapoint, all topics', 'Actual, estimate or proxy', 'Before submission', 'Cannot submit'],
+      ['Method reference', 'Estimates and proxies', 'A method from the register', 'Before submission', 'Cannot submit'],
+      ['Units', 'Energy, fuel, distance, money', 'A unit the conversion table knows', 'Before submission', 'Unknown unit: cannot submit. Converted: flagged for review'],
+      ['Duplicates', 'Same site, period and datapoint', 'None allowed', 'Before submission', 'Cannot submit'],
+      ['Dates', 'Every row', 'Inside the reporting year; end after start', 'Before submission', 'Cannot submit'],
+      ['Entity mapping', 'Every row', 'Maps to an in-scope entity', 'Before submission', 'Cannot submit'],
+      ['Plausibility', 'Percentages, counts', '0–100%, not negative', 'Before submission', 'Cannot submit'],
+      ['Variance, year on year', 'E1, S1, S4 datapoints', '±' + c.yoy + '%', 'At submission', 'Explanation required', 'yoy'],
+      ['Variance, quarter on quarter', 'Quarterly energy and fuel', '±' + c.qoq + '%', 'At submission', 'Explanation required', 'qoq'],
+      ['Variance, month on month', 'Monthly meter reads', '±' + c.mom + '%', 'At submission', 'Explanation required', 'mom'],
+      ['Timeliness', 'All requests', 'By the due date', 'Daily', 'Reminder, then escalation'],
+      ['Outliers (AI)', 'Site-level energy', 'Unusual against similar sites', 'At submission', 'Advisory flag with reason and confidence; never blocks on its own']
+    ].concat(Store.get('ruleExtra', []));
+    document.getElementById('rule-body').innerHTML = R.map(function (r) {
+      return '<tr><td><strong>' + esc(r[0]) + '</strong>' + (r[6] ? ' <span class="badge info">New</span>' : '') + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td class="act">' + (r[5] ? '<button class="btn sm ghost" type="button" data-rule="' + r[5] + '">Edit</button>' : '') + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------- Reminder emails (FR-048), with "Set up template" ---------- */
+  var TPL = [
+    ['t1', 'Invitation to contribute', 'A request is created', 'Contributor'],
+    ['t2', 'Reminder before the due date', '5 and 2 days before the due date', 'Contributor'],
+    ['t3', 'Overdue reminder', '1 day after the due date, then weekly; after 10 days it escalates to the approver', 'Contributor, disclosure owner, reviewer'],
+    ['t4', 'Request for evidence or a comment', 'A reviewer asks', 'Contributor'],
+    ['t5', 'Revision request', 'A datapoint is sent back, with the reviewer’s comment', 'Submitter'],
+    ['t6', 'Ready for your review or approval', 'A datapoint reaches you', 'Reviewer or approver, and their delegate'],
+    ['t7', 'Approval and lock confirmation', 'A datapoint is approved; a period is locked', 'Submitter, disclosure owner'],
+    ['t8', 'Gap action reminder', '14 and 3 days before the due date; overdue to the programme lead', 'Action owner, programme lead']
+  ];
+  function tplAll() { return TPL.concat(Store.get('tplExtra', [])); }
+  function renderTpl() {
+    var off = Store.get('tplOff', {});
+    document.getElementById('tpl-body').innerHTML = tplAll().map(function (t) {
+      return '<tr><td><strong>' + esc(t[1]) + '</strong>' + (t[4] ? ' <span class="badge info">New</span>' : '') + '</td><td>' + esc(t[2]) + '</td><td>' + esc(t[3]) + '</td><td><label class="switch"><input type="checkbox" data-tpl-on="' + t[0] + '"' + (off[t[0]] ? '' : ' checked') + ' aria-label="' + esc(t[1]) + ' on"></label></td><td class="act"><button class="btn sm ghost" type="button" data-tpl="' + t[0] + '">Edit</button></td></tr>';
+    }).join('');
+  }
+  var MAIL0 = [
+    { t: '18 Feb 08:00', to: 'Marta López; cc Tom Reid, Aisha Khan', tpl: 'Overdue reminder', trig: 'E1-6 Iberia Q4 fleet fuel, due 12 Feb', st: 'Delivered' },
+    { t: '16 Feb 08:00', to: 'Niamh Byrne', tpl: 'Reminder before the due date', trig: 'S1-13 training hours, due 21 Feb', st: 'Delivered' },
+    { t: '14 Feb 15:12', to: 'Niamh Byrne', tpl: 'Revision request', trig: 'Sent back by Aisha Khan', st: 'Delivered' },
+    { t: '13 Feb 08:00', to: 'Marta López; cc Tom Reid, Aisha Khan', tpl: 'Overdue reminder', trig: 'E1-6 Iberia Q4 fleet fuel, due 12 Feb', st: 'Delivered' },
+    { t: '12 Feb 09:30', to: 'Daniel Moore', tpl: 'Ready for your review or approval', trig: 'E1-1 submitted by Sarah Collins', st: 'Failed, retried, delivered' },
+    { t: '1 Feb 08:00', to: 'Daniel Moore; cc Sarah Collins', tpl: 'Gap action reminder', trig: 'E1-9 scenario analysis overdue', st: 'Delivered' }
+  ];
+  function openMail() {
+    var rows = Store.get('mailLog', []).concat(MAIL0);
+    UI.openDrawer({ eyebrow: 'Reminder emails · FY2028', title: 'Sent emails', sub: 'Every email sent this period, with recipient, template, trigger and status', wide: true,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Recipient</th><th>Template</th><th>Trigger</th><th>Status</th></tr></thead><tbody id="mail-body">' + rows.map(function (m) {
+        return '<tr><td class="num">' + m.t + '</td><td>' + esc(m.to) + '</td><td>' + m.tpl + '</td><td>' + esc(m.trig) + '</td><td><span class="badge ' + (/Failed/.test(m.st) ? 'warn' : 'ok') + '">' + m.st + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>',
+      foot: '<button class="btn" type="button" data-toast="Email report exported: Notifications_FY2028.xlsx (prototype)." data-icon="download">Export</button><button class="btn primary" type="button" data-close>Done</button>' });
+  }
+
+  function render() { renderIssues(); renderDq(); renderCov(); renderE1(); renderTrack(); renderRem(); renderRules(); renderTpl(); }
+
+  /* ---------- Notify contributors ---------- */
+  var pending = [];
+  function openNotify(which) {
+    var gs = Store.get('gapState', {});
+    pending = D.GAPS.filter(function (g) { return !g.relief && !gs[g.id] && (which === 'all' || g.id === which); });
+    var by = {};
+    pending.forEach(function (g) { (by[g.owner] = by[g.owner] || []).push(g); });
+    var owners = Object.keys(by), one = owners.length === 1 ? by[owners[0]] : null;
+    var msg = one ?
+      'Hi ' + first(owners[0]) + ',\n\nFor the FY2028 sustainability report we still need these datapoints:\n' + one.map(function (g) { return '• ' + g.dr + ' ' + g.what + ' (' + ent(g.ent).name + ')'; }).join('\n') + '\n\nPlease send them by 28 Feb 2029 using the link below. You can upload the documents you have; Circolis reads the values and you confirm them.\n\n{link to the datapoint}\n\nThanks,\nSarah' :
+      'Hi {first name},\n\nFor the FY2028 sustainability report we still need {number} datapoints from you for {entity}:\n{list of datapoints}\n\nPlease send them by 28 Feb 2029 using the link below. You can upload the documents you have; Circolis reads the values and you confirm them.\n\n{link to the datapoint}\n\nThanks,\nSarah';
+    UI.openModal({
+      eyebrow: 'Notify contributors', title: owners.length === 1 ? 'Notify ' + owners[0] : 'Notify ' + owners.length + ' contributors', sub: 'They get an email and a task in Circolis that links straight to the missing datapoints.',
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Contributor</th><th>Entity</th><th class="n">Missing datapoints</th></tr></thead><tbody>' + owners.map(function (o) {
+          var ents = by[o].map(function (g) { return ent(g.ent).short; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+          return '<tr><td>' + o + '</td><td>' + ents.join(', ') + '</td><td class="n">' + by[o].reduce(function (a, g) { return a + g.n; }, 0) + '</td></tr>';
+        }).join('') + '</tbody></table></div>' +
+        '<div class="field"><label for="nt-msg">Message <span class="ai-tag">' + icon('spark', 'sm') + 'Drafted by AI · edit as you like</span></label><textarea class="input" id="nt-msg" rows="9">' + esc(msg) + '</textarea>' + (one ? '' : '<span class="why">' + icon('info', 'sm') + 'The parts in braces are filled in for each person.</span>') + '</div>' +
+        '<div class="row" style="font-size:13px"><label class="switch"><input type="checkbox" checked id="nt-e"> Email</label><label class="switch"><input type="checkbox" checked id="nt-t"> Task in Circolis</label><label class="switch"><input type="checkbox" id="nt-w"> Weekly reminder until done</label></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="nt-send">' + icon('send', 'sm') + 'Send</button>', wide: true
+    });
+  }
+  function sendNotify() {
+    var gs = Store.get('gapState', {}), by = {};
+    pending.forEach(function (g) { gs[g.id] = 'notified'; by[g.owner] = (by[g.owner] || 0) + g.n; });
+    Store.set('gapState', gs);
+    Object.keys(by).forEach(function (o) { UI.log('Notifications', 'Notified ' + o + ' about ' + by[o] + ' missing datapoints', 'Email and task, due 28 Feb 2029. Message drafted by AI, sent by Sarah Collins'); mail(o, 'Request for evidence or a comment', by[o] + ' missing datapoints, due 28 Feb'); });
+    UI.closeLayer(); UI.rebuild(); render();
+    UI.toast('Sent to ' + Object.keys(by).length + ' contributor' + (Object.keys(by).length > 1 ? 's' : '') + '.');
+  }
+  function errIn(id, msg) { var el = document.getElementById(id); if (el) el.innerHTML = '<p class="err-msg" role="alert">' + msg + '</p>'; }
+  function chkById(id) { return D.CHECKS.filter(function (x) { return x.id === id; })[0]; }
+  function openHow() {
+    UI.openDrawer({ eyebrow: 'Checks', title: 'How checks work', sub: 'Datapoint by datapoint, before approval',
+      body: '<ol class="how-list">' +
+        '<li><strong>Rules run on every datapoint</strong> when it is submitted and again at review: completeness, units, dates, method tag, variance against last year. The rules are in the Rules and reminders tab.</li>' +
+        '<li><strong>A missing datapoint</strong> goes back to its contributor by email and as a task that links straight to it. Overdue datapoints get a reminder each week and escalate to the disclosure owner.</li>' +
+        '<li><strong>An unusual value</strong> needs an explanation, or is sent back to the contributor. AI suggests a likely reason with a confidence; it is advisory and never blocks on its own.</li>' +
+        '<li><strong>Then approval.</strong> A checked datapoint is reviewed by the disclosure owner and approved by the approver in Approvals. Nobody approves their own datapoint.</li></ol>' +
+        '<div class="stack tight"><span class="label">Colours</span><div class="legend-row"><span class="badge bad">Overdue</span><span class="badge warn">Missing, unusual or due soon</span><span class="badge info">Waiting on someone</span><span class="badge ok">Done</span></div></div>',
+      foot: '<a class="btn" href="approvals.html">Approvals</a><button class="btn primary" type="button" data-close>Done</button>' });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t;
+    if (e.target.closest('#how')) { openHow(); return; }
+    if ((t = e.target.closest('[data-grp]'))) { grp = t.getAttribute('data-grp'); renderIssues(); return; }
+    if ((t = e.target.closest('[data-notify]'))) { openNotify(t.getAttribute('data-notify')); return; }
+    if (e.target.closest('#nt-send')) { sendNotify(); return; }
+    if ((t = e.target.closest('[data-recv]'))) {
+      var gs = Store.get('gapState', {}), g = find(D.GAPS, t.getAttribute('data-recv'));
+      gs[g.id] = 'received'; Store.set('gapState', gs);
+      UI.log('Data collection', g.owner + ' submitted ' + g.n + ' datapoints: ' + g.dr + ' ' + g.what, ent(g.ent).name, g.owner);
+      UI.rebuild(); render(); UI.toast(g.owner + ' sent ' + g.dr + '.'); return;
+    }
+    /* Explain an unusual value (FR-029 AC-1): explanation required; the AI draft must be reviewed. */
+    if ((t = e.target.closest('[data-explain]'))) {
+      var c = chkById(t.getAttribute('data-explain')), f = FLAG[c.id], m = CHK[c.id];
+      UI.openModal({ eyebrow: 'Unusual value · ' + m.dr + ' · ' + f.rule, title: m.name, sub: f.what + ' · flagged on ' + f.level + '. An explanation is required before it can be approved.',
+        body: '<div class="ai-panel" style="padding:10px 14px;gap:4px"><div class="ai-h">' + icon('spark', 'sm') + 'Likely reason <span class="ai-tag" style="margin-left:auto">Advisory · confidence ' + f.conf + '%</span></div><p style="font-size:13px">' + c.ai + '</p></div>' +
+          '<div class="field"><label for="ex-txt">Explanation <span class="ai-tag">' + icon('spark', 'sm') + 'AI draft · review and edit</span></label><textarea class="input" id="ex-txt" rows="4">' + esc(c.ai) + '</textarea><div id="ex-err"></div></div>' +
+          '<p class="muted" style="font-size:12.5px">Saved with your name and the time. Reviewers and the assurance provider see it with the datapoint.</p>',
+        foot: (c.doc ? '<a class="btn ghost" href="' + c.doc + '">See the document</a>' : '') + (c.trace ? '<button class="btn ghost" type="button" data-trace="' + c.trace + '">Trace the figure</button>' : '') + '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ex-ok" data-id="' + c.id + '">Save explanation and accept</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#ex-ok'))) {
+      var txt = document.getElementById('ex-txt').value.trim(), c1 = chkById(t.getAttribute('data-id'));
+      if (!txt) { errIn('ex-err', 'An explanation is required. Write one, or send the datapoint back to its contributor.'); return; }
+      var cs = Store.get('checkState', {}), nt = Store.get('checkNotes', {}); cs[c1.id] = 'accepted'; nt[c1.id] = txt; Store.set('checkState', cs); Store.set('checkNotes', nt);
+      UI.log('Data check', 'Explained and accepted: ' + c1.title, txt);
+      UI.closeLayer(); UI.rebuild(); render(); UI.toast('Explanation saved. The datapoint can now be approved.'); return;
+    }
+    /* Send back with a comment (FR-048 AC-3): revision request email with a direct link. */
+    if ((t = e.target.closest('[data-sendback]'))) {
+      var c2 = chkById(t.getAttribute('data-sendback')), m2 = CHK[c2.id];
+      UI.openModal({ eyebrow: 'Send back · ' + m2.dr, title: 'Send back to ' + c2.owner, sub: m2.name + ': ' + c2.title,
+        body: '<div class="field"><label for="sb-cm">Your comment (required)</label><textarea class="input" id="sb-cm" rows="3" placeholder="What should the contributor check or correct?"></textarea><div id="sb-err"></div></div>' +
+          '<div class="mail-prev"><strong>Email preview · Revision request</strong><span>To: ' + c2.owner + '</span><span>Your comment, then: <a href="' + dpUrl(m2.dr, m2.dp) + '">Open the datapoint in Circolis</a></span><span class="muted" style="font-size:12px">The link opens the datapoint after sign-in. Values are never included in emails.</span></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="sb-ok" data-id="' + c2.id + '">' + icon('send', 'sm') + 'Send back</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#sb-ok'))) {
+      var cm = document.getElementById('sb-cm').value.trim(), c3 = chkById(t.getAttribute('data-id'));
+      if (!cm) { errIn('sb-err', 'Add a comment so the contributor knows what to fix.'); return; }
+      var cs2 = Store.get('checkState', {}); cs2[c3.id] = 'asked'; Store.set('checkState', cs2);
+      UI.log('Notifications', 'Revision request emailed to ' + c3.owner + ': ' + c3.title, cm + ' (link to ' + CHK[c3.id].dr + ')');
+      mail(c3.owner, 'Revision request', CHK[c3.id].dr + ': ' + cm);
+      UI.closeLayer(); render(); UI.toast('Sent back to ' + c3.owner + ' with your comment.'); return;
+    }
+    if ((t = e.target.closest('[data-fixed]'))) {
+      var c4 = chkById(t.getAttribute('data-fixed'));
+      var cs3 = Store.get('checkState', {}); cs3[c4.id] = 'accepted'; Store.set('checkState', cs3);
+      var nt2 = Store.get('checkNotes', {}); nt2[c4.id] = 'Corrected by ' + c4.owner + '.'; Store.set('checkNotes', nt2);
+      UI.log('Data check', c4.owner + ' corrected: ' + c4.title, 'Corrected value accepted', c4.owner);
+      UI.rebuild(); render(); UI.toast('Corrected and accepted.'); return;
+    }
+    /* Data quality */
+    if ((t = e.target.closest('[data-dqby]'))) { dqBy = t.getAttribute('data-dqby'); document.querySelectorAll('[data-dqby]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); renderDq(); return; }
+    if ((t = e.target.closest('[data-dq]'))) { openDq(t.getAttribute('data-dq')); return; }
+    if (e.target.closest('#dq-method')) { openMethod(); return; }
+    if ((t = e.target.closest('[data-evsave]'))) {
+      var k = t.getAttribute('data-evsave'), v = document.getElementById('ev-ovr').value, eo = Store.get('dqEvOvr', {});
+      if (v) eo[k] = +v; else delete eo[k]; Store.set('dqEvOvr', eo);
+      UI.log('Data check', 'Evidence quality for ' + k.split(':')[1] + (v ? ' set to ' + v + ' (AI proposal overridden)' : ': AI proposal confirmed'), 'Data-quality score');
+      UI.closeLayer(); UI.toast(v ? 'Override saved.' : 'AI proposal confirmed.'); return;
+    }
+    if ((t = e.target.closest('[data-dqc]'))) {
+      var key = t.getAttribute('data-dqc');
+      UI.openModal({ eyebrow: 'Data-quality exception', title: key.split(':')[1] + ' is below ' + THR, sub: 'Approval of its datapoints waits until this is resolved or commented.',
+        body: '<div class="field"><label for="dq-cm">Comment (required)</label><textarea class="input" id="dq-cm" rows="3">Proxy for Q4 fleet fuel and two landlord bills split by floor area. Actual statements requested for FY2029.</textarea><div id="dq-err"></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="dq-cok" data-k="' + esc(key) + '">Save comment</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#dq-cok'))) {
+      var cmt = document.getElementById('dq-cm').value.trim();
+      if (!cmt) { errIn('dq-err', 'A comment is required to resolve the exception.'); return; }
+      var ex = Store.get('dqExc', {}); ex[t.getAttribute('data-k')] = cmt; Store.set('dqExc', ex);
+      UI.log('Data check', 'Commented a data-quality exception: ' + t.getAttribute('data-k').split(':')[1], cmt);
+      UI.closeLayer(); renderDq(); UI.toast('Exception commented. Approval can go ahead.'); return;
+    }
+    if (e.target.closest('#dq-weights')) {
+      var w = weights();
+      UI.openModal({ eyebrow: 'Scoring method', title: 'Change the factor weights', sub: 'Saving creates a new version from today. Scores for earlier periods keep the version they were made with.',
+        body: '<div class="form-grid">' + FACTORS.map(function (f, i) { return '<div class="field"><label for="w' + i + '">' + f + ' (%)</label><input class="input" id="w' + i + '" type="number" min="0" max="100" value="' + w[i] + '"></div>'; }).join('') + '</div><div id="w-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="dq-wok">Save as new version</button>' });
+      return;
+    }
+    if (e.target.closest('#dq-wok')) {
+      var nw = FACTORS.map(function (f, i) { return +document.getElementById('w' + i).value || 0; }), sum = nw.reduce(function (a, b) { return a + b; }, 0);
+      if (sum !== 100) { errIn('w-err', 'The weights add up to ' + sum + '%. They must add up to 100%.'); return; }
+      var vs = versions(); vs[0].note = 'FY2028 scores to 17 Feb 2029, unchanged';
+      vs.unshift({ v: vs[0].v + 1, w: nw, from: '18 Feb 2029', by: 'Sarah Collins', note: 'Scores from today' }); Store.set('dqVersions', vs);
+      UI.log('Data check', 'Changed the data-quality weights: version ' + vs[0].v, nw.join(' / ') + '%; earlier scores unchanged');
+      UI.closeLayer(); renderDq(); UI.toast('Version ' + vs[0].v + ' saved. Earlier scores are unchanged.'); return;
+    }
+    /* Coverage */
+    if ((t = e.target.closest('[data-cov]'))) { covBy = t.getAttribute('data-cov'); document.querySelectorAll('[data-cov]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); renderCov(); return; }
+    if (e.target.closest('#e1-open')) { openE1(); return; }
+    if (e.target.closest('#mt-open')) { openMethodTags(); return; }
+    if ((t = e.target.closest('[data-covai]'))) {
+      var pp = t.getAttribute('data-covai').split('|'), ai = Store.get('covAi', {}); ai[pp[0]] = pp[1]; Store.set('covAi', ai);
+      UI.log('Data check', (pp[1] === 'ok' ? 'Accepted' : 'Dismissed') + ' an AI coverage suggestion', pp[0] === 's1' ? 'Iberia timeliness factor' : 'Valencia branch has no energy datapoints', 'Sarah Collins');
+      renderCov(); UI.toast(pp[1] === 'ok' ? 'Suggestion accepted.' : 'Suggestion dismissed.'); return;
+    }
+    /* Progress */
+    if ((t = e.target.closest('[data-trk]'))) { trkBy = t.getAttribute('data-trk'); document.querySelectorAll('[data-trk]').forEach(function (b) { b.setAttribute('aria-pressed', b === t); }); renderTrack(); return; }
+    if ((t = e.target.closest('[data-trk-open]'))) { openTrack(t.getAttribute('data-trk-open')); return; }
+    if ((t = e.target.closest('[data-ca]'))) {
+      UI.openModal({ eyebrow: 'Corrective action', title: 'Record a corrective action', sub: 'Closure needs evidence.',
+        body: '<div class="field"><label for="ca-a">Action taken</label><textarea class="input" id="ca-a" rows="2">Statement requested from the supplier; submitted with the original document.</textarea></div><div class="field"><label for="ca-e">Closure evidence</label><select class="select" id="ca-e"><option value="">Choose…</option><option>Supplier statement (PDF)</option><option>Email confirmation from the contributor</option><option>Corrected export</option></select></div><div id="ca-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ca-ok" data-id="' + t.getAttribute('data-ca') + '">Save</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#ca-ok'))) {
+      var a = document.getElementById('ca-a').value.trim(), ev = document.getElementById('ca-e').value;
+      if (!a || !ev) { errIn('ca-err', 'Record the action and choose the closure evidence.'); return; }
+      var ca = Store.get('trackCA', {}); ca[t.getAttribute('data-id')] = { a: a, e: ev }; Store.set('trackCA', ca);
+      UI.log('Data check', 'Recorded a corrective action', a + ' · evidence: ' + ev);
+      UI.closeLayer(); renderTrack(); UI.toast('Corrective action recorded.'); return;
+    }
+    /* Remediation */
+    if (e.target.closest('#sev-open')) { openSeverity(); return; }
+    if ((t = e.target.closest('[data-waiver]'))) {
+      var r = find(REM, t.getAttribute('data-waiver'));
+      UI.openModal({ eyebrow: 'Waiver · ' + r.sev[1] + ' severity', title: r.t, sub: 'Requested by ' + r.o + '. A waiver lets submission go ahead with the known issue.',
+        body: '<div class="form-grid"><div class="field"><label>Approver</label><input class="input" value="' + r.ap + ' (Head of Sustainability)" disabled></div><div class="field"><label for="wv-exp">Expires on</label><input class="input" id="wv-exp" value="31 Mar 2029"></div></div><div class="field"><label for="wv-r">Reason</label><textarea class="input" id="wv-r" rows="2">Proxy within tolerance; actual statement expected after the deadline.</textarea></div><div id="wv-err"></div>',
+        foot: '<button class="btn" type="button" data-wvno="' + r.id + '">Refuse</button><button class="btn primary" type="button" id="wv-ok" data-id="' + r.id + '">Grant waiver</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#wv-ok'))) {
+      var exp = document.getElementById('wv-exp').value.trim(), why = document.getElementById('wv-r').value.trim();
+      if (!exp || !why) { errIn('wv-err', 'A waiver needs an expiry date and a reason.'); return; }
+      var rs = Store.get('remState', {}); rs[t.getAttribute('data-id')] = { waiver: { exp: exp, by: find(REM, t.getAttribute('data-id')).ap } }; Store.set('remState', rs);
+      UI.log('Data check', 'Granted a waiver: ' + find(REM, t.getAttribute('data-id')).t, 'Approved by Sarah Collins, expires ' + exp + '. ' + why);
+      UI.closeLayer(); renderRem(); UI.toast('Waiver granted until ' + exp + '.'); return;
+    }
+    if ((t = e.target.closest('[data-wvno]'))) {
+      var rs2 = Store.get('remState', {}); rs2[t.getAttribute('data-wvno')] = { refused: true }; Store.set('remState', rs2);
+      UI.log('Data check', 'Refused a waiver: ' + find(REM, t.getAttribute('data-wvno')).t, 'The issue must be fixed');
+      UI.closeLayer(); renderRem(); UI.toast('Waiver refused.'); return;
+    }
+    if ((t = e.target.closest('[data-rfix]'))) {
+      UI.openModal({ eyebrow: 'Remediation', title: 'Record the fix', sub: find(REM, t.getAttribute('data-rfix')).t,
+        body: '<div class="field"><label for="rf-e">Closure evidence</label><select class="select" id="rf-e"><option value="">Choose…</option><option>Corrected export reloaded</option><option>Landlord sub-meter reading</option><option>System change ticket</option></select><div id="rf-err"></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rf-ok" data-id="' + t.getAttribute('data-rfix') + '">Mark fixed</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#rf-ok'))) {
+      var rv = document.getElementById('rf-e').value;
+      if (!rv) { errIn('rf-err', 'Closure evidence is required.'); return; }
+      var rs3 = Store.get('remState', {}); rs3[t.getAttribute('data-id')] = { fixed: rv }; Store.set('remState', rs3);
+      UI.log('Data check', 'Fixed: ' + find(REM, t.getAttribute('data-id')).t, 'Evidence: ' + rv);
+      UI.closeLayer(); renderRem(); UI.toast('Marked fixed.'); return;
+    }
+    /* Gap actions */
+    if (e.target.closest('#ga-open')) { openGa(); return; }
+    if (e.target.closest('#gap-import')) {
+      UI.openModal({ eyebrow: 'Master ESRS Gap Assessment', title: 'Import an updated file', sub: 'Matched on the action ID. Existing actions keep their status and evidence.',
+        body: '<ol class="run"><li class="done"><span class="dot">' + icon('check', 'sm') + '</span><div><strong>Read Master_ESRS_Gap_Assessment_v5.xlsx</strong><p>7 actions</p></div></li><li class="done"><span class="dot">' + icon('check', 'sm') + '</span><div><strong>Compared with the current list</strong><p>' + (Store.get('gapImported', false) ? 'No changes' : '2 new actions, 5 unchanged. Each has an owner and a due date.') + '</p></div></li></ol>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="gi-ok">Import</button>' });
+      return;
+    }
+    if (e.target.closest('#gi-ok')) {
+      var was = Store.get('gapImported', false); Store.set('gapImported', true);
+      UI.log('Data check', 'Imported the Master ESRS Gap Assessment (v5)', was ? 'No changes' : '2 new actions');
+      openGa(); UI.toast(was ? 'No changes.' : '2 new actions imported.'); return;
+    }
+    if ((t = e.target.closest('[data-gclose]'))) {
+      var ga = find(gaList(), t.getAttribute('data-gclose'));
+      UI.openModal({ eyebrow: 'Gap action · ' + ga.dr, title: 'Close: ' + ga.t, sub: 'Closing needs evidence.',
+        body: '<div class="field"><label for="gc-e">Evidence</label><select class="select" id="gc-e"><option value="">Choose…</option><option>Policy document (PDF)</option><option>Board paper</option><option>Method in the register</option></select><div id="gc-err"></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="gc-ok" data-id="' + ga.id + '">Close the action</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#gc-ok'))) {
+      var gev = document.getElementById('gc-e').value;
+      if (!gev) { errIn('gc-err', 'Evidence is required to close an action.'); return; }
+      var gc = Store.get('gaClosed', {}); gc[t.getAttribute('data-id')] = gev; Store.set('gaClosed', gc);
+      UI.log('Data check', 'Closed a gap-assessment action: ' + find(gaList(), t.getAttribute('data-id')).t, 'Evidence: ' + gev);
+      openGa(); UI.toast('Action closed with evidence.'); return;
+    }
+    /* Check rules */
+    if (e.target.closest('#rule-test')) {
+      document.getElementById('rule-res').innerHTML = '<div class="banner bad" style="margin:0 18px 12px">' + icon('alert') + '<div class="grow"><strong>Iberia_Energy_Q4.xlsx: submission blocked, 5 errors</strong>' +
+        '<ul class="res-list" style="margin-top:6px">' +
+        '<li><span class="badge bad">Error</span>Row 4: no method tag. Every quantitative datapoint must be tagged actual, estimate or proxy.</li>' +
+        '<li><span class="badge bad">Error</span>Row 9: estimate without a method reference. Choose a method from the register.</li>' +
+        '<li><span class="badge bad">Error</span>Rows 12 and 13: duplicate entry (Madrid, December 2028, electricity).</li>' +
+        '<li><span class="badge bad">Error</span>Row 17: date 3 Jan 2029 is outside reporting year 2028.</li>' +
+        '<li><span class="badge bad">Error</span>Row 20: entity “Kestrel Iberia Ops” is not mapped to an in-scope entity.</li>' +
+        '<li><span class="badge warn">Flag</span>Row 6: unit m³ converted to kWh, flagged for review.</li></ul></div></div>';
+      UI.log('Data check', 'Ran the submission checks on a sample file', '5 errors, 1 flag; submission blocked'); return;
+    }
+    if (e.target.closest('#rule-new')) {
+      UI.openModal({ eyebrow: 'Check rule', title: 'Create a rule', sub: 'Runs on the datapoints you choose, from the next submission. Earlier submissions are not re-checked.',
+        body: '<div class="form-grid"><div class="field"><label for="rn-name">Rule name</label><input class="input" id="rn-name" placeholder="For example: Training hours per employee"></div>' +
+          '<div class="field"><label for="rn-type">Type</label><select class="select" id="rn-type"><option>Range</option><option>Variance, year on year</option><option>Completeness</option><option>Units</option></select></div>' +
+          '<div class="field"><label for="rn-dp">Applies to</label><select class="select" id="rn-dp"><option>S1-13 Average training hours per employee</option><option>E1-5 Electricity consumed from purchased sources</option><option>All quantitative datapoints</option></select></div>' +
+          '<div class="field"><label for="rn-thr">Threshold</label><input class="input" id="rn-thr" value="0 to 80 hours"></div>' +
+          '<div class="field"><label for="rn-fail">If it fails</label><select class="select" id="rn-fail"><option>Explanation required</option><option>Cannot submit</option><option>Advisory flag only</option></select></div></div><div id="rn-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rn-ok">Create rule</button>' });
+      return;
+    }
+    if (e.target.closest('#rn-ok')) {
+      var rn = document.getElementById('rn-name').value.trim();
+      if (!rn) { errIn('rn-err', 'Give the rule a name.'); return; }
+      var rx = Store.get('ruleExtra', []); rx.push([rn, document.getElementById('rn-dp').value, document.getElementById('rn-thr').value.trim() || '—', 'At submission', document.getElementById('rn-fail').value, '', 1]); Store.set('ruleExtra', rx);
+      UI.log('Data check', 'Created a check rule: ' + rn, document.getElementById('rn-type').value + ' · ' + document.getElementById('rn-dp').value);
+      UI.closeLayer(); renderRules(); UI.toast('Rule created. It runs from the next submission.'); return;
+    }
+    if ((t = e.target.closest('[data-rule]'))) {
+      var rk = t.getAttribute('data-rule'), cfg = ruleCfg(), lbl = { yoy: 'year on year', qoq: 'quarter on quarter', mom: 'month on month' }[rk];
+      UI.openModal({ eyebrow: 'Check rule', title: 'Variance, ' + lbl, sub: 'Datapoints that move more than the threshold against the comparison period are flagged and need an explanation.',
+        body: '<div class="form-grid"><div class="field"><label for="ru-thr">Threshold (±%)</label><input class="input" id="ru-thr" type="number" min="1" max="500" value="' + cfg[rk] + '"></div><div class="field"><label for="ru-ap">Applies to</label><select class="select" id="ru-ap"><option>E1, S1, S4 datapoints</option><option>All quantitative datapoints</option><option>One datapoint…</option></select></div></div><label class="switch"><input type="checkbox" checked disabled> Explanation required when flagged</label><div id="ru-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ru-ok" data-k="' + rk + '">Save</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#ru-ok'))) {
+      var thr = +document.getElementById('ru-thr').value, rk2 = t.getAttribute('data-k');
+      if (!thr || thr < 1) { errIn('ru-err', 'Enter a threshold of at least 1%.'); return; }
+      var cf = ruleCfg(); cf[rk2] = thr; Store.set('ruleCfg', cf);
+      UI.log('Data check', 'Changed the variance rule (' + rk2 + ') to ±' + thr + '%', 'Applies to new submissions from today');
+      UI.closeLayer(); renderRules(); UI.toast('Rule saved: ±' + thr + '%.'); return;
+    }
+    /* Email templates (FR-048) */
+    if (e.target.closest('#mail-open')) { openMail(); return; }
+    if (e.target.closest('#tpl-new')) {
+      UI.openModal({ eyebrow: 'Reminder emails', title: 'Set up a template', sub: 'Placeholders: {recipient}, {datapoint}, {due date}, {link}. Values are never included in emails.', wide: true,
+        body: '<div class="form-grid"><div class="field"><label for="tn-name">Template name</label><input class="input" id="tn-name" placeholder="For example: Final reminder before the lock"></div>' +
+          '<div class="field"><label for="tn-trig">Trigger</label><select class="select" id="tn-trig"><option>3 days before the data collection lock</option><option>A datapoint is sent back</option><option>A datapoint is approved</option></select></div>' +
+          '<div class="field"><label for="tn-to">Recipients</label><select class="select" id="tn-to"><option>Contributor</option><option>Contributor and disclosure owner</option><option>Approver</option></select></div>' +
+          '<div class="field"><label for="tn-dp">Applies to</label><select class="select" id="tn-dp"><option>All datapoints</option><option>Only E1 Climate change</option><option>Only S1 Own workforce</option></select></div></div>' +
+          '<div class="field"><label for="tn-b">Body</label><textarea class="input" id="tn-b" rows="4">Hi {recipient},\n\n{datapoint} is due on {due date}.\n\n{link}</textarea></div><div id="tn-err"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="tn-ok">Save template</button>' });
+      return;
+    }
+    if (e.target.closest('#tn-ok')) {
+      var tn = document.getElementById('tn-name').value.trim();
+      if (!tn) { errIn('tn-err', 'Give the template a name.'); return; }
+      var tx = Store.get('tplExtra', []); tx.push(['tx' + (tx.length + 1), tn, document.getElementById('tn-trig').value, document.getElementById('tn-to').value, 1]); Store.set('tplExtra', tx);
+      UI.log('Notifications', 'Set up an email template: ' + tn, document.getElementById('tn-trig').value + ' · ' + document.getElementById('tn-dp').value);
+      UI.closeLayer(); renderTpl(); UI.toast('Template saved and switched on.'); return;
+    }
+    if ((t = e.target.closest('[data-tpl]'))) {
+      var tp = find(tplAll().map(function (x) { return { id: x[0], n: x[1], tr: x[2], to: x[3] }; }), t.getAttribute('data-tpl'));
+      UI.openModal({ eyebrow: 'Email template', title: tp.n, sub: 'Placeholders: {recipient}, {datapoint}, {due date}, {link}', wide: true,
+        body: '<div class="form-grid"><div class="field"><label for="tp-s">Subject</label><input class="input" id="tp-s" value="' + esc(tp.n) + ': {datapoint}, due {due date}"></div><div class="field"><label for="tp-dp">Applies to</label><select class="select" id="tp-dp"><option>All datapoints</option><option>Only S1-13 Training and skills</option><option>Only E1-6 GHG emissions</option></select></div>' +
+          '<div class="field"><label for="tp-lead">Days before or after the due date</label><input class="input" id="tp-lead" value="' + (tp.id === 't2' ? '5, 2' : tp.id === 't3' ? '1, then every 7' : '0') + '"></div><div class="field"><label for="tp-esc">Escalate to the approver after (days overdue)</label><input class="input" id="tp-esc" value="' + (tp.id === 't3' ? '10' : '—') + '"></div></div>' +
+          '<div class="field"><label for="tp-b">Body</label><textarea class="input" id="tp-b" rows="4">Hi {recipient},\n\n' + esc(tp.n) + ' for {datapoint}, due {due date}.\n\n{link}</textarea></div>' +
+          '<div class="mail-prev"><strong>Preview, for Niamh Byrne</strong><span>Hi Niamh, ' + esc(tp.n.toLowerCase()) + ' for S1-13 Training hours (Kestrel Europe DAC), due 21 Feb 2029.</span><span><a href="' + dpUrl('S1-13', 'gap:g4') + '">Open the datapoint in Circolis</a></span><span class="muted" style="font-size:12px">Recipients: ' + esc(tp.to) + '. The link opens the datapoint after sign-in. Values are never included in emails.</span></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="tp-ok" data-n="' + esc(tp.n) + '">Save template</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#tp-ok'))) { UI.log('Notifications', 'Edited the email template: ' + t.getAttribute('data-n'), document.getElementById('tp-dp').value); UI.closeLayer(); UI.toast('Template saved.'); return; }
+  });
+  document.addEventListener('change', function (e) {
+    var a = e.target.closest && e.target.closest('[data-assign]');
+    if (a && a.value) {
+      var asg = Store.get('bldAssign', {}); asg[a.getAttribute('data-assign')] = a.value; Store.set('bldAssign', asg);
+      UI.log('Data check', 'Assigned ' + a.value + ' as contact for ' + a.getAttribute('data-assign'), 'E1 coverage');
+      renderE1(); UI.toast(a.value + ' is now the contact for ' + a.getAttribute('data-assign') + '.'); return;
+    }
+    var on = e.target.closest && e.target.closest('[data-tpl-on]');
+    if (on) { var off = Store.get('tplOff', {}); off[on.getAttribute('data-tpl-on')] = !on.checked; Store.set('tplOff', off); UI.log('Notifications', (on.checked ? 'Switched on' : 'Switched off') + ' an email template', on.getAttribute('aria-label')); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var r = e.key === 'Enter' && e.target.closest && e.target.closest('[data-trk-open]');
+    if (r) openTrack(r.getAttribute('data-trk-open'));
+  });
+  render();
+})();
+</script>
+</body>
+</html>

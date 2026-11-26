@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Metrics · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .tbl td.fig { cursor: pointer; color: var(--ink-strong); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .tbl td.fig:hover { color: var(--brand); }
+  .tbl tr.clickable td { cursor: pointer; }
+  .crumbs-dd { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12.5px; }
+  .crumbs-dd a, .crumbs-dd span.cur { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); text-decoration: none; color: var(--ink); }
+  .crumbs-dd span.cur { font-weight: 600; color: var(--ink-strong); }
+  .crumbs-dd .sep { color: var(--muted); }
+  .calc-line { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: nowrap; }
+  .ro .edit-only { display: none !important; }
+  .hist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; }
+  /* Metrics dashboard (FR-019) and outputs of the set-up (Flavia, 25 Nov 2026) */
+  #mx-kpis .card { gap: 6px; }
+  #mx-kpis .kpi .label { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  #mx-kpis .trace-link { font-size: inherit; font-weight: inherit; }
+  .mv-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mv-filters .select { width: auto; max-width: 100%; }
+  #mv .hbar .b { flex-wrap: wrap; row-gap: 2px; }
+  .gs-list { display: grid; gap: 2px; justify-items: start; }
+  .gs-list a { font-size: 12.5px; white-space: nowrap; }
+  .out-line { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 12.5px; padding: 12px 20px; border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 var(--r) var(--r); margin-top: auto; }
+  .out-line > strong { color: var(--ink-strong); }
+  .card.pad-0.with-out { display: flex; flex-direction: column; }
+  .who .sub { display: block; font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body data-page="calculations">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Metrics · <span id="mx-year">Reporting year 2028</span></div>
+          <h1>Metrics</h1>
+          <p class="sub">Emissions, energy and data quality from approved datapoints. Every figure traces back to its inputs.</p>
+          <div data-reqs="FR-019,FR-009,TR-007,FR-022,FR-038,FR-025,FR-070,FR-061,FR-065,FR-066,FR-067"></div>
+        </div>
+        <div class="row"><a class="btn" href="factors.html" data-icon="db">Emission factors</a></div>
+      </div>
+
+      <div id="ro-note"></div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="t-mv" id="tb-mv" type="button">Dashboard</button>
+        <button role="tab" aria-controls="t-group" id="tb-group" type="button">Group figures</button>
+        <button role="tab" aria-controls="t-base" id="tb-base" type="button">Re-baselining and restatements <span class="badge info" id="base-count">1</span></button>
+        <button role="tab" aria-controls="t-e1" id="tb-e1" type="button">Scope 2 and Scope 3 set-up</button>
+        <button role="tab" aria-controls="t-rules" id="tb-rules" type="button">Rules and methods</button>
+      </div>
+
+      <!-- Metrics dashboard (FR-019), moved from the progress dashboard (Flavia #13, #17, #20) -->
+      <section id="t-mv" role="tabpanel" aria-labelledby="tb-mv" class="stack">
+        <div class="g4" id="mx-kpis" aria-label="E1-6 headline figures, FY2028"></div>
+        <div class="card pad-0" id="mx-how">
+          <div class="card-h"><div class="t"><h2>How each figure is calculated</h2><p>From approved datapoints and the approved emission factors. Open a row for the calculation by entity, with its inputs and evidence.</p></div><a class="btn sm ghost" href="factors.html" data-icon="db">Emission factors</a></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Figure</th><th>What is included</th><th>How it is calculated</th><th>Factors</th><th class="n">tCO₂e</th><th></th></tr></thead><tbody id="how-body"></tbody></table></div>
+        </div>
+        <div class="card" id="mv-card">
+          <div class="card-h"><div class="t"><h2>Management views</h2><p>Built from approved datapoints. Filter by period, division or entity.</p></div><button class="btn sm ghost" type="button" data-toast="View exported as image and .xlsx (prototype)." data-icon="download">Export</button></div>
+          <div class="row" role="group" aria-label="View"><button class="chip" type="button" aria-pressed="true" data-mv="em">Emissions by entity</button><button class="chip" type="button" aria-pressed="false" data-mv="sc">Emissions by scope</button><button class="chip" type="button" aria-pressed="false" data-mv="en">Energy</button><button class="chip" type="button" aria-pressed="false" data-mv="dq">Data quality</button></div>
+          <div class="mv-filters" role="group" aria-label="Filters">
+            <label class="sr" for="mv-per">Period</label><select class="select" id="mv-per"><option value="FY2028">FY2028 vs FY2027</option><option value="FY2027">FY2027 (published)</option></select>
+            <label class="sr" for="mv-div">Division</label><select class="select" id="mv-div"><option value="">All divisions</option><option value="Broking">Broking</option><option value="Underwriting">Underwriting</option></select>
+            <label class="sr" for="mv-ent">Entity</label><select class="select" id="mv-ent"><option value="">All entities</option><option value="ukb">Kestrel UK Broking Ltd</option><option value="ukw">Kestrel Underwriting Ltd</option><option value="ie">Kestrel Europe DAC</option><option value="es">Kestrel Iberia SL</option><option value="nl">Kestrel Benelux BV</option><option value="grp">Group items</option></select>
+          </div>
+          <div id="mv" class="hbars"></div>
+          <div id="mv-foot"></div>
+        </div>
+      </section>
+
+      <!-- Group figures -->
+      <section id="t-group" role="tabpanel" aria-labelledby="tb-group" class="stack" hidden>
+        <div id="run-box"></div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Consolidated to group, FY2028</h2><p>Financial control, 100% of each subsidiary. Click any figure to open its calculation and inputs.</p></div>
+            <div class="row"><div class="row" role="group" aria-label="Group by"><button class="chip" type="button" aria-pressed="true" data-view="ent">By entity</button><button class="chip" type="button" aria-pressed="false" data-view="act">By activity</button></div>
+              <label class="switch" title="Shows this page exactly as the assurance provider sees it: every figure, read-only"><input type="checkbox" id="as-auditor"> Assurance provider's view</label></div></div>
+          <div class="tbl-wrap" id="view-ent"><table class="tbl"><thead><tr><th>Entity</th><th class="n">Scope 1</th><th class="n">Scope 2 (market)</th><th class="n">Scope 2 (location)</th><th class="n">Scope 3 (cat. 1, 6, 7)</th><th class="n">Energy (MWh)</th><th>Golden sources</th></tr></thead><tbody id="ent-body"></tbody></table></div>
+          <div class="tbl-wrap" id="view-act" hidden><table class="tbl"><thead><tr><th>Activity</th><th>Metric</th><th class="n">Value</th><th>Unit</th><th>Rule</th></tr></thead><tbody id="act-body"></tbody></table></div>
+          <div class="row between" style="padding:10px 20px"><div class="row"><div class="lockbar" data-icon="history">Run v12 · inputs, rules and factors stored, re-runnable</div><span id="calc-status" class="badge">Update ready</span></div><button class="btn sm" type="button" id="rerun" data-icon="refresh">Reproduce run v12</button></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Inclusions and exclusions</h2><p>Anything left out of, or added to, the group figures, with the reason and who approved it</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Entity</th><th>Treatment</th><th>Reason</th><th>Approved by</th></tr></thead><tbody>
+            <tr><td>2 duplicate meter reads, March 2028</td><td>Benelux</td><td><span class="badge">Excluded</span></td><td>The same reads were uploaded twice in the Facilities template</td><td>Niamh Byrne, 9 Feb 2029</td></tr>
+            <tr><td>Leeds site, July to December 2028</td><td>UK Broking</td><td><span class="badge">Excluded</span></td><td>Site closed when the lease ended on 30 Jun 2028</td><td>Tom Reid, 2 Feb 2029</td></tr>
+            <tr><td>Category 15, investments</td><td>Group</td><td><span class="badge">Shown separately</span></td><td>Estimated with the PCAF method (148,300 tCO₂e); reported apart from the operational total</td><td>Sarah Collins, 30 Jan 2029</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="banner info detail" data-icon="info"><div class="grow"><strong>Category 15 (investments) is estimated separately</strong><p>148,300 tCO₂e with the PCAF method, data-quality score 3.6. Shown apart from the operational total in the report.</p></div><button class="btn sm" type="button" data-trace="total">Trace the total</button></div>
+      </section>
+
+      <!-- Rules -->
+      <section id="t-rules" role="tabpanel" aria-labelledby="tb-rules" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Source allocation</h2><p>Each source fills only the disclosures and datapoints it is assigned to. Fields outside them are reported, not loaded.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Disclosure</th><th>Datapoints</th><th>Rule</th><th></th></tr></thead><tbody id="alloc-body"></tbody></table></div>
+        </div>
+        <div class="ai-panel" id="map-box"></div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Calculation rules</h2><p>Set per metric: where the data comes from, how it is calculated, which unit it reports in, the proxy if data is missing, and how it consolidates. Changes are versioned and dated.</p></div><button class="btn sm edit-only" type="button" id="rule-new" data-icon="plus">New rule</button></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Metric</th><th>Source</th><th>Method</th><th>Reporting unit</th><th>Proxy if missing</th><th>Consolidation</th><th>Version</th><th></th></tr></thead><tbody id="rules-body"></tbody></table></div>
+        </div>
+        <div class="ai-panel" id="proxy-box">
+          <div class="ai-h" data-icon="spark">Proxy suggested for missing data</div>
+          <p><strong>Kestrel Iberia, fleet fuel Q4 2028</strong> is missing. AI suggests the approved proxy for this metric from the methodology register: Q3 litres × (92 ÷ 92 days) = 3,980 litres, flagged as an estimate. It is never applied without approval.</p>
+          <div class="row"><button class="btn primary sm" type="button" id="proxy-ok">Apply as estimate</button><button class="btn sm" type="button" data-toast="Left as missing. Marta López still has the request.">Wait for the real figure</button></div>
+        </div>
+      </section>
+
+      <!-- Re-baselining -->
+      <section id="t-base" role="tabpanel" aria-labelledby="tb-base" class="stack" hidden>
+        <div class="ai-panel" id="rebase">
+          <div class="ai-h" data-icon="spark">Structural change detected</div>
+          <p><strong>Kestrel acquired 60% of Kestrel Nordic AB (Sweden) on 1 Oct 2028.</strong> Its emissions add 6.2% to the 2025 base year, above the 5% re-baselining threshold. AI proposes adjusting the base year and the comparatives so the trend stays like-for-like. Nothing changes until it is approved.</p>
+          <div class="row"><button class="btn primary sm" type="button" id="rebase-btn">Review the re-baseline</button><span class="muted" style="font-size:12.5px">Takes effect only when an Approver approves it</span></div>
+        </div>
+        <p class="detail muted" style="font-size:12px">The 5% significance threshold is a placeholder until Kestrel’s re-baselining policy is agreed. Roles follow Users and roles: a Reviewer or Owner records a restatement; it takes effect only when an Approver approves it, and nobody approves their own entry (FR-025, FR-052).</p>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Baselines and restatements</h2><p>Earlier figures are never overwritten. Takes effect only when an Approver approves it. Click a row for the figures.</p></div>
+            <div class="row"><button class="btn sm" type="button" id="rest-report" data-icon="file">Restatement report</button><button class="btn sm edit-only" type="button" id="rest-new" data-icon="plus">Record a restatement</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>What</th><th>Reason</th><th>Periods and outputs affected</th><th>Recorded by</th><th>Approved by (Approver role)</th><th>Status</th></tr></thead><tbody id="rest-body"></tbody></table></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Base year 2025</h2><p>Each version kept, with its reason</p></div></div>
+            <ul class="hist" id="base-hist"></ul>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Prior submissions</h2><p>Kept exactly as submitted, read-only</p></div></div>
+            <div class="list"><div class="list-item"><span class="ic-box">%LOCK%</span><div class="grow"><strong>FY2027 report</strong><p>Published 28 Jun 2028 · locked</p></div><button class="btn sm" type="button" id="prior-27">View as submitted</button></div></div>
+            <p class="detail muted" style="font-size:12px;margin-top:8px">Dashboards show the restated figure for the same reporting year; the original stays in the submission.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scope 2 and 3 set-up -->
+      <section id="t-e1" role="tabpanel" aria-labelledby="tb-e1" class="stack" hidden>
+        <div class="g2">
+          <div class="card pad-0 with-out">
+            <div class="card-h"><div class="t"><h2>Scope 2 market-based instruments</h2><p>Contracts and certificates that lower the market-based figure</p></div><button class="btn sm edit-only" type="button" id="instr-add" data-icon="plus">Add</button></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Instrument</th><th>Site</th><th class="n">MWh</th><th>Evidence</th></tr></thead><tbody id="instr-body"></tbody></table></div>
+            <p class="detail muted" style="font-size:12px;padding:10px 20px">Electricity without an instrument uses the residual mix factor for its country, from the <a href="factors.html">factor library</a>.</p>
+            <div class="out-line" id="out-s2"><strong>Produces</strong><span class="code">E1-6</span> Gross Scope 2, market-based: <button class="trace-link" type="button" data-trace="s2m">418</button> tCO₂e</div>
+          </div>
+          <div class="card pad-0 with-out">
+            <div class="card-h"><div class="t"><h2>Scope 3 categories</h2><p>Switch on a category to collect and calculate it</p></div><div class="row edit-only"><button class="btn sm" type="button" id="s3-add" data-icon="plus">Category</button><button class="btn sm" type="button" id="s3-field" data-icon="plus">Data field</button></div></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Method</th><th></th></tr></thead><tbody id="s3-body"></tbody></table></div>
+            <div class="out-line" id="out-s3"><strong>Produces</strong><span class="code">E1-6</span> Gross Scope 3, by category: 21,552 tCO₂e (categories 1, 6 and 7). Category 15 is reported separately.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Calculation report for the assurance provider</h2><p>One file with every E1-5 and E1-6 figure: inputs, conversions, factors, method, estimates and approvals</p></div>
+            <div class="row"><button class="btn" type="button" id="calc-report" data-icon="eye">Preview the file</button><button class="btn" type="button" data-toast="calculation-report-FY2028-v12.xlsx downloaded (prototype)." data-icon="download">Excel</button><button class="btn" type="button" data-toast="calculation-report-FY2028-v12.pdf downloaded (prototype)." data-icon="download">PDF</button></div></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, icon = UI.icon, Store = UI.Store, D = UI.D, esc = UI.esc;
+  document.querySelectorAll('.ic-box').forEach(function (b) { if (b.innerHTML === '%LOCK%') b.innerHTML = icon('lock'); });
+
+  /* ---------- Group figures: dummy FY2028 results (tCO₂e, MWh). Factors are illustrative. ---------- */
+  var COLS = [['s1', 'Scope 1', 'tCO₂e'], ['s2m', 'Scope 2 (market)', 'tCO₂e'], ['s2l', 'Scope 2 (location)', 'tCO₂e'], ['s3', 'Scope 3 (cat. 1, 6, 7)', 'tCO₂e'], ['en', 'Energy', 'MWh']];
+  var ENT = [
+    { id: 'grp', name: 'Kestrel Insurance Group Ltd (group items)', short: 'Group', v: [0, 0, 0, 6210, 0], gs: ['nzc'] },
+    { id: 'ukb', name: 'Kestrel UK Broking Ltd', short: 'UK Broking', v: [238, 214, 612, 9840, 3910], gs: ['fac', 'nzc'], ef: 0.207, cert: 940, country: 'United Kingdom' },
+    { id: 'ukw', name: 'Kestrel Underwriting Ltd', short: 'Underwriting', v: [41, 61, 178, 1880, 1020], gs: ['fac', 'nzc'], ef: 0.207, cert: 0, country: 'United Kingdom' },
+    { id: 'ie', name: 'Kestrel Europe DAC (Ireland)', short: 'Europe DAC', v: [72, 88, 236, 2140, 1410], gs: ['fac', 'nzc'], ef: 0.290, cert: 310, country: 'Ireland' },
+    { id: 'es', name: 'Kestrel Iberia SL (Spain)', short: 'Iberia', v: [33, 31, 104, 760, 590], gs: ['fac', 'nzc'], ef: 0.150, cert: 205, country: 'Spain', manual: 'Q4 fleet fuel entered on the manual form' },
+    { id: 'nl', name: 'Kestrel Benelux BV (Netherlands)', short: 'Benelux', v: [28, 24, 106, 722, 603], gs: ['fac', 'nzc'], ef: 0.330, cert: 0, country: 'Netherlands', m3: true }
+  ];
+  /* Golden sources, as named on Data sources (sources.html): which system each figure is loaded from. */
+  var GS = { fac: ['Facilities utility bills', 'Scope 1 and 2 activity data, energy'], nzc: ['Salesforce Net Zero Cloud', 'Scope 3 categories 1, 6 and 7'] };
+  function gsList(e) { return '<div class="gs-list">' + e.gs.map(function (k) { return '<a href="sources.html#t-sys" title="' + GS[k][1] + '">' + GS[k][0] + '</a>'; }).join('') + '</div>'; }
+  function gsOf(e, i) { return GS[i === 3 ? 'nzc' : 'fac'][0]; }
+  var TOT = [412, 418, 1236, 21552, 7533], TRACE_TOT = { 0: 's1', 1: 's2m', 2: 's2l' };
+  var ACT = [['Natural gas', 'Scope 1', 286, 'tCO₂e', 'kWh × fuel factor'], ['Fleet fuel', 'Scope 1', 118, 'tCO₂e', 'Litres × fuel factor'], ['Refrigerant top-ups', 'Scope 1', 8, 'tCO₂e', 'kg × GWP'], ['Electricity', 'Scope 2 (market)', 418, 'tCO₂e', '(kWh − certified kWh) × residual mix'], ['Electricity', 'Scope 2 (location)', 1236, 'tCO₂e', 'kWh × grid factor'], ['Purchased goods and services (cat. 1)', 'Scope 3', 11872, 'tCO₂e', 'Net Zero Cloud export'], ['Business travel (cat. 6)', 'Scope 3', 6210, 'tCO₂e', 'Net Zero Cloud export'], ['Employee commuting (cat. 7)', 'Scope 3', 3470, 'tCO₂e', 'Net Zero Cloud export'], ['Electricity', 'Energy', 5970, 'MWh', 'Unit conversion only'], ['Natural gas', 'Energy', 1563, 'MWh', 'Unit conversion only']];
+  function f(n) { return UI.fmt(Math.round(n)); }
+  function renderGroup() {
+    document.getElementById('ent-body').innerHTML = ENT.map(function (e) {
+      return '<tr><td>' + e.name + '</td>' + e.v.map(function (v, i) { return '<td class="n fig" data-dd="' + e.id + '|' + i + '" tabindex="0">' + f(v) + '</td>'; }).join('') + '<td>' + gsList(e) + '</td></tr>';
+    }).join('') + '<tr class="total"><td>Group total</td>' + TOT.map(function (v, i) { return TRACE_TOT[i] ? '<td class="n fig" data-trace="' + TRACE_TOT[i] + '">' + f(v) + '</td>' : '<td class="n fig" data-dd="total|' + i + '" tabindex="0">' + f(v) + '</td>'; }).join('') + '<td></td></tr>';
+    document.getElementById('act-body').innerHTML = ACT.map(function (a) { return '<tr><td>' + a[0] + '</td><td>' + a[1] + '</td><td class="n">' + f(a[2]) + '</td><td>' + a[3] + '</td><td>' + a[4] + '</td></tr>'; }).join('');
+  }
+
+  /* Drill-down: disclosure › metric › calculation › entity › datapoints › evidence (FR-022, FR-038). */
+  function parts(e, i) {
+    var V = e.v[i];
+    if (i === 0) { var gas = Math.round(V * 0.7), fl = V - gas, kwh = gas * 1000 / 0.18290;
+      return { rule: 'Scope 1, gas and fleet fuel · rule v3 · sum, financial control', steps: [
+        ['Natural gas', (e.m3 ? UI.fmt(Math.round(kwh / 10.55)) + ' m³ × 10.55 kWh/m³ = ' : '') + UI.fmt(Math.round(kwh)) + ' kWh × 0.18290 kgCO₂e/kWh ÷ 1,000 = ' + gas + ' t', 'DESNZ 2028, natural gas (gross CV)'],
+        ['Fleet fuel', UI.fmt(Math.round(fl * 1000 / 2.512)) + ' litres diesel × 2.512 kgCO₂e/l ÷ 1,000 = ' + fl + ' t', 'DESNZ 2028, diesel (average biofuel blend)']],
+        dps: (e.id === 'es' ? '12 meter reads and 4 fuel-card statements' : '12 meter reads and 4 fuel-card statements'), ev: 'Utility bills and fuel-card statements, FY2028' }; }
+    if (i === 1) { var kwh2 = e.v[2] * 1000 / e.ef, cert = e.cert * 1000, rm = V * 1000 / Math.max(1, (kwh2 - cert));
+      return { rule: 'Scope 2 market-based · rule v3 · sum', steps: [['Electricity', '(' + UI.fmt(Math.round(kwh2)) + ' kWh − ' + UI.fmt(cert) + ' certified kWh) × ' + rm.toFixed(4) + ' kgCO₂e/kWh ÷ 1,000 = ' + V + ' t', 'Residual mix, ' + e.country + ' 2028; certificates from the Scope 2 set-up']], dps: '12 monthly meter reads per site', ev: 'Electricity bills' + (e.cert ? ' and certificates' : '') }; }
+    if (i === 2) { var kwh3 = V * 1000 / e.ef;
+      return { rule: 'Scope 2 location-based · rule v3 · sum', steps: [['Electricity', UI.fmt(Math.round(kwh3)) + ' kWh × ' + e.ef.toFixed(3) + ' kgCO₂e/kWh ÷ 1,000 = ' + V + ' t', 'Grid average, ' + e.country + ' 2028']], dps: '12 monthly meter reads per site', ev: 'Electricity bills' }; }
+    if (i === 3) {
+      if (e.id === 'grp') return { rule: 'Scope 3 category 6 · values from the Net Zero Cloud export, with its factors', steps: [['Business travel', '6,210 t taken as exported (2,311 trips); no conversion in Circolis', 'Net Zero Cloud factors, carried with the export']], dps: '2,311 trip records', ev: 'NZC_export_FY2028.csv (run R-2029-0210)' };
+      var c1 = Math.round(V * 0.77);
+      return { rule: 'Scope 3 categories 1 and 7 · values from the Net Zero Cloud export · sum', steps: [['Purchased goods (cat. 1)', UI.fmt(c1) + ' t as exported', 'Net Zero Cloud factors'], ['Employee commuting (cat. 7)', UI.fmt(V - c1) + ' t as exported', 'Net Zero Cloud factors']], dps: 'Spend and commuting survey rows in the export', ev: 'NZC_export_FY2028.csv' }; }
+    var gasM = Math.round(e.v[0] * 0.7 * 1000 / 0.18290 / 1000);
+    return { rule: 'Energy consumption · rule v2 · unit conversion only · sum', steps: [['Electricity', UI.fmt(V - gasM) + ' MWh', 'kWh ÷ 1,000'], ['Natural gas', UI.fmt(gasM) + ' MWh' + (e.m3 ? ' (from m³ at 10.55 kWh/m³)' : ''), 'kWh ÷ 1,000']], dps: '12 monthly meter reads per site', ev: 'Utility bills' };
+  }
+  function crumbs(list) { return '<div class="crumbs-dd">' + list.map(function (c, i) { return (i ? '<span class="sep">›</span>' : '') + (c[1] ? '<a href="' + c[1] + '">' + c[0] + '</a>' : '<span class="cur">' + c[0] + '</span>'); }).join('') + '</div>'; }
+  function drill(key) {
+    var k = key.split('|'), i = +k[1], col = COLS[i], ro = document.body.classList.contains('ro');
+    var dr = i === 4 ? 'E1-5' : 'E1-6';
+    if (k[0] === 'total') {
+      UI.openDrawer({ eyebrow: 'Drill-down · ' + dr + ' · FY2028 · run v12' + (ro ? ' · read-only' : ''), title: col[1] + ', group total', sub: '<span class="strong num" style="font-size:20px">' + f(TOT[i]) + '</span> ' + col[2] + ' · sum of 6 entities, financial control', wide: true,
+        body: crumbs([[dr, 'scope.html'], [col[1]], ['Group total']]) + '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">' + col[2] + '</th><th class="n">Share</th></tr></thead><tbody>' +
+          ENT.map(function (e) { return '<tr class="clickable" data-dd="' + e.id + '|' + i + '"><td>' + e.name + '</td><td class="n">' + f(e.v[i]) + '</td><td class="n">' + (TOT[i] ? Math.round(e.v[i] / TOT[i] * 100) : 0) + '%</td></tr>'; }).join('') +
+          '</tbody></table></div><p class="muted" style="font-size:12.5px">Exclusions applied: see Inclusions and exclusions. Click an entity for its calculation.</p>' });
+      return;
+    }
+    var e = ENT.filter(function (x) { return x.id === k[0]; })[0], p = parts(e, i);
+    if (e.v[i] === 0) { UI.toast(e.short + ' has no ' + col[1] + ' (group items are travel only).'); return; }
+    UI.openDrawer({ eyebrow: 'Drill-down · ' + dr + ' · FY2028 · run v12' + (ro ? ' · read-only' : ''), title: col[1] + ', ' + e.name, sub: '<span class="strong num" style="font-size:20px">' + f(e.v[i]) + '</span> ' + col[2] + ' · part of the group total of ' + f(TOT[i]), wide: true,
+      body: crumbs([[dr, 'scope.html'], [col[1] + ' ' + f(TOT[i])], [e.short], ['Calculation']]) +
+        '<div class="stack tight"><h3>Calculation</h3><p class="muted" style="font-size:12.5px">' + p.rule + '</p>' + p.steps.map(function (s) { return '<div><strong style="font-size:13px">' + s[0] + '</strong><div class="calc-line">' + s[1] + '</div><p class="muted" style="font-size:12px">Factor: <a href="factors.html">' + s[2] + '</a></p></div>'; }).join('') + '</div>' +
+        '<div class="stack tight"><h3>Inputs</h3><div class="list">' +
+          '<div class="list-item"><span class="ic-box">' + icon('db') + '</span><div class="grow"><strong>' + p.dps + '</strong><p>Approved datapoints for ' + e.short + ', FY2028</p></div><a class="btn sm" href="collect.html">Datapoints</a></div>' +
+          '<div class="list-item"><span class="ic-box">' + icon('plug') + '</span><div class="grow"><strong>' + gsOf(e, i) + '</strong><p>Golden source' + (e.manual && i === 0 ? '; ' + e.manual : '') + '. Load run and lineage.</p></div><a class="btn sm" href="sources.html#t-runs">Load run</a></div>' +
+          '<div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>' + p.ev + '</strong><p>Evidence attached to the datapoints</p></div><a class="btn sm" href="evidence.html">Evidence</a></div>' +
+        '</div></div>' +
+        (e.id === 'nl' || e.id === 'ukb' ? '<div class="banner">' + icon('info') + '<div class="grow"><strong>Exclusion applied</strong><p>' + (e.id === 'nl' ? '2 duplicate meter reads (March 2028) removed · approved by Niamh Byrne' : 'Leeds site after 30 Jun 2028 (closed) · approved by Tom Reid') + '</p></div></div>' : '') +
+        (ro ? '<p class="muted" style="font-size:12.5px">' + icon('lock', 'sm') + ' Read-only view for the assurance provider. Every level is visible; nothing can be changed.</p>' : '') });
+  }
+
+  /* ---------- Status and run ---------- */
+  function renderStatus() {
+    var done = Store.get('calcRun', false), b = document.getElementById('calc-status');
+    b.className = 'badge ' + (done ? 'ok' : 'info'); b.textContent = done ? 'Up to date' : 'Update ready';
+    /* Flavia #66: the run button said “Run calculation” with no context. It now sits with the reason it is needed and says what it does. */
+    document.getElementById('run-box').innerHTML = done ? '' : '<div class="banner info">' + icon('refresh') + '<div class="grow"><strong>New approved datapoints since run v12</strong><p>Facilities utility bills of 12 Feb (4,826 records) and 3 manual entries. Updating recalculates the figures below.</p></div><button class="btn primary sm edit-only" type="button" id="run">' + icon('refresh', 'sm') + 'Update group figures</button></div>';
+  }
+
+  /* ---------- Rules and allocation (FR-009) ---------- */
+  var RULES = [
+    ['E1-6', 'Scope 1, gas', 'Meter reads (template upload)', 'kWh × fuel factor', 'tCO₂e', 'Floor area × benchmark', 'Sum, financial control', 'v3 · approved'],
+    ['E1-6', 'Scope 2, market-based', 'Meter reads + REGOs', '(kWh − certified kWh) × residual mix', 'tCO₂e', 'Location-based factor', 'Sum', 'v3 · approved'],
+    ['E1-6', 'Fleet fuel', 'Fuel cards, manual form', 'Litres × fuel factor', 'tCO₂e', 'Prior quarter × days', 'Sum', 'v2 · approved'],
+    ['E1-5', 'Energy consumption', 'Meter reads (template upload)', 'Unit conversion only', 'MWh', 'Floor area × benchmark', 'Sum', 'v2 · approved'],
+    ['S1-6', 'Employees', 'Workday', 'Headcount on 31 Dec', 'People', 'None (must be actual)', 'Sum by country', 'v1 · approved'],
+    ['S1-16', 'Gender pay gap', 'Workday', '(Men − women) ÷ men, hourly', '%', 'None', 'Weighted by headcount', 'v1 · approved']
+  ];
+  var ALLOC = [
+    ['Workday export (upload)', 'S1-6', 'Employees by gender, by country, by contract type; turnover', 'Headcount on 31 Dec · sum by country', 'workday'],
+    ['Workday export (upload)', 'S1-16', 'Gender pay gap; annual total remuneration ratio', '(Men − women) ÷ men · weighted by headcount', ''],
+    ['Facilities utility bills (upload)', 'E1-5, E1-6', 'Energy by site and fuel; Scope 1 and 2 activity data', 'kWh × factor · sum, financial control', ''],
+    ['Net Zero Cloud export (upload)', 'E1-6', 'Scope 3 categories 1, 6 and 7', 'Values as exported, with NZC factors · sum', ''],
+    ['NetSuite (finance upload)', 'E1-6', 'Net revenue for the GHG intensity ratio', 'Total tCO₂e ÷ net revenue · group only', ''],
+    ['Fuel cards, manual form', 'E1-6', 'Fleet fuel litres by entity', 'Litres × fuel factor · sum', '']
+  ];
+  function renderRules() {
+    var extra = Store.get('rulesExtra', []);
+    document.getElementById('rules-body').innerHTML = RULES.concat(extra).map(function (r, i) {
+      var v = /approved/.test(r[7]) ? r[7] : '<span class="badge info">' + r[7] + '</span>';
+      return '<tr><td><span class="code">' + r[0] + '</span> ' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + v + '</td><td class="n"><button class="btn ai sm" type="button" data-explain="' + i + '">' + icon('spark', 'sm') + 'Explain</button></td></tr>';
+    }).join('');
+    var mapped = Store.get('mapAI', '');
+    document.getElementById('alloc-body').innerHTML = ALLOC.concat(extra.map(function (r) { return [r[2], r[0], r[1], r[3] + ' · ' + r[6], '']; }))
+      .concat(mapped === 'ok' ? [['Workday export (upload)', 'S1-6', 'Contract_Type → permanent and temporary employees by gender', 'Headcount on 31 Dec · accepted AI mapping', '']] : [])
+      .map(function (a) { return '<tr><td>' + a[0] + '</td><td><span class="code">' + a[1] + '</span></td><td>' + a[2] + '</td><td>' + a[3] + '</td><td class="n">' + (a[4] ? '<button class="btn sm" type="button" data-alloc-test="' + a[4] + '">Test an upload</button>' : '') + '</td></tr>'; }).join('');
+    var mb = document.getElementById('map-box');
+    mb.innerHTML = mapped === 'ok' ? '<div class="ai-h">' + icon('check', 'sm') + 'Mapping accepted</div><p>Workday field “Contract_Type” now fills S1-6 permanent and temporary employees by gender. Logged with the model version (mapping model 2028.4), the suggestion and who accepted it.</p>' :
+      mapped === 'no' ? '<div class="ai-h">' + icon('x', 'sm') + 'Mapping rejected</div><p>“Contract_Type” stays unmapped and is not loaded. Logged with the model version and who rejected it.</p>' :
+      '<div class="ai-h">' + icon('spark', 'sm') + 'Mapping suggested <span class="ai-tag" style="margin-left:auto">92% confidence</span></div><p>Workday field <strong>“Contract_Type”</strong> (values: Permanent, Fixed-term) looks like S1-6 <strong>permanent and temporary employees by gender</strong>. It is not loaded until a person confirms.</p><div class="row"><button class="btn primary sm" type="button" id="map-ok">Accept mapping</button><button class="btn sm" type="button" id="map-no">Reject</button></div>';
+  }
+
+  /* ---------- Re-baselining and restatements (FR-025, FR-061, FR-070) ---------- */
+  var REST = {
+    r2: { date: '9 Jan 2029', what: 'FY2027 Scope 2 market-based restated: 602 t (was 655 t)', why: 'Supplier issued a corrected fuel-mix disclosure', aff: 'FY2027 · E1-6 comparatives, dashboard', by: 'Aisha Khan', byRole: 'Reviewer', appr: 'Daniel Moore',
+      rows: [['UK Broking', 336, 301], ['Underwriting', 92, 84], ['Europe DAC', 121, 117], ['Iberia', 58, 54], ['Benelux', 48, 46]], metric: 'Scope 2 (market), FY2027, tCO₂e', sum: ['Scope 2 (market), FY2027', 655, 602] },
+    r3: { date: '14 Mar 2028', what: 'Kestrel Re Malta disposed: removed from the 2025 base year', why: 'Disposal on 1 Feb 2028', aff: 'Base year 2025 · E1-4 targets, E1-6', by: 'Sarah Collins', byRole: 'Owner', appr: 'Daniel Moore',
+      rows: [['Kestrel Re Malta, Scope 1', 41, 0], ['Kestrel Re Malta, Scope 2 (market)', 88, 0], ['Kestrel Re Malta, Scope 3', 400, 0], ['Base year 2025, total', 23140, 22611]], metric: 'Base year 2025, tCO₂e', sum: ['Base year 2025, total', 23140, 22611] },
+    r1: { date: D.TENANT.today, what: 'Base year 2025 and FY2026–27 comparatives re-baselined (+6.2%)', why: 'Acquisition of Kestrel Nordic AB, 1 Oct 2028', aff: 'Base year 2025, FY2026, FY2027 · E1-4 targets, E1-6, SECR, Carbon Reduction Plan', by: 'Circolis', byRole: 'Proposed on detection', appr: 'Sarah Collins',
+      rows: [['Base year 2025', 22611, 24013], ['FY2026 comparative', 22940, 24310], ['FY2027 comparative', 22180, 23505]], metric: 'Scope 1 + 2 + 3 (cat. 1, 6, 7), tCO₂e', sum: ['Base year 2025', 22611, 24013] }
+  };
+  function renderRest() {
+    var st = Store.get('rebased', false), est = Store.get('rebaseEst', '');
+    var extra = Store.get('restExtra', []);
+    var who = function (n, role) { return '<span class="who">' + n + (role ? '<span class="sub">' + role + '</span>' : '') + '</span>'; };
+    var row = function (id, r, status) { return '<tr class="clickable" data-rest="' + id + '"><td class="num">' + r.date + '</td><td>' + r.what + '</td><td>' + r.why + '</td><td>' + r.aff + '</td><td>' + who(r.by, r.byRole) + '</td><td>' + (r.appr ? who(r.appr, 'Approver') : who('—', r.apprTo ? 'Asked: ' + r.apprTo : '')) + '</td><td>' + status + '</td></tr>'; };
+    var html = extra.map(function (r, i) { return row('x' + i, r, r.ok ? '<span class="badge ok">Approved</span>' : '<span class="badge info">Waiting for approval</span> <button class="btn sm edit-only" type="button" data-rest-ok="' + i + '">Approve as ' + r.apprTo + '</button>'); }).join('');
+    if (st === true) html += row('r1', REST.r1, '<span class="badge ok">Approved</span>');
+    if (st === 'rejected') html += '<tr><td class="num">' + D.TENANT.today + '</td><td>Proposed re-baseline for Kestrel Nordic AB</td><td>Rejected at review</td><td>None: figures unchanged</td><td>' + who('Circolis', 'Proposed on detection') + '</td><td>' + who('Sarah Collins', 'Approver, rejected it') + '</td><td><span class="badge">Rejected · not applied</span></td></tr>';
+    html += row('r2', REST.r2, '<span class="badge ok">Approved</span>') + row('r3', REST.r3, '<span class="badge ok">Approved</span>');
+    document.getElementById('rest-body').innerHTML = html;
+    var rb = document.getElementById('rebase');
+    if (st === true && rb) rb.innerHTML = '<div class="ai-h">' + icon('check', 'sm') + 'Re-baseline approved</div><p>Base year 2025 is now ' + (est === 'ok' ? '24,155' : '24,013') + ' tCO₂e (was 22,611)' + (est === 'ok' ? ', including the accepted AI estimate of 142 t for Nordic business travel' : '') + '. The original figures are kept read-only.</p>';
+    if (st === 'rejected' && rb) rb.innerHTML = '<div class="ai-h">' + icon('x', 'sm') + 'Re-baseline rejected</div><p>Nothing was applied. Base year 2025 stays at 22,611 tCO₂e.</p>';
+    document.getElementById('base-count').hidden = st === true || st === 'rejected';
+    document.getElementById('base-hist').innerHTML = (st === true ? '<li><strong>v3 · ' + (est === 'ok' ? '24,155' : '24,013') + ' t</strong> · ' + D.TENANT.today + ' · acquisition of Kestrel Nordic AB</li>' : '') +
+      '<li><strong>v2 · 22,611 t</strong> · 14 Mar 2028 · disposal of Kestrel Re Malta</li><li><strong>v1 · 23,140 t</strong> · 20 Mar 2026 · base year set</li>';
+  }
+  function openRest(id) {
+    var r = id.charAt(0) === 'x' ? Store.get('restExtra', [])[+id.slice(1)] : REST[id];
+    if (!r) return;
+    UI.openDrawer({ eyebrow: 'Restatement · ' + r.date, title: r.what, sub: r.why, wide: true,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + r.metric + '</th><th class="n">Original</th><th class="n">Restated</th><th class="n">Change</th></tr></thead><tbody>' +
+        r.rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="n">' + f(x[1]) + '</td><td class="n">' + f(x[2]) + '</td><td class="n">' + (x[2] - x[1] > 0 ? '+' : '') + f(x[2] - x[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div class="trace"><div class="box"><div class="kv"><span>Periods and outputs affected</span><span>' + r.aff + '</span></div><div class="kv"><span>Recorded by</span><span>' + r.by + (r.byRole ? ' · ' + r.byRole : '') + '</span></div><div class="kv"><span>Approved by</span><span>' + (r.appr ? r.appr + ' · Approver' : 'Waiting for ' + (r.apprTo || 'an Approver')) + '</span></div></div></div>' +
+        '<p class="muted" style="font-size:12.5px">The original values stay retrievable in the prior submission and the audit trail.</p>' });
+  }
+
+  /* ---------- Scope 2 instruments and Scope 3 categories (FR-065, FR-066) ---------- */
+  var INSTR = [['REGO-backed tariff', 'London HQ', 940, 'RG-2028-55183'], ['Green tariff (GO certificates)', 'Dublin office', 310, 'GO-IE-2028-118'], ['Supplier-specific factor', 'Madrid office', 205, 'Supplier fuel mix 2028']];
+  function renderInstr() { document.getElementById('instr-body').innerHTML = INSTR.concat(Store.get('instrExtra', [])).map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="n">' + f(r[2]) + '</td><td><a href="evidence.html">' + esc(r[3]) + '</a></td></tr>'; }).join(''); }
+  var S3 = [['1 Purchased goods and services', 'Net Zero Cloud export, with its factors', true], ['2 Capital goods', 'Spend-based', false], ['3 Fuel and energy related', 'Average-data', true], ['5 Waste', 'Waste-type', false], ['6 Business travel', 'Net Zero Cloud export, with its factors', true], ['7 Employee commuting', 'Net Zero Cloud export, with its factors', true], ['15 Investments', 'PCAF, estimate', true]];
+  var S3_MORE = ['4 Upstream transportation and distribution', '8 Upstream leased assets', '9 Downstream transportation and distribution', '10 Processing of sold products', '11 Use of sold products', '12 End-of-life treatment of sold products', '13 Downstream leased assets', '14 Franchises'];
+  function s3All() { return S3.concat(Store.get('s3extra', []).map(function (n) { return [n, 'Spend-based (to confirm)', true]; })); }
+  function renderS3() {
+    var on = Store.get('s3on', {});
+    document.getElementById('s3-body').innerHTML = s3All().map(function (c, i) { var v = on[i] !== undefined ? on[i] : c[2]; return '<tr><td>' + c[0] + '</td><td>' + c[1] + '</td><td><label class="switch"><input type="checkbox" data-s3="' + i + '"' + (v ? ' checked' : '') + ' aria-label="Include category ' + c[0] + '"></label></td></tr>'; }).join('');
+  }
+  function sel(id, opts, val) { return '<select class="select" id="' + id + '">' + opts.map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>'; }
+  function v(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+
+  /* ---------- Metrics dashboard (FR-019): standard management views, moved here from the progress dashboard ----------
+     [Scope 1, Scope 2 market, Scope 3 cat. 1, 6, 7] tCO₂e by entity. FY2028 is the group-figure table above, so both agree;
+     FY2027 is the published year as restated. MWh by entity; data-quality score. Dummy, reconciles to approved E1-6. */
+  document.getElementById('mx-year').textContent = 'Reporting year ' + UI.cycleFy().slice(2);
+  var EM = { FY2028: {}, FY2027: { ukb: [210, 300, 10540], ukw: [44, 70, 2026], ie: [90, 120, 2210], es: [75, 60, 770], nl: [36, 52, 734], grp: [0, 0, 6820] } };
+  var EN = { FY2028: {}, FY2027: { ukb: 4100, ukw: 1080, ie: 1460, es: 610, nl: 640 } };
+  ENT.slice(1).concat(ENT[0]).forEach(function (e) { EM.FY2028[e.id] = [e.v[0], e.v[1], e.v[3]]; if (e.v[4]) EN.FY2028[e.id] = e.v[4]; });
+  var E1_6 = { FY2028: [412, 418, 21552], FY2027: [455, 602, 23100] };   // approved E1-6 totals (FY2027 as restated)
+  var DQ = { ukb: 88, ukw: 91, ie: 82, es: 64, nl: 79 };
+  var EST = { es: 'Includes an estimate: Q4 fleet fuel (proxy M-07)', grp: 'Category 15, shown separately, is a full estimate (M-04)' };
+  var DIV = { ukb: 'Broking', ie: 'Broking', es: 'Broking', nl: 'Broking', ukw: 'Underwriting', grp: '' };
+  var NAME = { ukb: 'UK Broking', ukw: 'Underwriting', ie: 'Europe DAC', es: 'Iberia', nl: 'Benelux', grp: 'Group items (travel)' };
+  /* How each E1-6 figure is calculated. Activity values come from ACT (group figures), so the rows add up to the KPIs above. */
+  function renderHow() {
+    var act = function (name, scope) { return ACT.filter(function (a) { return a[0] === name && a[1] === scope; })[0][2]; };
+    var gas = act('Natural gas', 'Scope 1'), fleet = act('Fleet fuel', 'Scope 1'), refr = act('Refrigerant top-ups', 'Scope 1');
+    var c1 = act('Purchased goods and services (cat. 1)', 'Scope 3'), c6 = act('Business travel (cat. 6)', 'Scope 3'), c7 = act('Employee commuting (cat. 7)', 'Scope 3');
+    var mwh = act('Electricity', 'Energy');
+    var R = [
+      ['Gross Scope 1', 'Natural gas ' + f(gas) + ' t · fleet fuel ' + f(fleet) + ' t · refrigerant top-ups ' + f(refr) + ' t', 'kWh of gas × fuel factor; litres of diesel × fuel factor; kg of refrigerant × its global warming potential', 'DESNZ 2028; IPCC AR4 GWPs', TOT[0], 'total|0'],
+      ['Gross Scope 2, location-based', 'Electricity used at every site: ' + f(mwh) + ' MWh', 'kWh × the average grid factor of the site’s country', 'DESNZ 2028 (UK); national grid factors (EU)', TOT[2], 'total|2'],
+      ['Gross Scope 2, market-based', 'The same electricity, after certified renewable supply (REGOs, guarantees of origin)', '(kWh − certified kWh) × residual mix factor of the country', 'AIB residual mix 2028; supplier fuel mix', TOT[1], 'total|1'],
+      ['Gross Scope 3, categories 1, 6 and 7', 'Purchased goods ' + f(c1) + ' t · business travel ' + f(c6) + ' t · employee commuting ' + f(c7) + ' t', 'Values from the yearly Net Zero Cloud export, with its factors; mapped to entities in Circolis', 'Net Zero Cloud', TOT[3], 'total|3']
+    ];
+    document.getElementById('how-body').innerHTML = R.map(function (r) {
+      return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td class="n"><strong>' + f(r[4]) + '</strong></td><td class="n"><button class="btn sm" type="button" data-dd="' + r[5] + '">See calculation</button></td></tr>';
+    }).join('') + '<tr class="total"><td colspan="4">Total GHG emissions (Scope 1 + Scope 2 market-based + Scope 3) <span class="sub">Category 15 (investments, 148,300 t, PCAF estimate) is reported separately</span></td><td class="n">' + f(TOT[0] + TOT[1] + TOT[3]) + '</td><td></td></tr>';
+  }
+  function renderKpis() {
+    var cur = E1_6.FY2028, prev = E1_6.FY2027, tot = cur[0] + cur[1] + cur[2], ptot = prev[0] + prev[1] + prev[2];
+    var d = function (a, b) { var x = Math.round((a - b) / b * 1000) / 10; return '<span class="delta ' + (x <= 0 ? 'good' : 'bad') + '">' + (x > 0 ? '+' : '−') + Math.abs(x) + '%</span>'; };
+    var K = [['Gross Scope 1', '<button class="trace-link" type="button" data-trace="s1">' + f(cur[0]) + '</button>', d(cur[0], prev[0])],
+      ['Gross Scope 2, market-based', '<button class="trace-link" type="button" data-trace="s2m">' + f(cur[1]) + '</button>', d(cur[1], prev[1])],
+      ['Gross Scope 3 (cat. 1, 6, 7)', f(cur[2]), d(cur[2], prev[2])],
+      ['Total GHG emissions', f(tot), d(tot, ptot)]];
+    document.getElementById('mx-kpis').innerHTML = K.map(function (k) { return '<div class="card"><div class="kpi"><span class="label">' + k[0] + '</span><span class="v">' + k[1] + ' <small>tCO₂e</small></span><span class="d">' + k[2] + ' vs FY2027 · <span class="code">E1-6</span></span></div></div>'; }).join('');
+  }
+  var view = 'em';
+  function mvSel() {
+    var per = document.getElementById('mv-per').value, ent = document.getElementById('mv-ent').value, div = document.getElementById('mv-div').value;
+    var ids = Object.keys(EM.FY2028).filter(function (id) { return (!ent || id === ent) && (!div || DIV[id] === div); });
+    return { per: per, prev: per === 'FY2028' ? 'FY2027' : null, ids: ids, all: !ent && !div };
+  }
+  function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
+  /* r = [label, value, period, quality note, low quality]. An estimate gets a neutral “Estimate” tag; a low score is amber (needs attention). */
+  function bars(list, unit, prevList) {
+    var max = Math.max.apply(null, list.map(function (r) { return r[1]; }).concat(prevList ? prevList.map(function (r) { return r[1]; }) : [1]));
+    return list.map(function (r, i) {
+      var pv = prevList && prevList[i], d = pv && pv[1] ? Math.round((r[1] - pv[1]) / pv[1] * 1000) / 10 : null;
+      return '<div class="hbar"><span>' + r[0] + '</span><div class="pair">' + (pv ? '<div class="b prev"><span class="fill" style="width:' + Math.round(pv[1] / max * 60) + '%"></span><em>' + pv[2] + ' · ' + pv[1].toLocaleString('en-GB') + '</em></div>' : '') +
+        '<div class="b"><span class="fill" style="width:' + Math.round(r[1] / max * 60) + '%"></span><strong>' + r[1].toLocaleString('en-GB') + '</strong> <em>' + unit + (d !== null ? ' · <span class="delta ' + (d <= 0 ? 'good' : 'bad') + '">' + (d > 0 ? '+' : '') + d + '%</span>' : '') + '</em>' +
+        (r[3] ? ' <span class="badge' + (r[4] ? ' warn' : '') + '" data-flag title="' + r[3] + '">' + (r[4] ? 'Below 70' : 'Estimate') + '</span>' : '') + '</div></div></div>';
+    }).join('');
+  }
+  function draw() {
+    var s = mvSel(), el = document.getElementById('mv'), foot = '';
+    if (view === 'em' || view === 'sc') {
+      var cur = EM[s.per], prev = s.prev && EM[s.prev];
+      if (view === 'em') {
+        el.innerHTML = bars(s.ids.map(function (id) { return [NAME[id], sum(cur[id]), s.per, EST[id] && s.per === 'FY2028' ? EST[id] : '']; }), 't', prev && s.ids.map(function (id) { return [NAME[id], sum(prev[id]), s.prev]; }));
+      } else {
+        var sc = function (y) { return [0, 1, 2].map(function (k) { return sum(s.ids.map(function (id) { return y[id][k]; })); }); };
+        var c = sc(cur), p = prev && sc(prev), L = ['Scope 1', 'Scope 2 (market)', 'Scope 3 (cat. 1, 6, 7)'];
+        el.innerHTML = bars(c.map(function (v, k) { return [L[k], v, s.per, k === 0 && s.per === 'FY2028' && s.ids.indexOf('es') >= 0 ? EST.es : '']; }), 't', p && p.map(function (v, k) { return [L[k], v, s.prev]; }));
+      }
+      var tot = sum(s.ids.map(function (id) { return sum(cur[id]); }));
+      if (s.all) { var ok = tot === sum(E1_6[s.per]); foot = '<p class="muted" style="font-size:12.5px;margin-top:8px">' + (ok ? '<span class="badge ok">Reconciles</span> ' : '<span class="badge bad">Does not reconcile</span> ') + 'Total ' + tot.toLocaleString('en-GB') + ' t = approved E1-6 for ' + s.per + ' (' + sum(E1_6[s.per]).toLocaleString('en-GB') + ' t)' + (s.per === 'FY2027' ? ', as restated' : '') + '.</p>'; }
+      else foot = '<p class="muted" style="font-size:12.5px;margin-top:8px">Showing ' + s.ids.map(function (id) { return NAME[id]; }).join(', ') + ' only: ' + tot.toLocaleString('en-GB') + ' t.</p>';
+    } else if (view === 'en') {
+      var ids = s.ids.filter(function (id) { return EN.FY2028[id]; });
+      el.innerHTML = ids.length ? bars(ids.map(function (id) { return [NAME[id], EN[s.per][id], s.per]; }), 'MWh', s.prev && ids.map(function (id) { return [NAME[id], EN[s.prev][id], s.prev]; })) : '<p class="muted">No energy datapoints for this selection.</p>';
+      if (ids.length) foot = '<p class="muted" style="font-size:12.5px;margin-top:8px"><span class="code">E1-5</span> Energy consumption and mix.</p>';
+    } else {
+      var ids2 = s.ids.filter(function (id) { return DQ[id]; });
+      el.innerHTML = ids2.length ? bars(ids2.map(function (id) { return [NAME[id], DQ[id], s.per, DQ[id] < 70 ? (EST[id] || 'Check the datapoints') : '', DQ[id] < 70]; }), '/100') : '<p class="muted">No quality score for this selection.</p>';
+      foot = '<p class="muted" style="font-size:12.5px;margin-top:8px">Share of datapoints that are actual, approved and backed by evidence, out of 100.</p>';
+    }
+    document.getElementById('mv-foot').innerHTML = foot;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mv]'); if (!b) return;
+    document.querySelectorAll('[data-mv]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    view = b.getAttribute('data-mv'); draw();
+  });
+  document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.mv-filters')) draw(); });
+
+  renderStatus(); renderGroup(); renderRules(); renderRest(); renderInstr(); renderS3(); renderKpis(); renderHow(); draw();
+
+  /* ---------- Events ---------- */
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'as-auditor') {
+      document.body.classList.toggle('ro', e.target.checked);
+      document.getElementById('ro-note').innerHTML = e.target.checked ? '<div class="banner info">' + icon('lock') + '<div class="grow"><strong>Viewing as the assurance provider</strong><p>Every level of every figure is visible, read-only. Running, rules and restatements are hidden.</p></div></div>' : '';
+      UI.log('Calculation', e.target.checked ? 'Opened the read-only assurance view' : 'Left the read-only assurance view', 'FY2028 run v12');
+      return;
+    }
+    var s = e.target.closest('[data-s3]'); if (!s) return;
+    var on = Store.get('s3on', {}); on[s.getAttribute('data-s3')] = s.checked; Store.set('s3on', on);
+    var name = s3All()[+s.getAttribute('data-s3')][0];
+    UI.log('Calculation', (s.checked ? 'Added' : 'Removed') + ' Scope 3 category ' + name, s.checked ? 'Data requests created for the owners' : '');
+    UI.toast((s.checked ? 'Category added: ' : 'Category removed: ') + name + '.');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-dd]')) drill(e.target.closest('[data-dd]').getAttribute('data-dd')); });
+  document.addEventListener('click', function (e) {
+    var dd = e.target.closest('[data-dd]');
+    if (dd) { drill(dd.getAttribute('data-dd')); return; }
+    var vw = e.target.closest('[data-view]');
+    if (vw) { var k = vw.getAttribute('data-view'); document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', b === vw ? 'true' : 'false'); }); document.getElementById('view-ent').hidden = k !== 'ent'; document.getElementById('view-act').hidden = k !== 'act'; return; }
+    if (e.target.closest('#run')) {
+      var steps = ['Collect approved inputs (4,826 + 3 records)', 'Normalise units: 312 records in m³ and therms converted to kWh; litres and kWh to tCO₂e', 'Align periods: all 6 entities report on the calendar year', 'Apply 6 rules with factor set DESNZ 2028', 'Consolidate 6 entities to group, by entity, site and activity', 'Store run v12 so it can be re-run exactly'];
+      var el = UI.openModal({ eyebrow: 'Calculation', title: 'Running the group calculation', body: '<ol class="run" id="crun"></ol>', foot: '<button class="btn primary" type="button" data-close id="crun-ok" disabled>Done</button>' });
+      var i = 0;
+      (function tick() {
+        el.querySelector('#crun').innerHTML = steps.map(function (s, j) { return '<li class="' + (j < i ? 'done' : j === i ? 'doing' : '') + '"><span class="dot">' + (j < i ? icon('check') : '') + '</span><div><strong>' + s + '</strong></div></li>'; }).join('');
+        if (i < steps.length) { i++; setTimeout(tick, 320); }
+        else { el.querySelector('#crun-ok').disabled = false; Store.set('calcRun', true); UI.log('Calculation', 'Ran the group calculation (run v12)', '6 entities consolidated; Scope 1 412 t, Scope 2 market 418 t'); renderStatus(); UI.rebuild(); }
+      })();
+      return;
+    }
+    if (e.target.closest('#rerun')) {
+      var M = [['Scope 1', '412 t'], ['Scope 2 (market)', '418 t'], ['Scope 2 (location)', '1,236 t'], ['Scope 3 (cat. 1, 6, 7)', '21,552 t'], ['Energy', '7,533 MWh']];
+      UI.openModal({ eyebrow: 'Reproducibility check', title: 'Run v12 reproduced from the stored source extracts', sub: 'Same inputs, rules and factors. 42 metrics compared.', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Metric</th><th class="n">Stored run v12</th><th class="n">Reproduced</th><th>Result</th></tr></thead><tbody>' + M.map(function (m) { return '<tr><td>' + m[0] + '</td><td class="n">' + m[1] + '</td><td class="n">' + m[1] + '</td><td><span class="badge ok">Identical</span></td></tr>'; }).join('') + '</tbody></table></div><p class="muted" style="font-size:12.5px">42 of 42 metrics identical. Fingerprint of the result set matches run v12.</p>',
+        foot: '<button class="btn primary" type="button" data-close>Close</button>' });
+      UI.log('Calculation', 'Reproduced run v12 from the stored source extracts', '42 of 42 metrics identical');
+      return;
+    }
+    if (e.target.closest('#proxy-ok')) {
+      UI.log('Calculation', 'Applied a proxy for Iberia fleet fuel Q4 2028', '3,980 litres, flagged as estimate; approval requested from Daniel Moore (Approver)', 'Sarah Collins');
+      document.getElementById('proxy-box').innerHTML = '<div class="ai-h">' + icon('check', 'sm') + 'Estimate applied, waiting for approval</div><p>3,980 litres, flagged as an estimate with method “prior quarter × days”. Daniel Moore (Approver) has an approval request.</p>';
+      UI.toast('Proxy applied as an estimate. Approval requested.'); return;
+    }
+    var at = e.target.closest('[data-alloc-test]');
+    if (at) {
+      UI.openModal({ eyebrow: 'Test upload · Workday (HR feed)', title: 'Workday_FY2028_export.csv', sub: '14 columns, 2,412 rows. Assigned to S1-6 and S1-16 only.', wide: true,
+        body: '<div class="stack tight"><h3>Loaded</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Field</th><th>Datapoint</th></tr></thead><tbody><tr><td>Gender, Country, Status</td><td><span class="code">S1-6</span> employees by gender and by country</td></tr><tr><td>Leavers_FY</td><td><span class="code">S1-6</span> turnover</td></tr><tr><td>Hourly_Pay, Gender</td><td><span class="code">S1-16</span> gender pay gap</td></tr><tr><td>Total_Comp</td><td><span class="code">S1-16</span> annual total remuneration ratio</td></tr></tbody></table></div></div>' +
+          '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Not loaded: outside the assigned disclosures</strong><p>“Training_Hours” belongs to S1-13, which this source is not assigned to.</p></div></div>' +
+          '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Not loaded: unmapped fields</strong><p>“Cost_Centre_Code” and “Manager_ID” have no datapoint. Listed in the upload report; nothing loaded for them.</p></div></div>',
+        foot: '<button class="btn" type="button" data-toast="Upload report downloaded (prototype).">Download report</button><button class="btn primary" type="button" data-close>Close</button>' });
+      UI.log('Calculation', 'Test upload of the Workday export', 'Loaded S1-6 and S1-16 only; 1 field outside the assigned disclosures and 2 unmapped fields not loaded');
+      return;
+    }
+    if (e.target.closest('#map-ok') || e.target.closest('#map-no')) {
+      var ok = !!e.target.closest('#map-ok'); Store.set('mapAI', ok ? 'ok' : 'no');
+      UI.log('Calculation', (ok ? 'Accepted' : 'Rejected') + ' an AI mapping: Workday “Contract_Type” → S1-6', 'Model: mapping model 2028.4; confidence 92%; ' + (ok ? 'accepted' : 'rejected') + ' by ' + D.USER.name);
+      renderRules(); UI.toast(ok ? 'Mapping accepted and logged.' : 'Mapping rejected and logged.'); return;
+    }
+    var ex = e.target.closest('[data-explain]');
+    if (ex) {
+      var r = RULES.concat(Store.get('rulesExtra', []))[+ex.getAttribute('data-explain')];
+      UI.openDrawer({ eyebrow: 'Rule ' + r[0] + ' · ' + r[7], title: r[1], body: '<div class="ai-panel"><div class="ai-h">' + icon('spark', 'sm') + 'In plain language <span class="ai-tag" style="margin-left:auto">AI · check before relying on it</span></div><p>' + r[1] + ' comes from <strong>' + r[2] + '</strong>. Circolis calculates it as <strong>' + r[3] + '</strong> and reports it in ' + r[4] + '. If a value is missing it uses <strong>' + r[5].toLowerCase() + '</strong>, flagged as an estimate. Entities are combined by <strong>' + r[6].toLowerCase() + '</strong>.</p></div>' });
+      return;
+    }
+    if (e.target.closest('#rule-new')) {
+      UI.openModal({ eyebrow: 'Calculation rules', title: 'New rule', sub: 'Saved as version 1, effective from the date you set, after approval.', wide: true,
+        body: '<div class="form-grid"><div class="field"><label for="rn-m">Metric</label>' + sel('rn-m', ['S1-13 Training hours per employee', 'E1-6 Refrigerant top-ups', 'S4-5 Complaints per 1,000 clients'], 'S1-13 Training hours per employee') + '</div>' +
+          '<div class="field"><label for="rn-s">Source</label>' + sel('rn-s', ['Learning system export (upload)', 'Workday export (upload)', 'Facilities template'], 'Learning system export (upload)') + '</div>' +
+          '<div class="field"><label for="rn-f">Method</label><input class="input" id="rn-f" value="Training hours ÷ average headcount"></div>' +
+          '<div class="field"><label for="rn-u">Reporting unit</label>' + sel('rn-u', ['Hours per employee', 'tCO₂e', 'Count'], 'Hours per employee') + '</div>' +
+          '<div class="field"><label for="rn-p">Proxy if missing</label>' + sel('rn-p', ['None (must be actual)', 'Prior period × headcount change', 'Floor area × benchmark'], 'None (must be actual)') + '</div>' +
+          '<div class="field"><label for="rn-c">Consolidation</label>' + sel('rn-c', ['Sum', 'Weighted average by headcount', 'Equity share'], 'Weighted average by headcount') + '</div>' +
+          '<div class="field"><label for="rn-d">Effective from</label>' + sel('rn-d', ['1 Jan 2028', '1 Jan 2029'], '1 Jan 2028') + '</div>' +
+          '<div class="field"><label for="rn-a">Approver</label>' + sel('rn-a', ['Daniel Moore', 'Priya Shah'], 'Daniel Moore') + '</div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rule-save">Save for approval</button>' });
+      return;
+    }
+    if (e.target.closest('#rule-save')) {
+      var m = v('rn-m'), code = m.split(' ')[0], extra = Store.get('rulesExtra', []);
+      extra.push([code, m.slice(code.length + 1), v('rn-s'), v('rn-f'), v('rn-u'), v('rn-p'), v('rn-c'), 'v1 · waiting for approval (' + v('rn-a') + ')', v('rn-d')]);
+      Store.set('rulesExtra', extra);
+      UI.log('Calculation', 'Saved a new rule for ' + m, 'Source ' + v('rn-s') + '; ' + v('rn-c') + '; effective ' + v('rn-d') + '; approval requested from ' + v('rn-a'));
+      UI.closeLayer(); renderRules(); UI.toast('Rule saved as v1. ' + v('rn-a') + ' is asked to approve it.'); return;
+    }
+    if (e.target.closest('#rebase-btn')) {
+      UI.openModal({ eyebrow: 'Re-baselining', title: 'Adjust the base year for the acquisition?', sub: 'Kestrel Nordic AB, acquired 1 Oct 2028 (60%, financial control)', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Figure</th><th class="n">Before</th><th class="n">After</th><th class="n">Change</th></tr></thead><tbody><tr><td>Base year 2025, Scope 1 + 2 + 3 (cat. 1, 6, 7)</td><td class="n">22,611</td><td class="n">24,013</td><td class="n">+6.2%</td></tr><tr><td>FY2026 comparative</td><td class="n">22,940</td><td class="n">24,310</td><td class="n">+6.0%</td></tr><tr><td>FY2027 comparative</td><td class="n">22,180</td><td class="n">23,505</td><td class="n">+6.0%</td></tr></tbody></table></div>' +
+          '<div class="ai-panel" id="est-box"><div class="ai-h">' + icon('spark', 'sm') + 'Estimate proposed for missing history</div><p>Kestrel Nordic AB has no 2025 business-travel data. AI proposes <strong>142 tCO₂e</strong> (2025 travel spend × spend-based factor, from the methodology register). Not included above; applied only if accepted.</p><div class="row" id="est-act"><button class="btn sm" type="button" data-est="ok">Accept estimate</button><button class="btn sm" type="button" data-est="no">Reject estimate</button></div></div>' +
+          '<div class="field"><label for="rb-text">Restatement explanation for the statement <span class="ai-tag">Drafted by AI · edit before use</span></label><textarea class="input" id="rb-text" rows="3">Following the acquisition of Kestrel Nordic AB on 1 October 2028, the 2025 base year and the 2026 and 2027 comparatives have been recalculated to include its emissions, in line with Kestrel’s re-baselining policy. The change increases the base year by 6.2%.</textarea></div>' +
+          '<div class="banner info">' + icon('history') + '<div class="grow"><strong>Kept, not overwritten</strong><p>The original figures stay read-only. The E1-4 targets, SECR and the Carbon Reduction Plan are flagged for review.</p></div></div>' +
+          '<div class="banner">' + icon('key') + '<div class="grow"><strong>Needs the Approver role</strong><p>You approve as Sarah Collins, Approver for the group. Circolis proposed this change, so you are not approving your own entry.</p></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="rebase-no">Reject</button><button class="btn primary" type="button" id="rebase-ok">Approve re-baseline</button>' });
+      return;
+    }
+    var es = e.target.closest('[data-est]');
+    if (es) { var acc = es.getAttribute('data-est') === 'ok'; Store.set('rebaseEst', acc ? 'ok' : 'no'); document.getElementById('est-act').innerHTML = acc ? '<span class="badge ok">Accepted: 142 t added on approval</span>' : '<span class="badge">Rejected: no value applied</span>'; UI.log('Calculation', (acc ? 'Accepted' : 'Rejected') + ' the AI estimate for Kestrel Nordic 2025 business travel', acc ? '142 tCO₂e, applied with the re-baseline' : 'No value applied'); return; }
+    if (e.target.closest('#rebase-ok')) { var est = Store.get('rebaseEst', '') === 'ok'; Store.set('rebased', true); UI.closeLayer(); renderRest(); UI.log('Calculation', 'Approved a re-baseline for the Kestrel Nordic acquisition', 'Base year 2025: 22,611 → ' + (est ? '24,155' : '24,013') + ' tCO₂e; originals kept'); UI.toast('Re-baseline approved. 4 outputs flagged for review.'); return; }
+    if (e.target.closest('#rebase-no')) { Store.set('rebased', 'rejected'); UI.closeLayer(); renderRest(); UI.log('Calculation', 'Rejected the proposed re-baseline for Kestrel Nordic AB', 'Not applied; base year unchanged at 22,611 tCO₂e'); UI.toast('Re-baseline rejected. Nothing changed.'); return; }
+    var rr = e.target.closest('[data-rest-ok]');
+    if (rr) { var xs = Store.get('restExtra', []), it = xs[+rr.getAttribute('data-rest-ok')]; it.ok = true; it.appr = it.apprTo; Store.set('restExtra', xs); UI.log('Calculation', 'Approved the restatement: ' + it.what, 'Approved by ' + it.appr); renderRest(); UI.toast('Restatement approved.'); return; }
+    var rs = e.target.closest('[data-rest]');
+    if (rs && !e.target.closest('button')) { openRest(rs.getAttribute('data-rest')); return; }
+    if (e.target.closest('#rest-new')) {
+      UI.openModal({ eyebrow: 'Restatement', title: 'Record a restatement', sub: 'The original stays read-only. The restated value applies once approved.',
+        body: '<div class="form-grid"><div class="field"><label for="rs-fig">Figure</label>' + sel('rs-fig', ['FY2027 Scope 3 category 6, business travel (4,640 t)', 'FY2027 Energy, Iberia (612 MWh)'], 'FY2027 Scope 3 category 6, business travel (4,640 t)') + '</div>' +
+          '<div class="field"><label for="rs-new">Restated value</label><input class="input" id="rs-new" value="4,712"></div>' +
+          '<div class="field"><label for="rs-ap">Approver (Approver role, not you)</label>' + sel('rs-ap', ['Daniel Moore'], 'Daniel Moore') + '</div>' +
+          '<div class="field"><label>Periods and outputs affected</label><span style="font-size:12.5px">FY2027 · E1-6 comparatives, dashboard</span></div></div>' +
+          '<div class="field"><label for="rs-why">Reason</label><textarea class="input" id="rs-why" rows="2">Late-booked trips in the travel agency’s year-end file</textarea></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rs-save">Save for approval</button>' });
+      return;
+    }
+    if (e.target.closest('#rs-save')) {
+      var fig = v('rs-fig'), orig = +(fig.match(/\(([\d,]+)/)[1].replace(/,/g, '')), nv = +v('rs-new').replace(/,/g, '') || orig, xs2 = Store.get('restExtra', []);
+      xs2.unshift({ date: D.TENANT.today, what: fig.replace(/ \(.*\)/, '') + ' restated: ' + f(nv) + ' (was ' + f(orig) + ')', why: v('rs-why'), aff: 'FY2027 · E1-6 comparatives, dashboard', by: D.USER.name, byRole: 'Owner', appr: '', apprTo: v('rs-ap'), rows: [[fig.replace(/ \(.*\)/, ''), orig, nv]], metric: 'FY2027', ok: false });
+      Store.set('restExtra', xs2); UI.log('Calculation', 'Recorded a restatement: ' + fig.replace(/ \(.*\)/, ''), f(orig) + ' → ' + f(nv) + '; reason: ' + v('rs-why') + '; approval requested from ' + v('rs-ap'));
+      UI.closeLayer(); renderRest(); UI.toast('Restatement recorded. ' + v('rs-ap') + ' is asked to approve it.'); return;
+    }
+    if (e.target.closest('#rest-report')) {
+      var list = Store.get('restExtra', []).filter(function (x) { return x.ok; }).concat(Store.get('rebased', false) === true ? [REST.r1] : []).concat([REST.r2, REST.r3]);
+      UI.openModal({ eyebrow: 'Restatement report · FY2028', title: 'Restated figures', sub: 'For the restatement disclosure in the statement', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Figure</th><th class="n">Original</th><th class="n">Restated</th><th>Reason</th><th>Outputs affected</th></tr></thead><tbody>' +
+          list.map(function (r) { var last = r.sum || r.rows[0]; return '<tr><td>' + last[0] + '<span class="sub">' + r.metric + '</span></td><td class="n">' + f(last[1]) + '</td><td class="n">' + f(last[2]) + '</td><td>' + r.why + '</td><td>' + r.aff + '</td></tr>'; }).join('') + '</tbody></table></div>',
+        foot: '<button class="btn" type="button" data-toast="restatements-FY2028.xlsx downloaded (prototype)." data-icon="download">Excel</button><button class="btn primary" type="button" data-close>Close</button>' });
+      UI.log('Calculation', 'Ran the restatement report', list.length + ' restated figures');
+      return;
+    }
+    if (e.target.closest('#prior-27')) {
+      UI.openDrawer({ eyebrow: 'Prior submission · read-only', title: 'FY2027 report, as submitted', sub: 'Published 28 Jun 2028. Locked; restatements never change it.', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Figure</th><th class="n">As submitted</th><th class="n">Current</th><th>Note</th></tr></thead><tbody><tr><td>Scope 1</td><td class="n">455</td><td class="n">455</td><td></td></tr><tr><td>Scope 2 (market)</td><td class="n">655</td><td class="n">602</td><td>Restated 9 Jan 2029</td></tr><tr><td>Scope 3 (cat. 1, 6, 7)</td><td class="n">23,100</td><td class="n">23,100</td><td></td></tr></tbody></table></div>' });
+      return;
+    }
+    if (e.target.closest('#instr-add')) {
+      UI.openModal({ eyebrow: 'Scope 2 market-based', title: 'Add an instrument', sub: 'Stored with its evidence and used in the market-based calculation.',
+        body: '<div class="form-grid"><div class="field"><label for="in-t">Type</label>' + sel('in-t', ['REGO-backed tariff', 'Guarantees of Origin', 'Power purchase agreement', 'Supplier-specific factor'], 'Guarantees of Origin') + '</div>' +
+          '<div class="field"><label for="in-s">Site</label>' + sel('in-s', ['Amsterdam office', 'Manchester office', 'Birmingham office'], 'Amsterdam office') + '</div>' +
+          '<div class="field"><label for="in-sup">Supplier</label><input class="input" id="in-sup" value="Vattenfall NL"></div>' +
+          '<div class="field"><label for="in-mwh">MWh covered</label><input class="input" id="in-mwh" value="180"></div>' +
+          '<div class="field"><label for="in-p">Period</label>' + sel('in-p', ['FY2028', 'Q4 2028'], 'FY2028') + '</div>' +
+          '<div class="field"><label for="in-c">Certificate ID</label><input class="input" id="in-c" value="GO-NL-2028-4471"></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="instr-save">Add instrument</button>' });
+      return;
+    }
+    if (e.target.closest('#instr-save')) {
+      var xi = Store.get('instrExtra', []); xi.push([v('in-t'), v('in-s'), +v('in-mwh') || 0, v('in-c')]); Store.set('instrExtra', xi);
+      UI.log('Calculation', 'Added a Scope 2 instrument: ' + v('in-t') + ', ' + v('in-s'), v('in-mwh') + ' MWh, ' + v('in-p') + ', certificate ' + v('in-c'));
+      UI.closeLayer(); renderInstr(); UI.toast('Instrument added. The market-based figure updates on the next run.'); return;
+    }
+    if (e.target.closest('#s3-add')) {
+      var have = Store.get('s3extra', []), left = S3_MORE.filter(function (n) { return have.indexOf(n) < 0; });
+      if (!left.length) { UI.toast('All 15 categories are in the list.'); return; }
+      UI.openModal({ eyebrow: 'Scope 3', title: 'Add a category', body: '<div class="field"><label for="s3-pick">Category</label>' + sel('s3-pick', left, left[0]) + '</div><p class="muted" style="font-size:12.5px">Owners get data requests for it from the next collection.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="s3-add-ok">Add category</button>' });
+      return;
+    }
+    if (e.target.closest('#s3-add-ok')) { var h3 = Store.get('s3extra', []), n3 = v('s3-pick'); h3.push(n3); Store.set('s3extra', h3); UI.log('Calculation', 'Added Scope 3 category ' + n3, 'Method to confirm; data requests created'); UI.closeLayer(); renderS3(); UI.toast('Category added: ' + n3 + '.'); return; }
+    if (e.target.closest('#s3-field')) {
+      UI.openModal({ eyebrow: 'Scope 3', title: 'Add a data field', sub: 'New fields appear in the next data requests for the category.',
+        body: '<div class="form-grid"><div class="field"><label for="sf-c">Category</label>' + sel('sf-c', s3All().map(function (c) { return c[0]; }), '6 Business travel') + '</div><div class="field"><label for="sf-n">Field</label><input class="input" id="sf-n" value="Hotel nights"></div><div class="field"><label for="sf-u">Unit</label>' + sel('sf-u', ['Nights', 'km', '£', 'kg'], 'Nights') + '</div><div class="field"><label for="sf-m">Required</label>' + sel('sf-m', ['Yes', 'No'], 'No') + '</div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="sf-ok">Add field</button>' });
+      return;
+    }
+    if (e.target.closest('#sf-ok')) { UI.log('Calculation', 'Added data field “' + v('sf-n') + '” to Scope 3 category ' + v('sf-c'), 'Unit ' + v('sf-u') + '; required: ' + v('sf-m')); UI.closeLayer(); UI.toast('Field added: ' + v('sf-n') + '.'); return; }
+    if (e.target.closest('#calc-report')) {
+      UI.openDrawer({ eyebrow: 'Calculation report · FY2028 · run v12', title: 'calculation-report-FY2028-v12.xlsx', sub: 'One row per reported figure: the 5 E1-6 lines and E1-5 energy, by entity and site', wide: true,
+        body: '<ol style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px"><li>Source inputs by entity and site, with load run and file</li><li>Unit conversions applied</li><li>Emission factors and their sets</li><li>Calculation rules and versions</li><li>Proxies and estimates, with approval</li><li>Consolidation to group</li><li>Evidence references and approvals</li></ol>' +
+          '<div class="stack tight"><h3>Example row: Scope 2 market-based, UK Broking</h3><div class="calc-line">Meter reads (R-2029-0212-01) › 2,957 MWh › less 940 MWh REGO (RG-2028-55183) › × residual mix UK 2028 › 214 tCO₂e › approved by Tom Reid</div></div>' });
+      return;
+    }
+  });
+})();
+</script>
+</body>
+</html>

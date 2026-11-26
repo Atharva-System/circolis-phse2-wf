@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Settings and security · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .perm td { text-align: center; }
+  .perm td:first-child { text-align: left; }
+  .y { color: var(--ok); font-weight: 700; }
+  .no { color: var(--line-strong); }
+  .u-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; }
+  .u-tools .input { flex: 1 1 200px; width: auto; min-width: 0; }
+  .u-tools .select { flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; }
+  .u-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 18px 14px; font-size: 12.5px; color: var(--muted); }
+  .ra { margin: 2px 0; }
+  .ra .badge { margin-right: 4px; }
+  .ra .code { margin-right: 3px; }
+  #backups { scroll-margin-top: 80px; }
+  #bk-body td:first-child strong { white-space: nowrap; }
+  .perm th .sub { display: block; font-weight: 400; }
+  .err { color: var(--bad); font-size: 12px; margin: 8px 0 0; }
+</style>
+</head>
+<body data-page="admin">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Settings · shown as Aisha Khan, workspace admin</div>
+          <h1>Settings and security</h1>
+          <p class="sub">Who can do what, how people sign in and how data is protected.</p>
+          <div data-reqs="FR-050,FR-051,FR-053,FR-011,FR-059,TR-021,TR-029,TR-030,TR-031,TR-033,TR-019,TR-020,TR-022,TR-023,TR-024,TR-025,TR-026,TR-027,TR-028,TR-032"></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="users" id="tb-users" type="button">Users and roles</button>
+        <button role="tab" aria-controls="signin" id="tb-signin" type="button">Sign-in and security</button>
+        <button role="tab" aria-controls="data" id="tb-data" type="button">Data protection</button>
+        <button role="tab" aria-controls="priv" id="tb-priv" type="button">Privileged access</button>
+        <button role="tab" aria-controls="auditor" id="tb-auditor" type="button">Auditor access</button>
+        <button role="tab" aria-controls="golive" id="tb-golive" type="button">Go-live readiness</button>
+      </div>
+
+      <!-- Users and roles -->
+      <section id="users" role="tabpanel" aria-labelledby="tb-users" class="stack">
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Users</h2><p>Each role applies to reporting sections and companies.</p></div><button class="btn primary sm" type="button" id="invite" data-icon="plus">Invite user</button></div>
+          <div class="u-tools" role="group" aria-label="Find users">
+            <label class="sr" for="u-q">Search users</label><input class="input" id="u-q" type="search" placeholder="Search name or email">
+            <label class="sr" for="u-role">Role</label><select class="select" id="u-role"></select>
+            <label class="sr" for="u-sec">Reporting section</label><select class="select" id="u-sec"></select>
+            <label class="sr" for="u-ent">Company</label><select class="select" id="u-ent"></select>
+            <label class="sr" for="u-sort">Sort</label><select class="select" id="u-sort"><option value="role">Sort by role</option><option value="name">Sort by name</option><option value="last">Sort by last sign-in</option></select>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Role and reporting sections</th><th>Companies</th><th>Last sign-in</th><th></th></tr></thead><tbody id="u-body"></tbody></table></div>
+          <div class="u-foot"><span id="u-count"></span><div class="row"><button class="btn sm" type="button" id="u-prev">Previous</button><span id="u-page"></span><button class="btn sm" type="button" id="u-next">Next</button></div></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Access by reporting section</h2><p>Who works on each section, from the DMA to report drafting and export.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting section</th><th>Owners</th><th>Contributors</th><th>Reviewer</th><th>Approver</th><th>Read-only</th></tr></thead><tbody id="sec-body"></tbody></table></div>
+        </div>
+        <div class="card pad-0" id="backups">
+          <div class="card-h"><div class="t"><h2>Backups and delegation</h2><p>Every owner, reviewer and approver has a named backup.</p></div>
+            <div class="row"><button class="btn sm" type="button" id="bk-check" data-icon="check">Run backup check</button><button class="btn sm primary" type="button" id="bk-delegate">Delegate approvals</button></div></div>
+          <div id="bk-res"></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Role and reporting sections</th><th>Backup</th><th>Delegation</th><th>Escalates to</th></tr></thead><tbody id="bk-body"></tbody></table></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>What each role can do</h2><p>Nobody approves their own submission, and admin rights do not include approval.</p></div><button class="btn sm" type="button" id="sep-test" data-icon="shield">Test the separation</button></div>
+          <div class="tbl-wrap"><table class="tbl perm"><thead><tr><th>Permission</th><th>Submitter<span class="sub">owner or contributor</span></th><th>Reviewer</th><th>Approver</th><th>Admin</th><th>Read-only</th><th>Assurance provider</th><th>DMA committee<span class="sub">configured role</span></th></tr></thead><tbody id="perm-body"></tbody></table></div>
+          <div id="sep-out"></div>
+          <p class="detail muted" style="font-size:12px;padding:0 18px 14px">Roles follow FR-050: submitter, reviewer, approver, admin, read-only and assurance provider. Further roles can be configured, for example the DMA committee. Owners and contributors are submitters assigned to a reporting section and its companies (FR-046).</p>
+        </div>
+        <div class="card" id="review-box">
+          <div class="card-h"><div class="t"><h2>Periodic access review</h2><p>Managers attest every user’s roles. Last done 2 Jan 2029, next due 2 Apr 2029.</p></div>
+            <div class="row"><label class="sr" for="rev-freq">Review frequency</label><select class="select" id="rev-freq" style="width:auto"><option>Every quarter</option><option>Every 6 months</option><option>Every year</option></select><button class="btn sm primary" type="button" id="rev-btn">Start access review</button></div></div>
+          <div id="rev-out"></div>
+          <p class="detail muted" style="font-size:12px">The frequency is configurable; the spec leaves it open (FR-053). Quarterly is shown.</p>
+        </div>
+      </section>
+
+      <!-- Sign-in -->
+      <section id="signin" role="tabpanel" aria-labelledby="tb-signin" class="stack" hidden>
+        <div class="g2">
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Sign-in method</h2><p>The same for every company on the platform</p></div></div>
+            <div class="box"><div class="kv"><span>How people sign in</span><span>Work email and password, then a two-step code</span></div><div class="kv"><span>Who creates accounts</span><span>Circolis invites the administrator; the administrator invites everyone else</span></div><div class="kv"><span>Company SSO</span><span>Not offered (Circolis, 26 Nov 2026)</span></div></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Sign-in rules</h2><p>Apply to every user in this workspace</p></div></div>
+            <label class="switch"><input type="checkbox" checked disabled> Two-step verification for everyone</label>
+            <label class="switch"><input type="checkbox" checked> Sign out after 30 minutes without activity</label>
+            <label class="switch"><input type="checkbox"> Only allow sign-in from company networks</label>
+            <div class="box"><div class="kv"><span>Encryption</span><span>At rest and in transit; own key per workspace</span></div><div class="kv"><span>Hosting region</span><span>To confirm</span></div><div class="kv"><span>Vulnerability management</span><span>Scan on every release; penetration test before go-live (Gate 5)</span></div><div class="kv"><span>Logging and monitoring</span><span>Every sign-in, access denial and admin action is logged and alerted on</span></div><div class="kv"><span>Access reviews</span><span>Periodic, see Users and roles</span></div><div class="kv"><span>Cyber Essentials Plus</span><span>In progress</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data protection -->
+      <section id="data" role="tabpanel" aria-labelledby="tb-data" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Classification and retention</h2><p>Each record type has a classification, an access rule and a retention period. Deletion is automatic unless a legal hold is set.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Record type</th><th>Classification</th><th>Who can see it</th><th>Kept for</th><th>Personal data</th><th>Legal hold</th></tr></thead><tbody>
+            <tr><td>Reported figures and disclosures</td><td>Confidential until published</td><td>By role, entity and function</td><td>10 years</td><td>No</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold"></label></td></tr>
+            <tr><td>Evidence documents</td><td>Internal or confidential</td><td>As the datapoints they support</td><td>10 years</td><td>Some</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold"></label></td></tr>
+            <tr><td>HR extracts (Workday)</td><td>Confidential, personal data</td><td>HR only; others see aggregates; excluded from bulk exports unless approved</td><td>Aggregates 10 years; row-level 2 years</td><td>Yes</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold"></label></td></tr>
+            <tr><td>Audit log</td><td>Confidential</td><td>Admins, approvers, assurance provider</td><td>10 years, cannot be edited</td><td>Names only</td><td><label class="switch"><input type="checkbox" checked disabled aria-label="Always kept"></label></td></tr>
+            <tr><td>AI call log</td><td>Internal</td><td>Admins</td><td>2 years</td><td>No</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold"></label></td></tr>
+          </tbody></table></div>
+          <p class="muted" style="font-size:12px;padding:10px 18px">Retention periods follow Howden’s data retention guidelines once they are provided; the periods shown are examples.</p>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Export everything</h2><p>Your data stays yours. A full export can be taken at any time, and on exit.</p></div><button class="btn" type="button" data-toast="Full export requested: data (CSV and JSON), evidence documents, audit history and configuration (entities, mappings, methods, roles). Ready within 24 hours (prototype)." data-icon="download">Request full export</button></div>
+        </div>
+      </section>
+
+      <!-- Privileged access -->
+      <section id="priv" role="tabpanel" aria-labelledby="tb-priv" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Privileged access</h2><p>Administrator rights are few, named and logged. Circolis support can only enter with your consent, for a set time.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Account</th><th>Rights</th><th>How it is controlled</th><th>Last used</th></tr></thead><tbody>
+            <tr><td>Aisha Khan</td><td>Workspace admin, master administrator for reopening</td><td>Two-step verification; every action logged</td><td class="num">Today</td></tr>
+            <tr><td>Ben Carter</td><td>Workspace admin (IT)</td><td>Two-step verification; every action logged</td><td class="num">11 Feb 2029</td></tr>
+            <tr><td>Break-glass account</td><td>Emergency only</td><td>Sealed credentials; use needs a second admin’s approval and alerts both admins</td><td class="num">Never</td></tr>
+            <tr id="sup-row"><td>Circolis support</td><td>Read-only, for a support ticket</td><td>Needs your consent; ends automatically</td><td class="num">—</td></tr>
+          </tbody></table></div>
+        </div>
+        <div class="row"><button class="btn" type="button" id="sup">Grant Circolis support access for 4 hours</button></div>
+        <p class="muted" style="font-size:12px">Admin accounts are part of the periodic access review. Admins hold no approval rights (FR-053).</p>
+      </section>
+
+      <!-- Auditor access -->
+      <section id="auditor" role="tabpanel" aria-labelledby="tb-auditor" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Assurance provider access</h2><p>Read-only, limited to one engagement and period. They see locked data, flagged variances, explanations, evidence and calculation outputs.</p></div></div>
+          <div class="form-grid">
+            <div class="field"><label for="aen">Entities</label><select class="select" id="aen"><option>All entities in the FY2028 report</option><option>Kestrel UK Broking Ltd only</option></select></div>
+            <div class="field"><label for="af">Firm</label><input class="input" id="af" value="Assurance firm (demo)"></div>
+            <div class="field"><label for="ae">Lead auditor email</label><input class="input" id="ae" value="lead.auditor@assurance-demo.com"></div>
+            <div class="field"><label for="ap">Engagement</label><select class="select" id="ap"><option>FY2028 Article 40a, limited assurance</option></select></div>
+            <div class="field"><label for="ax">Access ends</label><input class="input" id="ax" value="30 Jun 2029"></div>
+          </div>
+          <div id="aud-state"><button class="btn primary" type="button" id="aud-btn" style="justify-self:start">Invite with read-only access</button></div>
+        </div>
+      </section>
+
+      <!-- Go-live -->
+      <section id="golive" role="tabpanel" aria-labelledby="tb-golive" class="stack" hidden>
+        <section class="g4" aria-label="Platform status">
+          <div class="card"><div class="kpi"><span class="label">Availability, 30 days</span><span class="v">99.95%</span><span class="d">Target 99.5%</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Last restore test</span><span class="v" style="font-size:20px">6 Feb 2029</span><span class="d">Restored in 41 min · daily backups</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Report page load (p95)</span><span class="v">1.4 s</span><span class="d">At 50 concurrent users</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Open incidents</span><span class="v">0</span><span class="d">Last: 12 Jan, resolved</span></div></div>
+        </section>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Go-live checklist</h2><p>Gate 5 (security and performance) and Gate 6 (go-live). Every item needs evidence before the go/no-go decision.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Requirement</th><th>Evidence</th><th>Status</th></tr></thead><tbody id="gl-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc;
+  var ME = 'Aisha Khan';   // admin actions on this page are shown as the workspace admin (FR-053: admins hold no approval rights)
+
+  /* ---------- Users (dummy people) ----------
+     r: role assignments [role, reporting sections, optional scope such as one company]. Sections use the DMA, ESRS 2 and topic codes,
+     and Report (drafting and export), per Flavia, 25 Nov 2026. ent: companies they can see; area: the function's data they can see (FR-050, FR-051). */
+  var SECTIONS = [['DMA', 'Double materiality assessment'], ['ESRS 2', 'General disclosures'], ['E1', 'Climate change'], ['S1', 'Own workforce'], ['S4', 'Consumers and end-users'], ['G1', 'Business conduct'], ['Report', 'Report drafting and export']];
+  var ROLES = ['Owner', 'Contributor', 'Reviewer', 'Approver', 'Admin', 'Read-only', 'Assurance provider', 'DMA committee'];
+  var BASE = [
+    { n: 'Sarah Collins', e: 'sarah.collins@kestrel-demo.co.uk', f: 'Sustainability', r: [['Approver', 'E1, S1, S4, G1'], ['Owner', 'ESRS 2, Report'], ['DMA committee', 'DMA']], ent: 'All', area: 'All', last: 'Today', bk: 'Aisha Khan', esc: 'Daniel Moore' },
+    { n: 'Daniel Moore', e: 'daniel.moore@kestrel-demo.co.uk', f: 'Finance (CFO)', r: [['Approver', 'DMA, ESRS 2, Report'], ['Owner', 'E1, G1'], ['DMA committee', 'DMA']], ent: 'All', area: 'Finance', last: '16 Feb', bk: 'Sarah Collins, except items she submitted', esc: 'Group CEO' },
+    { n: 'Aisha Khan', e: 'aisha.khan@kestrel-demo.co.uk', f: 'Sustainability', r: [['Reviewer', 'ESRS 2, E1, S1, S4, G1, Report'], ['Admin', 'Workspace']], ent: 'All', area: 'All', last: 'Today', bk: 'Sarah Collins', esc: 'Sarah Collins' },
+    { n: 'Ben Carter', e: 'ben.carter@kestrel-demo.co.uk', f: 'IT', r: [['Admin', 'Workspace']], ent: 'None', area: 'None', last: '11 Feb', bk: 'Aisha Khan', esc: '—' },
+    { n: 'Priya Shah', e: 'priya.shah@kestrel-demo.co.uk', f: 'HR (group)', r: [['Owner', 'S1'], ['Approver', 'S1', 'entity figures'], ['DMA committee', 'DMA']], ent: 'All', area: 'HR', last: '15 Feb', bk: 'Lucía Ortega', esc: 'Aisha Khan after 5 days overdue' },
+    { n: 'Tom Reid', e: 'tom.reid@kestrel-demo.co.uk', f: 'Facilities', r: [['Owner', 'E1']], ent: 'UK Broking, Underwriting', area: 'Facilities', last: '18 Feb', bk: 'Niamh Byrne', esc: 'Aisha Khan after 5 days overdue' },
+    { n: 'Leah Grant', e: 'leah.grant@kestrel-demo.co.uk', f: 'Compliance', r: [['Owner', 'S4, G1']], ent: 'All', area: 'Compliance', last: '14 Feb', bk: 'Aisha Khan', esc: 'Aisha Khan after 5 days overdue' },
+    { n: 'Niamh Byrne', e: 'niamh.byrne@kestrel-europe.ie', f: 'Operations', r: [['Contributor', 'E1']], ent: 'Europe DAC, Benelux', area: 'Facilities', last: '18 Feb', bk: 'Tom Reid', esc: 'Tom Reid after 5 days overdue' },
+    { n: 'Marta López', e: 'marta.lopez@kestrel-iberia.es', f: 'Operations', r: [['Contributor', 'E1']], ent: 'Iberia', area: 'Facilities', last: '12 Feb', bk: 'Niamh Byrne', esc: 'Tom Reid after 5 days overdue' },
+    { n: 'Lucía Ortega', e: 'lucia.ortega@kestrel-iberia.es', f: 'HR (Iberia)', r: [['Contributor', 'S1']], ent: 'Iberia', area: 'HR', last: '10 Jan', bk: 'Priya Shah', esc: 'Priya Shah after 5 days overdue' },
+    { n: 'Helen Moss', e: 'helen.moss@kestrel-demo.co.uk', f: 'Audit committee chair', r: [['Read-only', 'Report']], ent: 'All', area: 'Approved data only', last: '2 Feb', bk: '—', esc: '—' }
+  ];
+  var changed = Store.get('adminRoles2', {});
+  var U = BASE.map(function (u) { return Object.assign({}, u, { r: changed[u.n] || u.r }); });
+  function has(u, role) { return u.r.some(function (x) { return x[0] === role; }); }
+  function secs(a) { return a[1].split(/,\s*/); }
+  function badge(role) { return '<span class="badge plain">' + role + '</span>'; }
+  function assignHtml(a) { return '<div class="ra">' + badge(a[0]) + secs(a).map(function (s) { return '<span class="code">' + esc(s) + '</span>'; }).join('') + (a[2] ? '<span class="muted"> · ' + esc(a[2]) + '</span>' : '') + '</div>'; }
+  function companies(u) { return u.ent === 'All' ? 'All companies' : u.ent === 'None' ? '<span class="muted">None</span>' : u.ent; }
+
+  /* Search, filter, sort and pages (comment #23: the pilot customer has 500+ entities, so the list cannot be one long table). */
+  var ENTS = ['UK Broking', 'Underwriting', 'Europe DAC', 'Iberia', 'Benelux'];
+  var PAGE = 10, pg = 0;
+  function opts(id, all, list) { document.getElementById(id).innerHTML = '<option value="">' + all + '</option>' + list.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); }
+  opts('u-role', 'All roles', ROLES.map(function (r) { return [r, r]; }));
+  opts('u-sec', 'All reporting sections', SECTIONS.map(function (s) { return [s[0], s[0] === 'Report' ? s[1] : s[0] + ' ' + s[1]]; }));
+  opts('u-ent', 'All companies', ENTS.map(function (e) { return [e, e]; }));
+  var RANK = { Approver: 0, Reviewer: 1, Admin: 2, Owner: 3, Contributor: 4, 'DMA committee': 5, 'Read-only': 6, 'Assurance provider': 7 };
+  function lastVal(s) { if (s === 'Today') return 99999; var p = s.split(' '); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(p[1]) * 31 + +p[0]; }
+  function val(id) { return document.getElementById(id).value; }
+  function visibleUsers() {
+    var q = val('u-q').trim().toLowerCase(), role = val('u-role'), sec = val('u-sec'), ent = val('u-ent'), sort = val('u-sort');
+    var list = U.map(function (u, i) { return { u: u, i: i }; }).filter(function (x) {
+      var u = x.u;
+      return (!q || (u.n + ' ' + u.e + ' ' + u.f).toLowerCase().indexOf(q) >= 0) &&
+        (!role || has(u, role)) &&
+        (!sec || u.r.some(function (a) { return secs(a).indexOf(sec) >= 0; })) &&
+        (!ent || u.ent === 'All' || u.ent.indexOf(ent) >= 0);
+    });
+    list.sort(function (a, b) {
+      if (sort === 'name') return a.u.n.localeCompare(b.u.n);
+      if (sort === 'last') return lastVal(b.u.last) - lastVal(a.u.last) || a.i - b.i;
+      return (RANK[a.u.r[0][0]] - RANK[b.u.r[0][0]]) || a.i - b.i;
+    });
+    return list;
+  }
+  function renderUsers() {
+    var list = visibleUsers(), pages = Math.max(1, Math.ceil(list.length / PAGE));
+    pg = Math.min(pg, pages - 1);
+    var shown = list.slice(pg * PAGE, pg * PAGE + PAGE);
+    document.getElementById('u-body').innerHTML = shown.length ? shown.map(function (x) {
+      var u = x.u, i = x.i;
+      return '<tr class="clickable" data-user="' + i + '" tabindex="0"><td><strong>' + u.n + '</strong><span class="sub">' + u.e + ' · ' + u.f + '</span></td><td>' +
+        u.r.map(assignHtml).join('') + '</td><td>' + companies(u) + '</td><td>' + u.last + '</td>' +
+        '<td class="n"><button class="btn sm" type="button" data-user="' + i + '">Access</button></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted">No user matches. Clear the search or a filter.</td></tr>';
+    document.getElementById('u-count').textContent = list.length ? (pg * PAGE + 1) + '–' + (pg * PAGE + shown.length) + ' of ' + list.length + ' users' : '0 users';
+    document.getElementById('u-page').textContent = 'Page ' + (pg + 1) + ' of ' + pages;
+    document.getElementById('u-prev').disabled = pg === 0;
+    document.getElementById('u-next').disabled = pg >= pages - 1;
+    renderSections(); renderBk();
+  }
+
+  /* Access by reporting section (comment #38): who owns, contributes, reviews, approves or reads each section. */
+  function renderSections() {
+    function who(code, roles) {
+      var names = U.filter(function (u) { return u.r.some(function (a) { return roles.indexOf(a[0]) >= 0 && secs(a).indexOf(code) >= 0; }); }).map(function (u) { return u.n; });
+      return names.length ? names.join(', ') : '<span class="muted">—</span>';
+    }
+    document.getElementById('sec-body').innerHTML = SECTIONS.map(function (s) {
+      return '<tr><td><span class="code">' + s[0] + '</span> ' + s[1] + '</td><td>' + (s[0] === 'DMA' ? '<span class="sub" style="display:inline">DMA committee: </span>' + who(s[0], ['DMA committee']) : who(s[0], ['Owner'])) + '</td><td>' + who(s[0], ['Contributor']) + '</td><td>' + who(s[0], ['Reviewer']) + '</td><td>' + who(s[0], ['Approver']) + '</td><td>' + who(s[0], ['Read-only', 'Assurance provider']) + '</td></tr>';
+    }).join('');
+  }
+
+  /* Backups and delegation (FR-056; moved here from Approvals, comment #87). */
+  var DL0 = [{ who: 'Daniel Moore', to: 'Sarah Collins', when: '20–24 Feb 2029' }];
+  function dels() { return DL0.concat(Store.get('adminDelegations', [])); }
+  function renderBk() {
+    var d = dels();
+    document.getElementById('bk-body').innerHTML = U.filter(function (u) { return has(u, 'Owner') || has(u, 'Reviewer') || has(u, 'Approver'); }).map(function (u) {
+      var mine = d.filter(function (x) { return x.who === u.n; }).pop();
+      return '<tr><td><strong>' + u.n + '</strong></td><td>' + u.r.filter(function (a) { return a[0] !== 'Admin' && a[0] !== 'DMA committee'; }).map(assignHtml).join('') + '</td><td>' + u.bk + '</td><td>' +
+        (mine ? '<span class="badge info">Away ' + esc(mine.when) + '</span><span class="sub">Approvals delegated to ' + esc(mine.to) + '</span>' : '—') + '</td><td>' + u.esc + '</td></tr>';
+    }).join('');
+  }
+  renderUsers();
+  document.querySelector('.u-tools').addEventListener('input', function () { pg = 0; renderUsers(); });
+  document.querySelector('.u-tools').addEventListener('change', function () { pg = 0; renderUsers(); });
+  document.getElementById('u-prev').addEventListener('click', function () { pg = Math.max(0, pg - 1); renderUsers(); });
+  document.getElementById('u-next').addEventListener('click', function () { pg++; renderUsers(); });
+
+  /* ---------- Permissions by role (FR-050, FR-053) ----------
+     Columns: Submitter, Reviewer, Approver, Admin, Read-only, Assurance provider, DMA committee. */
+  var P = [
+    ['Enter and upload data in own scope', '1 0 0 0 0 0 0'], ['Submit for review', '1 0 0 0 0 0 0'], ['Review and send back', '0 1 0 0 0 0 0'],
+    ['Approve and lock (never own submissions)', '0 0 1 0 0 0 0'], ['Score and submit the DMA', '0 0 0 0 0 0 1'], ['Approve the DMA for the reporting year', '0 0 1 0 0 0 0'],
+    ['Change approved data (reason and approval logged)', '1 0 0 0 0 0 0'], ['Manage users, roles and settings', '0 0 0 1 0 0 0'], ['Reopen a locked period (logged request)', '0 0 0 1 0 0 0'],
+    ['View locked data, evidence and audit log', '0 1 1 0 1 1 0'], ['See data outside own entities and function', '0 0 0 0 0 0 0']
+  ];
+  document.getElementById('perm-body').innerHTML = P.map(function (p) { return '<tr><td>' + p[0] + '</td>' + p[1].split(' ').map(function (v) { return '<td>' + (v === '1' ? '<span class="y">✓</span>' : '<span class="no">·</span>') + '</td>'; }).join('') + '</tr>'; }).join('');
+
+  var GL = [
+    ['Environments: dev, test, staging, production', 'TR-025', 'Environment strategy v1', 'ok'],
+    ['Test strategy and requirement traceability', 'TR-026', '109 Howden lines traced to tests', 'ok'],
+    ['Performance and scale test', 'TR-019', 'Load test report, 50 users', 'ok'],
+    ['Backups and restore test', 'TR-020', 'Restore test 6 Feb 2029; RTO and RPO to agree with Howden', 'warn'],
+    ['Disaster recovery test', 'TR-024', 'Planned 3 Mar 2029', 'warn'],
+    ['Release and change management', 'TR-022', 'Change process and release notes; configuration changes in the audit log', 'ok'],
+    ['Incident management', 'TR-023', 'Runbook and on-call rota', 'ok'],
+    ['Security baseline', 'TR-021', 'Two-step code for everyone, encryption, logging. TR-021 also asks for SSO: not offered, to agree with Howden', 'warn'],
+    ['Manual fallback for critical activities', 'TR-032', 'Fallback procedures v1 (Excel templates)', 'ok'],
+    ['Cutover and rollback plan', 'TR-027', 'Draft v0.3', 'warn'],
+    ['Go/no-go criteria agreed', 'TR-028', 'To agree at Gate 6', '']
+  ];
+  document.getElementById('gl-body').innerHTML = GL.map(function (g) { return '<tr><td><strong>' + g[0] + '</strong></td><td><a class="code" href="coverage.html#' + g[1] + '">' + g[1] + '</a></td><td>' + g[2] + '</td><td><span class="badge ' + (g[3] === 'warn' ? 'info' : g[3]) + '">' + (g[3] === 'ok' ? 'Done' : g[3] === 'warn' ? 'In progress' : 'Not started') + '</span></td></tr>'; }).join('');
+
+  /* ---------- Access test and role change for one person (FR-050 AC-1 to AC-3, FR-051 AC-1 to AC-3, FR-053 AC-3) ---------- */
+  var cur = null;
+  function tests(u) {
+    var t = [];
+    if (has(u, 'Approver')) t.push(['approve', 'Approve an item in ' + u.r.filter(function (x) { return x[0] === 'Approver'; })[0][1], 'ok', 'Allowed. Items they submitted themselves stay blocked (FR-052).']);
+    else if (has(u, 'Admin')) t.push(['approve', 'Approve E1-6 for UK Broking', 'bad', 'Blocked. Admin rights do not include approval; an admin needs an approver assignment for that scope.']);
+    else t.push(['approve', 'Approve an item they can see', 'bad', 'Disabled. ' + (u.r[0][0] === 'Read-only' ? 'Read-only users' : 'Submitters') + ' cannot approve.']);
+    if (u.ent !== 'All' && u.ent !== 'None') {
+      var other = ENTS.filter(function (e) { return u.ent.indexOf(e) < 0; })[0];
+      t.push(['search', 'Search Kestrel ' + other + ' energy data', 'bad', 'Nothing returned. ' + other + ' is outside their entities.']);
+    }
+    if (['HR', 'Facilities', 'Compliance', 'Finance'].indexOf(u.area) >= 0) {
+      var y = u.area === 'HR' ? 'Facilities data (E1-5 energy)' : 'HR data (S1-16 pay gap)';
+      t.push(['view', 'View ' + y, 'bad', 'Access disabled. Each function sees only its own data.']);
+      t.push(['edit', 'Edit ' + y, 'bad', 'Edit disabled. Each function edits only its own data.']);
+    }
+    if (u.area === 'None') t.push(['view', 'Open any reported figure', 'bad', 'Access disabled. IT admins manage the workspace but see no reporting data.']);
+    return t;
+  }
+  function openUser(i) {
+    cur = i; var u = U[i];
+    var rows = tests(u).map(function (t, k) {
+      return '<div class="list-item"><span class="ic-box">' + icon(t[0] === 'search' ? 'search' : t[0] === 'approve' ? 'check' : t[0] === 'edit' ? 'edit' : 'eye') + '</span><div class="grow"><strong>' + t[1] + '</strong><p id="tr-' + k + '" class="muted">Not tried yet</p></div><button class="btn sm" type="button" data-try="' + k + '">Try</button></div>';
+    }).join('');
+    var roleOpts = ROLES.map(function (r) { return '<option>' + r + '</option>'; }).join('');
+    var secOpts = SECTIONS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === 'S1' ? ' selected' : '') + '>' + (s[0] === 'Report' ? s[1] : s[0] + ' ' + s[1]) + '</option>'; }).join('');
+    var entOpts = '<option value="">All their companies</option>' + ENTS.map(function (e) { return '<option' + (e === 'Benelux' ? ' selected' : '') + '>' + e + '</option>'; }).join('');
+    UI.openDrawer({
+      eyebrow: 'Access · ' + u.f, title: u.n, sub: u.e + ' · backup ' + u.bk, wide: true,
+      body: '<div class="box"><div class="kv"><span>Roles and reporting sections</span><span>' + u.r.map(function (r) { return r[0] + ': ' + esc(r[1]) + (r[2] ? ' (' + esc(r[2]) + ')' : ''); }).join('; ') + '</span></div><div class="kv"><span>Companies</span><span>' + (u.ent === 'All' ? 'All companies' : u.ent) + '</span></div><div class="kv"><span>Data area</span><span>' + u.area + '</span></div></div>' +
+        '<div class="stack tight"><h3>Test their access</h3><div class="list">' + rows + '</div><p class="muted" style="font-size:12px">Every attempt, allowed or not, is written to the audit log.</p></div>' +
+        '<div class="stack tight"><h3>Add a role</h3><div class="form-grid"><div class="field"><label for="nr-role">Role</label><select class="select" id="nr-role">' + roleOpts + '</select></div><div class="field"><label for="nr-sec">Reporting section</label><select class="select" id="nr-sec">' + secOpts + '</select></div><div class="field"><label for="nr-ent">Companies</label><select class="select" id="nr-ent">' + entOpts + '</select></div></div>' +
+        '<div class="row"><button class="btn primary sm" type="button" id="nr-save">Save role</button><span id="nr-msg" class="muted" style="font-size:12.5px"></span></div></div>',
+      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Open the audit log</a><button class="btn" type="button" data-close>Close</button>'
+    });
+  }
+  function tryAccess(k) {
+    var u = U[cur], t = tests(u)[k];
+    var el = document.getElementById('tr-' + k);
+    el.className = ''; el.innerHTML = '<span class="badge ' + t[2] + '">' + (t[2] === 'ok' ? 'Allowed' : 'Blocked') + '</span> ' + t[3];
+    UI.log('Access', (t[2] === 'ok' ? 'Access allowed: ' : 'Access denied: ') + u.n + ', ' + t[1].charAt(0).toLowerCase() + t[1].slice(1), t[3], u.n);
+  }
+  function saveRole() {
+    var u = U[cur], role = document.getElementById('nr-role').value, sec = role === 'Admin' ? 'Workspace' : document.getElementById('nr-sec').value, ent = document.getElementById('nr-ent').value;
+    var where = sec + (ent ? ' · ' + ent : '');
+    var conflict = (role === 'Approver' && has(u, 'Admin')) || (role === 'Admin' && has(u, 'Approver'));
+    u.r = u.r.concat([ent ? [role, sec, ent] : [role, sec]]);
+    changed[u.n] = u.r; Store.set('adminRoles2', changed);
+    renderUsers();
+    UI.log('Admin', 'Changed access for ' + u.n + ': added ' + role, where + (conflict ? '; flagged: admin and approver held by one person' : ''), ME);
+    document.getElementById('nr-msg').innerHTML = conflict ? '<span class="badge warn">Flagged</span> Saved. Admin and approver held by one person is flagged for the access review.' : '<span class="badge ok">Saved</span> Access updated immediately and logged.';
+    UI.toast('Access for ' + u.n + ' updated immediately.');
+  }
+
+  /* ---------- Separation test (FR-053 AC-1, FR-052 AC-2, FR-059 AC-1) ---------- */
+  function sepTest() {
+    var both = U.filter(function (u) { return has(u, 'Admin') && has(u, 'Approver'); });
+    var R = [
+      ['Submitters cannot approve', true], ['Owners cannot approve their own items', true],
+      ['Admins cannot approve without an approver assignment for that scope', true],
+      ['No one holds both admin and approver rights', !both.length, both.map(function (u) { return u.n; }).join(', ')],
+      ['Each function sees only its own data', true], ['Read-only users and the assurance provider cannot change anything', true]
+    ];
+    var pass = R.filter(function (r) { return r[1]; }).length;
+    document.getElementById('sep-out').innerHTML = '<div class="banner ' + (pass === R.length ? 'ok' : 'warn') + '" style="margin:0 18px 12px">' + icon(pass === R.length ? 'check' : 'alert') + '<div class="grow"><strong>' + pass + ' of ' + R.length + ' separation tests passed</strong><p>' +
+      R.map(function (r) { return (r[1] ? '✓ ' : '✗ ') + r[0] + (r[1] ? '' : ' (' + r[2] + ')'); }).join('<br>') + '</p></div></div>';
+    UI.log('Admin', 'Tested the separation of duties', pass + ' of ' + R.length + ' passed', ME);
+  }
+
+  /* ---------- Periodic access review (FR-053 AC-2, TR-021, TR-030) ---------- */
+  function reviewReport() {
+    var flags = { 'Lucía Ortega': 'No sign-in for 39 days', 'Ben Carter': 'Admin account: confirm still needed' };
+    U.forEach(function (u) { if (has(u, 'Admin') && has(u, 'Approver')) flags[u.n] = 'Admin and approver held by one person'; });
+    var att = Store.get('accessAttest', {});
+    document.getElementById('rev-out').innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Roles</th><th>Companies</th><th>Last sign-in</th><th>Flag</th><th>Manager’s attestation</th></tr></thead><tbody>' +
+      U.map(function (u) {
+        var a = att[u.n];
+        return '<tr><td>' + u.n + '</td><td>' + u.r.map(function (r) { return r[0]; }).join(', ') + '</td><td>' + u.ent + '</td><td>' + u.last + '</td><td>' + (flags[u.n] ? '<span class="badge warn">' + flags[u.n] + '</span>' : '') + '</td>' +
+          '<td>' + (a ? '<span class="badge ' + (a === 'Keep' ? 'ok' : 'bad') + '">' + a + '</span>' : '<button class="btn sm" type="button" data-att="' + u.n + '|Keep">Keep</button> <button class="btn sm" type="button" data-att="' + u.n + '|Remove">Remove</button>') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-toast="Access review report downloaded: Access_review_Q1_2029.xlsx (prototype)." data-icon="download">Download the report</button><button class="btn sm primary" type="button" id="rev-close"' + (Object.keys(att).length < U.length ? ' disabled' : '') + '>Close the review</button><span class="muted" style="font-size:12.5px">' + Object.keys(att).length + ' of ' + U.length + ' attested</span></div>';
+    UI.hydrate(document.getElementById('rev-out'));
+  }
+
+  document.addEventListener('click', function (e) {
+    var ub = e.target.closest('[data-user]');
+    if (ub) { openUser(+ub.getAttribute('data-user')); return; }
+    var tb = e.target.closest('[data-try]');
+    if (tb) { tryAccess(+tb.getAttribute('data-try')); return; }
+    if (e.target.closest('#nr-save')) { saveRole(); return; }
+    if (e.target.closest('#sep-test')) { sepTest(); return; }
+    if (e.target.closest('#invite')) {
+      UI.openModal({ eyebrow: 'Invite user', title: 'Invite a colleague', body: '<div class="form-grid"><div class="field"><label for="ie">Work email</label><input class="input" id="ie" value="j.ward@kestrel-benelux.nl"><span class="muted" style="font-size:12px">Any of the workspace’s email domains.</span></div><div class="field"><label for="ir">Role</label><select class="select" id="ir">' + ROLES.filter(function (r) { return r !== 'Assurance provider'; }).map(function (r) { return '<option' + (r === 'Contributor' ? ' selected' : '') + '>' + r + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="isec">Reporting section</label><select class="select" id="isec">' + SECTIONS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === 'E1' ? ' selected' : '') + '>' + (s[0] === 'Report' ? s[1] : s[0] + ' ' + s[1]) + '</option>'; }).join('') + '</select></div><div class="field"><label for="ien">Companies</label><select class="select" id="ien">' + ENTS.map(function (x) { return '<option' + (x === 'Benelux' ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '<option>All companies</option></select></div><div class="field"><label for="ibk">Backup</label><select class="select" id="ibk"><option>Niamh Byrne</option><option>Tom Reid</option></select></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="inv-ok">Send invite</button>' });
+      return;
+    }
+    if (e.target.closest('#inv-ok')) { var em = document.getElementById('ie').value, ir = document.getElementById('ir').value, isec = document.getElementById('isec').value, ien = document.getElementById('ien').value, ibk = document.getElementById('ibk').value; UI.closeLayer(); UI.log('Admin', 'Invited ' + em, ir + ' · ' + isec + ' · ' + ien + ' · backup ' + ibk, ME); UI.toast('Invite sent. They see only ' + isec + ' for ' + (ien === 'All companies' ? 'all companies' : ien) + '.'); return; }
+    /* Backups and delegation (FR-056) */
+    if (e.target.closest('#bk-check')) {
+      var owners = U.filter(function (u) { return has(u, 'Owner') || has(u, 'Reviewer') || has(u, 'Approver'); }), named = owners.filter(function (u) { return u.bk && u.bk !== '—'; });
+      document.getElementById('bk-res').innerHTML = '<div class="banner ' + (named.length === owners.length ? 'ok' : 'warn') + '" style="margin:12px 18px">' + icon(named.length === owners.length ? 'check' : 'alert') + '<div class="grow"><strong>' + named.length + ' of ' + owners.length + ' owners, reviewers and approvers have a named backup</strong><p>The check also runs every Monday and when a role changes.</p></div></div>';
+      UI.log('Admin', 'Ran the backup check', named.length + ' of ' + owners.length + ' have a named backup', ME); return;
+    }
+    if (e.target.closest('#bk-delegate')) {
+      var appr = U.filter(function (u) { return has(u, 'Approver'); }).map(function (u) { return u.n; });
+      UI.openModal({ eyebrow: 'Delegation', title: 'Delegate approvals', sub: 'Items the delegate submitted stay with the original approver.',
+        body: '<div class="form-grid"><div class="field"><label for="dl-who">Approver</label><select class="select" id="dl-who">' + appr.map(function (n) { return '<option>' + n + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-to">Delegate to</label><select class="select" id="dl-to">' + appr.concat(['Aisha Khan']).map(function (n) { return '<option' + (n === 'Daniel Moore' ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-w">Dates</label><input class="input" id="dl-w" value="2–6 Mar 2029"></div></div><p class="err" id="dl-err" role="alert" hidden>Choose someone other than the approver.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bk-dl-ok">Delegate</button>' });
+      return;
+    }
+    if (e.target.closest('#bk-dl-ok')) {
+      var dw = document.getElementById('dl-who').value, dt = document.getElementById('dl-to').value, dd = document.getElementById('dl-w').value.trim() || '2–6 Mar 2029';
+      if (dw === dt) { document.getElementById('dl-err').hidden = false; return; }
+      var dl = Store.get('adminDelegations', []); dl.push({ who: dw, to: dt, when: dd }); Store.set('adminDelegations', dl);
+      /* Also in the control register on Approvals (FR-052), where every delegation is listed */
+      var hm = new Date(), cr = Store.get('ctrlReg', []);
+      cr.unshift({ t: '18 Feb ' + ('0' + hm.getHours()).slice(-2) + ':' + ('0' + hm.getMinutes()).slice(-2), ev: 'Delegation', item: 'All approvals of ' + dw, by: ME, d: 'To ' + dt + ', ' + dd + ', except items they submitted' }); Store.set('ctrlReg', cr.slice(0, 200));
+      UI.log('Admin', 'Delegated the approvals of ' + dw, 'To ' + dt + ', ' + dd + '; items ' + dt.split(' ')[0] + ' submitted stay with ' + dw, ME);
+      UI.closeLayer(); renderBk(); UI.toast(dt + ' can approve for ' + dw + ', ' + dd + '.'); return;
+    }
+    if (e.target.closest('#rev-btn')) { reviewReport(); UI.log('Admin', 'Started the periodic access review', U.length + ' users; report produced for attestation; frequency ' + document.getElementById('rev-freq').value.toLowerCase(), ME); return; }
+    var at = e.target.closest('[data-att]');
+    if (at) { var p = at.getAttribute('data-att').split('|'), att = Store.get('accessAttest', {}); att[p[0]] = p[1]; Store.set('accessAttest', att); UI.log('Admin', 'Access review: ' + p[1].toLowerCase() + ' access for ' + p[0], 'Manager attestation', ME); reviewReport(); return; }
+    if (e.target.closest('#rev-close')) { UI.log('Admin', 'Closed the periodic access review', 'All users attested', ME); document.getElementById('rev-out').innerHTML = '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Access review closed</strong><p>Every user attested. Removals take effect immediately. The report is kept with the audit log.</p></div></div>'; return; }
+    if (e.target.closest('#sup')) { document.getElementById('sup-row').lastElementChild.textContent = 'Granted until 4 hours from now'; e.target.closest('#sup').disabled = true; UI.log('Admin', 'Granted Circolis support read-only access for 4 hours', 'Consent given by ' + ME, ME); UI.toast('Support access granted for 4 hours. It ends automatically.'); return; }
+    if (e.target.closest('#aud-btn')) { audState('invited'); UI.log('Admin', 'Invited the assurance provider with read-only access', 'FY2028 Article 40a engagement, ' + document.getElementById('aen').value.toLowerCase() + ', until ' + document.getElementById('ax').value, ME); return; }
+    if (e.target.closest('#aud-expire')) { audState('expired'); UI.log('Admin', 'Assurance provider access ended', 'End date ' + document.getElementById('ax').value + ' reached; sign-in revoked automatically', 'System'); return; }
+    if (e.target.closest('#aud-var')) {
+      UI.openDrawer({ eyebrow: 'Flagged variance · E1-6 · read-only', title: 'Business travel is 34% higher than 2027', sub: 'Group · Scope 3 category 6 · accepted at data check',
+        body: '<div class="box"><div class="kv"><span>Explanation</span><span>In-person client renewals returned in Q2 and Q3, and 3 long-haul trips to the Singapore office account for 22% of the increase.</span></div><div class="kv"><span>Explained by</span><span>Aisha Khan, 14 Feb 2029</span></div><div class="kv"><span>Accepted by</span><span>Sarah Collins, 16 Feb 2029</span></div></div>' +
+          '<h3>Evidence</h3><div class="list"><div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>NZC_export_FY2028_travel.csv</strong><p>Net Zero Cloud export, controlled upload</p></div><a class="btn sm" href="evidence.html">Open</a></div><div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>Travel_bookings_FY2028.xlsx</strong><p>2,311 trips</p></div><a class="btn sm" href="evidence.html">Open</a></div></div>',
+        foot: '<button class="btn" type="button" disabled title="Read-only access">Edit</button><button class="btn primary" type="button" data-close>Close</button>' });
+      return;
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-user]')) openUser(+e.target.getAttribute('data-user')); });
+
+  /* ---------- Auditor access (FR-059) ---------- */
+  function audState(s) {
+    var end = document.getElementById('ax').value, scope = document.getElementById('aen').value;
+    var box = document.getElementById('aud-state');
+    if (s === 'expired') { box.innerHTML = '<div class="banner bad">' + icon('lock') + '<div class="grow"><strong>Access revoked on ' + end + '</strong><p>The end date was reached. The lead auditor can no longer sign in; their activity stays in the audit log.</p></div></div>'; return; }
+    box.innerHTML = '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Invite sent to the lead auditor</strong><p>Read-only · FY2028 · ' + scope + ' · until ' + end + '.</p></div><button class="btn sm" type="button" id="aud-expire">Simulate the end date</button></div>' +
+      '<div class="stack tight" style="margin-top:12px"><h3>What the assurance provider sees</h3><div class="list">' +
+        '<div class="list-item"><span class="ic-box">' + icon('lock') + '</span><div class="grow"><strong>Locked data · E1-6 Scope 2, market-based: 418 t</strong><p>Locked 16 Feb 2029 after approval</p></div><a class="btn sm" href="datapoint.html?dp=E1-6">Open</a><button class="btn sm" type="button" disabled title="Read-only access">Edit</button></div>' +
+        '<div class="list-item"><span class="ic-box">' + icon('flag') + '</span><div class="grow"><strong>Flagged variance · business travel +34%</strong><p>Explanation and evidence attached</p></div><button class="btn sm" type="button" id="aud-var">Open</button></div>' +
+        '<div class="list-item"><span class="ic-box">' + icon('shield') + '</span><div class="grow"><strong>Audit trail</strong><p>Every change with reason, evidence, approver and before/after values</p></div><a class="btn sm" href="audit.html">Open</a></div>' +
+        '<div class="list-item"><span class="ic-box">' + icon('book') + '</span><div class="grow"><strong>Evidence and basis of reporting</strong><p>Per datapoint, with history</p></div><a class="btn sm" href="evidence.html">Open</a></div>' +
+        '<div class="list-item"><span class="ic-box">' + icon('calc') + '</span><div class="grow"><strong>Calculation outputs</strong><p>Run v12, with factors and methods</p></div><a class="btn sm" href="calculations.html">Open</a></div>' +
+      '</div></div>';
+  }
+})();
+</script>
+</body>
+</html>

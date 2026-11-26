@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Audit and trace · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .tbl tr.you td { background: var(--neutral-soft); }
+  .ba { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
+  .ba > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+  .ba .lbl { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .ba del { color: var(--bad); } .ba ins { color: var(--ok); text-decoration: none; font-weight: 600; }
+  .one-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); }
+  .one-line strong { color: var(--ink-strong); }
+  .tbl td.when { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
+  .impact { display: grid; gap: 6px; font-size: 12.5px; }
+  .impact div { display: flex; gap: 8px; align-items: center; }
+  /* Three trace columns of equal width (Flavia #92) */
+  .trace2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .trace2 { grid-template-columns: minmax(0, 1fr); } }
+  .impact .d { width: 18px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-page="audit">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Runs through every step</div>
+          <h1>Audit and trace</h1>
+          <p class="sub">Every upload, change, approval and access, recorded and never edited. Any record can be traced both ways.</p>
+          <div data-reqs="FR-049,FR-051,FR-022,FR-038,FR-036,TR-011,FR-024,FR-037,FR-026"></div>
+        </div>
+        <div class="row">
+          <a class="btn" href="admin.html#auditor" data-icon="users">Auditor access</a>
+          <button class="btn primary" type="button" id="export-log" data-icon="download">Export the log</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="log" id="tb-log" type="button">Audit log</button>
+        <button role="tab" aria-controls="reverse" id="tb-rev" type="button">Trace both ways</button>
+      </div>
+
+      <!-- Audit log -->
+      <section id="log" role="tabpanel" aria-labelledby="tb-log" class="stack">
+        <p class="one-line" data-icon="shield"><strong>Log integrity verified</strong> 4,212 entries, append-only. Checked today at 06:00.</p>
+        <section class="card pad-0">
+          <div class="card-h"><div class="t"><h2>What happened</h2><p id="log-sub">Newest first</p></div>
+            <div class="row" role="group" aria-label="Filter by step" id="filters"></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Step</th><th>Who</th><th>What happened</th><th>Detail</th><th>Approver</th><th></th></tr></thead><tbody id="ev-body"></tbody></table></div>
+        </section>
+      </section>
+
+      <!-- Trace both ways -->
+      <section id="reverse" role="tabpanel" aria-labelledby="tb-rev" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Pick a record to trace</h2><p>A reported figure, an entity, a document, a factor or an import</p></div></div>
+          <div class="row" id="pick"></div>
+        </div>
+        <div class="trace2" id="tr2"></div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-h"><div class="t"><h2 id="imp-h">If this changes</h2><p>Everything downstream, all the way to published outputs</p></div></div>
+            <div class="impact" id="impact"></div>
+          </div>
+          <div class="card detail">
+            <div class="card-h"><div class="t"><h2>This record’s audit trail</h2><p>Every action on it, newest first</p></div></div>
+            <ol class="timeline" id="node-log"></ol>
+          </div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc;
+
+  /* ---------- Audit log ---------- */
+  /* kind: upload | override | post-approval change | approval | access | other. Change entries carry reason, evidence, approver, before and after (FR-049). */
+  var SEED = [
+    { t: '18 Feb 09:12', step: 'Access', who: 'Tom Reid', what: 'Access denied: Tom Reid tried to open S1-16 pay gap (HR data)', detail: 'Facilities users cannot see HR data', kind: 'access' },
+    { t: '18 Feb 08:55', step: 'Access', who: 'Priya Shah', what: 'Opened S1-16 pay gap, all entities', detail: 'HR data, viewed by the HR owner', kind: 'access' },
+    { t: '17 Feb 16:30', step: 'Data collection', who: 'Niamh Byrne', what: 'Submitted 38 datapoints for Kestrel Europe DAC', detail: 'Read by AI from 5 documents, confirmed by Niamh Byrne', node: 'ent-ie', kind: 'upload', evidence: '5 documents (invoices and meter statements)', approver: 'Waiting for review' },
+    { t: '17 Feb 11:20', step: 'Approval', who: 'Niamh Byrne', what: 'Changed approved value: Benelux gas, FY2028', detail: 'Units corrected after approval', kind: 'post-approval change', reason: 'Reported in cubic metres, recorded as kWh. Converted with the supplier’s calorific value.', evidence: 'Eneco_Gas_Statement_FY2028.pdf', approver: 'Sarah Collins, 17 Feb 2029 14:02', before: '5,410 kWh', after: '57,600 kWh (5,410 m³)', dp: 'E1-5' },
+    { t: '15 Feb 15:40', step: 'Calculation', who: 'Marta López', what: 'Override: Iberia Q4 fleet fuel set by proxy', detail: 'Flagged as an estimate (method M-07)', kind: 'override', reason: 'The Q4 fuel card statement arrives after the close. Proxy from Q3 under method M-07.', evidence: 'Fuel_cards_Q3_2028_Iberia.pdf; proxy workings', approver: 'Sarah Collins, 15 Feb 2029 17:10', before: 'No value', after: '3,980 litres diesel (estimate)', dp: 'E1-6' },
+    { t: '16 Feb 11:05', step: 'Data check', who: 'Circolis AI', what: 'Suggested likely reasons for 4 unusual values', detail: 'Waiting for a person to decide', ai: 1 },
+    { t: '16 Feb 09:18', step: 'Approval', who: 'Sarah Collins', what: 'Approved E1-6 Scope 2, location and market', detail: 'Reviewed by Aisha Khan; submitter Tom Reid', node: 'fig', kind: 'approval', approver: 'Sarah Collins, 16 Feb 2029 09:18', before: 'Submitted, 418 t', after: 'Approved and locked, 418 t', dp: 'E1-6' },
+    { t: '12 Feb 02:00', step: 'Data collection', who: 'System', what: 'Imported the Facilities meter-read file (run R-2029-0212-01)', detail: '4,826 records; totals reconcile to the file', node: 'run' },
+    { t: '12 Feb 10:00', step: 'Notifications', who: 'System', what: 'Weekly reminder sent to 6 data owners', detail: 'Automatic, every Monday until the requests are done' },
+    { t: '12 Jan 10:46', step: 'Data collection', who: 'Tom Reid', what: 'Corrected a value read by AI: London HQ night units, Q3 2028', detail: 'Before confirming the invoice', kind: 'override', reason: 'AI read the estimated figure; the invoice shows an actual read on page 2.', evidence: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf, page 2', approver: 'Aisha Khan (reviewer), 14 Jan 2029', before: '3,150 kWh', after: '3,450 kWh', node: 'dp', dp: 'E1-5' },
+    { t: '12 Jan 10:44', step: 'Data collection', who: 'Circolis AI', what: 'Read 7 values from UKPower_Invoice_Q3_2028_LondonHQ.pdf', detail: 'Confirmed by Tom Reid; 1 value corrected', ai: 1, node: 'dp' },
+    { t: '12 Jan 10:42', step: 'Data collection', who: 'Tom Reid', what: 'Uploaded UKPower_Invoice_Q3_2028_LondonHQ.pdf', detail: 'Kestrel UK Broking Ltd · London HQ', node: 'doc', kind: 'upload', evidence: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf (sha256 9f2c…a41e)', approver: 'Confirmed by Tom Reid; reviewed by Aisha Khan' },
+    { t: '9 Jan 11:30', step: 'Calculation', who: 'Sarah Collins', what: 'Approved Scope 2 market-based method v3', detail: 'FY2027 restated: 655 → 602 t', node: 'calc-lon', kind: 'post-approval change', reason: 'Supplier-specific residual mix factors became available; FY2027 restated for comparability.', evidence: 'Methodology register M-02 v3; supplier fuel-mix disclosure 2028', approver: 'Sarah Collins, 9 Jan 2029 11:30', before: 'FY2027 Scope 2 market-based 655 t (M-02 v2)', after: 'FY2027 Scope 2 market-based 602 t (M-02 v3)' },
+    { t: '3 Jan 09:40', step: 'Organisation', who: 'Sarah Collins', what: 'Confirmed which regulations apply', detail: 'AI proposed 5; all confirmed' },
+    { t: '4 Nov 2028 10:00', step: 'Materiality', who: 'Sarah Collins', what: 'Set the materiality threshold', detail: '2.5, agreed by the sustainability committee' }
+  ];
+  var FILTERS = ['All', 'Changes', 'Access', 'Organisation', 'Materiality', 'Disclosures', 'Data collection', 'Calculation', 'Data check', 'Approval', 'Report', 'Admin', 'AI'];
+  var CHANGE = { upload: 1, override: 1, 'post-approval change': 1 };
+  var f = 'All', shown = [];
+  /* One entry in full (FR-049 AC-1, AC-3). Evidence history (AC-2). */
+  var EVHIST = {
+    'UKPower_Invoice_Q3_2028_LondonHQ.pdf': [['12 Jan 10:42', 'Uploaded by Tom Reid; virus scan passed; hash recorded'], ['12 Jan 10:44', 'Read by Circolis AI (7 values)'], ['12 Jan 10:46', 'Linked to E1-5 and E1-6, London HQ'], ['14 Jan 16:05', 'Reviewed by Aisha Khan']],
+    'Eneco_Gas_Statement_FY2028.pdf': [['10 Feb 09:30', 'Uploaded by Niamh Byrne; virus scan passed'], ['17 Feb 11:20', 'Attached as evidence for the unit correction'], ['17 Feb 14:02', 'Approved with the change by Sarah Collins']]
+  };
+  function openEntry(e) {
+    var ev = (e.evidence || '').split(/[;(]/)[0].trim();
+    var hist = EVHIST[ev];
+    UI.openDrawer({
+      eyebrow: 'Audit log entry · ' + e.step + (e.kind ? ' · ' + e.kind : ''), title: e.what, sub: e.t + (/20\d\d/.test(e.t) ? '' : ' 2029') + ' · ' + e.who, wide: true,
+      body: '<div class="box"><div class="kv"><span>Timestamp</span><span>' + e.t + (/20\d\d/.test(e.t) ? '' : ' 2029') + '</span></div><div class="kv"><span>User</span><span>' + esc(e.who) + '</span></div><div class="kv"><span>Approver</span><span>' + esc(e.approver || 'Not needed for this action') + '</span></div><div class="kv"><span>Reason</span><span>' + esc(e.reason || e.detail || '—') + '</span></div><div class="kv"><span>Evidence</span><span>' + esc(e.evidence || 'None attached') + '</span></div>' + (e.dp ? '<div class="kv"><span>Datapoint</span><span><a href="datapoint.html?dp=' + e.dp + '">' + e.dp + '</a></span></div>' : '') + '</div>' +
+        (e.before || e.after ? '<div class="ba"><div><span class="lbl">Before</span><del>' + esc(e.before || '—') + '</del></div><span aria-hidden="true">' + icon('arrow', 'sm') + '</span><div><span class="lbl">After</span><ins>' + esc(e.after || '—') + '</ins></div></div>' : '') +
+        (hist ? '<div class="stack tight"><h3>Evidence history</h3><ol class="timeline">' + hist.map(function (h) { return '<li><span class="date">' + h[0] + '</span><span class="rail"></span><div class="what"><strong>' + h[1] + '</strong></div></li>'; }).join('') + '</ol><p class="muted" style="font-size:12px">Retrieved with its history intact. Replacing a file adds a version; the earlier version is kept.</p></div>' : '') +
+        '<div class="banner" data-icon="lock"><div class="grow"><strong>This entry cannot be edited or deleted</strong><p>The log is append-only for every user, including admins. A correction is a new entry that refers to this one.</p></div><button class="btn sm" type="button" disabled title="The audit log is append-only">Edit</button></div>',
+      foot: (e.node ? '<button class="btn" type="button" data-node="' + e.node + '" data-close>' + icon('branch', 'sm') + 'Trace this record</button>' : '') + '<button class="btn primary" type="button" data-close>Close</button>'
+    });
+  }
+  function all() { return Store.get('auditLog', []).map(function (e) { e.ai = e.who === 'Circolis AI'; return e; }).concat(SEED); }
+  function renderLog() {
+    var list = all(), mine = Store.get('auditLog', []).length;
+    document.getElementById('filters').innerHTML = FILTERS.map(function (s) { return '<button class="chip" type="button" aria-pressed="' + (s === f) + '" data-ef="' + s + '">' + s + '</button>'; }).join('');
+    document.getElementById('log-sub').textContent = 'Newest first · ' + (mine ? mine + ' entr' + (mine === 1 ? 'y' : 'ies') + ' from your clicks in this demo, highlighted' : 'click through the steps and your actions appear here');
+    shown = list.filter(function (e) { return f === 'All' || (f === 'AI' ? e.ai : f === 'Changes' ? CHANGE[e.kind] : e.step === f); });
+    document.getElementById('ev-body').innerHTML = shown.length ? shown.map(function (e, i) {
+      var tag = CHANGE[e.kind] ? ' <span class="badge plain">' + e.kind + '</span>' : e.kind === 'access' && /denied/i.test(e.what) ? ' <span class="badge bad">Denied</span>' : '';
+      return '<tr class="clickable' + (e.you ? ' you' : '') + '" data-entry="' + i + '" tabindex="0"><td class="when">' + e.t + '</td><td><span class="badge plain">' + e.step + '</span></td><td>' + (e.ai ? '<span class="ai-tag">' + icon('spark', 'sm') + 'Circolis AI</span>' : esc(e.who)) + '</td><td>' + esc(e.what) + tag + '</td><td class="muted">' + esc(e.detail) + '</td><td class="muted">' + esc(e.approver || '—') + '</td><td>' + (e.node ? '<button class="btn sm ghost" type="button" data-node="' + e.node + '">' + icon('branch', 'sm') + 'Trace</button>' : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted">Nothing for this step yet.</td></tr>';
+  }
+
+  /* ---------- Trace graph: every record knows what it came from (up) and what uses it (down) ---------- */
+  var N = {
+    doc: { k: 'Source document', t: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', s: 'Uploaded by Tom Reid, 12 Jan 2029', up: [], down: ['dp'],
+      log: [['12 Jan 10:44', 'Circolis AI read 7 values; Tom Reid confirmed them (1 corrected)'], ['12 Jan 10:42', 'Uploaded by Tom Reid, London HQ']] },
+    rego: { k: 'Source document', t: 'REGO_Certificate_2028_LondonHQ.pdf', s: '940,000 kWh renewable', up: [], down: ['calc-lon'], log: [['12 Jan 10:50', 'Uploaded by Tom Reid; linked to London HQ Scope 2']] },
+    run: { k: 'Import run', t: 'Facilities meter-read upload R-2029-0212-01', s: '4,826 records · reconciled to the file totals', up: [], down: ['dp-meter'], log: [['12 Feb 02:14', 'Published after validation and mapping (rules v3)'], ['12 Feb 02:00', 'Started by the daily schedule']] },
+    dp: { k: 'Datapoint', t: 'London HQ electricity, Q3 2028: 284,000 kWh', s: 'AI extracted, confirmed by Tom Reid', up: ['doc'], down: ['calc-lon'],
+      log: [['14 Jan 16:05', 'Reviewed by Aisha Khan'], ['12 Jan 10:46', 'Confirmed by Tom Reid; night units corrected 3,150 → 3,450'], ['12 Jan 10:44', 'Created by Circolis AI from the invoice, page 1']] },
+    'dp-meter': { k: 'Datapoints', t: 'London HQ electricity, Q1, Q2, Q4 2028: 1,000,000 kWh', s: 'From the Facilities meter-read file', up: ['run'], down: ['calc-lon'], log: [['12 Feb 02:14', 'Loaded with lineage: source, time, owner, method']] },
+    fac: { k: 'Emission factor', t: 'UK residual mix 0.41280 kgCO₂e/kWh', s: 'EF-SUP-RM-UK-28 · supplier fuel-mix disclosure 2028', up: [], down: ['calc-lon'], log: [['3 Jan 09:55', 'Approved by Sarah Collins, effective 1 Jan 2028']] },
+    'calc-lon': { k: 'Calculation', t: 'London HQ Scope 2, market-based: 142.0 t', s: 'Method M-02 v3 · run v12', up: ['dp', 'dp-meter', 'rego', 'fac'], down: ['ent-ukb'],
+      log: [['12 Feb 08:30', 'Re-run in calculation v12: no change'], ['9 Jan 11:30', 'Method v3 approved by Sarah Collins']] },
+    'ent-ukb': { k: 'Entity', t: 'Kestrel UK Broking Ltd: 214 t', s: '9 sites · owner Tom Reid · in scope since 1 Jan 2025', up: ['calc-lon'], down: ['calc-grp', 'secr'],
+      log: [['14 Feb 10:20', 'Data owner backup set: Facilities deputy'], ['1 Jul 2028', 'Structure version 4: Dubai branch moved under UK Broking (effective-dated)'], ['3 Jan 2029', 'Confirmed in the FY2028 reporting boundary']] },
+    'ent-ie': { k: 'Entity', t: 'Kestrel Europe DAC (Ireland): 88 t', s: '3 sites · owner Niamh Byrne', up: [], down: ['calc-grp'], log: [['17 Feb 16:30', 'Niamh Byrne submitted 38 datapoints']] },
+    'calc-grp': { k: 'Calculation', t: 'Group Scope 2, market-based: 418 t', s: 'Sum of 5 entities · financial control · run v12', up: ['ent-ukb', 'ent-ie'], down: ['fig'], log: [['12 Feb 08:30', 'Calculated in run v12'], ['16 Feb 09:18', 'Approved and locked']] },
+    fig: { k: 'Reported figure', t: 'E1-6 Scope 2, market-based: 418 t', s: 'Approved by Sarah Collins, 16 Feb 2029', up: ['calc-grp'], down: ['stmt', 'crp', 'pack'],
+      log: [['16 Feb 09:18', 'Approved by Sarah Collins (submitter Tom Reid, reviewer Aisha Khan)'], ['14 Feb 16:05', 'Reviewed by Aisha Khan']] },
+    secr: { k: 'Output', t: 'SECR, directors’ report 2028', s: 'UK energy and carbon', up: ['ent-ukb'], down: [], log: [['—', 'Draft; due 30 Sep 2029']] },
+    stmt: { k: 'Output', t: 'Sustainability statement FY2028, draft 3', s: 'E1 Climate change › E1-6 table', up: ['fig'], down: [], log: [['18 Feb', 'Draft 3 generated']] },
+    crp: { k: 'Output', t: 'Carbon Reduction Plan (PPN 006)', s: 'Refresh due 30 Jun 2029', up: ['fig'], down: [], log: [['—', 'Will use the approved figure']] },
+    pack: { k: 'Output', t: 'Assurance evidence pack', s: 'For the limited assurance provider', up: ['fig'], down: [], log: [['—', 'Built on request']] }
+  };
+  var START = [['fig', 'Reported figure · Scope 2 market 418 t'], ['ent-ukb', 'Entity · Kestrel UK Broking'], ['doc', 'Document · Q3 invoice'], ['fac', 'Emission factor · UK residual mix'], ['run', 'Import · Facilities meter-read upload']];
+  var cur = 'fig';
+  function nodeBtn(id, focus) { var n = N[id]; return '<button class="node' + (focus ? ' focus' : '') + '" type="button" data-node="' + id + '"><span class="k">' + n.k + '</span><strong>' + n.t + '</strong><span>' + n.s + '</span></button>'; }
+  function walk(id, dir, depth, out, seen) { (N[id][dir] || []).forEach(function (c) { if (seen[c]) return; seen[c] = 1; out.push([c, depth]); walk(c, dir, depth + 1, out, seen); }); return out; }
+  function renderTrace() {
+    document.getElementById('pick').innerHTML = START.map(function (s) { return '<button class="chip" type="button" aria-pressed="' + (s[0] === cur) + '" data-node="' + s[0] + '">' + s[1] + '</button>'; }).join('');
+    var n = N[cur];
+    document.getElementById('tr2').innerHTML =
+      '<div class="col"><div class="label">' + icon('back', 'sm') + ' Comes from</div>' + (n.up.length ? n.up.map(function (u) { return nodeBtn(u); }).join('') : '<p class="muted" style="font-size:12.5px">This is a source record.</p>') + '</div>' +
+      '<div class="col"><div class="label">Selected record</div>' + nodeBtn(cur, true) + '</div>' +
+      '<div class="col"><div class="label">Used in ' + icon('arrow', 'sm') + '</div>' + (n.down.length ? n.down.map(function (d) { return nodeBtn(d); }).join('') : '<p class="muted" style="font-size:12.5px">Published output: nothing further uses it.</p>') + '</div>';
+    var imp = walk(cur, 'down', 1, [], {});
+    var lin = walk(cur, 'up', 1, [], {});
+    document.getElementById('imp-h').textContent = imp.length ? 'If this changes, ' + imp.length + ' records change' : 'Nothing downstream';
+    document.getElementById('impact').innerHTML = (imp.length ? imp.map(function (x) { return '<div><span class="d">' + x[1] + '</span>' + icon('arrow', 'sm') + '<a href="#" data-node="' + x[0] + '">' + N[x[0]].t + '</a></div>'; }).join('') : '<p class="muted">This is a published output.</p>') +
+      (lin.length ? '<p class="muted" style="margin-top:8px">Built from ' + lin.length + ' upstream records, ' + lin.filter(function (x) { return N[x[0]].k === 'Source document' || N[x[0]].k === 'Import run'; }).length + ' of them source documents or imports.</p>' : '');
+    document.getElementById('node-log').innerHTML = n.log.map(function (l, i) { return '<li class="' + (i ? '' : 'past') + '"><span class="date">' + l[0] + '</span><span class="rail"></span><div class="what"><strong>' + l[1] + '</strong></div></li>'; }).join('');
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ef]');
+    if (b) { f = b.getAttribute('data-ef'); renderLog(); return; }
+    if (!e.target.closest('[data-node]')) { var row = e.target.closest('[data-entry]'); if (row) { openEntry(shown[+row.getAttribute('data-entry')]); return; } }
+    var nd = e.target.closest('[data-node]');
+    if (nd) {
+      e.preventDefault(); if (nd.hasAttribute('data-close')) UI.closeLayer(); cur = nd.getAttribute('data-node');
+      if (document.getElementById('reverse').hidden) document.getElementById('tb-rev').click();
+      renderTrace(); UI.log('Audit', 'Traced ' + N[cur].k.toLowerCase() + ': ' + N[cur].t, 'Both directions'); renderLog();
+      document.getElementById('tr2').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (e.target.closest('#export-log')) { UI.log('Report', 'Exported the audit log', all().length + ' entries, with the integrity check'); renderLog(); UI.toast('Audit log exported with its integrity check (prototype).'); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-entry]')) openEntry(shown[+e.target.getAttribute('data-entry')]); });
+  renderLog(); renderTrace();
+})();
+</script>
+</body>
+</html>
