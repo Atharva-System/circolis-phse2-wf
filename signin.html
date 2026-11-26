@@ -33,7 +33,7 @@
   </section>
 
   <section class="auth-form">
-    <!-- 1. Find the workspace from the email address -->
+    <!-- 1. Email first: the domain decides between company sign-in (SSO) and password + two-step code -->
     <form class="auth-card" id="step-find">
       <div class="stack tight">
         <span class="proto-pill" style="justify-self:start">Prototype · dummy data</span>
@@ -41,13 +41,36 @@
         <p class="muted">Use your work email.</p>
       </div>
       <div class="field"><label for="em">Work email</label><input class="input" id="em" type="email" value="sarah.collins@kestrel-demo.co.uk" autocomplete="username"></div>
-      <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" value="demo-password" autocomplete="current-password"></div>
-      <button class="btn primary" type="submit" style="padding:12px">Sign in</button>
-      <div class="row between" style="font-size:12.5px"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a></div>
+      <button class="btn primary" type="submit" style="padding:12px">Continue</button>
       <p class="muted" style="font-size:12.5px">Invited by Circolis? Use the link in your invitation email.</p>
       <div class="or">New to Circolis?</div>
       <a class="btn" href="#" style="padding:11px" data-toast="Opens the Circolis demo request form on the website." data-icon="cal">Book a demo</a>
       <p class="muted" style="font-size:12px">Supplier or buyer on the Circolis Marketplace? <a href="https://circolis.co.uk" target="_blank" rel="noopener">Sign in to the Marketplace</a>. The two are separate apps, linked by a secure hand-off.</p>
+    </form>
+
+    <!-- 2a. Company sign-in (SSO), when the email domain is set up for it -->
+    <div class="auth-card" id="step-sso" hidden>
+      <div class="stack tight">
+        <span class="label">Company sign-in</span>
+        <h1 id="sso-h">Sign in with your company account</h1>
+        <p class="muted" id="sso-p"></p>
+      </div>
+      <button class="btn primary" type="button" id="sso-go" style="padding:12px">Continue with company sign-in</button>
+      <button class="btn" type="button" id="use-pw" style="padding:11px">Use my password instead</button>
+      <p class="muted" style="font-size:12px" id="sso-note"></p>
+      <a href="#" class="muted" style="font-size:12.5px" data-back>Use a different email</a>
+    </div>
+
+    <!-- 2b. Password, then a two-step code -->
+    <form class="auth-card" id="step-pw" hidden>
+      <div class="stack tight">
+        <span class="label">Password</span>
+        <h1>Enter your password</h1>
+        <p class="muted" id="pw-who"></p>
+      </div>
+      <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" value="demo-password" autocomplete="current-password"></div>
+      <button class="btn primary" type="submit" style="padding:12px">Sign in</button>
+      <div class="row between" style="font-size:12.5px"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="#" data-back>Use a different email</a></div>
     </form>
 
     <!-- 3. Two-step verification -->
@@ -74,11 +97,37 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/sso.js"></script>
 <script>
 (function () {
-  function show(id) { ['step-find', 'step-mfa'].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); }
+  var hit = null;
+  function show(id) { ['step-find', 'step-sso', 'step-pw', 'step-mfa'].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); }
   function toMfa(msg) { show('step-mfa'); window.UI.toast(msg); setTimeout(function () { document.getElementById('o6').focus(); }, 50); }
-  document.getElementById('step-find').addEventListener('submit', function (e) { e.preventDefault(); toMfa('Password accepted. Now verify it is you.'); });
+  document.getElementById('step-find').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var em = document.getElementById('em').value.trim();
+    if (!/@/.test(em)) { window.UI.toast('Enter your work email.'); return; }
+    hit = window.SSO.find(em);
+    document.getElementById('pw-who').textContent = em;
+    if (hit && hit.sso) {
+      var c = hit.cfg, required = hit.domain.m === 'Required';
+      document.getElementById('sso-p').textContent = hit.name + ' signs in through its own identity provider (' + c.method + ').';
+      document.getElementById('use-pw').hidden = required && !hit.emergency;
+      document.getElementById('sso-note').textContent = required ? (hit.emergency ? 'You are the emergency administrator, so password and two-step code also work for you.' : 'Company sign-in is required for ' + hit.domain.d + '.') : 'Your company\'s sign-in handles two-step verification.';
+      show('step-sso'); return;
+    }
+    show('step-pw'); setTimeout(function () { document.getElementById('pw').focus(); }, 50);
+  });
+  document.getElementById('step-pw').addEventListener('submit', function (e) { e.preventDefault(); toMfa('Password accepted. Now verify it is you.'); });
+  document.getElementById('use-pw').addEventListener('click', function () { show('step-pw'); });
+  document.getElementById('sso-go').addEventListener('click', function () {
+    window.UI.toast('Opening your company sign-in…');
+    setTimeout(function () {
+      window.UI.log('Platform', 'Signed in with company sign-in (' + hit.cfg.method + ')', hit.name + ' · ' + document.getElementById('em').value.trim(), document.getElementById('em').value.trim());
+      location.href = 'dashboard.html';
+    }, navigator.webdriver ? 50 : 900);
+  });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) { e.preventDefault(); show('step-find'); } });
   document.getElementById('mfa-form').addEventListener('submit', function (e) {
     e.preventDefault();
     window.UI.log('Platform', 'Signed in', 'Work email and password with two-step verification');

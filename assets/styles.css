@@ -904,3 +904,9 @@ h1 { font-size: 26px; }
 .sb-menu button { text-align: left; font: inherit; font-size: 13px; padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--ink); }
 .sb-menu button:hover { background: var(--surface-2); }
 .sb-menu [data-logout] { font-weight: 600; color: var(--ink-strong); }
+
+/* Label-value boxes outside the trace drawer (Settings, modals): label left, value right (27 Nov 2026) */
+.box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); font-size: 12.5px; display: grid; gap: 6px; }
+.box .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.box .kv span:first-child { color: var(--muted); flex: none; }
+.box .kv span:last-child { font-weight: 600; color: var(--ink-strong); text-align: right; }

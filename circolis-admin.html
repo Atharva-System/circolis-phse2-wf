@@ -43,7 +43,7 @@
 
   <section class="card pad-0">
     <div class="card-h"><div class="t"><h2>Workspaces</h2><p>One isolated workspace per customer.</p></div></div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Framework</th><th>Administrator</th><th>Status</th><th></th></tr></thead><tbody id="ws-body"></tbody></table></div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Customer</th><th>Framework</th><th>Administrator</th><th>Status</th><th>Company sign-in (SSO)</th><th></th></tr></thead><tbody id="ws-body"></tbody></table></div>
   </section>
 
   <section class="card" id="cw" hidden>
@@ -66,6 +66,7 @@
         <div class="field"><label for="c-fy">First reporting year</label><select class="select" id="c-fy"><option>FY2028</option><option>FY2029</option></select></div>
         <div class="field"><label for="c-fye">Financial year</label><select class="select" id="c-fye"><option>1 January to 31 December</option><option>1 April to 31 March</option></select></div>
         <div class="field"><label for="c-ref">Contract reference</label><input class="input" id="c-ref" value="CIR-2028-014"></div>
+        <div class="field"><label for="c-sso">Company sign-in (SSO)</label><select class="select" id="c-sso"><option>Not now: password and two-step code</option><option>SAML 2.0: set up after the workspace is created</option><option>OIDC: set up after the workspace is created</option></select></div>
       </div>
       <h3 style="font-size:13.5px;margin:0">Customer’s administrator</h3>
       <div class="form-grid">
@@ -83,6 +84,7 @@
 <script src="assets/app.js"></script>
 <script src="assets/nace-rev21.js"></script>
 <script src="assets/nace-picker.js"></script>
+<script src="assets/sso.js"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc;
@@ -92,12 +94,13 @@
   /* Workspaces. Kestrel is the fictional demo tenant; "invited" until the administrator accepts. */
   function rows() {
     var k = Store.get('consoleInvite', null);
-    var kestrel = k ? ['Kestrel Insurance Group', 'CSRD Article 40a', k.admin, '<span class="badge info">Invitation sent ' + esc(k.at) + '</span>', '<button class="btn sm ghost" type="button" data-resend>Resend</button>']
-      : ['Kestrel Insurance Group', 'CSRD Article 40a', 'Sarah Collins', '<span class="badge ok">Active</span>', '<a class="btn sm ghost" href="signin.html">Open sign-in</a>'];
-    return [kestrel, ['Circolis demo workspace', 'CSRD (ESRS)', 'Circolis sales team', '<span class="badge plain">Internal</span>', '']];
+    var sso = function (t) { return window.SSO.status(t) + ' <button class="btn sm ghost" type="button" data-sso-open="' + t + '">Set up</button>'; };
+    var kestrel = k ? ['Kestrel Insurance Group', 'CSRD Article 40a', k.admin, '<span class="badge info">Invitation sent ' + esc(k.at) + '</span>', sso('kestrel'), '<button class="btn sm ghost" type="button" data-resend>Resend</button>']
+      : ['Kestrel Insurance Group', 'CSRD Article 40a', 'Sarah Collins', '<span class="badge ok">Active</span>', sso('kestrel'), '<a class="btn sm ghost" href="signin.html">Open sign-in</a>'];
+    return [kestrel, ['Circolis demo workspace', 'CSRD (ESRS)', 'Circolis sales team', '<span class="badge plain">Internal</span>', sso('demo'), '']];
   }
   function render() {
-    document.getElementById('ws-body').innerHTML = rows().map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td class="n">' + r[4] + '</td></tr>'; }).join('');
+    document.getElementById('ws-body').innerHTML = rows().map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td class="n">' + r[5] + '</td></tr>'; }).join('');
   }
   render();
 
@@ -114,12 +117,21 @@
   document.addEventListener('click', function (e) {
     if (e.target.closest('#cw-open')) { document.getElementById('cw').hidden = false; document.getElementById('cw').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     if (e.target.closest('#cw-cancel')) { document.getElementById('cw').hidden = true; return; }
+    var so = e.target.closest('[data-sso-open]');
+    if (so) {
+      var t = so.getAttribute('data-sso-open');
+      UI.openDrawer({ eyebrow: 'Circolis admin console · company sign-in', title: window.SSO.TENANTS[t].name, sub: 'SSO set-up for this tenant\'s workspace. The customer\'s administrator sees the same settings in Settings › Sign-in and security.', wide: true, body: '<div id="sso-dr"></div>' });
+      window.SSO.render(document.getElementById('sso-dr'), t, { actor: 'Circolis administrator', who: 'Circolis administrator', onChange: render });
+      return;
+    }
     if (e.target.closest('[data-resend]')) { UI.toast('Invitation sent again to ' + Store.get('consoleInvite', {}).email + '.'); return; }
   });
   document.getElementById('cw-form').addEventListener('submit', function (e) {
     e.preventDefault();
     if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); return; }
-    var steps = ['Creating the isolated workspace for ' + v('c-grp'), 'Loading the ESRS catalogue and the ' + v('c-fy') + ' reporting year', 'Creating the administrator account for ' + v('c-an'), 'Sending the invitation to ' + v('c-ae')];
+    var ssoPick = v('c-sso'), ssoOn = !/^Not now/.test(ssoPick);
+    var steps = ['Creating the isolated workspace for ' + v('c-grp'), 'Loading the ESRS catalogue and the ' + v('c-fy') + ' reporting year', 'Creating the administrator account for ' + v('c-an')].concat(ssoOn ? ['Preparing company sign-in (' + ssoPick.split(':')[0] + ') for set-up'] : []).concat(['Sending the invitation to ' + v('c-ae')]);
+    if (ssoOn) { var sc = window.SSO.get('kestrel'); sc.method = ssoPick.split(':')[0]; window.SSO.save('kestrel', sc); }
     var i = 0, el = document.getElementById('cw-run');
     document.getElementById('cw-form').hidden = true;
     (function draw() {

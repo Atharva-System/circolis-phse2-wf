@@ -93,14 +93,18 @@
 
       <!-- Sign-in -->
       <section id="signin" role="tabpanel" aria-labelledby="tb-signin" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Company sign-in (SSO)</h2><p>Connect the company's identity provider. Circolis can also set this up from its admin console.</p></div></div>
+          <div id="sso-ws"></div>
+        </div>
         <div class="g2">
           <div class="card">
-            <div class="card-h"><div class="t"><h2>Sign-in method</h2><p>The same for every company on the platform</p></div></div>
-            <div class="box"><div class="kv"><span>How people sign in</span><span>Work email and password, then a two-step code</span></div><div class="kv"><span>Who creates accounts</span><span>Circolis invites the administrator; the administrator invites everyone else</span></div><div class="kv"><span>Company SSO</span><span>Not offered (Circolis, 26 Nov 2026)</span></div></div>
+            <div class="card-h"><div class="t"><h2>Accounts</h2><p>How people get access</p></div></div>
+            <div class="box"><div class="kv"><span>Without company sign-in</span><span>Work email and password, then a two-step code</span></div><div class="kv"><span>With company sign-in</span><span>The company's identity provider; two-step verification happens there</span></div><div class="kv"><span>Who creates accounts</span><span>Circolis invites the administrator; the administrator invites everyone else, or users are created on their first company sign-in</span></div></div>
           </div>
           <div class="card">
             <div class="card-h"><div class="t"><h2>Sign-in rules</h2><p>Apply to every user in this workspace</p></div></div>
-            <label class="switch"><input type="checkbox" checked disabled> Two-step verification for everyone</label>
+            <label class="switch"><input type="checkbox" checked disabled> Two-step verification for everyone who signs in with a password</label>
             <label class="switch"><input type="checkbox" checked> Sign out after 30 minutes without activity</label>
             <label class="switch"><input type="checkbox"> Only allow sign-in from company networks</label>
             <div class="box"><div class="kv"><span>Encryption</span><span>At rest and in transit; own key per workspace</span></div><div class="kv"><span>Hosting region</span><span>To confirm</span></div><div class="kv"><span>Vulnerability management</span><span>Scan on every release; penetration test before go-live (Gate 5)</span></div><div class="kv"><span>Logging and monitoring</span><span>Every sign-in, access denial and admin action is logged and alerted on</span></div><div class="kv"><span>Access reviews</span><span>Periodic, see Users and roles</span></div><div class="kv"><span>Cyber Essentials Plus</span><span>In progress</span></div></div>
@@ -176,10 +180,12 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/sso.js"></script>
 <script>
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc;
   var ME = 'Aisha Khan';   // admin actions on this page are shown as the workspace admin (FR-053: admins hold no approval rights)
+  window.SSO.render(document.getElementById('sso-ws'), 'kestrel', { actor: ME, who: 'Workspace administrator' });
 
   /* ---------- Users (dummy people) ----------
      r: role assignments [role, reporting sections, optional scope such as one company]. Sections use the DMA, ESRS 2 and topic codes,
@@ -296,7 +302,7 @@
     ['Disaster recovery test', 'TR-024', 'Planned 3 Mar 2029', 'warn'],
     ['Release and change management', 'TR-022', 'Change process and release notes; configuration changes in the audit log', 'ok'],
     ['Incident management', 'TR-023', 'Runbook and on-call rota', 'ok'],
-    ['Security baseline', 'TR-021', 'Two-step code for everyone, encryption, logging. TR-021 also asks for SSO: not offered, to agree with Howden', 'warn'],
+    ['Security baseline and SSO', 'TR-021', 'Company sign-in built and tested with a test identity provider; connecting Howden\'s own is an open question', 'warn'],
     ['Manual fallback for critical activities', 'TR-032', 'Fallback procedures v1 (Excel templates)', 'ok'],
     ['Cutover and rollback plan', 'TR-027', 'Draft v0.3', 'warn'],
     ['Go/no-go criteria agreed', 'TR-028', 'To agree at Gate 6', '']

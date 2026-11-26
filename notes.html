@@ -94,7 +94,7 @@
         <li><span class="date">15 Feb 2027</span><span class="rail"></span><div class="what"><strong>Release 1: Howden starts testing</strong><p>Organisation, DMA, disclosures, data model, collection templates, core calculation, lineage (P0 tasks)</p></div></li>
         <li><span class="date">12 Apr 2027</span><span class="rail"></span><div class="what"><strong>Release 2</strong><p>Approval workflow, data lock, evidence, quality checks, access rights, emissions calculation, factor library, trace both ways (P1 tasks)</p></div></li>
         <li><span class="date">17 May 2027</span><span class="rail"></span><div class="what"><strong>Release 3</strong><p>Statement editor, re-baselining, dashboards; Net Zero Cloud import only if Howden confirms it (P2 tasks)</p></div></li>
-        <li class="key"><span class="date">By 30 Jun 2027</span><span class="rail"></span><div class="what"><strong>Gate 5 and 6: security, performance, integrations, go-live</strong><p>Security baseline, DR test, cutover</p></div></li>
+        <li class="key"><span class="date">By 30 Jun 2027</span><span class="rail"></span><div class="what"><strong>Gate 5 and 6: security, performance, integrations, go-live</strong><p>Security baseline, company sign-in with Howden's identity provider, DR test, cutover</p></div></li>
       </ol>
     </div>
   </section>
@@ -105,7 +105,7 @@
     <div class="cols3">
       <div class="card pilot"><h3>In the Howden pilot</h3>
         <ul>
-          <li>Separate company workspace, roles, and sign-in with a two-step code (no company SSO)</li>
+          <li>Separate company workspace, roles, sign-in with a two-step code, and company sign-in (SSO) set per workspace</li>
           <li>Entities with dated history, several hierarchies, onboarding with approval</li>
           <li>DMA upload with versions; Article 40a disclosures with reliefs and owners</li>
           <li>Howden’s HR, finance and procurement systems, meter-read templates, reconciliation</li>
@@ -178,7 +178,7 @@
       <ol class="decide">
         <li><div><strong>Agree the Howden pilot scope and estimate</strong> <span class="who">· Circolis and Atharva, by Gate 3 (18 Dec)</span></div></li>
         <li><div><strong>Choose any optional features to bring into the pilot</strong> <span class="who">· Circolis</span></div></li>
-        <li><div><strong>Tell Howden that company SSO is not offered (their TR-021 asks for it); source systems and access (HQ-01), entity perimeter (HQ-03)</strong> <span class="who">· Howden</span></div></li>
+        <li><div><strong>Whether Howden connects its identity provider for SSO at go-live (TR-021); source systems and access (HQ-01), entity perimeter (HQ-03)</strong> <span class="who">· Howden</span></div></li>
         <li><div><strong>Net Zero Cloud: no direct integration. Howden exports a CSV each year; Circolis uploads it and maps the fields to datapoints</strong> <span class="who">· Flavia, 25 Nov 2026. She is forwarding the export files; the mapping follows once we have them.</span></div></li>
         <li><div><strong>Final list of user roles</strong> <span class="who">· Circolis (Zsuzsanna). The prototype shows a draft: contributor, data owner, reviewer, approver, DMA committee, admin, auditor.</span></div></li>
         <li><div><strong>DMA workflow: received from Flavia on 26 Nov 2026</strong> <span class="who">· Owner selects the applicable topics and subtopics; the company scores impacts (severity × likelihood) and risks and opportunities (magnitude × likelihood); stakeholders optionally score the same IROs; each IRO is tested on its own score; material IROs stay linked to their subtopic and unlock its disclosures; non-material IROs are documented, not disclosed. Still open: stakeholder groups and their weight.</span></div></li>
