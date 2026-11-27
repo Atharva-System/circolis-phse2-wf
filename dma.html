@@ -645,7 +645,7 @@
   }
   function renderLoad() {
     return '<section class="card"><div class="card-h"><div class="t"><h2>Assess · upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
-        '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button><button class="btn sm" type="button" data-tpl>' + icon('download', 'sm') + 'Download template</button></div></div>' +
+        '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button><a class="btn sm" href="assets/templates/Circolis_DMA_Template.xlsx" download="Circolis_DMA_Template.xlsx" data-tpl title="Two sheets: DMA Structure (the empty format to fill in) and DMA Example (a filled sample)">' + icon('download', 'sm') + 'Download template and example</a></div></div>' +
       '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Upload the completed template (.xlsx)</strong><span>DMA_template_' + FY + '_v4.xlsx · ' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.xls" class="sr"></label>' +
       '<div class="row"><button class="btn sm" type="button" id="xls-sample">Use the sample file</button><button class="btn sm" type="button" id="ev-add" data-icon="file">' + (evidence ? 'Evidence: 12 files attached' : 'Attach evidence files') + '</button></div>' +
       '<div id="xls-run">' + runHtml() + '</div>' +
@@ -1194,7 +1194,7 @@
     if (tg('[data-new29]')) { go('setup'); return; }
     var m2 = tg('[data-method]'); if (m2) { settings.method = m2.getAttribute('data-method'); save(); document.querySelectorAll('[data-method]').forEach(function (b) { b.setAttribute('aria-pressed', b === m2 ? 'true' : 'false'); }); return; }
     var mg = tg('[data-method-go]'); if (mg) { settings.method = mg.getAttribute('data-method-go'); go(settings.method === 'score' ? 'score' : 'load'); return; }
-    if (tg('[data-tpl]')) { UI.toast('DMA_template_' + FY + '_v4.xlsx downloaded: locked headers, field descriptions, pick-lists for scales, time horizons and value chain stages; ' + tplLine().toLowerCase() + (NEW ? '; pre-filled with the ' + DMA.IROS.length + ' IROs from FY2028 for reassessment' : '') + ' (prototype).'); return; }
+    if (tg('[data-tpl]')) { UI.toast('Circolis_DMA_Template.xlsx downloaded: the DMA Structure sheet to fill in and a filled DMA Example; locked headers, field descriptions, pick-lists for scales, time horizons and value chain stages; ' + tplLine().toLowerCase() + (NEW ? '; pre-filled with the ' + DMA.IROS.length + ' IROs from FY2028 for reassessment' : '') + '.'); return; }
     if (tg('#to-load') && appMissing().length) { showApp = true; drawApp(); UI.toast('State the reason for each subtopic marked not applicable: ' + appMissing().join(', ') + '.'); return; }
     if (tg('#to-load')) { UI.log('Materiality', 'Saved the DMA set-up for reporting year ' + YR, DMA.counts(O()).subtopics + ' of 37 subtopics applicable' + (Object.keys(settings.excluded).length ? ' (not applicable: ' + Object.keys(settings.excluded).join(', ') + ')' : '') + '; thresholds ' + settings.thrImp + ' / ' + settings.thrFin + '; stakeholders ' + (settings.stake ? 'on, ' + groupsOn().length + ' groups, ' + Math.round(settings.weight * 100) + '%' : 'off')); go(source ? 'review' : settings.method === 'score' ? 'score' : 'load'); return; }
     if (tg('#xls-sample')) { startRun(1); return; }
