@@ -1018,3 +1018,20 @@ body.ds-b .info-tip:hover::after, body.ds-b .info-tip:focus::after { background:
   body.ds-b.bx-slim .bx-i.open { background: var(--b-panel); border-color: var(--b-bd); color: var(--b-ink); }
 }
 @media (prefers-reduced-motion: reduce) { body.ds-b.bx-slim .bx-panel { transition: none; transform: none; } }
+
+/* Rev 17 (3 Dec 2026): tab rows.
+   - The base .tabs has overflow-x: auto; the 2px active underline sits 1px below the row, so the row overflowed by 1px
+     and Windows drew a vertical scrollbar with arrows beside the tabs. On desktop tab rows wrap instead of scrolling;
+     on phones they scroll sideways with the scrollbar hidden.
+   - The simple view folded every tab after the third into "More (n)" whatever the room. B shows every tab. */
+@media (min-width: 761px) {
+  body.ds-b .main .tabs, body.ds-b .main .sub-seg, body.ds-b .main #dash-tabs, body.ds-b .main .seg-t[role="tablist"] { overflow: visible; }
+}
+body.ds-b .main .tabs, body.ds-b .main .sub-seg, body.ds-b .main #dash-tabs { scrollbar-width: none; }
+body.ds-b .main .tabs::-webkit-scrollbar, body.ds-b .main .sub-seg::-webkit-scrollbar, body.ds-b .main #dash-tabs::-webkit-scrollbar { display: none; }
+body.ds-b .tab-more { display: none !important; }
+body.ds-b .tabs .tab-extra { display: inline-flex !important; }
+@media (max-width: 760px) {
+  body.ds-b .main .tabs, body.ds-b .main .sub-seg, body.ds-b .main #dash-tabs, body.ds-b .main .seg-t[role="tablist"] { overflow-y: hidden; }
+  body.ds-b .main .tabs .b-bar, body.ds-b .main .sub-seg .b-bar, body.ds-b .main #dash-tabs .b-bar, body.ds-b .main .seg-t[role="tablist"] .b-bar { bottom: 0; }
+}
