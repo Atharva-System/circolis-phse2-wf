@@ -191,6 +191,10 @@ window.DSB = (function () {
     if (window.DSB_ready) window.DSB_ready();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
+    /* Pages that only show and hide tab panels (no re-render) still move the underline to the clicked tab */
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('.main [role="tab"], .main .tabs button, .main .sub-seg button, .main .seg-t button, .main #dash-tabs button')) requestAnimationFrame(function () { tabs(); });
+    });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
     /* Sidebar rail: re-place the marks when app.js rebuilds the sidebar or a group opens */
     var side = $('#side');

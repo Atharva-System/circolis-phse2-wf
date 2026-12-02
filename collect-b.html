@@ -203,6 +203,14 @@ body.ds-b[data-page="collect"] .cx-ltabs button[aria-selected="true"] { color: v
 body.ds-b[data-page="collect"] .cx-ltabs button span { font: 500 11px var(--b-mono); color: var(--b-faint); margin-left: 3px; }
 body.ds-b[data-page="collect"] .cx-f { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--b-line); }
 body.ds-b[data-page="collect"] .cx-f .seg > .chip { padding: 3px 9px; font-size: 12px; }
+body.ds-b[data-page="collect"] .cx-q { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--b-bd-2); border-radius: var(--b-rc); background: var(--b-panel); transition: border-color .2s; cursor: text; }
+body.ds-b[data-page="collect"] .cx-q:hover { border-color: rgba(var(--b-a), .32); }
+body.ds-b[data-page="collect"] .cx-q:focus-within { border-color: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-q .ic { width: 14px; height: 14px; color: var(--b-faint); flex: none; }
+body.ds-b[data-page="collect"] .cx-qi { all: unset; flex: 1; min-width: 0; font: 400 13px var(--font); color: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-qi::placeholder { color: var(--b-faint); }
+body.ds-b[data-page="collect"] .cx-f .select.cx-st, body.ds-b[data-page="collect"] .cx-f .select.cx-ent { flex: 1 1 150px; width: auto; min-width: 0; }
+body.ds-b[data-page="collect"] .cx-clear { margin-left: auto; }
 body.ds-b[data-page="collect"] .cx-f .switch { margin-left: auto; font-size: 12px; color: var(--b-sub); }
 body.ds-b[data-page="collect"] .cx-f .select { height: 30px; padding-top: 4px; padding-bottom: 4px; font-size: 12.5px; max-width: 100%; }
 body.ds-b[data-page="collect"] .cx-rows { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 6px; display: grid; gap: 1px; align-content: start; scrollbar-width: thin; }
@@ -469,13 +477,14 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     var ent = null;
     if (dim === 'entity') { ent = ents.indexOf(entSel[me]) >= 0 ? entSel[me] : ents[0]; items = items.filter(function (x) { return x.ent === ent; }); }
     var M = mode(R), perPair = R === 'contributor' || dim === 'entity';
-    var vis = items.filter(function (x) { return typeOk(x.dp) && (!flt.open || isOpenFor(R, st(x))); });
+    var vis = items.filter(function (x) { return typeOk(x.dp) && cxStatusOk(x, R) && cxMatch(x); });
     var all = roll(items), nAll = countDps(items), nNarr = countDps(items.filter(function (x) { return !x.dp.num; }));
     var verb = { approver: 'To approve', preparer: 'To prepare', contributor: 'To answer' }[R];
     var drsMine = []; items.forEach(function (x) { var d = CM.dr(x.dp.dr); if (drsMine.indexOf(d) < 0) drsMine.push(d); });
     var next = R !== 'approver' ? vis.filter(function (x) { return isOpenFor(R, st(x)); })[0] || items.filter(function (x) { return isOpenFor(R, st(x)); })[0] : null;
     var readyN = R === 'approver' ? items.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length : 0;
-    if (M === 'dr' && R !== 'contributor') { splitTab(sec, { dim: dim, R: R, items: items, vis: vis, all: all, nAll: nAll, nNarr: nNarr, verb: verb, drsMine: drsMine, readyN: readyN, ent: ent, ents: ents }); return; }
+    /* Design B: every role and every tab works in the split console (list + detail), with search and a status filter */
+    if (true) { splitTab(sec, { dim: dim, R: R, items: items, vis: vis, all: all, nAll: nAll, nNarr: nNarr, verb: verb, drsMine: drsMine, readyN: readyN, ent: ent, ents: ents }); return; }
 
     var h = '<div class="card pad-0">' +
       '<div class="card-h"><div class="t"><h2>' + verb + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + drsMine.length + ' disclosure' + (drsMine.length > 1 ? 's' : '') + ' · ' + countDps(items) + ' datapoints · ' + (R === 'approver' ? all.ready + ' ready to approve' : all.open + ' open') + '</p></div>' +
@@ -592,6 +601,44 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
      progress and what waits for me. Right: the selected disclosure or person with every datapoint and its actions,
      so approving, accepting, sending back and reminding happen in place. Each pane scrolls on its own. ↑/↓ move. */
   var cxSel = Store.get('collectSel', {}), cxTab = Store.get('collectListTab', {});
+  /* Search and status filter. Status groups, per person: Waiting for me, Not answered, In review, Returned, Approved. */
+  flt.q = ''; flt.st = '';
+  var CX_ST = [['mine', 'Waiting for me'], ['todo', 'Not answered'], ['review', 'In review'], ['returned', 'Returned'], ['approved', 'Approved']];
+  function cxStatusOf(x, R) {
+    var s = st(x), out = [];
+    if (isOpenFor(R, s)) out.push('mine');
+    if (['none', 'draft', 'progress'].indexOf(s) >= 0) out.push('todo');
+    if (s === 'submitted' || s === 'reviewed') out.push('review');
+    if (s === 'returned') out.push('returned');
+    if (s === 'approved') out.push('approved');
+    return out;
+  }
+  function cxStatusOk(x, R) { return !flt.st || cxStatusOf(x, R).indexOf(flt.st) >= 0; }
+  function cxMatch(x) {
+    var q = (flt.q || '').trim().toLowerCase(); if (!q) return true;
+    var d = CM.dr(x.dp.dr);
+    return [x.dp.id, x.dp.label, d.code, d.name, entName(x.ent)].join(' ').toLowerCase().indexOf(q) >= 0;
+  }
+  function cxStatusOpts(items, R) {
+    var n = {}; CX_ST.forEach(function (o) { n[o[0]] = 0; });
+    var seen = {};
+    items.forEach(function (x) { var k = R === 'contributor' ? x.dp.id + '|' + x.ent : x.dp.id; cxStatusOf(x, R).forEach(function (g) { if (!seen[g + k]) { seen[g + k] = 1; n[g]++; } }); });
+    var total = {}; items.forEach(function (x) { total[R === 'contributor' ? x.dp.id + '|' + x.ent : x.dp.id] = 1; });
+    return '<option value="">All statuses (' + Object.keys(total).length + ')</option>' + CX_ST.map(function (o) { return '<option value="' + o[0] + '"' + (flt.st === o[0] ? ' selected' : '') + (n[o[0]] ? '' : ' disabled') + '>' + o[1] + ' (' + n[o[0]] + ')</option>'; }).join('');
+  }
+  var cxT = null;
+  document.addEventListener('input', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-cx-q]')) return;
+    var inp = e.target, pos = inp.selectionStart, sec = inp.closest('[data-dim]');
+    flt.q = inp.value;
+    clearTimeout(cxT);
+    cxT = setTimeout(function () {
+      renderAll();
+      var n = sec && sec.querySelector('[data-cx-q]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} }
+    }, 160);
+  });
+  document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-cx-st]')) { flt.st = e.target.value; renderAll(); } });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cx-clear]')) { flt.q = ''; flt.st = ''; flt.type = ''; renderAll(); } });
   function cxKey(dim, R) { return pk + '|' + dim + '|' + R + '|' + me; }
   function cxWho(R) { return function (x) { return R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent); }; }
   function cxDp(o, R, who, entCell, act) {
@@ -612,9 +659,9 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     return objs.map(function (o) { return dpRow(o, R, true); }).join('');
   }
   function splitTab(sec, c) {
-    var R = c.R, dim = c.dim, key = cxKey(dim, R), tab = cxTab[R] === 'team' ? 'team' : 'dr', whoOf = cxWho(R);
+    var R = c.R, dim = c.dim, key = cxKey(dim, R), tab = cxTab[R] === 'team' && R !== 'contributor' ? 'team' : 'dr', whoOf = cxWho(R);
     var lower = R === 'approver' ? 'Preparers' : 'Contributors';
-    var team = c.items.filter(function (x) { var w = whoOf(x); return w && w !== me; });
+    var team = c.vis.filter(function (x) { var w = whoOf(x); return w && w !== me; });   // search and filters apply to people too
     var drG = groupBy(c.vis, function (x) { return x.dp.dr; });
     var pplG = groupBy(team, whoOf);
     /* Rows on the left */
@@ -630,11 +677,11 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     } else {
       var lastStd = '';
       rowsH = drG.map(function (b) {
-        var d = CM.dr(b.key), r = roll(b.items), k = 'dr:' + d.code, pct = r.need ? Math.round(r.inN / r.need * 100) : 0;
+        var d = CM.dr(b.key), r = roll(c.items.filter(function (x) { return x.dp.dr === b.key; })), k = 'dr:' + d.code, pct = r.need ? Math.round(r.inN / r.need * 100) : 0;   // counts stay whole while the list is filtered
         var cnt = R === 'approver' ? r.ready : r.open, std = dim === 'topic' ? d.std : '';
         var grp = std && std !== lastStd ? '<div class="cx-grp">' + esc(stdName(std)) + '</div>' : ''; lastStd = std || lastStd;
         return grp + '<button type="button" class="cx-row" data-pick="' + k + '" aria-current="' + (k === cxSel[key]) + '"><span class="code">' + d.code + '</span>' +
-          '<span class="cx-t"><b>' + esc(d.name) + '</b><small>' + esc(R === 'approver' ? CM.preparer(d.code) || 'No preparer' : 'Approver ' + CM.approver(d.code)) + ' · due ' + d.due + '</small></span>' +
+          '<span class="cx-t"><b>' + esc(d.name) + '</b><small>' + esc(R === 'approver' ? CM.preparer(d.code) || 'No preparer' : R === 'contributor' ? 'Preparer ' + (CM.preparer(d.code) || 'not assigned') : 'Approver ' + CM.approver(d.code)) + ' · due ' + d.due + '</small></span>' +
           (d.relief ? '<span class="cx-m"><small>Optional</small></span>' : '<span class="cx-m"><i class="cx-bar"><span style="width:' + pct + '%"></span></i><small>' + r.inN + '/' + r.need + '</small></span>') +
           '<span class="cx-cnt' + (cnt ? '' : r.key === 'approved' ? ' ok' : ' z') + '" title="' + (R === 'approver' ? 'Ready to approve' : 'Still open') + '">' + (cnt || (r.key === 'approved' ? icon('check', 'sm') : '')) + '</span></button>';
       }).join('') || '<p class="cx-none">Nothing matches the filter.</p>';
@@ -650,11 +697,14 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     var left = '<div class="cx-list">' +
       '<div class="cx-lh"><div class="cx-ltabs" role="tablist" aria-label="List">' +
         '<button type="button" role="tab" data-ltab="dr" aria-selected="' + (tab === 'dr') + '">Disclosures <span>' + drG.length + '</span></button>' +
-        '<button type="button" role="tab" data-ltab="team" aria-selected="' + (tab === 'team') + '">' + lower + ' <span>' + pplG.length + '</span></button></div>' +
+        (R !== 'contributor' ? '<button type="button" role="tab" data-ltab="team" aria-selected="' + (tab === 'team') + '">' + lower + ' <span>' + pplG.length + '</span></button>' : '') + '</div>' +
         (R === 'preparer' ? '<button class="btn sm ghost" type="button" data-invite title="Invite contributors">' + icon('plus', 'sm') + 'Invite</button>' : '') + '</div>' +
-      (tab === 'dr' ? '<div class="cx-f">' + (dim === 'entity' ? '<select class="select sm" id="ent-pick" aria-label="Entity">' + c.ents.map(function (e) { return '<option value="' + e + '"' + (e === c.ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select>' : '') +
+      (tab === 'dr' ? '<div class="cx-f">' +
+        '<label class="cx-q">' + icon('search', 'sm') + '<span class="sr">Search</span><input type="search" class="cx-qi" data-cx-q placeholder="Search code, disclosure or datapoint" value="' + esc(flt.q || '') + '" autocomplete="off"></label>' +
+        (dim === 'entity' ? '<select class="select sm cx-ent" id="ent-pick" aria-label="Entity">' + c.ents.map(function (e) { return '<option value="' + e + '"' + (e === c.ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select>' : '') +
+        '<select class="select sm cx-st" data-cx-st aria-label="Status">' + cxStatusOpts(c.items, R) + '</select>' +
         '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers</button></span>' +
-        '<label class="switch"><input type="checkbox" id="open-only"' + (flt.open ? ' checked' : '') + '>' + (R === 'approver' ? 'Ready only' : 'Open only') + '</label></div>' : '') +
+        (flt.q || flt.st || flt.type ? '<button class="btn sm ghost cx-clear" type="button" data-cx-clear>Clear</button>' : '') + '</div>' : '') +
       '<div class="cx-rows" data-cx-rows>' + rowsH + '</div></div>';
     sec.innerHTML = lockBar(R) + '<div class="cx-split">' + left + cxPane(sel, c, team, whoOf) + '</div>';
   }
@@ -665,14 +715,15 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     if (sel.indexOf('dr:') === 0) {
       var code = sel.slice(3), d = CM.dr(code), list = c.vis.filter(function (x) { return x.dp.dr === code; }), r = roll(c.items.filter(function (x) { return x.dp.dr === code; }));
       var readyN = list.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
-      var first = list.filter(function (x) { return isOpenFor('preparer', st(x)); })[0];
+      var first = list.filter(function (x) { return isOpenFor(R === 'approver' ? 'preparer' : R, st(x)); })[0];
       head = '<div class="cx-ph"><div class="cx-pt"><span class="code">' + d.code + '</span><h2>' + esc(d.name) + '</h2>' +
         '<p>' + esc(R === 'approver' ? 'Preparer ' + (CM.preparer(code) || 'not assigned') : 'Approver ' + CM.approver(code)) + ' · due ' + d.due + '</p></div>' +
         '<div class="cx-pa">' + (R === 'approver' && readyN && !frozen() ? '<button class="btn sm primary" type="button" data-approve-dr="' + code + '">Approve all ready (' + readyN + ')</button>' : '') +
-        '<a class="btn sm" href="' + (first && R === 'preparer' ? href(first.dp) : 'datapoint.html?dr=' + encodeURIComponent(code)) + '">Open workspace' + icon('arrow', 'sm') + '</a></div></div>' +
+        (R !== 'approver' && first ? '<a class="btn sm primary" href="' + href(first.dp) + '">Answer next' + icon('arrow', 'sm') + '</a>' : '') +
+        '<a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(code) + '">Open workspace' + icon('arrow', 'sm') + '</a></div></div>' +
         '<div class="cx-stats"><span><b>' + r.inN + '</b>/' + r.need + ' answered</span><span><b>' + r.app + '</b> approved</span>' + (R === 'approver' ? '<span><b>' + r.ready + '</b> ready to approve</span>' : '<span><b>' + r.open + '</b> open</span>') +
         '<i class="cx-bar wide"><span style="width:' + (r.need ? Math.round(r.inN / r.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (r.need ? Math.round(r.app / r.need * 100) : 0) + '%"></span></i></div>';
-      body = cxDps(list, R, c.dim === 'entity') || '<p class="cx-none">Nothing matches the filter.</p>';
+      body = cxDps(list, R, c.dim === 'entity' || R === 'contributor') || '<p class="cx-none">Nothing matches the filter.</p>';
     } else {
       var name = sel.slice(2), mine = team.filter(function (x) { return whoOf(x) === name; }), rr = roll(mine), reminded = Store.get('remindedPeople', {})[name];
       head = '<div class="cx-ph"><div class="cx-pt cx-person">' + UI.avatar(name) + '<div><h2>' + esc(name) + '</h2><p>' + esc(CM.ROLE_OF[name] || (R === 'approver' ? 'Preparer' : 'Contributor')) + '</p></div></div>' +
