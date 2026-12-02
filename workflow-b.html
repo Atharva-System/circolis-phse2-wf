@@ -198,6 +198,8 @@
   body.ds-b[data-page="workflow"] .rdet ol li.none { color: var(--b-faint); }
   body.ds-b[data-page="workflow"] .rdet .cant { color: var(--b-red); font-size: 13px; }
   body.ds-b[data-page="workflow"] .rdet .ppl2 { gap: 0; }
+  body.ds-b[data-page="workflow"] .wf-tour { display: grid; gap: 6px; justify-items: start; padding-bottom: 18px; margin-bottom: 6px; border-bottom: 1px solid var(--b-line); }
+  body.ds-b[data-page="workflow"] .wf-tour small { font-size: 12px; color: var(--b-faint); }
   body.ds-b[data-page="workflow"] .rdet .ppl2 button { border: 0; border-top: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 10px 6px; color: var(--b-ink); font-size: 13px; transition: background .2s; }
   body.ds-b[data-page="workflow"] .rdet .ppl2 button:first-child { border-top: 0; }
   body.ds-b[data-page="workflow"] .rdet .ppl2 button:hover { background: var(--b-hover); border-color: var(--b-line); }
@@ -320,6 +322,7 @@
           <p class="sub">Each person has an access level and one or more roles. One flow for every datapoint, the DMA and each report chapter.</p>
           <div data-reqs="FR-046,FR-050,FR-052,FR-053,FR-056,FR-057,FR-059,TR-030"></div>
         </div>
+        <div class="row"><button class="btn" type="button" id="wf-tour-go" data-icon="play">Take the tour</button></div>
       </div>
 
       <div class="tabs" role="tablist" data-tabs>
@@ -428,7 +431,7 @@
     document.getElementById('rdet').innerHTML = '<div class="stack" style="gap:10px"><div><h3>' + esc(d.name) + ' (' + curRole + ')</h3><span class="lv">Access level: ' + esc(ACC_OF[curRole]) + '</span></div>' +
       '<ol>' + STEP5.map(function (s, i) { return '<li class="' + m[i][0] + '" data-r5="' + i + '" style="--i:' + i + '"><span>' + (i + 1) + ' · ' + esc(s[0]) + '</span><span>' + (m[i][1] ? esc(m[i][1]) : 'No access') + '</span></li>'; }).join('') + '</ol>' +
       '<p class="cant">Cannot: ' + esc(d.not.join('; ').toLowerCase()) + '</p></div>' +
-      '<div class="stack" style="gap:8px"><span class="label">Sign in as</span><div class="ppl2">' + holders.map(function (p) {
+      '<div class="stack" style="gap:8px">' + (DSB.tourLen(curRole) ? '<div class="wf-tour"><button type="button" class="btn primary" data-tour-start="' + curRole + '">' + icon('play', 'sm') + 'Take the ' + esc(DSB.TOURS[curRole].name.toLowerCase()) + ' tour</button><small>' + DSB.tourLen(curRole) + ' steps on the real pages, with example data</small></div>' : '') + '<span class="label">Sign in as</span><div class="ppl2">' + holders.map(function (p) {
         return '<button type="button" data-as="' + p.id + '">' + UI.avatar(p, 'sm') + '<span class="grow">' + esc(p.name) + (p.id === UI.me().id ? ' · you' : '') + '<small>' + esc(p.title) + '</small></span>' + icon('arrow', 'sm') + '</button>';
       }).join('') + '</div></div>';
   }
@@ -447,6 +450,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(rpMark);
   document.getElementById('rdet').addEventListener('click', function (e) { var b = e.target.closest('[data-as]'); if (b) UI.switchTo(b.getAttribute('data-as')); });
   drawStep();
+  document.getElementById('wf-tour-go').addEventListener('click', function () { DSB.tourStart(curRole); });
 
   /* ---------- Roles ---------- */
   document.getElementById('roles').innerHTML = ORDER.map(function (k, i) {

@@ -190,9 +190,11 @@ window.DSB = (function () {
     }
     shellExtras();
     buildShell();
-    wireDemo(); dock();
+    wireDemo(); wireTour(); wireImp(); impBar();
+    if (!tourState() && !impState()) dock();
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
     if (window.DSB_ready) window.DSB_ready();
+    if (tourState()) setTimeout(tourShow, navigator.webdriver ? 300 : 450);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
     /* Pages that only show and hide tab panels (no re-render) still move the underline to the clicked tab */
@@ -548,9 +550,182 @@ window.DSB = (function () {
   }
   function esc0(s) { return String(s); }
 
+  /* ---------- Guided tour (3 Dec 2026): one tour per role, on the real pages, like a product tour.
+     It runs on the example workspace and puts the visitor's own demo back when it ends. ---------- */
+  var TOUR_BAK = 'circolis-tour-backup', EXAMPLE = [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]];
+  var TOURS = {
+    Ad: { as: 'james', name: 'Company administrator', steps: [
+      { p: 'dashboard-b.html', t: 'You are James, the company administrator', d: 'Circolis created the workspace and invited you. You bring in the team and set up the year. You do not enter or approve data.' },
+      { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
+      { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
+      { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Predefined roles, and your own', d: 'Five roles come with the system. Create a new role and tick what it may do.' },
+      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'People and dates', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
+      { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
+    ] },
+    P: { as: 'sarah', name: 'Preparer', steps: [
+      { p: 'dashboard-b.html', t: 'You are Sarah, a preparer', d: 'You prepare the double materiality and your disclosures, then submit them to the approver.' },
+      { p: 'dashboard-b.html', sel: '#dash-body', t: 'Your work and your dates', d: 'What is waiting for you, and when it is due.' },
+      { p: 'dma-b.html', sel: '#stage', t: 'Double materiality', d: 'Upload or assess the topics, score impact and financial materiality, then submit.' },
+      { p: 'scope-b.html', sel: '#board', t: 'Disclosures and owners', d: 'Material topics become the disclosures to report. Each has a preparer and an approver.' },
+      { p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Collect the data', d: 'Invite contributors to the datapoints and entities they know.' },
+      { p: 'datapoint-b.html', sel: '#ws', t: 'Answer each datapoint', d: 'A value, the narrative and the evidence. Every requirement links to its ESRS source.' },
+      { p: 'report-b.html', sel: '#rsteps,#pane', t: 'The report', d: 'Chapters are drafted from approved data, then go to the approvers.' }
+    ] },
+    Ap: { as: 'daniel', name: 'Approver', steps: [
+      { p: 'dashboard-b.html', t: 'You are Daniel, an approver', d: 'You approve or send back work for your sections. You never approve your own work.' },
+      { p: 'approvals-b.html', sel: '#q-body,#t-q', t: 'Waiting for you', d: 'Approve datapoint by datapoint or in bulk. Send back with a comment.' },
+      { p: 'dma-b.html', sel: '#stage', t: 'Approve the double materiality', d: 'The DMA approver signs off the material topics before collection starts.' },
+      { p: 'approvals-b.html', sel: '#t-lock,#tb-lock', tab: '#tb-lock', t: 'Freeze a section', d: 'When a section is complete, its approver freezes it. Only the administrator can reopen it, with a reason.' },
+      { p: 'report-b.html', sel: '#rsteps,#pane', t: 'Sign off the report', d: 'Section approvers approve their chapters; the report approver freezes the final version.' }
+    ] },
+    C: { as: 'aisha', name: 'Contributor', steps: [
+      { p: 'dashboard-b.html', t: 'You are Aisha, a contributor', d: 'A preparer invited you to specific datapoints. You see only those.' },
+      { p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Your datapoints', d: 'Everything you were invited to, with its due date.' },
+      { p: 'datapoint-b.html', sel: '#ws', t: 'Enter and send', d: 'Add the value and the evidence, then send it to the preparer. You can withdraw until they act.' },
+      { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Files you attach are kept with the datapoint and the audit trail.' }
+    ] },
+    R: { as: 'catherine', name: 'Reviewer', steps: [
+      { p: 'dashboard-b.html', t: 'You are Catherine, a reviewer', d: 'Read-only, across every section, at any stage.' },
+      { p: 'dashboard-b.html', sel: '#dash-body', t: 'The whole picture', d: 'Progress by section, open items and dates.' },
+      { p: 'report-b.html', sel: '#rsteps,#pane', t: 'Read the report as it forms', d: 'You read drafts; you do not edit them.' },
+      { p: 'audit-b.html', sel: '#tb-q', t: 'Raise a query', d: 'Questions go to the approver of that section and stay on the record.' }
+    ] },
+    As: { as: 'eva', name: 'External assurance', steps: [
+      { p: 'dashboard-b.html', t: 'You are Eva, the external assurance provider', d: 'Read-only access to frozen sections, for one engagement. It ends on a set date.' },
+      { p: 'audit-b.html', sel: '#trail', t: 'The audit trail', d: 'Who changed what, when and why, for every datapoint.' },
+      { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Each document, with the datapoints it supports.' },
+      { p: 'audit-b.html', sel: '#tb-q', t: 'Queries', d: 'Raise a query to the approver. The answer is kept with the item.' }
+    ] }
+  };
+  function tourState() { return window.UI && UI.Store.get('tour', null); }
+  function tourStart(role) {
+    var T = TOURS[role], U = window.UI; if (!T || !U) return;
+    var snap = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('circolis-demo:') === 0) snap[k] = localStorage.getItem(k); } localStorage.setItem(TOUR_BAK, JSON.stringify(snap)); } catch (e) {}
+    U.Store.reset();
+    U.Store.set('demoMode', 'example'); EXAMPLE.forEach(function (kv) { U.Store.set(kv[0], kv[1]); });
+    U.Store.set('me', T.as);
+    U.Store.set('tour', { r: role, i: 0, back: location.pathname.split('/').pop() || 'workflow-b.html' });
+    location.href = T.steps[0].p;
+  }
+  function tourEnd() {
+    var st = tourState(), back = (st && st.back) || 'workflow-b.html', snap = null;
+    try { snap = JSON.parse(localStorage.getItem(TOUR_BAK) || 'null'); } catch (e) {}
+    window.UI.Store.reset();
+    try { if (snap) Object.keys(snap).forEach(function (k) { localStorage.setItem(k, snap[k]); }); localStorage.removeItem(TOUR_BAK); } catch (e) {}
+    location.href = back;
+  }
+  function tourGo(d) {
+    var st = tourState(); if (!st) return;
+    var T = TOURS[st.r], n = st.i + d;
+    if (n < 0) return;
+    if (n >= T.steps.length) { tourEnd(); return; }
+    st.i = n; window.UI.Store.set('tour', st);
+    var to = T.steps[n].p, here = location.pathname.split('/').pop();
+    if (to.split('#')[0] !== here) location.href = to; else tourShow();
+  }
+  function visible(el) { return el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; }
+  function tourShow() {
+    ['#b-tour-pop', '#b-tour-spot', '#b-tour-catch'].forEach(function (s) { var o = $(s); if (o) o.remove(); });
+    var st = tourState(), U = window.UI; if (!st || !U) return;
+    var T = TOURS[st.r], s = T && T.steps[st.i]; if (!s) { U.Store.set('tour', null); return; }
+    var here = location.pathname.split('/').pop();
+    if (s.p.split('#')[0] !== here) { location.href = s.p; return; }
+    document.body.classList.add('b-touring');
+    if (s.tab) { var tb = $(s.tab); if (tb && tb.getAttribute('aria-selected') !== 'true') tb.click(); }
+    var el = null;
+    if (s.sel) s.sel.split(',').some(function (q) { var c = $(q.trim()); if (visible(c)) { el = c; return true; } return false; });
+    var esc = U.esc, last = st.i === T.steps.length - 1;
+    var catchEl = document.createElement('div'); catchEl.id = 'b-tour-catch'; catchEl.className = 'b-tour-catch' + (el ? '' : ' dim');
+    var spot = document.createElement('div'); spot.id = 'b-tour-spot'; spot.className = 'b-tour-spot'; spot.hidden = !el;
+    var pop = document.createElement('div'); pop.id = 'b-tour-pop'; pop.className = 'b-tour-pop' + (el ? '' : ' center'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T.name + ' tour');
+    var who = !el && st.i === 0 && U.person(T.as) ? '<div class="b-tour-who">' + U.avatar(U.person(T.as), 'sm') + '<span><strong>' + esc(U.person(T.as).name) + '</strong><small>' + esc(U.person(T.as).title) + ' · ' + esc(T.name) + '</small></span></div>' : '';
+    pop.innerHTML = '<button type="button" class="b-tour-x" data-tour="end" aria-label="End the tour">' + U.icon('x', 'sm') + '</button>' +
+      '<span class="b-tour-eye">' + esc(T.name) + ' tour</span>' + who + '<strong class="b-tour-t">' + esc(s.t) + '</strong><p>' + esc(s.d) + '</p>' +
+      '<div class="b-tour-f"><button type="button" class="btn sm" data-tour="back"' + (st.i ? '' : ' disabled') + '>Back</button><span class="b-tour-n">' + (st.i + 1) + ' of ' + T.steps.length + '</span><button type="button" class="btn sm primary" data-tour="next">' + (last ? 'Finish' : 'Next') + '</button></div>';
+    document.body.appendChild(catchEl); document.body.appendChild(spot); document.body.appendChild(pop);
+    function place() {
+      if (!el) return;
+      var r = el.getBoundingClientRect(), pad = 8, vh = innerHeight, vw = innerWidth;
+      var top = Math.max(r.top - pad, 8), bot = Math.min(r.bottom + pad, vh - 8);
+      spot.style.left = (r.left - pad) + 'px'; spot.style.top = top + 'px'; spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = Math.max(bot - top, 24) + 'px';
+      var pw = pop.offsetWidth, ph = pop.offsetHeight, x, y, side;
+      if (r.right + 18 + pw < vw - 8) { x = r.right + 18; side = 'l'; }
+      else if (r.left - 18 - pw > 8) { x = r.left - 18 - pw; side = 'r'; }
+      else { x = Math.min(Math.max(r.left, 16), vw - pw - 16); side = 't'; }
+      if (side === 't') {
+        if (bot + 14 + ph < vh - 16) y = bot + 14; else if (top - 14 - ph > 16) y = top - 14 - ph;
+        else { x = vw - pw - 24; y = vh - ph - 24; side = 'c'; } /* the highlight fills the screen: park the popover in the corner */
+      }
+      else y = Math.min(Math.max((top + bot) / 2 - ph / 2, 16), vh - ph - 16);
+      pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.setAttribute('data-side', side);
+    }
+    if (el) {
+      var big = el.getBoundingClientRect().height > innerHeight * .7;
+      el.scrollIntoView({ block: big ? 'start' : 'center', behavior: 'instant' in document.documentElement.style ? 'instant' : 'auto' });
+      if (big) window.scrollBy(0, -96);
+      place(); requestAnimationFrame(place); setTimeout(place, 260);
+      window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
+    }
+  }
+  function wireTour() {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-tour],[data-tour-start]'); if (!t) return;
+      e.preventDefault(); e.stopPropagation();
+      if (t.hasAttribute('data-tour-start')) { tourStart(t.getAttribute('data-tour-start')); return; }
+      var a = t.getAttribute('data-tour');
+      if (a === 'end') tourEnd(); else tourGo(a === 'next' ? 1 : -1);
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (!tourState() || !$('#b-tour-pop')) return;
+      if (e.key === 'Escape') { e.preventDefault(); tourEnd(); }
+      else if (e.key === 'ArrowRight') tourGo(1);
+      else if (e.key === 'ArrowLeft') tourGo(-1);
+    });
+  }
+  function tourLen(role) { return TOURS[role] ? TOURS[role].steps.length : 0; }
+
+  /* ---------- Circolis support session (FR-050, TR-030): the Super Admin views a company as one of its people.
+     Read-only unless the company's administrator has allowed editing for a set time; every session is logged. ---------- */
+  function impState() { return window.UI && UI.Store.get('imp', null); }
+  function impBar() {
+    var im = impState(), U = window.UI, old = $('#b-imp'); if (old) old.remove();
+    document.body.classList.remove('b-imp-on', 'b-imp-ro');
+    if (!im || !U || !$('#side')) return;
+    var p = U.person(im.as), edit = im.mode === 'edit';
+    var el = document.createElement('div'); el.id = 'b-imp'; el.className = 'b-imp'; el.setAttribute('role', 'status');
+    el.innerHTML = U.icon('shield', 'sm') + '<span><strong>Circolis support</strong> · ' + U.esc(im.by) + ' viewing as ' + U.esc(p ? p.name : im.as) + ' · ' + (edit ? 'editing allowed until ' + U.esc(im.until) : 'read-only') + ' · logged</span><button type="button" class="btn sm" data-imp-end>End session</button>';
+    document.body.appendChild(el); document.body.classList.add('b-imp-on'); if (!edit) document.body.classList.add('b-imp-ro');
+  }
+  function impStart(o) {
+    var U = window.UI; if (!U) return;
+    U.Store.set('imp', { by: o.by, as: o.as, mode: o.mode, until: o.until || '', prev: U.Store.get('me', 'james'), at: new Date().toISOString() });
+    U.log('Support access', o.by + ' (Circolis Super Admin) opened the workspace as ' + (U.person(o.as) ? U.person(o.as).name : o.as), o.mode === 'edit' ? 'Editing allowed by the administrator until ' + o.until : 'View only', o.by);
+    U.Store.set('me', o.as);
+    location.href = 'dashboard-b.html';
+  }
+  function impEnd() {
+    var im = impState(), U = window.UI; if (!im) return;
+    U.Store.set('me', im.prev || 'james'); U.Store.set('imp', null);
+    var mins = Math.max(1, Math.round((Date.now() - new Date(im.at).getTime()) / 60000));
+    U.log('Support access', im.by + ' ended the support session', mins + ' min · as ' + (U.person(im.as) ? U.person(im.as).name : im.as), im.by);
+    var s = U.Store.get('supSessions', []); s.unshift({ by: im.by, as: im.as, mode: im.mode, at: im.at, mins: mins }); U.Store.set('supSessions', s);
+    location.href = 'circolis-admin-b.html#support';
+  }
+  function wireImp() {
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-imp-end]')) { e.preventDefault(); impEnd(); return; }
+      /* Read-only session: block changes, keep navigation */
+      if (!document.body.classList.contains('b-imp-ro')) return;
+      var t = e.target.closest && e.target.closest('main .btn, main button[type="submit"], .drawer .btn.primary, .modal .btn.primary, [data-sim-next], [data-sim-to]');
+      if (t && !t.closest('a[href]') && !t.closest('[role="tab"]') && !t.closest('.tabs')) { e.preventDefault(); e.stopPropagation(); window.UI.toast('Read-only support session. Editing needs the administrator’s permission.'); }
+    }, true);
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
   return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB,
     plan: plan, planPeople: planPeople, remText: remText, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
-    flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock };
+    flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock,
+    tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
 })();

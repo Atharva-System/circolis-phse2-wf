@@ -54,11 +54,6 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 @keyframes lp-card { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
 .lp-card h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--b-ink); }
 .lp-card .hint { margin: 4px 0 0; font-size: 13px; color: var(--b-faint); }
-.lp-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--b-bd-2); border-radius: 10px; }
-.lp-seg button { position: relative; z-index: 1; font: 500 13px/1 var(--font); color: var(--b-sub); background: none; border: 0; padding: 10px 8px; border-radius: 7px; cursor: pointer; transition: color .25s; }
-.lp-seg button[aria-pressed="true"] { color: var(--b-on-ink); }
-.lp-seg .ind { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: var(--b-ink); transition: transform .45s var(--b-ease); }
-.lp-seg[data-mode="platform"] .ind { transform: translateX(100%); }
 .lp-form { display: grid; gap: 14px; }
 .lp-form[hidden] { display: none; }
 .lp-form.in { animation: lp-fade .45s var(--b-ease); }
@@ -92,6 +87,29 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-note strong { color: var(--b-ink); }
 .lp-note button, .lp-ws button { justify-self: start; font: 500 12px/1 inherit; font-family: inherit; color: var(--b-ink); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--b-bd-2); cursor: pointer; }
 .lp-ws { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; font-size: 11.5px; color: var(--b-faint); }
+/* 3 Dec 2026: demo accounts as a list, one row per role, in the order of the flow */
+.lp-dest { min-height: 16px; font-size: 12px; color: var(--b-faint); display: flex; align-items: center; gap: 6px; }
+.lp-dest b { color: var(--b-ink); font-weight: 500; }
+.lp-dest::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--b-bd-2); flex: none; }
+.lp-dest.ok::before { background: var(--b-green); }
+.lp-acc { display: grid; border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+.lp-a { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; font: inherit; background: transparent; border: 0; border-top: 1px solid var(--b-line); padding: 8px 12px; cursor: pointer; transition: background .2s; color: var(--b-text); }
+.lp-a:first-child { border-top: 0; }
+.lp-a:hover { background: var(--b-hover); }
+.lp-a[aria-pressed="true"] { background: var(--b-hover); }
+.lp-a .avatar { width: 26px; height: 26px; font-size: 10px; }
+.lp-a .t { display: grid; gap: 1px; min-width: 0; }
+.lp-a .t strong { font-size: 13px; font-weight: 500; color: var(--b-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-a .t small { font-size: 11.5px; color: var(--b-faint); }
+.lp-a .s { font: 400 11px var(--b-mono); color: var(--b-faint); white-space: nowrap; }
+.lp-a .s.on { color: var(--b-ink); }
+.lp-a.out .t strong { color: var(--b-sub); }
+.lp-a.out .avatar { opacity: .5; }
+.lp-staff { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; font: inherit; font-size: 12.5px; color: var(--b-sub); text-align: left; background: none; border: 1px dashed var(--b-bd-2); border-radius: 12px; padding: 8px 12px; cursor: pointer; transition: background .2s; }
+.lp-staff:hover, .lp-staff[aria-pressed="true"] { background: var(--b-hover); }
+.lp-staff .mk { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--b-ink); color: var(--b-on-ink); font: 600 11px var(--b-mono); }
+.lp-staff strong { color: var(--b-ink); font-weight: 500; }
+.lp-staff em { font: normal 400 11px var(--b-mono); color: var(--b-faint); }
 .lp-p small { font-size: 11px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-plat { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--b-bd); border-radius: 10px; font-size: 12.5px; color: var(--b-sub); line-height: 1.5; }
 .lp-plat .mk { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--b-ink); color: var(--b-on-ink); display: grid; place-items: center; font: 600 12px/1 var(--b-mono); }
@@ -219,34 +237,20 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     <div class="lp-card" id="signin">
       <div>
         <h2>Sign in</h2>
-        <p class="hint" id="lp-hint">Use your work email.</p>
+        <p class="hint" id="lp-hint">One sign-in for everyone. Your email decides where you land.</p>
       </div>
-      <div class="lp-seg" id="lp-seg" data-mode="tenant" role="group" aria-label="Where to sign in">
-        <span class="ind" aria-hidden="true"></span>
-        <button type="button" data-mode="tenant" aria-pressed="true">Company workspace</button>
-        <button type="button" data-mode="platform" aria-pressed="false">Circolis platform</button>
-      </div>
-
-      <!-- Company workspace: the email decides the person; their roles decide what they see -->
       <form class="lp-form" id="f-tenant" autocomplete="off">
-        <div class="lp-f"><label for="t-em">Work email</label><input id="t-em" type="email" value="james.okafor@kestrel-demo.co.uk"></div>
+        <div class="lp-f"><label for="t-em">Work email</label><input id="t-em" type="email" value="james.okafor@kestrel-demo.co.uk"><span class="lp-dest" id="lp-dest" aria-live="polite"></span></div>
         <div class="lp-f"><label for="t-pw">Password</label><input id="t-pw" type="password" value="demo-password"></div>
         <button class="lp-go" type="submit"><span>Sign in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <div class="lp-row"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="signin.html">Company sign-in (SSO)</a></div>
         <div class="lp-who">
-          <div class="l"><span>Demo · sign in as</span><span id="lp-org"></span></div>
-          <div class="lp-people" id="lp-people"></div>
+          <div class="l"><span>Demo accounts · by role</span><span id="lp-org"></span></div>
+          <div class="lp-acc" id="lp-people" role="list"></div>
           <div class="lp-note" id="lp-note" hidden></div>
           <div class="lp-ws" id="lp-ws"></div>
+          <button type="button" class="lp-staff" id="lp-staff" data-who="alex"><span class="mk">C</span><span><strong>Circolis staff</strong> · Alex Morgan</span><em>Platform console</em></button>
         </div>
-      </form>
-
-      <!-- Circolis platform: Circolis staff, who create and manage customer companies -->
-      <form class="lp-form" id="f-platform" autocomplete="off" hidden>
-        <div class="lp-f"><label for="p-em">Circolis email</label><input id="p-em" type="email" value="platform@circolis.io"></div>
-        <div class="lp-f"><label for="p-pw">Password</label><input id="p-pw" type="password" value="demo-password"></div>
-        <button class="lp-go" type="submit"><span>Sign in to the console</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <div class="lp-plat"><span class="mk">C</span><span><strong>Circolis staff only</strong>Create customer companies and invite each company’s administrator.</span></div>
       </form>
     </div>
   </div>
@@ -323,17 +327,22 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 
   /* Who can sign in (demo): one person per role, from the shared people list */
   var LABEL = { Ad: 'Company administrator', P: 'Preparer', Ap: 'Approver', C: 'Contributor', R: 'Reviewer', As: 'External assurance' };
-  var PICK = ['james', 'sarah', 'daniel', 'tom', 'eva', 'catherine'];
+  var PICK = [['james', 'Ad'], ['sarah', 'P'], ['daniel', 'Ap'], ['aisha', 'C'], ['catherine', 'R'], ['eva', 'As']];
+  var STAFF = 'alex.morgan@circolis.io';
+  function isStaff(v) { return /@circolis\.(io|co\.uk|com)$/i.test(v); }
   function roleText(p) { return UI.rolesOf(p).map(function (r) { return LABEL[r.r]; }).join(' · '); }
   document.getElementById('lp-org').textContent = D.TENANT.short;
   var em = document.getElementById('t-em');
   function paintPeople() {
     var cur = em.value.trim().toLowerCase();
-    document.getElementById('lp-people').innerHTML = PICK.map(function (id) {
-      var p = UI.person(id);
-      var inv = DSB.invited(p.id);
-      return '<button type="button" class="lp-p' + (inv ? '' : ' out') + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(p.name) + '</strong><small>' + esc(inv ? roleText(p) : 'Not invited yet') + '</small></span></button>';
+    document.getElementById('lp-people').innerHTML = PICK.map(function (pr, i) {
+      var p = UI.person(pr[0]), inv = DSB.invited(p.id);
+      return '<button type="button" role="listitem" class="lp-a' + (inv ? '' : ' out') + '" style="--i:' + i + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(LABEL[pr[1]]) + '</strong><small>' + esc(p.name) + ' · ' + esc(p.title) + '</small></span><span class="s' + (inv ? ' on' : '') + '">' + (inv ? 'Invited' : 'Not invited yet') + '</span></button>';
     }).join('');
+    document.getElementById('lp-staff').setAttribute('aria-pressed', String(cur === STAFF));
+    var dest = document.getElementById('lp-dest'), who = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === cur; })[0];
+    dest.className = 'lp-dest' + (isStaff(cur) || who ? ' ok' : '');
+    dest.innerHTML = isStaff(cur) ? 'Signs in to the <b>Circolis platform console</b> · Super Admin' : who ? 'Signs in to the <b>' + esc(D.TENANT.short) + ' workspace</b> as ' + esc(roleText(who)) : cur ? 'No account for this email yet' : '';
     paintWs();
   }
   /* The demo workspace is shared by everyone who signs in: day one until someone acts, then it carries on */
@@ -352,22 +361,11 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     DSB.runStep(DSB.flow()[0]); document.getElementById('lp-note').hidden = true; paintPeople();
     document.getElementById('f-tenant').requestSubmit ? document.getElementById('f-tenant').requestSubmit() : document.getElementById('f-tenant').dispatchEvent(new Event('submit', { cancelable: true }));
   });
-  document.getElementById('lp-people').addEventListener('click', function (e) {
+  document.getElementById('signin').addEventListener('click', function (e) {
     var b = e.target.closest('[data-who]'); if (!b) return;
-    em.value = UI.person(b.getAttribute('data-who')).email; paintPeople();
+    var id = b.getAttribute('data-who'); em.value = id === 'alex' ? STAFF : UI.person(id).email; document.getElementById('lp-note').hidden = true; paintPeople();
   });
   em.addEventListener('input', paintPeople);
-
-  /* Company workspace or Circolis platform */
-  var seg = document.getElementById('lp-seg');
-  seg.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-mode]'); if (!b || b === seg) return;
-    var m = b.getAttribute('data-mode');
-    seg.setAttribute('data-mode', m);
-    seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    ['tenant', 'platform'].forEach(function (k) { var f = document.getElementById('f-' + k); f.hidden = k !== m; if (k === m) { f.classList.remove('in'); void f.offsetWidth; f.classList.add('in'); } });
-    document.getElementById('lp-hint').textContent = m === 'tenant' ? 'Use your work email.' : 'For the Circolis team.';
-  });
 
   function busy(form) { var b = form.querySelector('.lp-go'); b.classList.add('busy'); b.querySelector('span').textContent = 'Signing in…'; b.querySelector('svg').innerHTML = '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>'; }
   var WAIT = navigator.webdriver ? 30 : 650;
@@ -377,7 +375,9 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
   document.getElementById('f-tenant').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = em.value.trim().toLowerCase(), p = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === v; })[0];
-    if (!p) { UI.toast('No Circolis workspace for that email. Pick a person below.'); return; }
+    /* Circolis staff: the platform console. The demo workspace is kept; support access opens it as one of its people. */
+    if (isStaff(v)) { busy(this); setTimeout(function () { location.href = 'circolis-admin-b.html'; }, WAIT); return; }
+    if (!p) { UI.toast('No account for that email. Pick a demo account below.'); return; }
     var note = document.getElementById('lp-note');
     if (!DSB.invited(p.id)) {
       note.innerHTML = '<p><strong>' + esc(p.name) + ' is not invited yet.</strong> ' + esc(UI.person('james').name) + ', the company administrator, signs in first and invites the team.</p><button type="button" data-lp-sim>Simulate the invitations and sign in</button>';
@@ -390,14 +390,6 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     setTimeout(function () { location.href = DSB.toB(UI.landing(p)); }, WAIT);
   });
 
-  /* Platform sign-in: the Circolis console, a separate app with the list of customer companies */
-  document.getElementById('f-platform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (!/@circolis\.(io|co\.uk|com)$/i.test(document.getElementById('p-em').value.trim())) { UI.toast('The console is for Circolis staff. Use a Circolis email.'); return; }
-    busy(this);
-    S.reset();
-    setTimeout(function () { location.href = 'circolis-admin-b.html'; }, WAIT);
-  });
 
   /* Roles, from the shared role definitions */
   var RIC = { Ad: 'key', P: 'edit', Ap: 'check', C: 'upload', R: 'eye', As: 'shield' };

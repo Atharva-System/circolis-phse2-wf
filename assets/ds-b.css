@@ -1095,3 +1095,36 @@ body.ds-b .b-dock.min > :not(.b-dock-l):not(.b-dock-bar) { display: none; }
 @media print { body.ds-b .b-dock { display: none; } }
 /* Room under the content so the bar never hides the last rows */
 body.ds-b.has-dock main.page { padding-bottom: 96px; }
+
+/* ---------- Guided tour (3 Dec 2026): popover with Back · n of N · Next; the rest of the page dims ---------- */
+.b-tour-catch { position: fixed; inset: 0; z-index: 990; background: transparent; }
+.b-tour-catch.dim { background: rgba(14, 16, 19, .32); animation: bFade .3s ease both; }
+.b-tour-spot { position: fixed; z-index: 991; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(14, 16, 19, .32); transition: left .35s var(--b-ease), top .35s var(--b-ease), width .35s var(--b-ease), height .35s var(--b-ease); }
+.b-tour-pop { position: fixed; z-index: 992; width: 340px; max-width: calc(100vw - 32px); background: var(--b-panel); color: var(--b-text); border: 1px solid var(--b-bd); border-radius: 14px; box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .35); padding: 18px 18px 14px; display: grid; gap: 8px; animation: bTourIn .35s var(--b-ease) both; transition: left .35s var(--b-ease), top .35s var(--b-ease); }
+.b-tour-pop.center { left: 50% !important; top: 50% !important; transform: translate(-50%, -50%); width: 400px; animation-name: bTourInC; }
+.b-tour-eye { font: 500 11px/1 var(--b-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--b-faint); }
+.b-tour-t { font-size: 15.5px; font-weight: 600; color: var(--b-ink); line-height: 1.35; padding-right: 22px; }
+.b-tour-pop p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--b-text); }
+.b-tour-who { display: flex; align-items: center; gap: 10px; padding: 8px 0 4px; }
+.b-tour-who strong { display: block; font-size: 13.5px; color: var(--b-ink); }
+.b-tour-who small { display: block; font-size: 12px; color: var(--b-faint); }
+.b-tour-f { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--b-line); }
+.b-tour-n { flex: 1; text-align: center; font: 400 12px var(--b-mono); color: var(--b-faint); }
+.b-tour-x { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; color: var(--b-faint); cursor: pointer; }
+.b-tour-x:hover { background: var(--b-hover); color: var(--b-ink); }
+.b-tour-pop::before { content: ""; position: absolute; width: 12px; height: 12px; background: var(--b-panel); border: 1px solid var(--b-bd); transform: rotate(45deg); top: calc(50% - 6px); display: none; }
+.b-tour-pop[data-side="l"]::before { display: block; left: -7px; border-right: 0; border-top: 0; }
+.b-tour-pop[data-side="r"]::before { display: block; right: -7px; border-left: 0; border-bottom: 0; }
+body.b-touring #b-dock { display: none; }
+@keyframes bTourIn { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes bTourInC { from { opacity: 0; transform: translate(-50%, -46%) scale(.98); } }
+@keyframes bFade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .b-tour-pop, .b-tour-spot, .b-tour-catch.dim { animation: none; transition: none; } }
+
+/* ---------- Circolis support session bar (FR-050, TR-030) ---------- */
+.b-imp { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 980; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 999px; background: var(--b-ink); color: var(--b-on-ink); font-size: 12.5px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .45); max-width: calc(100vw - 24px); }
+.b-imp strong { font-weight: 600; }
+.b-imp .ic { flex: none; }
+.b-imp .btn.sm { background: var(--b-on-ink); color: var(--b-ink); border-color: transparent; }
+body.b-imp-on main.page { padding-bottom: 96px; }
+body.b-imp-ro main .btn:not([role="tab"]), body.b-imp-ro main button[type="submit"] { opacity: .5; }
