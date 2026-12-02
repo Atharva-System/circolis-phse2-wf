@@ -162,6 +162,109 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
   body.ds-b[data-page="collect"] .tbl td:first-child { min-width: 200px; }
 }
 </style>
+<style id="b-split-collect">
+/* Design B work console (3 Dec 2026): slim section bar, one control row, then list + detail; each pane scrolls on its own. */
+body.ds-b[data-page="collect"] { --cx-h: calc(100vh - var(--b-top) - 24px); }
+/* Section bar: the overall count on the left, four slim section tabs */
+body.ds-b[data-page="collect"] main.page > section.card:has(.prog) { margin-top: 16px; }
+body.ds-b[data-page="collect"] .prog { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; }
+body.ds-b[data-page="collect"] .prog > .stack { padding: 12px 20px; gap: 2px; justify-content: center; border-right: 1px solid var(--b-line); }
+body.ds-b[data-page="collect"] .prog .label { font-size: 11.5px !important; color: var(--b-faint) !important; }
+body.ds-b[data-page="collect"] .prog strong.big { font-size: 22px; }
+body.ds-b[data-page="collect"] #prog-of { font-size: 12px; }
+body.ds-b[data-page="collect"] .pillars { grid-column: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 0 !important; }
+body.ds-b[data-page="collect"] .pillars > button { display: grid; gap: 6px; align-content: center; padding: 11px 18px 12px !important; text-align: left; }
+body.ds-b[data-page="collect"] .pillars > button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-pl { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+body.ds-b[data-page="collect"] .cx-pl b { font-size: 13px; font-weight: 600; color: var(--b-ink); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+body.ds-b[data-page="collect"] .cx-pl b .ic { width: 12px; height: 12px; color: var(--b-faint); }
+body.ds-b[data-page="collect"] .cx-pl em { font: 600 13px var(--b-mono); font-style: normal; color: var(--b-ink); white-space: nowrap; }
+body.ds-b[data-page="collect"] .cx-pl em small { font-weight: 400; color: var(--b-faint); }
+body.ds-b[data-page="collect"] .cx-bar { position: relative; display: block; height: 4px; border-radius: 2px; background: var(--b-track); overflow: hidden; }
+body.ds-b[data-page="collect"] .cx-bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: color-mix(in srgb, var(--b-green) 40%, transparent); }
+body.ds-b[data-page="collect"] .cx-bar > span.ap { background: var(--b-green); }
+body.ds-b[data-page="collect"] .cx-note { font-size: 11.5px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="collect"] .cx-note.on { color: var(--b-ink); font-weight: 600; }
+/* One control row: view tabs on the left, "Working as" on the right */
+body.ds-b[data-page="collect"] .cx-ctl { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; border-bottom: 1px solid var(--b-bd); }
+body.ds-b[data-page="collect"] .cx-ctl > .tabs { margin: 0 !important; border-bottom: 0 !important; }
+body.ds-b.gated[data-page="collect"] .cx-ctl { display: none; }
+body.ds-b[data-page="collect"] .cx-ctl > #roles { padding-bottom: 6px; }
+body.ds-b[data-page="collect"] main.page > [role="tabpanel"] { margin-top: 12px !important; gap: 12px; }
+body.ds-b[data-page="collect"] [role="tabpanel"] > .banner { margin: 0 !important; padding: 10px 16px; }
+/* Split */
+body.ds-b[data-page="collect"] .cx-split { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 16px; align-items: start; }
+body.ds-b[data-page="collect"] .cx-list, body.ds-b[data-page="collect"] .cx-pane { position: sticky; top: calc(var(--b-top) + 12px); max-height: var(--cx-h); min-height: min(560px, var(--cx-h)); display: flex; flex-direction: column; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); overflow: hidden; min-width: 0; }
+body.ds-b[data-page="collect"] .cx-lh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 0 14px; border-bottom: 1px solid var(--b-line); }
+body.ds-b[data-page="collect"] .cx-ltabs { display: flex; gap: 18px; }
+body.ds-b[data-page="collect"] .cx-ltabs button { all: unset; cursor: pointer; padding: 8px 0 10px; font-size: 13px; font-weight: 500; color: var(--b-sub); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+body.ds-b[data-page="collect"] .cx-ltabs button:hover { color: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-ltabs button[aria-selected="true"] { color: var(--b-ink); font-weight: 600; border-bottom-color: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-ltabs button span { font: 500 11px var(--b-mono); color: var(--b-faint); margin-left: 3px; }
+body.ds-b[data-page="collect"] .cx-f { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--b-line); }
+body.ds-b[data-page="collect"] .cx-f .seg > .chip { padding: 3px 9px; font-size: 12px; }
+body.ds-b[data-page="collect"] .cx-f .switch { margin-left: auto; font-size: 12px; color: var(--b-sub); }
+body.ds-b[data-page="collect"] .cx-f .select { height: 30px; padding-top: 4px; padding-bottom: 4px; font-size: 12.5px; max-width: 100%; }
+body.ds-b[data-page="collect"] .cx-rows { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 6px; display: grid; gap: 1px; align-content: start; scrollbar-width: thin; }
+body.ds-b[data-page="collect"] .cx-grp { padding: 12px 8px 4px; font-size: 11.5px; font-weight: 600; color: var(--b-sub); }
+body.ds-b[data-page="collect"] .cx-row { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) 74px 26px; align-items: center; gap: 10px; padding: 9px 8px 9px 10px; border-radius: 10px; cursor: pointer; transition: background .15s; }
+body.ds-b[data-page="collect"] .cx-row:hover { background: var(--b-hover); }
+body.ds-b[data-page="collect"] .cx-row:focus-visible { outline: 2px solid var(--b-ink); outline-offset: -2px; }
+body.ds-b[data-page="collect"] .cx-row[aria-current="true"] { background: rgba(var(--b-a), .06); }
+body.ds-b[data-page="collect"] .cx-row[aria-current="true"]::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 2.5px; border-radius: 2px; background: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-row .code { justify-self: start; }
+body.ds-b[data-page="collect"] .cx-row .avatar { width: 26px; height: 26px; font-size: 10px; }
+body.ds-b[data-page="collect"] .cx-t { display: grid; gap: 1px; min-width: 0; }
+body.ds-b[data-page="collect"] .cx-t b { font-size: 13px; font-weight: 500; color: var(--b-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="collect"] .cx-row[aria-current="true"] .cx-t b { font-weight: 600; }
+body.ds-b[data-page="collect"] .cx-t small { font-size: 11.5px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="collect"] .cx-m { display: grid; gap: 3px; }
+body.ds-b[data-page="collect"] .cx-m small { font: 500 11px var(--b-mono); color: var(--b-sub); text-align: right; }
+body.ds-b[data-page="collect"] .cx-cnt { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; font: 600 11px var(--b-mono); color: var(--b-on-ink); background: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-cnt.z { background: transparent; }
+body.ds-b[data-page="collect"] .cx-cnt.ok { background: var(--b-green-soft); color: var(--b-green); padding: 0; }
+body.ds-b[data-page="collect"] .cx-cnt .ic { width: 12px; height: 12px; stroke-width: 2.6; }
+body.ds-b[data-page="collect"] .cx-none { padding: 14px 10px; margin: 0; font-size: 12.5px; color: var(--b-faint); }
+/* Detail pane */
+body.ds-b[data-page="collect"] .cx-ph { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 16px 20px 10px; }
+body.ds-b[data-page="collect"] .cx-pt { display: grid; gap: 4px; min-width: 0; }
+body.ds-b[data-page="collect"] .cx-pt .code { justify-self: start; }
+body.ds-b[data-page="collect"] .cx-pt h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; color: var(--b-ink); line-height: 1.3; }
+body.ds-b[data-page="collect"] .cx-pt p { margin: 0; font-size: 12.5px; color: var(--b-sub); }
+body.ds-b[data-page="collect"] .cx-person { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+body.ds-b[data-page="collect"] .cx-pa { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+body.ds-b[data-page="collect"] .cx-stats { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 0 20px 14px; font-size: 12.5px; color: var(--b-sub); border-bottom: 1px solid var(--b-bd); }
+body.ds-b[data-page="collect"] .cx-stats b { font: 600 13px var(--b-mono); color: var(--b-ink); }
+body.ds-b[data-page="collect"] .cx-bar.wide { flex: 1 1 140px; max-width: 260px; margin-left: auto; }
+body.ds-b[data-page="collect"] .cx-pb { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+body.ds-b[data-page="collect"] .cx-sub { display: flex; align-items: center; gap: 8px; padding: 14px 20px 6px; font-size: 12.5px; font-weight: 600; color: var(--b-ink); border-bottom: 1px solid var(--b-line); }
+body.ds-b[data-page="collect"] .cx-dp { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px 14px; padding: 10px 20px; border-bottom: 1px solid var(--b-line); transition: background .15s; }
+body.ds-b[data-page="collect"] .cx-dp:hover { background: var(--b-hover); }
+body.ds-b[data-page="collect"] .cx-dpt { display: grid; gap: 2px; min-width: 0; }
+body.ds-b[data-page="collect"] .cx-dpt b { font-size: 13px; font-weight: 500; color: var(--b-ink); line-height: 1.4; }
+body.ds-b[data-page="collect"] .cx-dpt small { font-size: 11.5px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="collect"] .cx-dpa { display: flex; align-items: center; gap: 4px; justify-content: flex-end; flex-wrap: nowrap; }
+body.ds-b[data-page="collect"] .cx-dpa .btn { white-space: nowrap; }
+/* One solid green action per area: in the rows the main action is an outlined green button */
+body.ds-b[data-page="collect"] .cx-dpa .btn.primary { background: transparent; color: var(--b-green); border-color: color-mix(in srgb, var(--b-green) 45%, transparent); font-weight: 600; }
+body.ds-b[data-page="collect"] .cx-dpa .btn.primary:hover { background: var(--b-green-soft); border-color: var(--b-green); }
+body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; flex: 1; padding: 40px; }
+@media (max-width: 1100px) {
+  body.ds-b[data-page="collect"] .cx-split { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="collect"] .cx-list { position: static; max-height: 340px; min-height: 0; }
+  body.ds-b[data-page="collect"] .cx-pane { position: static; max-height: none; min-height: 0; overflow: visible; }
+  body.ds-b[data-page="collect"] .cx-pb { overflow: visible; }
+}
+@media (max-width: 760px) {
+  body.ds-b[data-page="collect"] .prog { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="collect"] .prog > .stack { border-right: 0; border-bottom: 1px solid var(--b-line); }
+  body.ds-b[data-page="collect"] .pillars { grid-template-columns: 1fr 1fr; }
+  body.ds-b[data-page="collect"] .cx-ctl { flex-wrap: wrap; }
+  body.ds-b[data-page="collect"] .cx-ctl > .tabs { flex: 1 1 100%; }
+  body.ds-b[data-page="collect"] .cx-dp { grid-template-columns: minmax(0, 1fr) auto; }
+  body.ds-b[data-page="collect"] .cx-dpa { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+}
+</style>
 </head>
 <body data-page="collect" class="ds-b">
 <div class="app">
@@ -268,7 +371,7 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
   }
   function allRoles(person) { var r = {}; CM.PILLARS.forEach(function (p) { rolesOf(person, p.key).forEach(function (k) { r[k] = 1; }); }); return ['approver', 'preparer', 'contributor'].filter(function (k) { return r[k]; }); }
   function role() { var rs = allRoles(me); return rs.indexOf(roleSel[me]) >= 0 ? roleSel[me] : rs[0]; }
-  function mode(R) { return R === 'contributor' ? 'dp' : modeSel[R] || (R === 'approver' ? 'dr' : 'dp'); }
+  function mode(R) { return R === 'contributor' ? 'dp' : modeSel[R] || 'dr'; }   // Design B: the split console is the default for approvers and preparers
 
   /* What the person does in this section, as (datapoint, entity) pairs. */
   function scope(R, p) {
@@ -322,8 +425,11 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
     document.getElementById('pillars').innerHTML = CM.PILLARS.map(function (p) {
       var s = R === 'contributor' ? (function () { var m = roll(scope(R, p.key)); return { n: m.n, inN: m.inN, app: m.app }; })() : sectionStats(p.key), lk = CM.lock(p.key); tot += s.n; got += s.inN; appr += s.app;   // contributors see only their own counts
       var my = R ? countDps(scope(R, p.key).filter(function (x) { return isOpenFor(R, st(x)); })) : 0;
-      return '<button type="button" role="tab" data-pillar="' + p.key + '" aria-selected="' + (p.key === pk) + '"><span class="label">' + p.name + (lk ? ' ' + icon('key', 'sm') : '') + '</span><span class="pv"><strong>' + s.inN + '</strong> of ' + s.n + ' · ' + s.app + ' approved</span><div class="bar"><span style="width:' + (s.n ? Math.round(s.inN / s.n * 100) : 0) + '%"></span></div>' +
-        '<span class="codes">' + (lk ? 'Locked' : my ? my + (R === 'approver' ? ' to approve' : ' open for you') : rolesOf(me, p.key).length ? 'Nothing open for you' : 'No role for you') + '</span></button>';
+      /* Design B: one slim tab per section: name, answered of total, a thin bar, and what is open for me */
+      return '<button type="button" role="tab" data-pillar="' + p.key + '" aria-selected="' + (p.key === pk) + '" title="' + s.inN + ' of ' + s.n + ' answered · ' + s.app + ' approved">' +
+        '<span class="cx-pl"><b>' + p.name + (lk ? ' ' + icon('lock', 'sm') : '') + '</b><em>' + s.inN + '<small>/' + s.n + '</small></em></span>' +
+        '<i class="cx-bar"><span style="width:' + (s.n ? Math.round(s.inN / s.n * 100) : 0) + '%"></span><span class="ap" style="width:' + (s.n ? Math.round(s.app / s.n * 100) : 0) + '%"></span></i>' +
+        '<span class="cx-note' + (my && !lk ? ' on' : '') + '">' + (lk ? 'Frozen' : my ? my + (R === 'approver' ? ' to approve' : ' open for you') : rolesOf(me, p.key).length ? 'Nothing open' : 'No role') + '</span></button>';
     }).join('');
     document.getElementById('prog-n').textContent = got;
     document.getElementById('prog-of').textContent = 'of ' + tot + ' this year · ' + appr + ' approved';
@@ -369,6 +475,7 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
     var drsMine = []; items.forEach(function (x) { var d = CM.dr(x.dp.dr); if (drsMine.indexOf(d) < 0) drsMine.push(d); });
     var next = R !== 'approver' ? vis.filter(function (x) { return isOpenFor(R, st(x)); })[0] || items.filter(function (x) { return isOpenFor(R, st(x)); })[0] : null;
     var readyN = R === 'approver' ? items.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length : 0;
+    if (M === 'dr' && R !== 'contributor') { splitTab(sec, { dim: dim, R: R, items: items, vis: vis, all: all, nAll: nAll, nNarr: nNarr, verb: verb, drsMine: drsMine, readyN: readyN, ent: ent, ents: ents }); return; }
 
     var h = '<div class="card pad-0">' +
       '<div class="card-h"><div class="t"><h2>' + verb + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + drsMine.length + ' disclosure' + (drsMine.length > 1 ? 's' : '') + ' · ' + countDps(items) + ' datapoints · ' + (R === 'approver' ? all.ready + ' ready to approve' : all.open + ' open') + '</p></div>' +
@@ -425,7 +532,7 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
     }).join('');
     return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Type</th><th>Entity</th><th>' + (R === 'contributor' ? 'Due' : 'Contributor') + '</th><th>Status</th><th></th></tr></thead><tbody>' + (rows || empty(6)) + '</tbody></table></div>';
   }
-  function dpRow(o, R) {
+  function dpRow(o, R, compact) {
     var dp = o.dp, one = o.ents.length === 1, e0 = o.ents[0];
     var who = dp.calc ? '<span class="muted">Calculated</span>' : one ? esc(CM.contributor(dp, e0) || 'Not assigned') : uniq(o.ents.map(function (e) { return CM.contributor(dp, e); })).map(esc).join(', ');
     var entCell = one ? entName(e0) : o.s.inN + ' of ' + o.s.n + ' entities in';
@@ -450,6 +557,7 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
       var openC = isOpenFor('contributor', o.key) || o.key === 'progress';
       act += '<a class="btn sm' + (openC ? ' primary' : ' ghost') + '" href="' + href(dp) + '">' + (openC && !dp.calc ? 'Answer' : 'Open') + '</a>';
     }
+    if (compact) return cxDp(o, R, who, entCell, act);
     return '<tr><td><span class="dpid">' + dp.id + '</span> ' + esc(dp.label) + '</td><td class="type">' + typeLabel(dp) + (dp.unit && dp.num ? ' · ' + esc(dp.unit) : '') + '</td><td>' + entCell + '</td><td>' + (R === 'contributor' ? CM.dr(dp.dr).due : who) + '</td><td>' + badgeFor(o.key, R, !!o.s) + '</td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + act + '</div></td></tr>';
   }
   function remindBtn(dp, ents) {
@@ -478,6 +586,127 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
     }).join('');
     return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + (R === 'approver' ? 'Who prepares the disclosures you approve.' : 'Who you invited to answer datapoints. They see only their own.') + '</p></div>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (R === 'approver' ? 'Preparer' : 'Contributor') + '</th><th class="n">Disclosures</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
+
+  /* ---------- Design B: work console (3 Dec 2026) ----------
+     Less scrolling, more working. Left: the disclosures (or the people one level below me) as compact rows with
+     progress and what waits for me. Right: the selected disclosure or person with every datapoint and its actions,
+     so approving, accepting, sending back and reminding happen in place. Each pane scrolls on its own. ↑/↓ move. */
+  var cxSel = Store.get('collectSel', {}), cxTab = Store.get('collectListTab', {});
+  function cxKey(dim, R) { return pk + '|' + dim + '|' + R + '|' + me; }
+  function cxWho(R) { return function (x) { return R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent); }; }
+  function cxDp(o, R, who, entCell, act) {
+    var dp = o.dp;
+    return '<div class="cx-dp"><div class="cx-dpt"><b><span class="dpid">' + dp.id + '</span>' + esc(dp.label) + '</b>' +
+      '<small>' + typeLabel(dp) + (dp.unit && dp.num ? ' · ' + esc(dp.unit) : '') + ' · ' + entCell + (R === 'contributor' ? ' · due ' + CM.dr(dp.dr).due : ' · ' + who) + '</small></div>' +
+      '<div class="cx-dps">' + badgeFor(o.key, R, !!o.s) + '</div><div class="cx-dpa">' + act + '</div></div>';
+  }
+  function cxDps(list, R, perPair) {
+    var objs = perPair ? list.map(function (x) { return { dp: x.dp, ents: [x.ent], key: st(x) }; }) : uniqDps(list).map(function (dp) { var s = CM.dpState(dp); return { dp: dp, ents: dp.ents, key: s.key, s: s }; });
+    /* What waits for me first, then what is still open, then the rest (original order kept inside each group) */
+    var rank = function (o) {
+      var ss = o.ents.map(function (e) { return CM.status(o.dp, e); });
+      if (R === 'approver' ? ss.indexOf('reviewed') >= 0 : ss.indexOf('submitted') >= 0) return 0;
+      return ss.some(function (s) { return isOpenFor(R === 'approver' ? 'preparer' : R, s); }) ? 1 : 2;
+    };
+    objs = objs.map(function (o, i) { return { o: o, r: rank(o), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.o; });
+    return objs.map(function (o) { return dpRow(o, R, true); }).join('');
+  }
+  function splitTab(sec, c) {
+    var R = c.R, dim = c.dim, key = cxKey(dim, R), tab = cxTab[R] === 'team' ? 'team' : 'dr', whoOf = cxWho(R);
+    var lower = R === 'approver' ? 'Preparers' : 'Contributors';
+    var team = c.items.filter(function (x) { var w = whoOf(x); return w && w !== me; });
+    var drG = groupBy(c.vis, function (x) { return x.dp.dr; });
+    var pplG = groupBy(team, whoOf);
+    /* Rows on the left */
+    var rowsH;
+    if (tab === 'team') {
+      rowsH = pplG.map(function (g) {
+        var r = roll(g.items), k = 'p:' + g.key, pct = r.need ? Math.round(r.inN / r.need * 100) : 0, nd = uniq(g.items.map(function (x) { return x.dp.dr; })).length;
+        return '<button type="button" class="cx-row" data-pick="' + esc(k) + '" aria-current="' + (k === cxSel[key]) + '">' + UI.avatar(g.key, 'sm') +
+          '<span class="cx-t"><b>' + esc(g.key) + '</b><small>' + nd + ' disclosure' + (nd > 1 ? 's' : '') + ' · ' + r.app + ' approved</small></span>' +
+          '<span class="cx-m"><i class="cx-bar"><span style="width:' + pct + '%"></span></i><small>' + r.inN + '/' + r.need + '</small></span>' +
+          '<span class="cx-cnt' + (r.open ? '' : ' z') + '" title="Still open">' + (r.open || '') + '</span></button>';
+      }).join('') || '<p class="cx-none">' + (R === 'preparer' ? 'You answer everything here yourself.' : 'You prepare these yourself.') + '</p>';
+    } else {
+      var lastStd = '';
+      rowsH = drG.map(function (b) {
+        var d = CM.dr(b.key), r = roll(b.items), k = 'dr:' + d.code, pct = r.need ? Math.round(r.inN / r.need * 100) : 0;
+        var cnt = R === 'approver' ? r.ready : r.open, std = dim === 'topic' ? d.std : '';
+        var grp = std && std !== lastStd ? '<div class="cx-grp">' + esc(stdName(std)) + '</div>' : ''; lastStd = std || lastStd;
+        return grp + '<button type="button" class="cx-row" data-pick="' + k + '" aria-current="' + (k === cxSel[key]) + '"><span class="code">' + d.code + '</span>' +
+          '<span class="cx-t"><b>' + esc(d.name) + '</b><small>' + esc(R === 'approver' ? CM.preparer(d.code) || 'No preparer' : 'Approver ' + CM.approver(d.code)) + ' · due ' + d.due + '</small></span>' +
+          (d.relief ? '<span class="cx-m"><small>Optional</small></span>' : '<span class="cx-m"><i class="cx-bar"><span style="width:' + pct + '%"></span></i><small>' + r.inN + '/' + r.need + '</small></span>') +
+          '<span class="cx-cnt' + (cnt ? '' : r.key === 'approved' ? ' ok' : ' z') + '" title="' + (R === 'approver' ? 'Ready to approve' : 'Still open') + '">' + (cnt || (r.key === 'approved' ? icon('check', 'sm') : '')) + '</span></button>';
+      }).join('') || '<p class="cx-none">Nothing matches the filter.</p>';
+    }
+    /* Keep a valid selection: the first row with something waiting for me, else the first row */
+    var keys = tab === 'team' ? pplG.map(function (g) { return 'p:' + g.key; }) : drG.map(function (b) { return 'dr:' + b.key; });
+    if (keys.indexOf(cxSel[key]) < 0) {
+      var firstOpen = tab === 'team' ? pplG.filter(function (g) { return roll(g.items).open; })[0] : drG.filter(function (b) { var r = roll(b.items); return R === 'approver' ? r.ready : r.open; })[0];
+      cxSel[key] = firstOpen ? (tab === 'team' ? 'p:' + firstOpen.key : 'dr:' + firstOpen.key) : keys[0];
+      if (cxSel[key] && rowsH.indexOf('data-pick="' + esc(cxSel[key]) + '"') >= 0) rowsH = rowsH.replace('data-pick="' + esc(cxSel[key]) + '" aria-current="false"', 'data-pick="' + esc(cxSel[key]) + '" aria-current="true"');
+    }
+    var sel = cxSel[key] || '';
+    var left = '<div class="cx-list">' +
+      '<div class="cx-lh"><div class="cx-ltabs" role="tablist" aria-label="List">' +
+        '<button type="button" role="tab" data-ltab="dr" aria-selected="' + (tab === 'dr') + '">Disclosures <span>' + drG.length + '</span></button>' +
+        '<button type="button" role="tab" data-ltab="team" aria-selected="' + (tab === 'team') + '">' + lower + ' <span>' + pplG.length + '</span></button></div>' +
+        (R === 'preparer' ? '<button class="btn sm ghost" type="button" data-invite title="Invite contributors">' + icon('plus', 'sm') + 'Invite</button>' : '') + '</div>' +
+      (tab === 'dr' ? '<div class="cx-f">' + (dim === 'entity' ? '<select class="select sm" id="ent-pick" aria-label="Entity">' + c.ents.map(function (e) { return '<option value="' + e + '"' + (e === c.ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select>' : '') +
+        '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers</button></span>' +
+        '<label class="switch"><input type="checkbox" id="open-only"' + (flt.open ? ' checked' : '') + '>' + (R === 'approver' ? 'Ready only' : 'Open only') + '</label></div>' : '') +
+      '<div class="cx-rows" data-cx-rows>' + rowsH + '</div></div>';
+    sec.innerHTML = lockBar(R) + '<div class="cx-split">' + left + cxPane(sel, c, team, whoOf) + '</div>';
+  }
+  function cxPane(sel, c, team, whoOf) {
+    var R = c.R;
+    if (!sel) return '<section class="cx-pane"><div class="cx-empty"><p class="muted">Pick a row on the left.</p></div></section>';
+    var head, body, foot = '';
+    if (sel.indexOf('dr:') === 0) {
+      var code = sel.slice(3), d = CM.dr(code), list = c.vis.filter(function (x) { return x.dp.dr === code; }), r = roll(c.items.filter(function (x) { return x.dp.dr === code; }));
+      var readyN = list.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
+      var first = list.filter(function (x) { return isOpenFor('preparer', st(x)); })[0];
+      head = '<div class="cx-ph"><div class="cx-pt"><span class="code">' + d.code + '</span><h2>' + esc(d.name) + '</h2>' +
+        '<p>' + esc(R === 'approver' ? 'Preparer ' + (CM.preparer(code) || 'not assigned') : 'Approver ' + CM.approver(code)) + ' · due ' + d.due + '</p></div>' +
+        '<div class="cx-pa">' + (R === 'approver' && readyN && !frozen() ? '<button class="btn sm primary" type="button" data-approve-dr="' + code + '">Approve all ready (' + readyN + ')</button>' : '') +
+        '<a class="btn sm" href="' + (first && R === 'preparer' ? href(first.dp) : 'datapoint.html?dr=' + encodeURIComponent(code)) + '">Open workspace' + icon('arrow', 'sm') + '</a></div></div>' +
+        '<div class="cx-stats"><span><b>' + r.inN + '</b>/' + r.need + ' answered</span><span><b>' + r.app + '</b> approved</span>' + (R === 'approver' ? '<span><b>' + r.ready + '</b> ready to approve</span>' : '<span><b>' + r.open + '</b> open</span>') +
+        '<i class="cx-bar wide"><span style="width:' + (r.need ? Math.round(r.inN / r.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (r.need ? Math.round(r.app / r.need * 100) : 0) + '%"></span></i></div>';
+      body = cxDps(list, R, c.dim === 'entity') || '<p class="cx-none">Nothing matches the filter.</p>';
+    } else {
+      var name = sel.slice(2), mine = team.filter(function (x) { return whoOf(x) === name; }), rr = roll(mine), reminded = Store.get('remindedPeople', {})[name];
+      head = '<div class="cx-ph"><div class="cx-pt cx-person">' + UI.avatar(name) + '<div><h2>' + esc(name) + '</h2><p>' + esc(CM.ROLE_OF[name] || (R === 'approver' ? 'Preparer' : 'Contributor')) + '</p></div></div>' +
+        '<div class="cx-pa">' + (rr.open ? (reminded ? '<span class="muted" style="font-size:12.5px">Reminded ' + esc(reminded) + '</span>' : '<button class="btn sm" type="button" data-remind-people="' + esc(name) + '">Send a reminder</button>') : '') + '</div></div>' +
+        '<div class="cx-stats"><span><b>' + rr.inN + '</b>/' + rr.need + ' answered</span><span><b>' + rr.app + '</b> approved</span><span><b>' + rr.open + '</b> open</span>' +
+        '<i class="cx-bar wide"><span style="width:' + (rr.need ? Math.round(rr.inN / rr.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (rr.need ? Math.round(rr.app / rr.need * 100) : 0) + '%"></span></i></div>';
+      body = groupBy(mine, function (x) { return x.dp.dr; }).map(function (g) { var d = CM.dr(g.key); return '<div class="cx-sub"><span class="code">' + d.code + '</span>' + esc(d.name) + '</div>' + cxDps(g.items, R, R === 'preparer'); }).join('');
+    }
+    return '<section class="cx-pane" aria-label="Selected">' + head + '<div class="cx-pb" data-cx-pane>' + body + '</div>' + foot + '</section>';
+  }
+  /* Keep both panes where they were when the page re-renders after an action */
+  var cxScroll = {};
+  function cxSave() { document.querySelectorAll('[data-dim]').forEach(function (s) { var a = s.querySelector('[data-cx-rows]'), b = s.querySelector('[data-cx-pane]'); cxScroll[s.id] = [a ? a.scrollTop : 0, b ? b.scrollTop : 0, (s.querySelector('.cx-row[aria-current="true"]') || {}).getAttribute ? s.querySelector('.cx-row[aria-current="true"]').getAttribute('data-pick') : '']; }); }
+  function cxRestore() {
+    document.querySelectorAll('[data-dim]').forEach(function (s) {
+      var v = cxScroll[s.id], a = s.querySelector('[data-cx-rows]'), b = s.querySelector('[data-cx-pane]'), cur = s.querySelector('.cx-row[aria-current="true"]');
+      if (!v) return;
+      if (a) a.scrollTop = v[0];
+      if (b && cur && cur.getAttribute('data-pick') === v[2]) b.scrollTop = v[1];
+      var top = a && cur ? cur.getBoundingClientRect().top - a.getBoundingClientRect().top + a.scrollTop : 0;
+      if (a && cur && a.offsetParent && (top < a.scrollTop || top + cur.offsetHeight > a.scrollTop + a.clientHeight)) a.scrollTop = Math.max(0, top - a.clientHeight / 3);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-pick]'))) { var sec = t.closest('[data-dim]'); cxSel[cxKey(sec.getAttribute('data-dim'), role())] = t.getAttribute('data-pick'); Store.set('collectSel', cxSel); renderAll(); var n = sec.querySelector('.cx-row[aria-current="true"]'); if (n) n.focus({ preventScroll: true }); return; }
+    if ((t = e.target.closest('[data-ltab]'))) { cxTab[role()] = t.getAttribute('data-ltab'); Store.set('collectListTab', cxTab); renderAll(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    var a = document.activeElement;
+    if (!a || !a.classList || !a.classList.contains('cx-row') || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    var all = Array.prototype.slice.call(a.parentNode.querySelectorAll('.cx-row')), i = all.indexOf(a), nx = all[i + (e.key === 'ArrowDown' ? 1 : -1)];
+    if (nx) { e.preventDefault(); nx.click(); }
+  });
 
   /* ---------- Helpers ---------- */
   function groupBy(list, f) { var m = {}, order = []; list.forEach(function (x) { var k = f(x); if (!m[k]) { m[k] = []; order.push(k); } m[k].push(x); }); return order.map(function (k) { return { key: k, items: m[k] }; }); }
@@ -573,8 +802,10 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
     box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace. For the demo, you can simulate their answers.</p></div><button class="btn primary" type="button" id="sim-all">Simulate contributors answering</button></div>';
   }
   function renderAll() {
+    cxSave();
     renderSim(); renderPillars(); renderViewbar();
     document.querySelectorAll('[data-dim]').forEach(renderTab);
+    cxRestore();
     var a = document.getElementById('go-checks'), ds = UI.dataState(), n = CM.blankNow() ? 0 : ds.issues;
     if (a) a.innerHTML = icon('flag', 'sm') + 'Checks' + (n ? ' <span class="badge warn">' + n + ' to review</span>' : '');
   }
@@ -660,6 +891,14 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
       UI.rebuild(); renderAll(); UI.toast('Answers are in. Approvers can now review them.'); return;
     }
   });
+  /* Design B: the view tabs and "Working as" share one row; the name line above them goes (the person is in the profile menu) */
+  (function () {
+    var tb = document.querySelector('main .tabs[data-tabs]'), rl = document.getElementById('roles'), vb = document.querySelector('main .viewbar');
+    if (!tb || !rl) return;
+    var ctl = document.createElement('div'); ctl.className = 'cx-ctl';
+    tb.parentNode.insertBefore(ctl, tb); ctl.appendChild(tb); ctl.appendChild(rl);
+    if (vb) vb.hidden = true;
+  })();
   document.addEventListener('change', function (e) {
     if (e.target.id === 'as-who') { me = e.target.value; Store.set('collectAs', me); renderAll(); return; }
     if (e.target.id === 'ent-pick') { entSel[me] = e.target.value; renderAll(); return; }

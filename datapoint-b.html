@@ -253,6 +253,105 @@ body.ds-b[data-page="datapoint"] .ws-panel .chip:hover { color: var(--b-ink); bo
   body.ds-b[data-page="datapoint"] .tbl tr.sub-row td[colspan="5"] { padding: 18px 16px; }
 }
 </style>
+<style id="b-split-datapoint">
+/* Design B split view (3 Dec 2026): datapoints on the left, one workspace on the right; each pane scrolls on its own. */
+body.ds-b[data-page="datapoint"] #ws { margin-top: 16px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; padding: 8px 10px 8px 12px; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 12px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .select { width: auto; max-width: 280px; height: 34px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .switch { font-size: 12.5px; color: var(--b-sub); white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .dpx-prog { display: grid; gap: 5px; min-width: 130px; font-size: 12px; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-prog b { font: 600 12.5px var(--b-mono); color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-prog i { display: block; height: 4px; border-radius: 2px; background: var(--b-track); overflow: hidden; }
+body.ds-b[data-page="datapoint"] .dpx-prog i span { display: block; height: 100%; background: var(--b-green); border-radius: 2px; }
+body.ds-b[data-page="datapoint"] .dpx-sp { flex: 1; }
+body.ds-b[data-page="datapoint"] .dpx-me { display: inline-flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-chain { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .dpx-chain .ic { width: 12px; height: 12px; color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .dpx-chain .avatar { width: 20px; height: 20px; font-size: 8.5px; }
+body.ds-b[data-page="datapoint"] .dpx-banners { margin-top: 12px; gap: 8px; }
+body.ds-b[data-page="datapoint"] .dpx { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 16px; margin-top: 12px; align-items: start; }
+body.ds-b[data-page="datapoint"] .dpx-list, body.ds-b[data-page="datapoint"] .dpx-work { position: sticky; top: calc(var(--b-top) + 12px); max-height: calc(100vh - var(--b-top) - 24px); background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); min-width: 0; }
+/* List */
+body.ds-b[data-page="datapoint"] .dpx-list { display: flex; flex-direction: column; overflow: hidden; }
+body.ds-b[data-page="datapoint"] .dpx-lh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--b-line); font-size: 11.5px; color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .dpx-lh strong { font-size: 13.5px; font-weight: 600; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-rows { overflow-y: auto; overscroll-behavior: contain; padding: 6px; display: grid; gap: 2px; align-content: start; scrollbar-width: thin; }
+body.ds-b[data-page="datapoint"] .dpx-none { padding: 14px 10px; font-size: 12.5px; }
+body.ds-b[data-page="datapoint"] .dpx-row { all: unset; box-sizing: border-box; position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-areas: "n t" "n s"; column-gap: 10px; row-gap: 6px; padding: 10px 10px 10px 8px; border-radius: 10px; cursor: pointer; transition: background .15s; }
+body.ds-b[data-page="datapoint"] .dpx-row:hover { background: var(--b-hover); }
+body.ds-b[data-page="datapoint"] .dpx-row:focus-visible { outline: 2px solid var(--b-ink); outline-offset: -2px; }
+body.ds-b[data-page="datapoint"] .dpx-row[aria-current="true"] { background: rgba(var(--b-a), .06); }
+body.ds-b[data-page="datapoint"] .dpx-row[aria-current="true"]::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2.5px; border-radius: 2px; background: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-n { grid-area: n; font: 500 11px/19px var(--b-mono); color: var(--b-faint); text-align: right; }
+body.ds-b[data-page="datapoint"] .dpx-t { grid-area: t; display: grid; gap: 2px; min-width: 0; }
+body.ds-b[data-page="datapoint"] .dpx-t b { font-weight: 500; font-size: 13px; line-height: 1.4; color: var(--b-ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.ds-b[data-page="datapoint"] .dpx-row[aria-current="true"] .dpx-t b { font-weight: 600; }
+body.ds-b[data-page="datapoint"] .dpx-t small { font-size: 12px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="datapoint"] .dpx-st { grid-area: s; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-st i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--b-faint); flex: none; }
+body.ds-b[data-page="datapoint"] .dpx-st.k-approved i { background: var(--b-green); box-shadow: none; }
+body.ds-b[data-page="datapoint"] .dpx-st.k-reviewed i { background: var(--b-amber); box-shadow: none; }
+body.ds-b[data-page="datapoint"] .dpx-st.k-returned { color: var(--b-red); }
+body.ds-b[data-page="datapoint"] .dpx-st.k-returned i { background: var(--b-red); box-shadow: none; }
+body.ds-b[data-page="datapoint"] .dpx-st.k-submitted i, body.ds-b[data-page="datapoint"] .dpx-st.k-progress i { background: var(--b-sub); box-shadow: none; }
+body.ds-b[data-page="datapoint"] .dpx-me-tag { margin-left: 4px; font: 600 10.5px/16px var(--font); color: var(--b-ink); background: var(--b-track); border-radius: 999px; padding: 0 7px; }
+/* Workspace */
+body.ds-b[data-page="datapoint"] .dpx-work { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+body.ds-b[data-page="datapoint"] .dpx-nav { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 10px 14px 10px 24px; background: var(--b-panel); border-bottom: 1px solid var(--b-line); border-radius: var(--b-r) var(--b-r) 0 0; }
+body.ds-b[data-page="datapoint"] .dpx-pos { margin-left: auto; margin-right: 4px; font: 500 12px var(--b-mono); color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .dpx-nav .btn { width: 32px; height: 32px; padding: 0; justify-content: center; border: 1px solid var(--b-bd); }
+body.ds-b[data-page="datapoint"] .dpx-nav .btn[disabled] { opacity: .4; }
+body.ds-b[data-page="datapoint"] .dpx-prev .ic { transform: rotate(180deg); }
+body.ds-b[data-page="datapoint"] .dpx-work > .q-card { display: flex; flex-direction: column; gap: 14px; border: 0 !important; border-radius: 0; box-shadow: none !important; background: transparent !important; padding: 20px 24px 18px; }
+body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .q-h { order: 0; }
+body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .answer, body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .dp-entry, body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .tbl-wrap { order: 1; }
+body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .row.between { order: 2; }
+body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .dpx-hint { order: 3; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .num { display: none; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .qt { font-size: 19px !important; line-height: 1.35 !important; letter-spacing: -.015em; cursor: default !important; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .q-h { align-items: flex-start; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .q-meta { margin-top: 8px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .answer { border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-head); padding: 14px 16px; font-size: 14px; line-height: 1.6; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .answer::before, body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry::before { content: "Answer"; display: block; font: 500 10.5px/1 var(--b-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--b-faint); margin-bottom: 10px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry { border: 1px solid var(--b-bd-2); border-top: 1px solid var(--b-bd-2); border-radius: 12px; padding: 16px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry::before { content: "Your answer"; color: var(--b-ink); margin-bottom: 0; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .tbl-wrap { margin: 0 -24px; border-radius: 0; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .row.between { padding: 12px 0 0; border-top: 1px solid var(--b-line); }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .row.between > div:first-child > .state { display: none; }
+body.ds-b[data-page="datapoint"] .dpx-ctx #dr-pick { max-width: 250px; }
+body.ds-b[data-page="datapoint"] .page-head .titles { max-width: none; }
+/* Entity table inside the workspace: attribution on one line, actions may wrap, no fixed first-column width */
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl th:first-child { width: auto; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:first-child { min-width: 170px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:first-child .attr { display: block; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; color: var(--b-faint); margin-top: 2px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:first-child .attr:hover { white-space: normal; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr:not(.sub-row) > td:last-child .row { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr:not(.sub-row) > td.n:last-child { white-space: normal; min-width: 0; width: 1%; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr:not(.sub-row) > td:last-child .row { flex-direction: column; align-items: flex-end; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr:not(.sub-row) > td:last-child .btn { white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td, body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl th { padding-left: 10px; padding-right: 10px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:first-child, body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl th:first-child { padding-left: 46px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:last-child, body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl th:last-child { padding-right: 20px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr.sub-row td[colspan="5"] { padding: 16px 20px 18px 46px; background: var(--b-head); }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr.sub-row .dp-entry::before { content: "Your answer"; display: block; font: 500 10.5px/1 var(--b-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-hint { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-hint .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel { position: static; border: 0 !important; border-top: 1px solid var(--b-bd) !important; border-radius: 0; background: transparent !important; box-shadow: none !important; padding: 6px 24px 24px; margin: 0; }
+body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > h2 { display: none; }
+@media (max-width: 1100px) {
+  body.ds-b[data-page="datapoint"] .dpx { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="datapoint"] .dpx-list { position: static; max-height: 300px; }
+  body.ds-b[data-page="datapoint"] .dpx-work { position: static; max-height: none; overflow: visible; }
+  body.ds-b[data-page="datapoint"] .dpx-sp { display: none; }
+}
+@media (max-width: 760px) {
+  body.ds-b[data-page="datapoint"] .dpx-ctx .select { max-width: 100%; flex: 1 1 100%; }
+  body.ds-b[data-page="datapoint"] .dpx-me { flex-wrap: wrap; }
+  body.ds-b[data-page="datapoint"] .dpx-work > .q-card { padding: 16px; }
+  body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel { padding: 6px 16px 18px; }
+  body.ds-b[data-page="datapoint"] .dpx-work .q-card > .tbl-wrap { margin: 0 -16px; }
+}
+</style>
 </head>
 <body data-page="datapoint" class="ds-b">
 <div class="app">
@@ -751,7 +850,7 @@ body.ds-b[data-page="datapoint"] .ws-panel .chip:hover { color: var(--b-ink); bo
     var s = DR.dps.map(qState), ans = s.filter(function (x) { return x.answered; }).length, n = DR.dps.length;
     var std = STD[stdOf(drId)];
     document.getElementById('dp-eyebrow').innerHTML = 'Step 4 of 5 · <a href="collect.html">Data collection</a> › ' + stdOf(drId) + ' ' + (std ? std.name : '') + ' · preparer ' + (DR.owner ? esc(DR.owner) : '<span class="badge bad">Unassigned</span>');
-    document.getElementById('dp-title').textContent = 'Disclosure requirement ' + drId.replace(/-/g, '‑') + ' · ' + (info ? info[1] : '');
+    document.getElementById('dp-title').textContent = drId.replace(/-/g, '‑') + ' · ' + (info ? info[1] : 'Disclosure requirement');
     document.getElementById('dp-sub').textContent = 'FY2028 · due ' + DR.due + '. ' + (DR.generic && !n ? 'All ' + (info ? info[2] : '') + ' datapoints are in.' : 'Answer each datapoint below; select one to see its guidance, evidence and activity.');
     var r = document.getElementById('dp-reqs');
     r.outerHTML = '<div id="dp-reqs" data-reqs="FR-028,FR-030,FR-032,FR-034,FR-055,FR-075,TR-012' + (stdOf(drId) === 'S4' ? ',FR-044,FR-003' : '') + (stdOf(drId) === 'G1' ? ',FR-045' : '') + (DR.generic ? ',FR-088' : '') + '"></div>';
@@ -809,14 +908,106 @@ body.ds-b[data-page="datapoint"] .ws-panel .chip:hover { color: var(--b-ink); bo
     if (flt.mine && !rows(q).some(function (r) { return r.who === view || (view === reviewerOf(r, q) && r.st === 'submitted') || (view === DR.approver && r.st === 'reviewed'); })) return false;
     return true;
   }
+  /* ---------- Design B: split view (3 Dec 2026) ----------
+     Left: every datapoint of the disclosure as one compact row (number, question, answer preview, status).
+     Right: one workspace for the selected datapoint. The answer (or the form) sits directly under the question,
+     then the status and the person's actions, then a line that says who edits it; details, guidance and activity
+     are tabs underneath. Both panes scroll on their own, so the page itself hardly scrolls. ↑/↓ or J/K move. */
+  function plain(h) { var d = document.createElement('div'); d.innerHTML = h; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function preview(q) {
+    var rs = rows(q);
+    if (q.kind === 'quant' && q.level === 'entity') { var s = qState(q); return s.sub + ' of ' + s.n + ' entities in · ' + s.app + ' approved'; }
+    var r = rs[0]; if (!r) return '';
+    if (editable(r) && r.st !== 'returned') { var d = (S.rows[rk(q, r.k)] || {}); return d.a || (d.d && d.d.v) ? 'Draft: ' + plain(d.a || d.d.v) : 'To answer'; }
+    return plain(answerText(q, r)) || 'No answer yet';
+  }
+  /* Who changes this answer, and what the signed-in person can do with it: one plain line. */
+  function whoEdits(q) {
+    var rs = rows(q);
+    if (rs.some(editable)) return '';
+    if (view === 'assurer') return FROZEN ? 'The section is frozen. Nothing here can change.' : 'Read-only for you.';
+    if (q.kind === 'quant' && q.level === 'entity') return 'Each entity row is answered by the person shown; your actions are on the row.';
+    var r = rs[0]; if (!r) return '';
+    var rv = reviewerOf(r, q);
+    if (r.st === 'draft' || r.st === 'returned') return esc(r.who) + ' answers this' + (r.st === 'returned' ? ' (sent back)' : '') + '. You can read it and comment.';
+    if (r.st === 'submitted') return view === rv && r.by !== view ? 'Sent to you by ' + esc(r.by || r.who) + '. Accept and submit it, or send it back.' : 'With ' + esc(rv) + ', the preparer. Only they can accept it or send it back.';
+    if (r.st === 'reviewed') return view === DR.approver && r.by !== view && r.rev !== view ? 'Submitted to you. Approve it, or send it back to the preparer with a comment.' : 'With ' + esc(DR.approver) + ' for approval.';
+    if (r.st === 'approved') return 'Approved' + (r.app ? ' by ' + esc(r.app) : '') + '. ' + (view === DR.approver ? 'To change it, reopen it with a reason.' : 'It can no longer be edited.');
+    return '';
+  }
+  function needsMe(q) {
+    if (view === 'assurer') return false;
+    return rows(q).some(function (r) {
+      return editable(r) || (r.st === 'submitted' && view === reviewerOf(r, q) && r.by !== view) || (r.st === 'reviewed' && view === DR.approver && r.by !== view && r.rev !== view);
+    });
+  }
+  function ctxBar(p) {
+    var drs = ['E1-5', 'S1-1', 'S4-1', 'G1-4']; if (drs.indexOf(drId) < 0) drs.unshift(drId);
+    var pct = p.n ? Math.round(p.ans / p.n * 100) : 100, me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me; }); });
+    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
+    var chip = role === 'As' || role === 'R' || role === 'Ap' || role === 'P' || role === 'C' ? UI.roleChip(role, null) : '<span class="state k-' + (role === 'frozen' ? 'frozen">Frozen' : 'none">Read-only') + '</span>';
+    return '<div class="dpx-ctx">' +
+      '<label class="sr" for="dr-pick">Disclosure requirement</label><select class="select" id="dr-pick">' + drs.map(function (d) { var x = drInfo(d); return '<option value="' + d + '"' + (d === drId ? ' selected' : '') + '>' + d + (x ? ' · ' + x[1] : '') + '</option>'; }).join('') + '</select>' +
+      '<div class="dpx-prog"><span><b id="answered">' + p.ans + '/' + p.n + '</b> answered</span><i><span style="width:' + pct + '%"></span></i></div>' +
+      '<label class="sr" for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
+      '<label class="switch"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>' +
+      '<span class="dpx-sp"></span>' +
+      '<span class="dpx-me">' + chip + '<span class="dpx-chain">' + UI.avatar(DR.owner || 'Not assigned', 'sm') + '<span>' + esc(DR.owner || 'No preparer') + '</span>' + icon('arrow', 'sm') + UI.avatar(DR.approver, 'sm') + '<span>' + esc(DR.approver) + '</span></span></span>' +
+      toCalc() +
+      '</div>';
+  }
+  function listPane(p) {
+    var h = DR.dps.map(function (q, i) {
+      if (!visible(q)) return '';
+      var s = qState(q), me = needsMe(q);
+      return '<button type="button" class="dpx-row" data-sel="' + esc(q.id) + '" aria-current="' + (q.id === selId) + '">' +
+        '<span class="dpx-n">' + (i + 1) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small>' + esc(preview(q)) + '</small></span>' +
+        '<span class="dpx-st k-' + s.key + '" title="' + s.b[1] + '"><i></i>' + s.b[1] + (me ? '<span class="dpx-me-tag">Your turn</span>' : '') + '</span></button>';
+    }).join('');
+    return '<nav class="dpx-list" aria-label="Datapoints in ' + drId + '"><div class="dpx-lh"><strong>' + p.n + ' datapoints</strong><span>↑ ↓ to move</span></div>' +
+      '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
+  }
+  function workPane() {
+    var q = Q(selId);
+    if (!q) return '<section class="dpx-work"><p class="muted">Every datapoint for ' + drId + ' is approved.</p></section>';
+    var i = DR.dps.indexOf(q), prev = DR.dps[i - 1], next = DR.dps[i + 1], hint = whoEdits(q);
+    var c = card(q, i);
+    if (hint) c = c.replace(/<\/section>$/, '<p class="dpx-hint">' + icon('info', 'sm') + '<span>' + hint + '</span></p></section>');
+    return '<section class="dpx-work" id="dpx-work" aria-label="Selected datapoint">' +
+      '<div class="dpx-nav"><span class="code">' + esc(q.id.replace(/^gap:/, drId + ' · ')) + '</span><span class="dpx-pos">' + (i + 1) + ' of ' + DR.dps.length + '</span>' +
+      '<button class="btn sm ghost dpx-prev" type="button"' + (prev ? ' data-sel="' + esc(prev.id) + '"' : ' disabled') + ' aria-label="Previous datapoint">' + icon('arrow', 'sm') + '</button>' +
+      '<button class="btn sm ghost" type="button"' + (next ? ' data-sel="' + esc(next.id) + '"' : ' disabled') + ' aria-label="Next datapoint">' + icon('arrow', 'sm') + '</button></div>' +
+      c + panel() + '</section>';
+  }
   function render() {
     var p = head();
-    var list = DR.dps.map(function (q, i) { return visible(q) ? card(q, i) : ''; }).join('');
-    if (!DR.dps.length) list = '<section class="card empty-state"><span class="ic-box ok">' + icon('check') + '</span><h2>Every datapoint for ' + drId + ' is in</h2><p>Values are in the data check and approval steps.</p><a class="btn" href="collect.html">Back to data collection</a></section>';
-    else if (!list) list = '<section class="card"><p class="muted">No datapoints match the filter.</p></section>';
-    document.getElementById('ws').innerHTML = '<div class="stack">' + toolbar(p) + roleBar() + banners() + '</div><div class="ws" style="margin-top:16px"><div class="stack">' + list + '</div>' + panel() + '</div>';
+    var keepList = document.getElementById('dpx-rows'), ls = keepList ? keepList.scrollTop : 0;
+    var keepWork = document.getElementById('dpx-work'), ws = keepWork && keepWork.getAttribute('data-q') === selId ? keepWork.scrollTop : 0;
+    if (!DR.dps.length) {
+      document.getElementById('ws').innerHTML = '<section class="card empty-state"><span class="ic-box ok">' + icon('check') + '</span><h2>Every datapoint for ' + drId + ' is in</h2><p>Values are in the data check and approval steps.</p><a class="btn" href="collect.html">Back to data collection</a></section>';
+      UI.hydrate(document.getElementById('ws')); return;
+    }
+    var b = banners();
+    document.getElementById('ws').innerHTML = ctxBar(p) + (b ? '<div class="stack dpx-banners">' + b + '</div>' : '') + '<div class="dpx">' + listPane(p) + workPane() + '</div>';
     UI.hydrate(document.getElementById('ws'));
+    var L = document.getElementById('dpx-rows'), W = document.getElementById('dpx-work');
+    if (W) { W.setAttribute('data-q', selId || ''); W.scrollTop = ws; }
+    if (L) {
+      L.scrollTop = ls;
+      var cur = L.querySelector('[aria-current="true"]');
+      var top = cur ? cur.getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop : 0;
+      if (cur && (top < L.scrollTop || top + cur.offsetHeight > L.scrollTop + L.clientHeight)) L.scrollTop = Math.max(0, top - L.clientHeight / 3);
+    }
   }
+  /* ↑/↓ (or J/K) move through the datapoints when the cursor is not in a field */
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '') || (e.target && e.target.isContentEditable)) return;
+    if (document.querySelector('.modal, aside.drawer')) return;
+    var k = e.key, dir = k === 'ArrowDown' || k === 'j' ? 1 : k === 'ArrowUp' || k === 'k' ? -1 : 0;
+    if (!dir) return;
+    var vis = DR.dps.filter(visible), i = vis.map(function (q) { return q.id; }).indexOf(selId), nx = vis[i + dir];
+    if (nx) { e.preventDefault(); select(nx.id); var r = document.querySelector('.dpx-row[aria-current="true"]'); if (r) r.focus({ preventScroll: true }); }
+  });
 
   /* ---------- Actions ---------- */
   function parse(id) { var i = id.lastIndexOf('|'); return { q: Q(id.slice(0, i)), k: id.slice(i + 1) }; }

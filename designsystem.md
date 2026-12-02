@@ -121,11 +121,11 @@ Units inside a figure (`tCO2e`, `%`) are set smaller in `--b-faint`, for example
 
 | Item | Value |
 |---|---|
-| Page container | max 1240px, 40px top, 72px bottom (28 / 56 under 760px) |
-| Page head to first block | 28px |
-| Default gap between page sections | 20px |
-| Gap between dashboard sections | 52px |
-| Numbered stage sections | 64px above; content indented 44px under the section number |
+| Page container | max 1240px, 24px top, 48px bottom (20 / 40 under 760px) |
+| Page head to first block | 20px |
+| Default gap between page sections | 16px |
+| Gap between dashboard sections | 32px |
+| Numbered stage sections | 40px above; content indented 44px under the section number |
 | Grid gap between panels | 20px |
 | Form grid | 20px rows, 24px columns; 6px label to field |
 | Panel padding | 22px 24px (`.card`), 20px 22px (`.bd-p`) |
@@ -342,6 +342,19 @@ These pills are the **only** soft-tinted elements in the system.
 - **Drop zone:** dashed `--b-bd-2`, 10px radius. It turns ink on hover or drag-over.
 - **Attached file:** an outlined chip with a remove button that turns red on hover.
 - **Header progress:** a segmented bar of 9px × 18px cells (track, amber at 55% for partial, green for done).
+
+### Split view (work console)
+Use it for any page where people work through a list: data collection, and a disclosure's datapoints.
+- **Left:** a compact list. Each row has a code or number, a one-line title, a short preview, a thin progress bar, and a count or "Your turn" tag for what waits for the viewer.
+  - The selected row has a 6% ink fill and a 2.5px ink bar on its left edge.
+  - The arrow keys (and J/K on the datapoint page) move the selection.
+- **Right:** the selected item, with its header, figures and actions:
+  - the rows waiting for the viewer come first;
+  - actions sit on each row: the row's main action is an outlined green button, and "Approve all ready" is the one solid one;
+  - on the datapoint page, the answer (or the form) comes straight under the question, labelled "Answer" or "Your answer", then the status and actions, then one line saying who edits it.
+- **Scrolling:** both panes are sticky below the top bar and scroll on their own, with a height of `100vh − top bar − 24px`. The page itself hardly scrolls.
+- **Under 1100px:** the two panes stack.
+- **Lists:** don't let a list grow the page; put it in a pane.
 
 ### Kanban
 - Columns are transparent with a border and an 18px radius. Cards are white, with a border and a 10px radius, and lift 1px on hover.

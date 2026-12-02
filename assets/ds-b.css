@@ -953,3 +953,23 @@ body.ds-b .b-me-n { margin: 2px 0 0; font-size: 11.5px; color: var(--b-faint); }
 .bd-ring svg { width: 68px; height: 68px; }
 .r-track, .r-val { stroke-width: 2.6; }
 .bd-ring .pc { margin-top: -74px; height: 68px; font-size: 13.5px; letter-spacing: -.01em; }
+
+/* Rev 13 (3 Dec 2026): tighter vertical rhythm on every B page (too much empty space between blocks).
+   Page top 40 -> 24, page bottom 72 -> 48; blocks 20 -> 16; dashboard sections 52 -> 32; the double margin
+   above the KPI band (20 + 28) becomes 16; stage sections 64 -> 40. */
+body.ds-b main.page, body.ds-b[data-page="dashboard"] main.page.dash { padding-top: 24px; padding-bottom: 48px; }
+:where(body.ds-b main.page > * + *) { margin-top: 16px; }
+body.ds-b main.page > .page-head + * { margin-top: 20px; }
+body.ds-b .hero { gap: 14px; }
+body.ds-b #bd-root { margin-top: 16px; }
+body.ds-b #bd-root > .bd-kpi:first-child, body.ds-b .bd-kpi { margin-top: 0; }
+body.ds-b .bd-ai { margin-top: 16px; }
+body.ds-b .bd-sec { margin-top: 32px; }
+body.ds-b .bd-h { margin-bottom: 12px; }
+body.ds-b .b-figs { margin-top: 20px; }
+body.ds-b .main .stepper { margin-top: 20px; }
+body.ds-b .stage { padding-top: 40px; }
+body.ds-b .b-sh { margin-bottom: 16px; }
+body.ds-b .page-foot { margin-top: 40px; padding-top: 20px; }
+body.ds-b .page > [role="tabpanel"] { margin-top: 16px; }
+@media (max-width: 760px) { body.ds-b main.page { padding-top: 20px; padding-bottom: 40px; } body.ds-b .stage { padding-top: 32px; } }
