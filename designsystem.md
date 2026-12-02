@@ -209,6 +209,10 @@ The app is a **floating workspace**: a 316px left column on the page background,
   - Sub-items hang from a 1px tree line.
   - The current item has a 6% ink fill and a weight of 600.
 - **Progress card** at the foot of the panel: a 46px green ring (done / total), the next step, and a 32px round ink "go" button.
+- **Second-level items** (Settings pages; Checks and Approvals under Data collection) carry their icon. They hang from a 1px line, and the current one is marked by a 3px ink bar on that line, not a fill. The bar slides to the current item, and a faint bar follows the pointer.
+- **When the panel shows:** only on pages that belong to it, meaning the reporting steps with their sub-pages, and the Settings pages.
+  - On every other page (dashboard, audit trail, who does what, metrics) only the 52px icon rail shows, and the content takes the width.
+  - The Reporting or Settings icon opens the panel there as a flyout over the page. A click outside, Escape, or the same icon closes it.
 - **Under 960px**, the column becomes a 300px drawer.
 
 ### 6.2 Top bar

@@ -981,3 +981,40 @@ body.ds-b :is(h1, h2, h3, .eyebrow, .t):has(> .info-tip:hover, > .info-tip:focus
 body.ds-b .info-tip[data-al="l"]:hover::after, body.ds-b .info-tip[data-al="l"]:focus::after { left: -6px; right: auto; transform: none; }
 body.ds-b .info-tip[data-al="r"]:hover::after, body.ds-b .info-tip[data-al="r"]:focus::after { left: auto; right: -6px; transform: none; }
 body.ds-b .info-tip:hover::after, body.ds-b .info-tip:focus::after { background: var(--b-ink); color: var(--b-on-ink); box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }
+
+/* Rev 15 (3 Dec 2026): context panel second level. Every item carries its icon; the current item is marked by a short
+   ink bar on the left line, which slides to it (as on the concept rail), and a faint bar follows the pointer.
+   The Settings list gets the same thin line as the step sub-items. */
+.bx-steps, .bx-list, .bx-sub { position: relative; }
+.bx-list { display: grid; gap: 1px; margin: 4px 0 0 6px; padding-left: 10px; border-left: 1px solid var(--b-bd); }
+.bx-sub a, .bx-list a { display: flex; align-items: center; gap: 10px; }
+.bx-sub a .ic, .bx-list a .ic { width: 16px; height: 16px; flex: none; color: var(--b-faint); transition: color .2s; }
+.bx-sub a .ic { width: 15px; height: 15px; }
+.bx-sub a > span, .bx-list a > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bx-sub a:hover .ic, .bx-list a:hover .ic, .bx-sub a.on .ic, .bx-list a.on .ic { color: var(--b-ink); }
+.bx-sub a.on, .bx-list a.on { background: transparent; }
+.bx-sub a.on:hover, .bx-list a.on:hover { background: var(--b-hover); }
+.bx-ind, .bx-hov { position: absolute; left: -2px; top: 0; width: 3px; height: 0; border-radius: 2px; pointer-events: none; transition: transform .45s var(--b-ease), height .45s var(--b-ease), opacity .25s; }
+.bx-ind { background: var(--b-ink); }
+.bx-hov { background: var(--b-faint); opacity: 0; }
+.bx-hov.on { opacity: .45; }
+/* Steps: the bar sits on the card's inner edge, beside the step circles */
+.bx-steps > .bx-ind, .bx-steps > .bx-hov { left: -8px; }
+.bx-s.on > a { background: transparent; }
+.bx-s.on > a:hover { background: var(--b-hover); }
+.bx-s.on .bx-l b { color: var(--b-ink); }
+@media (prefers-reduced-motion: reduce) { .bx-ind, .bx-hov { transition: none; } }
+
+/* Rev 16 (3 Dec 2026): the context panel belongs to the reporting steps and to settings. On every other page
+   (dashboard, audit trail, who does what, metrics) only the icon rail shows and the content takes the width;
+   the Reporting or Settings icon opens the panel as a flyout over the page (outside click or Escape closes it). */
+@media (min-width: 961px) {
+  body.ds-b.bx-slim .app { grid-template-columns: 76px minmax(0, 1fr); }
+  body.ds-b.bx-slim .bx { grid-template-columns: 52px; }
+  body.ds-b.bx-slim .bx-panel { position: fixed; left: 76px; top: 12px; bottom: 12px; width: 268px; z-index: 85; height: auto; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-10px); transition: opacity .18s ease, transform .3s var(--b-ease), visibility 0s linear .3s; }
+  body.ds-b.bx-slim.bx-fly .bx-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .18s ease, transform .3s var(--b-ease); }
+  body.ds-b.bx-slim .bx-panel > .bx-card, body.ds-b.bx-slim .bx-panel > .bx-next { box-shadow: 0 1px 2px rgba(var(--b-a), .05), 0 24px 60px rgba(0, 0, 0, .14); }
+  html.b-dark body.ds-b.bx-slim .bx-panel > .bx-card, html.b-dark body.ds-b.bx-slim .bx-panel > .bx-next { box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
+  body.ds-b.bx-slim .bx-i.open { background: var(--b-panel); border-color: var(--b-bd); color: var(--b-ink); }
+}
+@media (prefers-reduced-motion: reduce) { body.ds-b.bx-slim .bx-panel { transition: none; transform: none; } }

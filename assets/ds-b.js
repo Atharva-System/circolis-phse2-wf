@@ -190,13 +190,21 @@ window.DSB = (function () {
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras();
     if (window.DSB_ready) window.DSB_ready();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setVars(); rail(); tabs(); navMarks(); });
+    window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
     /* Sidebar rail: re-place the marks when app.js rebuilds the sidebar or a group opens */
     var side = $('#side');
     if (side) {
       if ('MutationObserver' in window) new MutationObserver(function () { requestAnimationFrame(function () { buildShell(); sideExtras(); }); }).observe(side, { childList: true });
-      side.addEventListener('click', function (e) { var b = e.target.closest('[data-bx]'); if (!b) return; bxView = b.getAttribute('data-bx'); buildShell(); });
+      side.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-bx]'); if (!b) return;
+        var k = b.getAttribute('data-bx');
+        /* On pages outside reporting and settings the panel is a flyout: the icon opens it, the same icon closes it */
+        if (document.body.classList.contains('bx-slim') && !b.classList.contains('bx-back')) bxFly = !(bxFly && bxView === k);
+        bxView = k; buildShell();
+      });
+      document.addEventListener('click', function (e) { if (bxFly && !e.target.closest('#side')) { bxFly = false; buildShell(); } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bxFly) { bxFly = false; buildShell(); var ic = $('.bx-i.open'); if (ic) ic.focus(); } });
       side.addEventListener('mouseover', function (e) { var a = e.target.closest && e.target.closest('.nav a, .nav .nav-toggle'); var h = $('.b-nhov', side); if (!h) return; if (a) { place(h, a); h.classList.add('on'); } });
       side.addEventListener('mouseleave', function () { var h = $('.b-nhov', side); if (h) h.classList.remove('on'); });
     }
@@ -228,7 +236,7 @@ window.DSB = (function () {
   /* ---------- Floating two-level shell (rev 8): icon rail + context panel + progress card ----------
      Built from the sidebar app.js renders (same links, statuses and current page), so roles and blank start
      still decide what shows. Rebuilt whenever app.js rebuilds the sidebar. */
-  var bxView = null;
+  var bxView = null, bxFly = false;
   function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function readSide(side) {
     var groups = $$('.nav > .nav-group', side), out = { links: [], steps: [], settings: [], cur: '' };
@@ -253,14 +261,14 @@ window.DSB = (function () {
     var fy = window.UI && UI.cycleFy ? UI.cycleFy() : 'FY2028';
     if (view === 'set') {
       return '<section class="bx-card"><header class="bx-h"><button type="button" class="bx-back" data-bx="rep" aria-label="Back to reporting">' + I('back', 'sm') + '</button><div><strong>Settings</strong><small>Workspace</small></div></header>' +
-        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + esc(x.label) + '</a></li>'; }).join('') + '</ul></section>';
+        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul></section>';
     }
     var done = S.steps.filter(function (s) { return s.st === 'done'; }).length, next = S.steps.filter(function (s) { return s.st !== 'done'; })[0];
     var steps = S.steps.map(function (s) {
       var curIn = s.on || s.subs.some(function (x) { return x.on; });
       var mark = s.st === 'done' ? I('check', 'sm') : s.n;
       return '<li class="bx-s st-' + s.st + (curIn ? ' on' : '') + '"><a href="' + s.href + '"' + (s.on ? ' aria-current="page"' : '') + '><span class="bx-c">' + mark + '</span><span class="bx-l"><b>' + esc(s.label) + '</b><small>' + esc(s.status) + '</small></span></a>' +
-        (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + esc(x.label) + '</a></li>'; }).join('') + '</ul>' : '') + '</li>';
+        (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</li>';
     }).join('');
     var pct = S.steps.length ? Math.round(done / S.steps.length * 100) : 0;
     var card = next
@@ -269,9 +277,21 @@ window.DSB = (function () {
       : '<section class="bx-card bx-next"><div class="bx-nt"><small>Reporting</small><strong>All steps done</strong></div></section>';
     return '<section class="bx-card"><header class="bx-h"><span class="bx-mk">' + I('layers', 'sm') + '</span><div><strong>Reporting</strong><small>' + esc(fy) + '</small></div></header><ol class="bx-steps">' + steps + '</ol></section>' + card;
   }
+  /* Settings cog (B only). The shared "gear" icon is a circle with rays and reads as a sun. */
+  var COG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
+  /* Icons for the context panel's second level, by page */
+  var SUB_IC = { sources: 'plug', admin: 'key', regulations: 'globe', factors: 'db', evidence: 'book', review: 'flag', approvals: 'check', datapoint: 'edit', extract: 'spark' };
+  function subIcon(href) { var m = /([a-z-]+?)(?:-b)?\.html/.exec(href || ''), I = window.UI && UI.icon ? UI.icon : function () { return ''; }; return I((m && SUB_IC[m[1]]) || 'list'); }
   function buildShell() {
     var side = $('#side'); if (!side || !$('.nav', side)) return;
     var S = readSide(side), inSet = S.settings.some(function (x) { return x.on; });
+    /* The panel belongs to the reporting steps and to settings. Elsewhere (dashboard, audit trail, who does what,
+       metrics) only the icon rail shows, the content gets the full width, and the panel opens as a flyout. */
+    var inRepPage = S.steps.some(function (s) { return s.on || s.subs.some(function (x) { return x.on; }); });
+    var slim = !inRepPage && !inSet;
+    document.body.classList.toggle('bx-slim', slim);
+    if (!slim) bxFly = false;
+    document.body.classList.toggle('bx-fly', slim && bxFly);
     var view = bxView || (inSet ? 'set' : 'rep');
     var bx = $('.bx', side);
     if (!bx) {
@@ -283,7 +303,7 @@ window.DSB = (function () {
         S.links.slice(0, 1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
         (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep" data-tip="Reporting">' + I('layers') + '</button>' : '') +
         S.links.slice(1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
-        (S.settings.length ? '<button type="button" class="bx-i" data-bx="set" data-tip="Settings">' + I('gear') + '</button>' : '') +
+        (S.settings.length ? '<button type="button" class="bx-i" data-bx="set" data-tip="Settings">' + COG + '</button>' : '') +
         '</div><span class="bx-sp"></span><button type="button" class="bx-i ai" data-open-assistant data-tip="Ask Circolis AI">' + I('spark') + '</button><div class="bx-me"></div></nav>';
       bx.innerHTML = rail + '<div class="bx-panel"></div>';
       side.appendChild(bx);
@@ -291,10 +311,38 @@ window.DSB = (function () {
       side.classList.add('bx-on');
     }
     var inRep = S.steps.some(function (s) { return s.on || s.subs.some(function (x) { return x.on; }); });
-    $$('.bx-i[data-bx]', bx).forEach(function (b) { var k = b.getAttribute('data-bx'); b.classList.toggle('on', k === 'rep' ? inRep : inSet); b.classList.toggle('open', k === view); });
+    $$('.bx-i[data-bx]', bx).forEach(function (b) { var k = b.getAttribute('data-bx'); b.classList.toggle('on', k === 'rep' ? inRep : inSet); b.classList.toggle('open', k === view && (!slim || bxFly)); b.setAttribute('aria-expanded', String(k === view && (!slim || bxFly))); });
     var panel = $('.bx-panel', bx), html = panelHtml(S, view);
     if (panel.getAttribute('data-h') !== html) { panel.innerHTML = html; panel.setAttribute('data-h', html); }
+    bxMarks(panel);
   }
+
+  /* Context panel marks: a short ink bar slides to the current item; a faint one follows the pointer */
+  var BX_LISTS = '.bx-list, .bx-sub, .bx-steps';
+  function bxItems(list) { return $$(':scope > li > a', list); }
+  function bxPlace(mark, target, list) {
+    if (!target || !target.offsetParent) { mark.style.height = '0px'; return; }
+    var lb = list.getBoundingClientRect(), tb = target.getBoundingClientRect(), inset = list.classList.contains('bx-steps') ? 8 : 5;
+    mark.style.height = Math.max(0, tb.height - inset * 2) + 'px';
+    mark.style.transform = 'translateY(' + (tb.top - lb.top + inset) + 'px)';
+  }
+  function bxMarks(root) {
+    $$(BX_LISTS, root || document).forEach(function (list) {
+      var cur = $(':scope > .bx-ind', list), hov = $(':scope > .bx-hov', list);
+      if (!cur) { cur = document.createElement('span'); cur.className = 'bx-ind'; list.appendChild(cur); }
+      if (!hov) { hov = document.createElement('span'); hov.className = 'bx-hov'; list.appendChild(hov); }
+      var on = bxItems(list).filter(function (a) { return a.classList.contains('on') || a.getAttribute('aria-current') === 'page' || a.parentNode.classList.contains('on'); })[0];
+      list.classList.toggle('has-cur', !!on);
+      bxPlace(cur, on, list);
+    });
+  }
+  document.addEventListener('mouseover', function (e) {
+    var a = e.target.closest && e.target.closest('.bx-panel a');
+    var list = a && a.parentNode ? a.parentNode.parentNode : null;
+    if (!list || !list.matches || !list.matches(BX_LISTS)) list = null;
+    $$('.bx-panel .bx-hov').forEach(function (h) { if (!list || h.parentNode !== list) h.classList.remove('on'); });
+    if (list) { var h = $(':scope > .bx-hov', list); if (h) { bxPlace(h, a, list); h.classList.add('on'); } }
+  });
 
   /* Sidebar marks: ink for the current page, faint for the pointer */
   function place(mark, target) {
