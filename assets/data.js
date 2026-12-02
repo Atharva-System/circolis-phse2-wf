@@ -288,13 +288,14 @@ window.CIRCOLIS = (function () {
       not: ['Change, approve or sign off anything'], note: 'Viewer access, for top management' }
   };
 
-  /* Sections (milestones). Each has one section approver who approves and freezes it; set in Step 1. */
+  /* Sections (milestones). Each has one section approver who approves and freezes it; set in Step 1.
+     Dates (3 Dec 2026): data is due 28 Feb; the four data sections are approved and frozen by 21 Mar; the report draft by 31 Mar. */
   var SECTIONS = [
     { key: 'DMA', name: 'Double materiality', short: 'DMA', approver: 'Daniel Moore', preparer: 'Sarah Collins', due: '20 Jan 2029', tone: 'sand' },
-    { key: 'ESRS 2', name: 'ESRS 2 General disclosures', short: 'ESRS 2', approver: 'Daniel Moore', stds: ['ESRS 2'], due: '28 Feb 2029', tone: 'sand' },
-    { key: 'E', name: 'Environment', short: 'E', approver: 'Sarah Collins', stds: ['E1', 'E2', 'E3', 'E4', 'E5'], due: '28 Feb 2029', tone: 'sage' },
-    { key: 'S', name: 'Social', short: 'S', approver: 'Hannah Price', stds: ['S1', 'S2', 'S3', 'S4'], due: '28 Feb 2029', tone: 'peach' },
-    { key: 'G', name: 'Governance', short: 'G', approver: 'Daniel Moore', stds: ['G1'], due: '28 Feb 2029', tone: 'lilac' },
+    { key: 'ESRS 2', name: 'ESRS 2 General disclosures', short: 'ESRS 2', approver: 'Daniel Moore', stds: ['ESRS 2'], due: '21 Mar 2029', tone: 'sand' },
+    { key: 'E', name: 'Environment', short: 'E', approver: 'Sarah Collins', stds: ['E1', 'E2', 'E3', 'E4', 'E5'], due: '21 Mar 2029', tone: 'sage' },
+    { key: 'S', name: 'Social', short: 'S', approver: 'Hannah Price', stds: ['S1', 'S2', 'S3', 'S4'], due: '21 Mar 2029', tone: 'peach' },
+    { key: 'G', name: 'Governance', short: 'G', approver: 'Daniel Moore', stds: ['G1'], due: '21 Mar 2029', tone: 'lilac' },
     { key: 'Report', name: 'Report draft', short: 'Report', approver: 'Daniel Moore', preparer: 'Sarah Collins', due: '31 Mar 2029', tone: 'sky' }
   ];
 

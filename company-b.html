@@ -160,6 +160,33 @@ body.ds-b[data-page="company"] #ent-year .tbl td .sub { display: block; color: v
 body.ds-b[data-page="company"] #entities .tbl td:first-child { min-width: 210px; }
 body.ds-b[data-page="company"] #entities .tbl td:not(:first-child):not(:last-child), body.ds-b[data-page="company"] #entities .tbl th:not(:first-child):not(:last-child) { padding-left: 9px; padding-right: 9px; }
 body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-page="company"] #entities .tbl td:nth-child(4), body.ds-b[data-page="company"] #entities .tbl th { white-space: nowrap; }
+/* People and dates (3 Dec 2026): one plan. Date | What | Prepares | Approves | Reminders */
+body.ds-b[data-page="company"] .plan-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-bottom: 16px; border: 1px solid var(--b-bd); border-radius: var(--b-r); background: var(--b-panel); }
+body.ds-b[data-page="company"] .plan-rules > div { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; font-size: 12.5px; line-height: 1.5; color: var(--b-sub); }
+body.ds-b[data-page="company"] .plan-rules > div + div { border-left: 1px solid var(--b-line); }
+body.ds-b[data-page="company"] .plan-rules .ic { flex: none; margin-top: 2px; color: var(--b-ink); }
+body.ds-b[data-page="company"] .plan-rules b { display: block; color: var(--b-ink); font-weight: 600; font-size: 12.5px; }
+body.ds-b[data-page="company"] .resp-lead { gap: 10px; }
+body.ds-b[data-page="company"] #resp .b-rh, body.ds-b[data-page="company"] #resp .sec-card { grid-template-columns: 118px minmax(210px, 1.35fr) minmax(170px, 1fr) minmax(170px, 1fr) minmax(130px, .8fr); }
+body.ds-b[data-page="company"] #resp .c-date { display: grid; gap: 1px; justify-items: start; text-align: left; padding: 4px 8px; margin-left: -8px; border: 0; background: transparent; border-radius: var(--b-rc); }
+body.ds-b[data-page="company"] #resp button.c-date:hover { background: var(--b-hover); }
+body.ds-b[data-page="company"] #resp button.c-date:hover strong { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--b-bd-2); }
+body.ds-b[data-page="company"] #resp .c-date strong { font: 500 13px/1.3 var(--b-mono); color: var(--b-ink); white-space: nowrap; }
+body.ds-b[data-page="company"] #resp .c-date small { font-size: 11.5px; color: var(--b-faint); }
+body.ds-b[data-page="company"] #resp .c-date .ic { display: none; }
+body.ds-b[data-page="company"] #resp .c-who { grid-column: span 2; font-size: 13px; }
+body.ds-b[data-page="company"] #resp .c-rem { font-size: 12px; color: var(--b-faint); line-height: 1.45; }
+body.ds-b[data-page="company"] #resp .ms-row .sec-mark.ms { background: transparent; border: 1px solid var(--b-bd-2); color: var(--b-sub); }
+body.ds-b[data-page="company"] #resp .ms-row .sec-mark.ms .ic { width: 13px; height: 13px; }
+body.ds-b[data-page="company"] .plan-hist { margin-top: 14px; font-size: 12.5px; color: var(--b-sub); }
+body.ds-b[data-page="company"] .plan-hist summary { cursor: pointer; color: var(--b-ink); font-weight: 500; }
+body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
+@media (max-width: 1100px) {
+  body.ds-b[data-page="company"] .plan-rules { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="company"] .plan-rules > div + div { border-left: 0; border-top: 1px solid var(--b-line); }
+  body.ds-b[data-page="company"] #resp .sec-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body.ds-b[data-page="company"] #resp .sec-card header, body.ds-b[data-page="company"] #resp .c-rem { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body data-page="company" class="ds-b">
@@ -190,7 +217,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
         <span class="b-ind" aria-hidden="true"></span>
         <li data-stage-li="group"><button type="button" data-stage="group"><span class="n">1</span><span>Group<small id="rs-group"></small></span></button></li>
         <li data-stage-li="ent"><button type="button" data-stage="ent"><span class="n">2</span><span>Entities<small id="rs-ent"></small></span></button></li>
-        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n">3</span><span>Calendar and responsibilities<small id="rs-cal"></small></span></button></li>
+        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n">3</span><span>People and dates<small id="rs-cal"></small></span></button></li>
       </ol>
 
       <div class="stage" id="st-group">
@@ -312,41 +339,19 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
       </div>
 
       <div class="stage" id="st-cal">
-        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Calendar and responsibilities</h2><span class="b-st" id="bs-cal"></span></div><p>Who approves each section, who prepares the DMA and the report, and when each is due.</p></div></header>
-        <div class="seg-t sub-seg" role="group" aria-label="Calendar and responsibilities views">
-          <button type="button" id="tab-resp" data-sub="resp">Responsibilities <span class="badge plain" id="resp-count"></span></button>
-          <button type="button" id="tab-cal" data-sub="calendar">Milestones</button>
-          <button type="button" id="tab-remind" data-sub="remind">Reminders</button>
+        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>People and dates</h2><span class="b-st" id="bs-cal"></span></div><p>Who prepares and approves each part of the report, and by when.</p></div></header>
+        <div class="seg-t sub-seg" role="group" aria-label="People and dates views">
+          <button type="button" id="tab-resp" data-sub="resp">Plan <span class="badge plain" id="resp-count"></span></button>
           <button type="button" id="tab-past" data-sub="pastyears">Past years</button>
         </div>
 
-        <!-- Responsibilities (FFD v1.8 R1, FR-046): each section's approver, the DMA and report preparers, and the due date -->
+        <!-- People and dates (3 Dec 2026; FFD v1.8 R1, FR-008, FR-046): one plan for the year. Each row is a date, who acts on it,
+             and when reminders go. The administrator sets it; reminders follow the dates; each person sees their own rows as deadlines. -->
         <section id="resp" class="sub-panel">
+          <div class="plan-rules" id="plan-rules"></div>
           <div class="resp-top" id="resp-top"></div>
           <div class="resp-grid" id="resp-grid"></div>
-        </section>
-
-        <!-- Reporting calendar -->
-        <section id="calendar" class="stack loose sub-panel" hidden>
-          <div class="card pad-0">
-            <div class="card-h"><div class="t"><h2 id="ms-title">Milestones</h2><p>Set once. Due dates in data entry and the reminders come from these dates.</p></div><button class="btn sm" type="button" id="cal-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a date</button></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Milestone</th><th>Date</th><th>Owner</th><th>Reminders</th><th>Update</th></tr></thead><tbody id="ms-body"></tbody></table></div>
-          </div>
-          <div class="card">
-            <div class="card-h"><div class="t"><h2>Change history</h2><p>A changed date keeps its previous value, with who changed it and why</p></div></div>
-            <ul class="hist" id="cal-hist"></ul>
-          </div>
-        </section>
-
-        <section id="remind" class="g2 sub-panel" hidden>
-          <div class="card">
-            <div class="card-h"><div class="t"><h2>Your upcoming deadlines</h2><p>Data entry, Kestrel Iberia SL</p></div></div>
-            <div id="cal-preview"></div>
-          </div>
-          <div class="card">
-            <div class="card-h"><div class="t"><h2>Reminders</h2><p>Data due milestone</p></div></div>
-            <div class="list" id="rem-list"></div>
-          </div>
+          <details class="plan-hist" id="plan-hist" hidden><summary>Date changes <span id="hist-n"></span></summary><ul class="hist" id="cal-hist"></ul></details>
         </section>
 
         <section id="pastyears" class="sub-panel" hidden>
@@ -642,7 +647,6 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
      approver), so they are not listed here twice. Keys "due" and "approve" are also read by the Regulation hub. */
   var MS = [
     ['due', 'Data due', yr('28 Feb 2029'), 'Preparers and contributors', [-14, -3, 1, 7]],
-    ['review', 'Datapoint approvals complete', yr('21 Mar 2029'), 'Approvers', [-7]],
     ['approve', 'Statement approved by the board', yr('30 Apr 2029'), 'Daniel Moore', [-14]],
     ['publish', 'Sustainability statement published', yr('30 Jun 2029'), 'Sarah Collins', [-14]],
     ['close', 'Close: period locked', yr('31 Jul 2029'), 'Sarah Collins', [-7]]
@@ -667,30 +671,10 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
   }
   function remText(o) { return o.map(function (n) { return n < 0 ? (-n) + ' days before' : n + ' day' + (n > 1 ? 's' : '') + ' after'; }).join(', '); }
   function renderCal() {
-    var ch = calChanges();
-    document.getElementById('ms-title').textContent = 'Milestones · ' + FY + (NEW ? ' (carried over, dates moved one year)' : '');
-    var rows = secs().map(function (s) { return { k: 'sec:' + s.key, name: s.name, sec: s, rem: SEC_REM }; })
-      .concat(MS.map(function (m) { return { k: m[0], name: m[1], owner: m[3], rem: m[4] }; }));
-    rows.forEach(function (r) { r.d = msDate(r.k); });
-    rows.sort(function (a, b) { return pd(a.d) - pd(b.d); });
-    document.getElementById('ms-body').innerHTML = rows.map(function (r) {
-      var mine = ch.filter(function (c) { return c.ms === r.k; }), cur = r.d;
-      var d = mine.length ? '<span class="diff"><del>' + mine[mine.length - 1].from + '</del> <ins>' + cur + '</ins></span>' : cur;
-      var name = r.sec ? '<span class="ms-dot" style="--tone:var(--' + r.sec.tone + ')"></span><strong>' + esc(r.name) + '</strong><span class="sub">Section · approved and frozen by its approver</span>' : '<strong>' + r.name + '</strong>';
-      var owner = r.sec ? (r.sec.approver ? '<span class="who-inline">' + UI.avatar(r.sec.approver, 'sm') + esc(r.sec.approver) + '</span>' : '<span class="badge warn">To name</span>') : r.owner;
-      return '<tr><td>' + name + '</td><td class="num">' + d + '</td><td>' + owner + '</td><td>' + remText(r.rem) + '</td><td>' + (mine.length ? (mine.length + 1) + ' · ' + mine[mine.length - 1].by : '1') + '</td></tr>';
-    }).join('');
-    var due = msDate('due');
-    document.getElementById('cal-preview').innerHTML = '<div class="list">' +
-      [['E1-6', 'Fleet fuel, Q4 2028'], ['G1-3', 'Anti-bribery training completion'], ['S1-6', 'Employee characteristics']].map(function (x) { return '<div class="list-item"><span class="code">' + x[0] + '</span><div class="grow"><strong>' + x[1] + '</strong><p>Kestrel Iberia SL</p></div><span class="badge">Due ' + due + '</span></div>'; }).join('') +
-      '</div><p class="muted" style="font-size:12px;margin-top:8px">Due dates come from the Data due milestone. They are not set separately, so a change here updates every request.</p>';
-    var m0 = MS.filter(function (x) { return x[0] === 'due'; })[0], earlier = [];
-    ch.filter(function (c) { return c.ms === 'due'; }).forEach(function (c) { m0[4].forEach(function (o) { var on = addDays(c.from, o); if (o < 0 && pd(on) <= TODAY) earlier.push('<div class="list-item"><span class="ic-box">' + icon('bell') + '</span><div class="grow"><strong>Reminder, ' + (-o) + ' days before</strong><p>' + on + ' · for the earlier date ' + c.from + '</p></div><span class="badge ok">Sent</span></div>'); }); });
-    document.getElementById('rem-list').innerHTML = earlier.join('') + m0[4].map(function (o) {
-      var on = addDays(due, o), sent = pd(on) <= TODAY;
-      return '<div class="list-item"><span class="ic-box">' + icon(o < 0 ? 'bell' : 'alert') + '</span><div class="grow"><strong>' + (o < 0 ? 'Reminder, ' + (-o) + ' days before' : 'Overdue notice, ' + o + ' day' + (o > 1 ? 's' : '') + ' after') + '</strong><p>' + on + ' · to every owner with open requests</p></div><span class="badge' + (sent ? ' ok">Sent' : '">Scheduled') + '</span></div>';
-    }).join('');
-    document.getElementById('cal-hist').innerHTML = ch.length ? ch.slice().reverse().map(function (c) { return '<li><strong>' + esc(msLabel(c.ms)) + ': ' + c.from + ' → ' + c.to + '</strong><span>' + c.by + ' · ' + c.at + '</span><span class="c">Reason: ' + esc(c.reason) + '</span></li>'; }).join('') : '<li><span class="c">No changes yet.</span></li>';
+    var ch = calChanges(), box = document.getElementById('plan-hist');
+    box.hidden = !ch.length;
+    document.getElementById('hist-n').textContent = ch.length ? '(' + ch.length + ')' : '';
+    document.getElementById('cal-hist').innerHTML = ch.slice().reverse().map(function (c) { return '<li><strong>' + esc(msLabel(c.ms)) + ': ' + c.from + ' → ' + c.to + '</strong><span>' + c.by + ' · ' + c.at + '</span><span class="c">Reason: ' + esc(c.reason) + '</span></li>'; }).join('');
   }
 
   /* Reporting history (Flavia #39): past report PDFs, read-only; historical summary data from the Excel template for year-on-year comparison */
@@ -708,11 +692,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
   var SEC_MARK = { DMA: 'D', 'ESRS 2': '2', E: 'E', S: 'S', G: 'G', Report: 'R' };
   var SEC_SUB = { DMA: 'Before step 2 starts', 'ESRS 2': 'General disclosures', E: 'E1 to E5', S: 'S1 to S4', G: 'G1', Report: 'Freezes the statement' };
   function orgDone() { return NEW ? Store.get('ny:org', false) : UI.stepDone('org'); }
-  function openSlots() {
-    var o = Store.get('secOpen', null);
-    if (o === null) o = UI.isBlank() && !Store.get('setupDone', false) ? ['G:ap', 'Report:pr'] : [];
-    return o;
-  }
+  function openSlots() { return DSB.openSlots(); }
   function secs() {
     var open = openSlots();
     return UI.sections().map(function (s) {
@@ -738,41 +718,69 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
       : '<div class="av-pick ro">' + inner + '</div>';
     return '<div class="slot' + (p ? '' : ' gap') + '" data-slot="' + kind + '"><span class="slot-l">' + lbl + '</span>' + el + '</div>';
   }
-  function secCard(s, i) {
-    var me = UI.me().name, a = s.approver === me, p = s.preparer === me;
-    var you = a || p ? '<span class="you-tag">' + (a && p ? 'You' : a ? 'You approve' : 'You prepare') + '</span>' : '';
-    var dueEl = ADMIN ? '<button type="button" class="due-pick" data-due="' + esc(s.key) + '" aria-label="Due date ' + esc(s.name) + ': ' + s.due + '. Change">' + icon('cal', 'sm') + '<span>' + s.due + '</span></button>' : '<span class="due-pick ro">' + icon('cal', 'sm') + '<span>' + s.due + '</span></span>';
-    return '<article class="sec-card' + (a || p ? ' mine' : '') + (gapOf(s) ? ' has-gap' : '') + '" style="--i:' + i + ';--tone:var(--' + s.tone + ');--tone-soft:var(--' + s.tone + '-soft)" data-card="' + esc(s.key) + '">' +
-      '<header><span class="sec-mark">' + SEC_MARK[s.key] + '</span><div class="grow"><strong>' + esc(s.name) + '</strong><small>' + SEC_SUB[s.key] + '</small></div>' + you + '</header>' +
-      slot('ap', s) + (s.hasPrep ? slot('pr', s) : '<div class="slot"><span class="slot-l">Prepares</span><span class="slot-note">Per disclosure, in step 3</span></div>') +
-      '<div class="slot"><span class="slot-l">Due</span>' + dueEl + '<span class="slot-note">' + rel(s.due) + '</span></div>' +
-      '<p class="sec-note" role="status" hidden></p></article>';
+  /* One row of the plan: date, what is due, who prepares, who approves, when reminders go */
+  function dateCell(r) {
+    var key = r.sec ? r.sec.key : r.k, attr = r.sec ? 'data-due="' + esc(key) + '"' : 'data-cal-ms="' + esc(key) + '"';
+    var inner = '<strong>' + r.d + '</strong><small>' + rel(r.d) + '</small>';
+    return ADMIN ? '<button type="button" class="due-pick c-date" ' + attr + ' aria-label="Date ' + esc(r.name) + ': ' + r.d + '. Change">' + inner + '</button>' : '<span class="due-pick ro c-date">' + inner + '</span>';
+  }
+  function whoText(n) { var p = n && UI.person(n); return p ? '<span class="who-inline">' + UI.avatar(p, 'sm') + esc(p.name) + '</span>' : '<span class="muted">' + esc(n || '—') + '</span>'; }
+  function planRow(r, i) {
+    var me = UI.me().name, rem = DSB.remText(r.rem);
+    if (r.sec) {
+      var s = secByKey(r.sec.key), a = s.approver === me, p = s.preparer === me;
+      var you = a || p ? '<span class="you-tag">' + (a && p ? 'You' : a ? 'You approve' : 'You prepare') + '</span>' : '';
+      return '<article class="sec-card' + (a || p ? ' mine' : '') + (gapOf(s) ? ' has-gap' : '') + '" style="--i:' + i + ';--tone:var(--' + s.tone + ');--tone-soft:var(--' + s.tone + '-soft)" data-card="' + esc(s.key) + '">' +
+        dateCell(r) +
+        '<header><span class="sec-mark">' + SEC_MARK[s.key] + '</span><div class="grow"><strong>' + esc(r.name) + '</strong><small>' + SEC_SUB[s.key] + '</small></div>' + you + '</header>' +
+        (s.hasPrep ? slot('pr', s) : '<div class="slot"><span class="slot-l">Prepares</span><span class="slot-note">Per disclosure, set in step 3</span></div>') + slot('ap', s) +
+        '<div class="c-rem">' + rem + '</div><p class="sec-note" role="status" hidden></p></article>';
+    }
+    var mineM = r.owner === me;
+    return '<article class="sec-card ms-row' + (mineM ? ' mine' : '') + '" style="--i:' + i + '" data-ms="' + esc(r.k) + '">' + dateCell(r) +
+      '<header><span class="sec-mark ms">' + UI.icon(r.k === 'due' ? 'upload' : r.k === 'close' ? 'lock' : 'flag', 'sm') + '</span><div class="grow"><strong>' + esc(r.name) + '</strong>' + (r.k === 'due' ? '<small>Every datapoint request is due on this date</small>' : '') + '</div>' + (mineM ? '<span class="you-tag">You</span>' : '') + '</header>' +
+      '<div class="c-who">' + (r.k === 'due' ? '<span class="muted">Contributors and preparers, named per disclosure in step 3</span>' : whoText(r.owner)) + '</div>' +
+      '<div class="c-rem">' + rem + '</div></article>';
   }
   var respDrawn = false;
   function gapOf(s) { return !s.approver || (s.hasPrep && !s.preparer); }
   function renderResp(flashKey, flashSlot) {
-    var list = secs(), gaps = gapList(), me = UI.me().name;
-    var nAp = list.filter(function (s) { return s.approver; }).length, nPr = list.filter(function (s) { return s.hasPrep && s.preparer; }).length;
+    var list = secs(), gaps = gapList(), me = UI.me().name, rows = DSB.plan();
     var mineA = list.filter(function (s) { return s.approver === me; }).map(function (s) { return s.name; }), mineP = list.filter(function (s) { return s.preparer === me; }).map(function (s) { return s.name; });
+    var invitedN = DSB.team().length;
+    /* Who sets it, who it reaches, who sees it: one line each */
+    document.getElementById('plan-rules').innerHTML =
+      '<div>' + icon('key', 'sm') + '<span><b>Set by</b>' + esc(adminName()) + ', company administrator. Everyone else sees it read-only.</span></div>' +
+      '<div>' + icon('bell', 'sm') + '<span><b>Reminders</b>Automatic, from these dates: in-app and by email to whoever still has open work. Preparers can also remind their contributors.</span></div>' +
+      '<div>' + icon('cal', 'sm') + '<span><b>Deadlines</b>Each person sees the rows that name them on their own dashboard.</span></div>';
     var you = mineA.length || mineP.length
-      ? (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '') + (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '')
-      : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name people here. Administrators do not prepare or approve.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
+      ? (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '') + (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '')
+      : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name the people and set the dates.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
     var lead = ADMIN
-      ? '<div class="resp-count"><span class="big">' + nAp + '<small>/6</small></span><span>approvers</span><span class="big">' + nPr + '<small>/2</small></span><span>preparers</span></div>' +
-        (gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'All named</span>')
-      : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only · ' + esc(adminName()) + ' names section approvers</span>';
+      ? (invitedN <= 1 ? '<a class="chip warn-chip" href="admin-b.html">' + icon('users', 'sm') + 'Invite your team first</a>' : gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'Everyone named</span>') +
+        '<button class="btn sm" type="button" id="cal-change">' + icon('edit', 'sm') + 'Change a date</button>'
+      : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
     document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + you + '</div><div class="resp-lead">' + lead + '</div>';
     var grid = document.getElementById('resp-grid');
-    grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Section</span><span>Approves</span><span>Prepares</span><span>Due</span></div>' + list.map(secCard).join('');
+    grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Date</span><span>What</span><span>Prepares</span><span>Approves</span><span>Reminders</span></div>' + rows.map(planRow).join('');
     if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
     respDrawn = true;
     if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
-    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' to name' : '6'; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain');
+    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' to name' : ''; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain'); rc.hidden = !gaps.length;
   }
   function cardEl(k) { return document.querySelector('.sec-card[data-card="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); }
   function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
   function note(card, html) { var n = card && card.querySelector('.sec-note'); if (!n) return; n.innerHTML = html; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 6000); }
 
+  function openCalChange(sel) {
+    var opts = secs().map(function (s) { return '<option value="sec:' + esc(s.key) + '">' + esc(s.name) + ' · now ' + s.due + '</option>'; }).join('') +
+      MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === sel ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('');
+    UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a date', sub: 'The previous date stays in history. Reminders follow the new date.',
+      body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + opts + '</select></div>' +
+        '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + addDays(msDate(sel || 'due'), 7) + '"></div>' +
+        '<div class="field"><label for="cc-reason">Reason</label><textarea class="input" id="cc-reason" rows="2" placeholder="For example: Finance close moved by one week"></textarea><span class="err" id="cc-err" hidden>Give a reason. It is kept with the change.</span></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cc-ok">Save change</button>' });
+  }
   /* Popover: an avatar list or a date, anchored to the button that opened it */
   var pop = null;
   function closePop() { if (pop) { pop.remove(); pop = null; } }
@@ -806,7 +814,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
   }
   function pickHtml(kind, key) {
     var s = secByKey(key), cur = kind === 'ap' ? s.approver : s.preparer;
-    var list = D.PEOPLE.map(function (p) { return { p: p, why: blockedWhy(p), clash: clashWhy(kind, s, p), work: UI.rolesOf(p).some(function (r) { return r.r === 'P' || r.r === 'Ap'; }) }; });
+    var list = D.PEOPLE.filter(function (p) { return DSB.invited(p.id); }).map(function (p) { return { p: p, why: blockedWhy(p), clash: clashWhy(kind, s, p), work: UI.rolesOf(p).some(function (r) { return r.r === 'P' || r.r === 'Ap'; }) }; });
     list.sort(function (a, b) { return (b.p.name === cur) - (a.p.name === cur) || (!!a.why) - (!!b.why) || b.work - a.work || a.p.name.localeCompare(b.p.name); });
     return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>' + (kind === 'ap' ? 'Approver' : 'Preparer') + ' · ' + esc(s.name) + '</div>' +
       '<label class="sr" for="pop-q">Find a person</label><input class="input pop-q" id="pop-q" data-pop-focus placeholder="Find a person" autocomplete="off">' +
@@ -814,7 +822,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
         var on = x.p.name === cur;
         return '<button type="button" role="option" aria-selected="' + on + '" class="pop-item' + (on ? ' on' : '') + (x.clash ? ' clash' : '') + '" style="--i:' + i + '" data-choose="' + x.p.id + '"' + (x.why ? ' disabled' : '') + ' data-n="' + esc((x.p.name + ' ' + x.p.title).toLowerCase()) + '">' +
           UI.avatar(x.p, 'sm') + '<span class="grow"><strong>' + esc(x.p.name) + '</strong><small>' + esc(x.why || (x.clash ? x.clash.replace(/, so .*$/, '') : x.p.title)) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + (DSB.team().length <= 1 ? '<p class="pop-hint">Only you are in the workspace. <a href="admin-b.html">Invite your team</a> to name them here.</p>' : '');
   }
   function choose(kind, key, pid) {
     var p = UI.person(pid), s = secByKey(key), card = cardEl(key), cl = clashWhy(kind, s, p);
@@ -837,7 +845,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
     return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>Due · ' + esc(s.name) + '</div>' +
       '<label class="sr" for="pop-date">Due date</label><input class="input" type="date" id="pop-date" data-pop-focus value="' + isoOf(s.due) + '">' +
       '<div class="row pop-shift"><button type="button" class="chip" data-shift="-7">−1 week</button><button type="button" class="chip" data-shift="7">+1 week</button></div>' +
-      '<p class="pop-hint">Reminders go ' + remText(SEC_REM) + '.</p><button type="button" class="btn sm primary" data-due-save>Set date</button>';
+      '<p class="pop-hint">Reminders go ' + remText(SEC_REM) + ', to whoever still has open work.</p><button type="button" class="btn sm primary" data-due-save>Set date</button>';
   }
   function setDue(key, nd, reason) {
     var s = secByKey(key), prev = s.due;
@@ -867,8 +875,8 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
 
   /* ---------- Parts of step 1 (design B): all four parts on one long page. The rail is a sticky section index;
      clicking a part scrolls to it. Entities and Calendar keep their own small switch, which does not scroll. ---------- */
-  var SUBS = { ent: ['entities', 'history', 'hier'], cal: ['resp', 'calendar', 'remind', 'pastyears'] };
-  var HASH = { profile: ['group'], entities: ['ent', 'entities'], history: ['ent', 'history'], hier: ['ent', 'hier'], resp: ['cal', 'resp'], people: ['cal', 'resp'], calendar: ['cal', 'calendar'], remind: ['cal', 'remind'], pastyears: ['cal', 'pastyears'], confirm: ['cal', 'resp'] };
+  var SUBS = { ent: ['entities', 'history', 'hier'], cal: ['resp', 'pastyears'] };
+  var HASH = { profile: ['group'], entities: ['ent', 'entities'], history: ['ent', 'history'], hier: ['ent', 'hier'], resp: ['cal', 'resp'], people: ['cal', 'resp'], calendar: ['cal', 'resp'], remind: ['cal', 'resp'], pastyears: ['cal', 'pastyears'], confirm: ['cal', 'resp'] };
   var curStage = null, curSub = { ent: 'entities', cal: 'resp' };
   function setCurrent(st) {
     curStage = st;
@@ -897,7 +905,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
   }
   function railState() {
     var gaps = gapList(), ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length, done = orgDone();
-    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, gaps.length ? gaps.length + ' to name' : '6 approvers named'] };
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' to name' : 'Everyone named'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && k === 'cal');
@@ -915,8 +923,10 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
     if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
+      : ADMIN && DSB.team().length <= 1
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your company</strong><p>First, invite your team with their roles. Then name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN
-        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your organisation</strong><p>Name the ' + gaps.length + ' missing ' + (gaps.length === 1 ? 'person' : 'people') + '. Double materiality opens once every section has its people.</p></div><button class="btn primary" type="button" data-goto="cal:resp">Name missing people' + icon('arrow', 'sm') + '</button></div>'
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Your team is invited</strong><p>Name the ' + gaps.length + ' missing ' + (gaps.length === 1 ? 'person' : 'people') + '. Double materiality opens once every section has its people.</p></div><button class="btn primary" type="button" data-goto="cal:resp">Name missing people' + icon('arrow', 'sm') + '</button></div>'
         : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>' + esc(adminName()) + ' is setting up the organisation</strong><p>Double materiality opens once every section has its people.</p></div></div>';
   }
   /* Design B: three figures under the title, counted up when they change */
@@ -1226,16 +1236,9 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
     }
 
     /* Calendar (FR-008): reporting milestones and section milestones, one history */
-    if (e.target.closest('#cal-change')) {
-      var opts = secs().map(function (s) { return '<option value="sec:' + esc(s.key) + '">' + esc(s.name) + ' (section) · now ' + s.due + '</option>'; }).join('') +
-        MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === 'due' ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('');
-      UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a milestone date', sub: 'The previous date stays in history. Due dates and reminders follow the new date.',
-        body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + opts + '</select></div>' +
-          '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + addDays(msDate('due'), 7) + '"></div>' +
-          '<div class="field"><label for="cc-reason">Reason</label><textarea class="input" id="cc-reason" rows="2" placeholder="For example: Finance close moved by one week"></textarea><span class="err" id="cc-err" hidden>Give a reason. It is kept with the change.</span></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cc-ok">Save change</button>' });
-      return;
-    }
+    var cm0 = e.target.closest('[data-cal-ms]');
+    if (cm0) { e.stopPropagation(); openCalChange(cm0.getAttribute('data-cal-ms')); return; }
+    if (e.target.closest('#cal-change')) { openCalChange('due'); return; }
     if (e.target.closest('#cc-ok')) {
       var why4 = reasonVal('cc-reason'), ms = document.getElementById('cc-ms').value, nd = document.getElementById('cc-date').value.trim();
       if (!why4) { showErr('cc-err'); return; }
@@ -1246,7 +1249,7 @@ body.ds-b[data-page="company"] #entities .tbl td:nth-child(2), body.ds-b[data-pa
       Store.set('calChanges', list2); if (ms === 'due' && !NEW) Store.set('calMoved', true);
       var label = msLabel(ms);
       UI.log('Organisation', 'Changed the ' + FY + ' ' + label + ' date', prev + ' → ' + nd + '. Reason: ' + why4);
-      UI.closeLayer(); renderCal(); UI.toast(label + ' moved to ' + nd + '. Data entry due dates and reminders updated.'); return;
+      UI.closeLayer(); renderCal(); renderResp(); UI.toast(label + ' moved to ' + nd + '. Due dates and reminders follow.'); return;
     }
   });
   document.addEventListener('input', function (e) {

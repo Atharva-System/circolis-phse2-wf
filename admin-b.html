@@ -233,6 +233,12 @@
     body.ds-b[data-page="admin"] .box .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
     body.ds-b[data-page="admin"] #rev-out .tbl-wrap { margin: 0 -22px; }
   }
+/* 3 Dec 2026: people not yet invited (blank start) and roles the company creates */
+body.ds-b[data-page="admin"] .p-card.out { opacity: .78; }
+body.ds-b[data-page="admin"] .p-card.out .state { font-size: 11.5px; color: var(--b-faint); border: 1px dashed var(--b-bd-2); border-radius: 999px; padding: 1px 8px; }
+body.ds-b[data-page="admin"] .p-card.out .p-meta .btn { padding: 3px 10px; }
+body.ds-b[data-page="admin"] .mx .col-new { border-left: 1px dashed var(--b-bd-2); }
+body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6px; }
 </style>
 </head>
 <body data-page="admin" class="ds-b">
@@ -282,7 +288,7 @@
       <!-- Who can do what: roles × actions, from the flow (D.FLOW) -->
       <section id="who" role="tabpanel" aria-labelledby="tb-who" class="stack" hidden>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Who can do what</h2><p>Every item follows one flow: Not started, In progress, Submitted, Approved or Returned; a section is then frozen. Nobody approves their own work.</p></div><button class="btn sm" type="button" id="sep-test" data-icon="shield">Test the separation</button></div>
+          <div class="card-h"><div class="t"><h2>Who can do what</h2><p>Every item follows one flow: Not started, In progress, Submitted, Approved or Returned; a section is then frozen. Nobody approves their own work.</p></div><div class="row"><button class="btn sm" type="button" id="sep-test" data-icon="shield">Test the separation</button><button class="btn sm primary" type="button" id="role-new" data-icon="plus" data-can="edit.users" data-can-mode="hide">New role</button></div></div>
           <div class="mx-wrap"><table class="mx" id="mx"></table></div>
           <div id="sep-out" style="padding:0 18px 14px"></div>
         </div>
@@ -393,7 +399,7 @@
   var STD_CODES = D.STDS.map(function (s) { return s.code; });
   /* Slots Circolis left unnamed at onboarding (blank demo, Store secOpen from Step 1) show as unnamed here too. */
   function secs() {
-    var o = Store.get('secOpen', null); if (o === null) o = UI.isBlank() && !Store.get('setupDone', false) ? ['G:ap', 'Report:pr'] : [];
+    var o = DSB.openSlots();
     return UI.sections().map(function (s) { return Object.assign({}, s, { approver: o.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, preparer: o.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer }); });
   }
   function isSec(r, o) { return (r === 'Ap' && SEC_KEYS.indexOf(o) >= 0) || (r === 'P' && (o === 'DMA' || o === 'Report')); }
@@ -444,7 +450,11 @@
     var ov = overrides();
     var cards = D.PEOPLE.filter(function (p) {
       return (!filt || roleCodes(p).indexOf(filt) >= 0) && (!q || (p.name + ' ' + p.title + ' ' + p.email).toLowerCase().indexOf(q) >= 0);
-    }).map(function (p, i) {
+    }).sort(function (a, b) { return DSB.invited(b.id) - DSB.invited(a.id); }).map(function (p, i) {
+      if (!DSB.invited(p.id)) return '<div class="p-card invited out rise" style="--i:' + Math.min(i, 10) + '">' +
+        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div><span class="state">Not invited</span></header>' +
+        '<div class="p-chips">' + UI.rolesOf(p).filter(function (r) { return r.r !== 'Ap' || r.on.length; }).map(function (r) { return UI.roleChip(r.r, r.on, false); }).join('') + '</div>' +
+        '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + (ADMIN ? '<button type="button" class="btn sm primary" data-team-add="' + p.id + '">Invite</button>' : 'Not invited yet') + '</span></div></div>';
       var isMe = p.id === UI.me().id, as = UI.rolesOf(p).some(function (r) { return r.r === 'As'; }), d = draftOf(p);
       var meta = esc(D.ACCESS[UI.accessOf(p)].short) + ' · ' + (as ? 'until ' + esc(d.As.until) : ov[p.id] ? 'roles changed in this demo' : p.external ? 'external' : 'active');
       return '<button type="button" class="p-card rise' + (isMe ? ' me' : '') + (p.id === flashId ? ' flash' : '') + '" style="--i:' + Math.min(i, 10) + '" data-person-card="' + p.id + '">' +
@@ -632,15 +642,35 @@
     { t: 'Manage users, roles and Step 1', by: { Ad: '' }, d: 'Invites, roles, section approvers, calendar' }
   ];
   var MX_COLS = ['C', 'P', 'Ap', 'R', 'As', 'Ad'];
+  function customRoles() { return Store.get('customRoles', []); }
+  function openRoleNew() {
+    UI.openDrawer({ eyebrow: 'Users and roles', title: 'New role', sub: 'Name it, choose its access level, then tick what it may do. Every role keeps the same rule: nobody approves their own work.',
+      body: '<div class="field"><label for="rn-name">Role name</label><input class="input" id="rn-name" placeholder="For example: Data steward"><span class="err" id="rn-err" hidden>Give the role a name.</span></div>' +
+        '<div class="field"><label for="rn-acc">Access level</label><select class="select" id="rn-acc"><option value="U">User: can act in the workflow</option><option value="V">Viewer: reads only, raises queries</option></select></div>' +
+        '<div class="field"><span class="label">What this role may do</span><div class="rn-perms">' + MX.map(function (m, i) { return '<label class="switch"><input type="checkbox" data-rn="' + i + '"> ' + esc(m.t) + '</label>'; }).join('') + '</div><span class="err" id="rn-err2" hidden>Tick at least one action.</span></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="role-save">Create role</button>' });
+    var acc = document.getElementById('rn-acc');
+    acc.addEventListener('change', function () { document.querySelectorAll('[data-rn]').forEach(function (c) { var t = MX[+c.getAttribute('data-rn')].t, ro = /^(Read every section|Raise a query)$/.test(t); c.disabled = acc.value === 'V' && !ro; if (c.disabled) c.checked = false; }); });
+  }
+  function saveRoleNew() {
+    var name = document.getElementById('rn-name').value.trim(), ticks = Array.prototype.filter.call(document.querySelectorAll('[data-rn]'), function (c) { return c.checked; }).map(function (c) { return +c.getAttribute('data-rn'); });
+    document.getElementById('rn-err').hidden = !!name; document.getElementById('rn-err2').hidden = !!ticks.length;
+    if (!name || !ticks.length) return;
+    var list = customRoles(); list.push({ name: name, acc: document.getElementById('rn-acc').value, can: ticks, by: UI.me().name, at: D.TENANT.today }); Store.set('customRoles', list);
+    UI.log('Users and roles', 'Created the role ' + name, ticks.map(function (i) { return MX[i].t; }).join('; '));
+    UI.closeLayer(); renderMatrix(); UI.toast(name + ' created. Give it to people from their roles.');
+  }
   function renderMatrix() {
     var mine = UI.myRoles().map(function (r) { return r.r; });
-    var head = '<thead><tr><th>Action</th>' + MX_COLS.map(function (c) { return '<th class="' + (mine.indexOf(c) >= 0 ? 'col-me' : '') + '">' + UI.roleChip(c, null, true) + '</th>'; }).join('') + '</tr></thead>';
+    var cr = customRoles();
+    var head = '<thead><tr><th>Action</th>' + MX_COLS.map(function (c) { return '<th class="' + (mine.indexOf(c) >= 0 ? 'col-me' : '') + '">' + UI.roleChip(c, null, true) + '</th>'; }).join('') +
+      cr.map(function (r) { return '<th class="col-new" title="Created by ' + esc(r.by) + ', ' + esc(r.at) + '">' + esc(r.name) + '<span class="mx-q">' + (r.acc === 'V' ? 'Viewer' : 'User') + '</span></th>'; }).join('') + '</tr></thead>';
     var body = '<tbody>' + MX.map(function (m, i) {
       return '<tr class="rise" style="--i:' + i + '"><td><strong>' + esc(m.t) + '</strong>' + (m.prop ? ' <span class="prop-tag" title="Our proposal: not in Functional Flow v1.8">Proposal</span>' : '') + '<span class="sub detail">' + esc(m.d) + '</span></td>' + MX_COLS.map(function (c) {
         var cls = mine.indexOf(c) >= 0 ? ' class="col-me"' : '';
         if (!Object.prototype.hasOwnProperty.call(m.by, c)) return '<td' + cls + '><span class="mx-n">·</span></td>';
         return '<td' + cls + '><span class="mx-y" style="--tone:var(--' + D.ROLE_DEFS[c].tone + ');--tone-soft:var(--' + D.ROLE_DEFS[c].tone + '-soft)" title="' + esc(D.ROLE_DEFS[c].name + ': ' + (m.by[c] || m.t)) + '">' + icon('check') + '</span>' + (m.by[c] ? '<span class="mx-q">' + esc(m.by[c]) + '</span>' : '') + '</td>';
-      }).join('') + '</tr>';
+      }).join('') + cr.map(function (r) { return '<td class="col-new">' + (r.can.indexOf(i) >= 0 ? '<span class="mx-y" style="--tone:var(--b-ink);--tone-soft:var(--b-hover)">' + icon('check') + '</span>' : '<span class="mx-n">·</span>') + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody>';
     document.getElementById('mx').innerHTML = head + body;
   }
@@ -764,7 +794,16 @@
       return;
     }
     if (e.target.closest('#p-save')) { savePerson(); return; }
+    var ta = e.target.closest('[data-team-add]');
+    if (ta) {
+      var tp = UI.person(ta.getAttribute('data-team-add')), tm = DSB.team(); if (tm.indexOf(tp.id) < 0) tm.push(tp.id); Store.set('team', tm);
+      UI.log('Users and roles', 'Invited ' + tp.name, tp.email + ' · ' + UI.rolesOf(tp).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(', '));
+      UI.notify(tp.name, 'You are invited to the ' + esc(D.TENANT.short || 'company') + ' workspace.', 'dashboard.html');
+      UI.toast(tp.name + ' invited. They can sign in now.'); renderPeople(tp.id); UI.rebuild(); if (window.DSB) DSB.dock(); return;
+    }
     if (e.target.closest('#invite')) { openInvite(); return; }
+    if (e.target.closest('#role-new')) { openRoleNew(); return; }
+    if (e.target.closest('#role-save')) { saveRoleNew(); return; }
     if (e.target.closest('#iv-send')) { sendInvite(); return; }
     var ic = e.target.closest('[data-inv-cancel]');
     if (ic) { var cid = ic.getAttribute('data-inv-cancel'), cv2 = invites.filter(function (x) { return x.id === cid; })[0]; invites = invites.filter(function (x) { return x.id !== cid; }); Store.set('invites', invites); UI.log('Users and roles', 'Cancelled the invitation of ' + cv2.name, cv2.email); UI.closeLayer(); UI.toast('Invitation cancelled. The link no longer works.'); renderPeople(); return; }

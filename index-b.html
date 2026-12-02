@@ -85,6 +85,13 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-p .avatar { flex: none; }
 .lp-p span.t { min-width: 0; display: grid; gap: 2px; }
 .lp-p strong { font-size: 12.5px; font-weight: 600; color: var(--b-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-p.out { border-style: dashed; }
+.lp-p.out strong { color: var(--b-sub); }
+.lp-note { border: 1px solid var(--b-bd-2); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; font-size: 12.5px; color: var(--b-text); }
+.lp-note p { margin: 0; }
+.lp-note strong { color: var(--b-ink); }
+.lp-note button, .lp-ws button { justify-self: start; font: 500 12px/1 inherit; font-family: inherit; color: var(--b-ink); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--b-bd-2); cursor: pointer; }
+.lp-ws { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; font-size: 11.5px; color: var(--b-faint); }
 .lp-p small { font-size: 11px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-plat { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--b-bd); border-radius: 10px; font-size: 12.5px; color: var(--b-sub); line-height: 1.5; }
 .lp-plat .mk { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--b-ink); color: var(--b-on-ink); display: grid; place-items: center; font: 600 12px/1 var(--b-mono); }
@@ -229,6 +236,8 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
         <div class="lp-who">
           <div class="l"><span>Demo · sign in as</span><span id="lp-org"></span></div>
           <div class="lp-people" id="lp-people"></div>
+          <div class="lp-note" id="lp-note" hidden></div>
+          <div class="lp-ws" id="lp-ws"></div>
         </div>
       </form>
 
@@ -322,10 +331,27 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     var cur = em.value.trim().toLowerCase();
     document.getElementById('lp-people').innerHTML = PICK.map(function (id) {
       var p = UI.person(id);
-      return '<button type="button" class="lp-p" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(p.name) + '</strong><small>' + esc(roleText(p)) + '</small></span></button>';
+      var inv = DSB.invited(p.id);
+      return '<button type="button" class="lp-p' + (inv ? '' : ' out') + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(p.name) + '</strong><small>' + esc(inv ? roleText(p) : 'Not invited yet') + '</small></span></button>';
     }).join('');
+    paintWs();
+  }
+  /* The demo workspace is shared by everyone who signs in: day one until someone acts, then it carries on */
+  function paintWs() {
+    var ws = document.getElementById('lp-ws'), nx = DSB.nextStep();
+    var t = !UI.isBlank() ? 'Demo workspace: example in progress' : nx && nx.i === 0 ? 'Demo workspace: day one. Circolis has created the company; only its administrator is in' : nx && nx.s ? 'Demo workspace: ' + nx.i + ' of ' + nx.n + ' steps done. Next: ' + nx.s.who + ' (' + nx.s.role + ')' : 'Demo workspace: the whole flow is done';
+    ws.innerHTML = '<span>' + esc(t) + '</span>' + (UI.isBlank() && nx && nx.i === 0 ? '' : '<button type="button" id="lp-over">Start over</button>');
   }
   paintPeople();
+  document.getElementById('lp-ws').addEventListener('click', function (e) {
+    if (!e.target.closest('#lp-over')) return;
+    S.reset(); S.set('me', 'james'); em.value = UI.person('james').email; document.getElementById('lp-note').hidden = true; paintPeople(); UI.toast('Demo workspace back to day one.');
+  });
+  document.getElementById('lp-note').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lp-sim]'); if (!b) return;
+    DSB.runStep(DSB.flow()[0]); document.getElementById('lp-note').hidden = true; paintPeople();
+    document.getElementById('f-tenant').requestSubmit ? document.getElementById('f-tenant').requestSubmit() : document.getElementById('f-tenant').dispatchEvent(new Event('submit', { cancelable: true }));
+  });
   document.getElementById('lp-people').addEventListener('click', function (e) {
     var b = e.target.closest('[data-who]'); if (!b) return;
     em.value = UI.person(b.getAttribute('data-who')).email; paintPeople();
@@ -346,15 +372,19 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
   function busy(form) { var b = form.querySelector('.lp-go'); b.classList.add('busy'); b.querySelector('span').textContent = 'Signing in…'; b.querySelector('svg').innerHTML = '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>'; }
   var WAIT = navigator.webdriver ? 30 : 650;
 
-  /* Company sign-in: the example workspace (reporting year 2028 in progress); each person lands where their roles start */
+  /* Company sign-in (3 Dec 2026): one shared demo workspace. It starts on day one (only the administrator is in) and keeps
+     everyone's work across sign-ins, so each person sees what the people before them did. Each person lands where their roles start. */
   document.getElementById('f-tenant').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = em.value.trim().toLowerCase(), p = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === v; })[0];
     if (!p) { UI.toast('No Circolis workspace for that email. Pick a person below.'); return; }
+    var note = document.getElementById('lp-note');
+    if (!DSB.invited(p.id)) {
+      note.innerHTML = '<p><strong>' + esc(p.name) + ' is not invited yet.</strong> ' + esc(UI.person('james').name) + ', the company administrator, signs in first and invites the team.</p><button type="button" data-lp-sim>Simulate the invitations and sign in</button>';
+      note.hidden = false; return;
+    }
+    note.hidden = true;
     busy(this);
-    S.reset();
-    S.set('demoMode', 'example');
-    [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { S.set(kv[0], kv[1]); });
     S.set('me', p.id);
     UI.log('Platform', 'Signed in', 'Work email and password · ' + roleText(p), p.name);
     setTimeout(function () { location.href = DSB.toB(UI.landing(p)); }, WAIT);

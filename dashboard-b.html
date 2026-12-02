@@ -202,6 +202,14 @@
   .next-main small { display: inline; margin: 0 0 0 8px; }
   .next-f { flex: none; }
   @media (max-width: 900px) { .next { flex-wrap: wrap; } .next .lbl { width: auto; } .hero-l { grid-template-columns: minmax(0, 1fr); } }
+/* 3 Dec 2026: the signed-in person's own dates under the calendar */
+body.ds-b[data-page="dashboard"] .bd-mine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 22px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--b-line); font-size: 12.5px; color: var(--b-text); }
+body.ds-b[data-page="dashboard"] .bd-mine .l { font: 500 11px/1 var(--b-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--b-faint); }
+body.ds-b[data-page="dashboard"] .bd-mine .it b { font: 500 12px var(--b-mono); color: var(--b-ink); margin-right: 8px; }
+body.ds-b[data-page="dashboard"] .bd-mine .it small { margin-left: 6px; color: var(--b-faint); }
+body.ds-b[data-page="dashboard"] .bd-mine .it.soon small { color: var(--b-amber); }
+body.ds-b[data-page="dashboard"] .bd-mine .it.past { opacity: .6; }
+body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px; color: var(--b-faint); }
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
@@ -314,14 +322,17 @@
   function day(s) { var p = String(s).split(' '); return Date.UTC(+(p[2] || 2029), MON[p[1]], +p[0]); }
   var TODAY = day(D.TENANT.today);
   function daysTo(s) { return Math.round((day(s) - TODAY) / 864e5); }
-  var DATES = [
-    ['12 Dec 2028', 'DMA approved and locked', 'dma'],
-    ['28 Feb 2029', 'Data collection closes', 'collect'],
-    ['31 Mar 2029', 'Report draft due', 'report'],
-    ['30 Apr 2029', 'Board approval', ''],
-    ['31 May 2029', 'Limited assurance', ''],
-    ['31 Dec 2029', 'Statement published', '']
-  ];
+  /* 3 Dec 2026: the dates come from the one plan set in Step 1 (People and dates), so both pages agree.
+     The section freeze dates are left off this summary line. */
+  var PLAN = DSB.plan(), DATES = [];
+  var SHORT = { 'sec:DMA': 'DMA approved', due: 'Data due', 'sec:Report': 'Report draft approved', approve: 'Board approval', publish: 'Statement published', close: 'Period locked' };
+  PLAN.forEach(function (r) {
+    var key = r.k === 'sec:DMA' ? 'dma' : r.k === 'due' ? 'collect' : r.k === 'sec:Report' ? 'report' : '';
+    if (!SHORT[r.k]) return;   // the four section freeze dates stay in Step 1 and in each approver's own dates
+    DATES.push([r.d, SHORT[r.k], key]);
+  });
+  /* The signed-in person's own dates: rows that name them, and Data due for anyone who contributes or prepares */
+  var MINE = PLAN.filter(function (r) { return DSB.planPeople(r).indexOf(UI.me().name) >= 0 || (r.k === 'due' && (UI.hasRole('C') || UI.hasRole('P'))); });
 
   /* ---------- Status of every datapoint, once (same rules as Data collection) ---------- */
   var ST = {};
@@ -751,7 +762,15 @@
     }
 
     /* ---- 03 Calendar ---- */
-    var start = day('1 Dec 2028'), end = day('31 Dec 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };
+    function mineDates() {
+      var who = ADMIN ? 'You set these dates and name the people in Step 1. Reminders go out automatically.' : '';
+      if (!MINE.length) return '<p class="bd-mine-n">' + (who || 'No dates name you. Your datapoint requests show their own due dates.') + '</p>';
+      return '<div class="bd-mine"><span class="l">Your dates</span>' + MINE.map(function (r) {
+        var n = daysTo(r.d), what = r.sec ? (r.approver === NAME ? 'Approve' : 'Prepare') + ' · ' + r.name.replace(/ approved( and frozen)?$/, '') : r.name;
+        return '<span class="it' + (n >= 0 && n <= 14 ? ' soon' : n < 0 ? ' past' : '') + '"><b>' + esc(r.d.replace(/ 20\d\d$/, '')) + '</b>' + esc(what) + '<small>' + (n < 0 ? 'passed' : n === 0 ? 'today' : 'in ' + n + ' days') + '</small></span>';
+      }).join('') + '</div>' + (who ? '<p class="bd-mine-n">' + who + '</p>' : '');
+    }
+    var start = day('1 Dec 2028'), end = day('31 Aug 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };
     var dmaOk = Store.get('dmaApproved', false);
     var ms = DATES.map(function (d, i) {
       var n = daysTo(d[0]), dm = d[2] === 'dma' && !dmaOk, past = !dm && (n < 0 || (d[2] === 'dma' && dmaOk)), soon = !past && n >= 0 && n <= 14;
@@ -761,9 +780,9 @@
     var months = '', MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     for (var m = 0; m <= 12; m += 2) { var t = Date.UTC(2029, m, 1); if (t <= end) months += '<span class="mo" style="left:' + pos(t).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>'; }
     var today = pos(TODAY);
-    var cal = '<section class="bd-sec">' + head('03', 'Reporting calendar', 'Milestones for the FY2028 report, from the Organisation calendar.', link('company.html#calendar', 'Calendar')) +
+    var cal = '<section class="bd-sec">' + head('03', 'Reporting calendar', 'Set by the company administrator in Step 1. Reminders follow these dates.', link('company.html#resp', 'People and dates')) +
       '<div class="bd-p" data-bd style="padding:26px 30px 18px"><div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months +
-        '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div></div></section>';
+        '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>' + mineDates() + '</div></section>';
 
     var work = '<section class="bd-sec" style="margin-bottom:0">' + head('', ADMIN ? 'Workspace setup' : 'Your work', ADMIN ? 'What still needs a decision before the next step.' : 'Datapoints in your name, by status. Notifications on the right.') + '</section>';
     /* ---- AI summary: written from the figures above; suggestions only, the questions open the assistant ---- */

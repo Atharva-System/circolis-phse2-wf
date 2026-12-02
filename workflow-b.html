@@ -163,6 +163,33 @@
   body.ds-b[data-page="workflow"] .s5.act .tag { background: transparent; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-ink); font-weight: 600; }
   body.ds-b[data-page="workflow"] .s5.none { opacity: .5; }
   body.ds-b[data-page="workflow"] .s5.none .tag { background: transparent; color: var(--b-faint); }
+  /* 3 Dec 2026: motion. The role mark slides; steps enter; a line draws across the steps the role acts on; each lights up in turn */
+  body.ds-b[data-page="workflow"] .rp { position: relative; }
+  body.ds-b[data-page="workflow"] .rp-ind { position: absolute; left: 0; top: 0; border-radius: 6px; background: var(--b-ink); transition: transform .45s var(--b-ease), width .45s var(--b-ease); z-index: 0; }
+  body.ds-b[data-page="workflow"] .rp button { position: relative; z-index: 1; }
+  body.ds-b[data-page="workflow"] .rp button[aria-pressed="true"] { background: transparent; }
+  body.ds-b[data-page="workflow"] .s5-track { position: absolute; left: 22px; right: 22px; top: 50%; height: 0; pointer-events: none; }
+  body.ds-b[data-page="workflow"] .s5-track i { position: absolute; top: -1px; height: 2px; border-radius: 2px; background: var(--b-ink); left: calc((var(--a) + .5) * 20%); width: calc((var(--b) - var(--a)) * 20%); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--b-ease); }
+  body.ds-b[data-page="workflow"] .steps5.drawn .s5-track i { transform: scaleX(1); }
+  body.ds-b[data-page="workflow"] .s5 { z-index: 1; background: var(--b-panel); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .35s var(--b-ease), transform .35s var(--b-ease), opacity .35s, background .2s; }
+  body.ds-b[data-page="workflow"] .s5.enter { animation: wfIn .5s var(--b-ease) both; animation-delay: calc(var(--i) * 55ms); }
+  @keyframes wfIn { from { opacity: 0; transform: translateY(8px); } }
+  body.ds-b[data-page="workflow"] .s5.none.enter { animation-name: wfInNone; }
+  @keyframes wfInNone { from { opacity: 0; transform: translateY(8px); } to { opacity: .5; } }
+  body.ds-b[data-page="workflow"] .s5.act.hit { box-shadow: inset 0 0 0 1px var(--b-bd-2), 0 14px 28px -16px rgba(var(--b-a), .5); transform: translateY(-4px); }
+  body.ds-b[data-page="workflow"] .s5.act.hit .tag { background: var(--b-ink); color: var(--b-on-ink); box-shadow: none; animation: wfTag .5s var(--b-ease); }
+  @keyframes wfTag { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  body.ds-b[data-page="workflow"] .steps5.focusing .s5:not(.focus) { opacity: .35; }
+  body.ds-b[data-page="workflow"] .s5.focus { background: var(--b-hover); }
+  body.ds-b[data-page="workflow"] .loop { opacity: .28; transition: opacity .4s; }
+  body.ds-b[data-page="workflow"] .loop.on { opacity: 1; }
+  body.ds-b[data-page="workflow"] .rdet ol li { position: relative; transition: background .25s, color .25s; }
+  body.ds-b[data-page="workflow"] .rdet ol li::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--b-ink); transform: scaleY(0); transition: transform .35s var(--b-ease); }
+  body.ds-b[data-page="workflow"] .rdet ol li.hit::before { transform: scaleY(1); }
+  body.ds-b[data-page="workflow"] .rdet ol li.hit span:last-child { color: var(--b-ink); font-weight: 500; }
+  body.ds-b[data-page="workflow"] .rdet ol li.focus { background: var(--b-hover); }
+  @media (prefers-reduced-motion: reduce) { body.ds-b[data-page="workflow"] .s5.enter, body.ds-b[data-page="workflow"] .s5.act.hit .tag { animation: none; } body.ds-b[data-page="workflow"] .rp-ind, body.ds-b[data-page="workflow"] .s5-track i { transition: none; } }
+  @media (max-width: 980px) { body.ds-b[data-page="workflow"] .s5-track { display: none; } }
   body.ds-b[data-page="workflow"] .loop { font-weight: 500; color: var(--b-red); }
   body.ds-b[data-page="workflow"] .loop.dn { border-bottom-color: color-mix(in srgb, var(--b-red) 45%, transparent); }
   /* Role detail: plain list; the people to sign in as are hairline rows */
@@ -361,9 +388,9 @@
   }).join('');
 
   /* ---------- By step: one role across the five steps ---------- */
-  var STEP5 = [['Organisation', 'Entities, people, section approvers', 'company.html'], ['Double materiality', 'Upload, assess, approve', 'dma.html'], ['Disclosures and owners', 'Preparers and approvers per topic', 'scope.html'], ['Data collection', 'Datapoints and evidence', 'collect.html'], ['Report', 'Chapters, final freeze', 'report.html']];
+  var STEP5 = [['Set up the year', 'Team, section people, dates', 'company.html'], ['Double materiality', 'Upload, assess, approve', 'dma.html'], ['Disclosures and owners', 'Preparers and approvers per topic', 'scope.html'], ['Data collection', 'Datapoints and evidence', 'collect.html'], ['Report', 'Chapters, final freeze', 'report.html']];
   var BY = {
-    Ad: [['act', 'Sets up entities, people and section approvers; confirms the step'], ['read', 'Reads; reopens a frozen DMA, with a reason'], ['act', 'Assigns preparers and approvers in bulk'], ['read', 'Reads; reopens a frozen section, with a reason'], ['read', 'Reads; reopens a frozen report, with a reason']],
+    Ad: [['act', 'Invites the team; names who prepares and approves each section; sets the dates'], ['read', 'Reads; reopens a frozen DMA, with a reason'], ['act', 'Assigns preparers and approvers in bulk'], ['read', 'Reads; reopens a frozen section, with a reason'], ['read', 'Reads; reopens a frozen report, with a reason']],
     P: [['read', 'Reads the set-up'], ['act', 'DMA preparer: uploads, assesses, submits'], ['act', 'DMA preparer: assigns preparers and approvers'], ['act', 'Answers, invites contributors, submits to the approver'], ['act', 'Report preparer: drafts chapters, submits']],
     Ap: [['read', 'Reads the set-up'], ['act', 'DMA approver: approves and freezes, or sends back'], ['read', 'Reads the assignments'], ['act', 'Approves or sends back; section approver freezes'], ['act', 'Approves chapters; report approver freezes']],
     C: [['none', ''], ['none', ''], ['none', ''], ['act', 'Answers the datapoints they are invited to; sends to the preparer'], ['none', '']],
@@ -372,26 +399,57 @@
   };
   var ACC_OF = { Ad: 'Platform administrator', P: 'User (or Platform administrator)', Ap: 'User (or Platform administrator)', C: 'User (or Platform administrator)', R: 'Viewer', As: 'Viewer, with an end date' };
   var TAG = { act: 'Acts', read: 'Read-only', none: 'No access' };
+  /* 3 Dec 2026: the loops that concern the role stay lit; the others fade */
+  var LOOPS = { Ad: ['dn'], P: ['dma', 'dp', 'dn'], Ap: ['dma', 'dp', 'dn'], C: ['dp'], R: [], As: [] };
+  var hitTimer = [];
   var curRole = (UI.myRoles()[0] || { r: 'P' }).r;
   document.getElementById('rp').innerHTML = ORDER.map(function (k) { var d = D.ROLE_DEFS[k]; return '<button type="button" data-rp="' + k + '" style="--c:var(--' + d.tone + ')"><span class="dt"></span>' + esc(d.name) + ' (' + k + ')</button>'; }).join('');
+  function rpMark() {
+    var rp = document.getElementById('rp'), b = rp.querySelector('[aria-pressed="true"]'), ind = rp.querySelector('.rp-ind');
+    if (!ind) { ind = document.createElement('span'); ind.className = 'rp-ind'; ind.setAttribute('aria-hidden', 'true'); rp.insertBefore(ind, rp.firstChild); }
+    if (!b || !rp.offsetWidth) return;
+    ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px'; ind.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+  }
   function drawStep() {
-    var m = BY[curRole], d = D.ROLE_DEFS[curRole];
+    var m = BY[curRole], d = D.ROLE_DEFS[curRole], lp = LOOPS[curRole] || [];
     document.querySelectorAll('[data-rp]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rp') === curRole)); });
-    document.getElementById('steps5').innerHTML = STEP5.map(function (s, i) {
-      return '<a class="s5 ' + m[i][0] + '" href="' + s[2] + '"><span class="n">Step ' + (i + 1) + '</span><b>' + esc(s[0]) + '</b><small>' + esc(s[1]) + '</small><span class="tag">' + TAG[m[i][0]] + '</span></a>';
+    rpMark();
+    hitTimer.forEach(clearTimeout); hitTimer = [];
+    var acts = m.map(function (x, i) { return x[0] === 'act' ? i : -1; }).filter(function (i) { return i >= 0; });
+    var box = document.getElementById('steps5');
+    box.setAttribute('data-role', curRole);
+    box.innerHTML = '<span class="s5-track" aria-hidden="true"><i style="--a:' + (acts.length ? acts[0] : 0) + ';--b:' + (acts.length ? acts[acts.length - 1] : -1) + '"></i></span>' + STEP5.map(function (s, i) {
+      return '<a class="s5 ' + m[i][0] + ' enter" style="--i:' + i + '" data-s5="' + i + '" href="' + s[2] + '"><span class="n">Step ' + (i + 1) + '</span><b>' + esc(s[0]) + '</b><small>' + esc(s[1]) + '</small><span class="tag">' + TAG[m[i][0]] + '</span></a>';
     }).join('') +
-      '<span class="loop up" style="left:30%">' + icon('history') + 'DMA sent back</span>' +
-      '<span class="loop up" style="left:70%">' + icon('history') + 'Datapoint sent back</span>' +
-      '<span class="loop dn">' + icon('history') + 'Chapter returned · admin reopens a frozen section</span>';
+      '<span class="loop up' + (lp.indexOf('dma') >= 0 ? ' on' : '') + '" style="left:30%">' + icon('history') + 'DMA sent back</span>' +
+      '<span class="loop up' + (lp.indexOf('dp') >= 0 ? ' on' : '') + '" style="left:70%">' + icon('history') + 'Datapoint sent back</span>' +
+      '<span class="loop dn' + (lp.indexOf('dn') >= 0 ? ' on' : '') + '">' + icon('history') + 'Chapter returned · admin reopens a frozen section</span>';
+    /* After the cards settle, the track draws across the steps the role acts on and each one lights up in turn */
+    var RMo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, base = RMo || navigator.webdriver ? 0 : 380;
+    hitTimer.push(setTimeout(function () { box.classList.add('drawn'); }, base));
+    acts.forEach(function (i, k) { hitTimer.push(setTimeout(function () { var c = box.querySelector('[data-s5="' + i + '"]'), r = document.querySelector('#rdet li[data-r5="' + i + '"]'); if (c) c.classList.add('hit'); if (r) r.classList.add('hit'); }, base + (RMo || navigator.webdriver ? 0 : 260 + k * 240))); });
+    box.classList.remove('drawn');
     var holders = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === curRole; }); });
     document.getElementById('rdet').innerHTML = '<div class="stack" style="gap:10px"><div><h3>' + esc(d.name) + ' (' + curRole + ')</h3><span class="lv">Access level: ' + esc(ACC_OF[curRole]) + '</span></div>' +
-      '<ol>' + STEP5.map(function (s, i) { return '<li class="' + m[i][0] + '"><span>' + (i + 1) + ' · ' + esc(s[0]) + '</span><span>' + (m[i][1] ? esc(m[i][1]) : 'No access') + '</span></li>'; }).join('') + '</ol>' +
+      '<ol>' + STEP5.map(function (s, i) { return '<li class="' + m[i][0] + '" data-r5="' + i + '" style="--i:' + i + '"><span>' + (i + 1) + ' · ' + esc(s[0]) + '</span><span>' + (m[i][1] ? esc(m[i][1]) : 'No access') + '</span></li>'; }).join('') + '</ol>' +
       '<p class="cant">Cannot: ' + esc(d.not.join('; ').toLowerCase()) + '</p></div>' +
       '<div class="stack" style="gap:8px"><span class="label">Sign in as</span><div class="ppl2">' + holders.map(function (p) {
         return '<button type="button" data-as="' + p.id + '">' + UI.avatar(p, 'sm') + '<span class="grow">' + esc(p.name) + (p.id === UI.me().id ? ' · you' : '') + '<small>' + esc(p.title) + '</small></span>' + icon('arrow', 'sm') + '</button>';
       }).join('') + '</div></div>';
   }
-  document.getElementById('rp').addEventListener('click', function (e) { var b = e.target.closest('[data-rp]'); if (b) { curRole = b.getAttribute('data-rp'); drawStep(); } });
+  document.getElementById('rp').addEventListener('click', function (e) { var b = e.target.closest('[data-rp]'); if (b && b.getAttribute('data-rp') !== curRole) { curRole = b.getAttribute('data-rp'); drawStep(); } });
+  function linkHover(i) {
+    document.querySelectorAll('[data-s5]').forEach(function (c) { c.classList.toggle('focus', c.getAttribute('data-s5') === i); });
+    document.querySelectorAll('#rdet li[data-r5]').forEach(function (r) { r.classList.toggle('focus', r.getAttribute('data-r5') === i); });
+    document.getElementById('steps5').classList.toggle('focusing', i != null);
+  }
+  ['steps5', 'rdet'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener('mouseover', function (e) { var t = e.target.closest('[data-s5],[data-r5]'); linkHover(t ? (t.getAttribute('data-s5') || t.getAttribute('data-r5')) : null); });
+    el.addEventListener('mouseleave', function () { linkHover(null); });
+  });
+  window.addEventListener('resize', rpMark);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(rpMark);
   document.getElementById('rdet').addEventListener('click', function (e) { var b = e.target.closest('[data-as]'); if (b) UI.switchTo(b.getAttribute('data-as')); });
   drawStep();
 

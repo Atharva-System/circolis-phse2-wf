@@ -171,7 +171,10 @@ window.DSB = (function () {
       var dm = e.target.closest && e.target.closest('[data-demo]'), S = window.UI && window.UI.Store;
       if (!dm || !S || typeof S.reset !== 'function') return;
       e.preventDefault(); e.stopPropagation();
+      var who = S.get('me', 'james');
       S.reset();
+      /* Blank start is day one: only the company administrator is in the workspace yet */
+      S.set('me', dm.getAttribute('data-demo') === 'example' ? who : 'james');
       if (dm.getAttribute('data-demo') === 'example') {
         S.set('demoMode', 'example');
         [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { S.set(kv[0], kv[1]); });
@@ -187,6 +190,7 @@ window.DSB = (function () {
     }
     shellExtras();
     buildShell();
+    wireDemo(); dock();
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
     if (window.DSB_ready) window.DSB_ready();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -389,7 +393,164 @@ window.DSB = (function () {
     if (!hov) { hov = document.createElement('span'); hov.className = 'b-nhov'; nav.appendChild(hov); }
     place(cur, $('a[aria-current="page"]', nav));
   }
+  /* ---------- One reporting plan (3 Dec 2026): Step 1 "People and dates" and the dashboard calendar read it ----------
+     The company administrator sets every date and names the section people in Step 1. Reminders are not set up
+     separately: they follow these dates and go, in-app and by email, to whoever still has open work. Each person sees
+     the rows that involve them as their own deadlines. Store: calChanges [{fy, ms, from, to, by, at, reason}]; section
+     keys are "sec:<key>". */
+  var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function pd(s) { var p = String(s).trim().split(/\s+/); return new Date(+p[2], MON3.indexOf(p[1]), +p[0]); }
+  var PLAN_MS = [
+    { k: 'due', name: 'Data due', d: '28 Feb 2029', rem: [-14, -3, 1, 7], step: 'collect' },
+    { k: 'approve', name: 'Board approves the statement', d: '30 Apr 2029', rem: [-14] },
+    { k: 'publish', name: 'Statement published', d: '30 Jun 2029', rem: [-14] },
+    { k: 'close', name: 'Period locked', d: '31 Jul 2029', rem: [-7] }
+  ];
+  var SEC_REM = [-14, -3];
+  function plan() {
+    var U = window.UI; if (!U) return [];
+    var NEW = U.isNew && U.isNew(), Y = NEW ? 1 : 0, FY = NEW ? 'FY2029' : 'FY2028';
+    var yr = function (s) { var p = s.split(' '); return p[0] + ' ' + p[1] + ' ' + (+p[2] + Y); };
+    var ch = (U.Store.get('calChanges', []) || []).filter(function (c) { return c.fy === FY; });
+    var cur = function (k, d0) { var m = ch.filter(function (c) { return c.ms === k; }); return m.length ? m[m.length - 1].to : yr(d0); };
+    var secs = U.sections(), open = openSlots();
+    var rep = secs.filter(function (s) { return s.key === 'Report'; })[0] || {};
+    var rows = secs.map(function (s) {
+      var ap = open.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, pr = (s.key === 'DMA' || s.key === 'Report') ? (open.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer) : null;
+      return { k: 'sec:' + s.key, sec: s, name: s.key === 'DMA' ? 'Double materiality approved' : s.key === 'Report' ? 'Report draft approved' : s.name + ' approved and frozen',
+        d: cur('sec:' + s.key, s.due), approver: ap, preparer: pr, rem: SEC_REM, step: s.key === 'DMA' ? 'dma' : s.key === 'Report' ? 'report' : 'collect' };
+    }).concat(PLAN_MS.map(function (m) {
+      var who = m.k === 'due' ? 'Contributors and preparers' : m.k === 'approve' ? (rep.approver || '') : (rep.preparer || '');
+      return { k: m.k, name: m.name, d: cur(m.k, m.d), owner: who, rem: m.rem, step: m.step || '' };
+    }));
+    rows.forEach(function (r) { r.t = pd(r.d).getTime(); });
+    return rows.sort(function (a, b) { return a.t - b.t; });
+  }
+  /* Who a row involves, for "your deadlines" and the reminder line */
+  function planPeople(r) { return [r.preparer, r.approver, r.owner].filter(function (x) { return x && x !== 'Contributors and preparers'; }); }
+  function remText(o) { return o.map(function (n) { return n < 0 ? (-n) + ' days before' : n + ' day' + (n > 1 ? 's' : '') + ' after'; }).join(', '); }
+
+  /* ---------- Who is in the workspace (blank start) ----------
+     Circolis creates the company and invites its administrator, James Okafor. Only he can sign in at first; he invites
+     the team in Users and roles. Store: team [person ids]. The example and a new year have everyone. */
+  function team() {
+    var U = window.UI, all = (window.CIRCOLIS && CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; });
+    if (!U || !U.isBlank || !U.isBlank()) return all;
+    return U.Store.get('team', ['james']);
+  }
+  function invited(id) { return team().indexOf(id) >= 0; }
+  var ALL_SLOTS = ['DMA:pr', 'DMA:ap', 'ESRS 2:ap', 'E:ap', 'S:ap', 'G:ap', 'Report:pr', 'Report:ap'];
+  /* Section slots not yet named. On a blank start every slot is open until the administrator names someone. */
+  function openSlots() {
+    var U = window.UI; if (!U) return [];
+    var o = U.Store.get('secOpen', null);
+    if (o === null) o = U.isBlank() && !U.Store.get('setupDone', false) ? ALL_SLOTS.slice() : [];
+    return o;
+  }
+
+  /* ---------- The flow, step by step, with who acts (blank start). The demo bar shows the next one and can do it. ---------- */
+  function first(n) { return String(n || '').split(' ')[0]; }
+  function sec(k) { return (window.UI && UI.section(k)) || {}; }
+  function adminName() { var p = (CIRCOLIS.PEOPLE || []).filter(function (x) { return (x.roles || []).some(function (r) { return r.r === 'Ad'; }); })[0]; return p ? p.name : 'James Okafor'; }
+  function FLOWSTEPS() {
+    var S = UI.Store, now = CIRCOLIS.TENANT.today;
+    var contribs = ['Marta López', 'Niamh Byrne', 'Tom Reid', 'Aisha Khan', 'Grace Lee', 'Owen Hughes'];
+    return [
+      { k: 'invite', who: adminName(), role: 'Company administrator', what: 'Invite the team, with their roles', href: 'admin-b.html',
+        done: function () { return team().length >= (CIRCOLIS.PEOPLE || []).length; },
+        run: function () { S.set('team', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; })); } },
+      { k: 'setup', who: adminName(), role: 'Company administrator', what: 'Name who prepares and approves each section, with dates', href: 'company-b.html#resp',
+        done: function () { return !!S.get('setupDone', false); },
+        run: function () {
+          var a = {}, p = {}; CIRCOLIS.SECTIONS.forEach(function (s) { a[s.key] = s.approver; if (s.preparer) p[s.key] = s.preparer; });
+          S.set('secApprovers', Object.assign(a, S.get('secApprovers', {}))); S.set('secPreparers', Object.assign(p, S.get('secPreparers', {})));
+          S.set('secOpen', []); S.set('setupDone', true);
+        } },
+      { k: 'dmaSubmit', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Upload the DMA, assess it and submit it', href: 'dma-b.html',
+        done: function () { return !!(S.get('dmaSubmitted', false) || S.get('dmaApproved', false)); },
+        run: function () { S.set('dmaSource', 'upload'); S.set('dmaPhase', 'review'); S.set('dmaSubmitted', true); } },
+      { k: 'dmaApprove', who: sec('DMA').approver, role: 'DMA approver', what: 'Approve and freeze the DMA', href: 'dma-b.html#approval',
+        done: function () { return !!S.get('dmaApproved', false); },
+        run: function () { S.set('dmaApproved', true); var L = S.get('secLock', {}); L.DMA = { by: sec('DMA').approver, at: now }; S.set('secLock', L); } },
+      { k: 'scope', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Confirm the disclosures and their preparers and approvers', href: 'scope-b.html',
+        done: function () { return !!S.get('scopeSent', false); },
+        run: function () { S.set('scopeSent', true); } },
+      { k: 'data', who: contribs[0], many: contribs.length, role: 'Contributors and preparers', what: 'Answer their datapoints and submit them', href: 'collect-b.html',
+        done: function () { return !!S.get('dataIn', false); },
+        run: function () { S.set('collectSim', { all: true, owners: {} }); S.set('dataIn', true); } },
+      { k: 'draft', who: sec('Report').preparer, role: 'Report preparer', what: 'Generate the report draft', href: 'report-b.html',
+        done: function () { return !!S.get('reportGenerated', false); },
+        run: function () { S.set('reportGenerated', true); S.set('reportVer', 1); S.set('reportGaps', 0); } },
+      { k: 'chapters', who: sec('E').approver, many: 3, role: 'Section approvers', what: 'Approve the report chapters', href: 'report-b.html#board',
+        done: function () { var c = S.get('reportChapters', {}); return ['ESRS 2', 'E', 'S', 'G'].every(function (k) { return c[k] && c[k].st === 'approved'; }); },
+        run: function () { var c = S.get('reportChapters', {}); ['ESRS 2', 'E', 'S', 'G'].forEach(function (k) { var by = sec(k).approver; c[k] = { st: 'approved', by: by, at: now, note: '', hist: [{ st: 'approved', by: by, at: now, note: 'Demo simulation' }] }; }); S.set('reportChapters', c); } },
+      { k: 'freeze', who: sec('Report').approver, role: 'Report approver', what: 'Freeze the sustainability statement', href: 'report-b.html#board',
+        done: function () { return !!S.get('reportFrozen', null); },
+        run: function () { S.set('reportFrozen', { by: sec('Report').approver, at: now }); } }
+    ];
+  }
+  function nextStep() { if (!window.UI || !UI.isBlank || !UI.isBlank()) return null; var L = FLOWSTEPS(); for (var i = 0; i < L.length; i++) if (!L[i].done()) return { s: L[i], i: i, n: L.length }; return { s: null, i: L.length, n: L.length }; }
+  function runStep(s) {
+    if (!s || s.done()) return;
+    s.run();
+    UI.log('Demo', s.what + ' (simulated)', 'Done for ' + s.who + (s.many ? ' and ' + (s.many - 1) + ' others' : '') + ' so the flow can carry on', s.who);
+  }
+  /* Run the flow until test() is true (or to the end); used by the gate on a step page and by sign-in */
+  function simulateUntil(test) {
+    var L = FLOWSTEPS(), n = 0;
+    for (var i = 0; i < L.length && !test(); i++) { if (!L[i].done()) { runStep(L[i]); n++; } L = FLOWSTEPS(); }
+    if (UI.rebuild) UI.rebuild();
+    return n;
+  }
+
+  /* ---------- Demo bar: what happens next in the flow, who does it, and a button to do it (nobody gets blocked) ---------- */
+  function dock() {
+    var old = $('#b-dock'); if (old) old.remove();
+    document.body.classList.remove('has-dock');
+    if (!window.UI || !UI.isBlank || !UI.isBlank() || !$('#side')) return;
+    var nx = nextStep(); if (!nx) return;
+    var U = window.UI, esc = U.esc, me = U.me().name, s = nx.s, min = U.Store.get('dockMin', false);
+    var el = document.createElement('div'); el.id = 'b-dock'; el.className = 'b-dock' + (min ? ' min' : ''); el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Demo: next step in the flow');
+    var bar = '<span class="b-dock-bar" style="--p:' + (nx.i / nx.n * 100).toFixed(1) + '%"></span>';
+    if (!s) {
+      el.innerHTML = bar + '<span class="b-dock-l">Demo</span><span class="b-dock-t"><strong>The whole flow is done.</strong> Every step has been completed.</span>' +
+        '<button type="button" class="btn sm" data-reset-b>Start over</button><button type="button" class="b-dock-x" data-dock-min aria-label="Hide">' + U.icon('x', 'sm') + '</button>';
+    } else {
+      var mine = s.who === me;
+      var who = U.avatar(s.who, 'sm') + '<span><strong>' + (mine ? 'Your turn' : esc(s.who) + (s.many ? ' and ' + (s.many - 1) + ' others' : '')) + '</strong><small>' + esc(s.role) + '</small></span>';
+      var here = location.pathname.split('/').pop().split('#')[0] === s.href.split('#')[0];
+      var acts = mine
+        ? (here ? '' : '<a class="btn sm" href="' + s.href + '">Go there</a>') + '<button type="button" class="btn sm primary" data-sim-next>Fill it in for me</button>'
+        : '<button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(s.who)) + '</button>' + (U.person(s.who) ? '<button type="button" class="btn sm" data-sim-as="' + U.person(s.who).id + '">Sign in as ' + esc(first(s.who)) + '</button>' : '');
+      el.innerHTML = bar + '<button type="button" class="b-dock-l" data-dock-min title="' + (min ? 'Show' : 'Hide') + ' the demo bar">Demo · ' + (nx.i + 1) + '/' + nx.n + '</button>' +
+        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t">' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '</span>';
+    }
+    document.body.appendChild(el); document.body.classList.add('has-dock');
+  }
+  function wireDemo() {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-sim-next],[data-sim-as],[data-dock-min],[data-sim-to],[data-reset-b]'); if (!t) return;
+      var U = window.UI; if (!U) return;
+      e.preventDefault(); e.stopPropagation();
+      if (t.hasAttribute('data-dock-min')) { U.Store.set('dockMin', !U.Store.get('dockMin', false)); dock(); return; }
+      if (t.hasAttribute('data-reset-b')) { U.Store.reset(); U.Store.set('me', 'james'); location.href = 'dashboard-b.html'; return; }
+      if (t.hasAttribute('data-sim-as')) { var id = t.getAttribute('data-sim-as'); if (!invited(id)) runStep(FLOWSTEPS()[0]); U.switchTo(id); return; }
+      if (t.hasAttribute('data-sim-to')) {
+        var k = t.getAttribute('data-sim-to'), n = simulateUntil(function () { return k === 'calculations' ? U.stepDone('collect') : U.stepOpen(k); });
+        U.toast(n + ' step' + (n === 1 ? '' : 's') + ' simulated. The page opens now.'); setTimeout(function () { location.reload(); }, navigator.webdriver ? 0 : 500); return;
+      }
+      var nx = nextStep(); if (!nx || !nx.s) return;
+      runStep(nx.s); if (U.rebuild) U.rebuild();
+      if (nx.s.k === 'invite' || nx.s.k === 'setup') U.notify(nx.s.k === 'invite' ? (CIRCOLIS.PEOPLE || []).map(function (p) { return p.name; }) : [sec('DMA').preparer], nx.s.k === 'invite' ? 'You are invited to the Kestrel workspace.' : 'The organisation is set up. You prepare the <strong>double materiality</strong>.', nx.s.k === 'invite' ? 'dashboard.html' : 'dma.html', nx.s.who);
+      U.toast(esc0(nx.s.what) + ': done for ' + first(nx.s.who) + ' (demo).');
+      setTimeout(function () { location.reload(); }, navigator.webdriver ? 0 : 450);
+    }, true);
+  }
+  function esc0(s) { return String(s); }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB };
+  return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB,
+    plan: plan, planPeople: planPeople, remText: remText, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
+    flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock };
 })();

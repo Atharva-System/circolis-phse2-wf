@@ -139,7 +139,8 @@
     if (rs.indexOf('Ad') >= 0) return 'Ad';
     return rs.length && rs.every(function (c) { return c === 'R' || c === 'As'; }) ? 'V' : 'U';
   }
-  function me() { return PBYID[Store.get('me', 'sarah')] || PBYID.sarah; }
+  /* Design B: nobody signed in yet means day one, so the company administrator (the first person in) */
+  function me() { var d = isB() ? 'james' : 'sarah'; return PBYID[Store.get('me', d)] || PBYID[d]; }
   function myRoles() { return rolesOf(me()); }
   function hasRole(code, on) {
     return myRoles().some(function (r) { return r.r === code && (!on || r.on.indexOf('*') >= 0 || r.on.indexOf(on) >= 0); });
@@ -426,7 +427,8 @@
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state" id="gate"><span class="ic-box">' + icon('lock') + '</span><h2>' + (s ? 'Step ' + s.n + ' opens after step ' + p.n + ': ' + p.label : 'This fills in after step ' + p.n + ': ' + p.label) + '</h2>' +
       '<p>' + (s ? s.does + '. ' : '') + 'Nothing to show yet: this page fills in from the step before it.</p>' +
-      '<div class="row"><a class="btn primary" href="' + p.href + '">Go to step ' + p.n + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">Dashboard</a></div></section>';
+      '<div class="row"><a class="btn primary" href="' + p.href + '">Go to step ' + p.n + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">Dashboard</a>' +
+      (isB() ? '<button class="btn" type="button" data-sim-to="' + (s ? s.key : page) + '">Simulate the steps before (demo)</button>' : '') + '</div></section>';
     if (head) head.insertAdjacentHTML('afterend', box); else main.insertAdjacentHTML('afterbegin', box);
   }
 
@@ -735,7 +737,7 @@
       if (!ps.length) return '';
       return '<div class="sw-group"><div class="label">' + g[1] + '<span>' + ps.length + '</span></div>' + ps.map(function (p) {
         return '<button type="button" class="sw-row" role="option" data-pick="' + p.id + '" aria-selected="' + (p.id === cur) + '" data-q="' + esc((p.name + ' ' + p.title + ' ' + rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(' ')).toLowerCase()) + '">' + avatar(p, 'sm') +
-          '<span class="grow"><strong>' + esc(p.name) + (p.id === cur ? ' <em>you</em>' : '') + '</strong><small>' + esc(p.title) + '</small><span class="sw-roles2">' + rolesOf(p).map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></span></button>';
+          '<span class="grow"><strong>' + esc(p.name) + (p.id === cur ? ' <em>you</em>' : '') + '</strong><small>' + esc(p.title) + (isB() && window.DSB && DSB.invited && !DSB.invited(p.id) ? ' · not invited yet' : '') + '</small><span class="sw-roles2">' + rolesOf(p).map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></span></button>';
       }).join('') + '</div>';
     }).join('');
     var el = openModal({ eyebrow: 'Prototype · sign in as', title: 'Who do you want to be?', sub: 'Pick a person to see what they do. Each person sees only what their roles allow.',
@@ -766,6 +768,8 @@
   }
   function switchTo(id) {
     var p = PBYID[id]; if (!p) return;
+    /* Design B, blank start: only invited people can sign in. Switching to someone not yet invited simulates the administrator's invitations first. */
+    if (isB() && window.DSB && DSB.invited && !DSB.invited(id)) { DSB.runStep(DSB.flow()[0]); toast(me().name.split(' ')[0] === 'James' ? 'Team invited (demo).' : 'James invited the team first (demo).'); }
     Store.set('me', id);
     log('Platform', 'Signed in as ' + p.name, rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(', '), p.name);
     toast('Signed in as ' + p.name + '.');
@@ -926,8 +930,9 @@
     if (t.hasAttribute('data-menu')) { e.stopPropagation(); document.querySelector('.side').classList.toggle('open'); return; }
     if (t.hasAttribute('data-notifications')) { openNotifications(); return; }
     if (t.hasAttribute('data-go')) { location.href = nav(t.getAttribute('data-go')); return; }
-    if (t.hasAttribute('data-logout')) { Store.reset(); location.href = nav(isB() ? 'index.html' : 'signin.html'); return; }
-    if (t.hasAttribute('data-reset')) { Store.reset(); toast('Demo reset. Reporting year 2028 starts blank again.'); setTimeout(function () { location.reload(); }, 700); }
+    /* Design B: log out ends the session only. The shared demo workspace keeps everyone's work, so the next person who signs in carries on from there. */
+    if (t.hasAttribute('data-logout')) { if (isB()) Store.set('me', null); else Store.reset(); location.href = nav(isB() ? 'index.html' : 'signin.html'); return; }
+    if (t.hasAttribute('data-reset')) { Store.reset(); if (isB()) Store.set('me', 'james'); toast('Demo reset. Reporting year 2028 starts blank again.'); setTimeout(function () { location.reload(); }, 700); }
   });
   document.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-chat-form]');
