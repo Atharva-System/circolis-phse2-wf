@@ -973,3 +973,11 @@ body.ds-b .b-sh { margin-bottom: 16px; }
 body.ds-b .page-foot { margin-top: 40px; padding-top: 20px; }
 body.ds-b .page > [role="tabpanel"] { margin-top: 16px; }
 @media (max-width: 760px) { body.ds-b main.page { padding-top: 20px; padding-bottom: 40px; } body.ds-b .stage { padding-top: 32px; } }
+
+/* Rev 14 (3 Dec 2026): help tooltips (the "i" after a title). Centred on the icon they spilled into the sidebar column,
+   which paints above the content, and the sticky step tabs covered their lower edge. The heading that holds an open
+   tooltip now sits above both (sidebar 40, tabs 20), and ds-b.js aligns the tooltip to the side with room. */
+body.ds-b :is(h1, h2, h3, .eyebrow, .t):has(> .info-tip:hover, > .info-tip:focus) { position: relative; z-index: 45; }
+body.ds-b .info-tip[data-al="l"]:hover::after, body.ds-b .info-tip[data-al="l"]:focus::after { left: -6px; right: auto; transform: none; }
+body.ds-b .info-tip[data-al="r"]:hover::after, body.ds-b .info-tip[data-al="r"]:focus::after { left: auto; right: -6px; transform: none; }
+body.ds-b .info-tip:hover::after, body.ds-b .info-tip:focus::after { background: var(--b-ink); color: var(--b-on-ink); box-shadow: 0 12px 32px rgba(0, 0, 0, .18); }

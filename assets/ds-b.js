@@ -150,6 +150,14 @@ window.DSB = (function () {
     if (!$('.b-prog', top)) { var p = document.createElement('div'); p.className = 'b-prog'; top.appendChild(p); onScroll(); }
   }
 
+  /* Help tooltips: open towards the side with room, so they never run under the sidebar or off the screen */
+  function tipAlign(e) {
+    var t = e.target && e.target.closest && e.target.closest('.info-tip'); if (!t) return;
+    var r = t.getBoundingClientRect(), m = document.querySelector('.main') || document.body, ml = m.getBoundingClientRect().left + 8, half = 170;
+    t.setAttribute('data-al', r.left + r.width / 2 - half < ml ? 'l' : r.left + r.width / 2 + half > innerWidth - 8 ? 'r' : 'c');
+  }
+  document.addEventListener('mouseover', tipAlign);
+  document.addEventListener('focusin', tipAlign);
   function init() {
     var C = window.CIRCOLIS, tn = C && C.TENANT && C.TENANT.name ? C.TENANT.name.charAt(0).toUpperCase() : 'K';
     document.body.style.setProperty('--b-tn', JSON.stringify(tn));

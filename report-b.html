@@ -559,7 +559,9 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
   }
   function renderBoard() {
     if (!RF.generated()) {
-      paneEl.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>' + esc(RF.preparer()) + ' generates the draft first.</p>' +
+      /* Design B: say why Template and Draft are not shown to someone who does not prepare the report (e.g. the company administrator) */
+      var why = UI.can('report.prepare') ? '' : ' ' + esc(RF.preparer()) + ', the report preparer, chooses the template and generates it. ' + (UI.hasRole('Ad') ? 'As company administrator you do not prepare or approve the report, so the Template and Draft steps are not shown to you.' : 'Those steps are shown to the preparer only.');
+      paneEl.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>' + (why ? 'The chapters appear here once the draft exists.' + why : esc(RF.preparer()) + ' generates the draft first.') + '</p>' +
         (UI.can('report.prepare') ? '<div class="row"><button class="btn primary" type="button" data-pane="gen">Go to Draft' + icon('arrow', 'sm') + '</button></div>' : '') + '</section>';
       return;
     }
