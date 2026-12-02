@@ -20,7 +20,126 @@
   .err { color: var(--bad); font-size: 12px; }
   .card-h .row { flex-wrap: wrap; }
   #entities .pipe .stg { background: var(--neutral-soft); color: var(--ink-strong); }
+  .nace-sec { margin-top: 6px; font-size: 12.5px; }
+  .nace-sec summary { cursor: pointer; color: var(--muted); }
+  .nace-sec ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+  .nace-sec li .sub { display: block; color: var(--muted); }
+  .ind-cell { white-space: nowrap; }
   @media (max-width: 640px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Step 1 in four parts (30 Nov 2026) */
+  .org-rail li.warn .n { border-color: var(--amber); color: var(--amber); }
+  .org-rail .n .ic { width: 13px; height: 13px; }
+  .org-rail li.done [aria-current="step"] .n { color: #fff; }
+  .chk-row .who .avatar + .avatar { margin-left: -4px; }
+  .stage { display: grid; gap: 16px; }
+  @keyframes stageIn { from { transform: translateY(8px); } to { transform: none; } }
+  .stage-in { animation: stageIn .35s var(--ease); }
+  @media (prefers-reduced-motion: reduce) { .stage-in, .org-pop { animation: none; } }
+  .stage[hidden], .sub-panel[hidden] { display: none !important; }
+  .sub-seg { justify-self: start; }
+  .sub-seg .badge { padding: 0 7px; margin-left: 2px; }
+  .sub-seg .badge:empty { display: none; }
+  .ro-form .nace-chips button { display: none; }
+
+  /* Responsibilities: one card per section, avatar pickers instead of a form table */
+  .resp-top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .resp-you { display: flex; flex-wrap: wrap; gap: 8px; }
+  .you-line { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px 5px 10px; }
+  .you-line .ic { color: var(--brand); width: 14px; height: 14px; }
+  .you-line.muted { color: var(--muted); }
+  .resp-lead { display: flex; align-items: center; gap: 14px; }
+  .resp-count { display: flex; align-items: baseline; gap: 5px; font-size: 12px; color: var(--muted); }
+  .resp-count .big { font: 600 22px/1 var(--serif); color: var(--ink-strong); margin-left: 8px; }
+  .resp-count .big:first-child { margin-left: 0; }
+  .resp-count .big small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .warn-chip { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+  .warn-chip:hover { border-color: var(--amber); color: var(--amber); }
+  .ok-chip { background: var(--sage-soft); border-color: transparent; color: var(--sage); cursor: default; }
+  .ok-chip:hover { border-color: transparent; color: var(--sage); }
+  .ro-note { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .resp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1180px) { .resp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .resp-grid { grid-template-columns: minmax(0, 1fr); } }
+  .sec-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 12px; display: grid; gap: 8px; align-content: start; transition: box-shadow .25s var(--ease), border-color .2s, background .3s; }
+  .sec-card::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 3px; border-radius: 0 0 4px 4px; background: var(--tone); }
+  .sec-card:hover { box-shadow: var(--shadow-lift); }
+  .sec-card.mine { border-color: color-mix(in srgb, var(--tone) 40%, var(--line)); background: color-mix(in srgb, var(--tone-soft) 40%, var(--surface)); }
+  .sec-card.has-gap { border-style: dashed; border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
+  .sec-card header { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+  .sec-card header .grow { min-width: 0; flex: 1; }
+  .sec-mark { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--tone-soft); color: var(--tone); font: 600 19px/1 var(--serif); flex: none; transform: rotate(-3deg); }
+  .sec-card header strong { display: block; font-size: 14px; color: var(--ink-strong); }
+  .sec-card header small { display: block; font-size: 11.5px; color: var(--muted); }
+  .you-tag { font-size: 10.5px; font-weight: 600; color: var(--tone); background: var(--tone-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .slot { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 38px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .slot-l { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .slot-note { font-size: 12px; color: var(--muted); }
+  .av-pick { display: flex; align-items: center; gap: 8px; min-width: 0; font: inherit; color: inherit; text-align: left; background: none; border: 1px solid transparent; border-radius: 999px; padding: 2px 10px 2px 2px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s var(--ease); }
+  button.av-pick:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  button.av-pick:active { transform: scale(.98); }
+  .av-pick.ro { cursor: default; }
+  .av-pick .avatar { width: 28px; height: 28px; font-size: 10.5px; }
+  .who-n { min-width: 0; display: grid; }
+  .who-n strong { font-size: 12.5px; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who-n small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .av-pick .chev { font-size: 10px; color: var(--muted); margin-left: auto; padding-left: 4px; }
+  .av-empty { width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--amber); color: var(--amber); display: grid; place-items: center; flex: none; }
+  .av-empty .ic { width: 13px; height: 13px; }
+  .slot.gap .who-n strong { color: var(--amber); }
+  .due-pick { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-strong); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; transition: border-color .15s; }
+  button.due-pick:hover { border-color: var(--tone); }
+  .due-pick.ro { cursor: default; }
+  .due-pick .ic { color: var(--tone); width: 14px; height: 14px; }
+  .sec-note { font-size: 12px; color: var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 6px 9px; display: flex; gap: 6px; align-items: flex-start; animation: rise .3s var(--ease); }
+  .sec-note[hidden] { display: none; }
+  .sec-note .ic { flex: none; width: 14px; height: 14px; margin-top: 1px; }
+  .flash-soft { animation: flash 1.6s ease-out; }
+  .ms-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: none; display: inline-block; margin-right: 7px; vertical-align: 1px; }
+  .who-inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+  /* Popover: avatar list or date */
+  @keyframes orgPopIn { from { transform: translateY(-4px) scale(.97); } to { transform: none; } }
+  .org-pop { animation: orgPopIn .28s var(--spring); transform-origin: top left; position: absolute; z-index: 70; width: 292px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lift); padding: 10px; display: grid; gap: 8px; }
+  .pop-h { display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--ink-strong); padding: 2px 4px; }
+  .pop-q { font-size: 12.5px; padding: 6px 10px; }
+  .pop-items { display: grid; gap: 2px; max-height: 300px; overflow: auto; }
+  .pop-item { display: flex; gap: 9px; align-items: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 9px; padding: 6px 8px; cursor: pointer; }
+  .pop-item[hidden] { display: none; }
+  .pop-item .grow { flex: 1; min-width: 0; }
+  .pop-item:hover:not([disabled]) { background: var(--surface-2); }
+  .pop-item.on { background: var(--brand-soft); }
+  .pop-item[disabled] { opacity: .5; cursor: not-allowed; }
+  .pop-item.clash small { color: var(--amber); }
+  .pop-item strong { display: block; font-size: 12.5px; color: var(--ink-strong); }
+  .pop-item small { display: block; font-size: 11px; color: var(--muted); }
+  .pop-item > .ic { color: var(--brand); }
+  .pop-shift { gap: 6px; }
+  .pop-hint { font-size: 11.5px; color: var(--muted); }
+
+  /* Confirm */
+  .confirm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .confirm-wrap { grid-template-columns: minmax(0, 1fr); } }
+  .chk-list { display: grid; }
+  .chk-row { display: flex; gap: 12px; align-items: center; padding: 11px 4px; border-top: 1px solid var(--line); }
+  .chk-row:first-child { border-top: 0; }
+  .chk-ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .chk-ic .ic { width: 13px; height: 13px; }
+  .chk-row.ok .chk-ic { background: var(--sage-soft); color: var(--sage); }
+  .chk-row.warn .chk-ic { background: var(--amber-soft); color: var(--amber); }
+  .ic-soft { color: var(--muted); display: grid; }
+  .chk-row .grow { flex: 1; min-width: 0; }
+  .chk-row strong { font-size: 13.5px; color: var(--ink-strong); }
+  .chk-row p { font-size: 12.5px; color: var(--muted); }
+  .stamp-box { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 18px 6px; }
+  .stamp-box .stamp { font-size: 15px; padding: 10px 16px; }
+  .stamp-box .stamp .ic { width: 17px; height: 17px; }
+  .stamp.still { animation: none; }
+  .stamp-box p { font-size: 12.5px; color: var(--muted); }
+  .gap-inline { display: grid; gap: 4px; justify-items: center; color: var(--amber); }
+  .gap-inline > .ic { width: 15px; height: 15px; }
+  .link-btn { font: inherit; font-size: 12px; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  #org-confirm[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 </style>
 </head>
 <body data-page="company">
@@ -42,19 +161,21 @@
 
       <div id="ny-note"></div>
 
-      <div class="tabs" role="tablist" data-tabs>
-        <button role="tab" aria-controls="entities" id="tab-entities" type="button">Entities <span class="badge plain" id="ent-count">6</span></button>
-        <button role="tab" aria-controls="profile" id="tab-profile" type="button">Organisation profile</button>
-        <button role="tab" aria-controls="calendar" id="tab-cal" type="button">Reporting calendar</button>
-        <button role="tab" aria-controls="history" id="tab-history" type="button">Changes and history <span class="badge info" id="onb-count">1</span></button>
-        <button role="tab" aria-controls="people" id="tab-people" type="button">Users and roles <span class="badge plain">10</span></button>
-        <button role="tab" aria-controls="hier" id="tab-hier" type="button">Hierarchies <span class="badge plain">Parked</span></button>
-      </div>
+      <div id="org-start"></div>
 
+      <!-- Step 1 in four parts (30 Nov 2026): one part on screen at a time instead of six tabs and a long scroll -->
+      <ol class="stepper org-rail" id="org-rail" aria-label="Parts of step 1">
+        <li data-stage-li="group"><button type="button" data-stage="group"><span class="n">1</span><span>Group<small id="rs-group"></small></span></button></li>
+        <li data-stage-li="ent"><button type="button" data-stage="ent"><span class="n">2</span><span>Entities<small id="rs-ent"></small></span></button></li>
+        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n">3</span><span>Calendar and responsibilities<small id="rs-cal"></small></span></button></li>
+        <li data-stage-li="confirm"><button type="button" data-stage="confirm"><span class="n">4</span><span>Confirm<small id="rs-confirm"></small></span></button></li>
+      </ol>
+
+      <div class="stage" id="st-group" hidden>
       <!-- Profile: not tied to a reporting year; yearly figures (headcount, turnover) are datapoints, not profile fields -->
-      <section id="profile" role="tabpanel" aria-labelledby="tab-profile" class="stack loose" hidden>
+      <section id="profile" class="stack loose">
         <div class="card">
-          <div class="card-h"><div class="t"><h2>Organisation profile</h2><p>Applies to every reporting year. Yearly figures such as headcount and turnover are datapoints in each report.</p></div><button class="btn primary sm" type="button" id="prof-save">Save</button></div>
+          <div class="card-h"><div class="t"><h2>Organisation profile</h2><p>Applies to every reporting year. Yearly figures such as headcount and turnover are datapoints in each report.</p></div><button class="btn primary sm" type="button" id="prof-save" data-can="edit.org" data-can-mode="disable">Save</button></div>
           <div class="form-grid">
             <div class="field"><label for="f-grp">Group name</label><input class="input" id="f-grp" value="Kestrel Insurance Group"></div>
             <div class="field"><label for="f-name">Parent company</label><input class="input" id="f-name" value="Kestrel Insurance Group Ltd"></div>
@@ -67,6 +188,7 @@
                 <input class="input" id="nace-q" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nace-list">
                 <ul class="nace-list" id="nace-list" role="listbox" aria-label="NACE activities" hidden></ul>
               </div>
+              <div id="nace-sec"></div>
             </div>
             <div class="field"><label for="f-cur">Reporting currency</label>
               <select class="select" id="f-cur"><option>GBP £</option><option>EUR €</option><option>USD $</option></select></div>
@@ -76,9 +198,16 @@
           </div>
         </div>
       </section>
+      </div>
 
+      <div class="stage" id="st-ent" hidden>
+        <div class="seg-t sub-seg" role="group" aria-label="Entities views">
+          <button type="button" id="tab-entities" data-sub="entities">Structure <span class="badge plain" id="ent-count">6</span></button>
+          <button type="button" id="tab-history" data-sub="history">Change requests <span class="badge info" id="onb-count">1</span></button>
+          <button type="button" id="tab-hier" data-sub="hier">Hierarchies <span class="badge plain">Parked</span></button>
+        </div>
       <!-- Entities -->
-      <section id="entities" role="tabpanel" aria-labelledby="tab-entities" class="stack loose" hidden>
+      <section id="entities" class="stack loose sub-panel">
         <div class="ai-panel detail" id="ent-suggest">
           <div class="ai-h" data-icon="spark">Checked against the finance entity list <span class="ai-tag" style="margin-left:auto">Suggestions only</span></div>
           <div class="ai-row" id="sug-1"><span class="ic-box ai" data-icon="building"></span><div class="grow"><strong>Kestrel Claims Services Ltd is not in your structure</strong><p>United Kingdom · 100% owned · company code KCS12. Suggested parent: <strong>Kestrel UK Broking Ltd</strong> (same code prefix in the finance list).</p></div><button class="btn sm primary" type="button" data-add-entity="sug-1" data-name="Kestrel Claims Services Ltd" data-country="United Kingdom" data-own="100%" data-code="KCS12" data-parent="KUB10">Raise request</button><button class="btn sm" type="button" data-ignore="sug-1">Reject</button></div>
@@ -87,10 +216,10 @@
         </div>
 
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Legal entities</h2><p>The parent company and its subsidiaries. Data is collected by entity and consolidated to the group.</p></div><div class="row"><button class="btn sm ghost" type="button" id="map-report" data-icon="list">Mapping report</button><button class="btn sm" type="button" id="ent-import" data-icon="upload">Import from Excel</button><button class="btn sm primary" type="button" id="add-ent" data-icon="plus">Add entity</button></div></div>
+          <div class="card-h"><div class="t"><h2>Legal entities</h2><p>The parent company and its subsidiaries. Data is collected by entity and consolidated to the group.</p></div><div class="row"><button class="btn sm ghost" type="button" id="map-report" data-icon="list">Mapping report</button><button class="btn sm" type="button" id="ent-import" data-icon="upload" data-can="edit.org" data-can-mode="disable">Import from Excel</button><button class="btn sm primary" type="button" id="add-ent" data-icon="plus" data-can="edit.org" data-can-mode="disable">Add entity</button></div></div>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>Entity</th><th>Country</th><th>Company code</th><th class="n">Ownership</th><th>Reporting unit</th><th>Mapping owner</th><th>Effective</th><th></th></tr></thead>
+              <thead><tr><th>Entity</th><th>Country</th><th>Industry (NACE)</th><th>Company code</th><th class="n">Ownership</th><th>Reporting unit</th><th>Mapping owner</th><th>Effective</th><th></th></tr></thead>
               <tbody id="ent-body"></tbody>
             </table>
           </div>
@@ -116,23 +245,17 @@
       </section>
 
       <!-- Hierarchies -->
-      <section id="hier" role="tabpanel" aria-labelledby="tab-hier" class="stack loose" hidden>
+      <section id="hier" class="stack loose sub-panel" hidden>
         <div class="banner" data-icon="info"><div class="grow"><strong>Parked</strong><p>Reporting hierarchies depend on how granular each datapoint is collected. They are defined once datapoint-level collection is agreed.</p></div></div>
         <div class="card">
-          <div class="card-h"><div class="t"><h2>Reporting hierarchies</h2><p>One set of entities, several ways to roll them up. Every hierarchy reconciles to the same group total.</p></div><button class="btn sm" type="button" id="rule-change" data-icon="edit">Change a mapping rule</button></div>
+          <div class="card-h"><div class="t"><h2>Reporting hierarchies</h2><p>One set of entities, several ways to group them.</p></div><button class="btn sm" type="button" id="rule-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a mapping rule</button></div>
           <div class="radio-cards" id="h-pick">
             <button class="radio-card" type="button" aria-pressed="true" data-h="legal"><strong>Legal structure</strong><span>Parent and subsidiaries, for the consolidated report</span></button>
             <button class="radio-card" type="button" aria-pressed="false" data-h="mgmt"><strong>Management divisions</strong><span>Retail, Specialty, Reinsurance: for management dashboards</span></button>
             <button class="radio-card" type="button" aria-pressed="false" data-h="geo"><strong>Geography</strong><span>UK, EU, rest of world: for S1-6 by country</span></button>
             <button class="radio-card" type="button" aria-pressed="false" data-h="rep"><strong>Reporting units</strong><span>Units used for data collection and sign-off, each with a business owner</span></button>
           </div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Includes</th><th>Mapping rule</th><th>Owner</th><th class="n">tCO₂e FY2028</th></tr></thead><tbody id="h-body"></tbody></table></div>
-        </div>
-
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Group reconciliation</h2><p>Group total against the sum of entity contributions, with consolidation adjustments listed</p></div>
-            <select class="select" id="rec-metric" aria-label="Metric" style="width:auto;max-width:260px"><option value="em">Operational emissions (tCO₂e)</option><option value="en">Energy consumption (MWh)</option></select></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Reporting unit</th><th>Method</th><th class="n">FY2028</th></tr></thead><tbody id="rec-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Includes</th><th>Mapping rule</th><th>Owner</th></tr></thead><tbody id="h-body"></tbody></table></div>
         </div>
 
         <div class="card pad-0">
@@ -142,10 +265,10 @@
       </section>
 
       <!-- Changes and history -->
-      <section id="history" role="tabpanel" aria-labelledby="tab-history" class="stack loose" hidden>
+      <section id="history" class="stack loose sub-panel" hidden>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Entity change requests</h2><p>Onboarding, offboarding, re-mapping and renaming go through submit, review, approve and close. Click a request for its history.</p></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Request</th><th>Effective</th><th>What changes</th><th>Last step</th><th>Status</th></tr></thead><tbody id="onb-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Request</th><th>Effective</th><th>Included in reporting</th><th>Last step</th><th>Status</th></tr></thead><tbody id="onb-body"></tbody></table></div>
         </div>
         <div class="card">
           <div class="card-h"><div class="t"><h2>Structure over time</h2><p>See the group exactly as it was on any date. Reports for past years use the structure that applied then.</p></div>
@@ -162,16 +285,37 @@
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity or user</th><th>Inactive from</th><th>What is kept</th></tr></thead><tbody id="arch-body"></tbody></table></div>
         </div>
       </section>
+      </div>
 
-      <!-- Reporting calendar -->
-      <section id="calendar" role="tabpanel" aria-labelledby="tab-cal" class="stack loose" hidden>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2 id="ms-title">Milestones</h2><p>Set once. Due dates in data entry and the reminders come from these dates.</p></div><button class="btn sm" type="button" id="cal-change" data-icon="edit">Change a date</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Milestone</th><th>Date</th><th>Owner</th><th>Reminders</th><th>Update</th></tr></thead><tbody id="ms-body"></tbody></table></div>
+      <div class="stage" id="st-cal" hidden>
+        <div class="seg-t sub-seg" role="group" aria-label="Calendar and responsibilities views">
+          <button type="button" id="tab-resp" data-sub="resp">Responsibilities <span class="badge plain" id="resp-count"></span></button>
+          <button type="button" id="tab-cal" data-sub="calendar">Milestones</button>
+          <button type="button" id="tab-remind" data-sub="remind">Reminders</button>
+          <button type="button" id="tab-past" data-sub="pastyears">Past years</button>
         </div>
-        <section class="g2">
+
+        <!-- Responsibilities (FFD v1.8 R1, FR-046): each section's approver, the DMA and report preparers, and the due date -->
+        <section id="resp" class="sub-panel">
+          <div class="resp-top" id="resp-top"></div>
+          <div class="resp-grid" id="resp-grid"></div>
+        </section>
+
+        <!-- Reporting calendar -->
+        <section id="calendar" class="stack loose sub-panel" hidden>
+          <div class="card pad-0">
+            <div class="card-h"><div class="t"><h2 id="ms-title">Milestones</h2><p>Set once. Due dates in data entry and the reminders come from these dates.</p></div><button class="btn sm" type="button" id="cal-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a date</button></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Milestone</th><th>Date</th><th>Owner</th><th>Reminders</th><th>Update</th></tr></thead><tbody id="ms-body"></tbody></table></div>
+          </div>
           <div class="card">
-            <div class="card-h"><div class="t"><h2>What a data owner sees</h2><p>Data entry, Kestrel Iberia SL</p></div></div>
+            <div class="card-h"><div class="t"><h2>Change history</h2><p>A changed date keeps its previous value, with who changed it and why</p></div></div>
+            <ul class="hist" id="cal-hist"></ul>
+          </div>
+        </section>
+
+        <section id="remind" class="g2 sub-panel" hidden>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Your upcoming deadlines</h2><p>Data entry, Kestrel Iberia SL</p></div></div>
             <div id="cal-preview"></div>
           </div>
           <div class="card">
@@ -179,33 +323,18 @@
             <div class="list" id="rem-list"></div>
           </div>
         </section>
-        <div class="card">
-          <div class="card-h"><div class="t"><h2>Change history</h2><p>A changed date keeps its previous value, with who changed it and why</p></div></div>
-          <ul class="hist" id="cal-hist"></ul>
-        </div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Periods</h2><p>Each reporting year and its sub-periods</p></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Period</th><th>From</th><th>To</th><th>Status</th></tr></thead><tbody id="cal-body"></tbody></table></div>
-        </div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Past reports</h2><p>Reports from earlier years, kept read-only for comparatives.</p></div><button class="btn sm" type="button" id="past-up" data-icon="upload">Upload a past report</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>Report</th><th>Published</th><th>Added</th></tr></thead><tbody id="past-body"></tbody></table></div>
-        </div>
-      </section>
 
-      <!-- Users -->
-      <section id="people" role="tabpanel" aria-labelledby="tab-people" class="stack loose" hidden>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Users and their mapping</h2><p>The workspace administrator invites people and edits their role, companies and reporting sections. Each person sees only what they are mapped to.</p></div><div class="row"><button class="btn sm" type="button" id="bulk-users" data-icon="upload">Bulk import</button><button class="btn primary sm" type="button" id="invite-btn" data-icon="plus">Invite user</button></div></div>
-          <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>Person</th><th>Role</th><th>Companies</th><th>Reporting sections</th><th>Status</th><th></th></tr></thead>
-              <tbody id="user-body"></tbody>
-            </table>
+        <section id="pastyears" class="sub-panel" hidden>
+          <div class="card pad-0">
+            <div class="card-h"><div class="t"><h2>Reporting history</h2><p>Reports from earlier years, kept read-only for comparatives.</p></div><div class="row"><button class="btn sm" type="button" id="past-data" data-icon="upload">Upload historical data</button><button class="btn sm" type="button" id="past-up" data-icon="upload">Upload a past report</button></div></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>Report</th><th>Published</th><th>Added</th></tr></thead><tbody id="past-body"></tbody></table></div>
           </div>
-          <p class="muted detail" style="font-size:12px;padding:10px 18px">The role list is a draft until Circolis confirms it. Full permissions are on <a href="admin.html">Users, roles and security</a>.</p>
-        </div>
-      </section>
+        </section>
+      </div>
+
+      <div class="stage" id="st-confirm" hidden>
+        <section id="confirm" class="confirm-wrap"></section>
+      </div>
 
       <nav id="page-foot" aria-label="Previous and next step"></nav>
     </main>
@@ -231,27 +360,55 @@
 
   /* ---------- Entities (dummy). Effective-dated; changes go through requests. ---------- */
   var BASE = [
-    { code: 'KIG01', name: 'Kestrel Insurance Group Ltd', country: 'United Kingdom', parent: null, own: '—', ru: 'RU-00 Group functions', owner: 'Sarah Collins', from: '1 Jan 2025' },
-    { code: 'KUB10', name: 'Kestrel UK Broking Ltd', country: 'United Kingdom', parent: 'KIG01', own: '100%', ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: '1 Jan 2025' },
-    { code: 'KUW11', name: 'Kestrel Underwriting Ltd', country: 'United Kingdom', parent: 'KIG01', own: '100%', ru: 'RU-02 Underwriting', owner: 'Tom Reid', from: '1 Jan 2025' },
-    { code: 'KED20', name: 'Kestrel Europe DAC', country: 'Ireland', parent: 'KIG01', own: '100%', ru: 'RU-03 Europe', owner: 'Niamh Byrne', from: '1 Jan 2025' },
-    { code: 'KIB21', name: 'Kestrel Iberia SL', country: 'Spain', parent: 'KED20', own: '100%', ru: 'RU-03 Europe', owner: 'Marta López', from: '1 Jan 2025' },
-    { code: 'KBX22', name: 'Kestrel Benelux BV', country: 'Netherlands', parent: 'KED20', own: '100%', ru: 'RU-03 Europe', owner: 'Niamh Byrne', from: '1 Jan 2025' }
+    { code: 'KIG01', name: 'Kestrel Insurance Group Ltd', country: 'United Kingdom', ind: '66.22', parent: null, own: '—', ru: 'RU-00 Group functions', owner: 'Sarah Collins', from: '1 Jan 2025' },
+    { code: 'KUB10', name: 'Kestrel UK Broking Ltd', country: 'United Kingdom', ind: '66.22', parent: 'KIG01', own: '100%', ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: '1 Jan 2025' },
+    { code: 'KUW11', name: 'Kestrel Underwriting Ltd', country: 'United Kingdom', ind: '65.12', parent: 'KIG01', own: '100%', ru: 'RU-02 Underwriting', owner: 'Tom Reid', from: '1 Jan 2025' },
+    { code: 'KED20', name: 'Kestrel Europe DAC', country: 'Ireland', ind: '65.12', parent: 'KIG01', own: '100%', ru: 'RU-03 Europe', owner: 'Niamh Byrne', from: '1 Jan 2025' },
+    { code: 'KIB21', name: 'Kestrel Iberia SL', country: 'Spain', ind: '66.22', parent: 'KED20', own: '100%', ru: 'RU-03 Europe', owner: 'Marta López', from: '1 Jan 2025' },
+    { code: 'KBX22', name: 'Kestrel Benelux BV', country: 'Netherlands', ind: '66.19', parent: 'KED20', own: '100%', ru: 'RU-03 Europe', owner: 'Niamh Byrne', from: '1 Jan 2025' }
   ];
-  var NORDIC = { code: 'KNO23', name: 'Kestrel Nordic AB', country: 'Sweden', parent: 'KED20', own: '60%', ru: '', owner: '', from: '1 Oct 2028' };
-  var ENT_DRS = 'E1-5, E1-6, S1-6, S1-13, S1-14, S4-5, G1-3';
+  var NORDIC = { code: 'KNO23', name: 'Kestrel Nordic AB', country: 'Sweden', ind: '66.22', parent: 'KED20', own: '60%', ru: '', owner: '', from: '1 Oct 2028' };
   var fx = Store.get('entFx', { added: [], inactive: {}, parent: {}, rename: {} });
   function saveFx() { Store.set('entFx', fx); }
 
+  /* Industry per entity (NACE Rev. 2.1 class). A subsidiary can differ from the parent. */
+  var NACE_BY = {}; (window.NACE || []).forEach(function (x) { NACE_BY[x.c] = x; });
+  function indName(c) { return NACE_BY[c] ? NACE_BY[c].n : ''; }
+  function indCell(c) { return c && NACE_BY[c] ? '<span class="code" title="' + esc(indName(c)) + '">' + c + '</span>' : '—'; }
+
+  /* Inclusion in reporting is by quarter of the financial year (legal dates differ from operational reality). */
+  function qOf(s) { var d = pd(s); return 'Q' + (Math.floor(d.getMonth() / 3) + 1) + ' FY' + d.getFullYear(); }
+  function qStep(q, n) { var m = /Q(\d) FY(\d{4})/.exec(q), i = (+m[2]) * 4 + (+m[1] - 1) + n; return 'Q' + (i % 4 + 1) + ' FY' + Math.floor(i / 4); }
+  function qOptions(years, sel) { var o = []; years.forEach(function (y) { [1, 2, 3, 4].forEach(function (k) { var q = 'Q' + k + ' FY' + y; o.push('<option' + (q === sel ? ' selected' : '') + '>' + q + '</option>'); }); }); return o.join(''); }
+  function entOf(r) { return r.ent || r.title.replace(/^(Onboard|Offboard|Re-map|Rename) /, '').replace(/ to .*$/, ''); }
+  function inclOf(r) {
+    if (r.incl) return r.incl;
+    if (r.kind === 'Onboard') return { from: qOf(r.eff) };
+    if (r.kind === 'Offboard') return { upTo: qStep(qOf(r.eff), -1) };
+    return {};
+  }
+  function inclText(r) {
+    var i = inclOf(r);
+    if (i.from) return 'From ' + i.from;
+    if (i.upTo) { var nx = qStep(i.upTo, 1); return 'Up to ' + i.upTo + ' · not from ' + (/^Q1 /.test(nx) ? nx.slice(3) : nx); }
+    return 'Unchanged';
+  }
+  function impact(r) {
+    var i = inclOf(r), n = entOf(r);
+    if (i.from) return n + (r.par ? ' joins under ' + r.par + ' and' : '') + ' is counted from ' + i.from + '.';
+    if (i.upTo) return n + ' is counted up to ' + i.upTo + ' and not from ' + qStep(i.upTo, 1) + '.';
+    return r.what + '.';
+  }
+
   /* Requests (FR-013): submit → review → approve → close, with rework. */
   var SEED = [
-    { id: 'R-014', kind: 'Onboard', title: 'Onboard Kestrel Nordic AB', sub: 'Sweden · 60% owned · financial control', eff: '1 Oct 2028', what: 'Joins under Kestrel Europe DAC; entity-level disclosures ' + ENT_DRS + ' (46 datapoints) requested; mapping owner to name', status: 'reviewed', fx: { add: 'NORDIC' },
+    { id: 'R-014', kind: 'Onboard', title: 'Onboard Kestrel Nordic AB', ent: 'Kestrel Nordic AB', par: 'Kestrel Europe DAC', sub: 'Sweden · 60% owned · financial control', eff: '1 Oct 2028', incl: { from: 'Q4 FY2028' }, status: 'reviewed', fx: { add: 'NORDIC' },
       hist: [['Submitted', 'Sarah Collins', '2 Oct 2028 10:14', 'Acquisition completed 1 Oct 2028. Share purchase agreement attached.'], ['Reviewed', 'Aisha Khan', '3 Oct 2028 15:02', 'Ownership of 60% checked against the agreement. Financial control, so included at 100%.']] },
-    { id: 'R-011', kind: 'Offboard', title: 'Offboard Kestrel Re Malta Ltd', sub: 'Disposed', eff: '1 Feb 2028', what: 'Deactivated; FY2025–FY2027 data, evidence and reports kept', status: 'closed',
-      hist: [['Submitted', 'Sarah Collins', '20 Jan 2028 09:30', 'Sale completed 31 Jan 2028.'], ['Reviewed', 'Aisha Khan', '24 Jan 2028 11:05', 'Disposal date matches the finance entity list.'], ['Approved', 'Daniel Moore', '28 Jan 2028 16:40', ''], ['Closed', 'Circolis', '1 Feb 2028 00:00', 'Effective date reached. Data requests stopped; history kept.']] }
+    { id: 'R-011', kind: 'Offboard', title: 'Offboard Kestrel Re Malta Ltd', ent: 'Kestrel Re Malta Ltd', sub: 'Disposed', eff: '1 Feb 2028', incl: { upTo: 'Q4 FY2027' }, status: 'closed',
+      hist: [['Submitted', 'Sarah Collins', '20 Jan 2028 09:30', 'Sale completed 31 Jan 2028.'], ['Reviewed', 'Aisha Khan', '24 Jan 2028 11:05', 'Disposal date matches the finance entity list.'], ['Approved', 'Daniel Moore', '28 Jan 2028 16:40', ''], ['Closed', 'Circolis', '1 Feb 2028 00:00', 'Counted up to Q4 FY2027. Data requests stopped; history kept.']] }
   ];
   var reqs = Store.get('entReqs', null) || JSON.parse(JSON.stringify(SEED));
-  if (Store.get('nordicOk', false)) { var r14 = reqs.filter(function (r) { return r.id === 'R-014'; })[0]; if (r14 && r14.status !== 'closed') { r14.status = 'closed'; r14.hist.push(['Approved', 'Daniel Moore', stamp(), ''], ['Closed', 'Circolis', stamp(), 'Hierarchy, disclosure applicability, owners and data requests updated.']); } }
+  if (Store.get('nordicOk', false)) { var r14 = reqs.filter(function (r) { return r.id === 'R-014'; })[0]; if (r14 && r14.status !== 'closed') { r14.status = 'closed'; r14.hist.push(['Approved', 'Daniel Moore', stamp(), ''], ['Closed', 'Circolis', stamp(), 'Structure, owners and data requests updated.']); } }
   function saveReqs() { Store.set('entReqs', reqs); }
   function reqById(id) { return reqs.filter(function (r) { return r.id === id; })[0]; }
   function nextId() { return 'R-0' + (15 + reqs.filter(function (r) { return +r.id.slice(2) >= 15; }).length); }
@@ -276,7 +433,7 @@
     var done = Store.get('ny:org', false);
     st.className = 'badge ' + (done ? 'ok' : 'info'); st.textContent = done ? 'Confirmed for 2029' : 'Carried over from 2028';
     box.innerHTML = '<div class="banner info">' + icon('cal') + '<div class="grow"><strong>Carried over from 2028</strong><p>Entities, hierarchies, owners and the calendar are reused for reporting year 2029. Raise a request for any acquisition, disposal or restructure.</p></div>' +
-      (done ? '<span class="badge ok">Confirmed</span>' : '<button class="btn sm primary" type="button" id="ny-org">Confirm entities for 2029</button>') + '</div>';
+      (done ? '<span class="badge ok">Confirmed</span>' : '<button class="btn sm primary" type="button" data-goto="confirm">Review and confirm</button>') + '</div>';
   }
 
   /* ---------- Entities table (FR-005, FR-011, FR-012, TR-006) ---------- */
@@ -288,9 +445,9 @@
         var sub = !e.parent ? 'Reporting parent' : (e.oldParent ? 'Parent from ' + e.parentEff + ': ' + nameOf(e.parent) + ' · before: ' + nameOf(e.oldParent) : 'Subsidiary');
         if (e.oldName) sub += ' · formerly ' + e.oldName;
         var pend = pendingFor(e.code) ? ' <span class="badge info">Change pending approval</span>' : '';
-        rows.push('<tr><td>' + pad + (e.parent ? '' : '<strong>') + esc(e.name) + (e.parent ? '' : '</strong>') + pend + '<span class="sub">' + sub + '</span></td><td>' + e.country + '</td><td class="mono">' + e.code + '</td><td class="n">' + e.own + '</td>' +
+        rows.push('<tr><td>' + pad + (e.parent ? '' : '<strong>') + esc(e.name) + (e.parent ? '' : '</strong>') + pend + '<span class="sub">' + sub + '</span></td><td>' + e.country + '</td><td class="ind-cell">' + indCell(e.ind) + '</td><td class="mono">' + e.code + '</td><td class="n">' + e.own + '</td>' +
           '<td>' + (e.ru || '<span class="badge warn">Not mapped</span>') + '</td><td>' + (e.owner || '<span class="badge warn">To name</span>') + '</td><td class="num">From ' + e.from + '</td>' +
-          '<td>' + (e.parent ? '<button class="btn sm ghost" type="button" data-manage="' + esc(e.name) + '" data-code="' + e.code + '">Manage</button>' : '') + '</td></tr>');
+          '<td>' + (e.parent ? '<button class="btn sm ghost" type="button" data-manage="' + esc(e.name) + '" data-code="' + e.code + '"' + (UI.can('edit.org') ? '' : ' disabled title="Not part of your role"') + '>Manage</button>' : '') + '</td></tr>');
         walk(e.code, depth + 1);
       });
     }
@@ -299,6 +456,15 @@
     document.getElementById('ent-count').textContent = list.length;
     var inact = allEntities(true).filter(function (e) { return e.inactive; }).length + 1;
     document.getElementById('ent-foot').innerHTML = inact + ' inactive entit' + (inact > 1 ? 'ies are' : 'y is') + ' kept in the <a href="#history" data-go-tab="tab-history">archive</a>. Mapping owner: the person accountable for the entity’s mapping to reporting units and disclosures.';
+  }
+
+  /* Secondary industries (profile): industries on entities that are not a main industry. Read-only; set on each entity. */
+  function renderSec() {
+    var main = Store.get('nace', ['65.12', '66.22']), by = {};
+    allEntities(false).forEach(function (e) { if (e.ind && NACE_BY[e.ind] && main.indexOf(e.ind) < 0) (by[e.ind] = by[e.ind] || []).push(e.name); });
+    var codes = Object.keys(by).sort(), was = document.getElementById('nace-sec-d');
+    document.getElementById('nace-sec').innerHTML = codes.length ? '<details class="nace-sec" id="nace-sec-d"' + (was && was.open ? ' open' : '') + '><summary>+' + codes.length + ' secondary industr' + (codes.length > 1 ? 'ies' : 'y') + '</summary><ul>' +
+      codes.map(function (c) { return '<li><span class="code">' + c + '</span> ' + esc(indName(c)) + '<span class="sub">' + by[c].map(esc).join(', ') + '</span></li>'; }).join('') + '</ul></details>' : '';
   }
 
   /* Tagging exceptions (FR-012 AC-1) */
@@ -319,29 +485,11 @@
   };
   var curH = 'legal';
   function renderH() {
-    var rows = H[curH].map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + (curH === 'rep' && r[0] === 'RU-03 Europe' && Store.get('nordicMapped', false) ? ', Kestrel Nordic AB' : '') + '</td><td class="mono" style="font-size:12px">' + r[2] + '</td><td>' + r[3] + '</td><td class="n">' + UI.fmt(r[4]) + '</td></tr>'; });
-    if (Store.get('nordicOk', false) && !Store.get('nordicMapped', false) && (curH === 'mgmt' || curH === 'rep')) rows.push('<tr><td colspan="4"><span class="badge warn">Not mapped</span> Kestrel Nordic AB has no level in this hierarchy <button class="btn sm" type="button" data-map-nordic>Map to Europe</button></td><td class="n">—</td></tr>');
-    var tot = H[curH].reduce(function (a, r) { return a + r[4]; }, 0);
-    rows.push('<tr class="total"><td colspan="4">Total <span class="badge ok">Reconciles to the group total</span></td><td class="n">' + UI.fmt(tot) + '</td></tr>');
+    var rows = H[curH].map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + (curH === 'rep' && r[0] === 'RU-03 Europe' && Store.get('nordicMapped', false) ? ', Kestrel Nordic AB' : '') + '</td><td class="mono" style="font-size:12px">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; });
+    var gap = Store.get('nordicOk', false) && !Store.get('nordicMapped', false) && (curH === 'mgmt' || curH === 'rep');
+    if (gap) rows.push('<tr><td colspan="4"><span class="badge warn">Not mapped</span> Kestrel Nordic AB has no level in this hierarchy <button class="btn sm" type="button" data-map-nordic>Map to Europe</button></td></tr>');
+    else rows.push('<tr class="total"><td colspan="4">' + allEntities(false).length + ' entities <span class="badge ok">All mapped</span></td></tr>');
     document.getElementById('h-body').innerHTML = rows.join('');
-  }
-  var REC = {
-    em: { unit: 'tCO₂e', v: { KIG01: 6210, KUB10: 10292, KUW11: 1982, KED20: 2300, KIB21: 824, KBX22: 774 } },
-    en: { unit: 'MWh', v: { KIG01: 0, KUB10: 3910, KUW11: 1020, KED20: 1410, KIB21: 590, KBX22: 603 } }
-  };
-  var METHOD = { KIG01: 'Travel booking feed', KBX22: 'Estimate: floor-area share of the landlord bill (serviced office), approved for this entity' };
-  function renderRec() {
-    var m = REC[document.getElementById('rec-metric').value], sum = 0;
-    var rows = allEntities(false).map(function (e) {
-      var v = m.v[e.code];
-      if (v === undefined) return '<tr><td>' + esc(e.name) + '</td><td>' + (e.ru || '—') + '</td><td><span class="badge warn">Data gap</span> requested from ' + e.from + '</td><td class="n">—</td></tr>';
-      sum += v;
-      return '<tr><td>' + esc(e.name) + '</td><td>' + e.ru + '</td><td>' + (METHOD[e.code] || 'Actual data') + '</td><td class="n">' + UI.fmt(v) + '</td></tr>';
-    });
-    rows.push('<tr class="total"><td colspan="3">Sum of entities</td><td class="n">' + UI.fmt(sum) + '</td></tr>');
-    rows.push('<tr><td colspan="3">Consolidation adjustments <span class="sub">None for FY2028 (no intercompany energy or travel recharges)</span></td><td class="n">0</td></tr>');
-    rows.push('<tr class="total"><td colspan="3">Group total, ' + m.unit + ' <span class="badge ok">Reconciles</span></td><td class="n">' + UI.fmt(sum) + '</td></tr>');
-    document.getElementById('rec-body').innerHTML = rows.join('');
   }
   var RV0 = [
     ['v1', '1 Jan 2025', 'Base-year rules for all four hierarchies', '—', 'Aisha Khan', 'Loaded from the finance entity list'],
@@ -365,7 +513,7 @@
     document.getElementById('onb-body').innerHTML = reqs.slice().sort(function (a, b) { return (a.status === 'closed') - (b.status === 'closed'); }).map(function (r) {
       var last = r.hist[r.hist.length - 1];
       var act = r.status === 'reviewed' ? '<button class="btn sm primary" type="button"' + (r.id === 'R-014' ? ' id="onb-ok"' : '') + ' data-rq-quick="' + r.id + '">Approve</button>' : '';
-      return '<tr class="clickable" data-req="' + r.id + '" tabindex="0"><td><strong>' + esc(r.title) + '</strong><span class="sub">' + r.id + ' · ' + esc(r.sub) + '</span></td><td class="num">' + r.eff + '</td><td>' + esc(r.what) + '</td><td>' + last[0] + ' · ' + last[1] + '<span class="sub">' + last[2] + '</span></td><td><span class="badge ' + ST[r.status][0] + '">' + ST[r.status][1] + '</span> ' + act + '</td></tr>';
+      return '<tr class="clickable" data-req="' + r.id + '" tabindex="0"><td><strong>' + esc(r.title) + '</strong><span class="sub">' + r.id + ' · ' + esc(r.sub) + '</span></td><td class="num">' + r.eff + '</td><td>' + esc(inclText(r)) + '</td><td>' + last[0] + ' · ' + last[1] + '<span class="sub">' + last[2] + '</span></td><td><span class="badge ' + ST[r.status][0] + '">' + ST[r.status][1] + '</span> ' + act + '</td></tr>';
     }).join('');
   }
   var NOTE = {
@@ -378,7 +526,8 @@
     var r = reqById(id);
     var hist = '<ul class="hist">' + r.hist.map(function (h) { return '<li><strong>' + h[0] + '</strong><span>' + h[1] + ' · ' + h[2] + '</span>' + (h[3] ? '<span class="c">' + esc(h[3]) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
     var lastRework = r.hist.filter(function (h) { return h[0] === 'Sent back for rework'; }).pop();
-    var body = '<div class="box"><div class="kv"><span>Type</span><span>' + r.kind + '</span></div><div class="kv"><span>Effective</span><span>' + r.eff + '</span></div><div class="kv"><span>What changes on approval</span><span>' + esc(r.what) + '</span></div><div class="kv"><span>Status</span><span>' + ST[r.status][1] + '</span></div></div>' +
+    var body = '<div class="box"><div class="kv"><span>Type</span><span>' + r.kind + '</span></div><div class="kv"><span>Effective</span><span>' + r.eff + '</span></div><div class="kv"><span>Included in reporting</span><span>' + esc(inclText(r)) + '</span></div><div class="kv"><span>Status</span><span>' + ST[r.status][1] + '</span></div></div>' +
+      (r.status !== 'closed' ? '<p id="rq-impact"><strong>On approval:</strong> ' + esc(impact(r)) + '</p>' : '') +
       (r.status === 'rework' && lastRework ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back by ' + lastRework[1] + '</strong><p>' + esc(lastRework[3]) + '</p></div></div>' : '') +
       '<h3>History</h3>' + hist;
     var foot = '<button class="btn" type="button" data-close>Close</button>';
@@ -409,31 +558,33 @@
     if (a === 'review') { r.status = 'reviewed'; r.hist.push(['Reviewed', 'Aisha Khan', t, comment || '']); UI.log('Organisation', 'Reviewed ' + r.id + ' ' + r.title, comment || '', 'Aisha Khan'); UI.toast(r.id + ' reviewed. Daniel Moore is asked to approve.'); }
     if (a === 'approve') {
       r.status = 'closed';
-      r.hist.push(['Approved', 'Daniel Moore', t, comment || ''], ['Closed', 'Circolis', t, 'Hierarchy, disclosure applicability, owners and data requests updated.']);
+      r.hist.push(['Approved', 'Daniel Moore', t, comment || ''], ['Closed', 'Circolis', t, impact(r)]);
       applyFx(r);
-      UI.log('Organisation', 'Approved ' + r.id + ' ' + r.title, 'Effective ' + r.eff + '; hierarchy, applicability, owners and data collection updated', 'Daniel Moore');
-      UI.toast(r.title + ': approved and closed. Hierarchy, disclosures, owners and data requests updated.');
+      UI.log('Organisation', 'Approved ' + r.id + ' ' + r.title, impact(r), 'Daniel Moore');
+      UI.toast('Approved: ' + impact(r));
     }
     saveReqs(); renderAll();
   }
-  function newReq(kind, title, sub, eff, what, f, reason) {
-    var r = { id: nextId(), kind: kind, title: title, sub: sub, eff: eff, what: what, status: 'submitted', fx: f, hist: [['Submitted', D.USER.name, stamp(), reason]] };
+  /* o: { ent, par, incl, reason }. Reason is optional (none asked when adding an entity). */
+  function newReq(kind, title, sub, eff, what, f, o) {
+    o = o || {};
+    var r = { id: nextId(), kind: kind, title: title, ent: o.ent, par: o.par, sub: sub, eff: eff, incl: o.incl, what: what, status: 'submitted', fx: f, hist: [['Submitted', D.USER.name, stamp(), o.reason || '']] };
     reqs.unshift(r); saveReqs();
-    UI.log('Organisation', 'Submitted ' + r.id + ' ' + title, 'Effective ' + eff + '. Reason: ' + reason);
+    UI.log('Organisation', 'Submitted ' + r.id + ' ' + title, (o.incl ? inclText(r) + '. ' : '') + 'Effective ' + eff + (o.reason ? '. Reason: ' + o.reason : ''));
     return r;
   }
 
   /* ---------- Structure over time (FR-026, FR-074) ---------- */
   function renderAsat(v) {
     var nordic = Store.get('nordicOk', false);
-    var t = { '2028': (nordic ? '7 entities. Kestrel Nordic AB is included from 1 Oct 2028.' : '6 entities. Kestrel Nordic AB joins from 1 Oct 2028 once its request is approved.'), '2027': '7 entities. Kestrel Re Malta Ltd still owned.', '2025': '7 entities, including Kestrel Re Malta Ltd. This is the base-year structure.' }[v];
+    var t = { '2028': (nordic ? '7 entities. Kestrel Nordic AB is counted from Q4 FY2028.' : '6 entities. Kestrel Nordic AB is counted from Q4 FY2028 once its request is approved.'), '2027': '7 entities. Kestrel Re Malta Ltd still owned.', '2025': '7 entities, including Kestrel Re Malta Ltd. This is the base-year structure.' }[v];
     document.getElementById('asat-body').innerHTML = '<div class="banner info">' + icon('history') + '<div class="grow"><strong>As at 31 Dec ' + v + '</strong><p>' + t + '</p></div></div>';
   }
   function renderVer() {
     var nordic = Store.get('nordicOk', false);
     var extra = reqs.filter(function (r) { return r.status === 'closed' && +r.id.slice(2) >= 15; }).map(function (r, i) {
       var a = r.hist.filter(function (h) { return h[0] === 'Approved'; })[0];
-      return '<li class="past"><span class="date">' + r.eff + '</span><span class="rail"></span><div class="what"><span class="muted">Update ' + (5 + i) + '</span> <strong>' + esc(r.title) + '</strong><p>' + (a ? 'Approved by ' + a[1] + ', ' + a[2] + '. ' : '') + 'Reason: ' + esc(r.hist[0][3]) + '</p></div></li>';
+      return '<li class="past"><span class="date">' + r.eff + '</span><span class="rail"></span><div class="what"><span class="muted">Update ' + (5 + i) + '</span> <strong>' + esc(r.title) + '</strong><p>' + (a ? 'Approved by ' + a[1] + ', ' + a[2] + '. ' : '') + esc(inclText(r)) + '.' + (r.hist[0][3] ? ' Reason: ' + esc(r.hist[0][3]) : '') + '</p></div></li>';
     }).reverse().join('');
     document.getElementById('ver-line').innerHTML = extra +
       '<li class="past"><span class="date">1 Oct 2028</span><span class="rail"></span><div class="what"><span class="muted">Update 4</span> <strong>Kestrel Nordic AB acquired (60%)</strong><p>' + (nordic ? 'Approved by Daniel Moore. In force. The FY2028 calculation (run 12 Feb 2029) used update 3: re-run it to include this entity.' : 'Request R-014 waiting for approval. Not yet in force.') + '</p></div></li>' +
@@ -443,7 +594,10 @@
   }
   function renderArch() {
     var rows = ['<tr><td><strong>Kestrel Re Malta Ltd</strong><span class="sub">Entity · Malta · KRM30</span></td><td class="num">1 Feb 2028</td><td>FY2025–FY2027 data, evidence and reports, read-only</td></tr>'];
-    allEntities(true).filter(function (e) { return e.inactive; }).forEach(function (e) { rows.push('<tr><td><strong>' + esc(e.name) + '</strong><span class="sub">Entity · ' + e.country + ' · ' + e.code + ' · deactivated</span></td><td class="num">' + e.inactive + '</td><td>All data, evidence and reports before ' + e.inactive + ', read-only. No new data requests.</td></tr>'); });
+    allEntities(true).filter(function (e) { return e.inactive; }).forEach(function (e) {
+      var rq = reqs.filter(function (r) { return r.fx && r.fx.deactivate === e.code; })[0], upTo = rq ? inclOf(rq).upTo : '';
+      rows.push('<tr><td><strong>' + esc(e.name) + '</strong><span class="sub">Entity · ' + e.country + ' · ' + e.code + ' · deactivated</span></td><td class="num">' + e.inactive + '</td><td>' + (upTo ? 'Data, evidence and reports up to ' + upTo : 'All data, evidence and reports before ' + e.inactive) + ', read-only. No new data requests.</td></tr>');
+    });
     rows.push('<tr><td><strong>James Hart</strong><span class="sub">User · former facilities manager</span></td><td class="num">30 Sep 2028</td><td>214 audit log entries and 38 submissions, still shown under his name. Cannot sign in.</td></tr>');
     document.getElementById('arch-body').innerHTML = rows.join('');
   }
@@ -452,29 +606,47 @@
   var Y = NEW ? 1 : 0;
   function yr(s) { var p = s.split(' '); return p[0] + ' ' + p[1] + ' ' + (+p[2] + Y); }
   var FY = NEW ? 'FY2029' : 'FY2028';
+  /* Reporting milestones. The DMA and report-draft milestones are section milestones now (Responsibilities, with their
+     approver), so they are not listed here twice. Keys "due" and "approve" are also read by the Regulation hub. */
   var MS = [
-    ['dma', 'DMA completed and approved', yr('15 Jan 2029'), 'DMA committee', [-14]],
-    ['due', 'Data due', yr('28 Feb 2029'), 'Data owners and contributors', [-14, -3, 1, 7]],
+    ['due', 'Data due', yr('28 Feb 2029'), 'Preparers and contributors', [-14, -3, 1, 7]],
     ['review', 'Datapoint approvals complete', yr('21 Mar 2029'), 'Approvers', [-7]],
-    ['draft', 'Report draft due', yr('15 Apr 2029'), 'Sarah Collins', [-7]],
     ['approve', 'Statement approved by the board', yr('30 Apr 2029'), 'Daniel Moore', [-14]],
     ['publish', 'Sustainability statement published', yr('30 Jun 2029'), 'Sarah Collins', [-14]],
     ['close', 'Close: period locked', yr('31 Jul 2029'), 'Sarah Collins', [-7]]
   ];
+  var SEC_REM = [-14, -3];
   function calChanges() {
     var list = Store.get('calChanges', []);
     if (!list.length && Store.get('calMoved', false) && !NEW) list = [{ fy: 'FY2028', ms: 'due', from: '28 Feb 2029', to: '7 Mar 2029', by: 'Sarah Collins', at: D.TENANT.today, reason: 'Recorded before change history was kept.' }];
     return list.filter(function (c) { return c.fy === FY; });
   }
-  function msDate(k) { var m = MS.filter(function (x) { return x[0] === k; })[0], ch = calChanges().filter(function (c) { return c.ms === k; }); return ch.length ? ch[ch.length - 1].to : m[2]; }
+  /* Section milestones use keys "sec:<section key>" in calChanges; the current dates are mirrored to Store "secDue". */
+  var SEC_DUE0 = {}; D.SECTIONS.forEach(function (s) { SEC_DUE0[s.key] = yr(s.due); });
+  function msDate(k) {
+    var ch = calChanges().filter(function (c) { return c.ms === k; });
+    if (ch.length) return ch[ch.length - 1].to;
+    if (k.indexOf('sec:') === 0) return SEC_DUE0[k.slice(4)];
+    var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[2] : '';
+  }
+  function msLabel(k) {
+    if (k.indexOf('sec:') === 0) { var s = D.SECTIONS.filter(function (x) { return x.key === k.slice(4); })[0]; return s ? s.name + ' (section)' : k; }
+    var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[1] : k;
+  }
   function remText(o) { return o.map(function (n) { return n < 0 ? (-n) + ' days before' : n + ' day' + (n > 1 ? 's' : '') + ' after'; }).join(', '); }
   function renderCal() {
     var ch = calChanges();
     document.getElementById('ms-title').textContent = 'Milestones · ' + FY + (NEW ? ' (carried over, dates moved one year)' : '');
-    document.getElementById('ms-body').innerHTML = MS.map(function (m) {
-      var mine = ch.filter(function (c) { return c.ms === m[0]; }), cur = msDate(m[0]);
+    var rows = secs().map(function (s) { return { k: 'sec:' + s.key, name: s.name, sec: s, rem: SEC_REM }; })
+      .concat(MS.map(function (m) { return { k: m[0], name: m[1], owner: m[3], rem: m[4] }; }));
+    rows.forEach(function (r) { r.d = msDate(r.k); });
+    rows.sort(function (a, b) { return pd(a.d) - pd(b.d); });
+    document.getElementById('ms-body').innerHTML = rows.map(function (r) {
+      var mine = ch.filter(function (c) { return c.ms === r.k; }), cur = r.d;
       var d = mine.length ? '<span class="diff"><del>' + mine[mine.length - 1].from + '</del> <ins>' + cur + '</ins></span>' : cur;
-      return '<tr><td><strong>' + m[1] + '</strong></td><td class="num">' + d + '</td><td>' + m[3] + '</td><td>' + remText(m[4]) + '</td><td>' + (mine.length ? (mine.length + 1) + ' · ' + mine[mine.length - 1].by : '1') + '</td></tr>';
+      var name = r.sec ? '<span class="ms-dot" style="--tone:var(--' + r.sec.tone + ')"></span><strong>' + esc(r.name) + '</strong><span class="sub">Section · approved and frozen by its approver</span>' : '<strong>' + r.name + '</strong>';
+      var owner = r.sec ? (r.sec.approver ? '<span class="who-inline">' + UI.avatar(r.sec.approver, 'sm') + esc(r.sec.approver) + '</span>' : '<span class="badge warn">To name</span>') : r.owner;
+      return '<tr><td>' + name + '</td><td class="num">' + d + '</td><td>' + owner + '</td><td>' + remText(r.rem) + '</td><td>' + (mine.length ? (mine.length + 1) + ' · ' + mine[mine.length - 1].by : '1') + '</td></tr>';
     }).join('');
     var due = msDate('due');
     document.getElementById('cal-preview').innerHTML = '<div class="list">' +
@@ -486,96 +658,266 @@
       var on = addDays(due, o), sent = pd(on) <= TODAY;
       return '<div class="list-item"><span class="ic-box">' + icon(o < 0 ? 'bell' : 'alert') + '</span><div class="grow"><strong>' + (o < 0 ? 'Reminder, ' + (-o) + ' days before' : 'Overdue notice, ' + o + ' day' + (o > 1 ? 's' : '') + ' after') + '</strong><p>' + on + ' · to every owner with open requests</p></div><span class="badge' + (sent ? ' ok">Sent' : '">Scheduled') + '</span></div>';
     }).join('');
-    document.getElementById('cal-hist').innerHTML = ch.length ? ch.slice().reverse().map(function (c) { var m = MS.filter(function (x) { return x[0] === c.ms; })[0]; return '<li><strong>' + m[1] + ': ' + c.from + ' → ' + c.to + '</strong><span>' + c.by + ' · ' + c.at + '</span><span class="c">Reason: ' + esc(c.reason) + '</span></li>'; }).join('') : '<li><span class="c">No changes yet.</span></li>';
-    document.getElementById('cal-body').innerHTML =
-      '<tr' + (NEW ? ' class="dim"' : '') + '><td><strong>FY2028</strong></td><td>1 Jan 2028</td><td>31 Dec 2028</td><td>' + (NEW ? '<span class="badge info">In progress</span>' : '<span class="badge info">In progress · current</span>') + '</td></tr>' +
-      '<tr><td>FY2028 Q4 (quarterly energy)</td><td>1 Oct 2028</td><td>31 Dec 2028</td><td><span class="badge ok">Closed 31 Jan 2029</span></td></tr>' +
-      '<tr><td><strong>FY2029</strong></td><td>1 Jan 2029</td><td>31 Dec 2029</td><td>' + (NEW ? '<span class="badge">Not started · current</span>' : '<span class="badge">Not started</span>') + '</td></tr>' +
-      '<tr class="dim"><td>FY2027 (comparatives)</td><td>1 Jan 2027</td><td>31 Dec 2027</td><td><span class="badge">Locked</span></td></tr>';
+    document.getElementById('cal-hist').innerHTML = ch.length ? ch.slice().reverse().map(function (c) { return '<li><strong>' + esc(msLabel(c.ms)) + ': ' + c.from + ' → ' + c.to + '</strong><span>' + c.by + ' · ' + c.at + '</span><span class="c">Reason: ' + esc(c.reason) + '</span></li>'; }).join('') : '<li><span class="c">No changes yet.</span></li>';
   }
 
-  /* Past reports (Flavia #39): uploaded PDFs from years before Circolis, read-only */
+  /* Reporting history (Flavia #39): past report PDFs, read-only; historical summary data from the Excel template for year-on-year comparison */
   function renderPast() {
-    var rows = [['FY2027', 'Kestrel_Sustainability_Report_2027.pdf', '28 Jun 2028', 'Uploaded by Sarah Collins']].concat(Store.get('pastReports', []));
+    var rows = [['FY2027', 'Kestrel_Sustainability_Report_2027.pdf', '28 Jun 2028', 'Uploaded by Sarah Collins']].concat(Store.get('pastReports', []), Store.get('pastData', []));
     document.getElementById('past-body').innerHTML = rows.map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td><a href="evidence.html">' + esc(r[1]) + '</a></td><td class="num">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('');
   }
 
-  /* ---------- Users and mapping (FR-011) ---------- */
-  var USERS = [
-    ['Sarah Collins', 'sarah.collins@kestrel-demo.co.uk', 'Admin, DMA committee', ['KIG01'], ['ESRS 2'], 'Active', ['DMA', 'Report drafting and export']],
-    ['Aisha Khan', 'aisha.khan@kestrel-demo.co.uk', 'Reviewer', ['All'], ['All'], 'Active'],
-    ['Daniel Moore', 'daniel.moore@kestrel-demo.co.uk', 'Approver, DMA committee', ['All'], ['E1-9'], 'Active', ['DMA', 'Report drafting and export']],
-    ['Tom Reid', 'tom.reid@kestrel-demo.co.uk', 'Data owner (E1)', ['KUB10', 'KUW11'], ['E1-5', 'E1-6'], 'Active'],
-    ['Priya Shah', 'priya.shah@kestrel-demo.co.uk', 'Data owner (S1)', ['All'], ['S1-6', 'S1-13', 'S1-14'], 'Active'],
-    ['Leah Grant', 'leah.grant@kestrel-demo.co.uk', 'Data owner (S4, G1)', ['All'], ['S4-5', 'G1-3', 'G1-4'], 'Active'],
-    ['Marta López', 'marta.lopez@kestrel-iberia.es', 'Contributor', ['KIB21'], ['E1-5', 'E1-6', 'G1-3'], 'Active'],
-    ['Lucía Ortega', 'lucia.ortega@kestrel-iberia.es', 'Contributor', ['KIB21'], ['S1-6', 'S1-13'], 'Active'],
-    ['Niamh Byrne', 'niamh.byrne@kestrel-europe.ie', 'Contributor', ['KED20', 'KBX22'], ['E1-5', 'E1-6', 'S1-13', 'S4-5'], 'Invited'],
-    ['Assurance provider', 'External, read-only', 'Auditor', ['All'], ['All'], 'Not invited']
-  ];
-  /* Edits made in the Edit drawer (role, companies, disclosures, status), kept per person. */
-  (function applyUserEdits() {
-    var ed = Store.get('userEdits', {});
-    USERS.forEach(function (u) { var x = ed[u[0]]; if (!x) return; u[2] = x.role; u[3] = x.ents; u[4] = x.drs; u[5] = x.status; });
-  })();
-  function drName(code) { for (var i = 0; i < D.STDS.length; i++) for (var j = 0; j < D.STDS[i].drs.length; j++) if (D.STDS[i].drs[j][0] === code) return D.STDS[i].drs[j][1]; return ''; }
-  function userDrs(i) { var extra = Store.get('userMap', {})[USERS[i][0]] || []; return USERS[i][4].concat(extra); }
-  /* Reporting sections shown per person: DMA, ESRS 2, topic codes, report drafting and export. Disclosure-level mapping stays behind “See as”. */
-  function sections(i) {
-    var u = USERS[i], drs = userDrs(i), out = (u[6] || []).filter(function (x) { return x === 'DMA'; });
-    if (drs[0] === 'All') return u[2] === 'Auditor' ? 'All sections, read-only' : 'All sections';
-    drs.forEach(function (d) { var t = /^ESRS 2/.test(d) ? 'ESRS 2' : d.split('-')[0]; if (out.indexOf(t) < 0) out.push(t); });
-    (u[6] || []).forEach(function (x) { if (out.indexOf(x) < 0) out.push(x); });
-    return out.join(', ');
+  /* ---------- Responsibilities (FFD v1.8 R1 and FR-046; 30 Nov call) ----------
+     Each section (milestone) has one approver who approves and freezes it; the DMA and the report draft also have a
+     preparer, so the DMA has both before step 2 starts. Preparers for ESRS 2, E, S and G are set per disclosure in step 3.
+     Store: secApprovers {key: name}, secPreparers {key: name} (read by UI.sections() on every page), secDue {key: date},
+     secOpen [key:ap|pr] (slots Circolis left unnamed at onboarding, blank demo only). Only the administrator changes them. */
+  var ADMIN = UI.can('edit.org');
+  var SEC_MARK = { DMA: 'D', 'ESRS 2': '2', E: 'E', S: 'S', G: 'G', Report: 'R' };
+  var SEC_SUB = { DMA: 'Before step 2 starts', 'ESRS 2': 'General disclosures', E: 'E1 to E5', S: 'S1 to S4', G: 'G1', Report: 'Freezes the statement' };
+  function orgDone() { return NEW ? Store.get('ny:org', false) : UI.stepDone('org'); }
+  function openSlots() {
+    var o = Store.get('secOpen', null);
+    if (o === null) o = UI.isBlank() && !Store.get('setupDone', false) ? ['G:ap', 'Report:pr'] : [];
+    return o;
   }
-  function entNames(codes) { return codes[0] === 'All' ? 'Whole group' : codes.map(function (c) { return nameOf(c).replace('Kestrel ', ''); }).join(', '); }
-  function renderUsers() {
-    document.getElementById('user-body').innerHTML = USERS.map(function (u, i) {
-      var st = u[5] === 'Active' ? 'ok' : u[5] === 'Invited' ? 'info' : '';
-      return '<tr><td><strong>' + u[0] + '</strong><span class="sub">' + u[1] + '</span></td><td>' + u[2] + '</td><td>' + entNames(u[3]) + '</td><td>' + sections(i) + '</td><td><span class="badge ' + st + '">' + u[5] + '</span></td><td class="n" style="white-space:nowrap">' + (u[2] === 'Contributor' || /Data owner/.test(u[2]) ? '<button class="btn sm ghost" type="button" data-preview="' + i + '">See as</button>' : '') + '<button class="btn sm" type="button" data-uedit="' + i + '">Edit</button></td></tr>';
-    }).join('');
-  }
-  /* Edit a person (FR-011, FR-050): role, companies, reporting sections and status. Done by the workspace administrator; logged. */
-  var ROLE_LIST = ['Admin', 'Reviewer', 'Approver', 'Data owner', 'Contributor', 'Auditor (read-only)'];
-  function openUserEdit(i) {
-    var u = USERS[i], drs = userDrs(i), allD = drs[0] === 'All', allE = u[3][0] === 'All';
-    var roles = ROLE_LIST.indexOf(u[2]) < 0 ? [u[2]].concat(ROLE_LIST) : ROLE_LIST;
-    var mat = {}; D.TOPICS.forEach(function (t) { var sc = D.score(t.p); mat[t.code] = !!(sc && sc.mat); });
-    var stds = D.STDS.filter(function (x) { return x.always || mat[x.code]; });
-    var ents = allEntities(false).map(function (en) { return '<label class="ue-chk"><input type="checkbox" data-ue-ent value="' + en.code + '"' + (!allE && u[3].indexOf(en.code) >= 0 ? ' checked' : '') + (allE ? ' disabled' : '') + '> ' + esc(en.name) + ' <span class="code">' + en.code + '</span></label>'; }).join('');
-    var drHtml = stds.map(function (x) {
-      var codes = x.drs.map(function (d) { return d[0]; }), n = codes.filter(function (c) { return drs.indexOf(c) >= 0; }).length + (drs.indexOf(x.code) >= 0 ? codes.length : 0);
-      return '<details class="ue-std"' + (n ? ' open' : '') + '><summary>' + x.code + ' ' + esc(x.name) + (n ? ' <span class="badge info">' + Math.min(n, codes.length) + '</span>' : '') + '</summary><div class="ue-grid">' +
-        x.drs.map(function (d) { var on = drs.indexOf(d[0]) >= 0 || drs.indexOf(x.code) >= 0; return '<label class="ue-chk"><input type="checkbox" data-ue-dr value="' + d[0] + '"' + (on && !allD ? ' checked' : '') + (allD ? ' disabled' : '') + '> <span class="code">' + d[0] + '</span> ' + esc(d[1]) + '</label>'; }).join('') + '</div></details>';
-    }).join('');
-    UI.openDrawer({
-      eyebrow: 'Users and their mapping · edited by the workspace administrator', title: 'Edit ' + u[0], sub: u[1], wide: true,
-      body: '<style>.ue-chk{display:flex;gap:8px;align-items:center;font-size:13px;padding:3px 0}.ue-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 16px;padding:4px 0 8px 4px}.ue-std summary{cursor:pointer;font-weight:600;font-size:13px;padding:6px 0}.ue-box{border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-height:260px;overflow:auto}</style>' +
-        '<div class="form-grid"><div class="field"><label for="ue-role">Role</label><select class="select" id="ue-role">' + roles.map(function (r) { return '<option' + (r === u[2] ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label for="ue-status">Status</label><select class="select" id="ue-status">' + ['Active', 'Invited', 'Not invited', 'Suspended'].map(function (x) { return '<option' + (x === u[5] ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div></div>' +
-        '<h3 style="margin:16px 0 6px">Companies</h3><label class="ue-chk"><input type="checkbox" id="ue-ent-all"' + (allE ? ' checked' : '') + '> Whole group</label><div class="ue-box" id="ue-ents">' + ents + '</div>' +
-        '<h3 style="margin:16px 0 6px">Reporting sections</h3><label class="ue-chk"><input type="checkbox" id="ue-dr-all"' + (allD ? ' checked' : '') + '> All sections</label><div class="ue-box" id="ue-drs">' + drHtml + '</div>' +
-        '<p class="muted" style="font-size:12px;margin-top:10px">Changes apply straight away and are recorded in the audit trail. Suspending a person keeps their history.</p>',
-      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-usave="' + i + '">Save changes</button>'
+  function secs() {
+    var open = openSlots();
+    return UI.sections().map(function (s) {
+      return Object.assign({}, s, { due: msDate('sec:' + s.key), hasPrep: s.key === 'DMA' || s.key === 'Report',
+        approver: open.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, preparer: open.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer });
     });
   }
-  function openPreview(i) {
-    var u = USERS[i], drs = userDrs(i), ents = u[3][0] === 'All' ? ['KIG01'] : u[3];
-    var grant = ['S1-14', 'S1-16', 'S4-5', 'G1-4'].filter(function (c) { return drs.indexOf(c) < 0; });
-    UI.openDrawer({
-      eyebrow: 'Data collection · seen as ' + u[0], title: 'What ' + u[0].split(' ')[0] + ' sees', sub: entNames(u[3]) + '. Nothing outside this mapping is visible.', wide: true,
-      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Disclosure</th><th>Due</th></tr></thead><tbody>' +
-        ents.map(function (c) { return drs.map(function (d) { return '<tr><td>' + esc(nameOf(c)) + '</td><td><span class="code">' + d + '</span> ' + drName(d) + '</td><td class="num">' + msDate('due') + '</td></tr>'; }).join(''); }).join('') +
-        '</tbody></table></div>' +
-        (grant.length ? '<div class="field"><label for="grant-dr">Grant access to another disclosure</label><div class="row"><select class="select" id="grant-dr" style="max-width:280px">' + grant.map(function (c) { return '<option value="' + c + '">' + c + ' ' + drName(c) + '</option>'; }).join('') + '</select><button class="btn sm primary" type="button" data-grant="' + i + '">Save mapping</button></div></div>' : ''),
-      foot: '<button class="btn" type="button" data-close>Close</button>'
-    });
+  function secByKey(k) { return secs().filter(function (s) { return s.key === k; })[0]; }
+  function gapList() {
+    var g = [];
+    secs().forEach(function (s) { if (!s.approver) g.push({ s: s, kind: 'ap', t: s.name + ' has no approver' }); if (s.hasPrep && !s.preparer) g.push({ s: s, kind: 'pr', t: s.name + ' has no preparer' }); });
+    return g;
+  }
+  function adminName() { var a = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'Ad'; }); })[0]; return a ? a.name : 'The platform administrator'; }
+  function first(n) { return String(n).split(' ')[0]; }
+  function rel(d) { var n = Math.round((pd(d) - TODAY) / 864e5); return n > 1 ? 'in ' + n + ' days' : n === 1 ? 'tomorrow' : n === 0 ? 'today' : 'passed'; }
+
+  function slot(kind, s) {
+    var name = kind === 'ap' ? s.approver : s.preparer, p = name ? UI.person(name) : null, lbl = kind === 'ap' ? 'Approves' : 'Prepares';
+    var inner = p ? UI.avatar(p) + '<span class="who-n"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span>'
+      : '<span class="av-empty">' + icon('plus', 'sm') + '</span><span class="who-n"><strong>To name</strong><small>Needed to confirm</small></span>';
+    var el = ADMIN ? '<button type="button" class="av-pick" data-pick="' + kind + '" data-sec="' + esc(s.key) + '" aria-haspopup="listbox" aria-label="' + lbl + ' ' + esc(s.name) + ': ' + esc(name || 'not named') + '. Change">' + inner + '<span class="chev">▾</span></button>'
+      : '<div class="av-pick ro">' + inner + '</div>';
+    return '<div class="slot' + (p ? '' : ' gap') + '" data-slot="' + kind + '"><span class="slot-l">' + lbl + '</span>' + el + '</div>';
+  }
+  function secCard(s, i) {
+    var me = UI.me().name, a = s.approver === me, p = s.preparer === me;
+    var you = a || p ? '<span class="you-tag">' + (a && p ? 'You' : a ? 'You approve' : 'You prepare') + '</span>' : '';
+    var dueEl = ADMIN ? '<button type="button" class="due-pick" data-due="' + esc(s.key) + '" aria-label="Due date ' + esc(s.name) + ': ' + s.due + '. Change">' + icon('cal', 'sm') + '<span>' + s.due + '</span></button>' : '<span class="due-pick ro">' + icon('cal', 'sm') + '<span>' + s.due + '</span></span>';
+    return '<article class="sec-card' + (a || p ? ' mine' : '') + (gapOf(s) ? ' has-gap' : '') + '" style="--i:' + i + ';--tone:var(--' + s.tone + ');--tone-soft:var(--' + s.tone + '-soft)" data-card="' + esc(s.key) + '">' +
+      '<header><span class="sec-mark">' + SEC_MARK[s.key] + '</span><div class="grow"><strong>' + esc(s.name) + '</strong><small>' + SEC_SUB[s.key] + '</small></div>' + you + '</header>' +
+      slot('ap', s) + (s.hasPrep ? slot('pr', s) : '<div class="slot"><span class="slot-l">Prepares</span><span class="slot-note">Per disclosure, in step 3</span></div>') +
+      '<div class="slot"><span class="slot-l">Due</span>' + dueEl + '<span class="slot-note">' + rel(s.due) + '</span></div>' +
+      '<p class="sec-note" role="status" hidden></p></article>';
+  }
+  var respDrawn = false;
+  function gapOf(s) { return !s.approver || (s.hasPrep && !s.preparer); }
+  function renderResp(flashKey, flashSlot) {
+    var list = secs(), gaps = gapList(), me = UI.me().name;
+    var nAp = list.filter(function (s) { return s.approver; }).length, nPr = list.filter(function (s) { return s.hasPrep && s.preparer; }).length;
+    var mineA = list.filter(function (s) { return s.approver === me; }).map(function (s) { return s.name; }), mineP = list.filter(function (s) { return s.preparer === me; }).map(function (s) { return s.name; });
+    var you = mineA.length || mineP.length
+      ? (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '') + (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '')
+      : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name people here. Administrators do not prepare or approve.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
+    var lead = ADMIN
+      ? '<div class="resp-count"><span class="big">' + nAp + '<small>/6</small></span><span>approvers</span><span class="big">' + nPr + '<small>/2</small></span><span>preparers</span></div>' +
+        (gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'All named</span>')
+      : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only · ' + esc(adminName()) + ' names section approvers</span>';
+    document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + you + '</div><div class="resp-lead">' + lead + '</div>';
+    var grid = document.getElementById('resp-grid');
+    grid.innerHTML = list.map(secCard).join('');
+    if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
+    respDrawn = true;
+    if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
+    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' to name' : '6'; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain');
+  }
+  function cardEl(k) { return document.querySelector('.sec-card[data-card="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); }
+  function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function note(card, html) { var n = card && card.querySelector('.sec-note'); if (!n) return; n.innerHTML = html; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 6000); }
+
+  /* Popover: an avatar list or a date, anchored to the button that opened it */
+  var pop = null;
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function openPop(anchor, html, ctx) {
+    closePop();
+    pop = document.createElement('div'); pop.className = 'org-pop'; pop.setAttribute('role', 'dialog'); pop.innerHTML = html;
+    Object.keys(ctx).forEach(function (k) { pop.setAttribute('data-' + k, ctx[k]); });
+    document.body.appendChild(pop);
+    var r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(r.left, vw - w - 8)), top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    pop.style.left = (left + window.scrollX) + 'px'; pop.style.top = (top + window.scrollY) + 'px';
+    var f = pop.querySelector('[data-pop-focus]'); if (f) f.focus();
+  }
+  /* Who may hold a section role: not Viewer access (Reviewer, external assurance). */
+  function blockedWhy(p) {
+    var rs = UI.rolesOf(p).map(function (r) { return r.r; });
+    // One-Pagers rev 1 Dec (FR-050): an administrator may also hold C, P or Ap; Viewer access (R, As) may not.
+    if (rs.indexOf('R') >= 0) return 'Reviewer: read-only';
+    if (rs.indexOf('As') >= 0) return 'External assurance: read-only';
+    return '';
+  }
+  /* Same-section clash: an approver cannot also prepare in that section (nobody approves their own work). */
+  function clashWhy(kind, s, p) {
+    if (kind === 'ap') {
+      if (s.preparer === p.name) return first(p.name) + ' prepares ' + s.name + ', so cannot approve it.';
+      var prep = UI.rolesOf(p).filter(function (r) { return r.r === 'P'; })[0], hit = prep && (s.stds || []).filter(function (c) { return prep.on.indexOf(c) >= 0; });
+      if (hit && hit.length) return first(p.name) + ' prepares ' + hit.join(', ') + ' in ' + s.name + ', so cannot approve it.';
+    } else if (s.approver === p.name) return first(p.name) + ' approves ' + s.name + ', so cannot prepare it.';
+    return '';
+  }
+  function pickHtml(kind, key) {
+    var s = secByKey(key), cur = kind === 'ap' ? s.approver : s.preparer;
+    var list = D.PEOPLE.map(function (p) { return { p: p, why: blockedWhy(p), clash: clashWhy(kind, s, p), work: UI.rolesOf(p).some(function (r) { return r.r === 'P' || r.r === 'Ap'; }) }; });
+    list.sort(function (a, b) { return (b.p.name === cur) - (a.p.name === cur) || (!!a.why) - (!!b.why) || b.work - a.work || a.p.name.localeCompare(b.p.name); });
+    return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>' + (kind === 'ap' ? 'Approver' : 'Preparer') + ' · ' + esc(s.name) + '</div>' +
+      '<label class="sr" for="pop-q">Find a person</label><input class="input pop-q" id="pop-q" data-pop-focus placeholder="Find a person" autocomplete="off">' +
+      '<div class="pop-items" role="listbox">' + list.map(function (x, i) {
+        var on = x.p.name === cur;
+        return '<button type="button" role="option" aria-selected="' + on + '" class="pop-item' + (on ? ' on' : '') + (x.clash ? ' clash' : '') + '" style="--i:' + i + '" data-choose="' + x.p.id + '"' + (x.why ? ' disabled' : '') + ' data-n="' + esc((x.p.name + ' ' + x.p.title).toLowerCase()) + '">' +
+          UI.avatar(x.p, 'sm') + '<span class="grow"><strong>' + esc(x.p.name) + '</strong><small>' + esc(x.why || (x.clash ? x.clash.replace(/, so .*$/, '') : x.p.title)) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
+      }).join('') + '</div>';
+  }
+  function choose(kind, key, pid) {
+    var p = UI.person(pid), s = secByKey(key), card = cardEl(key), cl = clashWhy(kind, s, p);
+    closePop();
+    if (cl) { note(card, icon('alert', 'sm') + esc(cl) + ' Nobody approves their own work.'); shake(card); return; }
+    var prev = kind === 'ap' ? s.approver : s.preparer, role = kind === 'ap' ? 'approver' : 'preparer';
+    if (prev === p.name) return;
+    var k = kind === 'ap' ? 'secApprovers' : 'secPreparers', m = Store.get(k, {}); m[key] = p.name; Store.set(k, m);
+    Store.set('secOpen', openSlots().filter(function (x) { return x !== key + ':' + kind; }));
+    UI.log('Organisation', 'Named ' + p.name + ' ' + role + ' of ' + s.name, (prev ? 'Was ' + prev : 'Not named before') + '. Due ' + s.due + '.');
+    UI.notify(p.name, 'You are now the ' + role + ' of <strong>' + esc(s.name) + '</strong>, due ' + s.due + '.', kind === 'ap' ? 'company.html#resp' : (key === 'DMA' ? 'dma.html' : 'report.html'));
+    if (prev) UI.notify(prev, esc(p.name) + ' is now the ' + role + ' of ' + esc(s.name) + ' in your place.', 'company.html#resp');
+    UI.toast(p.name + ' now ' + (kind === 'ap' ? 'approves' : 'prepares') + ' ' + s.name + '. ' + first(p.name) + ' is notified.');
+    refresh(); renderResp(key, kind); UI.rebuild();
+  }
+  function isoOf(s) { var d = pd(s); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fromIso(v) { var p = v.split('-'); return fd(new Date(+p[0], +p[1] - 1, +p[2])); }
+  function dueHtml(key) {
+    var s = secByKey(key);
+    return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>Due · ' + esc(s.name) + '</div>' +
+      '<label class="sr" for="pop-date">Due date</label><input class="input" type="date" id="pop-date" data-pop-focus value="' + isoOf(s.due) + '">' +
+      '<div class="row pop-shift"><button type="button" class="chip" data-shift="-7">−1 week</button><button type="button" class="chip" data-shift="7">+1 week</button></div>' +
+      '<p class="pop-hint">Reminders go ' + remText(SEC_REM) + '.</p><button type="button" class="btn sm primary" data-due-save>Set date</button>';
+  }
+  function setDue(key, nd, reason) {
+    var s = secByKey(key), prev = s.due;
+    if (nd === prev) return;
+    var list = Store.get('calChanges', []); list.push({ fy: FY, ms: 'sec:' + key, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: reason || 'Set with the section approvers' }); Store.set('calChanges', list);
+    var sd = Store.get('secDue', {}); sd[key] = nd; Store.set('secDue', sd);
+    UI.log('Organisation', 'Changed the ' + s.name + ' due date (' + FY + ')', prev + ' → ' + nd + (reason ? '. Reason: ' + reason : ''));
+    UI.notify([s.approver, s.preparer].filter(Boolean), '<strong>' + esc(s.name) + '</strong> is now due ' + nd + ' (was ' + prev + ').', 'company.html#calendar');
+    UI.toast(s.name + ' due ' + nd + '. ' + [s.approver, s.preparer].filter(Boolean).map(first).join(' and ') + ' notified.');
   }
 
-  function renderAll() { renderNy(); renderEnt(); renderTags(); renderH(); renderRec(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderUsers(); renderAsat(document.getElementById('asat').value); }
+  /* ---------- Confirm (step 1 done) ---------- */
+  function confirmInfo() { return Store.get(NEW ? 'ny:orgConfirmed' : 'orgConfirmed', null); }
+  function renderConfirm(fresh) {
+    var done = orgDone(), gaps = gapList(), ents = allEntities(false), pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length;
+    var list = secs(), cal = list.map(function (s) { return s.due; }).concat(MS.map(function (m) { return msDate(m[0]); })).sort(function (a, b) { return pd(a) - pd(b); });
+    function row(ok, ic, title, sub, go) {
+      return '<div class="chk-row' + (ok ? ' ok' : ' warn') + '"><span class="chk-ic">' + icon(ok ? 'check' : 'alert', 'sm') + '</span><span class="ic-soft">' + icon(ic, 'sm') + '</span><div class="grow"><strong>' + title + '</strong><p>' + sub + '</p></div>' + (go ? '<button type="button" class="btn sm ghost" data-goto="' + go + '">' + (ok || !ADMIN ? 'View' : 'Fix') + '</button>' : '') + '</div>';
+    }
+    var people = D.PEOPLE.length;
+    var rows = row(nace > 0, 'building', 'Group profile', nace ? 'Parent company, ' + nace + ' main industr' + (nace > 1 ? 'ies' : 'y') + ' (NACE), currency' : 'Choose the main industry (NACE)', 'group') +
+      row(true, 'tree', ents.length + ' entities · financial control', pend ? pend + ' change request' + (pend > 1 ? 's' : '') + ' waiting for approval; this does not block' : 'No change waiting', 'ent') +
+      row(true, 'cal', 'Calendar · ' + cal[0] + ' to ' + cal[cal.length - 1], '6 section milestones and ' + MS.length + ' reporting milestones, with reminders', 'cal:calendar') +
+      row(!gaps.length, 'users', gaps.length ? gaps.length + ' responsibilit' + (gaps.length > 1 ? 'ies' : 'y') + ' to name' : '6 section approvers · DMA and report preparers', gaps.length ? gaps.map(function (g) { return esc(g.t); }).join(' · ') : 'Each named person is notified', 'cal:resp') +
+      '<div class="chk-row ok"><span class="chk-ic">' + icon('check', 'sm') + '</span><span class="ic-soft">' + icon('key', 'sm') + '</span><div class="grow"><strong>' + people + ' people with their roles</strong><p>' + '<span class="who">' + D.PEOPLE.slice(0, 7).map(function (p) { return UI.avatar(p, 'sm'); }).join('') + '</span> <span class="muted">+' + (people - 7) + '</span></p></div>' + (ADMIN ? '<a class="btn sm ghost" href="admin.html">Users and roles</a>' : '') + '</div>';
+    var info = confirmInfo(), side;
+    if (done) {
+      side = '<div class="stamp-box"><span class="stamp' + (fresh ? '' : ' still') + '">' + icon('check') + 'Confirmed</span><p>' + (info ? esc(info.by) + ' · ' + esc(info.at) : 'Confirmed at onboarding') + '</p>' +
+        (NEW ? '' : '<a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a>') + '</div>';
+    } else if (ADMIN) {
+      side = '<div class="stamp-box"><p class="muted">' + (gaps.length ? 'Name every section approver, and the DMA and report preparers, to confirm.' : 'Everything is in place. Confirming opens step 2 and tells each section approver.') + '</p>' +
+        '<button type="button" class="btn primary" id="org-confirm"' + (gaps.length ? ' aria-disabled="true"' : '') + '>' + icon('check', 'sm') + 'Confirm organisation</button>' +
+        (gaps.length ? '<p class="gap-inline">' + icon('alert', 'sm') + gaps.map(function (g) { return '<button type="button" class="link-btn" data-goto="cal:resp" data-gap-key="' + esc(g.s.key) + '">' + esc(g.t) + '</button>'; }).join('') + '</p>' : '') + '</div>';
+    } else {
+      side = '<div class="stamp-box"><p class="muted">' + esc(adminName()) + ', platform administrator, confirms step 1.</p><button type="button" class="btn" id="org-remind">' + icon('bell', 'sm') + 'Remind ' + esc(first(adminName())) + '</button>' +
+        '<button type="button" class="link-btn" data-switch-person>Switch person (demo)</button></div>';
+    }
+    document.getElementById('confirm').innerHTML = '<div class="card confirm-card"><div class="card-h"><div class="t"><h2>Confirm ' + FY + '</h2><p>Check each part. Confirming opens double materiality for the year.</p></div></div><div class="chk-list">' + rows + '</div></div>' + '<div class="card confirm-side">' + side + '</div>';
+    UI.hydrate(document.getElementById('confirm'));
+  }
+  function confirmOrg() {
+    var gaps = gapList(), btn = document.getElementById('org-confirm');
+    if (gaps.length) { shake(btn); var gi = document.querySelector('.gap-inline'); if (gi) shake(gi); return; }
+    Store.set(NEW ? 'ny:org' : 'setupDone', true);
+    Store.set(NEW ? 'ny:orgConfirmed' : 'orgConfirmed', { by: D.USER.name, at: stamp() });
+    var list = secs();
+    UI.log('Organisation', 'Confirmed the organisation for ' + FY, list.map(function (s) { return s.short + ': ' + s.approver + (s.preparer ? ' (prepares: ' + s.preparer + ')' : ''); }).join('; '));
+    var who = {};
+    list.forEach(function (s) { [[s.approver, 'approve'], [s.preparer, 'prepare']].forEach(function (x) { if (x[0]) (who[x[0]] = who[x[0]] || []).push(x[1] + ' <strong>' + esc(s.name) + '</strong> (due ' + s.due + ')'); }); });
+    Object.keys(who).forEach(function (n) { UI.notify(n, 'Organisation confirmed for ' + FY + '. You ' + who[n].join('; ') + '.', n === (secByKey('DMA') || {}).preparer ? 'dma.html' : 'dashboard.html'); });
+    UI.toast('Organisation confirmed. ' + Object.keys(who).length + ' people with a section role notified.' + (NEW ? '' : ' Step 2 is open.'));
+    UI.rebuild(); refresh(); renderConfirm(true); renderStart();
+  }
+
+  /* ---------- Parts of step 1: a rail with four parts; Entities and Calendar have their own small switch ---------- */
+  var SUBS = { ent: ['entities', 'history', 'hier'], cal: ['resp', 'calendar', 'remind', 'pastyears'] };
+  var HASH = { profile: ['group'], entities: ['ent', 'entities'], history: ['ent', 'history'], hier: ['ent', 'hier'], resp: ['cal', 'resp'], people: ['cal', 'resp'], calendar: ['cal', 'calendar'], remind: ['cal', 'remind'], pastyears: ['cal', 'pastyears'], confirm: ['confirm'] };
+  var curStage = null, curSub = { ent: 'entities', cal: 'resp' };
+  function goStage(st, sub, push) {
+    if (sub && SUBS[st]) curSub[st] = sub;
+    var changed = st !== curStage; curStage = st;
+    ['group', 'ent', 'cal', 'confirm'].forEach(function (k) {
+      var el = document.getElementById('st-' + (k === 'group' ? 'group' : k)); el.hidden = k !== st;
+      var b = document.querySelector('[data-stage="' + k + '"]'); if (k === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    if (SUBS[st]) SUBS[st].forEach(function (id) {
+      document.getElementById(id).hidden = id !== curSub[st];
+      var b = document.querySelector('[data-sub="' + id + '"]'); b.setAttribute('aria-pressed', id === curSub[st] ? 'true' : 'false');
+    });
+    var panel = document.getElementById('st-' + st), shown = SUBS[st] ? document.getElementById(curSub[st]) : panel;
+    if (changed || sub) { shown.classList.remove('stage-in'); void shown.offsetWidth; shown.classList.add('stage-in'); }
+    if (st === 'cal' && curSub.cal === 'resp' && sub) renderResp();
+    if (st === 'confirm') renderConfirm(false);
+    if (push !== false && history.replaceState) history.replaceState(null, '', '#' + (SUBS[st] ? curSub[st] : st === 'group' ? 'profile' : st));
+  }
+  function railState() {
+    var gaps = gapList(), ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length, done = orgDone();
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, gaps.length ? gaps.length + ' to name' : '6 approvers named'], confirm: [done, done ? 'Confirmed' : ADMIN ? 'To do' : 'Administrator confirms'] };
+    Object.keys(st).forEach(function (k) {
+      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
+      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && k === 'cal');
+      document.getElementById('rs-' + k).textContent = st[k][1];
+      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : String(['group', 'ent', 'cal', 'confirm'].indexOf(k) + 1);
+    });
+  }
+  /* Status banner above the rail (blank start, and day zero of a new year) */
+  function renderStart() {
+    var box = document.getElementById('org-start'), done = orgDone(), os = document.getElementById('org-status');
+    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Confirmed for 2029' : 'Confirmed') : (NEW ? 'Carried over from 2028' : 'To do'); }
+    if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
+    box.innerHTML = done
+      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation confirmed for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
+      : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has set up your organisation</strong><p>Check each part, name anyone missing, then confirm.</p></div><button class="btn primary" type="button" data-goto="confirm">Review and confirm' + icon('arrow', 'sm') + '</button></div>';
+  }
+  function refresh() { railState(); renderCal(); }
+
+  function renderAll() { renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); railState(); renderStart(); if (curStage === 'confirm') renderConfirm(false); }
   renderAll();
+  /* Open the part named in the address (#calendar from the dashboard, #resp from notifications); otherwise the
+     administrator starts at the group until step 1 is confirmed, and everyone else at the responsibilities. */
+  (function () {
+    var h = HASH[(location.hash || '').slice(1)];
+    if (h) { goStage(h[0], h[1], false); window.addEventListener('load', function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); }); }
+    else if (!ADMIN) goStage('cal', 'resp', false);
+    else goStage(orgDone() ? 'ent' : 'group', null, false);
+  })();
+  if (!ADMIN) {
+    document.getElementById('profile').classList.add('ro-form');
+    document.querySelectorAll('#profile .input, #profile .select').forEach(function (x) { x.disabled = true; });
+  }
 
-  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: Store.get('nace', ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); } });
+  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: Store.get('nace', ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); renderSec(); } });
   document.getElementById('prof-save').addEventListener('click', function () {
     if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); document.getElementById('nace-q').focus(); return; }
     UI.log('Organisation', 'Saved the organisation profile', 'Parent ' + document.getElementById('f-name').value + '; NACE ' + nace.labels().join(', '));
@@ -589,16 +931,25 @@
     UI.log('Organisation', 'Uploaded a past report', 'FY2026, read-only');
     UI.toast('FY2026 report uploaded, read-only.');
   });
+  document.getElementById('past-data').addEventListener('click', function () {
+    var list = Store.get('pastData', []);
+    if (list.length) { UI.toast('Historical data for FY2026 and earlier already uploaded.'); return; }
+    list.push(['FY2025–FY2026', 'Circolis_Historical_Data_FY2026.xlsx', '—', 'Uploaded by ' + D.USER.name + ', ' + D.TENANT.today]);
+    Store.set('pastData', list); renderPast();
+    UI.log('Organisation', 'Uploaded historical data', 'Template for FY2026 and earlier: summary figures for year-on-year comparison');
+    UI.toast('Historical data uploaded for FY2026 and earlier. Year-on-year comparison is available.');
+  });
 
   /* ---------- Events ---------- */
   function entityOptions(exclude, sel) { return allEntities(false).filter(function (e) { return e.code !== exclude; }).map(function (e) { return '<option value="' + e.code + '"' + (e.code === sel ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join(''); }
   function effOptions() { return NEW ? '<option>1 Jan 2029</option><option>1 Jan 2030</option>' : '<option>1 Jan 2028</option><option>1 Jan 2029</option>'; }
+  var CUR_Y = NEW ? 2029 : 2028, CUR_Q = qOf(CUR_START);
+  function naceOptions() { return (window.NACE || []).filter(function (x) { return x.l === 4; }).map(function (x) { return '<option value="' + x.c + ' ' + esc(x.n) + '"></option>'; }).join(''); }
   var addAnother = false;
   function reasonVal(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
   function showErr(id) { var el = document.getElementById(id); if (el) el.hidden = false; }
 
   document.getElementById('asat').addEventListener('change', function (e) { renderAsat(e.target.value); });
-  document.getElementById('rec-metric').addEventListener('change', renderRec);
   document.getElementById('h-pick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-h]'); if (!b) return; e.stopPropagation();
     this.querySelectorAll('[data-h]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); curH = b.getAttribute('data-h'); renderH();
@@ -622,13 +973,41 @@
     if (r) { r.parentNode.querySelectorAll('.radio-card').forEach(function (b) { b.setAttribute('aria-pressed', b === r ? 'true' : 'false'); }); UI.toast('Consolidation approach set to ' + r.querySelector('strong').textContent.toLowerCase() + '.'); return; }
     var gt = e.target.closest('[data-go-tab]');
     if (gt) { e.preventDefault(); document.getElementById(gt.getAttribute('data-go-tab')).click(); return; }
-    if (e.target.closest('#ny-org')) { Store.set('ny:org', true); UI.log('Reporting year', 'Confirmed entities for 2029, no changes', 'Carried over from 2028'); UI.toast('Entities confirmed for 2029.'); UI.rebuild(); renderNy(); return; }
+    /* Parts of step 1, responsibilities and confirm */
+    var sg = e.target.closest('[data-stage]');
+    if (sg) { goStage(sg.getAttribute('data-stage')); return; }
+    var sb = e.target.closest('[data-sub]');
+    if (sb) { var stg = sb.closest('.stage').id.slice(3); goStage(stg, sb.getAttribute('data-sub')); return; }
+    var gt2 = e.target.closest('[data-goto]');
+    if (gt2) {
+      var to = gt2.getAttribute('data-goto').split(':'), gk = gt2.getAttribute('data-gap-key');
+      goStage(to[0], to[1]); window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (gk) setTimeout(function () { shake(cardEl(gk)); }, 260);
+      return;
+    }
+    if (e.target.closest('[data-gap-go]')) { var g0 = gapList()[0]; if (g0) { var c0 = cardEl(g0.s.key); shake(c0); var b0 = c0 && c0.querySelector('[data-slot="' + g0.kind + '"] .av-pick'); if (b0) b0.click(); } return; }
+    var pk = e.target.closest('[data-pick]');
+    if (pk) { e.stopPropagation(); if (pop && pop.getAttribute('data-anchor') === pk.getAttribute('data-sec') + pk.getAttribute('data-pick')) { closePop(); return; } openPop(pk, pickHtml(pk.getAttribute('data-pick'), pk.getAttribute('data-sec')), { kind: pk.getAttribute('data-pick'), key: pk.getAttribute('data-sec'), anchor: pk.getAttribute('data-sec') + pk.getAttribute('data-pick') }); return; }
+    var ch0 = e.target.closest('[data-choose]');
+    if (ch0 && pop) { choose(pop.getAttribute('data-kind'), pop.getAttribute('data-key'), ch0.getAttribute('data-choose')); return; }
+    var du = e.target.closest('[data-due]');
+    if (du) { e.stopPropagation(); openPop(du, dueHtml(du.getAttribute('data-due')), { key: du.getAttribute('data-due'), anchor: 'due' + du.getAttribute('data-due') }); return; }
+    var shf = e.target.closest('[data-shift]');
+    if (shf && pop) { var di = pop.querySelector('#pop-date'); if (di.value) { var nd0 = addDays(fromIso(di.value), +shf.getAttribute('data-shift')); di.value = isoOf(nd0); di.classList.remove('flash-soft'); void di.offsetWidth; di.classList.add('flash-soft'); } return; }
+    if (e.target.closest('[data-due-save]') && pop) {
+      var dk = pop.getAttribute('data-key'), dv = pop.querySelector('#pop-date').value;
+      if (!dv) { shake(pop.querySelector('#pop-date')); return; }
+      closePop(); setDue(dk, fromIso(dv)); refresh(); renderResp(dk); return;
+    }
+    if (pop && !e.target.closest('.org-pop')) closePop();
+    if (e.target.closest('#org-confirm')) { confirmOrg(); return; }
+    if (e.target.closest('#org-remind')) { var an = adminName(); UI.notify(an, esc(D.USER.name) + ' asks you to confirm the organisation for ' + FY + '.', 'company.html#confirm'); UI.log('Organisation', 'Asked ' + an + ' to confirm the organisation', FY); UI.toast(first(an) + ' reminded.'); e.target.closest('#org-remind').disabled = true; return; }
 
     /* AI suggestions (FR-005 AI, AC-4) */
     var a = e.target.closest('[data-add-entity]');
     if (a) {
-      var ent = { code: a.dataset.code, name: a.dataset.name, country: a.dataset.country, parent: a.dataset.parent, own: a.dataset.own, ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: CUR_START };
-      var rq = newReq('Onboard', 'Onboard ' + ent.name, ent.country + ' · ' + ent.own + ' owned · AI suggestion accepted', CUR_START, 'Joins under ' + nameOf(ent.parent) + '; entity-level disclosures ' + ENT_DRS + ' requested', { add: ent, code: ent.code }, 'Found in the finance entity list; parent suggested by AI and accepted.');
+      var ent = { code: a.dataset.code, name: a.dataset.name, country: a.dataset.country, ind: '66.21', parent: a.dataset.parent, own: a.dataset.own, ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: CUR_START };
+      var rq = newReq('Onboard', 'Onboard ' + ent.name, ent.country + ' · ' + ent.own + ' owned · AI suggestion accepted', CUR_START, 'Joins under ' + nameOf(ent.parent), { add: ent, code: ent.code }, { ent: ent.name, par: nameOf(ent.parent), incl: { from: CUR_Q }, reason: 'Found in the finance entity list; parent suggested by AI and accepted.' });
       document.getElementById(a.dataset.addEntity).remove(); tidy(); renderAll();
       UI.toast('Request ' + rq.id + ' raised for review. Nothing changes until it is approved.'); return;
     }
@@ -651,7 +1030,8 @@
           '<div class="field"><label for="m-eff">Effective from</label><select class="select" id="m-eff">' + effOptions() + '</select></div>' +
           '<div id="m-prev"></div>' +
           '<div class="field"><label for="m-reason">Reason</label><textarea class="input" id="m-reason" rows="2" placeholder="For example: entity simplification approved by the board"></textarea><span class="err" id="m-err" hidden>Give a reason. It is kept with the change.</span></div>' +
-          '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Deactivate, never delete</strong><p>A deactivated entity keeps its data, evidence and disclosures in past reports. From the effective date it gets no new data requests.</p></div></div>',
+          '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Deactivate, never delete</strong><p>Past reports keep its data and evidence.</p></div></div>' +
+          '<div class="field"><label for="m-upto">Include this entity up to</label><select class="select" id="m-upto">' + qOptions([CUR_Y - 1, CUR_Y], qStep(CUR_Q, -1)) + '</select></div>',
         foot: '<button class="btn danger" type="button" data-ent-act="de-activated">Deactivate</button><button class="btn primary" type="button" data-ent-act="saved">Save for approval</button>' }).setAttribute('data-ent-code', en.code);
       return;
     }
@@ -663,10 +1043,10 @@
       if (!deact && !changedName && !changedPar) { UI.closeLayer(); UI.toast('Nothing changed.'); return; }
       if (!why) { showErr('m-err'); return; }
       var made = [];
-      if (deact) made.push(newReq('Offboard', 'Offboard ' + cur.name, cur.country + ' · deactivate', eff, 'Deactivated from ' + eff + '; earlier data, evidence and reports kept; no new data requests', { deactivate: cur.code, code: cur.code }, why));
+      if (deact) made.push(newReq('Offboard', 'Offboard ' + cur.name, cur.country + ' · deactivate', eff, 'Deactivated', { deactivate: cur.code, code: cur.code }, { ent: cur.name, incl: { upTo: document.getElementById('m-upto').value }, reason: why }));
       else {
-        if (changedPar) made.push(newReq('Re-map', 'Re-map ' + cur.name, 'New parent: ' + nameOf(par), eff, 'Rolls up under ' + nameOf(par) + ' from ' + eff + '; earlier periods keep ' + nameOf(cur.parent), { remap: par, code: cur.code }, why));
-        if (changedName) made.push(newReq('Rename', 'Rename ' + cur.name + ' to ' + nm, 'Name change', eff, 'Shown as ' + nm + ' from ' + eff + '; earlier reports keep the old name', { rename: nm, code: cur.code }, why));
+        if (changedPar) made.push(newReq('Re-map', 'Re-map ' + cur.name, 'New parent: ' + nameOf(par), eff, 'Rolls up under ' + nameOf(par) + ' from ' + eff + '; earlier periods keep ' + nameOf(cur.parent), { remap: par, code: cur.code }, { ent: cur.name, reason: why }));
+        if (changedName) made.push(newReq('Rename', 'Rename ' + cur.name + ' to ' + nm, 'Name change', eff, 'Shown as ' + nm + ' from ' + eff + '; earlier reports keep the old name', { rename: nm, code: cur.code }, { ent: cur.name, reason: why }));
       }
       UI.closeLayer(); renderAll();
       UI.toast('Request ' + made.map(function (x) { return x.id; }).join(' and ') + ' sent for review, effective ' + eff + '.');
@@ -677,18 +1057,19 @@
       UI.openDrawer({ eyebrow: 'Onboarding request', title: 'Add an entity', sub: 'Subsidiaries can be in any country. The request goes through review and approval.',
         body: '<div class="form-grid"><div class="field"><label for="a-name">Legal name</label><input class="input" id="a-name" value="' + (blankForm ? '' : 'Kestrel Gulf Services LLC') + '"></div><div class="field"><label for="a-code">Company code</label><input class="input" id="a-code" value="' + (blankForm ? '' : 'KGS14') + '"></div>' +
           '<div class="field"><label for="a-ctry">Country</label><select class="select" id="a-ctry"><option>United Arab Emirates</option><option>United Kingdom</option><option>Ireland</option><option>Spain</option><option>Netherlands</option><option>Sweden</option><option>Singapore</option><option>United States</option></select></div><div class="field"><label for="a-own">Ownership</label><input class="input" id="a-own" value="100%"></div>' +
-          '<div class="field"><label for="a-par">Parent</label><select class="select" id="a-par">' + entityOptions('', 'KUB10') + '</select></div><div class="field"><label for="a-eff">Effective from</label><select class="select" id="a-eff">' + effOptions() + '</select></div></div>' +
-          '<div class="field"><label for="a-reason">Reason</label><textarea class="input" id="a-reason" rows="2" placeholder="For example: new subsidiary incorporated">' + (blankForm ? 'New subsidiary incorporated' : '') + '</textarea><span class="err" id="a-err" hidden>Give a reason. It is kept with the request.</span></div>' +
-          '<p class="muted" style="font-size:12.5px">On approval it gets its entity-level disclosures (' + ENT_DRS + ') in data collection from the effective date.</p>',
+          '<div class="field"><label for="a-ind">Industry (NACE)</label><input class="input" id="a-ind" list="a-ind-list" autocomplete="off" placeholder="Type a code or a word" value="' + (blankForm ? '' : '66.19 ' + esc(indName('66.19'))) + '"><datalist id="a-ind-list">' + naceOptions() + '</datalist><span class="err" id="a-ind-err" hidden>Choose an industry from the NACE list.</span></div>' +
+          '<div class="field"><label for="a-par">Parent</label><select class="select" id="a-par">' + entityOptions('', 'KUB10') + '</select></div><div class="field"><label for="a-eff">Effective from</label><select class="select" id="a-eff">' + effOptions() + '</select></div>' +
+          '<div class="field"><label for="a-incl">Include from</label><select class="select" id="a-incl">' + qOptions([CUR_Y, CUR_Y + 1], CUR_Q) + '</select></div></div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="add-more">Submit and add another</button><button class="btn primary" type="button" id="add-ok">Submit for review</button>' });
       return;
     }
     if (e.target.closest('#add-ok') || e.target.closest('#add-more')) {
       var more = !!e.target.closest('#add-more');
       if (!document.getElementById('a-name').value.trim()) { UI.toast('Give the legal name.'); document.getElementById('a-name').focus(); return; }
-      var why2 = reasonVal('a-reason'); if (!why2) { showErr('a-err'); return; }
-      var ne = { code: document.getElementById('a-code').value.trim() || 'NEW01', name: document.getElementById('a-name').value.trim(), country: document.getElementById('a-ctry').value, parent: document.getElementById('a-par').value, own: document.getElementById('a-own').value.trim(), ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: document.getElementById('a-eff').value };
-      var rq2 = newReq('Onboard', 'Onboard ' + ne.name, ne.country + ' · ' + ne.own + ' owned', ne.from, 'Joins under ' + nameOf(ne.parent) + '; entity-level disclosures ' + ENT_DRS + ' requested', { add: ne, code: ne.code }, why2);
+      var indM = /^\s*(\d{2}\.\d{2})\b/.exec(document.getElementById('a-ind').value);
+      if (!indM || !NACE_BY[indM[1]]) { showErr('a-ind-err'); document.getElementById('a-ind').focus(); return; }
+      var ne = { code: document.getElementById('a-code').value.trim() || 'NEW01', name: document.getElementById('a-name').value.trim(), country: document.getElementById('a-ctry').value, ind: indM[1], parent: document.getElementById('a-par').value, own: document.getElementById('a-own').value.trim(), ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: document.getElementById('a-eff').value };
+      var rq2 = newReq('Onboard', 'Onboard ' + ne.name, ne.country + ' · ' + ne.own + ' owned', ne.from, 'Joins under ' + nameOf(ne.parent), { add: ne, code: ne.code }, { ent: ne.name, par: nameOf(ne.parent), incl: { from: document.getElementById('a-incl').value } });
       UI.closeLayer(); renderAll(); UI.toast('Request ' + rq2.id + ' submitted. Aisha Khan reviews it next.');
       if (more) setTimeout(function () { addAnother = true; document.getElementById('add-ent').click(); }, 240);   // after the closing drawer has gone
       return;
@@ -705,8 +1086,8 @@
       document.getElementById('imp-ok').disabled = false; return;
     }
     if (e.target.closest('#imp-ok')) {
-      var ni = { code: 'KCS12', name: 'Kestrel Claims Services Ltd', country: 'United Kingdom', parent: 'KUB10', own: '100%', ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: CUR_START };
-      var rq3 = allEntities(true).some(function (x) { return x.code === ni.code; }) ? null : newReq('Onboard', 'Onboard ' + ni.name, ni.country + ' · ' + ni.own + ' owned · imported from Excel', ni.from, 'Joins under ' + nameOf(ni.parent) + '; entity-level disclosures ' + ENT_DRS + ' requested', { add: ni, code: ni.code }, 'Imported from the entity list.');
+      var ni = { code: 'KCS12', name: 'Kestrel Claims Services Ltd', country: 'United Kingdom', ind: '66.21', parent: 'KUB10', own: '100%', ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: CUR_START };
+      var rq3 = allEntities(true).some(function (x) { return x.code === ni.code; }) ? null : newReq('Onboard', 'Onboard ' + ni.name, ni.country + ' · ' + ni.own + ' owned · imported from Excel', ni.from, 'Joins under ' + nameOf(ni.parent), { add: ni, code: ni.code }, { ent: ni.name, par: nameOf(ni.parent), incl: { from: CUR_Q }, reason: 'Imported from the entity list.' });
       UI.log('Organisation', 'Imported entities from Excel', '7 rows: 6 already in Circolis, ' + (rq3 ? '1 new, raised as ' + rq3.id : 'no new entities'));
       UI.closeLayer(); renderAll(); UI.toast(rq3 ? '1 new entity raised as ' + rq3.id + ' for review. 6 were already in Circolis.' : 'No new entities.'); return;
     }
@@ -747,9 +1128,9 @@
     if (e.target.closest('#map-report')) {
       var list = allEntities(false), flagged = 0;
       var rows = list.map(function (en) {
-        var gap = !en.ru || !en.owner, nodata = REC.em.v[en.code] === undefined;
-        if (gap || nodata) flagged++;
-        var res = gap ? '<span class="badge warn">' + (!en.owner ? 'No mapping owner' : 'No reporting unit') + '</span>' : nodata ? '<span class="badge warn">Data gap</span>' : '<span class="badge ok">OK</span>';
+        var gap = !en.ru || !en.owner;
+        if (gap) flagged++;
+        var res = gap ? '<span class="badge warn">' + (!en.owner ? 'No mapping owner' : 'No reporting unit') + '</span>' : '<span class="badge ok">OK</span>';
         var ownerCell = en.owner || '<select class="select" data-owner-pick="' + en.code + '" aria-label="Mapping owner for ' + esc(en.name) + '"><option value="">Name an owner</option><option>Niamh Byrne</option><option>Sarah Collins</option></select>';
         return '<tr><td>' + esc(en.name) + '</td><td>' + (en.ru || '—') + '</td><td>' + ownerCell + '</td><td>' + (en.inactive ? 'No' : 'Yes') + '</td><td>' + res + '</td></tr>';
       }).join('');
@@ -769,10 +1150,12 @@
       UI.toast('FY2027 reproduced: figures unchanged.'); return;
     }
 
-    /* Calendar (FR-008) */
+    /* Calendar (FR-008): reporting milestones and section milestones, one history */
     if (e.target.closest('#cal-change')) {
-      UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a milestone date', sub: 'The previous date stays in history. Data entry due dates and reminders follow the new date.',
-        body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === 'due' ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('') + '</select></div>' +
+      var opts = secs().map(function (s) { return '<option value="sec:' + esc(s.key) + '">' + esc(s.name) + ' (section) · now ' + s.due + '</option>'; }).join('') +
+        MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === 'due' ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('');
+      UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a milestone date', sub: 'The previous date stays in history. Due dates and reminders follow the new date.',
+        body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + opts + '</select></div>' +
           '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + addDays(msDate('due'), 7) + '"></div>' +
           '<div class="field"><label for="cc-reason">Reason</label><textarea class="input" id="cc-reason" rows="2" placeholder="For example: Finance close moved by one week"></textarea><span class="err" id="cc-err" hidden>Give a reason. It is kept with the change.</span></div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cc-ok">Save change</button>' });
@@ -782,97 +1165,27 @@
       var why4 = reasonVal('cc-reason'), ms = document.getElementById('cc-ms').value, nd = document.getElementById('cc-date').value.trim();
       if (!why4) { showErr('cc-err'); return; }
       try { if (isNaN(pd(nd).getTime())) throw 0; } catch (x) { UI.toast('Use a date like 7 Mar 2029.'); return; }
+      if (ms.indexOf('sec:') === 0) { UI.closeLayer(); setDue(ms.slice(4), nd, why4); refresh(); renderResp(ms.slice(4)); return; }
       var prev = msDate(ms), list2 = Store.get('calChanges', []);
       list2.push({ fy: FY, ms: ms, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: why4 });
       Store.set('calChanges', list2); if (ms === 'due' && !NEW) Store.set('calMoved', true);
-      var label = MS.filter(function (x) { return x[0] === ms; })[0][1];
+      var label = msLabel(ms);
       UI.log('Organisation', 'Changed the ' + FY + ' ' + label + ' date', prev + ' → ' + nd + '. Reason: ' + why4);
       UI.closeLayer(); renderCal(); UI.toast(label + ' moved to ' + nd + '. Data entry due dates and reminders updated.'); return;
     }
-
-    /* Users (FR-011) */
-    var ue = e.target.closest('[data-uedit]');
-    if (ue) { openUserEdit(+ue.getAttribute('data-uedit')); return; }
-    var us = e.target.closest('[data-usave]');
-    if (us) {
-      var k = +us.getAttribute('data-usave'), u0 = USERS[k], box = document.querySelector('.drawer');
-      var allEnt = box.querySelector('#ue-ent-all').checked, ents = allEnt ? ['All'] : Array.prototype.map.call(box.querySelectorAll('[data-ue-ent]:checked'), function (x) { return x.value; });
-      var allDr = box.querySelector('#ue-dr-all').checked, drs = allDr ? ['All'] : Array.prototype.map.call(box.querySelectorAll('[data-ue-dr]:checked'), function (x) { return x.value; });
-      if (!ents.length) { UI.toast('Choose at least one company, or the whole group.'); return; }
-      if (!drs.length) { UI.toast('Choose at least one reporting section, or all sections.'); return; }
-      var rec = { role: box.querySelector('#ue-role').value, ents: ents, drs: drs, status: box.querySelector('#ue-status').value };
-      var ed = Store.get('userEdits', {}); ed[u0[0]] = rec; Store.set('userEdits', ed);
-      var m = Store.get('userMap', {}); delete m[u0[0]]; Store.set('userMap', m);
-      u0[2] = rec.role; u0[3] = rec.ents; u0[4] = rec.drs; u0[5] = rec.status;
-      UI.log('Organisation', 'Edited ' + u0[0], rec.role + ' · ' + entNames(rec.ents) + ' · ' + (drs[0] === 'All' ? 'all sections' : drs.join(', ')) + ' · ' + rec.status);
-      UI.closeLayer(); renderUsers(); UI.toast(u0[0] + ' updated. What they see changes straight away.'); return;
-    }
-    var pv = e.target.closest('[data-preview]');
-    if (pv) { openPreview(+pv.getAttribute('data-preview')); return; }
-    var gr = e.target.closest('[data-grant]');
-    if (gr) {
-      var ui = +gr.getAttribute('data-grant'), drc = document.getElementById('grant-dr').value, map = Store.get('userMap', {});
-      map[USERS[ui][0]] = (map[USERS[ui][0]] || []).concat([drc]); Store.set('userMap', map);
-      UI.log('Organisation', 'Changed the mapping of ' + USERS[ui][0], 'Added ' + drc + ' for ' + entNames(USERS[ui][3]));
-      renderUsers(); openPreview(ui); UI.toast(USERS[ui][0] + ' now sees ' + drc + '. Visibility updated immediately.'); return;
-    }
-    if (e.target.closest('#bulk-users')) {
-      UI.openModal({ eyebrow: 'Users and mapping', title: 'Bulk import', sub: 'One row per person and mapping: email, role, entity code, reporting unit, disclosures.',
-        body: '<div class="row"><button class="btn sm" type="button" data-toast="Circolis_Users_Mapping_Template.xlsx downloaded (prototype)." data-icon="download">Download template</button><button class="btn sm" type="button" id="bulk-sample">Use the sample file</button></div><div id="bulk-out"></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bulk-ok" disabled>Import</button>' });
-      return;
-    }
-    if (e.target.closest('#bulk-sample')) {
-      document.getElementById('bulk-out').innerHTML = '<div class="box" style="margin-top:12px"><div class="kv"><span>Rows read</span><span>12</span></div><div class="kv"><span>Users and mappings ready</span><span>11</span></div><div class="kv"><span>Held for correction</span><span>1</span></div></div><div class="banner warn" style="margin-top:10px">' + icon('alert') + '<div class="grow"><strong>Row 11 held: entity code KNX30 not found</strong><p>The other rows import. Correct row 11 and upload it again.</p></div></div>';
-      document.getElementById('bulk-ok').disabled = false; return;
-    }
-    if (e.target.closest('#bulk-ok')) { UI.log('Organisation', 'Bulk-imported users and mapping', '11 rows imported, 1 held (unknown entity code KNX30)'); UI.closeLayer(); UI.toast('11 users and mappings imported. 1 row held for correction.'); return; }
-    if (e.target.closest('#invite-btn')) {
-      UI.openModal({ title: 'Invite a user', sub: 'Use the person’s own work email. Subsidiaries can use their own domains, for example kestrel-iberia.es.',
-        body: '<div class="form-grid"><div class="field"><label for="inv-email">Work email</label><input class="input" id="inv-email" value="j.ward@kestrel-benelux.nl"></div><div class="field"><label for="inv-role">Role</label><select class="select" id="inv-role"><option>Contributor</option><option>Data owner</option><option>Reviewer</option><option>Approver</option><option>DMA committee</option><option>Auditor (read-only)</option><option>Admin</option></select></div>' +
-          '<div class="field"><label for="inv-ent">Entity</label><select class="select" id="inv-ent">' + entityOptions('', 'KBX22') + '</select></div><div class="field"><label for="inv-dr">Disclosures</label><select class="select" id="inv-dr"><option>S1-6, S1-13 (HR figures)</option><option>E1-5, E1-6 (energy and fuel)</option><option>All in the entity</option></select></div></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-close data-toast="Invitation sent to j.ward@kestrel-benelux.nl.">Send invite</button>' });
-    }
   });
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'pop-q' || !pop) return;
+    var q = e.target.value.trim().toLowerCase();
+    pop.querySelectorAll('[data-choose]').forEach(function (b) { b.hidden = q && b.getAttribute('data-n').indexOf(q) < 0; });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop) { closePop(); e.stopPropagation(); } }, true);
   document.addEventListener('change', function (e) {
-    if (e.target.id === 'ue-ent-all' || e.target.id === 'ue-dr-all') {
-      var sel = e.target.id === 'ue-ent-all' ? '[data-ue-ent]' : '[data-ue-dr]';
-      document.querySelectorAll(sel).forEach(function (x) { x.disabled = e.target.checked; if (e.target.checked) x.checked = false; });
-      return;
-    }
     var op = e.target.closest && e.target.closest('[data-owner-pick]');
     if (op && op.value) { Store.set('nordicOwner', op.value); UI.log('Organisation', 'Named the mapping owner of Kestrel Nordic AB', op.value); UI.toast(op.value + ' is now the mapping owner.'); renderAll(); op.closest('td').textContent = op.value; }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-req]')) openReq(e.target.getAttribute('data-req')); });
   function tidy() { var box = document.getElementById('ent-suggest'); if (box && !box.querySelector('.ai-row')) box.remove(); }
-})();
-</script>
-<script>
-/* Step 1 on a blank start (Flavia #4): Circolis sets up the workspace at onboarding, after the contract is signed.
-   The client checks the entities, people and calendar, adds anything missing, then confirms. Store: setupDone (opens step 2). */
-(function () {
-  var UI = window.UI, Store = UI.Store, icon = UI.icon;
-  if (!UI.isBlank()) return;
-  var main = document.querySelector('main.page'), head = main.querySelector('.page-head');
-  var box = document.createElement('div'); box.id = 'org-start';
-  head.insertAdjacentElement('afterend', box);
-  function render() {
-    var done = Store.get('setupDone', false);
-    var os = document.getElementById('org-status'); if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? 'Confirmed' : 'To do'; }
-    box.innerHTML = done
-      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation confirmed for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
-      : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has set up your organisation</strong><p>6 entities, 9 people with their roles and the reporting calendar. Check them, add anything missing, then confirm.</p></div><button class="btn primary" type="button" id="org-confirm">' + icon('check', 'sm') + 'Confirm organisation</button></div>';
-    UI.hydrate(box);
-  }
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('#org-confirm')) {
-      Store.set('setupDone', true);
-      UI.log('Organisation', 'Confirmed the organisation for reporting year 2028', 'Step 1 done; double materiality opens');
-      UI.toast('Organisation confirmed. Step 2 is open.');
-      UI.rebuild(); render();
-    }
-  });
-  render();
 })();
 </script>
 </body>

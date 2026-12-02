@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Statement editor (B) · Circolis</title>
+<!-- Design B fork of report-editor.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body[data-page="report-editor"] .page { max-width: none; }
+  html { scroll-padding-top: 170px; scroll-padding-bottom: 24px; }
+  @media (max-width: 960px) { html { scroll-padding-top: 72px; } }
+  .ed { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px 16px; align-items: start; }
+  .ed-out { grid-column: 1 / -1; padding: 6px 8px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ed-out .label { flex: none; }
+  .ed-out .outline { display: flex; gap: 4px; overflow-x: auto; min-width: 0; }
+  .ed-out .outline button { white-space: nowrap; flex: none; }
+  .ed-out .outline button .badge { font-size: 10.5px; padding: 0 7px; }
+  .ed-doc { min-width: 0; display: grid; }
+  /* Toolbar */
+  .ed-chrome { position: sticky; top: 57px; z-index: 6; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; }
+  .menubar { display: flex; gap: 2px; align-items: center; padding: 4px 8px 2px; flex-wrap: wrap; }
+  .menubar > div { position: relative; }
+  .menubar .mb { font: inherit; font-size: 12.5px; color: var(--ink); background: none; border: 0; border-radius: 5px; padding: 3px 9px; cursor: pointer; }
+  .menubar .mb:hover, .menubar .mb[aria-expanded="true"] { background: var(--surface-2); }
+  .menu { position: absolute; top: calc(100% + 2px); left: 0; z-index: 30; min-width: 230px; max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); padding: 4px; display: grid; }
+  .menu button { display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; font-size: 13px; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+  .menu button:hover { background: var(--surface-2); }
+  .menu button.on::after { content: "✓"; margin-left: auto; color: var(--ok); font-weight: 600; }
+  .ribbon { display: flex; flex-wrap: wrap; gap: 4px 0; align-items: stretch; padding: 4px 6px 6px; border-top: 1px solid var(--line); }
+  .ribbon .grp { display: flex; gap: 2px; align-items: stretch; padding: 0 6px; border-right: 1px solid var(--line); }
+  .ribbon .grp:last-child { border-right: 0; }
+  .rb { display: inline-grid; justify-items: center; align-content: center; gap: 3px; min-width: 42px; padding: 4px 5px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink); font: inherit; font-size: 10.5px; line-height: 1.2; cursor: pointer; white-space: nowrap; }
+  /* One-row toolbar at laptop width (26 Nov): compact labels and spacing */
+  .ribbon .rb { font-size: 11px; min-width: 38px; padding: 4px 4px; }
+  .ribbon .grp { padding: 0 4px; }
+  .ed { grid-template-columns: minmax(0, 1fr) 300px; }
+  .rb:hover { background: var(--surface-2); border-color: var(--line); }
+  .rb .gl { font-size: 14px; line-height: 16px; font-family: var(--serif); }
+  .rb .ic { width: 16px; height: 16px; }
+  .rb-sel .select { height: 26px; padding: 0 6px; font-size: 12px; width: auto; }
+  .rb-sw input { width: 30px; height: 18px; appearance: none; border-radius: 999px; background: var(--line-strong); position: relative; cursor: pointer; margin: 0; }
+  .rb-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); transition: left .15s; }
+  .rb-sw input:checked { background: var(--brand); }
+  .rb-sw input:checked::after { left: 15px; }
+  .menubar .saved { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; padding-right: 4px; }
+  .doc-title { display: grid; gap: 4px; border-bottom: 3px solid #1f4a2f; padding-bottom: 14px; font-family: var(--font); }
+  .doc-title .kicker { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #1f4a2f; }
+  .doc-title h1 { color: #14201a; font-size: 26px; }
+  .doc-title p { color: #5c6560; font-size: 12.5px; margin: 0; }
+  /* Authorship view: text underlined in the colour of its last author; tracked changes tinted */
+  .sec-body[data-au="Sarah Collins"], [data-by="Sarah Collins"] { --au: #1f8a70; }
+  .sec-body[data-au="Tom Reid"], [data-by="Tom Reid"] { --au: #b0479a; }
+  .sec-body[data-au="Priya Shah"], [data-by="Priya Shah"] { --au: #3b6fc4; }
+  .sec-body[data-au="Leah Grant"], [data-by="Leah Grant"] { --au: #d9822b; }
+  .sec-body .ai-para { --au: #7c5cd6; }
+  .ed.authorship .sec-body p, .ed.authorship .sec-body li, .ed.authorship .sec-body h3, .ed.authorship .sec-body h4 { text-decoration: underline; text-decoration-color: var(--au, #8a9099); text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
+  .ed.authorship ins.tc { background: color-mix(in srgb, var(--au) 22%, transparent); color: inherit; text-decoration-color: var(--au); }
+  .ed.authorship del.tc { background: color-mix(in srgb, var(--au) 14%, transparent); color: inherit; text-decoration-color: var(--au); }
+  .au { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--ink-strong); font-size: 12.5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .au-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .h-month { font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .hist li.ms .when { color: var(--ink-strong); font-weight: 600; }
+  .cell-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: 12.5px; }
+  .cell-v { font-size: 22px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .cell-box dl.lk { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; font-size: 12.5px; }
+  .cell-box dl.lk dt { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; margin-top: 6px; }
+  .cell-box dl.lk dd { margin: 0; overflow-wrap: anywhere; }
+  button.lnk { text-align: left; font: inherit; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; cursor: pointer; color: var(--ink); display: grid; gap: 3px; }
+  button.lnk:hover, button.lnk.on { border-color: var(--info); background: var(--info-soft); }
+  .fld.sel { box-shadow: 0 0 0 2px #2c5a88; }
+  .tb { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: 6px; border: 1px solid transparent; background: none; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tb:hover { background: var(--surface-2); border-color: var(--line); }
+  .tb:disabled { opacity: .4; cursor: not-allowed; }
+  .tb.txt { font-weight: 500; font-size: 12.5px; gap: 6px; grid-auto-flow: column; }
+  /* Document page: the customer's brand template */
+  .ed-page { background: var(--doc-bg); color: var(--doc-ink); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r) var(--r); padding: 40px 48px; display: grid; gap: 36px; font-family: var(--serif); font-size: 15px; line-height: 1.7; min-width: 0; }
+  .sec { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 170px; }
+  .sec-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px 16px; flex-wrap: wrap; border-bottom: 2px solid #1f4a2f; padding-bottom: 8px; font-family: var(--font); }
+  .sec-h .kicker { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #1f4a2f; }
+  .sec-h h2 { color: #14201a; font-size: 22px; }
+  .sec-h .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sec .lockbar { font-family: var(--font); }
+  .sec .lockbar .btn { margin-left: auto; }
+  .sec .banner { font-family: var(--font); }
+  .sec-body { display: grid; gap: 12px; outline: none; border-radius: 6px; padding: 6px 8px; margin: 0 -8px; min-width: 0; overflow-wrap: anywhere; }
+  .sec-body[contenteditable="true"]:focus { box-shadow: 0 0 0 2px #cfe0d5; }
+  .sec-body[contenteditable="false"] { cursor: default; }
+  .sec.locked .sec-body { background: #f6f7f6; }
+  .sec-body h3, .sec-body h4 { font-family: var(--font); color: #14201a; font-size: 16px; margin: 6px 0 0; }
+  .sec-body h4 { font-size: 14px; }
+  .sec-body p, .sec-body ul, .sec-body ol { margin: 0; }
+  .sec-body table { width: 100%; border-collapse: collapse; font-family: var(--font); font-size: 12.5px; }
+  .sec-body th, .sec-body td { padding: 7px 8px; border-bottom: 1px solid #d9ddd9; text-align: left; color: #22262c; }
+  .sec-body th { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #5c6560; border-bottom: 2px solid #1f4a2f; }
+  .sec-body td.r, .sec-body th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .sec-body tr.tot td { font-weight: 600; border-top: 2px solid #1f4a2f; }
+  .sec-body .dp { font-family: var(--mono); font-size: 10px; font-weight: 600; color: #1f4a2f; background: #e6f1ea; border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: middle; }
+  .tblx { overflow-x: auto; }
+  .live { border: 1px solid #d9ddd9; border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; }
+  .live .lt-h { font-family: var(--font); font-size: 11.5px; color: #5c6560; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sec-f { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-family: var(--font); }
+  .sec-f .muted { font-size: 12.5px; }
+  /* Linked figures: locked fields from approved data */
+  .fld { display: inline; font-family: var(--font); font-size: .86em; font-weight: 600; color: #14201a; background: #eef1f3; border-bottom: 1.5px solid #1f4a2f; border-radius: 3px; padding: 1px 5px; cursor: pointer; white-space: nowrap; }
+  .fld:hover, .fld:focus-visible { background: #e1e6ea; outline: none; }
+  .fld.chg { background: #fff0d9; color: #7a4800; border-bottom-color: #9a5b00; }
+  .fld.pend { background: #fff; color: #7a4800; border: 1px dashed #9a5b00; }
+  /* AI drafts: violet outline, never a fill */
+  .ai-para { border: 1px dashed #cdbff3; box-shadow: inset 3px 0 0 #7c5cd6; border-radius: 8px; padding: 10px 12px 12px 14px; display: grid; gap: 8px; }
+  .ai-bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-family: var(--font); user-select: none; }
+  .ai-bar .grow { flex: 1; }
+  .ai-bar .ai-tag { color: #5a3fb0; border-color: #cdbff3; }
+  /* Tracked changes and comments */
+  ins.tc { background: #e2f3e8; color: #17603a; text-decoration: underline; text-decoration-thickness: 1px; }
+  del.tc { background: #fde9e7; color: #a3261a; text-decoration: line-through; }
+  mark.cmt { background: #e6eef8; color: inherit; border-bottom: 2px solid #2c5a88; padding: 0 1px; }
+  mark.cmt.on { background: #cfe0f4; }
+  .ed.no-marks ins.tc { background: none; color: inherit; text-decoration: none; }
+  .ed.no-marks del.tc { display: none; }
+  /* Side panel */
+  .ed-side { position: sticky; top: 72px; display: grid; gap: 0; max-height: calc(100vh - 90px); overflow: auto; }
+  .ed-side .tabs { padding: 0 6px; }
+  .ed-side .tabs { gap: 0; }
+  .ed-side .tabs button { padding: 10px 5px; font-size: 12px; }
+  .ed-side .tabs .badge { font-size: 10px; padding: 0 5px; }
+  .ed-side .tabs .badge::before { display: none; }
+  .ed-side .pan { padding: 12px 14px; display: grid; gap: 10px; align-content: start; }
+  .ed-side .scope { font-size: 12px; color: var(--muted); }
+  .thr { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 6px; font-size: 12.5px; cursor: pointer; }
+  .thr.res { opacity: .6; }
+  .thr .q { border-left: 3px solid #2c5a88; padding-left: 8px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .thr .who { font-weight: 600; color: var(--ink-strong); }
+  .thr .when, .chg-it .when { color: var(--muted); font-size: 11.5px; }
+  .thr .rep { border-top: 1px solid var(--line); padding-top: 6px; }
+  .thr .row { gap: 6px; }
+  .chg-it { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; font-size: 12.5px; overflow-wrap: anywhere; }
+  .chg-it:first-of-type { border-top: 0; padding-top: 0; }
+  .chg-it .txt { font-family: var(--serif); font-size: 13.5px; }
+  .lnk .v { font-weight: 600; color: var(--ink-strong); }
+  .lnk .s { color: var(--muted); font-size: 12px; }
+  .lnk dl.lk { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; font-size: 12px; }
+  .lnk dl.lk dt { color: var(--muted); }
+  .lnk dl.lk dd { margin: 0; color: var(--ink); }
+  @media (max-width: 640px) { .lnk dl.lk { grid-template-columns: minmax(0, 1fr); } .lnk dl.lk dd { margin-bottom: 4px; } }
+  .presence { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .presence .av { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; background: var(--neutral-soft); color: var(--ink-strong); border: 1.5px solid var(--surface); }
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12.5px; }
+  .hist li { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .hist li:first-child { border-top: 0; padding-top: 0; }
+  .hist .when { color: var(--muted); font-size: 11.5px; }
+  .tpl { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .tpl .select { width: auto; max-width: 100%; }
+  /* Chapter rail left, one chapter in the middle, panel right (no long scroll) */
+  .ed { grid-template-columns: 220px minmax(0, 1fr) 300px; }
+  .ed-rail { position: sticky; top: 72px; display: grid; gap: 6px; align-content: start; }
+  .ed-rail .pick-item { display: grid; gap: 4px; }
+  .ed-rail .pick-item .row { gap: 6px; flex-wrap: nowrap; justify-content: space-between; }
+  .ed-rail .pick-item .yours { font-size: 10px; font-weight: 600; color: var(--amber); background: var(--amber-soft); border-radius: 999px; padding: 0 6px; justify-self: start; }
+  .ed-rail .rail-f { font-size: 11.5px; color: var(--muted); padding: 6px 4px; display: grid; gap: 4px; }
+  .ch-bar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; position: relative; }
+  .ch-bar h2 { font-size: 17px; }
+  .ch-bar .who-ap { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .ch-bar .acts { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .ch-bar .stamp { font-size: 10.5px; padding: 5px 9px; }
+  .ch-bar .note { flex-basis: 100%; font-size: 12.5px; background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 6px 10px; }
+  .ch-bar .ro { flex-basis: 100%; font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .style-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 5px; background: var(--surface); text-decoration: none; }
+  .style-chip:hover { border-color: var(--line-strong); text-decoration: none; }
+  .style-chip .dots { display: inline-flex; } .style-chip .dots i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+  .style-chip .dots i + i { margin-left: -5px; }
+  /* Statement style from Step 5 · Template */
+  .ed-page { --rs-a: #1f4a2f; --rs-hf: var(--font); }
+  .doc-title, .sec-h { border-bottom-color: var(--rs-a); }
+  .doc-title .kicker, .sec-h .kicker { color: var(--rs-a); }
+  .doc-title h1, .sec-h h2, .sec-body h3, .sec-body h4 { font-family: var(--rs-hf); }
+  .sec-body th { border-bottom-color: var(--rs-a); } .sec-body tr.tot td { border-top-color: var(--rs-a); }
+  /* Contributor text brought in by the preparer */
+  .ctb { border: 1px dashed color-mix(in srgb, var(--sky) 45%, transparent); box-shadow: inset 3px 0 0 var(--sky); border-radius: 8px; padding: 8px 12px 10px 14px; display: grid; gap: 6px; }
+  .ctb.flash { animation: flash 1.4s ease-out; }
+  .ctb-h { font-family: var(--font); font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; user-select: none; }
+  .pk { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 6px; font-size: 12.5px; transition: border-color .2s, background .2s, opacity .2s; }
+  .pk.in { border-color: color-mix(in srgb, var(--sky) 50%, transparent); background: color-mix(in srgb, var(--sky-soft) 50%, transparent); }
+  .pk.out { opacity: .62; }
+  .pk .k { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .pk .t { font-family: var(--serif); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pk .by { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .pk .seg-t button { padding: 4px 10px; font-size: 12px; }
+  .pk-sum { font-size: 12px; color: var(--muted); }
+  .ed-side .tabs { flex-wrap: wrap; overflow: visible; width: auto; }
+  @media (max-width: 1700px) { .ribbon .rb.tb > span, .ribbon .rb-sel > span { display: none; } .ribbon .rb { min-width: 32px; } }
+  @media (max-width: 1280px) {
+    .ed { grid-template-columns: 200px minmax(0, 1fr); }
+    .ed-side { grid-column: 1 / -1; position: static; max-height: none; }
+  }
+  @media (max-width: 900px) {
+    .ed { grid-template-columns: minmax(0, 1fr); }
+    .ed-rail { position: static; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; }
+  }
+  @media (max-width: 960px) {
+    .ed-chrome { position: static; }
+    .ed-out .label { display: none; }
+  }
+  @media (max-width: 640px) {
+    .ed-page { padding: 24px 16px; }
+    .ribbon .grp { border-right: 0; padding: 0 2px; }
+    .rb { min-width: 44px; }
+    .tpl { flex-wrap: wrap; }
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style>
+  /* Design B fixes for this page (2 Dec 2026). The statement page itself (.ed-page) keeps its printed document look. */
+  body.ds-b[data-page="report-editor"] #ed-root { margin-top: 28px; }
+  body.ds-b[data-page="report-editor"] .ed { grid-template-columns: 196px minmax(0, 1fr) 288px; gap: 12px 14px; }
+  body.ds-b[data-page="report-editor"] .prop { color: var(--b-sub) !important; background: transparent !important; box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500 !important; }
+  body.ds-b[data-page="report-editor"] .role-chip { background: transparent; color: var(--b-sub); box-shadow: inset 0 0 0 1px var(--b-bd); font: 500 11px/20px var(--b-mono); }
+  body.ds-b[data-page="report-editor"] .stamp { transform: none; border-width: 1px; border-radius: 999px; letter-spacing: .06em; font-size: 10.5px; padding: 5px 11px; color: var(--b-green); }
+  body.ds-b[data-page="report-editor"] .stamp.frozen { color: var(--b-sub); }
+  body.ds-b[data-page="report-editor"] .yours { color: var(--b-amber) !important; background: var(--b-amber-soft) !important; font-weight: 500 !important; }
+  /* Style chip in the header: same height and edge as a button */
+  body.ds-b[data-page="report-editor"] .style-chip { border-color: var(--b-bd-2); border-radius: var(--b-rc); background: transparent; color: var(--b-ink); padding: 7px 12px 7px 9px; font-weight: 500; }
+  body.ds-b[data-page="report-editor"] .style-chip:hover { background: var(--b-hover); border-color: rgba(var(--b-a), .32); }
+  body.ds-b[data-page="report-editor"] .style-chip .dots i { box-shadow: 0 0 0 2px var(--b-page); }
+  /* Chapter rail: one panel with rows; the selected row is a grey pill (no green wash, no edge stripe) */
+  body.ds-b[data-page="report-editor"] .ed-rail { gap: 2px; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); padding: 6px; }
+  body.ds-b[data-page="report-editor"] .ed-rail > .label { font: 600 12.5px/1 var(--font) !important; letter-spacing: 0; text-transform: none; color: var(--b-ink); padding: 10px 8px 8px !important; }
+  body.ds-b[data-page="report-editor"] .ed-rail .pick-item, body.ds-b[data-page="report-editor"] .ed-rail .pick-item[aria-selected="true"] { background: transparent !important; border: 0 !important; border-radius: 10px; box-shadow: none !important; padding: 9px 8px; transform: none; }
+  body.ds-b[data-page="report-editor"] .ed-rail .pick-item:hover { background: var(--b-hover) !important; }
+  body.ds-b[data-page="report-editor"] .ed-rail .pick-item[aria-selected="true"] { background: rgba(var(--b-a), .06) !important; }
+  html.b-dark body.ds-b[data-page="report-editor"] .ed-rail .pick-item[aria-selected="true"] { border-color: transparent !important; color: var(--b-ink) !important; }
+  body.ds-b[data-page="report-editor"] .ed-rail .pick-item strong { color: var(--b-ink); font-weight: 500; }
+  body.ds-b[data-page="report-editor"] .ed-rail .pick-item[aria-selected="true"] strong { font-weight: 600; }
+  body.ds-b[data-page="report-editor"] .ed-rail .pick-item small { color: var(--b-faint); }
+  body.ds-b[data-page="report-editor"] .ed-rail .rail-f { color: var(--b-faint); border-top: 1px solid var(--b-line); margin-top: 4px; padding: 10px 8px 6px; }
+  /* Chapter bar */
+  body.ds-b[data-page="report-editor"] .ch-bar { padding: 14px 18px; margin-bottom: 12px; }
+  body.ds-b[data-page="report-editor"] .ch-bar h2 { color: var(--b-ink); font-size: 16px; }
+  body.ds-b[data-page="report-editor"] .ch-bar .who-ap, body.ds-b[data-page="report-editor"] .ch-bar .ro { color: var(--b-sub); }
+  body.ds-b[data-page="report-editor"] .ch-bar .note { background: transparent; color: var(--b-red); border-left: 2px solid var(--b-red); border-radius: 0; padding: 2px 0 2px 10px; }
+  /* Toolbar: panel edges, one row at laptop width, readable paragraph-style select */
+  body.ds-b[data-page="report-editor"] .ed-chrome { background: var(--b-panel); border-color: var(--b-bd); border-radius: var(--b-r) var(--b-r) 0 0; top: var(--b-top); }
+  body.ds-b[data-page="report-editor"] .menubar { padding: 6px 10px 4px; }
+  body.ds-b[data-page="report-editor"] .menubar .mb { color: var(--b-text); border-radius: 6px; }
+  body.ds-b[data-page="report-editor"] .menubar .mb:hover, body.ds-b[data-page="report-editor"] .menubar .mb[aria-expanded="true"] { background: var(--b-hover); color: var(--b-ink); }
+  body.ds-b[data-page="report-editor"] .menubar .saved { color: var(--b-faint); }
+  body.ds-b[data-page="report-editor"] .menu { background: var(--b-panel); border-color: var(--b-bd); border-radius: 10px; box-shadow: 0 16px 40px rgba(var(--b-a), .14); }
+  body.ds-b[data-page="report-editor"] .menu button { color: var(--b-text); }
+  body.ds-b[data-page="report-editor"] .menu button:hover { background: var(--b-hover); }
+  body.ds-b[data-page="report-editor"] .menu button.on::after { color: var(--b-green); }
+  body.ds-b[data-page="report-editor"] .ribbon { border-top-color: var(--b-line); padding: 6px 6px 7px; flex-wrap: wrap; }
+  body.ds-b[data-page="report-editor"] .ribbon .grp { border-right-color: var(--b-line); padding: 0 2px; }
+  body.ds-b[data-page="report-editor"] .ribbon .rb { min-width: 28px; padding: 4px 3px; color: var(--b-ink); }
+  body.ds-b[data-page="report-editor"] .rb:hover { background: var(--b-hover); border-color: transparent; }
+  body.ds-b[data-page="report-editor"] .rb-sel .select { height: 30px; padding: 0 20px 0 8px; font-size: 12px; width: 104px; background-position: right 8px center; }
+  body.ds-b[data-page="report-editor"] .rb-sw { grid-auto-flow: column; gap: 7px; padding: 0 6px; font-size: 12px; color: var(--b-sub); }
+  body.ds-b[data-page="report-editor"] .rb-sw input { background: var(--b-track); }
+  body.ds-b[data-page="report-editor"] .rb-sw input::after { background: var(--b-panel); }
+  body.ds-b[data-page="report-editor"] .rb-sw input:checked { background: var(--b-green); }
+  body.ds-b[data-page="report-editor"] .ed-page { border-color: var(--b-bd); border-radius: 0 0 var(--b-r) var(--b-r); }
+  /* Side panel: tabs on one line (scrolls if needed), divided lists instead of boxes */
+  body.ds-b[data-page="report-editor"] .ed-side .tabs { flex-wrap: nowrap; gap: 16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+  body.ds-b[data-page="report-editor"] .ed-side .tabs::-webkit-scrollbar { display: none; }
+  body.ds-b[data-page="report-editor"] .ed-side .tabs button { font-size: 12.5px; padding: 12px 0 11px; white-space: nowrap; flex: none; }
+  body.ds-b[data-page="report-editor"] .ed-side .pan { padding: 14px 16px 16px; }
+  body.ds-b[data-page="report-editor"] .pk-sum, body.ds-b[data-page="report-editor"] .ed-side .scope { color: var(--b-sub); }
+  body.ds-b[data-page="report-editor"] .pk, body.ds-b[data-page="report-editor"] .pk.in { border: 0; border-top: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 14px 0 4px; }
+  body.ds-b[data-page="report-editor"] .pk .k { color: var(--b-sub); }
+  body.ds-b[data-page="report-editor"] .pk .by { color: var(--b-faint); }
+  body.ds-b[data-page="report-editor"] .thr, body.ds-b[data-page="report-editor"] .cell-box { border-color: var(--b-bd); border-radius: 10px; }
+  body.ds-b[data-page="report-editor"] .thr .q { border-left-color: var(--b-bd-2); color: var(--b-sub); }
+  body.ds-b[data-page="report-editor"] .thr .who, body.ds-b[data-page="report-editor"] .cell-v, body.ds-b[data-page="report-editor"] .lnk .v { color: var(--b-ink); }
+  body.ds-b[data-page="report-editor"] .thr .rep, body.ds-b[data-page="report-editor"] .chg-it, body.ds-b[data-page="report-editor"] .hist li { border-top-color: var(--b-line); }
+  body.ds-b[data-page="report-editor"] .h-month { color: var(--b-sub); border-bottom-color: var(--b-line); }
+  body.ds-b[data-page="report-editor"] button.lnk { border-color: var(--b-bd); color: var(--b-text); }
+  body.ds-b[data-page="report-editor"] button.lnk:hover, body.ds-b[data-page="report-editor"] button.lnk.on { border-color: var(--b-ink); background: transparent; }
+  body.ds-b[data-page="report-editor"] .cell-box dl.lk dt { font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--b-faint); }
+
+  @media (max-width: 1280px) { body.ds-b[data-page="report-editor"] .ed { grid-template-columns: 196px minmax(0, 1fr); } }
+  @media (max-width: 900px) {
+    body.ds-b[data-page="report-editor"] .ed { grid-template-columns: minmax(0, 1fr); }
+    body.ds-b[data-page="report-editor"] .ed-rail { grid-auto-flow: column; grid-auto-columns: minmax(180px, 1fr); overflow-x: auto; scrollbar-width: none; }
+    body.ds-b[data-page="report-editor"] .ed-rail > .label, body.ds-b[data-page="report-editor"] .ed-rail .rail-f { display: none; }
+  }
+</style>
+</head>
+<body data-page="report-editor" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 5 of 5 · Sustainability statement FY2028 · <span id="ver">draft 1</span></div>
+          <h1>Statement editor</h1>
+          <p class="sub">Write and edit the statement. Figures stay linked to approved data, and every change is recorded with a name and a time.</p>
+          <div data-reqs="FR-016,FR-015,FR-017"></div>
+          <p class="muted detail" style="font-size:12.5px">The text comes from approved data and the contributor text you include. Every edit autosaves. No AI-written text in the pilot.</p>
+        </div>
+        <div class="row" id="head-actions">
+          <a class="btn" href="report.html#board" id="ed-close" data-icon="back" title="Every edit is already saved">Chapters</a>
+          <a class="style-chip" id="style-chip" href="report.html#tpl" title="Statement style"></a>
+          <a class="btn" href="report-preview.html" data-icon="eye">Preview</a>
+          <button class="btn primary" type="button" id="export" data-icon="download" hidden>Export</button>
+        </div>
+      </div>
+
+      <div id="ed-root"></div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/report-flow.js"></script>
+<script>
+(function () {
+  var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
+  var ME = D.USER.name;
+  var root = document.getElementById('ed-root');
+  if (document.body.classList.contains('gated')) return;
+
+  /* ---------- Empty states: new reporting year, or no draft yet ---------- */
+  if (UI.isNew && UI.isNew()) {
+    document.getElementById('head-actions').hidden = true;
+    root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('cal') + '</span><h2>Nothing here yet for ' + UI.cycleFy() + '</h2><p>The statement for reporting year 2029 can be edited once its report draft is generated.</p>' +
+      '<div class="row"><a class="btn primary" href="dashboard.html">Open the 2029 checklist' + icon('arrow', 'sm') + '</a><button class="btn" type="button" data-year="FY2028">Back to 2028 (work in progress)</button></div></section>';
+    return;
+  }
+  if (!Store.get('reportGenerated', false)) {
+    document.getElementById('head-actions').hidden = true;
+    root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft to edit yet</h2><p>Generate the report first. Circolis then builds the statement from the approved data, and you edit it here.</p>' +
+      '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a></div></section>';
+    return;
+  }
+  document.getElementById('ver').textContent = 'draft ' + Store.get('reportVer', 1);
+
+  /* ---------- Linked figures (FR-015): each one points at an approved datapoint ---------- */
+  /* calc = dataset or calculation behind the figure; ev = evidence; proxy = assumptions or proxies (FR-015 US-2).
+     Methods and proxies match the notes already in the report preview. */
+  var GHG = 'Calculation run 12 Feb · GHG Protocol, financial control · DESNZ factors, IPCC AR5';
+  var FIELDS = {
+    mat: { label: 'Material topics', v: 'four', dr: 'IRO-1', calc: 'Scores and thresholds in the approved DMA FY2028', ev: 'DMA workbook and approval record', sign: 'Approved by Daniel Moore (CFO)', go: 'dma.html' },
+    s1: { label: 'Gross Scope 1 emissions', v: '412 tCO₂e', dr: 'E1-6', trace: 's1', calc: GHG, ev: 'Gas and fuel invoices; 1 validation flag reviewed', proxy: 'Iberia fleet fuel for Q4 estimated from Q1 to Q3', sign: 'Approved by Daniel Moore (CFO)' },
+    s2l: { label: 'Scope 2, location-based', v: '1,236', dr: 'E1-6', trace: 's2l', calc: GHG + ' · grid factor', ev: 'Electricity invoices', sign: 'Approved by Daniel Moore (CFO)' },
+    s2m: { label: 'Scope 2, market-based', v: '418 tCO₂e', dr: 'E1-6', trace: 's2m', calc: GHG + ' · market-based method', ev: 'REGO RG-2028-55183 and 4 invoices', sign: 'Approved by Daniel Moore (CFO)' },
+    s3c6: { label: 'Business travel (Scope 3, category 6)', v: '6,210 tCO₂e', dr: 'E1-6', trace: 's3c6', calc: 'Travel booking feed, 2,311 trips · ' + GHG, ev: 'Booking feed extract; rise explained at the data check', sign: 'Approved by Daniel Moore (CFO)' },
+    total: { label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
+    tot2: { label: 'Total GHG emissions, market-based', v: '170,682', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
+    int: { label: 'GHG intensity per net revenue', v: 'awaiting approval', dr: 'E1-6', calc: 'Total emissions ÷ net revenue', ev: 'Waiting for the final net revenue figure from Finance', sign: 'Not approved yet · owner Daniel Moore', st: 'pend' },
+    hc: { label: 'Employees at year end', v: '4,812', nv: '4,826', dr: 'S1-6', calc: 'Workday headcount', ev: 'Workday load R-2029-0210-03 on 10 Feb changed the value after it was inserted', sign: 'Approved by Priya Shah', st: 'chg' },
+    women: { label: 'Women in the workforce', v: '51%', dr: 'S1-9', calc: 'Workday headcount by gender', ev: 'Workday report', sign: 'Approved by Priya Shah' },
+    gpg: { label: 'Mean gender pay gap', v: '24.1%', dr: 'S1-16', calc: 'Payroll extract', ev: 'Payroll extract attached', sign: 'Approved by Priya Shah' },
+    cmp: { label: 'Customer complaints', v: '2,184', dr: 'S4-5', calc: 'Complaints register', ev: 'Register extract', sign: 'Approved by Leah Grant' },
+    brc: { label: 'Personal data breaches reported to the regulator', v: 'Three', dr: 'S4-5', calc: 'Data protection incident log', ev: 'Incident log extract', sign: 'Approved by Leah Grant' },
+    pay: { label: 'Average time to pay suppliers', v: '31 days', dr: 'G1-6', calc: 'NetSuite accounts payable', ev: 'AP ageing report', sign: 'Approved by Daniel Moore (CFO)' },
+    wb: { label: 'Whistle-blowing reports', v: '17', dr: 'G1-1', calc: 'SafeCall case export', ev: 'Case export', sign: 'Approved by Leah Grant' }
+  };
+  if (Store.get('stmtHcFixed', false)) { FIELDS.hc.v = FIELDS.hc.nv; FIELDS.hc.st = ''; FIELDS.hc.ev = 'Workday load R-2029-0210-03 on 10 Feb'; }
+  function F(id) {
+    var f = FIELDS[id];
+    return '<span class="fld' + (f.st ? ' ' + f.st : '') + '" contenteditable="false" data-f="' + id + '" tabindex="0" role="button" title="' + esc(f.label + ' · ' + f.dr + ' · linked to approved data. Click to trace.') + '">' + f.v + '</span>';
+  }
+  function dp(code) { return '<span class="dp" contenteditable="false">' + code + '</span>'; }
+  function ai(code, html) { return html; }   // no AI-written text in the pilot (phase 2)
+
+  /* ---------- Contributor text pulled in from data collection (FFD v1.8: never published unless the preparer includes it) ---------- */
+  var PICKS = {
+    'ESRS 2': [
+      { id: 'p-gov1', dr: 'GOV-1', kind: 'Narrative', by: 'Aisha Khan', text: 'The Risk Committee added a standing sustainability item to its agenda in 2028 and received four climate and conduct risk reports during the year.' },
+      { id: 'p-iro1', dr: 'IRO-1', kind: 'Methodology', by: 'Aisha Khan', text: 'Impacts were scored on scale, scope, how hard they are to undo and likelihood; financial effects on size and likelihood. A topic is material at 2.5 or more on either.' }
+    ],
+    E1: [
+      { id: 'p-e1m', dr: 'E1-6', kind: 'Methodology', by: 'Tom Reid', text: 'Scope 1 and 2 follow the GHG Protocol under financial control, with DESNZ factors and IPCC AR5 warming potentials. Scope 2 is shown on both methods.' },
+      { id: 'p-e1n', dr: 'E1-6', kind: 'Narrative', by: 'Aisha Khan', text: 'Three long-haul trips to Singapore for the reinsurance renewal explain 22% of the rise in business travel.' },
+      { id: 'p-e1i', dr: 'E1-6', kind: 'Methodology', by: 'Marta López', text: 'Iberia fleet fuel for Q4 is estimated from Q1 to Q3 because the fuel card data arrived after the close.' }
+    ],
+    S1: [
+      { id: 'p-s1n', dr: 'S1-6', kind: 'Narrative', by: 'Grace Lee', text: 'Headcount grew by 3% as the claims team in Dublin moved in-house; voluntary turnover fell to 11%.' },
+      { id: 'p-s1m', dr: 'S1-6', kind: 'Methodology', by: 'Grace Lee', text: 'Headcount is taken from Workday at 31 December and counts people, not full-time equivalents.' }
+    ],
+    S4: [{ id: 'p-s4n', dr: 'S4-5', kind: 'Narrative', by: 'Grace Lee', text: 'Complaints fell after the claims portal relaunch in May; median handling time dropped from 9 to 6 days.' }],
+    G1: [
+      { id: 'p-g1n', dr: 'G1-6', kind: 'Narrative', by: 'Owen Hughes', text: 'Supplier payment terms were cut to 30 days for small suppliers from April 2028.' },
+      { id: 'p-g1m', dr: 'G1-6', kind: 'Methodology', by: 'Niamh Byrne', text: 'Average payment days are calculated from NetSuite invoice and payment dates across all entities, weighted by invoice count.' }
+    ]
+  };
+  function picks() { return Store.get('reportPicks', {}); }
+  function ctbHtml(p) {
+    return '<div class="ctb" data-pick="' + p.id + '"><div class="ctb-h" contenteditable="false"><span class="role-chip tone-sky sm">Contributor</span>' + esc(p.by) + ' · ' + p.kind.toLowerCase() + ' · ' + p.dr + '</div><p>' + esc(p.text) + '</p></div>';
+  }
+
+  /* ---------- Sections: one per standard in scope, with a heading per disclosure requirement ---------- */
+  var BASE_AU = { 'ESRS 2': 'Sarah Collins', E1: 'Sarah Collins', S1: 'Sarah Collins', S4: 'Sarah Collins', G1: 'Sarah Collins' };   // the report preparer writes every chapter
+  var TITLE = { 'ESRS 2': 'General disclosures', E1: 'Climate change', S1: 'Own workforce', S4: 'Consumers and end-users', G1: 'Business conduct' };
+  var DRAFT = {
+    'ESRS 2': function (acc) {
+      var p = '<p>The Board has overall responsibility for sustainability. Its Risk Committee reviews climate, people and conduct risks every quarter, and the CFO approves the double materiality assessment and this statement.</p>';
+      return '<h3>Role of the board and management' + dp('GOV-1') + '</h3>' + (acc ? p : ai('ESRS 2', p)) +
+        '<h3>Identifying material impacts, risks and opportunities' + dp('IRO-1') + '</h3><p>The 2028 double materiality assessment, approved by the CFO, identified ' + F('mat') + ' material topics: climate change, own workforce, consumers and end-users, and business conduct. The other topics were assessed and found not material; the reason for each is given in the index.</p>';
+    },
+    E1: function (acc) {
+      var p = '<p>In 2028 Kestrel’s gross Scope 1 emissions fell 9.5% to ' + F('s1') + '. Market-based Scope 2 emissions fell 30.6% to ' + F('s2m') + ' after London HQ moved to a renewable tariff in March 2028. <mark class="cmt" data-c="c1">Business travel rose 34% to ' + F('s3c6') + ' as in-person client renewals returned.</mark> Total market-based emissions were ' + F('total') + ', 5.7% lower than in 2027.</p>';
+      return '<h3>Gross Scope 1, 2, 3 and total GHG emissions' + dp('E1-6') + '</h3>' + (acc ? p : ai('E1', p)) +
+        '<div class="live" contenteditable="false"><div class="lt-h">' + icon('db', 'sm') + 'Table from approved data · E1-6 · updates when the data changes</div><div class="tblx"><table><thead><tr><th>tCO₂e</th><th class="r">2028</th><th class="r">2027</th><th class="r">Change</th></tr></thead><tbody>' +
+          '<tr><td>Scope 1</td><td class="r">' + F('s1').replace('412 tCO₂e', '412') + '</td><td class="r">455</td><td class="r">−9.5%</td></tr>' +
+          '<tr><td>Scope 2, location-based</td><td class="r">' + F('s2l') + '</td><td class="r">1,301</td><td class="r">−5.0%</td></tr>' +
+          '<tr><td>Scope 2, market-based</td><td class="r">' + F('s2m').replace('418 tCO₂e', '418') + '</td><td class="r">602</td><td class="r">−30.6%</td></tr>' +
+          '<tr><td>Scope 3, categories 1–7</td><td class="r">21,552</td><td class="r">23,100</td><td class="r">−6.7%</td></tr>' +
+          '<tr><td>Scope 3, category 15 investments (estimate)</td><td class="r">148,300</td><td class="r">156,900</td><td class="r">−5.5%</td></tr>' +
+          '<tr class="tot"><td>Total, market-based</td><td class="r">' + F('tot2') + '</td><td class="r">181,057</td><td class="r">−5.7%</td></tr></tbody></table></div></div>' +
+        '<h3>GHG intensity' + dp('E1-6') + '</h3><p>GHG intensity per net revenue was ' + F('int') + ' tCO₂e per £ million of net revenue.</p>';
+    },
+    S1: function (acc) {
+      var p = '<p>Kestrel employed ' + F('hc') + ' people at the end of 2028. Women make up ' + F('women') + ' of the workforce and 34% of senior management. The mean gender pay gap narrowed to ' + F('gpg') + ' (2027: 25.3%).</p>';
+      return '<h3>Characteristics of employees' + dp('S1-6') + '</h3>' + (acc ? p : ai('S1', p)) +
+        '<p>Disclosures S1-10, S1-11, S1-12 and S1-14 are omitted this year under the transition reliefs available to non-EU groups.</p>';
+    },
+    S4: function (acc) {
+      var p = '<p>Customer complaints fell 9% to ' + F('cmp') + '. ' + F('brc') + ' personal data breaches were reported to the regulator (2027: 5); none involved financial data.</p>';
+      return '<h3>Targets and performance' + dp('S4-5') + '</h3>' + (acc ? p : ai('S4', p)) + '<p>Disclosures S4-1 to S4-4 are partly omitted this year under the transition reliefs.</p>';
+    },
+    G1: function (acc) {
+      var p = '<p>Kestrel paid its suppliers in ' + F('pay') + ' on average, three days faster than in 2027. Whistle-blowing reports rose to ' + F('wb') + '<del class="tc" data-by="Sarah Collins" data-at="18 Feb 2029 09:40" title="Deleted by Sarah Collins · 18 Feb 2029 09:40">, which shows that staff trust the channel</del>.</p>';
+      return '<h3>Payment practices and business conduct' + dp('G1-6') + '</h3>' + (acc ? p : ai('G1', p));
+    }
+  };
+
+  // Chapters are the sections ESRS 2, E, S, G; each holds the standards in scope after the DMA.
+  var CHAPS = RF.chapters();
+  var CODES = RF.inScope();
+  function slug(c) { return c.replace(/\s+/g, ''); }
+  function chapOf(code) { return RF.chapterOf(code); }
+
+  /* ---------- Demo state ---------- */
+  var docs = Store.get('stmtDoc', {});
+  // Older demo state may still hold AI draft blocks: keep the text, drop the AI wrapper (no AI text in the pilot).
+  Object.keys(docs).forEach(function (k) { docs[k] = String(docs[k]).replace(/<div class="ai-bar"[\s\S]*?<\/button><\/div>/g, '').replace(/<div class="ai-para"[^>]*>/g, '<div>'); });
+  var comments = Store.get('stmtComments', [
+    { id: 'c1', sec: 'E1', by: 'Daniel Moore', at: '18 Feb 2029 09:52', text: 'Please add that three long-haul trips to Singapore explain 22% of the rise, as recorded at the data check.', replies: [], res: false }
+  ]);
+  var history = Store.get('stmtHistory', [
+    { at: '18 Feb 2029 09:52', who: 'Daniel Moore', what: 'Commented on E1' },
+    { at: '18 Feb 2029 09:40', who: 'Sarah Collins', what: 'Edited G1: 1 tracked deletion' },
+    { at: '18 Feb 2029 09:10', who: 'Circolis', what: 'Draft ' + Store.get('reportVer', 1) + ' generated from approved data' }
+  ]);
+  var h0 = decodeURIComponent((location.hash || '').slice(1));
+  var chap = chapOf(h0) || (CHAPS.filter(function (c) { return RF.mayDecide(c.key) || RF.mayEdit(c.key); })[0] || CHAPS[0]).key;
+  var cur = (RF.chapter(chap).stds.indexOf(h0) >= 0 ? h0 : RF.chapter(chap).stds[0]), showMarks = true, flashChap = false;
+
+  function now() { return RF.now(); }
+  function addHistory(what) { history.unshift({ at: now(), who: ME, what: what }); Store.set('stmtHistory', history.slice(0, 60)); }
+  function track() { return Store.get('stmtTrack', true); }
+  function bodyOf(code) { return document.querySelector('.sec-body[data-body="' + code + '"]'); }
+  function secOf(node) { var el = node && (node.nodeType === 1 ? node : node.parentElement); var b = el && el.closest('.sec-body'); return b ? b.getAttribute('data-body') : null; }
+  function up(node, sel) { var el = node && (node.nodeType === 1 ? node : node.parentElement); var hit = el && el.closest(sel); return hit && hit.closest('.sec-body') ? hit : null; }
+  function editable(code) { return RF.mayEdit(chapOf(code)); }
+  function prep() { return UI.can('report.prepare'); }
+
+  /* ---------- Render ---------- */
+  function readOnlyWhy(key) {
+    var s = RF.st(key);
+    if (s === 'frozen') return 'The report is frozen. Only the administrator can reopen it.';
+    if (!prep()) return RF.mayDecide(key) ? 'You approve this chapter; ' + RF.preparer() + ' edits it.' : 'Read-only. ' + RF.preparer() + ' edits the report.';
+    if (s === 'submitted') return 'With ' + RF.approverOf(key) + ' for approval. Withdraw it to edit.';
+    if (s === 'approved') return 'Approved and locked.';
+    return '';
+  }
+  function flagBanner(code) {
+    if (code !== 'S1' || Store.get('stmtHcFixed', false)) return '';
+    return '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>A linked figure changed</strong><p>Employees at year end: 4,812 → 4,826 after the Workday load on 10 Feb.</p></div><button class="btn sm" type="button" data-open-links="S1">Review</button></div>';
+  }
+  function sectionHtml(code) {
+    var body = docs[code] || (DRAFT[code] ? DRAFT[code](true) : '<p>Write the text for this disclosure, or include contributor text.</p>');
+    (PICKS[code] || []).forEach(function (p) { if (picks()[p.id] === 'in' && body.indexOf('data-pick="' + p.id + '"') < 0) body += ctbHtml(p); });
+    return '<section class="sec' + (editable(code) ? '' : ' locked') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
+      '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div></div>' +
+      flagBanner(code) +
+      '<div class="sec-body" data-body="' + code + '" data-au="' + (BASE_AU[code] || '') + '" contenteditable="' + editable(code) + '" spellcheck="true" aria-label="' + esc((TITLE[code] || code) + ' text') + '">' + body + '</div></section>';
+  }
+  function rail() {
+    return '<div class="label" style="padding:2px 4px">Chapters</div>' + CHAPS.map(function (c) {
+      var mine = RF.mayDecide(c.key);
+      return '<button type="button" class="pick-item" data-chap="' + c.key + '" aria-selected="' + (c.key === chap) + '"><span class="row"><span class="role-chip tone-' + c.tone + ' sm">' + esc(c.short) + '</span>' + RF.pill(c.key) + '</span>' +
+        '<strong>' + esc(c.name) + '</strong><small>' + c.stds.join(' · ') + ' · ' + esc(c.approver.split(' ')[0]) + ' approves</small>' + (mine ? '<span class="yours">Yours to approve</span>' : '') + '</button>';
+    }).join('') +
+      '<div class="rail-f">' + (RF.frozen() ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '<span>' + RF.counts().approved + ' of ' + RF.counts().total + ' approved · ' + esc(RF.finalApprover()) + ' freezes</span>') + '</div>';
+  }
+  function chapBar() {
+    var c = RF.chapter(chap), k = chap, r = RF.rec(k), s = RF.st(k), a = [];
+    if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
+    if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
+    if (RF.mayDecide(k)) a.push('<button class="btn sm primary" type="button" data-ch-approve>' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-ch-back>Send back</button>');
+    if (s === 'approved' || s === 'frozen') a.push('<span class="stamp' + (s === 'frozen' ? ' frozen' : '') + (flashChap ? '' : ' still') + '">' + icon(s === 'frozen' ? 'lock' : 'check') + (s === 'frozen' ? 'Frozen' : 'Approved') + '</span>');
+    var why = readOnlyWhy(k);
+    return '<div class="card ch-bar' + (flashChap ? ' flash' : '') + '" id="ch-bar"><span class="role-chip tone-' + c.tone + '">' + esc(c.short) + '</span><h2>' + esc(c.name) + '</h2>' + RF.pill(k) +
+      '<span class="who-ap">' + UI.avatar(c.approver, 'sm') + esc(c.approver) + ' approves' + (c.conflict ? ' ' + RF.PROP : '') + '</span>' +
+      '<span class="acts">' + a.join('') + '</span>' +
+      (r.st === 'returned' && r.note ? '<div class="note"><strong>Sent back:</strong> ' + esc(r.note) + '</div>' : '') +
+      (why ? '<div class="ro">' + icon('lock', 'sm') + esc(why) + '</div>' : '') + '</div>';
+  }
+  /* Word-like chrome: a menu bar above a ribbon of icon + label buttons (Flavia's Figma, 25 Nov 2026). */
+  function rb(cmd, ic, label, title) { return '<button class="rb tb" type="button" data-cmd="' + cmd + '" title="' + (title || label) + '">' + ic + '<span>' + label + '</span></button>'; }
+  var MENUS = {
+    File: [['milestone', 'Create milestone'], ['history', 'Version history'], ['preview', 'Preview']],
+    Edit: [['cmd:undo', 'Undo'], ['cmd:redo', 'Redo']],
+    Data: [['cmd:field', 'Link a datapoint'], ['cmd:table', 'Insert table'], ['cell', 'Linked figures in this chapter'], ['picks', 'Contributor text']],
+    View: [['tg:marks', 'Show changes'], ['tg:authorship', 'Authorship colours']],
+    Review: [['tg:track', 'Track changes'], ['cmd:comment', 'Comment'], ['acceptall', 'Accept all changes in this chapter'], ['submit', 'Submit this chapter']]
+  };
+  if (!prep()) { MENUS = { File: [['history', 'Version history'], ['preview', 'Preview']], View: MENUS.View, Data: [['cell', 'Linked figures in this chapter'], ['picks', 'Contributor text']] }; }
+  function toggleOn(k) { return k === 'track' ? track() : k === 'marks' ? showMarks : authorship; }
+  function menubar() {
+    return '<div class="menubar" role="menubar" aria-label="Editor menu">' + Object.keys(MENUS).map(function (m) {
+      return '<div><button class="mb" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu-open="' + m + '">' + m + '</button></div>';
+    }).join('') + '<span class="saved" id="saved" aria-live="polite">' + (prep() ? 'Saved' : 'Read-only') + '</span></div>';
+  }
+  function styleChip() {
+    var s = RF.style(), p = RF.pickOf(RF.PALS, s.pal), el = document.getElementById('style-chip');
+    if (el) el.innerHTML = '<span class="dots"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i></span>' + RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.pickOf(RF.FONTS, s.font).name;
+    var ex = document.getElementById('export'); if (ex) ex.hidden = !RF.mayExport();
+  }
+  function render() {
+    var c = RF.chapter(chap);
+    root.innerHTML = '<div class="ed" id="ed">' +
+      '<nav class="ed-rail" id="ed-rail" aria-label="Statement chapters">' + rail() + '</nav>' +
+      '<div class="ed-doc">' + chapBar() +
+        '<div class="ed-chrome">' + menubar() +
+          (prep() ? '<div class="ribbon" role="toolbar" aria-label="Formatting">' +
+            '<div class="grp">' + rb('undo', icon('back', 'sm'), 'Undo') + rb('redo', icon('arrow', 'sm'), 'Redo') + '</div>' +
+            '<div class="grp"><label class="rb rb-sel"><select class="select" id="tb-style" aria-label="Paragraph style"><option value="p">Body text</option><option value="h3">Heading</option><option value="h4">Subheading</option></select><span>Style</span></label>' +
+              rb('bold', '<b class="gl">B</b>', 'Bold') + rb('italic', '<i class="gl">I</i>', 'Italic') + rb('insertUnorderedList', icon('list', 'sm'), 'Bullets', 'Bulleted list') + rb('insertOrderedList', '<b class="gl">1.</b>', 'Numbers', 'Numbered list') + '</div>' +
+            '<div class="grp">' + rb('table', icon('grid', 'sm'), 'Table', 'Insert table') + rb('field', icon('link', 'sm'), 'Datapoint', 'Insert a figure linked to approved data') + '</div>' +
+            '<div class="grp">' + rb('comment', icon('chat', 'sm'), 'Comment', 'Comment on the selected text') +
+              '<label class="rb rb-sw" title="Record every insertion and deletion with name and time"><input type="checkbox" id="track"' + (track() ? ' checked' : '') + '><span>Track changes</span></label>' +
+              '<input type="checkbox" id="marks" hidden' + (showMarks ? ' checked' : '') + '></div>' +
+          '</div>' : '<input type="checkbox" id="marks" hidden' + (showMarks ? ' checked' : '') + '>') +
+        '</div>' +
+        '<div class="ed-page" id="ed-page" style="' + RF.vars() + '"><header class="doc-title"><div class="kicker">' + esc(D.TENANT.name) + ' · ' + esc(D.TENANT.report) + '</div><h1>' + esc(c.name) + '</h1><p>Draft ' + Store.get('reportVer', 1) + ' · ' + RF.pickOf(RF.TPLS, RF.style().tpl).name + ' style</p></header>' + c.stds.map(sectionHtml).join('') + '</div>' +
+      '</div>' +
+      '<aside class="card pad-0 ed-side" aria-label="Contributor text, cell, comments and changes">' +
+        '<div class="tabs" role="tablist">' +
+          '<button role="tab" type="button" data-pan="pick" aria-selected="false">Contributors <span class="badge plain" id="n-pick">0</span></button>' +
+          '<button role="tab" type="button" data-pan="cell" aria-selected="false">Cell</button>' +
+          '<button role="tab" type="button" data-pan="cmt" aria-selected="false">Comments <span class="badge plain" id="n-cmt">0</span></button>' +
+          '<button role="tab" type="button" data-pan="chg" aria-selected="false">Changes <span class="badge plain" id="n-chg">0</span></button>' +
+          '<button role="tab" type="button" data-pan="doc" aria-selected="false">History</button>' +
+        '</div><div class="pan" id="pan"></div></aside>' +
+    '</div>';
+    UI.hydrate(root);
+    document.getElementById('ed').classList.toggle('no-marks', !showMarks);
+    document.getElementById('ed').classList.toggle('authorship', authorship);
+    flashChap = false;
+    styleChip(); renderPanel();
+  }
+  function chapPicks() { var c = RF.chapter(chap), out = []; c.stds.forEach(function (s) { (PICKS[s] || []).forEach(function (p) { out.push(Object.assign({ std: s }, p)); }); }); return out; }
+  function pickPanel() {
+    var list = chapPicks(), st = picks(), w = editable(cur) || (RF.mayEdit(chap)), und = list.filter(function (p) { return !st[p.id]; }).length;
+    if (!list.length) return '<p class="muted" style="font-size:12.5px">No contributor text for this chapter.</p>';
+    return '<p class="pk-sum">' + list.length + ' from data collection · ' + (und ? '<strong>' + und + ' to decide</strong>' : 'all decided') + '. Nothing is published unless you include it.</p>' + list.map(function (p) {
+      var v = st[p.id] || '';
+      return '<div class="pk ' + v + '" data-pk="' + p.id + '"><div class="row between"><span class="k">' + p.kind + ' · ' + p.dr + '</span>' +
+        '<span class="seg-t" role="group" aria-label="Include or leave out"><button type="button" data-pick-set="' + p.id + '|in" aria-pressed="' + (v === 'in') + '"' + (w ? '' : ' disabled') + '>Include</button><button type="button" data-pick-set="' + p.id + '|out" aria-pressed="' + (v === 'out') + '"' + (w ? '' : ' disabled') + '>Leave out</button></span></div>' +
+        '<div class="t">' + esc(p.text) + '</div><div class="by">' + UI.avatar(p.by, 'sm') + esc(p.by) + ' · contributor</div></div>';
+    }).join('');
+  }
+  function setPick(id, v) {
+    var p = chapPicks().filter(function (x) { return x.id === id; })[0]; if (!p || !RF.mayEdit(chap)) return;
+    var b = bodyOf(p.std); if (!b) return;
+    snapshot(p.std, true);
+    var st = picks(), had = b.querySelector('.ctb[data-pick="' + id + '"]');
+    if (v === 'in' && !had) {
+      var tmp = document.createElement('div'); tmp.innerHTML = ctbHtml(p); var blk = tmp.firstChild;
+      var hs = Array.prototype.filter.call(b.querySelectorAll('h3'), function (h) { var d = h.querySelector('.dp'); return d && d.textContent === p.dr; });
+      var anchor = null;
+      if (hs.length) { var n = hs[0].nextElementSibling; while (n && n.tagName !== 'H3') { anchor = n; n = n.nextElementSibling; } }
+      if (anchor && anchor.parentNode === b) b.insertBefore(blk, anchor.nextSibling); else b.appendChild(blk);
+      blk.classList.add('flash'); blk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (v === 'out' && had) had.remove();
+    st[id] = v; Store.set('reportPicks', st);
+    UI.log('Report', (v === 'in' ? 'Included' : 'Left out') + ' contributor text in ' + p.std, p.by + ' · ' + p.kind.toLowerCase() + ' · ' + p.dr);
+    addHistory((v === 'in' ? 'Included ' : 'Left out ') + p.by + '’s ' + p.kind.toLowerCase() + ' in ' + p.std);
+    if (v === 'in') UI.toast('Included. Rephrase it in the text.');
+    markEdited(p.std); saveNow(); renderPanel();
+  }
+
+  /* ---------- Side panel ---------- */
+  var pan = 'pick', draftCmt = null, cellSel = null, histAll = false, authorship = Store.get('stmtAuthorship', false);
+  function inSec(el) { return secOf(el) === cur; }
+  function changes() { var b = bodyOf(cur); return b ? Array.prototype.slice.call(b.querySelectorAll('ins.tc, del.tc')) : []; }
+  function fieldsIn(code) {
+    var b = bodyOf(code), seen = {}, out = [];
+    if (!b) return out;
+    b.querySelectorAll('.fld[data-f]').forEach(function (f) { var id = f.getAttribute('data-f'); if (!seen[id] && !f.closest('del.tc')) { seen[id] = 1; out.push(id); } });
+    return out;
+  }
+  function openComments(code) { return comments.filter(function (c) { return c.sec === code && !c.res; }); }
+  /* Authors and their colours (Authorship view). Circolis = text generated from approved data. */
+  var AUTH = { 'Sarah Collins': '#1f8a70', 'Tom Reid': '#b0479a', 'Priya Shah': '#3b6fc4', 'Leah Grant': '#d9822b', 'Daniel Moore': '#6b7280', 'Circolis': '#8a9099' };
+  function sw(name) { return '<span class="au"><span class="swatch" style="background:' + (AUTH[name] || '#8a9099') + '"></span>' + esc(name) + '</span>'; }
+  function ownerOf(dr) { var code = /^(BP|GOV|SBM|IRO)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; var s = D.STDS.filter(function (x) { return x.code === code; })[0]; return s ? s.owner : ''; }
+  function fstatus(f) { return f.st === 'chg' ? '<span class="badge warn">Source changed · review</span>' : f.st === 'pend' ? '<span class="badge warn">Not approved yet</span>' : '<span class="badge ok">Approved</span>'; }
+  function renderPanel() {
+    var el = document.getElementById('pan'); if (!el) return;
+    var keep = document.getElementById('cmt-new'), keepV = keep ? keep.value : '';
+    document.querySelectorAll('.ed-side [data-pan]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-pan') === pan ? 'true' : 'false'); });
+    var chs = changes(), lks = fieldsIn(cur), cms = comments.filter(function (c) { return c.sec === cur; });
+    document.getElementById('n-cmt').textContent = cms.filter(function (c) { return !c.res; }).length;
+    document.getElementById('n-chg').textContent = chs.length;
+    var undP = chapPicks().filter(function (p) { return !picks()[p.id]; }).length; document.getElementById('n-pick').textContent = undP;
+    var head = '<div class="scope">Chapter: <strong>' + (cur === 'ESRS 2' ? 'ESRS 2' : cur) + ' · ' + (TITLE[cur] || '') + '</strong></div>';
+    var h = '';
+    if (pan === 'pick') { head = ''; h = pickPanel(); }
+    else if (pan === 'doc') {
+      head = '';
+      var months = {}, order = [];
+      history.forEach(function (x, i) { var m = x.at.split(' ').slice(1, 3).join(' '); if (!months[m]) { months[m] = []; order.push(m); } months[m].push(i); });
+      var shown = 0, LIMIT = histAll ? 1e9 : 6;
+      h = '<div class="row between"><h3 style="font-size:14px">History</h3><span class="row" style="gap:6px">' + (prep() ? '<button class="btn sm" type="button" data-milestone>' + icon('flag', 'sm') + 'Milestone</button>' : '') + '<button class="btn sm ghost" type="button" title="Download the change log" aria-label="Download the change log" data-toast="Change log exported: every change with its author and time (prototype)." data-icon="download"></button></span></div>' +
+        '<label class="switch" style="justify-self:end;font-size:12.5px">Authorship <input type="checkbox" id="authorship"' + (authorship ? ' checked' : '') + '></label>' +
+        (authorship ? '<div class="au-legend">' + Object.keys(AUTH).filter(function (n) { return n !== 'Daniel Moore'; }).map(function (n) { return sw(n === 'Circolis' ? 'Circolis' : n); }).join('') + '</div><p class="muted" style="font-size:12px">Text is underlined in the colour of the person who last wrote it; tracked changes are tinted in their author’s colour. Circolis marks text generated from data.</p>' : '') +
+        order.map(function (m) {
+          var items = months[m].filter(function () { return shown++ < LIMIT; });
+          if (!items.length) return '';
+          return '<div class="h-month">' + m.replace(/^(\w+)/, function (x) { return { Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' }[x] || x; }) + '</div><ol class="hist">' + items.map(function (i) {
+            var x = history[i];
+            return '<li class="' + (x.ms ? 'ms' : '') + '"><span class="when">' + (x.ms ? '★ ' : '☆ ') + x.at + '</span>' + sw(x.who) + '<span>' + esc(x.what) + '</span></li>';
+          }).join('') + '</ol>';
+        }).join('') +
+        (history.length > 6 ? '<button class="btn sm ghost" type="button" data-hist-more>' + (histAll ? 'Show less' : 'Show ' + (history.length - 6) + ' more') + '</button>' : '');
+    } else if (pan === 'cell') {
+      var f = cellSel && FIELDS[cellSel];
+      h = (f ? '<div class="cell-box"><div class="row between"><span class="code">' + f.dr + '</span>' + fstatus(f) + '</div><div class="cell-v">' + (f.st === 'chg' ? f.v + ' → ' + f.nv : f.v) + '</div><div>' + esc(f.label) + '</div>' +
+          '<dl class="lk"><dt>Datapoint</dt><dd>' + f.dr + ' · ' + esc(f.label) + '</dd><dt>Data and calculation</dt><dd>' + esc(f.calc) + '</dd><dt>Evidence</dt><dd>' + esc(f.ev) + '</dd><dt>Assumptions and proxies</dt><dd>' + esc(f.proxy || 'None recorded') + '</dd><dt>Owner</dt><dd>' + esc(ownerOf(f.dr)) + '</dd><dt>Approval</dt><dd>' + esc(f.sign) + '</dd></dl>' +
+          (f.st === 'chg' && editable(cur) ? '<div class="row"><button class="btn sm primary" type="button" data-fix="' + cellSel + '">Use ' + f.nv + '</button><button class="btn sm" type="button" data-toast="Kept 4,812. A note is added for the reviewer (prototype).">Keep ' + f.v + '</button></div>' : '') +
+          (f.trace || f.go ? '<div><button class="btn sm" type="button" data-fld-open="' + cellSel + '">' + icon('eye', 'sm') + (f.trace ? 'Trace to source' : 'Open the DMA') + '</button></div>' : '') + '</div>'
+        : '<p class="muted" style="font-size:12.5px">Select a linked figure in the text to see its datapoint, source, owner and approval.</p>') +
+        head + '<div class="label">Linked figures in this chapter</div>' +
+        (lks.length ? lks.map(function (id) {
+          var g = FIELDS[id];
+          return '<button type="button" class="lnk' + (id === cellSel ? ' on' : '') + '" data-cell="' + id + '"><span class="row between"><span>' + esc(g.label) + ': <span class="v">' + (g.st === 'chg' ? g.v + ' → ' + g.nv : g.v) + '</span></span>' + fstatus(g) + '</span><span class="s">' + g.dr + ' · Evidence: ' + esc(g.ev) + ' · ' + esc(g.sign) + '</span></button>';
+        }).join('') : '<p class="muted" style="font-size:12.5px">No linked figures in this chapter.</p>');
+      head = '';
+    } else if (pan === 'cmt') {
+      h = (draftCmt ? '<div class="thr"><div class="q">' + esc(draftCmt.quote) + '</div><label class="sr" for="cmt-new">Your comment</label><textarea class="input" id="cmt-new" rows="3" placeholder="Add a comment"></textarea><div class="row"><button class="btn sm primary" type="button" data-cmt-post>Post</button><button class="btn sm" type="button" data-cmt-cancel>Cancel</button></div></div>' : '') +
+        (cms.length ? cms.map(function (c) {
+          var m = document.querySelector('mark.cmt[data-c="' + c.id + '"]');
+          return '<div class="thr' + (c.res ? ' res' : '') + '" data-thr="' + c.id + '"><div class="q">' + esc(m ? m.textContent : 'Text removed') + '</div><div>' + sw(c.by) + ' <span class="when">' + c.at + '</span></div><div>' + esc(c.text) + '</div>' +
+            c.replies.map(function (r) { return '<div class="rep">' + sw(r.by) + ' <span class="when">' + r.at + '</span><div>' + esc(r.text) + '</div></div>'; }).join('') +
+            (c.res ? '<span class="badge ok">Resolved</span>' : (prep() || UI.hasRole('Ap') ? '<label class="sr" for="rep-' + c.id + '">Reply</label><input class="input" id="rep-' + c.id + '" placeholder="Reply"><div class="row"><button class="btn sm" type="button" data-cmt-reply="' + c.id + '">Reply</button>' + (prep() ? '<button class="btn sm" type="button" data-cmt-res="' + c.id + '">' + icon('check', 'sm') + 'Resolve</button>' : '') + '</div>' : '')) + '</div>';
+        }).join('') : (draftCmt ? '' : '<p class="muted" style="font-size:12.5px">No comments in this chapter. Select text and choose Comment.</p>'));
+    } else {
+      h = chs.length ? '<div class="row"><button class="btn sm" type="button" data-ch-all="acc">Accept all</button><button class="btn sm" type="button" data-ch-all="rej">Reject all</button></div>' + chs.map(function (c, i) {
+        c.setAttribute('data-chid', i);
+        var ins = c.tagName === 'INS';
+        return '<div class="chg-it"><div><span class="badge ' + (ins ? 'ok' : 'bad') + ' plain">' + (ins ? 'Added' : 'Deleted') + '</span> ' + sw(c.getAttribute('data-by') || '') + ' <span class="when">' + esc(c.getAttribute('data-at') || '') + '</span></div><div class="txt">“' + esc(c.textContent.slice(0, 90)) + (c.textContent.length > 90 ? '…' : '') + '”</div>' +
+          (editable(cur) ? '<div class="row"><button class="btn sm" type="button" data-ch-acc="' + i + '">' + icon('check', 'sm') + 'Accept</button><button class="btn sm" type="button" data-ch-rej="' + i + '">' + icon('x', 'sm') + 'Reject</button></div>' : '') + '</div>';
+      }).join('') : '<p class="muted" style="font-size:12.5px">No tracked changes in this chapter.' + (track() ? '' : ' Track changes is off.') + '</p>';
+      h += '<p class="muted detail" style="font-size:12px">Each change keeps its author and time. The full change history goes out as a separate log with the .docx.</p>';
+    }
+    el.innerHTML = head + h;
+    var ta = document.getElementById('cmt-new'); if (ta && keepV) ta.value = keepV;
+    UI.hydrate(el);
+  }
+  var panTimer;
+  function refreshSoon() { clearTimeout(panTimer); panTimer = setTimeout(renderPanel, 250); }
+  function refreshChrome() { var o = document.getElementById('ed-rail'); if (o) o.innerHTML = rail(); }
+  function setCur(code, scroll) {
+    if (!code) return;
+    var changed = code !== cur; cur = code;
+    if (changed) { draftCmt = null; renderPanel(); }
+    if (scroll) { var s = document.getElementById('sec-' + slug(code)); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
+  /* ---------- Saving, history and undo ---------- */
+  var saveTimer, edited = {}, undoStack = [], redoStack = [], lastSnap = 0, lastSnapCode = null;
+  function collect() { CODES.forEach(function (c) { var b = bodyOf(c); if (b) docs[c] = b.innerHTML; }); }
+  function saveNow() {
+    collect(); Store.set('stmtDoc', docs);
+    var d = new Date(), s = document.getElementById('saved');
+    if (s) s.textContent = 'Saved ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function scheduleSave() { var s = document.getElementById('saved'); if (s) s.textContent = 'Saving…'; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); }
+  function markEdited(code) {
+    var se = Store.get('secEdited', {}); se[code] = true; Store.set('secEdited', se);
+    if (!edited[code]) {
+      edited[code] = true;
+      UI.log('Report', 'Edited the ' + code + ' text' + (track() ? ' with tracked changes' : ''), 'Statement editor · draft ' + Store.get('reportVer', 1));
+      addHistory('Edited ' + code + (track() ? ' (tracked changes on)' : ''));
+    }
+  }
+  function afterEdit(code) { setTimeout(function () { markEdited(code); scheduleSave(); refreshSoon(); }, 0); }
+  function snapshot(code, force) {
+    var b = bodyOf(code); if (!b) return;
+    var t = Date.now();
+    if (!force && code === lastSnapCode && t - lastSnap < 900) { lastSnap = t; return; }
+    undoStack.push({ code: code, html: b.innerHTML }); if (undoStack.length > 100) undoStack.shift();
+    redoStack = []; lastSnap = t; lastSnapCode = code;
+  }
+  function restore(from, to) {
+    var e = from.pop(); if (!e) { UI.toast('Nothing to ' + (from === undoStack ? 'undo' : 'redo') + '.'); return; }
+    var b = bodyOf(e.code); if (!b || !editable(e.code)) return;
+    to.push({ code: e.code, html: b.innerHTML });
+    b.innerHTML = e.html; lastSnapCode = null;
+    setCur(e.code); scheduleSave(); renderPanel();
+  }
+
+  /* ---------- Tracked changes ---------- */
+  function mk(tag) {
+    var el = document.createElement(tag), at = now();
+    el.className = 'tc'; el.setAttribute('data-by', ME); el.setAttribute('data-at', at);
+    el.title = (tag === 'ins' ? 'Added by ' : 'Deleted by ') + ME + ' · ' + at;
+    return el;
+  }
+  function caret(node, off) { var r = document.createRange(); r.setStart(node, off); r.collapse(true); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function caretAt(node, after) { var r = document.createRange(); if (after) r.setStartAfter(node); else r.setStartBefore(node); r.collapse(true); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function blockOf(n) { var el = n.nodeType === 1 ? n : n.parentElement; return el.closest('p,li,h3,h4,td,th'); }
+  function mine(el) { return el && el.getAttribute('data-by') === ME; }
+  function unwrap(el) { var p = el.parentNode; while (el.firstChild) p.insertBefore(el.firstChild, el); p.removeChild(el); }
+  function wrapDel(r, caretBefore) {
+    var sel = getSelection();
+    if (blockOf(r.startContainer) !== blockOf(r.endContainer)) { sel.collapseToEnd(); UI.toast('With track changes on, delete within one paragraph at a time.'); return false; }
+    var own = up(r.commonAncestorContainer, 'ins.tc');
+    if (own && mine(own)) { r.deleteContents(); var k = own; if (!k.textContent) { caretAt(k, false); k.remove(); } return true; }
+    var frag = r.extractContents();
+    Array.prototype.forEach.call(frag.querySelectorAll('ins.tc'), function (i) { if (mine(i)) i.remove(); });
+    Array.prototype.forEach.call(frag.querySelectorAll('del.tc'), unwrap);
+    if (!frag.textContent && !frag.querySelector('.fld')) return true;
+    var del = mk('del'); del.appendChild(frag); r.insertNode(del);
+    var sib = function (n, k) { n = n[k]; while (n && n.nodeType === 3 && !n.textContent) { var e = n; n = n[k]; e.remove(); } return n; };
+    var prev = sib(del, 'previousSibling'), next = sib(del, 'nextSibling');
+    if (prev && prev.nodeType === 1 && prev.matches('del.tc') && mine(prev)) { while (del.firstChild) prev.appendChild(del.firstChild); del.remove(); del = prev; }
+    if (next && next.nodeType === 1 && next.matches('del.tc') && mine(next)) { while (next.firstChild) del.appendChild(next.firstChild); next.remove(); }
+    caretAt(del, !caretBefore);
+    return true;
+  }
+  function delTracked(dir, unit) {
+    var sel = getSelection(); if (!sel.rangeCount) return;
+    if (sel.isCollapsed) {
+      for (var i = 0; i < 60; i++) {
+        sel.modify('extend', dir, unit);
+        if (sel.isCollapsed) return;
+        var r0 = sel.getRangeAt(0), d = up(dir === 'backward' ? r0.startContainer : r0.endContainer, 'del.tc');
+        if (!d) break;
+        caretAt(d, dir !== 'backward');   // step over text that is already deleted
+      }
+    }
+    var r = sel.getRangeAt(0); if (r.collapsed) return;
+    wrapDel(r, dir === 'backward');
+  }
+  function insTracked(text) {
+    var sel = getSelection(); if (!sel.rangeCount) return;
+    var r = sel.getRangeAt(0);
+    if (!r.collapsed) { if (!wrapDel(r, false)) return; r = sel.getRangeAt(0); }
+    var d = up(r.startContainer, 'del.tc'); if (d) { caretAt(d, true); r = sel.getRangeAt(0); }
+    var host = up(r.startContainer, 'ins.tc');
+    if (host && mine(host)) {
+      var n = r.startContainer;
+      if (n.nodeType === 3) { n.insertData(r.startOffset, text); caret(n, r.startOffset + text.length); }
+      else { var tn = document.createTextNode(text); r.insertNode(tn); caret(tn, text.length); }
+      return;
+    }
+    var prev = r.startContainer.nodeType === 1 ? r.startContainer.childNodes[r.startOffset - 1] : (r.startOffset === 0 ? r.startContainer.previousSibling : null);
+    if (prev && prev.nodeType === 1 && prev.matches('ins.tc') && mine(prev)) { var t2 = document.createTextNode(text); prev.appendChild(t2); caret(t2, text.length); return; }
+    var ins = mk('ins'); ins.textContent = text; r.insertNode(ins); caret(ins.firstChild, text.length);
+  }
+
+  document.addEventListener('beforeinput', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('.sec-body'); if (!b) return;
+    var code = b.getAttribute('data-body'), t = e.inputType;
+    if (t === 'historyUndo') { e.preventDefault(); restore(undoStack, redoStack); return; }
+    if (t === 'historyRedo') { e.preventDefault(); restore(redoStack, undoStack); return; }
+    snapshot(code);
+    if (track()) {
+      if (/^insert(Text|ReplacementText|FromPaste|FromDrop)$/.test(t)) {
+        var text = e.data != null ? e.data : (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+        if (text) { e.preventDefault(); insTracked(text); }
+      } else if (/^delete(Content|Word|SoftLine|HardLine)(Backward|Forward)$|^deleteByCut$/.test(t)) {
+        e.preventDefault();
+        delTracked(/Forward/.test(t) ? 'forward' : 'backward', /Word/.test(t) ? 'word' : 'character');
+      }
+    }
+    afterEdit(code);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || !e.target.closest || !e.target.closest('.sec-body')) return;
+    var k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); restore(undoStack, redoStack); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); restore(redoStack, undoStack); }
+  });
+
+  /* ---------- Selection, focus and toolbar ---------- */
+  var saved = null;
+  document.addEventListener('selectionchange', function () {
+    var s = getSelection(); if (!s.rangeCount) return;
+    var code = secOf(s.anchorNode); if (!code) return;
+    saved = s.getRangeAt(0).cloneRange(); setCur(code);
+    var blk = blockOf(s.anchorNode), st = document.getElementById('tb-style');
+    if (blk && st) st.value = blk.tagName === 'H3' ? 'h3' : blk.tagName === 'H4' ? 'h4' : 'p';
+  });
+
+  function useRange() {
+    if (!saved) { UI.toast('Click into the text first.'); return null; }
+    var code = secOf(saved.startContainer);
+    if (!code || !editable(code)) { UI.toast(readOnlyWhy(chapOf(code) || chap) || 'Read-only.'); return null; }
+    var b = bodyOf(code); b.focus({ preventScroll: true });
+    var s = getSelection(); s.removeAllRanges(); s.addRange(saved);
+    return { code: code, range: saved };
+  }
+  function exec(cmd, val) { var u = useRange(); if (!u) return; snapshot(u.code, true); document.execCommand(cmd, false, val || null); afterEdit(u.code); }
+  // Figures and tables go in by direct DOM insertion: predictable at paragraph ends, and tracked when track changes is on.
+  function insertField(id) {
+    var u = useRange(); if (!u) return;
+    snapshot(u.code, true);
+    var r = u.range.cloneRange(); r.collapse(false);
+    var tmp = document.createElement('span'); tmp.innerHTML = F(id);
+    var node = tmp.firstChild, wrap = node;
+    if (track()) { wrap = mk('ins'); wrap.appendChild(node); }
+    r.insertNode(wrap);
+    var sp = document.createTextNode(' '); wrap.parentNode.insertBefore(sp, wrap.nextSibling); caret(sp, 1);
+    afterEdit(u.code);
+  }
+  function insertTable() {
+    var u = useRange(); if (!u) return;
+    snapshot(u.code, true);
+    var b = bodyOf(u.code), blk = blockOf(u.range.startContainer), anchor = blk ? (blk.closest('table') || blk.closest('.ai-para') || blk) : null;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = '<div class="tblx"><table><thead><tr><th>Heading</th><th class="r">2028</th><th class="r">2027</th></tr></thead><tbody><tr><td>Row</td><td class="r">&nbsp;</td><td class="r">&nbsp;</td></tr><tr><td>Row</td><td class="r">&nbsp;</td><td class="r">&nbsp;</td></tr></tbody></table></div>';
+    var tbl = tmp.firstChild; if (track()) tbl.querySelectorAll('td,th').forEach(function (c) { var i = mk('ins'); while (c.firstChild) i.appendChild(c.firstChild); c.appendChild(i); });
+    if (anchor && anchor.parentNode && b.contains(anchor)) anchor.parentNode.insertBefore(tbl, anchor.nextSibling); else b.appendChild(tbl);
+    caret(tbl.querySelector('th').lastChild.nodeType === 3 ? tbl.querySelector('th').lastChild : tbl.querySelector('th').firstChild, 0);
+    afterEdit(u.code); UI.toast('Table inserted below the paragraph.');
+  }
+
+  function linkField() {
+    var u = useRange(); if (!u) return;
+    var ids = Object.keys(FIELDS).filter(function (id) { return !FIELDS[id].st && id !== 'tot2'; });
+    UI.openModal({
+      eyebrow: 'Link a datapoint · ' + u.code, title: 'Insert a figure from approved data',
+      sub: 'The figure stays linked. If the approved value changes, this chapter is flagged for review.',
+      body: '<div class="list">' + ids.map(function (id) { var f = FIELDS[id]; return '<div class="list-item"><span class="code">' + f.dr + '</span><div class="grow"><strong>' + esc(f.label) + '</strong><p>' + esc(f.v) + ' · ' + esc(f.sign) + '</p></div><button class="btn sm" type="button" data-ins-f="' + id + '">Insert</button></div>'; }).join('') + '</div>'
+    });
+  }
+  function startComment() {
+    var u = useRange(); if (!u) return;
+    var r = u.range;
+    if (r.collapsed) { UI.toast('Select the text you want to comment on.'); return; }
+    if (blockOf(r.startContainer) !== blockOf(r.endContainer)) { UI.toast('Select text within one paragraph.'); return; }
+    snapshot(u.code, true);
+    var id = 'c' + Date.now(), m = document.createElement('mark');
+    m.className = 'cmt on'; m.setAttribute('data-c', id);
+    m.appendChild(r.extractContents()); r.insertNode(m);
+    draftCmt = { id: id, sec: u.code, quote: m.textContent };
+    pan = 'cmt'; setCur(u.code); renderPanel();
+    var ta = document.getElementById('cmt-new'); if (ta) ta.focus();
+    scheduleSave();
+  }
+
+  /* ---------- Submit, withdraw, approve, send back (chapter level), export ---------- */
+  function issues(key) {
+    var out = { block: [], warn: [] }, c = RF.chapter(key);
+    c.stds.forEach(function (code) {
+      var b = bodyOf(code); if (!b) return;
+      fieldsIn(code).forEach(function (id) {
+        var f = FIELDS[id];
+        if (f.st === 'pend') out.warn.push(code + ': ' + f.label + ' is not approved yet.');
+        if (f.st === 'chg') out.warn.push(code + ': ' + f.label + ' changed in the source (' + f.v + ' → ' + f.nv + ').');
+      });
+      var oc = openComments(code).length; if (oc) out.warn.push(code + ': ' + oc + ' open comment' + (oc > 1 ? 's' : '') + '.');
+      var tc = b.querySelectorAll('ins.tc, del.tc').length; if (tc) out.warn.push(code + ': ' + tc + ' tracked change' + (tc > 1 ? 's' : '') + ' not accepted or rejected.');
+    });
+    var und = chapPicks().filter(function (p) { return !picks()[p.id]; }).length;
+    if (und) out.warn.push(und + ' contributor text' + (und > 1 ? 's' : '') + ' not decided; ' + (und > 1 ? 'they stay' : 'it stays') + ' out.');
+    return out;
+  }
+  function doSubmit() {
+    saveNow(); RF.submit(chap);
+    addHistory('Submitted ' + RF.chapter(chap).name + ' to ' + RF.approverOf(chap));
+    flashChap = true; rerender(); UI.toast(RF.chapter(chap).name + ' sent to ' + RF.approverOf(chap) + '.');
+  }
+  function submit() {
+    if (!RF.maySubmit(chap)) return;
+    var is = issues(chap);
+    if (!is.warn.length) { doSubmit(); return; }
+    UI.openModal({
+      eyebrow: 'Submit · ' + RF.chapter(chap).name, title: 'Submit with these open points?', sub: RF.approverOf(chap) + ' is notified.',
+      body: '<div class="list">' + is.warn.map(function (x) { return '<div class="list-item"><span class="ic-box warn">' + icon('alert', 'sm') + '</span><div class="grow">' + esc(x) + '</div></div>'; }).join('') + '</div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-submit-ok>Submit anyway</button>'
+    });
+  }
+  function rerender() { collect(); render(); }
+  function exportDocx() {
+    if (!RF.mayExport()) { UI.toast('Export opens after the final approver freezes the report.'); return; }
+    location.href = DSB.toB('report.html#export');
+  }
+
+  /* ---------- Clicks ---------- */
+  document.addEventListener('mousedown', function (e) { if (e.target.closest('.ed-chrome button')) e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('.fld[data-f]')) || (t = e.target.closest('[data-fld-open]'))) {
+      var id = t.getAttribute('data-f') || t.getAttribute('data-fld-open'), f = FIELDS[id];
+      if (!t.hasAttribute('data-fld-open')) { setCur(secOf(t) || cur); selectCell(id); return; }
+      if (f.trace) UI.openTrace(f.trace); else if (f.go) location.href = DSB.toB(f.go);
+      return;
+    }
+    if ((t = e.target.closest('[data-cmd]'))) {
+      var c = t.getAttribute('data-cmd');
+      if (c === 'undo') restore(undoStack, redoStack);
+      else if (c === 'redo') restore(redoStack, undoStack);
+      else if (c === 'table') insertTable();
+      else if (c === 'field') linkField();
+      else if (c === 'comment') startComment();
+      else exec(c);
+      return;
+    }
+    if ((t = e.target.closest('[data-ins-f]'))) {
+      var fid = t.getAttribute('data-ins-f'); UI.closeLayer();
+      setTimeout(function () { insertField(fid); UI.log('Report', 'Inserted a linked figure in ' + cur, FIELDS[fid].label + ' (' + FIELDS[fid].dr + ')'); UI.toast('Linked figure inserted.'); }, 220);
+      return;
+    }
+    if ((t = e.target.closest('[data-pan]'))) { pan = t.getAttribute('data-pan'); renderPanel(); return; }
+    if ((t = e.target.closest('[data-goto-sec]'))) { setCur(t.getAttribute('data-goto-sec'), true); return; }
+    if ((t = e.target.closest('[data-cell]'))) { selectCell(t.getAttribute('data-cell')); return; }
+    if ((t = e.target.closest('[data-menu-open]'))) { openMenu(t); return; }
+    if ((t = e.target.closest('[data-mi]'))) { closeMenu(); menuAction(t.getAttribute('data-mi')); return; }
+    if (!e.target.closest('.menu')) closeMenu();
+    if (e.target.closest('[data-milestone]')) { milestone(); return; }
+    if ((t = e.target.closest('[data-ms-save]'))) {
+      var nm = (document.getElementById('ms-name').value || '').trim(); if (!nm) { UI.toast('Name the milestone first.'); return; }
+      saveNow(); history.unshift({ at: now(), who: ME, what: 'Milestone: ' + nm, ms: true }); Store.set('stmtHistory', history.slice(0, 60));
+      var vs = Store.get('stmtVersions', []); vs.unshift({ name: nm, at: now(), docs: docs }); Store.set('stmtVersions', vs.slice(0, 5));
+      UI.log('Report', 'Created a milestone: ' + nm, 'Named version of the statement saved'); UI.closeLayer(); pan = 'doc'; renderPanel(); UI.toast('Milestone saved: ' + nm + '.');
+      return;
+    }
+    if (e.target.closest('[data-hist-more]')) { histAll = !histAll; renderPanel(); return; }
+    if ((t = e.target.closest('[data-open-links]'))) { setCur(t.getAttribute('data-open-links')); selectCell('hc'); document.querySelector('.ed-side').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
+    if ((t = e.target.closest('[data-ch-acc],[data-ch-rej]'))) {
+      var acc3 = t.hasAttribute('data-ch-acc'), el = document.querySelector('[data-chid="' + (t.getAttribute('data-ch-acc') || t.getAttribute('data-ch-rej')) + '"]');
+      if (!el) return;
+      snapshot(cur, true);
+      var isIns = el.tagName === 'INS';
+      if (isIns === acc3) unwrap(el); else el.remove();
+      UI.log('Report', (acc3 ? 'Accepted' : 'Rejected') + ' a tracked ' + (isIns ? 'insertion' : 'deletion') + ' in ' + cur, '“' + el.textContent.slice(0, 60) + '”');
+      addHistory((acc3 ? 'Accepted' : 'Rejected') + ' a tracked change in ' + cur); saveNow(); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-ch-all]'))) {
+      var all = t.getAttribute('data-ch-all') === 'acc', list = changes(); snapshot(cur, true);
+      list.forEach(function (x) { var ins = x.tagName === 'INS'; if (ins === all) unwrap(x); else x.remove(); });
+      UI.log('Report', (all ? 'Accepted' : 'Rejected') + ' all ' + list.length + ' tracked changes in ' + cur, ''); addHistory((all ? 'Accepted' : 'Rejected') + ' all tracked changes in ' + cur); saveNow(); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-cmt-post]'))) {
+      var ta = document.getElementById('cmt-new'), txt = ta ? ta.value.trim() : '';
+      if (!txt) { UI.toast('Write the comment first.'); return; }
+      comments.push({ id: draftCmt.id, sec: draftCmt.sec, by: ME, at: now(), text: txt, replies: [], res: false });
+      Store.set('stmtComments', comments);
+      var mm = document.querySelector('mark.cmt[data-c="' + draftCmt.id + '"]'); if (mm) mm.classList.remove('on');
+      UI.log('Report', 'Commented on ' + draftCmt.sec, '“' + txt.slice(0, 80) + '”'); addHistory('Commented on ' + draftCmt.sec);
+      draftCmt = null; saveNow(); renderPanel(); UI.toast('Comment posted.');
+      return;
+    }
+    if ((t = e.target.closest('[data-cmt-cancel]'))) { var dm = draftCmt && document.querySelector('mark.cmt[data-c="' + draftCmt.id + '"]'); if (dm) unwrap(dm); draftCmt = null; saveNow(); renderPanel(); return; }
+    if ((t = e.target.closest('[data-cmt-reply]'))) {
+      var cid = t.getAttribute('data-cmt-reply'), inp = document.getElementById('rep-' + cid), rt = inp ? inp.value.trim() : '';
+      if (!rt) { UI.toast('Write a reply first.'); return; }
+      comments.forEach(function (c) { if (c.id === cid) c.replies.push({ by: ME, at: now(), text: rt }); });
+      Store.set('stmtComments', comments); UI.log('Report', 'Replied to a comment in ' + cur, ''); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-cmt-res]'))) {
+      var rid = t.getAttribute('data-cmt-res');
+      comments.forEach(function (c) { if (c.id === rid) c.res = true; });
+      Store.set('stmtComments', comments);
+      var rm = document.querySelector('mark.cmt[data-c="' + rid + '"]'); if (rm) { unwrap(rm); saveNow(); }
+      UI.log('Report', 'Resolved a comment in ' + cur, ''); addHistory('Resolved a comment in ' + cur); renderPanel();
+      return;
+    }
+    if ((t = e.target.closest('[data-thr]')) && !e.target.closest('button,input,textarea')) {
+      var mk2 = document.querySelector('mark.cmt[data-c="' + t.getAttribute('data-thr') + '"]');
+      document.querySelectorAll('mark.cmt.on').forEach(function (x) { x.classList.remove('on'); });
+      if (mk2) { mk2.classList.add('on'); mk2.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return;
+    }
+    if ((t = e.target.closest('[data-fix]'))) {
+      var fx = t.getAttribute('data-fix'), fo = FIELDS[fx], old = fo.v;
+      document.querySelectorAll('.fld[data-f="' + fx + '"]').forEach(function (n) { n.textContent = fo.nv; n.classList.remove('chg'); });
+      fo.v = fo.nv; fo.st = ''; Store.set('stmtHcFixed', true);
+      UI.log('Report', 'Updated a linked figure in S1', fo.label + ': ' + old + ' → ' + fo.v + ' (Workday load 10 Feb)');
+      addHistory('Updated ' + fo.label + ' in S1: ' + old + ' → ' + fo.v);
+      rerender(); UI.toast('Figure updated. The review flag is cleared.');
+      return;
+    }
+    if (e.target.closest('[data-ch-submit]')) { saveNow(); submit(); return; }
+    if (e.target.closest('[data-submit-ok]')) { UI.closeLayer(); doSubmit(); return; }
+    if (e.target.closest('[data-ch-withdraw]')) {
+      if (!RF.mayWithdraw(chap)) return;
+      RF.withdraw(chap); addHistory('Withdrew ' + RF.chapter(chap).name); flashChap = true; rerender(); UI.toast('Withdrawn. You can edit it again.'); return;
+    }
+    if (e.target.closest('[data-ch-approve]')) {
+      UI.openModal({ eyebrow: 'Approve chapter', title: 'Approve ' + RF.chapter(chap).name + '?', sub: 'The chapter locks. ' + RF.preparer() + ' is notified.',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ch-approve-ok>' + icon('check', 'sm') + 'Approve</button>' });
+      return;
+    }
+    if (e.target.closest('[data-ch-approve-ok]')) {
+      UI.closeLayer(); if (!RF.mayDecide(chap)) return;
+      RF.approve(chap); history.unshift({ at: now(), who: ME, what: 'Approved ' + RF.chapter(chap).name }); Store.set('stmtHistory', history.slice(0, 60));
+      flashChap = true; rerender(); UI.toast(RF.chapter(chap).name + ' approved.'); return;
+    }
+    if (e.target.closest('[data-ch-back]')) {
+      UI.openModal({ eyebrow: 'Send back · ' + RF.chapter(chap).name, title: 'What needs to change?',
+        body: '<label class="label" for="sb-text">Comment (required)</label><textarea class="input" id="sb-text" rows="3" data-autofocus placeholder="For ' + esc(RF.preparer()) + '"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ch-back-ok>Send back</button>' });
+      return;
+    }
+    if (e.target.closest('[data-ch-back-ok]')) {
+      var sb = (document.getElementById('sb-text').value || '').trim(); if (!sb) { UI.toast('Add a comment first.'); return; }
+      UI.closeLayer(); if (!RF.mayDecide(chap)) return;
+      RF.sendBack(chap, sb); history.unshift({ at: now(), who: ME, what: 'Sent ' + RF.chapter(chap).name + ' back' }); Store.set('stmtHistory', history.slice(0, 60));
+      flashChap = true; rerender(); UI.toast('Sent back to ' + RF.preparer() + '.'); return;
+    }
+    if ((t = e.target.closest('[data-chap]'))) {
+      var nk = t.getAttribute('data-chap'); if (nk === chap) return;
+      collect(); saveNow(); chap = nk; cur = RF.chapter(chap).stds[0]; cellSel = null; draftCmt = null;
+      if (history.replaceState) history.replaceState(null, '', '#' + encodeURIComponent(chap));
+      render(); var pg = document.getElementById('ed-page'); if (pg) { pg.classList.add('rise'); } window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    if ((t = e.target.closest('[data-pick-set]'))) { var pv = t.getAttribute('data-pick-set').split('|'); setPick(pv[0], pv[1]); return; }
+    if (e.target.closest('#export')) { exportDocx(); return; }
+    var lockedBody = e.target.closest('.sec-body[contenteditable="false"]');
+    if (lockedBody) { var lc = lockedBody.getAttribute('data-body'); setCur(lc); if (prep()) UI.toast(readOnlyWhy(chap) || 'Read-only.'); }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'track') { Store.set('stmtTrack', e.target.checked); UI.log('Report', 'Turned track changes ' + (e.target.checked ? 'on' : 'off'), 'Statement editor'); UI.toast('Track changes ' + (e.target.checked ? 'on: every insertion and deletion is recorded.' : 'off.')); renderPanel(); }
+    if (e.target.id === 'authorship') setAuthorship(e.target.checked);
+    if (e.target.id === 'marks') { showMarks = e.target.checked; document.getElementById('ed').classList.toggle('no-marks', !showMarks); }
+    if (e.target.id === 'tb-style') exec('formatBlock', e.target.value);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('.fld[data-f]')) { e.preventDefault(); e.target.click(); }
+  });
+
+  /* ---------- Menus, cell selection, authorship, milestones ---------- */
+  function closeMenu() { document.querySelectorAll('.menu').forEach(function (m) { m.remove(); }); document.querySelectorAll('[data-menu-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+  function openMenu(btn) {
+    var open = btn.getAttribute('aria-expanded') === 'true'; closeMenu(); if (open) return;
+    var name = btn.getAttribute('data-menu-open'), m = document.createElement('div');
+    m.className = 'menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = MENUS[name].map(function (it) { var tg = it[0].indexOf('tg:') === 0; return '<button type="button" role="menuitem" data-mi="' + it[0] + '"' + (tg && toggleOn(it[0].slice(3)) ? ' class="on"' : '') + '>' + it[1] + '</button>'; }).join('');
+    btn.parentNode.appendChild(m); btn.setAttribute('aria-expanded', 'true');
+    var r = m.getBoundingClientRect(); if (r.right > window.innerWidth - 8) m.style.left = (window.innerWidth - 8 - r.right) + 'px';
+  }
+  function flip(id) { var cb = document.getElementById(id); if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); } else if (id === 'authorship') setAuthorship(!authorship); }
+  function menuAction(a) {
+    if (a.indexOf('cmd:') === 0) { var b = document.querySelector('.ribbon [data-cmd="' + a.slice(4) + '"]'); if (b) b.click(); return; }
+    if (a.indexOf('tg:') === 0) { flip(a.slice(3)); return; }
+    if (a === 'milestone') milestone();
+    else if (a === 'history') { pan = 'doc'; renderPanel(); }
+    else if (a === 'export') exportDocx();
+    else if (a === 'preview') location.href = DSB.toB('report-preview.html');
+    else if (a === 'cell') { pan = 'cell'; renderPanel(); }
+    else if (a === 'acceptall') { pan = 'chg'; renderPanel(); var all = document.querySelector('[data-ch-all="acc"]'); if (all) all.click(); else UI.toast('No tracked changes in this chapter.'); }
+    else if (a === 'picks') { pan = 'pick'; renderPanel(); }
+    else if (a === 'submit') { if (RF.maySubmit(chap)) submit(); else UI.toast(readOnlyWhy(chap) || 'Nothing to submit.'); }
+  }
+  function selectCell(id) {
+    cellSel = id; pan = 'cell';
+    document.querySelectorAll('.fld.sel').forEach(function (x) { x.classList.remove('sel'); });
+    document.querySelectorAll('.sec-body[data-body="' + cur + '"] .fld[data-f="' + id + '"]').forEach(function (x) { x.classList.add('sel'); });
+    renderPanel();
+    if (window.innerWidth < 1180) { var s = document.querySelector('.ed-side'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+  function setAuthorship(on) {
+    authorship = on; Store.set('stmtAuthorship', on);
+    var ed = document.getElementById('ed'); if (ed) ed.classList.toggle('authorship', on);
+    if (pan === 'doc') renderPanel();
+  }
+  function milestone() {
+    UI.openModal({
+      eyebrow: 'Create milestone', title: 'Save a named version',
+      sub: 'A milestone keeps this version of the whole statement, so you can return to it or compare later.',
+      body: '<label class="label" for="ms-name">Name</label><input class="input" id="ms-name" data-autofocus value="Draft for board review">',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ms-save>Save milestone</button>'
+    });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+
+  render();
+  var h = decodeURIComponent((location.hash || '').slice(1));
+  var start = CODES.filter(function (c) { return c === h || slug(c) === h; })[0];
+  if (start) setTimeout(function () { setCur(start, true); }, 60);
+})();
+</script>
+</body>
+</html>

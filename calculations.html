@@ -130,7 +130,7 @@
           <p><strong>Kestrel acquired 60% of Kestrel Nordic AB (Sweden) on 1 Oct 2028.</strong> Its emissions add 6.2% to the 2025 base year, above the 5% re-baselining threshold. AI proposes adjusting the base year and the comparatives so the trend stays like-for-like. Nothing changes until it is approved.</p>
           <div class="row"><button class="btn primary sm" type="button" id="rebase-btn">Review the re-baseline</button><span class="muted" style="font-size:12.5px">Takes effect only when an Approver approves it</span></div>
         </div>
-        <p class="detail muted" style="font-size:12px">The 5% significance threshold is a placeholder until Kestrel’s re-baselining policy is agreed. Roles follow Users and roles: a Reviewer or Owner records a restatement; it takes effect only when an Approver approves it, and nobody approves their own entry (FR-025, FR-052).</p>
+        <p class="detail muted" style="font-size:12px">The 5% significance threshold is a placeholder until Kestrel’s re-baselining policy is agreed. Roles follow Users and roles: a preparer records a restatement; it takes effect only when an Approver approves it, and nobody approves their own entry (FR-025, FR-052).</p>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Baselines and restatements</h2><p>Earlier figures are never overwritten. Takes effect only when an Approver approves it. Click a row for the figures.</p></div>
             <div class="row"><button class="btn sm" type="button" id="rest-report" data-icon="file">Restatement report</button><button class="btn sm edit-only" type="button" id="rest-new" data-icon="plus">Record a restatement</button></div></div>
@@ -292,7 +292,7 @@
 
   /* ---------- Re-baselining and restatements (FR-025, FR-061, FR-070) ---------- */
   var REST = {
-    r2: { date: '9 Jan 2029', what: 'FY2027 Scope 2 market-based restated: 602 t (was 655 t)', why: 'Supplier issued a corrected fuel-mix disclosure', aff: 'FY2027 · E1-6 comparatives, dashboard', by: 'Aisha Khan', byRole: 'Reviewer', appr: 'Daniel Moore',
+    r2: { date: '9 Jan 2029', what: 'FY2027 Scope 2 market-based restated: 602 t (was 655 t)', why: 'Supplier issued a corrected fuel-mix disclosure', aff: 'FY2027 · E1-6 comparatives, dashboard', by: 'Aisha Khan', byRole: 'Preparer', appr: 'Daniel Moore',
       rows: [['UK Broking', 336, 301], ['Underwriting', 92, 84], ['Europe DAC', 121, 117], ['Iberia', 58, 54], ['Benelux', 48, 46]], metric: 'Scope 2 (market), FY2027, tCO₂e', sum: ['Scope 2 (market), FY2027', 655, 602] },
     r3: { date: '14 Mar 2028', what: 'Kestrel Re Malta disposed: removed from the 2025 base year', why: 'Disposal on 1 Feb 2028', aff: 'Base year 2025 · E1-4 targets, E1-6', by: 'Sarah Collins', byRole: 'Owner', appr: 'Daniel Moore',
       rows: [['Kestrel Re Malta, Scope 1', 41, 0], ['Kestrel Re Malta, Scope 2 (market)', 88, 0], ['Kestrel Re Malta, Scope 3', 400, 0], ['Base year 2025, total', 23140, 22611]], metric: 'Base year 2025, tCO₂e', sum: ['Base year 2025, total', 23140, 22611] },

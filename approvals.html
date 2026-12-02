@@ -63,7 +63,7 @@
             <select class="select" id="q-st" aria-label="Filter by status"><option value="">All statuses</option><option value="wait">Waiting for approval</option><option value="ok">Approved</option><option value="back">Returned</option></select>
           </div>
           <div id="q-msg"></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Datapoint</th><th>Entity</th><th>Submitted by</th><th>Reviewed by</th><th>Checks</th><th>Approver</th><th>Status</th><th></th></tr></thead><tbody id="q-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Datapoint</th><th>Entity</th><th>Contributor</th><th>Preparer</th><th>Checks</th><th>Approver</th><th>Status</th><th></th></tr></thead><tbody id="q-body"></tbody></table></div>
         </div>
       </section>
 
@@ -158,6 +158,11 @@
     ['a18', 'IRO-1', 'Process to identify material impacts, risks and opportunities', 'ESRS 2', 'Group', 'Aisha Khan', 'Leah Grant', 'ok', 'Text', 92],
     ['a19', 'BP-1', 'Basis of consolidation of the statement', 'ESRS 2', 'Group', 'Aisha Khan', 'Leah Grant', 'ok', 'Text', 95]
   ];
+  /* Role-wise (FFD v1.8): the queue shows the datapoints of the sections the signed-in person approves; anything they
+     submitted themselves (or prepared) is blocked for them (segregation of duties). */
+  var ME = UI.me().name, PIL = { E1: 'E', S1: 'S', S4: 'S', G1: 'G', 'ESRS 2': 'ESRS 2' };
+  Q = Q.filter(function (r) { return (UI.section(PIL[r[3]]) || {}).approver === ME; });
+  Q.forEach(function (r) { r[7] = r[5] === ME || r[6] === ME ? 'sod' : (r[7] === 'sod' ? 'ok' : r[7]); });
   var NAMES = {}; UI.D.STDS.forEach(function (s) { s.drs.forEach(function (d) { NAMES[d[0]] = d[1]; }); });
   var st = Store.get('apState', {}), meta = Store.get('apMeta', {}), sel = {}, F = { std: '', ent: '', who: '', flag: '', st: '' };
   function q(id) { return Q.filter(function (x) { return x[0] === id; })[0]; }
@@ -177,9 +182,9 @@
 
   function statusCell(r) {
     var m = meta[r[0]] || {};
-    if (st[r[0]] === 'ok') return '<span class="badge ok">Approved</span><span class="sub">' + (m.by || 'Sarah Collins') + ', ' + (m.at || '') + '</span>';
+    if (st[r[0]] === 'ok') return '<span class="badge ok">Approved</span><span class="sub">' + (m.by || ME) + ', ' + (m.at || '') + '</span>';
     if (st[r[0]] === 'back') return '<span class="badge warn">Returned · rework</span><span class="sub">“' + esc(m.cm || '') + '”</span>';
-    if (r[7] === 'sod') return '<span class="badge info">Waiting for Daniel Moore</span>';
+    if (r[7] === 'sod') return '<span class="badge info">Another approver signs off</span>';
     if (excOpen(r)) return '<span class="badge bad">Blocked: open exception</span>';
     return '<span class="badge info">Waiting for you</span>';
   }
@@ -192,7 +197,7 @@
       var chk = r[7] === 'flag' ? '<span class="badge info">1 flag explained</span>' : excOpen(r) ? '<a class="badge bad" href="review.html#t-issues">1 open exception</a>' : '<span class="badge ok">Passed</span>';
       var action = s === 'ok' ? '' : s === 'back' ? '<button class="btn ghost sm" type="button" data-resub="' + r[0] + '">Contributor resubmitted (demo)</button>' : '<button class="btn sm" type="button" data-open="' + r[0] + '">Open</button>';
       var box = s === 'ok' || r[7] === 'sod' ? '<input type="checkbox" disabled aria-label="Not selectable">' : '<input type="checkbox" data-sel="' + r[0] + '"' + (sel[r[0]] ? ' checked' : '') + ' aria-label="Select ' + r[1] + ' ' + r[2] + '">';
-      return '<tr' + (s === 'ok' ? ' class="dim"' : '') + '><td>' + box + '</td><td><a href="' + dpHref(r[1], r[10]) + '"><strong>' + r[2] + '</strong></a><span class="sub"><span class="code">' + r[1] + '</span> ' + (NAMES[r[1]] || '') + (r[8] ? ' · ' + r[8] : '') + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + chk + '<span class="sub">Quality ' + r[9] + '</span></td><td>' + (r[7] === 'sod' ? 'Daniel Moore' : 'You') + '</td><td>' + statusCell(r) + '</td><td class="act">' + action + '</td></tr>';
+      return '<tr' + (s === 'ok' ? ' class="dim"' : '') + '><td>' + box + '</td><td><a href="' + dpHref(r[1], r[10]) + '"><strong>' + r[2] + '</strong></a><span class="sub"><span class="code">' + r[1] + '</span> ' + (NAMES[r[1]] || '') + (r[8] ? ' · ' + r[8] : '') + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + chk + '<span class="sub">Quality ' + r[9] + '</span></td><td>' + (r[7] === 'sod' ? 'Another approver' : 'You') + '</td><td>' + statusCell(r) + '</td><td class="act">' + action + '</td></tr>';
     }).join('') || '<tr><td colspan="9" class="muted">No items match these filters.</td></tr>';
     var n = Object.keys(sel).filter(function (k) { return sel[k]; }).length;
     var bb = document.getElementById('bulk'); bb.disabled = !n; bb.lastChild.textContent = n ? 'Approve ' + n + ' selected' : 'Approve selected';
@@ -208,10 +213,10 @@
     document.getElementById('sign-body').innerHTML = drs.map(function (dr) {
       var items = Q.filter(function (r) { return r[1] === dr; }), ok = items.filter(function (r) { return done(r) || (r[7] === 'sod' && (meta[r[0]] || {}).sodOk); }).length;
       var back = items.some(function (r) { return st[r[0]] === 'back'; }), all = ok === items.length, sod = items.some(function (r) { return r[7] === 'sod'; });
-      var signer = sod ? 'Daniel Moore' : 'You';
+      var signer = sod ? 'Another approver' : 'You';
       var stx, act = '';
       if (so[dr]) { signed++; stx = '<span class="badge ok">Signed off</span><span class="sub">' + so[dr].by + ', ' + so[dr].at + '</span>'; }
-      else if (all) { stx = '<span class="badge info">Ready to sign off</span>'; act = '<button class="btn sm primary" type="button" data-sign="' + dr + '">' + (sod ? 'Daniel Moore signs off (demo)' : 'Sign off') + '</button>'; }
+      else if (all) { stx = '<span class="badge info">Ready to sign off</span>'; act = '<button class="btn sm primary" type="button" data-sign="' + dr + '">' + (sod ? 'Another approver signs off (demo)' : 'Sign off') + '</button>'; }
       else { stx = back ? '<span class="badge warn">Rework</span>' : '<span class="badge plain">Waiting for approvals</span>'; act = '<button class="btn sm" type="button" disabled title="All datapoints must be approved first">Sign off</button>'; }
       return '<tr><td><span class="code">' + dr + '</span> ' + (NAMES[dr] || '') + '</td><td class="n">' + ok + ' of ' + items.length + '</td><td>' + signer + '</td><td>' + stx + '</td><td class="act">' + act + '</td></tr>';
     }).join('');
@@ -272,12 +277,12 @@
 
   function err(id, msg) { var el = document.getElementById(id); if (el) el.innerHTML = '<p class="err-msg" role="alert">' + msg + '</p>'; }
   function approveOne(id, cm) {
-    var r = q(id); st[id] = 'ok'; meta[id] = { by: 'Sarah Collins', at: now(), cm: cm || '' }; Store.set('apState', st); Store.set('apMeta', meta);
+    var r = q(id); st[id] = 'ok'; meta[id] = { by: ME, at: now(), cm: cm || '' }; Store.set('apState', st); Store.set('apMeta', meta);
     reg('Approval', r[1] + ' ' + r[2] + ' (' + r[4] + ')', (cm ? '“' + cm + '” · ' : '') + 'Value confirmed and locked; reviewed by ' + r[6]);
     mail(r[5], 'Approval and lock confirmation', r[1] + ' ' + r[2] + ' approved');
   }
   function returnOne(id, cm, bulk) {
-    var r = q(id); st[id] = 'back'; meta[id] = { by: 'Sarah Collins', at: now(), cm: cm }; Store.set('apState', st); Store.set('apMeta', meta);
+    var r = q(id); st[id] = 'back'; meta[id] = { by: ME, at: now(), cm: cm }; Store.set('apState', st); Store.set('apMeta', meta);
     reg('Send-back', r[1] + ' ' + r[2] + ' (' + r[4] + ')', '“' + cm + '”' + (bulk ? ' · bulk send-back' : '') + '; ' + r[5] + ' notified');
     mail(r[5], 'Revision request', r[1] + ': ' + cm);
   }
@@ -317,7 +322,7 @@
     }
     if ((t = e.target.closest('[data-open]'))) {
       var r = q(t.getAttribute('data-open')), m = meta[r[0]] || {}, exc = excOpen(r);
-      UI.openDrawer({ eyebrow: r[3] + ' · ' + r[4], title: r[2], sub: r[1] + ' ' + (NAMES[r[1]] || '') + ' · ' + 'approver: ' + (r[7] === 'sod' ? 'Daniel Moore (you submitted it)' : 'you, backup Aisha Khan') + (r[8] ? ' · ' + r[8] : ''),
+      UI.openDrawer({ eyebrow: r[3] + ' · ' + r[4], title: r[2], sub: r[1] + ' ' + (NAMES[r[1]] || '') + ' · ' + 'approver: ' + (r[7] === 'sod' ? 'another approver (you worked on it)' : 'you') + (r[8] ? ' · ' + r[8] : ''),
         body: (exc ? '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>Open exception: Benelux gas was reported in cubic metres</strong><p>Approval is blocked until the exception is explained or resolved in Checks.</p></div><a class="btn sm" href="review.html#t-issues">Open</a></div>' : '') +
           '<ol class="timeline"><li class="past"><span class="date">10 Feb 09:40</span><span class="rail"></span><div class="what"><strong>Submitted</strong><p>' + r[5] + '</p></div></li>' +
           (m.resub ? '<li class="past"><span class="date">' + m.resub + '</span><span class="rail"></span><div class="what"><strong>Resubmitted after rework</strong><p>' + r[5] + '</p></div></li>' : '') +
@@ -325,12 +330,12 @@
           '<li><span class="date">Now</span><span class="rail"></span><div class="what"><strong>Approval</strong><p>Approve to confirm the value is correct, or return it with a comment</p></div></li></ol>' +
           '<div class="field"><label for="cm">Comment (required to return; optional when approving)</label><textarea class="input" id="cm" rows="3" placeholder="What needs fixing, or a note for the record"></textarea></div>' +
           '<a class="btn sm ghost" href="' + dpHref(r[1], r[10]) + '" style="justify-self:start">' + icon('eye', 'sm') + 'Open the datapoint</a>',
-        foot: (r[7] === 'sod' ? '<button class="btn ghost" type="button" data-sodok="' + r[0] + '">Daniel Moore approved (demo)</button>' : '') + '<button class="btn" type="button" data-back="' + r[0] + '">Return for correction</button><button class="btn primary" type="button" data-one="' + r[0] + '">Approve</button>' });
+        foot: (r[7] === 'sod' ? '<button class="btn ghost" type="button" data-sodok="' + r[0] + '">Another approver approved (demo)</button>' : '') + '<button class="btn" type="button" data-back="' + r[0] + '">Return for correction</button><button class="btn primary" type="button" data-one="' + r[0] + '">Approve</button>' });
       return;
     }
     if ((t = e.target.closest('[data-one]'))) {
       var id = t.getAttribute('data-one'), r1 = q(id);
-      if (r1[7] === 'sod') { reg('Blocked self-approval', r1[1] + ' ' + r1[2], 'Sarah Collins submitted this datapoint; Daniel Moore must approve it'); UI.toast('Blocked: you submitted this datapoint, so Daniel Moore approves it.'); renderBk(); return; }
+      if (r1[7] === 'sod') { reg('Blocked self-approval', r1[1] + ' ' + r1[2], ME + ' worked on this datapoint; another approver must approve it'); UI.toast('Blocked: nobody approves their own work.'); renderBk(); return; }
       if (excOpen(r1)) { reg('Blocked approval', r1[1] + ' ' + r1[2] + ' (' + r1[4] + ')', 'Open exception not yet resolved'); UI.toast('Blocked: resolve the open exception in Checks first.'); renderBk(); return; }
       var c0 = document.getElementById('cm'); approveOne(id, c0 ? c0.value.trim() : '');
       UI.closeLayer(); render(); renderBk(); UI.toast('Approved and locked.'); return;
@@ -420,7 +425,7 @@
     if (e.target.closest('#how')) {
       UI.openDrawer({ eyebrow: 'Approvals', title: 'How approval works', sub: 'The same path for every datapoint',
         body: '<div class="states"><span class="s">Draft<small>Contributor</small></span>›<span class="s">Submitted<small>Contributor</small></span>›<span class="s">Reviewed<small>Disclosure owner</small></span>›<span class="s on">Approved<small>Approver, never the submitter</small></span>›<span class="s">Signed off<small>Per disclosure</small></span>›<span class="s">Locked<small>When the step closes</small></span></div>' +
-          '<ul style="margin:0;padding-left:18px;font-size:13px;display:grid;gap:6px"><li>Only datapoints that passed <a href="review.html">Checks</a> reach you. An open exception blocks approval.</li><li>Nobody approves their own datapoint: you submitted E1-1, so Daniel Moore approves it.</li><li>An approved datapoint is locked. A change needs a reason, evidence and the original approver.</li><li>Every action is in the control register and the <a href="audit.html">audit trail</a>.</li></ul>',
+          '<ul style="margin:0;padding-left:18px;font-size:13px;display:grid;gap:6px"><li>Only datapoints that passed <a href="review.html">Checks</a> reach you. An open exception blocks approval.</li><li>Nobody approves their own datapoint: anything you entered or prepared goes to another approver.</li><li>An approved datapoint is locked. A change needs a reason, evidence and the original approver.</li><li>Every action is in the control register and the <a href="audit.html">audit trail</a>.</li></ul>',
         foot: '<button class="btn primary" type="button" data-close>Done</button>' });
       return;
     }

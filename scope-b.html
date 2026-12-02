@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Disclosures (B) · Circolis</title>
+<!-- Design B fork of scope.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  /* Step 3, 30 Nov 2026: a preparer and an approver per topic (FFD v1.8), defaulted down to every DR.
+     Per-DR overrides are exceptions, kept in a drawer. Contributors are not set here. */
+  .prop-tag { display: inline-flex; align-items: center; font: 600 9.5px/16px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 0 7px; vertical-align: 1px; white-space: nowrap; }
+  .lnk { font: inherit; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Readiness bar */
+  .sumbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 18px; }
+  .ring { position: relative; width: 54px; height: 54px; flex: none; }
+  .ring svg { width: 54px; height: 54px; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 5; }
+  .ring .bg { stroke: var(--neutral-soft); }
+  .ring .fg { stroke: var(--sage); stroke-linecap: round; transition: stroke-dashoffset .9s var(--ease), stroke .3s; }
+  .ring.gap .fg { stroke: var(--amber); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .sum-t { display: grid; gap: 2px; min-width: 220px; }
+  .sum-t strong { font-size: 15px; color: var(--ink-strong); font-weight: 600; }
+  .sum-t span { font-size: 12.5px; color: var(--muted); }
+  .sum-t .warn-t { color: var(--amber); font-weight: 500; }
+  .ro-note { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .sumbar .stamp { margin-right: 4px; }
+
+  /* Board: one column per section, a card per topic */
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .col { display: grid; gap: 10px; align-content: start; }
+  .col-h { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--tone-soft); color: var(--tone); }
+  .col-h .t { display: grid; gap: 1px; flex: 1; min-width: 0; }
+  .col-h strong { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+  .col-h span { font-size: 11.5px; opacity: .85; }
+  .col-ap { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 500; }
+  .col-ap .avatar { box-shadow: 0 0 0 2px var(--surface); }
+  .col-lock { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .col-off { font: inherit; font-size: 11.5px; color: var(--muted); background: none; border: 1px dashed var(--line-strong); border-radius: 10px; padding: 7px 10px; text-align: left; cursor: pointer; }
+  .col-off:hover { color: var(--brand); border-color: var(--brand); }
+  .col-empty { font-size: 12px; color: var(--muted); padding: 6px 4px; }
+
+  .tcard { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px 10px; display: grid; gap: 9px; transition: border-color .2s, box-shadow .25s var(--ease), opacity .2s, transform .25s var(--ease); }
+  .tcard:hover { box-shadow: var(--shadow-lift); }
+  .tcard.mine { border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); box-shadow: inset 3px 0 0 var(--tone); }
+  .tcard.on { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+  .ro .tcard:not(.mine) > * { opacity: .55; }
+  .tcard header { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .tname { font-size: 13.5px; font-weight: 600; color: var(--ink-strong); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tn { font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tsel { display: inline-grid; place-items: center; cursor: pointer; }
+  .tsel input { appearance: none; width: 16px; height: 16px; margin: 0; border: 1.5px solid var(--line-strong); border-radius: 5px; background: var(--surface); cursor: pointer; transition: background .15s, border-color .15s; }
+  .tsel input:checked { background: var(--brand); border-color: var(--brand); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l4 4 10-10'/%3E%3C/svg%3E"); background-size: 12px; background-position: center; background-repeat: no-repeat; }
+  .why { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); margin-top: -4px; }
+  .why .ic { width: 12px; height: 12px; }
+
+  .slots { display: grid; gap: 6px; }
+  .slot { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; color: inherit; text-align: left; background: var(--surface-2); border: 1px solid transparent; border-radius: 10px; padding: 6px 8px 6px 10px; position: relative; }
+  button.slot { cursor: pointer; transition: border-color .15s, background .15s, transform .15s var(--ease); }
+  button.slot:hover { border-color: var(--line-strong); background: var(--surface); }
+  .slot::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--sage); }
+  .slot.k-Ap::before { background: var(--amber); }
+  .slot .sl-t { display: grid; gap: 1px; flex: 1; min-width: 0; }
+  .slot .lbl { font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .slot .lbl i { font-style: normal; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .slot .sl-n { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .slot .nm { font-size: 13px; font-weight: 500; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .slot .avatar.sm { width: 22px; height: 22px; font-size: 9.5px; }
+  .slot.inh .avatar, .slot.inh .nm { opacity: .55; }
+  .slot.inh .nm { font-weight: 400; }
+  .slot.empty { background: var(--amber-soft); border: 1px dashed color-mix(in srgb, var(--amber) 55%, transparent); }
+  .slot.empty .nm { color: var(--amber); }
+  .slot.clash { background: var(--bad-soft); }
+  .slot .chev { color: var(--muted); font-size: 11px; }
+  .empty-av { background: transparent !important; border: 1.5px dashed currentColor; color: var(--amber); }
+  .you { font-style: normal; font-size: 10px; font-weight: 600; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 0 6px; margin-left: 2px; }
+
+  .tcard footer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ex-btn { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 11.5px; font-weight: 500; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 4px 2px 10px; cursor: pointer; transition: border-color .15s, color .15s; }
+  .ex-btn b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--neutral-soft); color: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .ex-btn.has b { background: var(--ink-strong); color: var(--surface); }
+  .ex-btn:hover { color: var(--brand); border-color: var(--brand); }
+  .tstate { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 500; margin-left: auto; }
+  .tstate .ic { width: 13px; height: 13px; }
+  .tstate.ok { color: var(--sage); }
+  .tstate.gap { color: var(--amber); }
+  .tmini { font-size: 11px; color: var(--muted); }
+
+  .legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+  .legend .avatar { opacity: .55; }
+
+  /* Bulk bar */
+  .bulk { position: sticky; bottom: 18px; z-index: 20; justify-self: center; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--ink-strong); color: var(--surface); border-radius: 14px; padding: 8px 10px 8px 16px; box-shadow: 0 12px 30px rgba(20, 32, 26, .25); animation: rise .35s var(--ease) both; max-width: 100%; }
+  .bulk .n { font-size: 13px; margin-right: 6px; }
+  .bulk .n b { font-variant-numeric: tabular-nums; }
+  .bulk .btn { background: transparent; color: var(--surface); border-color: color-mix(in srgb, var(--surface) 35%, transparent); }
+  .bulk .btn:hover { background: color-mix(in srgb, var(--surface) 14%, transparent); }
+  .bulk .btn.ghost { border-color: transparent; opacity: .8; }
+
+  /* Person picker */
+  .pp { position: fixed; z-index: 1200; width: 284px; max-height: 380px; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lift); padding: 6px; display: grid; gap: 1px; animation: pop .22s var(--spring) both; transform-origin: top left; }
+  .pp-h { font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 6px 8px 6px; display: flex; gap: 6px; align-items: center; }
+  .pp-row { display: flex; gap: 9px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 9px; padding: 6px 8px; cursor: pointer; transition: background .12s; }
+  .pp-row:hover, .pp-row:focus-visible { background: var(--surface-2); outline: none; }
+  .pp-row.on { background: var(--brand-soft); }
+  .pp-row.no { opacity: .5; }
+  .pp-row .grow { min-width: 0; }
+  .pp-row strong { display: block; font-size: 13px; font-weight: 500; color: var(--ink-strong); }
+  .pp-row small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp-row .ic { color: var(--brand); }
+  .pp-row.inh { border-bottom: 1px solid var(--line); border-radius: 9px 9px 0 0; margin-bottom: 4px; }
+  .pp-note { font-size: 12px; line-height: 1.4; color: var(--bad); background: var(--bad-soft); border-radius: 9px; padding: 8px 10px; margin: 4px 2px 2px; }
+  .pp-sep { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 8px 8px 2px; }
+
+  /* Exceptions drawer */
+  .tx-mat { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: var(--muted); }
+  .tx-mat .ic { flex: none; margin-top: 1px; }
+  .tx-def { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .tx-def .slot { background: var(--surface); }
+  .tx-list { display: grid; gap: 4px; }
+  .tx-row { display: grid; grid-template-columns: minmax(0, 1fr) 132px 132px 30px; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 10px; border: 1px solid transparent; }
+  .tx-row:hover { background: var(--surface-2); }
+  .tx-row.ex { border-color: var(--line); background: var(--surface); }
+  .tx-row.bad { background: var(--amber-soft); }
+  .tx-row.off { opacity: .55; }
+  .tx-dr { min-width: 0; display: grid; gap: 1px; }
+  .tx-dr .t { display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+  .tx-dr .t span:last-child { font-size: 12.5px; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx-dr small { font-size: 11px; color: var(--muted); }
+  .ms { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; font: inherit; font-size: 12px; color: var(--ink); text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 3px 6px; }
+  button.ms { cursor: pointer; }
+  button.ms:hover { border-color: var(--line-strong); background: var(--surface); }
+  .ms .avatar.sm { width: 20px; height: 20px; font-size: 9px; flex: none; }
+  .ms span.n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ms.inh .avatar, .ms.inh .n { opacity: .45; }
+  .ms.own { font-weight: 600; color: var(--ink-strong); }
+  .ms.own .n::after { content: " •"; color: var(--tone, var(--brand)); }
+  .ms.empty { color: var(--amber); border: 1px dashed color-mix(in srgb, var(--amber) 55%, transparent); }
+  .ms.clash { color: var(--bad); }
+  .tx-head { display: grid; grid-template-columns: minmax(0, 1fr) 132px 132px 30px; gap: 8px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 8px; }
+  .icon-only { padding: 4px; }
+
+  /* Disclosure settings drawer */
+  .yrs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .yrs span { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); }
+  .yrs span.omit { border-style: dashed; color: var(--muted); }
+  .yrs span.in { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .hist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 12.5px; }
+  .note-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: var(--serif); font-size: 13.5px; background: var(--surface); }
+  .thr-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .thr-row .field { width: 150px; }
+
+  /* Send: requests fly out, one per preparer */
+  .fly-list { display: grid; gap: 6px; }
+  .fly { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .fly .grow { min-width: 0; }
+  .fly strong { display: block; font-size: 13px; color: var(--ink-strong); font-weight: 500; }
+  .fly small { display: block; font-size: 11.5px; color: var(--muted); }
+  .fly .fly-ic { position: relative; width: 28px; height: 28px; display: grid; place-items: center; color: var(--sage); }
+  .fly .fly-ic .ok { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; }
+  .fly.go .fly-ic .pl { animation: fly .6s var(--ease) forwards; }
+  .fly.go .fly-ic .ok { animation: pop .35s var(--spring) .45s both; opacity: 1; }
+  .fly.go { animation: flash 1.2s ease-out; }
+  .fly.k-ap .fly-ic { color: var(--amber); }
+  @keyframes fly { 0% { transform: none; opacity: 1; } 60% { transform: translate(38px, -16px) rotate(8deg); opacity: .6; } 100% { transform: translate(70px, -30px) rotate(12deg); opacity: 0; } }
+  .fly-sep { font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 6px 2px 0; }
+  .sent-stamp { display: flex; justify-content: center; padding: 6px 0 2px; }
+
+  @media (max-width: 1180px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .board { grid-template-columns: minmax(0, 1fr); }
+    .tx-row, .tx-head { grid-template-columns: minmax(0, 1fr) 100px 100px 28px; }
+    .tx-def { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .fly.go .fly-ic .pl, .fly.go .fly-ic .ok, .pp, .bulk { animation: none !important; } .fly.go .fly-ic .pl { opacity: 0; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style>
+  /* Design B fixes for this page (2 Dec 2026): neutral column heads, cards without inner boxes or stripes, token colours only */
+  /* Readiness bar */
+  body.ds-b[data-page="scope"] .sumbar { padding: 18px 22px; gap: 18px; }
+  body.ds-b[data-page="scope"] .sumbar .stamp { display: none; } /* the eyebrow already says "Requests sent" */
+  body.ds-b[data-page="scope"] .ring circle { stroke-width: 4; }
+  body.ds-b[data-page="scope"] .ring .bg { stroke: var(--b-track); }
+  body.ds-b[data-page="scope"] .ring .fg { stroke: var(--b-green); }
+  body.ds-b[data-page="scope"] .ring.gap .fg { stroke: var(--b-amber); }
+  body.ds-b[data-page="scope"] .ring b { font: 600 12px/1 var(--font); color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .sum-t strong { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .sum-t span { color: var(--b-sub); font-size: 13px; }
+  body.ds-b[data-page="scope"] .sum-t .warn-t { color: var(--b-amber); }
+  body.ds-b[data-page="scope"] .lnk { color: var(--b-ink); }
+
+  /* Board: a plain heading per column (no pastel wash), cards as panels */
+  body.ds-b[data-page="scope"] .board { gap: 20px; }
+  body.ds-b[data-page="scope"] .col { gap: 12px; }
+  body.ds-b[data-page="scope"] .col-h { background: transparent; color: var(--b-ink); border-radius: 0; padding: 0 2px 12px; border-bottom: 1px solid var(--b-bd); }
+  body.ds-b[data-page="scope"] .col-h strong { font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; text-transform: none; color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .col-h .t span { font-size: 12px; color: var(--b-faint); opacity: 1; }
+  body.ds-b[data-page="scope"] .col-ap .avatar { box-shadow: none; }
+  body.ds-b[data-page="scope"] .col-lock { color: var(--b-sub); letter-spacing: .04em; }
+  body.ds-b[data-page="scope"] .col-off { border: 0; border-radius: 0; padding: 0 2px; font-size: 12px; color: var(--b-faint); background: none; }
+  body.ds-b[data-page="scope"] .col-off:hover { color: var(--b-ink); text-decoration: underline; text-underline-offset: 3px; }
+  body.ds-b[data-page="scope"] .col-empty { color: var(--b-faint); padding: 0 2px; }
+
+  body.ds-b[data-page="scope"] .tcard { background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 14px; padding: 14px 14px 10px; gap: 10px; box-shadow: none; }
+  body.ds-b[data-page="scope"] .tcard:hover { border-color: rgba(var(--b-a), .26); box-shadow: none; }
+  body.ds-b[data-page="scope"] .tcard.mine { border-color: var(--b-bd); box-shadow: none; }
+  body.ds-b[data-page="scope"] .tcard.on { border-color: var(--b-ink); box-shadow: none; }
+  body.ds-b[data-page="scope"] .tcard header { align-items: flex-start; gap: 8px; }
+  body.ds-b[data-page="scope"] .tcard header .code { flex: none; margin-top: 1px; }
+  body.ds-b[data-page="scope"] .tname { white-space: normal; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .tn { color: var(--b-faint); font-size: 12px; margin-top: 1px; }
+  body.ds-b[data-page="scope"] .tsel { margin-top: 2px; }
+  body.ds-b[data-page="scope"] .tsel input, body.ds-b[data-page="scope"] .tsel input:checked { appearance: auto; -webkit-appearance: checkbox; accent-color: var(--b-ink); width: 15px; height: 15px; border: 0; background: none; }
+  body.ds-b[data-page="scope"] .why { color: var(--b-faint); font-size: 11.5px; margin-top: -2px; }
+  body.ds-b[data-page="scope"] .why .ic { color: var(--b-faint); }
+  /* Preparer and approver: two hairline rows inside the card, not two grey boxes with coloured edges */
+  body.ds-b[data-page="scope"] .tcard .slots { gap: 0; margin: 0 -14px; border-top: 1px solid var(--b-line); }
+  body.ds-b[data-page="scope"] .slot, body.ds-b[data-page="scope"] .slot.empty, body.ds-b[data-page="scope"] .slot.clash { background: transparent; border: 0; border-radius: 0; padding: 8px 14px; gap: 10px; }
+  body.ds-b[data-page="scope"] .tcard .slot { border-bottom: 1px solid var(--b-line); }
+  body.ds-b[data-page="scope"] button.slot:hover { background: var(--b-hover); border-color: var(--b-line); }
+  body.ds-b[data-page="scope"] .slot::before { display: none; }
+  body.ds-b[data-page="scope"] .slot .lbl { font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .slot .nm { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .slot.empty .nm, body.ds-b[data-page="scope"] .empty-av { color: var(--b-amber); }
+  body.ds-b[data-page="scope"] .slot.clash .nm { color: var(--b-red); }
+  body.ds-b[data-page="scope"] .slot .chev { color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .you { background: var(--b-green-soft); color: var(--b-green); font-weight: 500; }
+  body.ds-b[data-page="scope"] .ex-btn { border: 0; background: none; padding: 2px 0; color: var(--b-sub); font-size: 12px; }
+  body.ds-b[data-page="scope"] .ex-btn b { background: var(--b-track); color: var(--b-sub); font: 500 10.5px/18px var(--b-mono); }
+  body.ds-b[data-page="scope"] .ex-btn.has b { background: var(--b-ink); color: var(--b-on-ink); }
+  body.ds-b[data-page="scope"] .ex-btn:hover { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .tstate { font-size: 12px; }
+  body.ds-b[data-page="scope"] .tstate.ok { color: var(--b-green); }
+  body.ds-b[data-page="scope"] .tstate.gap { color: var(--b-amber); }
+  body.ds-b[data-page="scope"] .legend { color: var(--b-faint); font-size: 12px; }
+  body.ds-b[data-page="scope"] .prop-tag { color: var(--b-sub); background: transparent; box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500; }
+
+  /* Bulk bar: ink bar with readable buttons in both themes */
+  body.ds-b[data-page="scope"] .bulk { background: var(--b-ink); color: var(--b-on-ink); border-radius: 12px; box-shadow: 0 12px 30px rgba(var(--b-a), .22); }
+  body.ds-b[data-page="scope"] .bulk .btn { color: var(--b-on-ink); background: transparent; border-color: color-mix(in srgb, var(--b-on-ink) 32%, transparent); }
+  body.ds-b[data-page="scope"] .bulk .btn .ic { color: var(--b-on-ink); }
+  body.ds-b[data-page="scope"] .bulk .btn:hover { background: color-mix(in srgb, var(--b-on-ink) 12%, transparent); }
+  body.ds-b[data-page="scope"] .bulk .btn.ghost { border-color: transparent; }
+
+  /* Person picker */
+  body.ds-b[data-page="scope"] .pp { background: var(--b-panel); border-color: var(--b-bd); border-radius: 12px; box-shadow: 0 16px 40px rgba(var(--b-a), .14); }
+  body.ds-b[data-page="scope"] .pp-h { color: var(--b-sub); }
+  body.ds-b[data-page="scope"] .pp-row:hover, body.ds-b[data-page="scope"] .pp-row:focus-visible, body.ds-b[data-page="scope"] .pp-row.on { background: var(--b-hover); }
+  body.ds-b[data-page="scope"] .pp-row strong { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .pp-row small, body.ds-b[data-page="scope"] .pp-sep { color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .pp-row .ic { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .pp-row.inh { border-bottom-color: var(--b-line); }
+  body.ds-b[data-page="scope"] .pp-note { color: var(--b-red); background: var(--b-red-soft); }
+
+  /* Exceptions drawer: one bordered group for the topic defaults, ruled rows for the requirements */
+  body.ds-b[data-page="scope"] .tx-mat { color: var(--b-sub); }
+  body.ds-b[data-page="scope"] .tx-def { background: transparent; border: 1px solid var(--b-bd); border-radius: 12px; padding: 0; gap: 0; overflow: hidden; }
+  body.ds-b[data-page="scope"] .tx-def .slot { padding: 10px 14px; }
+  body.ds-b[data-page="scope"] .tx-def .slot + .slot { border-left: 1px solid var(--b-line); }
+  body.ds-b[data-page="scope"] .tx-head { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--b-sub); padding: 9px 8px; background: var(--b-head); border-top: 1px solid var(--b-bd); border-bottom: 1px solid var(--b-bd-2); }
+  body.ds-b[data-page="scope"] .tx-list { gap: 0; }
+  body.ds-b[data-page="scope"] .tx-row, body.ds-b[data-page="scope"] .tx-row.ex { border: 0; border-bottom: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 9px 8px; }
+  body.ds-b[data-page="scope"] .tx-row:hover { background: var(--b-hover); }
+  body.ds-b[data-page="scope"] .tx-row.bad { background: transparent; box-shadow: inset 3px 0 0 var(--b-amber); }
+  body.ds-b[data-page="scope"] .tx-dr .t span:last-child { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .tx-dr small { color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .ms { color: var(--b-text); }
+  body.ds-b[data-page="scope"] button.ms:hover { border-color: var(--b-bd-2); background: var(--b-panel); }
+  body.ds-b[data-page="scope"] .ms.own { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .ms.empty { color: var(--b-amber); border-color: color-mix(in srgb, var(--b-amber) 55%, transparent); }
+  body.ds-b[data-page="scope"] .ms.clash { color: var(--b-red); }
+  /* Drawer choice toggles: the outlined segmented control (the drawer sits outside .main) */
+  body.ds-b[data-page="scope"] .drawer .seg-t:not([role="tablist"]) { display: inline-flex; gap: 2px; padding: 3px; background: transparent; border: 1px solid var(--b-bd-2); border-radius: 9px; box-shadow: none; }
+  body.ds-b[data-page="scope"] .drawer .seg-t:not([role="tablist"]) button { padding: 5px 11px; border-radius: 6px; background: transparent !important; box-shadow: none !important; color: var(--b-sub); font-size: 12.5px; font-weight: 500; }
+  body.ds-b[data-page="scope"] .drawer .seg-t:not([role="tablist"]) button[aria-pressed="true"] { background: var(--b-ink) !important; color: var(--b-on-ink) !important; font-weight: 600; }
+  /* Settings drawer and send drawer */
+  body.ds-b[data-page="scope"] .yrs span, body.ds-b[data-page="scope"] .yrs span.in { background: transparent; border-color: var(--b-bd); color: var(--b-text); }
+  body.ds-b[data-page="scope"] .yrs span.omit { border-color: var(--b-bd-2); color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .note-box { background: var(--b-panel); border-color: var(--b-bd); color: var(--b-text); }
+  body.ds-b[data-page="scope"] .fly { background: var(--b-panel); border-color: var(--b-bd); border-radius: 10px; }
+  body.ds-b[data-page="scope"] .fly strong { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .fly small, body.ds-b[data-page="scope"] .fly-sep { color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .fly .fly-ic { color: var(--b-green); }
+  body.ds-b[data-page="scope"] .fly.k-ap .fly-ic { color: var(--b-amber); }
+  body.ds-b[data-page="scope"] .stamp { transform: none; border-width: 1px; border-radius: 999px; letter-spacing: .06em; font-size: 10.5px; padding: 5px 11px; color: var(--b-green); }
+  /* Notes under tables (shown with Details on) line up with the table padding */
+  body.ds-b[data-page="scope"] .card.pad-0 > p.detail { padding: 12px 22px 16px !important; color: var(--b-faint); }
+
+  @media (max-width: 760px) {
+    body.ds-b[data-page="scope"] .main .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 22px; }
+    body.ds-b[data-page="scope"] .main .tabs::-webkit-scrollbar { display: none; }
+    body.ds-b[data-page="scope"] .main .tabs button { white-space: nowrap; flex: none; }
+    body.ds-b[data-page="scope"] .sumbar { padding: 16px 18px; }
+    body.ds-b[data-page="scope"] .tx-def .slot + .slot { border-left: 0; border-top: 1px solid var(--b-line); }
+  }
+</style>
+</head>
+<body data-page="scope" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 3 of 5 · <span id="sc-status" class="badge">Draft</span></div>
+          <h1>Disclosures and owners</h1>
+          <p class="sub">A preparer and an approver for each topic. They apply to every disclosure requirement in it; single requirements change only as exceptions. Contributors are invited later, during data collection.</p>
+          <div data-reqs="FR-004,TR-004,FR-003,TR-001,FR-046,TR-010"></div>
+        </div>
+        <div class="row"><a class="btn" href="regulations.html#t-chg" data-icon="history">Catalogue versions</a></div>
+      </div>
+
+      <div id="dma-note"></div>
+
+      <div id="sc-main" class="stack loose">
+        <div id="thr-note"></div>
+        <div class="tabs" role="tablist" data-tabs>
+          <button role="tab" aria-controls="t-disc" id="tb-disc" type="button">Preparers and approvers</button>
+          <button role="tab" aria-controls="t-unlock" id="tb-unlock" type="button">Unlocking and catalogue</button>
+          <button role="tab" aria-controls="t-req" id="tb-req" type="button">Requests <span class="badge" id="req-count"></span></button>
+        </div>
+
+        <!-- Preparers and approvers, per topic -->
+        <section id="t-disc" role="tabpanel" aria-labelledby="tb-disc" class="stack">
+          <section class="card sumbar" id="sumbar"></section>
+          <div class="board" id="board"></div>
+          <div class="legend" id="legend"></div>
+          <div class="bulk" id="bulk" hidden></div>
+        </section>
+
+        <!-- Unlocking rules and catalogue -->
+        <section id="t-unlock" role="tabpanel" aria-labelledby="tb-unlock" class="stack loose" hidden>
+          <section class="card pad-0">
+            <div class="card-h"><div class="t"><h2>How disclosures unlock</h2><p id="unlock-sub"></p></div></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>Material subtopics</th><th class="n">Impact</th><th class="n">Financial</th><th>Result</th><th class="n">Disclosures unlocked</th></tr></thead><tbody id="unlock-body"></tbody></table></div>
+            <p class="detail muted" style="font-size:12px;padding:10px 18px">Mapping in the catalogue: a material subtopic unlocks its topic’s disclosure requirements and their datapoints. A requirement can also be mapped to one subtopic only. Nothing is hard-coded: the rules read the DMA scores and thresholds.</p>
+          </section>
+
+          <section class="card" id="thr-card">
+            <div class="card-h"><div class="t"><h2>Preview a threshold change</h2><p>See which disclosures lock or unlock before the change applies. Applied changes are logged.</p></div></div>
+            <div class="thr-row">
+              <div class="field"><label for="thr-imp">Impact threshold</label><input class="input" id="thr-imp" type="number" min="0" max="5" step="0.1" value="3.2"></div>
+              <div class="field"><label for="thr-fin">Financial threshold</label><input class="input" id="thr-fin" type="number" min="0" max="5" step="0.1" value="3.2"></div>
+              <button class="btn" type="button" id="thr-preview" data-icon="eye">Preview</button>
+            </div>
+            <div id="thr-delta"></div>
+            <p class="detail muted" style="font-size:12px">If data has already been collected for a disclosure that locks, the change is handled as a restatement.</p>
+          </section>
+
+          <section class="card pad-0">
+            <div class="card-h"><div class="t"><h2>Disclosure catalogue</h2><p>Standard › topic › subtopic › disclosure requirement › datapoint. Another standard loads into the same structure.</p></div>
+              <div class="row"><button class="btn sm" type="button" data-toast="catalogue-settings-FY2028.xlsx downloaded: one row per disclosure requirement with in-scope status, preparer, approver, source, due date and relief (prototype)." data-icon="download">Export settings</button><button class="btn sm" type="button" data-can="assign" data-toast="Import checks every code, person and date first; nothing changes until the file passes (prototype)." data-icon="upload">Import from template</button></div></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Standard</th><th>Version</th><th class="n">Disclosures</th><th>Status</th><th></th></tr></thead><tbody id="cat-body"></tbody></table></div>
+            <p class="detail muted" style="font-size:12px;padding:10px 18px">Settings belong to this workspace only. Another client’s catalogue settings never change Kestrel’s data collection.</p>
+          </section>
+        </section>
+
+        <!-- Evidence and commentary requests -->
+        <section id="t-req" role="tabpanel" aria-labelledby="tb-req" class="stack" hidden>
+          <section class="card pad-0">
+            <div class="card-h"><div class="t"><h2>Requests for evidence or commentary</h2><p>Sent by approvers and the assurance provider to a named person. Tracked until the answer and evidence are linked.</p></div>
+              <button class="btn primary sm" type="button" id="req-new" data-icon="plus">New request</button></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Request</th><th>Disclosure</th><th>From</th><th>To</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="req-body"></tbody></table></div>
+            <p class="detail muted" style="font-size:12px;padding:10px 18px">An open request escalates to the approver of the disclosure requirement the day after it is due. Notifications go by email and in the app.</p>
+          </section>
+        </section>
+      </div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/dma-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
+  var SOURCES = ['Governed template (manual entry)', 'Facilities utility bills (upload)', 'Facilities bills and Net Zero Cloud export', 'Workday export (upload)', 'NetSuite (finance upload)', 'Compliance register (template)', 'Complaints log (template)'];
+  var NEW = UI.isNew(), FY = UI.cycleFy(), FYN = +FY.slice(2);
+  var ny = function (k) { return Store.get('ny:' + k, false); };
+  var THR_KEY = NEW ? 'ny:scopeThr' : 'scopeThr';
+  var ME = UI.me().name;
+  var EDIT = UI.can('assign');   // DMA preparer (Head of Sustainability) and the platform administrator
+
+  /* Store keys read by collect.html, datapoint.html and collection-model.js:
+     stdOwners {topic: preparer}, drOwners {DR: preparer, exceptions}, drApprovers {DR: approver, materialised per DR},
+     drCfg {DR: scope, source, due, freq, relief}. stdApprovers {topic: approver} is this page's own (absent = section approver). */
+  var owners = Store.get('stdOwners', {});
+  var drOwners = Store.get('drOwners', {});
+  var stdAppr = Store.get('stdApprovers', {});
+  var drCfg = Store.get('drCfg', {});
+
+  /* Dependencies registered between disclosures (FR-004): parent → disclosures that use it. Dummy examples. */
+  var DEPS = { 'E1-6': ['E1-4', 'E1-8'], 'E1-5': ['E1-6'], 'S1-6': ['S1-9', 'S1-16'] };
+  /* No preparer or source yet: shows as a gap to fix (matches the overdue task on the dashboard). */
+  var UNASSIGNED = { 'E1-9': true };
+  var PILLARS = [
+    { k: 'ESRS 2', name: 'ESRS 2', test: function (c) { return c === 'ESRS 2'; } },
+    { k: 'E', name: 'Environment', test: function (c) { return c.charAt(0) === 'E' && c !== 'ESRS 2'; } },
+    { k: 'S', name: 'Social', test: function (c) { return c.charAt(0) === 'S'; } },
+    { k: 'G', name: 'Governance', test: function (c) { return c.charAt(0) === 'G'; } }
+  ];
+
+  /* ---------- Catalogue helpers ---------- */
+  function stdByCode(code) { return D.STDS.filter(function (s) { return s.code === code; })[0]; }
+  function stdOf(dr) { return D.STDS.filter(function (s) { return s.drs.some(function (d) { return d[0] === dr; }); })[0]; }
+  function drOf(dr) { var s = stdOf(dr); return s.drs.filter(function (d) { return d[0] === dr; })[0]; }
+  function secKey(code) { return code === 'ESRS 2' ? 'ESRS 2' : code.charAt(0); }
+  function secTone(k) { var s = UI.section(k); return (s && s.tone) || 'sage'; }
+  function toneVars(k) { var t = secTone(k); return '--tone:var(--' + t + ');--tone-soft:var(--' + t + '-soft)'; }
+  function first(n) { return String(n || '').split(' ')[0]; }
+  function andList(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+
+  function defSource(code) {
+    if (UNASSIGNED[code]) return '';
+    if (code === 'E1-5') return SOURCES[1];
+    if (code === 'E1-6') return SOURCES[2];
+    if (/^S1-(6|7|8|9|1[0-6])$/.test(code)) return SOURCES[3];
+    if (/^(S1-17|G1-3|G1-4)$/.test(code)) return SOURCES[5];
+    if (code === 'S4-5') return SOURCES[6];
+    return SOURCES[0];
+  }
+  function dueFor() { return NEW ? '28 Feb 2030' : '28 Feb 2029'; }
+  function cfg(code) {
+    var d = drOf(code), s = stdOf(code), c = drCfg[code] || {};
+    var rel = d[3] ? { taken: true, type: 'Phase-in (ESRS 1, Appendix C)', first: 2028, years: parseInt(d[3], 10), approver: 'Daniel Moore' } : { taken: false, type: 'Phase-in (ESRS 1, Appendix C)', first: 2028, years: 1, approver: 'Daniel Moore' };
+    return {
+      scope: s.always ? true : c.scope !== false,
+      source: c.source !== undefined ? c.source : defSource(code),
+      due: c.due !== undefined ? c.due : dueFor(),
+      freq: c.freq || (/^E1-[56]$/.test(code) ? 'Monthly' : 'Annual'),
+      relief: Object.assign(rel, c.relief || {})
+    };
+  }
+  function reliefActive(r, fyN) { return r.taken && fyN >= r.first && fyN < r.first + r.years; }
+  function reliefText(r) { return r.years === 1 ? 'omitted in FY' + r.first : 'omitted FY' + r.first + ' to FY' + (r.first + r.years - 1); }
+  function isRelief(code) { return reliefActive(cfg(code).relief, FYN); }
+  function hist() { return Store.get('drHist', {
+    'S1-10': [{ at: '12 Jan 2029 10:14', who: 'Sarah Collins', approver: 'Daniel Moore', what: 'Relief recorded: 1 year from FY2028' }],
+    'S4-1': [{ at: '12 Jan 2029 10:16', who: 'Sarah Collins', approver: 'Daniel Moore', what: 'Relief recorded: 2 years from FY2028' }]
+  }); }
+  function stamp() { var n = new Date(); return D.TENANT.today + ' ' + ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2); }
+
+  /* ---------- Who prepares and approves ----------
+     Topic level first (FFD v1.8: "picks a preparer and an approver per topic, defaults them down to subtopics and DRs").
+     The approver defaults to the section approver set in Step 1. A DR override is an exception. */
+  function clean(n) { return n && n !== 'To assign' ? n : ''; }
+  function secAppr(code) { var s = UI.section(secKey(code)); return s ? s.approver : ''; }
+  function topicPrep(s) { return clean(owners[s.code] || s.owner); }
+  function topicAppr(s) { return clean(stdAppr[s.code]) || secAppr(s.code); }
+  function apprInherited(s) { return !clean(stdAppr[s.code]); }
+  var apprEx = (function () {   // DR approver exceptions, read back from the materialised drApprovers
+    var a = Store.get('drApprovers', {}), out = {};
+    Object.keys(a).forEach(function (k) { var s = stdOf(k); if (s && a[k] && a[k] !== topicAppr(s)) out[k] = a[k]; });
+    return out;
+  })();
+  function drPrep(code) { if (Object.prototype.hasOwnProperty.call(drOwners, code)) return clean(drOwners[code]); return UNASSIGNED[code] ? '' : topicPrep(stdOf(code)); }
+  function drAppr(code) { return apprEx[code] || topicAppr(stdOf(code)); }
+  function exP(code) { var o = clean(drOwners[code]); return !!o && o !== topicPrep(stdOf(code)); }
+  function exA(code) { return !!apprEx[code] && apprEx[code] !== topicAppr(stdOf(code)); }
+  function drIssue(code) { var p = drPrep(code), a = drAppr(code); return !p ? 'preparer' : !a ? 'approver' : p === a ? 'same' : ''; }
+  function topicDrs(s) { return s.drs.filter(function (d) { return cfg(d[0]).scope; }).map(function (d) { return d[0]; }); }
+  function isAdmin(n) { return UI.rolesOf(n).some(function (r) { return r.r === 'Ad'; }); }
+  function frozen(code) { return !!Store.get('secLock', {})[secKey(code)]; }
+
+  function savePrep() { Store.set('stdOwners', owners); Store.set('drOwners', drOwners); }
+  function saveAppr() {
+    var out = {};
+    D.STDS.forEach(function (s) { s.drs.forEach(function (d) { var a = apprEx[d[0]] || clean(stdAppr[s.code]); if (a) out[d[0]] = a; }); });
+    Store.set('stdApprovers', stdAppr); Store.set('drApprovers', out);
+  }
+
+  /* Rule check: the platform administrator holds no data role; nobody approves their own work. */
+  function check(kind, name, codes) {
+    if (!name) return '';
+    if (isAdmin(name)) return first(name) + ' is the platform administrator. Administrators can’t prepare or approve data.';
+    var bad = codes.filter(function (c) { return (kind === 'P' ? drAppr(c) : drPrep(c)) === name; });
+    if (!bad.length) return '';
+    var stds = {}; bad.forEach(function (c) { stds[stdOf(c).code] = 1; });
+    var where = bad.length > 3 ? andList(Object.keys(stds)) + ' (' + plural(bad.length, 'requirement') + ')' : andList(bad);
+    return first(name) + (kind === 'P' ? ' approves ' : ' prepares ') + where + '. Nobody approves their own work.';
+  }
+  /* DRs a change would reach: those that follow the topic (exceptions keep their own person). */
+  function reach(kind, std) { var s = stdByCode(std); return topicDrs(s).filter(function (k) { return kind === 'P' ? !exP(k) : !exA(k); }); }
+
+  function setTopicP(std, name) {
+    var s = stdByCode(std), old = topicPrep(s);
+    s.drs.forEach(function (d) {
+      var k = d[0], has = Object.prototype.hasOwnProperty.call(drOwners, k), o = clean(drOwners[k]);
+      if (UNASSIGNED[k]) { if (!o || o === old || o === name) drOwners[k] = name; }
+      else if (has && (!o || o === old || o === name)) delete drOwners[k];
+    });
+    owners[std] = name; savePrep();
+    return old;
+  }
+  function setTopicA(std, name) {
+    var s = stdByCode(std), old = topicAppr(s);
+    if (!name || name === secAppr(std)) delete stdAppr[std]; else stdAppr[std] = name;
+    var now = topicAppr(s);
+    s.drs.forEach(function (d) { if (apprEx[d[0]] === now) delete apprEx[d[0]]; });
+    saveAppr();
+    return old;
+  }
+  function setDrP(code, name) {
+    var s = stdOf(code), old = drPrep(code), tp = topicPrep(s);
+    if (!name) name = tp;
+    if (name === tp && !UNASSIGNED[code]) delete drOwners[code]; else drOwners[code] = name;
+    savePrep(); return old;
+  }
+  function setDrA(code, name) {
+    var old = drAppr(code);
+    if (!name || name === topicAppr(stdOf(code))) delete apprEx[code]; else apprEx[code] = name;
+    saveAppr(); return old;
+  }
+
+  function isSent() { return NEW ? ny('scopeSent') : Store.get('scopeSent', false); }
+  function isApproved() { return NEW ? ny('dmaApproved') : Store.get('dmaApproved', false); }
+  /* After the requests are out, a change tells the people it affects (our proposal). Always logged. */
+  function changed(what, detail, gained, lost, msgIn, msgOut) {
+    UI.log('Disclosures', what, detail);
+    if (!isSent()) return;
+    if (gained) UI.notify([gained], msgIn, 'collect.html');
+    if (lost && lost !== gained) UI.notify([lost], msgOut, 'collect.html');
+  }
+
+  /* ---------- DMA result → unlocking (TR-001) ---------- */
+  function thrOverride() { return Store.get(THR_KEY, null); }
+  function dmaThr() { if (window.DMA && window.DMA.current) { var o = window.DMA.current(); return [o.thrImp, o.thrFin]; } return [D.THRESHOLD, D.THRESHOLD]; }
+  function topicResults(thr) {
+    var res = {};
+    if (window.DMA && window.DMA.topics) {
+      var o = Object.assign({}, window.DMA.current ? window.DMA.current() : {}, thr ? { thrImp: thr[0], thrFin: thr[1] } : {});
+      window.DMA.topics(o).forEach(function (t) {
+        res[t.code] = { imp: t.imp || 0, fin: t.fin || 0, mat: !!t.mat, subs: (t.subs || []).filter(function (s) { return s.mat; }).map(function (s) { return s.code + ' ' + s.name; }) };
+      });
+      return res;
+    }
+    var ratings = Store.get('dmaRatings', {}), T = thr ? thr : [D.THRESHOLD, D.THRESHOLD];
+    D.TOPICS.forEach(function (t) {
+      var r = ratings[t.code] && !ratings[t.code].ai ? ratings[t.code] : t.p, s = D.score(r);
+      res[t.code] = { imp: s.imp, fin: s.fin, mat: s.imp >= T[0] || s.fin >= T[1], subs: [t.subs] };
+    });
+    return res;
+  }
+  function currentThr() { var o = thrOverride(); return o ? [o.imp, o.fin] : null; }
+  function compute(thr) {
+    var res = topicResults(thr || currentThr()), on = [], off = [], drs = 0, dps = 0, relief = 0, outScope = [], coll = [], reliefList = [];
+    D.STDS.forEach(function (s) {
+      var r = res[s.code], inScope = s.always || (r && r.mat);
+      if (!inScope) { off.push({ s: s, r: r }); return; }
+      on.push({ s: s, r: r });
+      s.drs.forEach(function (d) {
+        var c = cfg(d[0]);
+        if (!c.scope) { outScope.push(d); return; }
+        drs++; dps += d[2];
+        if (reliefActive(c.relief, FYN)) { relief++; reliefList.push({ d: d, c: c }); } else coll.push({ d: d, c: c, s: s });
+      });
+    });
+    return { res: res, on: on, off: off, drs: drs, dps: dps, relief: relief, outScope: outScope, coll: coll, reliefList: reliefList };
+  }
+  function readiness(c) {
+    var bad = c.coll.filter(function (x) { return drIssue(x.d[0]); }).map(function (x) { return { code: x.d[0], std: x.s.code, issue: drIssue(x.d[0]) }; });
+    return { total: c.coll.length, ok: c.coll.length - bad.length, bad: bad };
+  }
+  function group(c, fn) {
+    var m = {};
+    c.coll.forEach(function (x) { var w = fn(x.d[0]) || 'To assign', o = m[w] = m[w] || { who: w, drs: [], dps: 0, stds: {} }; o.drs.push(x.d[0]); o.dps += x.d[2]; o.stds[x.s.code] = (o.stds[x.s.code] || 0) + 1; });
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (a.who === 'To assign') - (b.who === 'To assign') || b.drs.length - a.drs.length; });
+  }
+
+  /* ---------- Render ---------- */
+  var sel = {}, painted = false, lastPct = null, flashStd = {};
+  function render() {
+    var c = compute(), approved = isApproved(), sent = isSent(), rd = readiness(c);
+    var st = document.getElementById('sc-status');
+    st.className = 'badge ' + (sent ? 'ok' : approved ? 'info' : '');
+    st.textContent = sent ? 'Requests sent' : approved ? (rd.bad.length ? 'Assigning' : 'Ready to send') : NEW ? 'Not started' : 'Waiting for DMA approval';
+    document.getElementById('sc-main').hidden = NEW && !approved;
+    document.getElementById('dma-note').innerHTML = NEW && !approved ?
+      '<section class="card empty-state"><span class="ic-box">' + icon('target') + '</span><h2>Waiting for the 2029 DMA</h2><p>The disclosures for reporting year 2029 appear here once its double materiality assessment is approved. Preparers, approvers and catalogue settings carry over from 2028.</p><div class="row"><a class="btn primary" href="dma.html">Open the 2029 DMA' + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">2029 checklist</a></div></section>' : '';
+    var o = thrOverride();
+    document.getElementById('thr-note').innerHTML = o ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Thresholds changed to ' + o.imp.toFixed(1) + ' (impact) and ' + o.fin.toFixed(1) + ' (financial)</strong><p>Applied ' + o.at + ' by ' + o.by + '. Locked: ' + (o.locked.length ? o.locked.join(', ') : 'none') + '. Logged in the audit trail.</p></div>' + (EDIT ? '<button class="btn sm" type="button" id="thr-restore">Restore the DMA thresholds</button>' : '') + '</div>' : '';
+
+    renderSummary(c, rd, approved, sent);
+    renderBoard(c);
+    renderBulk();
+    document.getElementById('legend').innerHTML = UI.avatar(secAppr('E'), 'sm') + '<span>Faded: the section approver from Step 1, used until you pick someone else.</span><span class="prop-tag" title="Our proposal, not in Functional Flow v1.8">Proposal</span>' +
+      (EDIT ? '<span>· Tick topics to assign several at once.</span>' : '');
+    renderUnlock(c);
+    renderReqs();
+    painted = true;
+  }
+
+  function renderSummary(c, rd, approved, sent) {
+    var pct = rd.total ? Math.round(rd.ok / rd.total * 100) : 100, C = 2 * Math.PI * 22, from = lastPct === null ? 0 : lastPct;
+    var kinds = { preparer: 0, approver: 0, same: 0 }; rd.bad.forEach(function (b) { kinds[b.issue]++; });
+    var gapTxt = [kinds.preparer ? plural(kinds.preparer, 'requirement') + ' without a preparer' : '', kinds.approver ? kinds.approver + ' without an approver' : '', kinds.same ? kinds.same + ' with the same preparer and approver' : ''].filter(Boolean).join(' · ');
+    var assigner = (UI.section('DMA') || {}).preparer || 'Sarah Collins';
+    var byP = group(c, drPrep).filter(function (g) { return g.who !== 'To assign'; });
+    var line = sent ? 'Requests went to ' + plural(byP.length, 'preparer') + '. Due ' + dueFor() + '.' :
+      !approved ? 'Opens once the DMA is approved.' :
+      rd.bad.length ? '<span class="warn-t">' + gapTxt + '</span>' + (EDIT ? ' · <button class="lnk" type="button" data-fix="' + rd.bad[0].std + '">Fix</button>' : '') :
+      'Every requirement has a preparer and an approver. ' + plural(c.relief, 'requirement') + ' wait under relief.';
+    var actions = sent ? '<span class="stamp">' + icon('send') + 'Requests sent</span><a class="btn primary" href="collect.html">Data collection' + icon('arrow', 'sm') + '</a>' :
+      '<button class="btn ghost sm" type="button" id="coll-prev">' + icon('eye', 'sm') + 'Preview</button>' +
+      (EDIT ? '<button class="btn primary" type="button" id="send"' + (approved && !rd.bad.length ? '' : ' disabled title="' + (approved ? 'Every requirement needs a preparer and an approver first' : 'After the DMA is approved') + '"') + '>' + icon('send', 'sm') + 'Send data requests</button>' :
+        '<span class="ro-note">' + icon('lock', 'sm') + esc(assigner) + ' sends the requests</span>');
+    document.getElementById('sumbar').innerHTML =
+      '<div class="ring' + (rd.bad.length ? ' gap' : '') + '" role="img" aria-label="' + rd.ok + ' of ' + rd.total + ' ready"><svg viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="22"/><circle class="fg" id="ring-fg" cx="27" cy="27" r="22" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - from / 100)).toFixed(1) + '"/></svg><b>' + pct + '%</b></div>' +
+      '<div class="sum-t grow"><strong>' + rd.ok + ' of ' + plural(rd.total, 'disclosure requirement') + ' ready</strong><span>' + line + '</span></div>' +
+      (!EDIT ? '<span class="ro-note">' + icon('eye', 'sm') + 'Read only · your topics are highlighted</span>' : '') +
+      '<div class="row">' + actions + '</div>';
+    var fg = document.getElementById('ring-fg');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { fg.setAttribute('stroke-dashoffset', (C * (1 - pct / 100)).toFixed(1)); }); });
+    lastPct = pct;
+  }
+
+  function slot(kind, name, inh, can, attrs, clash) {
+    var label = kind === 'P' ? 'Preparer' : 'Approver', tag = can ? 'button' : 'div';
+    var nm = name ? UI.avatar(name, 'sm') + '<span class="nm">' + esc(name) + '</span>' + (name === ME ? '<em class="you">you</em>' : '') :
+      '<span class="avatar sm empty-av">+</span><span class="nm">' + (can ? 'Pick a ' + label.toLowerCase() : 'Not assigned') + '</span>';
+    return '<' + tag + (can ? ' type="button"' : '') + ' class="slot k-' + kind + (inh ? ' inh' : '') + (name ? '' : ' empty') + (clash ? ' clash' : '') + '" data-slot="' + kind + '" ' + attrs +
+      (inh ? ' title="Section approver, set in Step 1"' : '') + '><span class="sl-t"><span class="lbl">' + label + (inh ? ' <i>· from Step 1</i>' : '') + '</span><span class="sl-n">' + nm + '</span></span>' + (can ? '<span class="chev">▾</span>' : '') + '</' + tag + '>';
+  }
+
+  function card(x, i) {
+    var s = x.s, codes = topicDrs(s), fz = frozen(s.code), can = EDIT && !fz;
+    var ex = codes.filter(function (k) { return exP(k) || exA(k); }).length;
+    var gaps = codes.filter(function (k) { return !isRelief(k) && drIssue(k); }).length;
+    var rel = codes.filter(isRelief).length;
+    var p = topicPrep(s), a = topicAppr(s), inh = apprInherited(s);
+    var mine = codes.some(function (k) { return drPrep(k) === ME || drAppr(k) === ME; });
+    var why = s.always ? 'Mandatory, always reported' : 'Material in the DMA';
+    var whyT = s.always ? '' : ' title="Impact ' + (+x.r.imp).toFixed(1) + ', financial ' + (+x.r.fin).toFixed(1) + '"';
+    return '<article class="tcard' + (mine ? ' mine' : '') + (sel[s.code] ? ' on' : '') + (!painted ? ' rise' : '') + (flashStd[s.code] ? ' flash' : '') + '" data-std="' + s.code + '" style="--i:' + i + '">' +
+      '<header>' + (can ? '<label class="tsel" title="Select for bulk assignment"><input type="checkbox" data-sel="' + s.code + '"' + (sel[s.code] ? ' checked' : '') + '><span class="sr">Select ' + s.code + '</span></label>' : '') +
+        '<span class="code">' + s.code + '</span><strong class="tname" title="' + esc(s.name) + '">' + s.name + '</strong><span class="tn" title="Disclosure requirements in scope">' + codes.length + ' DRs</span></header>' +
+      '<div class="why"' + whyT + '>' + icon(s.always ? 'lock' : 'target', 'sm') + why + (rel ? ' · ' + rel + ' under relief' : '') + '</div>' +
+      '<div class="slots">' + slot('P', p, false, can, 'data-std="' + s.code + '"', p && p === a) + slot('Ap', a, inh, can, 'data-std="' + s.code + '"', p && p === a) + '</div>' +
+      '<footer><button class="ex-btn' + (ex ? ' has' : '') + '" type="button" data-topic="' + s.code + '" title="Disclosure requirements with their own preparer or approver">Exceptions <b>' + ex + '</b></button>' +
+        (gaps ? '<span class="tstate gap">' + icon('alert', 'sm') + gaps + ' to fix</span>' : '<span class="tstate ok">' + icon('check', 'sm') + 'Ready</span>') +
+      '</footer></article>';
+  }
+
+  function renderBoard(c) {
+    var lock = Store.get('secLock', {}), i = 0;
+    var anyMine = false;
+    document.getElementById('board').innerHTML = PILLARS.map(function (p) {
+      var sec = UI.section(p.k) || {}, on = c.on.filter(function (x) { return p.test(x.s.code); }), off = c.off.filter(function (x) { return p.test(x.s.code); });
+      var drs = 0, dps = 0;
+      on.forEach(function (x) { x.s.drs.forEach(function (d) { if (cfg(d[0]).scope) { drs++; dps += d[2]; } }); });
+      var cards = on.map(function (x) { var h = card(x, i++); if (/tcard[^"]*mine/.test(h)) anyMine = true; return h; }).join('');
+      return '<div class="col" style="' + toneVars(p.k) + '">' +
+        '<div class="col-h"><div class="t"><strong>' + p.name + '</strong><span>' + plural(drs, 'requirement') + ' · ' + UI.fmt(dps) + ' datapoints</span></div>' +
+          (lock[p.k] ? '<span class="col-lock" title="Frozen by the section approver. Only the administrator can reopen it.">' + icon('lock', 'sm') + 'Frozen</span>' : '') +
+          '<span class="col-ap" title="Section approver (Step 1): ' + esc(sec.approver || '') + '. Freezes ' + esc(p.name) + '.">' + UI.avatar(sec.approver, 'sm') + '</span></div>' +
+        (cards || '<div class="col-empty">Nothing material.</div>') +
+        (off.length ? '<button class="col-off" type="button" data-tab-go="tb-unlock">Not material: ' + off.map(function (x) { return x.s.code; }).join(', ') + '</button>' : '') +
+        '</div>';
+    }).join('');
+    document.getElementById('board').classList.toggle('ro', !EDIT && anyMine);
+    flashStd = {};
+  }
+
+  function selCodes() { return Object.keys(sel).filter(function (k) { return sel[k]; }); }
+  function renderBulk() {
+    var b = document.getElementById('bulk'), ks = selCodes();
+    if (!EDIT || !ks.length) { b.hidden = true; b.innerHTML = ''; return; }
+    var n = ks.reduce(function (a, k) { return a + topicDrs(stdByCode(k)).length; }, 0);
+    var wasHidden = b.hidden;
+    b.hidden = false;
+    b.innerHTML = '<span class="n"><b>' + ks.length + '</b> topic' + (ks.length > 1 ? 's' : '') + ' · ' + n + ' DRs</span>' +
+      '<button class="btn sm" type="button" id="bulk-p">' + icon('edit', 'sm') + 'Assign preparer…</button>' +
+      '<button class="btn sm" type="button" id="bulk-a">' + icon('check', 'sm') + 'Assign approver…</button>' +
+      '<button class="btn ghost sm" type="button" id="bulk-all">Select all</button><button class="btn ghost sm" type="button" id="bulk-clear">Clear</button>';
+    if (!wasHidden) b.style.animation = 'none';
+    else b.style.animation = '';
+  }
+
+  /* ---------- Person picker (avatars instead of dropdowns) ---------- */
+  var pp = null, ppCtx = null, ppAnchor = null;
+  function closePick() { if (pp) { pp.remove(); pp = null; ppCtx = null; ppAnchor = null; } }
+  function ctxLabel(ctx) {
+    var w = ctx.kind === 'P' ? 'Preparer' : 'Approver';
+    if (ctx.scope === 'dr') return w + ' of ' + ctx.dr;
+    if (ctx.scope === 'bulk') return w + ' for ' + andList(ctx.stds);
+    return w + ' of ' + ctx.std + ' · ' + plural(topicDrs(stdByCode(ctx.std)).length, 'requirement');
+  }
+  function ctxCurrent(ctx) {
+    if (ctx.scope === 'dr') return ctx.kind === 'P' ? drPrep(ctx.dr) : drAppr(ctx.dr);
+    if (ctx.scope === 'topic') { var s = stdByCode(ctx.std); return ctx.kind === 'P' ? topicPrep(s) : topicAppr(s); }
+    return '';
+  }
+  function otherOf(ctx) {   // the person in the other role here, to label the row
+    if (ctx.scope === 'dr') return ctx.kind === 'P' ? drAppr(ctx.dr) : drPrep(ctx.dr);
+    if (ctx.scope === 'topic') { var s = stdByCode(ctx.std); return ctx.kind === 'P' ? topicAppr(s) : topicPrep(s); }
+    return '';
+  }
+  function openPick(anchor, ctx) {
+    closePick();
+    var cur = ctxCurrent(ctx), other = otherOf(ctx), want = ctx.kind;
+    var people = D.PEOPLE.filter(function (p) { return !p.external; }).map(function (p) { return { p: p, rs: UI.rolesOf(p).map(function (r) { return r.r; }) }; });
+    people.sort(function (a, b) {
+      var sa = a.rs.indexOf('Ad') >= 0 ? 2 : a.rs.indexOf(want) >= 0 ? 0 : 1, sb = b.rs.indexOf('Ad') >= 0 ? 2 : b.rs.indexOf(want) >= 0 ? 0 : 1;
+      return sa - sb;
+    });
+    var h = '<div class="pp-h">' + icon(ctx.kind === 'P' ? 'edit' : 'check', 'sm') + esc(ctxLabel(ctx)) + '</div><div class="pp-note" hidden></div>';
+    if (ctx.kind === 'Ap' && ctx.scope !== 'dr') {
+      var sa = ctx.scope === 'topic' ? secAppr(ctx.std) : '';
+      var inhOn = ctx.scope === 'topic' && apprInherited(stdByCode(ctx.std));
+      h += '<button class="pp-row inh' + (inhOn ? ' on' : '') + '" type="button" data-pick="" role="option">' + (sa ? UI.avatar(sa, 'sm') : '<span class="avatar sm">' + icon('layers', 'sm') + '</span>') + '<span class="grow"><strong>' + (sa ? esc(sa) : 'Section approver of each topic') + '</strong><small>Section approver · from Step 1</small></span>' + (inhOn ? icon('check', 'sm') : '') + '</button>';
+    }
+    if (ctx.scope === 'dr') {
+      var s = stdOf(ctx.dr), tv = ctx.kind === 'P' ? topicPrep(s) : topicAppr(s), follows = ctx.kind === 'P' ? !exP(ctx.dr) && !!cur : !exA(ctx.dr);
+      if (tv) h += '<button class="pp-row inh' + (follows ? ' on' : '') + '" type="button" data-pick="" role="option">' + UI.avatar(tv, 'sm') + '<span class="grow"><strong>' + esc(tv) + '</strong><small>As the topic (' + s.code + ')</small></span>' + (follows ? icon('check', 'sm') : '') + '</button>';
+    }
+    var section = '';
+    people.forEach(function (x) {
+      var p = x.p, adm = x.rs.indexOf('Ad') >= 0, on = p.name === cur && !(ctx.kind === 'Ap' && ctx.scope === 'topic' && apprInherited(stdByCode(ctx.std))) && !(ctx.scope === 'dr' && (ctx.kind === 'P' ? !exP(ctx.dr) : !exA(ctx.dr)));
+      if (adm && section !== 'adm') { section = 'adm'; h += '<div class="pp-sep">No data roles</div>'; }
+      var note = adm ? 'Platform administrator' : p.name === other && other ? (ctx.kind === 'P' ? 'Approves this' : 'Prepares this') : p.title;
+      h += '<button class="pp-row' + (on ? ' on' : '') + (adm || (p.name === other && other) ? ' no' : '') + '" type="button" data-pick="' + esc(p.name) + '" role="option">' + UI.avatar(p, 'sm') + '<span class="grow"><strong>' + esc(p.name) + (p.name === ME ? ' <em class="you">you</em>' : '') + '</strong><small>' + esc(note) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
+    });
+    pp = document.createElement('div'); pp.className = 'pp'; pp.setAttribute('role', 'listbox'); pp.setAttribute('aria-label', ctxLabel(ctx));
+    pp.innerHTML = h; document.body.appendChild(pp); ppCtx = ctx; ppAnchor = anchor;
+    var r = anchor.getBoundingClientRect(), W = 284, H = pp.offsetHeight, below = window.innerHeight - r.bottom - 14, above = r.top - 14;
+    var left = Math.min(Math.max(8, r.left), window.innerWidth - W - 8), top = r.bottom + 6;
+    if (below >= Math.min(H, 240) || below >= above) { if (H > below) pp.style.maxHeight = Math.max(160, below) + 'px'; }
+    else { if (H > above) { pp.style.maxHeight = above + 'px'; H = above; } top = r.top - H - 6; pp.style.transformOrigin = 'bottom left'; }
+    if (top < 8) top = 8;
+    pp.style.left = left + 'px'; pp.style.top = top + 'px';
+    var f = pp.querySelector('.pp-row.on') || pp.querySelector('.pp-row'); if (f) f.focus();
+  }
+  function refuse(row, msg) {
+    var n = pp.querySelector('.pp-note'); n.textContent = msg; n.hidden = false; pp.scrollTop = 0;
+    row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+    if (ppAnchor) { ppAnchor.classList.remove('shake'); void ppAnchor.offsetWidth; ppAnchor.classList.add('shake'); }
+  }
+  function pick(row) {
+    var ctx = ppCtx, name = row.getAttribute('data-pick'), msg = '';
+    if (ctx.scope === 'topic') {
+      var nm = name || (ctx.kind === 'Ap' ? secAppr(ctx.std) : '');
+      msg = check(ctx.kind, nm, reach(ctx.kind, ctx.std));
+    } else if (ctx.scope === 'dr') {
+      var s = stdOf(ctx.dr), nm2 = name || (ctx.kind === 'P' ? topicPrep(s) : topicAppr(s));
+      msg = check(ctx.kind, nm2, [ctx.dr]);
+    } else {
+      msg = ctx.stds.map(function (k) { return check(ctx.kind, name || (ctx.kind === 'Ap' ? secAppr(k) : ''), reach(ctx.kind, k)); }).filter(Boolean).filter(function (m, i, a) { return a.indexOf(m) === i; }).join(' ');
+    }
+    if (msg) { refuse(row, msg); return; }
+    if (ctx.scope === 'topic' && ctx.kind === 'P' && !name) { closePick(); return; }
+    apply(ctx, name);
+    closePick();
+  }
+
+  function apply(ctx, name) {
+    var role = ctx.kind === 'P' ? 'preparer' : 'approver';
+    if (ctx.scope === 'topic' || ctx.scope === 'bulk') {
+      var stds = ctx.scope === 'topic' ? [ctx.std] : ctx.stds, total = 0, kept = 0, names = [];
+      stds.forEach(function (k) {
+        var s = stdByCode(k), n = reach(ctx.kind, k).length, all = topicDrs(s).length, old;
+        if (ctx.kind === 'P') old = setTopicP(k, name); else old = setTopicA(k, name);
+        var now = ctx.kind === 'P' ? topicPrep(s) : topicAppr(s);
+        total += n; kept += all - n; names.push(now); flashStd[k] = 1;
+        changed('Set ' + now + ' as ' + role + ' of ' + k + (ctx.kind === 'Ap' && apprInherited(s) ? ' (section approver)' : ''),
+          plural(n, 'disclosure requirement') + (all - n ? '; ' + plural(all - n, 'exception') + ' kept' : '') + (ctx.scope === 'bulk' ? '; bulk assignment' : ''),
+          now, old, 'You now ' + (ctx.kind === 'P' ? 'prepare ' : 'approve ') + plural(n, 'disclosure requirement') + ' in ' + k + ' ' + s.name + '.', k + ' ' + s.name + ' moved to ' + now + '.');
+      });
+      if (ctx.scope === 'bulk') { sel = {}; }
+      render(); renderTopic();
+      var who = names.filter(function (v, i, a) { return a.indexOf(v) === i; });
+      UI.toast(andList(who) + (ctx.kind === 'P' ? ' prepares ' : ' approves ') + andList(stds) + ': ' + plural(total, 'requirement') + (kept ? ', ' + plural(kept, 'exception') + ' kept' : '') + '.');
+    } else {
+      var code = ctx.dr, old2 = ctx.kind === 'P' ? setDrP(code, name) : setDrA(code, name), now2 = ctx.kind === 'P' ? drPrep(code) : drAppr(code), ex = ctx.kind === 'P' ? exP(code) : exA(code);
+      flashStd[stdOf(code).code] = 1;
+      changed((ex ? 'Exception: ' : 'Back to the topic: ') + now2 + ' as ' + role + ' of ' + code, ex ? 'Differs from the topic' : 'Follows ' + stdOf(code).code, now2, old2,
+        'You now ' + (ctx.kind === 'P' ? 'prepare ' : 'approve ') + code + ' ' + drOf(code)[1] + '.', code + ' moved to ' + now2 + '.');
+      render(); renderTopic(code);
+      UI.toast(code + ': ' + now2 + (ex ? ' (exception).' : ', as the topic.'));
+    }
+  }
+
+  /* ---------- Exceptions drawer: the topic's requirements, one row each ---------- */
+  var curTopic = null, txFilter = 'all';
+  function openTopic(std, filter) {
+    curTopic = std; txFilter = filter || 'all';
+    var s = stdByCode(std);
+    UI.openDrawer({ eyebrow: '<span class="code">' + std + '</span> ' + s.name, title: 'Disclosure requirements', sub: 'Each takes the topic’s preparer and approver. Change one only when it differs.', wide: true,
+      body: '<div id="tx-body" style="' + toneVars(secKey(std)) + ';display:grid;gap:14px"></div>',
+      foot: (EDIT && !frozen(std) ? '<button class="btn" type="button" id="tx-reset">Clear exceptions</button>' : '') + '<button class="btn primary" type="button" data-close>Done</button>' });
+    renderTopic();
+  }
+  function ms(kind, code, can) {
+    var name = kind === 'P' ? drPrep(code) : drAppr(code), own = kind === 'P' ? exP(code) : exA(code), clash = name && drPrep(code) === drAppr(code);
+    var tag = can ? 'button' : 'span';
+    var inner = name ? UI.avatar(name, 'sm') + '<span class="n">' + esc(name) + '</span>' : '<span class="n">' + (can ? 'Pick' : 'Not assigned') + '</span>';
+    return '<' + tag + (can ? ' type="button"' : '') + ' class="ms' + (own ? ' own' : name ? ' inh' : ' empty') + (clash ? ' clash' : '') + '" data-ms="' + kind + '" data-dr="' + code + '" title="' + (own ? 'Exception' : name ? 'As the topic' : 'Needs someone') + '">' + inner + '</' + tag + '>';
+  }
+  function renderTopic(flashDr) {
+    var box = document.getElementById('tx-body'); if (!box || !curTopic) return;
+    var s = stdByCode(curTopic), c = compute(), r = c.res[curTopic] || {}, can = EDIT && !frozen(curTopic);
+    var rows = s.drs.map(function (d) {
+      var k = d[0], cf = cfg(k), rel = reliefActive(cf.relief, FYN), ex = exP(k) || exA(k), issue = cf.scope && !rel ? drIssue(k) : '';
+      return { d: d, cf: cf, rel: rel, ex: ex, issue: issue };
+    });
+    var nEx = rows.filter(function (x) { return x.ex; }).length, nFix = rows.filter(function (x) { return x.issue; }).length;
+    if (txFilter === 'ex' && !nEx || txFilter === 'fix' && !nFix) txFilter = 'all';
+    var list = rows.filter(function (x) { return txFilter === 'all' || (txFilter === 'ex' ? x.ex : x.issue); });
+    box.innerHTML =
+      '<div class="tx-mat">' + icon(s.always ? 'lock' : 'target', 'sm') + '<span>' + (s.always ? 'ESRS 2 is mandatory for every company.' : 'Switched on by the DMA: ' + esc((r.subs || []).join('; ') || s.code + ' is material') + '.') + '</span></div>' +
+      '<div class="tx-def">' + slot('P', topicPrep(s), false, can, 'data-std="' + s.code + '"') + slot('Ap', topicAppr(s), apprInherited(s), can, 'data-std="' + s.code + '"') + '</div>' +
+      '<div class="row" style="justify-content:space-between"><div class="seg-t" role="group" aria-label="Show">' +
+        '<button type="button" data-txf="all" aria-pressed="' + (txFilter === 'all') + '">All ' + rows.length + '</button>' +
+        '<button type="button" data-txf="ex" aria-pressed="' + (txFilter === 'ex') + '"' + (nEx ? '' : ' disabled') + '>Exceptions ' + nEx + '</button>' +
+        '<button type="button" data-txf="fix" aria-pressed="' + (txFilter === 'fix') + '"' + (nFix ? '' : ' disabled') + '>To fix ' + nFix + '</button></div>' +
+        '<span class="muted" style="font-size:11.5px">' + (can ? 'Click a name to change it' : 'Read only') + '</span></div>' +
+      '<div class="tx-head"><span>Requirement</span><span>Preparer</span><span>Approver</span><span></span></div>' +
+      '<div class="tx-list">' + list.map(function (x) {
+        var d = x.d, k = d[0];
+        var meta = [plural(d[2], 'datapoint')];
+        if (!x.cf.scope) meta.push('out of scope'); else if (x.rel) meta.push('relief: ' + reliefText(x.cf.relief));
+        if (x.cf.scope && !x.cf.source) meta.push('source to confirm');
+        return '<div class="tx-row' + (x.ex ? ' ex' : '') + (x.issue ? ' bad' : '') + (x.cf.scope ? '' : ' off') + (flashDr === k ? ' flash' : '') + '" data-row="' + k + '">' +
+          '<div class="tx-dr"><div class="t"><span class="code">' + k + '</span><span title="' + esc(d[1]) + '">' + d[1] + '</span></div><small>' + meta.join(' · ') + '</small></div>' +
+          (x.cf.scope ? ms('P', k, can) + ms('Ap', k, can) : '<span class="muted">—</span><span class="muted">—</span>') +
+          '<button class="btn ghost sm icon-only" type="button" data-dr-set="' + k + '" title="Scope, source, due date and relief" aria-label="Settings of ' + k + '">' + icon('gear', 'sm') + '</button></div>';
+      }).join('') + '</div>' +
+      '<p class="muted" style="font-size:12px">' + icon('users', 'sm') + ' Contributors are invited by the preparer during data collection, datapoint by datapoint.</p>';
+  }
+
+  /* ---------- Disclosure settings drawer (FR-004, FR-003): scope, source, due date, relief ---------- */
+  function sel_(id, opts, val, extra) { return '<select class="select" id="' + id + '"' + (extra || '') + (EDIT ? '' : ' disabled') + '>' + opts.map(function (o) { var v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(v) === String(val) ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>'; }
+  function yearsLine(r) {
+    var out = [];
+    for (var y = 2028; y <= 2030; y++) { var omit = reliefActive(r, y); out.push('<span class="' + (omit ? 'omit' : 'in') + '">FY' + y + ': ' + (omit ? 'omitted' : 'collected') + '</span>'); }
+    return '<div class="yrs">' + out.join('') + '</div>';
+  }
+  function noteText(code, r) { return r.taken ? code + ' is not reported for ' + FY + '. Kestrel applies the phase-in provision of ESRS 1, Appendix C, for ' + (r.years === 1 ? 'one year' : r.years + ' years') + ' from FY' + r.first + '. It will be reported from FY' + (r.first + r.years) + '.' : ''; }
+  var curDr = null;
+  function openSettings(code) {
+    curDr = code;
+    var s = stdOf(code), d = drOf(code), c = cfg(code), deps = DEPS[code] || [], parents = Object.keys(DEPS).filter(function (k) { return DEPS[k].indexOf(code) >= 0; });
+    var r = c.relief, h = (hist()[code] || []), APPR = D.SECTIONS.map(function (x) { return x.approver; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var body =
+      '<div class="form-grid">' +
+        '<div class="field"><label class="switch"><input type="checkbox" id="ds-scope"' + (c.scope ? ' checked' : '') + (s.always || !EDIT ? ' disabled' : '') + '> In scope</label>' + (s.always ? '<span class="muted" style="font-size:12px">ESRS 2 is mandatory.</span>' : '') + '</div>' +
+        '<div class="field"><label>Preparer and approver</label><span style="font-size:12.5px">' + esc(drPrep(code) || 'Not assigned') + ' · ' + esc(drAppr(code) || 'Not assigned') + '</span></div>' +
+        '<div class="field"><label for="ds-source">Source</label>' + sel_('ds-source', [['', 'To confirm']].concat(SOURCES), c.source) + '</div>' +
+        '<div class="field"><label for="ds-due">Due date</label>' + sel_('ds-due', [['', 'Not set'], dueFor(), NEW ? '31 Jan 2030' : '31 Jan 2029', NEW ? '31 Mar 2030' : '31 Mar 2029'], c.due) + '</div>' +
+        '<div class="field"><label for="ds-freq">Collection frequency</label>' + sel_('ds-freq', ['Annual', 'Quarterly', 'Monthly'], c.freq) + '</div>' +
+        '<div class="field"><label>Unlocked by</label><span style="font-size:12.5px">' + (s.always ? 'Mandatory for every company' : s.code + ' is material in the DMA') + '</span></div>' +
+      '</div>' +
+      '<div id="ds-dep"></div>' +
+      (deps.length || parents.length ? '<p class="muted" style="font-size:12.5px">' + (deps.length ? 'Used by: ' + deps.join(', ') + '. ' : '') + (parents.length ? 'Depends on: ' + parents.join(', ') + '.' : '') + '</p>' : '') +
+      '<div class="stack tight"><h3>Transition relief</h3>' +
+        '<div class="form-grid">' +
+          '<div class="field"><label for="ds-rel">Relief taken</label>' + sel_('ds-rel', [['no', 'No'], ['yes', 'Yes']], r.taken ? 'yes' : 'no') + '</div>' +
+          '<div class="field"><label for="ds-rtype">Relief type</label>' + sel_('ds-rtype', ['Phase-in (ESRS 1, Appendix C)'], r.type) + '</div>' +
+          '<div class="field"><label for="ds-rfirst">First reporting year</label>' + sel_('ds-rfirst', [[2028, 'FY2028'], [2029, 'FY2029']], r.first) + '</div>' +
+          '<div class="field"><label for="ds-ryears">Years of relief</label>' + sel_('ds-ryears', [[1, '1 year'], [2, '2 years'], [3, '3 years']], r.years) + '</div>' +
+          '<div class="field"><label for="ds-rappr">Approved by</label>' + sel_('ds-rappr', APPR, r.approver) + '</div>' +
+        '</div>' +
+        '<div id="ds-years">' + yearsLine(r) + '</div>' +
+        '<div id="ds-note">' + (r.taken ? '<div class="label" style="margin-top:6px">In the statement and the disclosure index (draft wording)</div><div class="note-box">' + noteText(code, r) + '</div>' : '') + '</div>' +
+      '</div>' +
+      '<a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(code) + '" style="justify-self:start">' + plural(d[2], 'datapoint') + icon('arrow', 'sm') + '</a>' +
+      '<div class="stack tight"><h3>Change history</h3>' + (h.length ? '<ul class="hist">' + h.slice().reverse().map(function (x) { return '<li>' + x.at + ' · ' + esc(x.what) + ' · by ' + x.who + (x.approver ? ', approved by ' + x.approver : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="font-size:12.5px">No changes yet.</p>') + '</div>';
+    UI.openDrawer({ eyebrow: '<span class="code">' + s.code + '</span> ' + s.name + ' · settings', title: code + ' ' + d[1], sub: 'Catalogue ' + (s.always ? 'ESRS 2' : 'Article 40a') + ' 2028.1 · ' + plural(d[2], 'datapoint'), wide: true, body: body,
+      foot: '<button class="btn" type="button" data-back="' + s.code + '">' + icon('back', 'sm') + 'Back to ' + s.code + '</button>' + (EDIT ? '<button class="btn primary" type="button" id="ds-save">Save</button>' : '') });
+  }
+  function readDrawer() {
+    var g = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    return { scope: document.getElementById('ds-scope').checked, source: g('ds-source'), due: g('ds-due'), freq: g('ds-freq'),
+      relief: { taken: g('ds-rel') === 'yes', type: g('ds-rtype'), first: +g('ds-rfirst'), years: +g('ds-ryears'), approver: g('ds-rappr') } };
+  }
+  function refreshDrawer() {
+    if (!curDr || !document.getElementById('ds-scope')) return;
+    var v = readDrawer(), deps = (DEPS[curDr] || []).filter(function (k) { return cfg(k).scope; });
+    document.getElementById('ds-dep').innerHTML = !v.scope && deps.length ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>' + deps.join(' and ') + ' depend' + (deps.length === 1 ? 's' : '') + ' on ' + curDr + '</strong><p>Taking ' + curDr + ' out of scope leaves ' + (deps.length === 1 ? 'it' : 'them') + ' without an input.</p></div></div>' : '';
+    document.getElementById('ds-years').innerHTML = yearsLine(v.relief);
+    document.getElementById('ds-note').innerHTML = v.relief.taken ? '<div class="label" style="margin-top:6px">In the statement and the disclosure index (draft wording)</div><div class="note-box">' + noteText(curDr, v.relief) + '</div>' : '';
+  }
+  function saveDrawer() {
+    var code = curDr, before = cfg(code), v = readDrawer(), changes = [];
+    if (before.scope !== v.scope) changes.push(v.scope ? 'Set in scope' : 'Set out of scope');
+    if ((before.source || '') !== v.source) changes.push('Source: ' + (v.source || 'to confirm'));
+    if ((before.due || '') !== v.due) changes.push('Due: ' + (v.due || 'not set'));
+    if (before.freq !== v.freq) changes.push('Frequency: ' + v.freq);
+    var rb = before.relief, rv = v.relief, relChanged = rb.taken !== rv.taken || (rv.taken && (rb.first !== rv.first || rb.years !== rv.years || rb.type !== rv.type));
+    if (relChanged) changes.push(rv.taken ? 'Relief: ' + plural(rv.years, 'year') + ' from FY' + rv.first : 'Relief removed');
+    var std = stdOf(code).code;
+    if (!changes.length) { openTopic(std); return; }
+    var c = drCfg[code] || {};
+    c.scope = v.scope; c.source = v.source; c.due = v.due; c.freq = v.freq; c.relief = rv; drCfg[code] = c; Store.set('drCfg', drCfg);
+    var H = hist(); (H[code] = H[code] || []).push({ at: stamp(), who: D.USER.name, approver: relChanged ? rv.approver : '', what: changes.join('; ') }); Store.set('drHist', H);
+    UI.log('Disclosures', 'Changed the settings of ' + code + ': ' + changes.join('; '), relChanged ? 'Relief change approved by ' + rv.approver : 'Catalogue ' + FY);
+    var after = compute();
+    UI.log('Disclosures', 'Data collection scope recalculated', after.coll.length + ' disclosure requirements to collect, ' + after.relief + ' under relief, ' + after.outScope.length + ' out of scope');
+    flashStd[std] = 1; render(); openTopic(std); renderTopic(code);
+    UI.toast(code + ' saved. Data collection covers ' + plural(after.coll.length, 'requirement') + '.');
+  }
+
+  /* ---------- Data collection preview (FR-004 AC-1, AC-2; TR-004) ---------- */
+  function openPreview() {
+    var c = compute(), dps = c.coll.reduce(function (a, x) { return a + x.d[2]; }, 0);
+    UI.openDrawer({ eyebrow: 'Generated from the catalogue settings · ' + FY, title: 'What data collection will ask for', sub: plural(c.coll.length, 'disclosure requirement') + ', ' + UI.fmt(dps) + ' datapoints', wide: true,
+      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Requirement</th><th>Preparer</th><th>Approver</th><th class="n">Datapoints</th><th>Due</th></tr></thead><tbody>' +
+        c.coll.map(function (x) { var k = x.d[0], p = drPrep(k), a = drAppr(k); return '<tr><td><span class="code">' + k + '</span> ' + x.d[1] + '</td><td>' + (p ? esc(p) : '<span class="badge warn">To assign</span>') + '</td><td>' + (a ? esc(a) : '<span class="badge warn">To assign</span>') + '</td><td class="n">' + x.d[2] + '</td><td class="num">' + (x.c.due || '—') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' +
+        '<div class="stack tight"><h3>Left out</h3><ul class="hist">' +
+          (c.reliefList.length ? '<li><strong>Transition relief:</strong> ' + c.reliefList.map(function (x) { return x.d[0] + ' (' + reliefText(x.c.relief) + ')'; }).join(', ') + '</li>' : '') +
+          (c.outScope.length ? '<li><strong>Out of scope:</strong> ' + c.outScope.map(function (d) { return d[0]; }).join(', ') + '</li>' : '') +
+          '<li><strong>Not material:</strong> ' + c.off.map(function (x) { return x.s.code; }).join(', ') + '</li></ul></div>',
+      foot: '<button class="btn primary" type="button" data-close>Close</button>' });
+  }
+
+  /* ---------- Send data requests: one per preparer, approvers told what they approve ---------- */
+  function topicsTxt(o) { return Object.keys(o.stds).join(', '); }
+  function openSend() {
+    var c = compute(), byP = group(c, drPrep), byA = group(c, drAppr), dps = c.coll.reduce(function (a, x) { return a + x.d[2]; }, 0);
+    var rowsP = byP.map(function (o, i) { return '<div class="fly" style="--i:' + i + '">' + UI.avatar(o.who, 'sm') + '<div class="grow"><strong>' + esc(o.who) + '</strong><small>' + topicsTxt(o) + ' · ' + plural(o.drs.length, 'requirement') + ' · ' + o.dps + ' datapoints</small></div><span class="fly-ic"><span class="pl">' + icon('send') + '</span><span class="ok">' + icon('check') + '</span></span></div>'; }).join('');
+    var rowsA = byA.map(function (o, i) { return '<div class="fly k-ap" style="--i:' + (i + byP.length) + '">' + UI.avatar(o.who, 'sm') + '<div class="grow"><strong>' + esc(o.who) + '</strong><small>Approves ' + plural(o.drs.length, 'requirement') + ' · ' + topicsTxt(o) + '</small></div><span class="fly-ic"><span class="pl">' + icon('bell') + '</span><span class="ok">' + icon('check') + '</span></span></div>'; }).join('');
+    UI.openModal({ eyebrow: 'Data requests · ' + FY, title: 'Send to ' + plural(byP.length, 'preparer') + '?', sub: plural(c.coll.length, 'requirement') + ', ' + UI.fmt(dps) + ' datapoints, due ' + dueFor() + '. Email and a task in Circolis.',
+      body: '<div class="fly-list" id="fly-list"><div class="fly-sep">Preparers</div>' + rowsP + '<div class="fly-sep">Approvers, told what they approve <span class="prop-tag">Proposal</span></div>' + rowsA + '</div><div class="sent-stamp" id="sent-stamp"></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="send-ok">' + icon('send', 'sm') + 'Send requests</button>' });
+  }
+  function doSend(btn) {
+    var c = compute(), byP = group(c, drPrep).filter(function (o) { return o.who !== 'To assign'; }), byA = group(c, drAppr).filter(function (o) { return o.who !== 'To assign'; }), due = dueFor();
+    btn.disabled = true;
+    byP.forEach(function (o) { UI.notify([o.who], 'Data requests ' + FY + ': you prepare ' + plural(o.drs.length, 'disclosure requirement') + ' (' + topicsTxt(o) + '), due ' + due + '.', 'collect.html'); });
+    byA.forEach(function (o) { UI.notify([o.who], FY + ' data collection is open: you approve ' + plural(o.drs.length, 'disclosure requirement') + ' (' + topicsTxt(o) + ').', 'collect.html'); });
+    Store.set(NEW ? 'ny:scopeSent' : 'scopeSent', true);
+    UI.log('Disclosures', 'Sent data requests: ' + plural(c.coll.length, 'disclosure requirement') + ' to ' + plural(byP.length, 'preparer'), 'Due ' + due + '. Preparers: ' + byP.map(function (o) { return o.who + ' ' + o.drs.length; }).join(', ') + '. Approvers told: ' + byA.map(function (o) { return o.who; }).join(', '));
+    var flies = document.querySelectorAll('#fly-list .fly');
+    Array.prototype.forEach.call(flies, function (f, i) { setTimeout(function () { f.classList.add('go'); }, 120 + i * 130); });
+    var t = 120 + flies.length * 130 + 500;
+    setTimeout(function () { var s = document.getElementById('sent-stamp'); if (s) s.innerHTML = '<span class="stamp">' + icon('send') + 'Sent · ' + D.TENANT.today + '</span>'; }, t);
+    setTimeout(function () { UI.closeLayer(); UI.rebuild(); render(); UI.toast('Requests sent to ' + plural(byP.length, 'preparer') + '. Approvers told.'); }, t + 1100);
+  }
+
+  /* ---------- Unlocking tab ---------- */
+  function renderUnlock(c) {
+    var thr = currentThr() || dmaThr(), ver = NEW ? 'FY2029' : 'FY2028 v3';
+    document.getElementById('unlock-sub').textContent = 'From DMA ' + ver + '. Thresholds: impact ' + (+thr[0]).toFixed(1) + ', financial ' + (+thr[1]).toFixed(1) + '. ESRS 2 is mandatory and always unlocked.';
+    document.getElementById('unlock-body').innerHTML = '<tr><td><span class="code">ESRS 2</span> General disclosures</td><td class="muted">Mandatory</td><td class="n">—</td><td class="n">—</td><td><span class="badge ok">Always unlocked</span></td><td class="n">12</td></tr>' +
+      D.STDS.filter(function (s) { return !s.always; }).map(function (s) {
+        var r = c.res[s.code] || { imp: 0, fin: 0, mat: false, subs: [] };
+        return '<tr' + (r.mat ? '' : ' class="dim"') + '><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td style="font-size:12.5px">' + (r.mat ? esc(r.subs.join('; ')) : '—') + '</td><td class="n">' + (+r.imp).toFixed(1) + '</td><td class="n">' + (+r.fin).toFixed(1) + '</td><td>' + (r.mat ? '<span class="badge ok">Material</span>' : '<span class="badge">Not material</span>') + '</td><td class="n">' + (r.mat ? s.drs.length : 0) + '</td></tr>';
+      }).join('');
+    var cats = Store.get('catTest', false);
+    document.getElementById('cat-body').innerHTML =
+      '<tr><td><strong>ESRS, Article 40a set</strong><span class="sub">10 topics, 82 disclosure requirements</span></td><td>2028.1</td><td class="n">82</td><td><span class="badge ok">Active</span></td><td></td></tr>' +
+      (cats ? '<tr><td><strong>UK SRS (S1 and S2)</strong><span class="sub">Loaded into the same structure, no change to the data model.</span></td><td>Test load</td><td class="n">—</td><td><span class="badge info">In test</span></td><td></td></tr>' :
+        '<tr class="dim"><td>Another standard, for example UK SRS</td><td>—</td><td class="n">—</td><td><span class="badge">Not loaded</span></td><td class="n">' + (EDIT ? '<button class="btn sm" type="button" id="cat-test">Load in test</button>' : '') + '</td></tr>');
+    document.getElementById('thr-preview').hidden = !EDIT;
+  }
+
+  /* ---------- Requests (FR-046, FR-048) ---------- */
+  var TODAY = NEW ? 0 : 20290218;
+  function dnum(s) { var m = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, p = s.split(' '); return +p[2] * 10000 + m[p[1]] * 100 + (+p[0]); }
+  function reqs() { return Store.get('auditReqs', [
+    { id: 'RQ-014', kind: 'Evidence', dr: 'E1-6', what: 'Meter photo or bill for Manchester gas, Q1 2028 (estimated read)', from: 'Sarah Collins (approver)', to: 'Tom Reid', due: '20 Feb 2029', status: 'open' },
+    { id: 'RQ-012', kind: 'Commentary', dr: 'E1-6', what: 'Why business travel is 34% higher than 2027', from: 'Eva Lindqvist (assurance)', to: 'Sarah Collins', due: '22 Feb 2029', status: 'open' },
+    { id: 'RQ-009', kind: 'Evidence', dr: 'G1-3', what: 'Training system export for anti-bribery completion, Iberia', from: 'Daniel Moore (approver)', to: 'Marta López', due: '14 Feb 2029', status: 'open' },
+    { id: 'RQ-007', kind: 'Evidence', dr: 'E1-6', what: 'REGO certificates for London HQ', from: 'Eva Lindqvist (assurance)', to: 'Tom Reid', due: '9 Feb 2029', status: 'closed', answer: 'Certificates attached.', ev: 'RG-2028-55183.pdf' }
+  ]); }
+  function renderReqs() {
+    var list = NEW ? [] : reqs(), openN = list.filter(function (r) { return r.status === 'open'; }).length;
+    document.getElementById('req-count').textContent = openN; document.getElementById('req-count').hidden = !openN;
+    document.getElementById('req-new').hidden = !(EDIT || UI.hasRole('Ap'));
+    document.getElementById('req-body').innerHTML = list.length ? list.map(function (r) {
+      var over = r.status === 'open' && dnum(r.due) < TODAY;
+      var stat = r.status === 'closed' ? '<span class="badge ok">Closed</span><span class="sub">' + icon('link', 'sm') + esc(r.ev) + '</span>' : over ? '<span class="badge bad">Overdue · escalated</span><span class="sub">To ' + esc(drAppr(r.dr) || '') + ' (approver of ' + r.dr + ')</span>' : '<span class="badge info">Open</span>';
+      return '<tr><td><strong>' + r.id + '</strong> · ' + r.kind + '<span class="sub">' + esc(r.what) + '</span></td><td><span class="code">' + r.dr + '</span></td><td>' + esc(r.from) + '</td><td>' + esc(r.to) + '</td><td class="num">' + r.due + '</td><td>' + stat + '</td><td class="n">' + (r.status === 'open' ? '<button class="btn sm" type="button" data-req-resp="' + r.id + '">Record the answer</button>' : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted">No requests yet for ' + FY + '.</td></tr>';
+  }
+
+  /* ---------- Threshold preview (TR-001) ---------- */
+  var pending = null;
+  function previewThr() {
+    var imp = parseFloat(document.getElementById('thr-imp').value), fin = parseFloat(document.getElementById('thr-fin').value);
+    if (isNaN(imp) || isNaN(fin)) { UI.toast('Enter both thresholds.'); return; }
+    var now = compute(), next = compute([imp, fin]);
+    var nowOn = now.on.map(function (x) { return x.s.code; }), nextOn = next.on.map(function (x) { return x.s.code; });
+    var lock = nowOn.filter(function (k) { return nextOn.indexOf(k) < 0; }), unlock = nextOn.filter(function (k) { return nowOn.indexOf(k) < 0; });
+    var nDr = function (codes) { return codes.reduce(function (a, k) { return a + stdByCode(k).drs.length; }, 0); };
+    var nDp = function (codes) { return codes.reduce(function (a, k) { return a + stdByCode(k).drs.reduce(function (b, d) { return b + d[2]; }, 0); }, 0); };
+    pending = { imp: imp, fin: fin, locked: lock, unlocked: unlock };
+    document.getElementById('thr-delta').innerHTML = '<div class="banner' + (lock.length || unlock.length ? ' warn' : '') + '" style="margin-top:12px">' + icon(lock.length || unlock.length ? 'alert' : 'check') + '<div class="grow"><strong>' +
+      (lock.length ? 'Would lock ' + lock.join(' and ') + ': ' + nDr(lock) + ' disclosures, ' + nDp(lock) + ' datapoints' : 'Nothing would lock') + (unlock.length ? '. Would unlock ' + unlock.join(', ') + ': ' + nDr(unlock) + ' disclosures' : '') + '</strong>' +
+      '<p>With impact ' + imp.toFixed(1) + ' and financial ' + fin.toFixed(1) + ' you would report ' + next.drs + ' disclosures (now ' + now.drs + '). ESRS 2 stays unlocked.</p></div>' +
+      (lock.length || unlock.length ? '<div class="row"><button class="btn sm" type="button" id="thr-cancel">Cancel</button><button class="btn primary sm" type="button" id="thr-apply">Apply the change</button></div>' : '') + '</div>';
+  }
+
+  /* ---------- Events ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (pp && !t.closest('.pp') && !t.closest('[data-slot],[data-ms],#bulk-p,#bulk-a')) closePick();
+    var pr = t.closest('.pp [data-pick]');
+    if (pr) { pick(pr); return; }
+    if (t.closest('.tsel')) return;
+    var sl = t.closest('button[data-slot]');
+    if (sl) { var std0 = sl.getAttribute('data-std'); if (pp && ppAnchor === sl) { closePick(); return; } openPick(sl, { scope: 'topic', kind: sl.getAttribute('data-slot'), std: std0 }); return; }
+    var m = t.closest('button[data-ms]');
+    if (m) { if (pp && ppAnchor === m) { closePick(); return; } openPick(m, { scope: 'dr', kind: m.getAttribute('data-ms'), dr: m.getAttribute('data-dr') }); return; }
+    if (t.closest('#bulk-p') || t.closest('#bulk-a')) { var bb = t.closest('#bulk-p') || t.closest('#bulk-a'); if (pp && ppAnchor === bb) { closePick(); return; } openPick(bb, { scope: 'bulk', kind: bb.id === 'bulk-p' ? 'P' : 'Ap', stds: selCodes() }); return; }
+    if (t.closest('#bulk-clear')) { sel = {}; render(); return; }
+    if (t.closest('#bulk-all')) { compute().on.forEach(function (x) { if (!frozen(x.s.code)) sel[x.s.code] = true; }); render(); return; }
+    var tp = t.closest('[data-topic]');
+    if (tp) { openTopic(tp.getAttribute('data-topic')); return; }
+    var fx = t.closest('[data-fix]');
+    if (fx) { openTopic(fx.getAttribute('data-fix'), 'fix'); return; }
+    var tf = t.closest('[data-txf]');
+    if (tf && !tf.disabled) { txFilter = tf.getAttribute('data-txf'); renderTopic(); return; }
+    if (t.closest('#tx-reset')) {
+      var s = stdByCode(curTopic), n = 0;
+      s.drs.forEach(function (d) { var k = d[0]; if (exP(k)) { if (UNASSIGNED[k]) drOwners[k] = topicPrep(s); else delete drOwners[k]; n++; } if (exA(k)) { delete apprEx[k]; n++; } });
+      savePrep(); saveAppr(); flashStd[curTopic] = 1;
+      UI.log('Disclosures', 'Cleared the exceptions in ' + curTopic, plural(n, 'override') + ' removed; every requirement follows the topic');
+      render(); renderTopic(); UI.toast(n ? curTopic + ': every requirement follows the topic again.' : 'No exceptions to clear.'); return;
+    }
+    var tg = t.closest('[data-tab-go]');
+    if (tg) { var tb = document.getElementById(tg.getAttribute('data-tab-go')); if (tb) tb.click(); return; }
+    var bk = t.closest('[data-back]');
+    if (bk) { openTopic(bk.getAttribute('data-back')); return; }
+    if (t.closest('[data-dr-set]')) { openSettings(t.closest('[data-dr-set]').getAttribute('data-dr-set')); return; }
+    if (t.closest('#ds-save')) { saveDrawer(); return; }
+    if (t.closest('#coll-prev')) { openPreview(); return; }
+    if (t.closest('#send')) { openSend(); return; }
+    if (t.closest('#send-ok')) { doSend(t.closest('#send-ok')); return; }
+    if (t.closest('#thr-preview')) { previewThr(); return; }
+    if (t.closest('#thr-cancel')) { pending = null; document.getElementById('thr-delta').innerHTML = ''; return; }
+    if (t.closest('#thr-apply') && pending && EDIT) {
+      Store.set(THR_KEY, { imp: pending.imp, fin: pending.fin, locked: pending.locked, at: stamp(), by: D.USER.name });
+      UI.log('Disclosures', 'Changed the materiality thresholds to ' + pending.imp.toFixed(1) + ' / ' + pending.fin.toFixed(1), 'Delta: locked ' + (pending.locked.join(', ') || 'none') + (pending.unlocked.length ? '; unlocked ' + pending.unlocked.join(', ') : ''));
+      UI.toast('Thresholds applied. ' + (pending.locked.length ? pending.locked.join(' and ') + ' locked.' : '')); pending = null; document.getElementById('thr-delta').innerHTML = ''; render(); return;
+    }
+    if (t.closest('#thr-restore')) { var was = thrOverride(); Store.set(THR_KEY, null); UI.log('Disclosures', 'Restored the DMA thresholds', 'Unlocked again: ' + ((was && was.locked.join(', ')) || 'none')); UI.toast('DMA thresholds restored.'); render(); return; }
+    if (t.closest('#cat-test')) { Store.set('catTest', true); UI.log('Disclosures', 'Loaded UK SRS into the catalogue in test', 'Same structure, no data model change'); UI.toast('UK SRS loaded in test. No change to the data model.'); render(); return; }
+    if (t.closest('#req-new')) {
+      var drs = compute().coll.map(function (x) { return [x.d[0], x.d[0] + ' ' + x.d[1]]; });
+      var ppl = D.PEOPLE.filter(function (p) { return !p.external && !isAdmin(p.name) && p.name !== ME; }).map(function (p) { return p.name; });
+      UI.openModal({ eyebrow: 'Evidence and commentary', title: 'New request', sub: 'The person gets an email and a task in Circolis.',
+        body: '<div class="form-grid"><div class="field"><label for="rq-kind">Type</label>' + sel_('rq-kind', ['Evidence', 'Commentary'], 'Evidence') + '</div><div class="field"><label for="rq-dr">Disclosure requirement</label>' + sel_('rq-dr', drs, 'E1-6') + '</div>' +
+          '<div class="field"><label for="rq-to">Send to</label>' + sel_('rq-to', ppl, drPrep('E1-6')) + '</div><div class="field"><label for="rq-due">Due</label>' + sel_('rq-due', ['25 Feb 2029', '4 Mar 2029'], '25 Feb 2029') + '</div></div>' +
+          '<div class="field"><label for="rq-what">What is needed</label><textarea class="input" id="rq-what" rows="2">Supplier invoice for the Leeds site, Q3 2028</textarea></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rq-ok">Send request</button>' });
+      Array.prototype.forEach.call(document.querySelectorAll('.modal select'), function (el) { el.disabled = false; });
+      return;
+    }
+    if (t.closest('#rq-ok')) {
+      var list = reqs(), g = function (id) { return document.getElementById(id).value; };
+      var r = { id: 'RQ-0' + (15 + list.filter(function (x) { return /^RQ-01[5-9]|^RQ-02/.test(x.id); }).length), kind: g('rq-kind'), dr: g('rq-dr'), what: g('rq-what') || 'Supporting evidence', from: ME + (UI.hasRole('Ap') ? ' (approver)' : ''), to: g('rq-to'), due: g('rq-due'), status: 'open' };
+      list.unshift(r); Store.set('auditReqs', list);
+      UI.notify([r.to], r.kind + ' request ' + r.id + ' for ' + r.dr + ': ' + esc(r.what) + ' (due ' + r.due + ').', 'scope.html#t-req');
+      UI.log('Disclosures', 'Sent request ' + r.id + ' (' + r.kind.toLowerCase() + ') for ' + r.dr + ' to ' + r.to, 'Due ' + r.due);
+      UI.closeLayer(); render(); UI.toast(r.id + ' sent to ' + r.to + ' by email and in the app.'); return;
+    }
+    var rr = t.closest('[data-req-resp]');
+    if (rr) {
+      var id = rr.getAttribute('data-req-resp'), q = reqs().filter(function (x) { return x.id === id; })[0];
+      UI.openModal({ eyebrow: id + ' · ' + q.dr, title: 'Answer from ' + q.to, sub: esc(q.what),
+        body: '<div class="field"><label for="rs-text">Answer</label><textarea class="input" id="rs-text" rows="2">' + (q.kind === 'Commentary' ? 'Client renewals returned to in-person meetings in Q2 and Q3; three long-haul trips account for 22% of the rise.' : 'Attached the source document.') + '</textarea></div>' +
+          '<div class="field"><label>Evidence</label><div class="row"><span class="chip">' + icon('file', 'sm') + '<span id="rs-file">' + (q.dr === 'G1-3' ? 'Compliance_Training_ES.xlsx' : q.kind === 'Commentary' ? 'Travel_variance_note.pdf' : 'Manchester_gas_Q1_bill.pdf') + '</span></span></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rs-ok" data-req="' + id + '">Submit and close the request</button>' });
+      return;
+    }
+    var rs = t.closest('#rs-ok');
+    if (rs) {
+      var rid = rs.getAttribute('data-req'), all = reqs(), item = all.filter(function (x) { return x.id === rid; })[0];
+      item.status = 'closed'; item.answer = document.getElementById('rs-text').value; item.ev = document.getElementById('rs-file').textContent; Store.set('auditReqs', all);
+      UI.notify([item.from.replace(/ \(.*\)$/, '')], 'Request ' + rid + ' for ' + item.dr + ' answered and closed.', 'scope.html#t-req');
+      UI.log('Disclosures', 'Request ' + rid + ' answered and closed', 'Answer and ' + item.ev + ' linked to ' + item.dr, item.to);
+      UI.closeLayer(); render(); UI.toast(rid + ' closed. Answer and evidence linked to ' + item.dr + '.'); return;
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var cb = e.target.closest && e.target.closest('[data-sel]');
+    if (cb) { sel[cb.getAttribute('data-sel')] = cb.checked; closePick(); render(); return; }
+    if (e.target.closest && e.target.closest('.drawer') && /^ds-/.test(e.target.id || '')) refreshDrawer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pp) { var a = ppAnchor; closePick(); if (a && a.focus) a.focus(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener('scroll', function (e) { if (pp && e.target !== pp && !(e.target.closest && e.target.closest('.pp'))) closePick(); }, true);
+  window.addEventListener('resize', function () { closePick(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

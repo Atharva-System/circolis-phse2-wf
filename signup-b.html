@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Accept your invitation (B) · Circolis</title>
+<!-- Design B fork of signup.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .auth-card { width: min(460px, 100%); }
+  .su-steps { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .su-steps li { flex: 1; height: 4px; border-radius: 99px; background: var(--line); }
+  .su-steps li.on { background: var(--brand); }
+  .qr { width: 132px; height: 132px; border-radius: 10px; border: 1px solid var(--line); background:
+    repeating-linear-gradient(90deg, var(--ink-strong) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(0deg, var(--ink-strong) 0 6px, transparent 6px 14px); opacity: .85; }
+  .tenant-box { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .tenant-box .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+  .tenant-box .kv span:first-child { color: var(--muted); }
+  .tenant-box .kv span:last-child { text-align: right; overflow-wrap: anywhere; }
+  .input[readonly] { background: var(--surface-2); color: var(--muted); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-page-style">
+/* Design B: sign-in and invitation pages. The brand panel becomes a calm inset panel on the page surface
+   (no green slab); the form follows the B type scale, inputs and choice tiles. Scoped to this page. */
+body.ds-b[data-page="signup"] .auth { background: var(--b-page); }
+body.ds-b[data-page="signup"] .auth-art { margin: 12px 0 12px 12px; padding: 32px 40px 32px; background: var(--b-panel); color: var(--b-text); border: 1px solid var(--b-bd); border-radius: var(--b-r); }
+body.ds-b[data-page="signup"] .auth-art .brand, body.ds-b[data-page="signup"] .auth-art .brand-name { color: var(--b-ink); }
+body.ds-b[data-page="signup"] .auth-art .brand-mark { background: var(--b-green); }
+body.ds-b[data-page="signup"] .auth-art .brand-mark span { border-color: var(--deep-ink); border-right-color: var(--brand-2); }
+body.ds-b[data-page="signup"] .auth-art h2 { color: var(--b-ink); font-size: 30px; line-height: 1.18; font-weight: 600; letter-spacing: -.03em; max-width: 19ch; }
+body.ds-b[data-page="signup"] .auth-art p { color: var(--b-sub); font-size: 14.5px; line-height: 1.6; max-width: 46ch; }
+body.ds-b[data-page="signup"] .auth-art > p { font-size: 12px; color: var(--b-faint); }
+body.ds-b[data-page="signup"] .auth-art .steps7 { gap: 0; max-width: 360px; border-top: 1px solid var(--b-line); }
+body.ds-b[data-page="signup"] .auth-art .steps7 li { gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--b-line); font-size: 13.5px; font-weight: 500; color: var(--b-ink); }
+body.ds-b[data-page="signup"] .auth-art .steps7 li::before { content: counter(s, decimal-leading-zero); width: auto; height: auto; border: 0; font: 500 12px/1 var(--b-mono); color: var(--b-faint); }
+
+body.ds-b[data-page="signup"] .auth-form { background: var(--b-page); padding-top: 84px; padding-bottom: 56px; }
+body.ds-b[data-page="signup"] .auth-card { gap: 18px; }
+body.ds-b[data-page="signup"] .auth-card h1 { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.03em; color: var(--b-ink); }
+body.ds-b[data-page="signup"] .auth-card .stack.tight { gap: 8px; }
+body.ds-b[data-page="signup"] .auth-card .proto-pill, body.ds-b[data-page="signup"] .auth-card .label { display: block; border: 0; background: none; padding: 0; border-radius: 0; font: 500 12px/1.5 var(--font); letter-spacing: .02em; text-transform: none; color: var(--b-sub); white-space: normal; }
+body.ds-b[data-page="signup"] .auth-card .muted { color: var(--b-sub); }
+body.ds-b[data-page="signup"] .auth-card a:not(.btn) { color: var(--b-ink); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+body.ds-b[data-page="signup"] .auth-card a:not(.btn):hover { text-decoration-color: var(--b-ink); }
+body.ds-b[data-page="signup"] .auth-card .btn { justify-content: center; }
+body.ds-b[data-page="signup"] .or { color: var(--b-faint); }
+body.ds-b[data-page="signup"] .or::before, body.ds-b[data-page="signup"] .or::after { background: var(--b-line); }
+body.ds-b[data-page="signup"] .otp input { font: 500 20px var(--b-mono); color: var(--b-ink); }
+body.ds-b[data-page="signup"] .switch { color: var(--b-text); font-size: 13px; }
+
+/* Sign in as (prototype): outlined choice tiles, neutral selection */
+body.ds-b[data-page="signup"] .who-pick { border-top: 1px solid var(--b-line); padding-top: 18px; margin-top: 6px; gap: 10px; }
+body.ds-b[data-page="signup"] .who-pick .label { font-size: 12px; }
+body.ds-b[data-page="signup"] .who-btn { background: transparent; border: 1px solid var(--b-bd-2); border-radius: 10px; padding: 8px 10px; color: var(--b-text); transition: background .2s, border-color .2s; }
+body.ds-b[data-page="signup"] .who-btn:hover { background: var(--b-hover); border-color: rgba(var(--b-a), .32); transform: none; box-shadow: none; }
+body.ds-b[data-page="signup"] .who-btn[aria-pressed="true"] { background: var(--b-hover); border-color: var(--b-ink); }
+body.ds-b[data-page="signup"] .who-btn strong { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="signup"] .signed-as { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; }
+body.ds-b[data-page="signup"] .signed-as strong { color: var(--b-ink); }
+body.ds-b[data-page="signup"] .signed-as small { color: var(--b-sub); }
+
+/* Invitation steps */
+body.ds-b[data-page="signup"] .su-steps li { height: 3px; background: var(--b-track); }
+body.ds-b[data-page="signup"] .su-steps li.on { background: var(--b-ink); }
+body.ds-b[data-page="signup"] .tenant-box { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 0; gap: 0; }
+body.ds-b[data-page="signup"] .tenant-box .kv { padding: 10px 14px; border-top: 1px solid var(--b-line); font-size: 13px; color: var(--b-ink); }
+body.ds-b[data-page="signup"] .tenant-box .kv:first-child { border-top: 0; }
+body.ds-b[data-page="signup"] .tenant-box .kv span:first-child { color: var(--b-sub); }
+body.ds-b[data-page="signup"] .input[readonly] { background-color: var(--b-head); color: var(--b-sub); }
+body.ds-b[data-page="signup"] .auth-card .card { padding: 16px !important; border-radius: 12px; }
+
+@media (max-width: 960px) {
+  body.ds-b[data-page="signup"] .auth-form { place-items: start center; padding-top: 80px; }
+  body.ds-b[data-page="signup"] .auth-card h1 { font-size: 28px; }
+}
+</style>
+</head>
+<body data-page="signup" class="ds-b">
+<div class="auth">
+  <section class="auth-art">
+    <a class="brand" href="index.html"><span class="brand-mark"><span></span></span><span class="brand-name">circolis</span></a>
+    <div class="stack loose">
+      <h2>Your workspace is ready. Accept the invitation to start.</h2>
+      <p>Circolis creates your company’s workspace once the contract is signed, then invites your administrator.</p>
+      <ol class="steps7">
+        <li>Check your company details</li>
+        <li>Set up your account</li>
+        <li>Verify your email and sign-in</li>
+      </ol>
+    </div>
+    <p style="font-size:12px">Prototype with dummy data · One isolated workspace per company</p>
+  </section>
+
+  <section class="auth-form">
+    <!-- Step 1: invitation and company details (pre-filled by Circolis from the contract) -->
+    <form class="auth-card" id="s1">
+      <ol class="su-steps" aria-label="Step 1 of 3"><li class="on"></li><li></li><li></li></ol>
+      <div class="stack tight">
+        <span class="proto-pill" style="justify-self:start">Prototype · dummy data</span>
+        <h1>Accept your invitation</h1>
+        <p class="muted">Opened from the invitation email Circolis sent you. Check your company details.</p>
+      </div>
+      <div class="tenant-box">
+        <div class="kv"><span>Company</span><span>Kestrel Insurance Group</span></div>
+        <div class="kv"><span>Invited by</span><span>Circolis onboarding team</span></div>
+        <div class="kv"><span>Your role</span><span>Workspace administrator</span></div>
+      </div>
+      <div class="field"><label for="grp">Group name</label><input class="input" id="grp" value="Kestrel Insurance Group" required></div>
+      <div class="field"><label for="par">Parent company</label><input class="input" id="par" value="Kestrel Insurance Group Ltd" required></div>
+      <div class="field"><label for="par-hq">Parent company HQ address</label><input class="input" id="par-hq" value="1 Demo Street, London EC3A 1AA, United Kingdom" required></div>
+      <div class="field" id="nace-f">
+        <label for="nace-q">Industry · NACE Rev. 2.1</label>
+        <div class="nace-chips" id="nace-chips"></div>
+        <div class="nace-pick">
+          <input class="input nace-q" id="nace-q" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nace-list">
+          <ul class="nace-list" id="nace-list" role="listbox" aria-label="NACE activities" hidden></ul>
+        </div>
+      </div>
+      <button class="btn primary" type="submit" style="padding:12px">Continue</button>
+      <p class="muted" style="font-size:12.5px">Already accepted? <a href="signin.html">Sign in</a></p>
+    </form>
+
+    <!-- Step 2: your account -->
+    <form class="auth-card" id="s2" hidden>
+      <ol class="su-steps" aria-label="Step 2 of 3"><li class="on"></li><li class="on"></li><li></li></ol>
+      <div class="stack tight">
+        <span class="label">Workspace administrator</span>
+        <h1>Set up your account</h1>
+        <p class="muted">You invite colleagues from Settings once you are in.</p>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="fn">Full name</label><input class="input" id="fn" value="James Okafor"></div>
+        <div class="field"><label for="jt">Job title</label><input class="input" id="jt" value="Head of Sustainability"></div>
+      </div>
+      <div class="field"><label for="em">Work email</label><input class="input" id="em" type="email" value="james.okafor@kestrel-demo.co.uk" readonly><span class="muted" style="font-size:12px">From your invitation.</span></div>
+      <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" value="demo-password-2029"><span class="muted" style="font-size:12px">At least 12 characters.</span></div>
+      <label class="switch"><input type="checkbox" id="terms" checked> I agree to the terms and the data processing agreement</label>
+      <div class="row"><button class="btn" type="button" data-back="s1">Back</button><button class="btn primary grow" type="submit" style="padding:12px">Continue</button></div>
+    </form>
+
+    <!-- Step 3: verify email and set up two-step verification -->
+    <form class="auth-card" id="s3" hidden>
+      <ol class="su-steps" aria-label="Step 3 of 3"><li class="on"></li><li class="on"></li><li class="on"></li></ol>
+      <div class="stack tight">
+        <span class="label">Verify and secure</span>
+        <h1>Check your email</h1>
+        <p class="muted">We sent a 6-digit code to james.okafor@kestrel-demo.co.uk.</p>
+      </div>
+      <div class="otp" role="group" aria-label="Email code">
+        <input class="input" inputmode="numeric" maxlength="1" value="7" aria-label="Digit 1"><input class="input" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 2"><input class="input" inputmode="numeric" maxlength="1" value="0" aria-label="Digit 3">
+        <input class="input" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 4"><input class="input" inputmode="numeric" maxlength="1" value="1" aria-label="Digit 5"><input class="input" inputmode="numeric" maxlength="1" value="6" aria-label="Digit 6">
+      </div>
+      <div class="card" style="padding:14px">
+        <div class="row" style="align-items:flex-start"><div class="qr" role="img" aria-label="QR code placeholder"></div>
+          <div class="grow stack tight"><strong>Two-step verification</strong><p class="muted" style="font-size:12.5px">Scan with an authenticator app, then enter the code it shows.</p><input class="input" value="482 913" aria-label="Authenticator code"></div></div>
+      </div>
+      <div class="row"><button class="btn" type="button" data-back="s2">Back</button><button class="btn primary grow" type="submit" style="padding:12px">Verify and open the workspace</button></div>
+    </form>
+
+    <!-- Done -->
+    <div class="auth-card" id="s4" hidden>
+      <div id="done" hidden class="stack">
+        <div class="stack tight"><span class="badge ok" style="justify-self:start">Invitation accepted</span><h1>Welcome to Circolis</h1>
+          <p class="muted">Circolis has created your organisation. Add your entities, people and calendar next.</p></div>
+        <a class="btn primary" href="company-b.html" id="go-setup" style="padding:12px">Set up your organisation</a>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/nace-rev21.js"></script>
+<script src="assets/nace-picker.js"></script>
+<script>
+(function () {
+  var UI = window.UI, esc = UI.esc;
+
+  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: ['65.12', '66.22'] });
+
+  function show(id) { ['s1', 's2', 's3', 's4'].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); window.scrollTo(0, 0); }
+  document.getElementById('s1').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); document.getElementById('nace-q').focus(); return; }
+    show('s2');
+  });
+  document.getElementById('s2').addEventListener('submit', function (e) { e.preventDefault(); UI.toast('We sent a code to your email.'); show('s3'); });
+  document.getElementById('s3').addEventListener('submit', function (e) {
+    e.preventDefault(); show('s4'); document.getElementById('done').hidden = false;
+    var codes = nace.labels().join(', ');
+    /* The new workspace starts blank, signed in as its administrator, who sets up the rest of the organisation */
+    UI.Store.reset(); UI.Store.set('me', 'james');
+    UI.log('Platform', 'Accepted the invitation to the Kestrel workspace', 'Company details confirmed (parent ' + document.getElementById('par').value + '; NACE ' + codes + '); administrator James Okafor');
+  });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-back]'); if (b) show(b.getAttribute('data-back')); });
+})();
+</script>
+</body>
+</html>

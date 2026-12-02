@@ -13,6 +13,10 @@
   .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
   .filters .select { width: auto; min-width: 0; max-width: 100%; }
   .tbl tr.hl td { background: var(--info-soft); }
+  .ev-name { display: flex; gap: 8px; align-items: flex-start; }
+  .ev-name .dv-type { margin-top: 2px; }
+  .ev-view { margin-left: auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; flex: none; }
+  .ev-view:hover { border-color: var(--line-strong); color: var(--brand); background: var(--surface); }
   #blk .list-item, #blk .row { flex-wrap: wrap; }
 </style>
 </head>
@@ -100,9 +104,14 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/doc-viewer.js"></script>
 <script>
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc;
+  /* Read-only roles (assurance, administrator) open datapoints read-only and do not upload. */
+  var RO = !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C');
+  if (RO) document.getElementById('up-btn').hidden = true;
+  function viewEv(i) { var e = EV[i]; DocView.open(e.f, { info: { type: e.type, by: e.by, on: e.on, hash: e.hash }, back: document.querySelector('.drawer.show') ? { label: 'Back to details', fn: function () { openEv(i); } } : null }); }
 
   /* ---------- Evidence library (FR-030, FR-031). Dummy documents. ----------
      dps: datapoints it supports; hist: its history. */
@@ -118,6 +127,8 @@
     { f: 'NZC_export_FY2028_travel.csv', type: 'System export', ent: 'Group', per: 'FY2028', dps: ['E1-6'], by: 'Aisha Khan', on: '6 Feb 2029', appr: 'Sarah Collins', cls: 'Internal', hash: 'aa04…91d7' },
     { f: 'DMA_FY2028_approved_v3.xlsx', type: 'DMA output', ent: 'Group', per: 'FY2028', dps: ['IRO-1', 'SBM-3'], by: 'Sarah Collins', on: '3 Jan 2029', appr: 'Daniel Moore', cls: 'Confidential', hash: '66b2…f0a3' },
     { f: 'Facilities_meter_reads_FY2027.xlsx', type: 'Template upload', ent: 'Group', per: 'FY2027', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '14 Feb 2028', appr: 'Sarah Collins', cls: 'Confidential', hash: '19c7…b2e0' },
+    { f: 'People_policy_Board_pack_2028.pptx', type: 'Board pack', ent: 'Group', per: 'FY2028', dps: ['S1-1'], by: 'Grace Lee', on: '20 Jan 2029', appr: 'Priya Shah', cls: 'Internal', hash: '58ad…7f31' },
+    { f: 'Whistleblowing_register_2028.xlsx', type: 'Register', ent: 'Group', per: 'FY2028', dps: ['G1-4'], by: 'Owen Hughes', on: '24 Jan 2029', appr: 'Leah Grant', cls: 'Confidential', hash: 'a90c…5d12' },
     { f: 'Workday_headcount_31Dec2027.xlsx', type: 'System extract', ent: 'Group', per: 'FY2027', dps: ['S1-6'], by: 'Priya Shah', on: '9 Jan 2028', appr: 'Sarah Collins', cls: 'Confidential, personal data', hash: '83d5…44af' }
   ];
   var EV = BASE.concat(Store.get('evAdded', []));
@@ -143,7 +154,7 @@
         (!v('f-per') || e.per === v('f-per')) && (!v('f-type') || e.type === v('f-type')) && (!v('f-who') || e.by === v('f-who'));
     });
     document.getElementById('ev-body').innerHTML = list.length ? list.map(function (e) {
-      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><strong>' + e.f + '</strong><span class="sub">' + e.type + '</span></td><td>' + topics(e.dps) + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
+      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong><span class="sub">' + e.type + '</span></div>' + (e.type === 'Reference link' ? '' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + topics(e.dps) + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
     }).join('') : '<tr><td colspan="7" class="muted">No evidence matches these filters.</td></tr>';
     document.getElementById('ev-count').textContent = list.length + ' of ' + EV.length + ' documents shown (sample of the library)';
     document.getElementById('k-docs').textContent = 214 + (EV.length - BASE.length);
@@ -154,9 +165,9 @@
     if (links[e.f]) hist = hist.concat([['Today', 'Reused for ' + links[e.f].join(', ') + ' (same file, no second upload)']]);
     UI.openDrawer({ eyebrow: 'Evidence · ' + e.type + ' · ' + e.per, title: e.f, sub: e.ent + ' · uploaded by ' + e.by + ', ' + e.on, wide: true,
       body: '<div class="box"><div class="kv"><span>Type</span><span>' + e.type + '</span></div><div class="kv"><span>Date</span><span>' + e.on + '</span></div><div class="kv"><span>Uploaded by</span><span>' + e.by + '</span></div><div class="kv"><span>Approved by</span><span>' + e.appr + '</span></div><div class="kv"><span>Classification</span><span>' + e.cls + '</span></div><div class="kv"><span>Retention</span><span>10 years from the end of ' + e.per + ', then deleted unless on legal hold</span></div><div class="kv"><span>File hash</span><span class="mono">sha256: ' + e.hash + '</span></div></div>' +
-        '<h3>Supports these datapoints</h3><div class="list">' + e.dps.map(function (s) { return '<div class="list-item"><span class="ic-box">' + icon('list') + '</span><div class="grow"><strong>' + s + ' ' + drName(s) + '</strong><p>' + topicOf(s) + ' · ' + e.per + ' · ' + e.ent + '</p></div><a class="btn sm" href="datapoint.html?dp=' + s + '">Open datapoint</a></div>'; }).join('') + '</div>' +
+        '<h3>Supports these datapoints</h3><div class="list">' + e.dps.map(function (s) { return '<div class="list-item"><span class="ic-box">' + icon('list') + '</span><div class="grow"><strong>' + s + ' ' + drName(s) + '</strong><p>' + topicOf(s) + ' · ' + e.per + ' · ' + e.ent + '</p></div><a class="btn sm" href="datapoint.html?dr=' + s + (RO ? '&ro=1' : '') + '">Open datapoint' + (RO ? ' (read-only)' : '') + '</a></div>'; }).join('') + '</div>' +
         '<h3>History</h3><ol class="timeline">' + hist.map(function (h) { return '<li><span class="date">' + h[0] + '</span><span class="rail"></span><div class="what"><strong>' + h[1] + '</strong></div></li>'; }).join('') + '</ol>',
-      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Audit log</a>' + (i === 0 ? '<a class="btn" href="extract.html#q3-invoice">See what AI read</a>' : '') + '<button class="btn primary" type="button" data-close>Done</button>' });
+      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Audit trail</a>' + (e.type === 'Reference link' ? '' : '<button class="btn" type="button" data-view="' + i + '">' + icon('eye', 'sm') + 'View</button>') + (i === 0 ? '<a class="btn" href="extract.html#q3-invoice">See what AI read</a>' : '') + '<button class="btn primary" type="button" data-close>Done</button>' });
   }
 
   /* ---------- Upload at datapoint level, with reuse and duplicate check (FR-030 AC-1, FR-031 AC-1, US-2) ---------- */
@@ -203,7 +214,7 @@
       var s = st[b.id] || '', ok = s === 'evidence' || s === 'exception-ok';
       if (s !== 'submitted') open++;
       var badge = s === 'submitted' ? '<span class="badge ok">Submitted</span>' : ok ? '<span class="badge info">' + (s === 'evidence' ? 'Evidence attached' : 'Exception approved') + '</span>' : s === 'exception' ? '<span class="badge info">Exception waiting for approval</span>' : '<span class="badge bad">Submission blocked</span>';
-      var acts = s === 'submitted' ? '' : '<button class="btn sm primary" type="button" data-blk="' + b.id + '|submit"' + (ok ? '' : ' disabled title="Needs evidence or an approved exception"') + '>Submit</button>' +
+      var acts = s === 'submitted' || RO ? '' : '<button class="btn sm primary" type="button" data-blk="' + b.id + '|submit"' + (ok ? '' : ' disabled title="Needs evidence or an approved exception"') + '>Submit</button>' +
         (ok ? '' : s === 'exception' ? '<button class="btn sm" type="button" data-blk="' + b.id + '|approve">Approve exception (as Sarah Collins)</button>' : '<button class="btn sm" type="button" data-blk="' + b.id + '|evidence">Attach evidence</button><button class="btn sm" type="button" data-blk="' + b.id + '|exception">Request an exception</button>');
       return '<div class="list-item"><span class="code">' + b.dp + '</span><div class="grow"><strong>' + b.what + '</strong><p>' + b.who + (ok || s === 'submitted' ? '' : ' · no evidence attached') + '</p></div>' + badge + '<div class="row">' + acts + '</div></div>';
     }).join('');
@@ -252,7 +263,7 @@
         var k = EV.findIndex(function (e) { return e.f === x[2]; });
         return '<tr><td>' + x[0] + '</td><td class="n">' + x[1] + '</td><td>' + (k >= 0 ? '<a href="#" data-ev-open="' + k + '">' + x[2] + '</a>' : '<span class="badge info">' + x[2] + '</span>') + '</td></tr>';
       }).join('') + '</tbody></table></div>',
-      foot: '<a class="btn" href="datapoint.html?dp=' + b[0] + '">Open datapoint</a>' + (b[1] === 'Scope 2, market-based' ? '<button class="btn" type="button" data-trace="s2m">' + icon('branch', 'sm') + 'Trace</button>' : '') + '<button class="btn primary" type="button" data-close>Close</button>' });
+      foot: '<a class="btn" href="datapoint.html?dr=' + b[0] + (RO ? '&ro=1' : '') + '">Open datapoint</a>' + (b[1] === 'Scope 2, market-based' ? '<button class="btn" type="button" data-trace="s2m">' + icon('branch', 'sm') + 'Trace</button>' : '') + '<button class="btn primary" type="button" data-close>Close</button>' });
   }
 
   /* ---------- Methodology register (FR-060, FR-032 AC-2, AC-3) ----------
@@ -324,6 +335,7 @@
 
   /* ---------- Events ---------- */
   document.addEventListener('click', function (ev) {
+    var vw = ev.target.closest('[data-view]'); if (vw) { ev.preventDefault(); viewEv(+vw.getAttribute('data-view')); return; }
     var t = ev.target.closest('[data-ev]'); if (t) { openEv(+t.getAttribute('data-ev')); return; }
     var eo = ev.target.closest('[data-ev-open]'); if (eo) { ev.preventDefault(); openEv(+eo.getAttribute('data-ev-open')); return; }
     var m = ev.target.closest('[data-m]'); if (m) { ev.preventDefault(); document.getElementById('tb-meth').click(); document.getElementById('m-per').value = 'FY2028'; renderM(); var row = document.getElementById(m.getAttribute('data-m')); if (row) { row.classList.add('hl'); row.scrollIntoView({ block: 'center' }); } return; }
@@ -349,7 +361,7 @@
     var as = ev.target.closest('[data-assign]');
     if (as) { Store.set('borFixed', true); UI.log('Evidence', 'Assigned basis-of-reporting references to E1-9 and G1-6', 'Methods M-08 and M-09 v1, approved by Daniel Moore'); UI.toast('References assigned. Run the check again.'); location.reload(); return; }
     var inp = ev.target.closest('[data-inp]'); if (inp) { openInputs(+inp.getAttribute('data-inp')); return; }
-    if (ev.target.closest('#m-new')) { UI.toast('New method: name, type, assumptions, effective date; it needs a reviewer and an approver before use (prototype).'); return; }
+    if (ev.target.closest('#m-new')) { UI.toast('New method: name, type, assumptions, effective date; it needs a preparer and an approver before use (prototype).'); return; }
     if (ev.target.closest('#rs-new')) { openRs(); return; }
     if (ev.target.closest('#rs-ok')) { saveRs(); return; }
   });

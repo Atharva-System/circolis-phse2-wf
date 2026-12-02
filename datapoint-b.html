@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Disclosure workspace (B) · Circolis</title>
+<!-- Design B fork of datapoint.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  /* One disclosure requirement, full screen: its datapoints as questions down the page, the selected one in the right panel.
+     FR-028 entry and validation, FR-030 evidence per datapoint, FR-032 basis of reporting, FR-034 actual/estimate/proxy,
+     FR-055 submit, review, approve, return; FR-075 guidance. */
+  .ws { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+  .ws > * { min-width: 0; }
+  .ws-panel { position: sticky; top: 12px; }
+  .tb { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+  .tb .prog-l { display: grid; gap: 4px; min-width: 180px; flex: 1; }
+  .tb .prog-l .bar { height: 6px; }
+  .q-card { display: grid; gap: 12px; cursor: default; }
+  .q-card[aria-current="true"] { border-color: var(--ink-strong); box-shadow: 0 0 0 1px var(--ink-strong); }
+  .q-h { display: flex; gap: 10px; align-items: flex-start; }
+  .q-h .num { width: 24px; height: 24px; border-radius: 50%; background: var(--neutral-soft); color: var(--ink-strong); font-size: 11.5px; font-weight: 600; display: grid; place-items: center; flex: none; margin-top: 1px; }
+  .q-h .qt { font-weight: 600; color: var(--ink-strong); font-size: 13.5px; }
+  .q-h .grow { min-width: 0; display: grid; gap: 4px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .q-meta .badge { white-space: normal; max-width: 100%; }
+  button.badge { cursor: pointer; font: inherit; font-size: 11.5px; }
+  .chg-ba { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .chg-ba.one { grid-template-columns: minmax(0, 1fr); }
+  .chg-ba > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; }
+  .chg-ba p { margin: 4px 0 0; }
+  @media (max-width: 640px) { .chg-ba { grid-template-columns: minmax(0, 1fr); } }
+  .dp-entry { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 14px; background: var(--surface-2); }
+  .dp-entry .form-grid { gap: 12px 16px; }
+  .val-unit { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; }
+  .conv { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .err { color: var(--bad); font-size: 12px; }
+  .input.bad, .select.bad { border-color: var(--bad); }
+  .req { font-size: 10.5px; font-weight: 600; color: var(--muted); border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 7px; }
+  .ev-item { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12.5px; min-width: 0; }
+  .ev-item .grow { min-width: 0; }
+  .ev-item strong { display: block; word-break: break-all; color: var(--ink-strong); }
+  .ev-item span.m { color: var(--muted); font-size: 11.5px; }
+  .ai-box { border: 1px solid var(--ai-line); box-shadow: inset 3px 0 0 var(--ai); border-radius: 8px; padding: 10px 12px; background: var(--surface); display: grid; gap: 6px; font-size: 12.5px; }
+  .ai-draft { border-color: var(--ai-line) !important; box-shadow: inset 3px 0 0 var(--ai); }
+  .sitecell { padding-left: 34px !important; color: var(--muted); }
+  .attr { font-size: 11.5px; color: var(--muted); display: block; }
+  .answer { font-size: 13px; white-space: pre-wrap; border-left: 3px solid var(--line-strong); padding: 2px 0 2px 10px; }
+  .guide-ex { font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .p-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 -2px; }
+  .p-tabs button { font: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; cursor: pointer; }
+  .p-tabs button[aria-selected="true"] { color: var(--ink-strong); border-bottom-color: var(--brand); font-weight: 600; }
+  .rolebar .chain { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-strong); padding: 6px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .rolebar .chain small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.1; }
+  .prop-tag { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 1px 6px; }
+  @media (max-width: 900px) { .rolebar .chain { display: none; } }
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 12.5px; }
+  .hist li { display: grid; gap: 1px; padding-left: 12px; border-left: 2px solid var(--line-strong); }
+  .hist li .when { font-size: 11.5px; color: var(--muted); }
+  .wf { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 12.5px; }
+  .wf li { display: flex; gap: 8px; align-items: baseline; }
+  .wf li b { min-width: 86px; color: var(--ink-strong); font-weight: 600; }
+  .mention { color: var(--info); font-weight: 600; }
+  .cmt { display: grid; gap: 2px; font-size: 12.5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .cmt .when { font-size: 11.5px; color: var(--muted); }
+  .tbl td .row { flex-wrap: wrap; }
+  @media (max-width: 1100px) { .ws { grid-template-columns: minmax(0, 1fr); } .ws-panel { position: static; } }
+  @media (max-width: 860px) { .val-unit { grid-template-columns: minmax(0, 1fr) 96px; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-fix-datapoint">
+/* Design B page fixes (datapoint-b.html only). Every selector is scoped to body.ds-b[data-page="datapoint"]. Tokens only. */
+/* Shared on this page: neutral in-flight pills, outlined proposal tag, banners as panels, chips as segmented control or grey pills */
+body.ds-b[data-page="datapoint"] .badge.info, body.ds-b[data-page="datapoint"] .badge.brand, body.ds-b[data-page="datapoint"] .state.k-draft, body.ds-b[data-page="datapoint"] .state.k-ready, body.ds-b[data-page="datapoint"] .state.k-none, body.ds-b[data-page="datapoint"] .badge.plain { background: var(--b-track); color: var(--b-text); border-color: transparent; }
+body.ds-b[data-page="datapoint"] .badge.info::before, body.ds-b[data-page="datapoint"] .state.k-draft::before, body.ds-b[data-page="datapoint"] .state.k-ready::before { background: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .state.k-none::before { box-shadow: inset 0 0 0 1.5px var(--b-faint); }
+body.ds-b[data-page="datapoint"] .badge.bad, body.ds-b[data-page="datapoint"] .state.k-returned { background: var(--b-red-soft); color: var(--b-red); }
+body.ds-b[data-page="datapoint"] .badge.warn, body.ds-b[data-page="datapoint"] .state.k-submitted { background: var(--b-amber-soft); color: var(--b-amber); }
+body.ds-b[data-page="datapoint"] .badge.ok, body.ds-b[data-page="datapoint"] .state.k-approved { background: var(--b-green-soft); color: var(--b-green); }
+body.ds-b[data-page="datapoint"] .badge, body.ds-b[data-page="datapoint"] .state { font-weight: 500; }
+body.ds-b[data-page="datapoint"] .prop-tag { display: inline-flex; align-items: center; background: transparent; color: var(--b-faint); border: 1px solid var(--b-bd); border-radius: 999px; padding: 0 6px; font: 500 10px/16px var(--font); letter-spacing: .02em; text-transform: none; white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .banner { background: var(--b-panel) !important; border: 1px solid var(--b-bd); border-left: 3px solid var(--b-bd-2); border-radius: 12px; padding: 14px 18px; color: var(--b-text); }
+body.ds-b[data-page="datapoint"] .banner.warn { border-left-color: var(--b-amber) !important; }
+body.ds-b[data-page="datapoint"] .banner.bad { border-left-color: var(--b-red) !important; }
+body.ds-b[data-page="datapoint"] .banner.ok { border-left-color: var(--b-green) !important; }
+body.ds-b[data-page="datapoint"] .banner.info { border-left-color: var(--b-ink) !important; }
+body.ds-b[data-page="datapoint"] .banner > .ic { color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .banner.warn > .ic { color: var(--b-amber); }
+body.ds-b[data-page="datapoint"] .banner.bad > .ic { color: var(--b-red); }
+body.ds-b[data-page="datapoint"] .banner.ok > .ic { color: var(--b-green); }
+body.ds-b[data-page="datapoint"] .banner .grow strong { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="datapoint"] .banner .grow p { color: var(--b-sub); }
+/* A group of chips (.seg) is an outlined segmented control, the selected option filled ink */
+body.ds-b[data-page="datapoint"] .main .seg { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border: 1px solid var(--b-bd-2); border-radius: 9px; }
+body.ds-b[data-page="datapoint"] .main .seg > .chip { border: 0; border-radius: 6px; padding: 4px 11px; font-size: 12.5px; font-weight: 500; color: var(--b-sub); background: transparent; white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .main .seg > .chip:hover { color: var(--b-ink); background: var(--b-hover); }
+body.ds-b[data-page="datapoint"] .main .seg > .chip[aria-pressed="true"] { background: var(--b-ink) !important; color: var(--b-on-ink) !important; font-weight: 600; }
+/* Loose filter chips: quiet text, the selected one a grey pill */
+body.ds-b[data-page="datapoint"] .main .chip { border-color: transparent; background: transparent; color: var(--b-sub); font-weight: 500; }
+body.ds-b[data-page="datapoint"] .main .chip:hover { color: var(--b-ink); background: var(--b-hover); border-color: transparent; }
+body.ds-b[data-page="datapoint"] .main .chip[aria-pressed="true"] { background: var(--b-track); color: var(--b-ink); border-color: transparent; font-weight: 600; }
+body.ds-b[data-page="datapoint"] .bar { background: var(--b-track); }
+body.ds-b[data-page="datapoint"] .bar > span { background: var(--b-green); }
+body.ds-b[data-page="datapoint"] .bar.warn > span { background: var(--b-amber); }
+body.ds-b[data-page="datapoint"] .bar.bad > span { background: var(--b-red); }
+body.ds-b[data-page="datapoint"] .tbl td .sub { color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+body.ds-b[data-page="datapoint"] .tbl tr.dim td { color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .tbl th { white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .switch input { background: var(--b-bd-2); }
+body.ds-b[data-page="datapoint"] .switch input::after { background: var(--b-panel); }
+body.ds-b[data-page="datapoint"] .switch input:checked { background: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .switch { color: var(--b-text); font-size: 13px; }
+body.ds-b[data-page="datapoint"] .label { font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--b-sub); }
+/* Rhythm */
+body.ds-b[data-page="datapoint"] #ws { margin-top: 28px; }
+body.ds-b[data-page="datapoint"] #ws > .stack { gap: 12px; }
+body.ds-b[data-page="datapoint"] #ws > .ws { margin-top: 20px !important; gap: 20px; }
+body.ds-b[data-page="datapoint"] .ws > .stack { gap: 16px; }
+body.ds-b[data-page="datapoint"] .page-head .eyebrow a { color: var(--b-ink); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+/* Toolbar and role line: two calm strips */
+body.ds-b[data-page="datapoint"] #ws > .stack > section.card { padding: 14px 22px !important; }
+body.ds-b[data-page="datapoint"] .tb { gap: 12px 22px; align-items: end; }
+body.ds-b[data-page="datapoint"] .tb .prog-l { align-self: center; gap: 8px; padding-top: 18px; }
+body.ds-b[data-page="datapoint"] .tb .prog-l > span { color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .tb .prog-l strong { font-family: var(--b-mono); font-weight: 500; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .tb .prog-l .bar { height: 4px; }
+body.ds-b[data-page="datapoint"] .tb .switch { margin-bottom: 10px !important; }
+body.ds-b[data-page="datapoint"] .rolebar strong { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="datapoint"] .rolebar p.muted { color: var(--b-sub); margin-top: 2px; }
+body.ds-b[data-page="datapoint"] .rolebar .chain { background: transparent; border: 0; border-left: 1px solid var(--b-bd); border-radius: 0; padding: 2px 0 2px 20px; gap: 14px; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .rolebar .chain small { color: var(--b-faint); font-size: 11px; }
+body.ds-b[data-page="datapoint"] .rolebar .chain > .ic { color: var(--b-faint); }
+/* One datapoint = one panel; its entity table runs edge to edge */
+body.ds-b[data-page="datapoint"] .q-card { gap: 14px; transition: border-color .2s, box-shadow .2s; }
+body.ds-b[data-page="datapoint"] .q-card[aria-current="true"] { border-color: rgba(var(--b-a), .5) !important; }
+body.ds-b[data-page="datapoint"] .q-h { gap: 12px; }
+body.ds-b[data-page="datapoint"] .q-h .num { width: 24px; height: 24px; background: transparent; box-shadow: inset 0 0 0 1px var(--b-bd-2); color: var(--b-sub); font: 500 11px/1 var(--b-mono); }
+body.ds-b[data-page="datapoint"] .q-h .grow { gap: 6px; }
+body.ds-b[data-page="datapoint"] .q-h .qt { font-size: 15px !important; font-weight: 600 !important; color: var(--b-ink) !important; letter-spacing: -.01em; line-height: 1.35; }
+body.ds-b[data-page="datapoint"] .q-h .qt:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--b-bd-2); }
+body.ds-b[data-page="datapoint"] .q-meta { gap: 4px 12px; color: var(--b-sub); font-size: 12.5px; }
+body.ds-b[data-page="datapoint"] .q-meta .badge.plain { background: transparent; border: 1px solid var(--b-bd); color: var(--b-sub); font-weight: 500; font-size: 11.5px; padding: 0 8px; }
+body.ds-b[data-page="datapoint"] .q-meta button.badge.plain:hover { border-color: var(--b-bd-2); color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .q-meta .btn.ghost { padding: 2px 6px; margin-left: -4px; color: var(--b-sub); font-size: 12.5px; }
+body.ds-b[data-page="datapoint"] .q-meta .btn.ghost:hover { color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .q-card > .tbl-wrap { margin: 4px -24px -22px; border-radius: 0 0 var(--b-r) var(--b-r); }
+body.ds-b[data-page="datapoint"] .q-card .tbl td { vertical-align: middle; }
+body.ds-b[data-page="datapoint"] .q-card .tbl td:first-child, body.ds-b[data-page="datapoint"] .q-card .tbl th:first-child { position: relative; padding-left: 46px; }
+body.ds-b[data-page="datapoint"] .q-card .tbl th:first-child { width: 42%; }
+body.ds-b[data-page="datapoint"] .q-card .tbl tr.sub-row td:first-child, body.ds-b[data-page="datapoint"] .q-card .tbl tr.total td:first-child { width: auto; }
+body.ds-b[data-page="datapoint"] .q-card [data-drill] { position: absolute; left: 14px; top: 12px; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; font-size: 10px; color: var(--b-sub); border-radius: 6px; }
+body.ds-b[data-page="datapoint"] .q-card .tbl td:first-child strong { font-weight: 600; }
+body.ds-b[data-page="datapoint"] .attr { color: var(--b-faint); font-size: 12px; line-height: 1.45; margin-top: 3px; }
+body.ds-b[data-page="datapoint"] .q-card .tbl td.n:not(:last-child) { white-space: nowrap; font-family: var(--b-mono); font-size: 13px; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .q-card .tbl td .sub { font-family: var(--b-mono); font-size: 11px; white-space: nowrap; }
+body.ds-b[data-page="datapoint"] .q-card .tbl tr:not(.sub-row) > td:last-child .row { flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }
+body.ds-b[data-page="datapoint"] .q-card .tbl tr:not(.sub-row) > td.n:last-child { white-space: nowrap; font-family: var(--font); font-size: 13px; }
+body.ds-b[data-page="datapoint"] .q-card .tbl td:last-child .muted { color: var(--b-faint); font-size: 12px !important; }
+/* The status column already says Approved: no second stamp in the action column */
+body.ds-b[data-page="datapoint"] .q-card .stamp { display: none; }
+body.ds-b[data-page="datapoint"] .q-card .tbl tr.total td { border-top: 1px solid var(--b-bd-2); border-bottom: 0; background: var(--b-head); color: var(--b-ink); font-weight: 600; padding-top: 14px; padding-bottom: 14px; }
+body.ds-b[data-page="datapoint"] .q-card .tbl tr.total td .muted { font-weight: 400; color: var(--b-sub); font-family: var(--font); }
+body.ds-b[data-page="datapoint"] .q-card .tbl tr.total:hover td { background: var(--b-head); }
+body.ds-b[data-page="datapoint"] .sitecell { padding-left: 62px !important; color: var(--b-sub); font-size: 12.5px; }
+body.ds-b[data-page="datapoint"] .tbl tr.sub-row td { background: var(--b-head); font-size: 12.5px; }
+body.ds-b[data-page="datapoint"] .tbl tr.sub-row:hover td { background: var(--b-head); }
+body.ds-b[data-page="datapoint"] .tbl tr.sub-row td[colspan="5"] { padding: 20px 22px 22px 46px; border-bottom: 1px solid var(--b-bd); }
+/* Single-value datapoints: status line and the answer */
+body.ds-b[data-page="datapoint"] .q-card > .row.between > div:first-child { display: grid; gap: 4px; justify-items: start; }
+body.ds-b[data-page="datapoint"] .answer { border-left: 2px solid var(--b-bd-2); padding: 2px 0 2px 12px; color: var(--b-ink); font-size: 13.5px; line-height: 1.55; }
+/* Data entry: grouped by spacing and a hairline, not a box inside the panel */
+body.ds-b[data-page="datapoint"] .dp-entry { background: transparent; border: 0; border-radius: 0; padding: 0; gap: 18px; }
+body.ds-b[data-page="datapoint"] .q-card > .dp-entry { border-top: 1px solid var(--b-line); padding-top: 18px; }
+body.ds-b[data-page="datapoint"] .dp-entry .form-grid { gap: 16px 20px; }
+body.ds-b[data-page="datapoint"] .dp-entry .field > label { color: var(--b-sub); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.ds-b[data-page="datapoint"] .dp-entry .field > label .muted { color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .val-unit { grid-template-columns: minmax(0, 1fr) 96px; }
+body.ds-b[data-page="datapoint"] .val-unit .input { font-family: var(--b-mono); font-size: 14px; text-align: right; }
+body.ds-b[data-page="datapoint"] .dp-entry .input, body.ds-b[data-page="datapoint"] .dp-entry .select { height: 38px; }
+body.ds-b[data-page="datapoint"] .dp-entry textarea.input { height: auto; line-height: 1.5; }
+body.ds-b[data-page="datapoint"] .conv, body.ds-b[data-page="datapoint"] .why { color: var(--b-faint); font-size: 12px; }
+body.ds-b[data-page="datapoint"] .why .ic { color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .err { color: var(--b-red); }
+body.ds-b[data-page="datapoint"] .input.bad, body.ds-b[data-page="datapoint"] .select.bad { border-color: var(--b-red); }
+body.ds-b[data-page="datapoint"] .req { border-color: var(--b-bd); color: var(--b-faint); font-weight: 500; font-size: 10.5px; line-height: 16px; }
+body.ds-b[data-page="datapoint"] .dp-entry > .row.between { padding-top: 16px; border-top: 1px solid var(--b-bd); }
+body.ds-b[data-page="datapoint"] .dp-entry > .row.between .muted { color: var(--b-sub); font-size: 12.5px !important; }
+body.ds-b[data-page="datapoint"] .dp-entry .field > .row { gap: 6px; }
+body.ds-b[data-page="datapoint"] .dp-entry .field > .muted { color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .dp-entry .banner { margin: 0; }
+/* AI: violet edge only */
+body.ds-b[data-page="datapoint"] .ai-box { background: transparent; border: 1px solid var(--b-violet-line); box-shadow: inset 3px 0 0 var(--b-violet); border-radius: 10px; padding: 10px 14px; color: var(--b-text); }
+body.ds-b[data-page="datapoint"] .ai-box .muted { color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .ai-draft { border-color: var(--b-violet-line) !important; box-shadow: inset 3px 0 0 var(--b-violet); }
+/* Evidence: a list with hairlines */
+body.ds-b[data-page="datapoint"] .ev-item { border: 0; border-top: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 10px 0; gap: 12px; }
+body.ds-b[data-page="datapoint"] .stack.tight > .ev-item:first-child { border-top: 0; padding-top: 2px; }
+body.ds-b[data-page="datapoint"] .ev-item .ic-box { flex: none; border-radius: 8px; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .ev-item strong { word-break: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--b-ink); font-size: 13px; }
+body.ds-b[data-page="datapoint"] .ev-item span.m { color: var(--b-faint); font-size: 11.5px; line-height: 1.45; display: block; }
+body.ds-b[data-page="datapoint"] .ev-item .btn.ghost { color: var(--b-sub); padding: 4px 8px; }
+/* Right panel */
+body.ds-b[data-page="datapoint"] .ws-panel { top: calc(var(--b-top) + 16px); gap: 16px; }
+body.ds-b[data-page="datapoint"] .ws-panel > h2 { font-size: 16px !important; font-weight: 600; color: var(--b-ink); line-height: 1.35; letter-spacing: -.01em; }
+body.ds-b[data-page="datapoint"] .ws-panel .select { height: 34px; padding-top: 6px; padding-bottom: 6px; font-size: 13px; }
+body.ds-b[data-page="datapoint"] .ws-panel h3 { font-size: 13px !important; font-weight: 600; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .ws-panel .stack.tight { gap: 8px; }
+body.ds-b[data-page="datapoint"] .ws-panel .label { margin-top: 6px; font-size: 12px; color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .p-tabs { gap: 22px; margin: 0; border-bottom: 1px solid var(--b-bd); }
+body.ds-b[data-page="datapoint"] .p-tabs button { padding: 8px 0 10px; color: var(--b-sub); font-size: 13px; margin-bottom: -1px; }
+body.ds-b[data-page="datapoint"] .p-tabs button:hover { color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .p-tabs button[aria-selected="true"] { color: var(--b-ink); border-bottom-color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .wf { gap: 10px; font-size: 13px; color: var(--b-text); }
+body.ds-b[data-page="datapoint"] .wf li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+body.ds-b[data-page="datapoint"] .wf li b { min-width: 0; color: var(--b-sub); font-weight: 500; }
+body.ds-b[data-page="datapoint"] .ws-panel > [data-pbody] > p.muted { color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .trace .box { background: transparent; border: 0; border-radius: 0; padding: 0; gap: 0; }
+body.ds-b[data-page="datapoint"] .trace .kv { padding: 8px 0; border-top: 1px solid var(--b-line); font-size: 13px; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .trace .kv:first-child { border-top: 0; padding-top: 2px; }
+body.ds-b[data-page="datapoint"] .trace .kv span:last-child { color: var(--b-ink); font-weight: 500; }
+body.ds-b[data-page="datapoint"] .ws-panel a.btn.ghost { margin-left: -11px; }
+body.ds-b[data-page="datapoint"] .guide-ex { background: transparent; border: 0; border-left: 2px solid var(--b-bd-2); border-radius: 0; padding: 2px 0 2px 12px; color: var(--b-text); font-size: 13px; }
+body.ds-b[data-page="datapoint"] .guide-ex strong { color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .chg-ba { gap: 0; border: 1px solid var(--b-bd); border-radius: 10px; }
+body.ds-b[data-page="datapoint"] .chg-ba > div { background: transparent; border: 0; border-radius: 0; padding: 10px 12px; color: var(--b-text); }
+body.ds-b[data-page="datapoint"] .chg-ba > div + div { border-left: 1px solid var(--b-line); }
+body.ds-b[data-page="datapoint"] .cmt { border: 0; border-top: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 10px 0; color: var(--b-text); }
+body.ds-b[data-page="datapoint"] .cmt .when, body.ds-b[data-page="datapoint"] .hist li .when { color: var(--b-faint); }
+body.ds-b[data-page="datapoint"] .hist li { border-left: 2px solid var(--b-bd); padding-left: 12px; color: var(--b-text); }
+body.ds-b[data-page="datapoint"] .mention { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="datapoint"] .ws-panel .chip { border: 1px solid var(--b-bd-2); background: transparent; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .ws-panel .chip:hover { color: var(--b-ink); border-color: var(--b-ink); }
+@media (max-width: 1100px) {
+  body.ds-b[data-page="datapoint"] .ws-panel { top: auto; }
+}
+@media (max-width: 760px) {
+  body.ds-b[data-page="datapoint"] #ws > .stack > section.card { padding: 14px 16px !important; }
+  body.ds-b[data-page="datapoint"] .tb > .field, body.ds-b[data-page="datapoint"] .tb .prog-l { flex: 1 1 100%; min-width: 0 !important; }
+  body.ds-b[data-page="datapoint"] .tb .prog-l { padding-top: 0; }
+  body.ds-b[data-page="datapoint"] .q-card { padding: 18px 16px; }
+  body.ds-b[data-page="datapoint"] .q-card > .tbl-wrap { margin: 4px -16px -18px; }
+  body.ds-b[data-page="datapoint"] .q-card .tbl { min-width: 640px; }
+  body.ds-b[data-page="datapoint"] .q-h .grow { min-width: 0; }
+  body.ds-b[data-page="datapoint"] .q-h { flex-wrap: wrap; }
+  body.ds-b[data-page="datapoint"] .q-card > .row.between { flex-wrap: wrap; gap: 10px; }
+  body.ds-b[data-page="datapoint"] .dp-entry .form-grid { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="datapoint"] .tbl tr.sub-row td[colspan="5"] { padding: 18px 16px; }
+}
+</style>
+</head>
+<body data-page="datapoint" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+      <div class="page-head" id="dp-head">
+        <div class="titles">
+          <div class="eyebrow" id="dp-eyebrow">Step 4 of 5 · Data collection</div>
+          <h1 id="dp-title">Disclosure requirement</h1>
+          <p class="sub" id="dp-sub"></p>
+          <div id="dp-reqs"></div>
+        </div>
+        <div class="row"><a class="btn" href="collect.html" data-icon="back">Data collection</a></div>
+      </div>
+      <div id="ws"></div>
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/collection-model.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
+  if (UI.isNew()) return; // app.js shows the FY2029 empty state
+
+  var ENT = {}; D.ENTITIES.forEach(function (e) { ENT[e.id] = e; });
+  var STD = {}; D.STDS.forEach(function (s) { STD[s.code] = s; });
+  /* Owners and scope follow the Disclosures page exactly: drCfg (scope, due, relief), drOwners, dpOwners, stdOwners. */
+  var stdOwners = Store.get('stdOwners', {}), drOwners = Store.get('drOwners', {}), dpOwners = Store.get('dpOwners', {}), drCfg = Store.get('drCfg', {});
+  var UNASSIGNED = { 'E1-9': true };   // no owner or source by default, as on the Disclosures page
+  function stdOf(dr) { return /^(GOV|SBM|IRO|BP)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; }
+  function drInfo(code) { var s = STD[stdOf(code)]; return s ? (s.drs.filter(function (d) { return d[0] === code; })[0] || null) : null; }
+  function FMT(n, dp) { return Number(n).toLocaleString('en-GB', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp || 0 }); }
+
+  /* Methodology register (FR-032, FR-034). Dummy references. */
+  var METHODS = { 'M-ENE-03': 'Pro-rata by floor area from the landlord bill', 'M-ENE-05': 'Benchmark kWh per m² for the building type', 'M-GEN-01': 'Extrapolation from 9 or more months of actual data', 'M-GEN-02': 'Prior-year value adjusted for headcount' };
+  /* Evidence library (FR-031): the same file hash is the same file. Dummy entries. */
+  var LIB = [
+    { f: 'Iberdrola_Facturas_2028_ES.pdf', dp: 'E1-5', ent: 'es', period: 'FY2028', type: 'Invoice', by: 'Marta López', at: '9 Feb 2029', hash: 'a41f…9c2' },
+    { f: 'Repsol_FuelCard_Q4_2028.pdf', dp: 'E1-6', ent: 'es', period: 'FY2028', type: 'Statement', by: 'Marta López', at: '9 Feb 2029', hash: '7be0…11d' },
+    { f: 'Iberdrola_Facturas_2027_ES.pdf', dp: 'E1-5', ent: 'es', period: 'FY2027', type: 'Invoice', by: 'Marta López', at: '14 Feb 2028', hash: 'c90a…5e1' },
+    { f: 'Kestrel_People_Policy_2028.pdf', dp: 'S1-1', ent: 'grp', period: 'FY2028', type: 'Policy', by: 'Priya Shah', at: '2 Feb 2029', hash: '58e1…b44' },
+    { f: 'Customer_Data_Policy_2028.pdf', dp: 'S4-1', ent: 'grp', period: 'FY2028', type: 'Policy', by: 'Leah Grant', at: '5 Feb 2029', hash: '0c4d…e82' }
+  ];
+  var ALLOWED = /\.(csv|xlsx|pdf|docx|jpg|png)$/i;
+  var ELEC_UNITS = { kWh: 0.001, MWh: 1, GJ: 0.2777778 };
+
+  /* ---------- Disclosure requirements with their datapoints (dummy, Kestrel) ----------
+     Each datapoint is a question. quant: value + unit + actual/estimate/proxy, per entity (consolidated) or for the group;
+     qual: one answer (choice, text or date). The DR owner reviews; the backup reviews anything the owner submitted;
+     the approver approves. Nobody reviews or approves their own value. */
+  var DRS = {
+    'E1-5': {
+      backup: 'Aisha Khan', approver: 'Daniel Moore',
+      bor: { ref: 'BoR-E1-5.2', ver: 'v2', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Supplier invoices and meter reads for every site in the boundary. A site without its own meter uses the landlord’s bill split by floor area (M-ENE-03).' },
+      dps: [
+        { id: 'E1-5_01', q: 'Electricity consumed from purchased sources', kind: 'quant', level: 'entity', unit: 'MWh', units: ELEC_UNITS, dp1: 1, tol: 0.25,
+          def: 'Electricity bought from the grid or a supplier for sites in the reporting boundary. Excludes electricity generated on site.',
+          example: 'Kestrel Europe DAC: 905.0 MWh, actual, from the 12 monthly ESB statements, all three sites included.',
+          ai: { es: { v: '372400', u: 'kWh', src: 'Iberdrola_Facturas_2028_ES.pdf' } },
+          rows: [
+            { k: 'ukb', ent: 'ukb', who: 'Tom Reid', v: 2480.6, prior: 2612.0, m: 'actual', st: 'approved', by: 'Tom Reid', at: '12 Feb 2029 09:14', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'UKPower_Invoices_2028_UKB.pdf', by: 'Tom Reid', at: '12 Feb 2029', hash: 'e7a2…0f3' }],
+              sites: [['London HQ', 1136.0, 'UKPower_Invoices_LondonHQ_2028.pdf'], ['Manchester office', 612.4, 'UKPower_Invoices_Manchester_2028.pdf'], ['Leeds office', 318.0, 'Leeds_Landlord_Recharge_2028.pdf'], ['Glasgow office', 373.0, 'SPower_Statements_Glasgow_2028.pdf'], ['Birmingham office', 41.2, 'Electricity_Invoice_Q4_2028_Birmingham.pdf']] },
+            { k: 'ukw', ent: 'ukw', who: 'Tom Reid', v: 641.2, prior: 655.0, m: 'actual', st: 'reviewed', by: 'Tom Reid', at: '15 Feb 2029 11:02', rev: 'Aisha Khan', ev: [{ f: 'Underwriting_Electricity_2028.xlsx', by: 'Tom Reid', at: '15 Feb 2029', hash: '19bd…c70' }],
+              sites: [['London, Lime Street', 512.0, 'Underwriting_Electricity_2028.xlsx'], ['Bristol office', 129.2, 'Underwriting_Electricity_2028.xlsx']] },
+            { k: 'ie', ent: 'ie', who: 'Niamh Byrne', v: 905.0, prior: 880.0, m: 'actual', st: 'submitted', by: 'Niamh Byrne', at: '16 Feb 2029 15:40', ev: [{ f: 'ESB_Statements_2028_IE.pdf', by: 'Niamh Byrne', at: '16 Feb 2029', hash: '3d2c…a07' }],
+              sites: [['Dublin office', 712.5, 'ESB_Statements_2028_IE.pdf'], ['Cork office', 120.0, 'ESB_Statements_2028_IE.pdf'], ['Galway office', 72.5, 'ESB_Statements_2028_IE.pdf']] },
+            { k: 'es', ent: 'es', who: 'Marta López', v: null, prior: 361.0, st: 'draft', ev: [] },
+            { k: 'nl', ent: 'nl', who: 'Niamh Byrne', v: 388.0, prior: 402.0, m: 'estimate', mref: 'M-ENE-03', st: 'submitted', by: 'Niamh Byrne', at: '17 Feb 2029 10:05', ev: [{ f: 'Landlord_Bill_Rotterdam_2028.pdf', by: 'Niamh Byrne', at: '17 Feb 2029', hash: '6f0e…d19' }],
+              sites: [['Rotterdam office (estimate, M-ENE-03)', 260.0, 'Landlord_Bill_Rotterdam_2028.pdf'], ['Amsterdam office', 128.0, 'Landlord_Bill_Rotterdam_2028.pdf']] }
+          ],
+          hist: [['12 Feb 2029 09:14', 'Tom Reid', 'Submitted UK Broking: 2,480.6 MWh, actual'], ['13 Feb 2029 10:20', 'Aisha Khan', 'Reviewed UK Broking (Tom Reid submitted it, so the backup reviewed)'], ['14 Feb 2029 16:02', 'Daniel Moore', 'Approved UK Broking'], ['15 Feb 2029 11:02', 'Tom Reid', 'Submitted Underwriting: 641.2 MWh, actual'], ['16 Feb 2029 09:30', 'Aisha Khan', 'Reviewed Underwriting'], ['16 Feb 2029 15:40', 'Niamh Byrne', 'Submitted Europe DAC: 905.0 MWh, actual'], ['17 Feb 2029 10:05', 'Niamh Byrne', 'Submitted Benelux: 388.0 MWh, estimate (M-ENE-03)']] },
+        { id: 'E1-5_02', q: 'Natural gas consumed', kind: 'quant', level: 'entity', unit: 'MWh', units: ELEC_UNITS, dp1: 1, tol: 0.25,
+          def: 'Natural gas burned for heating at sites in the reporting boundary, converted to MWh with the supplier’s calorific value.',
+          example: 'Kestrel UK Broking: 1,124.0 MWh, actual, from the quarterly gas bills for each site.',
+          rows: [
+            { k: 'ukb', ent: 'ukb', who: 'Tom Reid', v: 1124.0, prior: 1105.0, m: 'actual', st: 'approved', by: 'Tom Reid', at: '10 Feb 2029 12:01', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Gas_Bills_2028_UKB.pdf', by: 'Tom Reid', at: '10 Feb 2029', hash: '2a9c…7d0' }] },
+            { k: 'ukw', ent: 'ukw', who: 'Tom Reid', v: 302.1, prior: 318.0, m: 'actual', st: 'approved', by: 'Tom Reid', at: '10 Feb 2029 12:05', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Gas_Bills_2028_UKW.pdf', by: 'Tom Reid', at: '10 Feb 2029', hash: '81f3…02b' }] },
+            { k: 'ie', ent: 'ie', who: 'Niamh Byrne', v: 410.0, prior: 402.0, m: 'actual', st: 'approved', by: 'Niamh Byrne', at: '11 Feb 2029 09:40', rev: 'Tom Reid', app: 'Daniel Moore', ev: [{ f: 'GasNetworks_2028_IE.pdf', by: 'Niamh Byrne', at: '11 Feb 2029', hash: '5c11…e9a' }] },
+            { k: 'es', ent: 'es', who: 'Marta López', v: 168.0, prior: 171.0, m: 'actual', st: 'approved', by: 'Marta López', at: '11 Feb 2029 15:10', rev: 'Tom Reid', app: 'Daniel Moore', ev: [{ f: 'Naturgy_2028_ES.pdf', by: 'Marta López', at: '11 Feb 2029', hash: 'f20d…41c' }] },
+            { k: 'nl', ent: 'nl', who: 'Niamh Byrne', v: 215.0, prior: 209.0, m: 'actual', st: 'approved', by: 'Niamh Byrne', at: '12 Feb 2029 08:55', rev: 'Tom Reid', app: 'Daniel Moore', ev: [{ f: 'Eneco_2028_NL.pdf', by: 'Niamh Byrne', at: '12 Feb 2029', hash: '9e7a…3f5' }] }
+          ], hist: [['14 Feb 2029 16:10', 'Daniel Moore', 'Approved all five entities']] },
+        { id: 'E1-5_03', q: 'Purchased electricity backed by renewable energy certificates', kind: 'quant', level: 'group', unit: 'MWh', units: ELEC_UNITS, dp1: 1, tol: 0.25,
+          def: 'Electricity covered by REGO or Guarantee of Origin certificates retired for Kestrel sites in the reporting year.',
+          example: '1,840.0 MWh, actual, with the REGO and GO retirement statements attached.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Tom Reid', v: 1840.0, prior: 1620.0, m: 'actual', st: 'submitted', by: 'Tom Reid', at: '17 Feb 2029 14:22', why: 'Two more UK sites moved to a REGO-backed tariff in April.', ev: [{ f: 'REGO_GO_Retirements_2028.pdf', by: 'Tom Reid', at: '17 Feb 2029', hash: 'b0c2…9a1' }] }],
+          hist: [['17 Feb 2029 14:22', 'Tom Reid', 'Submitted 1,840.0 MWh, actual']] }
+      ]
+    },
+    'S1-1': {
+      backup: 'Aisha Khan', approver: 'Daniel Moore', ai: 'Kestrel_People_Policy_2028.pdf',
+      bor: { ref: 'BoR-S1-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Narrative from the current Board-approved policy documents. Each statement is supported by a policy document in the evidence library.' },
+      dps: [
+        { id: 'S1-1_01', q: 'Does Kestrel have policies that manage its material impacts, risks and opportunities related to its own workforce?', kind: 'qual', type: 'select', opts: ['Yes', 'No', 'In development'],
+          def: 'Answer for the group as a whole.', example: 'Yes, with the policy document attached.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', a: 'Yes', st: 'approved', by: 'Priya Shah', at: '6 Feb 2029 10:12', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Kestrel_People_Policy_2028.pdf', by: 'Priya Shah', at: '2 Feb 2029', hash: '58e1…b44' }] }],
+          hist: [['6 Feb 2029 10:12', 'Priya Shah', 'Submitted: Yes'], ['7 Feb 2029 09:00', 'Aisha Khan', 'Reviewed'], ['8 Feb 2029 11:30', 'Daniel Moore', 'Approved']] },
+        { id: 'S1-1_02', q: 'Describe the policies: what they cover, who is accountable, and how they are communicated and reviewed.', kind: 'qual', type: 'textarea', min: 120,
+          def: 'Scope of each policy, the accountable executive, how employees learn about it and how often it is reviewed.',
+          example: 'The Kestrel People Policy (adopted 1 Mar 2027, approved by the Board) covers working conditions, equal treatment and health and safety for all employees in the five entities. The Chief People Officer is accountable. It is published on the intranet and reviewed every year.',
+          aiText: 'The Kestrel People Policy covers working conditions, equal treatment and opportunities, and health and safety for every employee of the five Kestrel entities. The Chief People Officer is accountable for it. It is published on the intranet, included in induction training and reviewed by the Board each year.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', st: 'draft', ev: [] }], hist: [['2 Feb 2029 14:15', 'Priya Shah', 'Opened the question']] },
+        { id: 'S1-1_03', q: 'How do the policies align with internationally recognised instruments, such as the UN Guiding Principles and the ILO core conventions?', kind: 'qual', type: 'textarea', min: 60,
+          def: 'Name each instrument the policies commit to and how alignment is checked.', example: 'The People Policy commits to the UN Guiding Principles and the ILO core labour standards; Legal checks alignment each year.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', a: 'The People Policy commits to the UN Guiding Principles on Business and Human Rights and the ILO core labour standards. Legal checks alignment each year.', st: 'submitted', by: 'Priya Shah', at: '12 Feb 2029 16:20', ev: [{ f: 'Kestrel_People_Policy_2028.pdf', by: 'Priya Shah', at: '2 Feb 2029', hash: '58e1…b44', lib: 1 }] }],
+          hist: [['12 Feb 2029 16:20', 'Priya Shah', 'Submitted the answer']] },
+        { id: 'S1-1_04', q: 'When was the main policy adopted or last reviewed?', kind: 'qual', type: 'date', def: 'Date of the last Board approval or review.', example: '1 Mar 2027, with the Board minutes attached.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', a: '2027-03-01', st: 'approved', by: 'Priya Shah', at: '6 Feb 2029 10:14', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Board_Minutes_Mar2027.pdf', by: 'Priya Shah', at: '6 Feb 2029', hash: '4b6e…c13' }] }],
+          hist: [['8 Feb 2029 11:31', 'Daniel Moore', 'Approved']] }
+      ]
+    },
+    'S4-1': {
+      backup: 'Aisha Khan', approver: 'Daniel Moore', ai: 'Customer_Data_Policy_2028.pdf',
+      bor: { ref: 'BoR-S4-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Narrative from the current approved customer and data policies, each referenced in the evidence library.' },
+      dps: [
+        { id: 'S4-1_01', q: 'Policies for consumers and end-users: what they cover, including data privacy and fair treatment of clients', kind: 'qual', type: 'textarea', min: 120,
+          def: 'Scope, accountable person, how the policy is communicated and reviewed.', example: 'The Customer Data Policy covers how client data is collected, stored and shared across all entities, with the Data Protection Officer accountable and an annual review by the Risk Committee.',
+          aiText: 'The Customer Data Policy sets how client personal data is collected, used, stored and shared by every Kestrel entity. The Data Protection Officer is accountable; the Risk Committee reviews the policy each year. Clients are told how to exercise their data rights and how to complain.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', st: 'draft', ev: [{ f: 'Customer_Data_Policy_2028.pdf', by: 'Leah Grant', at: '5 Feb 2029', hash: '0c4d…e82' }] }], hist: [['5 Feb 2029 10:02', 'Leah Grant', 'Attached Customer_Data_Policy_2028.pdf']] },
+        { id: 'S4-1_02', q: 'Human rights commitments relevant to consumers and end-users', kind: 'qual', type: 'textarea', min: 60,
+          def: 'The commitments in the policy that protect clients’ rights, and the instruments they follow.', example: 'The policy commits to the UN Guiding Principles and to UK GDPR; clients can raise concerns through the complaints process or with the Data Protection Officer.',
+          aiText: 'The policy commits to the UN Guiding Principles on Business and Human Rights and to data protection law in every country of operation. Clients can raise concerns through the complaints process or directly with the Data Protection Officer.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', st: 'draft', ev: [] }], hist: [] }
+      ]
+    },
+    'G1-4': {
+      backup: 'Aisha Khan', approver: 'Daniel Moore', restricted: 'SafeCall and ComplyAdvantage',
+      bor: { ref: 'BoR-G1-4.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Count of cases closed as confirmed in SafeCall in the reporting year, cross-checked to ComplyAdvantage. No personal data leaves the systems of record.' },
+      dps: [
+        { id: 'G1-4_01', q: 'Number of confirmed incidents of corruption or bribery', kind: 'quant', level: 'group', unit: 'incidents', dp1: 0, int: 1, src: 1, aiSum: 'SafeCall_Cases_2028_export.csv',
+          def: 'Cases closed as confirmed in the reporting year. Case records stay in SafeCall and ComplyAdvantage; Circolis holds the count and the reference.',
+          example: '0, actual. Reference: SafeCall annual case report SC-2028-ANN; ComplyAdvantage screening log CA-2028-Q4.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', v: null, prior: 0, st: 'draft', ev: [] }], hist: [['10 Feb 2029 08:40', 'Leah Grant', 'Opened the question']] },
+        { id: 'G1-4_02', q: 'Fines for violations of anti-corruption and anti-bribery laws', kind: 'quant', level: 'group', unit: '£', dp1: 0, int: 1, src: 1, def: 'Total fines paid or payable for the reporting year.', example: '£0, actual, with the ComplyAdvantage reference.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', v: 0, prior: 0, m: 'actual', src: 'ComplyAdvantage CA-2028-Q4', st: 'approved', by: 'Leah Grant', at: '9 Feb 2029 13:00', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'CA-2028-Q4 (reference)', by: 'Leah Grant', at: '9 Feb 2029', link: 1 }] }], hist: [['11 Feb 2029 10:00', 'Daniel Moore', 'Approved']] },
+        { id: 'G1-4_03', q: 'Describe the actions taken to address breaches of anti-corruption and anti-bribery procedures.', kind: 'qual', type: 'textarea', min: 60, def: 'Actions in the year, without naming individuals.', example: 'Two reports were investigated; procedures were updated and refresher training given to the teams involved.',
+          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', st: 'draft', ev: [] }], hist: [] }
+      ]
+    }
+  };
+
+  /* Any other disclosure requirement: its still-missing items from the data check become the questions. */
+  var GAP_UNIT = { 'E1-6': 'litres', 'S1-13': 'hours', 'G1-3': '%', 'S4-5': 'complaints', 'E1-9': '£m' };
+  function genericDr(code) {
+    var gaps = D.GAPS.filter(function (g) { return !g.relief && g.dr.split(',')[0].trim() === code; });
+    return { generic: 1, owner: null, backup: 'Aisha Khan', approver: 'Daniel Moore',
+      bor: { ref: 'BoR-' + code + '.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Basis of reporting for ' + code + ' from the methodology register.' },
+      dps: gaps.map(function (g) {
+        var qual = /^GOV/.test(code), grp = g.ent === 'grp';
+        var d = { id: 'gap:' + g.id, gap: g.id, q: g.what + (grp ? '' : ' · ' + ENT[g.ent].short), kind: qual ? 'qual' : 'quant', level: grp ? 'group' : 'entity', unit: GAP_UNIT[code] || 'value', dp1: 0, tol: 0.25, pct: GAP_UNIT[code] === '%',
+          def: g.n + ' datapoint' + (g.n > 1 ? 's' : '') + ' requested from ' + (grp ? 'the group' : ENT[g.ent].name) + '.',
+          example: qual ? 'What the scheme requires, who approved it and from when it applies, with the approving document attached.' : 'One value for the reporting year, with the document it comes from attached.',
+          rows: [{ k: grp ? 'grp' : g.ent, ent: g.ent, who: g.owner, v: null, st: 'draft', ev: [] }], hist: [] };
+        if (qual) { d.type = 'textarea'; d.min = 60; }
+        return d;
+      }) };
+  }
+
+  /* ---------- Which DR and datapoint ---------- */
+  var qs = new URLSearchParams(location.search);
+  var drId = qs.get('dr'), selId = qs.get('dp');
+  if (!drId && selId) {
+    Object.keys(DRS).forEach(function (k) { if (DRS[k].dps.some(function (d) { return d.id === selId; })) drId = k; });
+    if (!drId && /^gap:/.test(selId)) { var gg = D.GAPS.filter(function (g) { return 'gap:' + g.id === selId; })[0]; if (gg) drId = gg.dr.split(',')[0].trim(); }
+  }
+  if (!drId || !drInfo(drId)) drId = drId && DRS[drId] ? drId : (drId && drInfo(drId) ? drId : 'E1-5');
+  var DR = DRS[drId] || genericDr(drId);
+  if (DR.generic && drId === 'G1-4') DR = DRS['G1-4'];
+  /* Every datapoint of the disclosure, from the shared catalogue (collection-model.js), so the workspace lists the
+     same datapoints as Data collection (Flavia, 30 Nov 2026). Detailed questions above keep their own content. */
+  if (window.CM && CM.dr(drId)) {
+    var catDr = CM.dr(drId);
+    if (!DRS[drId]) DR = { generic: 1, owner: null, backup: 'Aisha Khan', approver: 'Daniel Moore', bor: { ref: 'BoR-' + drId + '.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Basis of reporting for ' + drId + ' from the methodology register.' }, dps: [] };
+    var have = {}; DR.dps.forEach(function (d) { have[d.id] = 1; });
+    catDr.dps.forEach(function (c) {
+      if (have[c.id]) return;
+      var qual = !c.num, ans = function (s) { return ['submitted', 'reviewed', 'approved'].indexOf(s) >= 0; };
+      DR.dps.push({ id: c.id, q: c.label, kind: qual ? 'qual' : 'quant', level: c.level, unit: c.unit || 'value', dp1: c.unit === '%' ? 1 : 0, tol: 0.25, pct: c.unit === '%', calc: c.calc,
+        type: qual ? 'textarea' : undefined, min: qual ? 40 : undefined,
+        def: c.calc ? 'Calculated from the other datapoints of ' + drId + '.' : c.level === 'entity' ? 'One value per entity for the reporting year.' : 'One answer for the group.',
+        example: qual ? 'A short answer, with the supporting document attached.' : 'One value for the reporting year, with the document it comes from attached.',
+        rows: c.ents.map(function (e) {
+          var s = CM.status(c, e), who = CM.contributor(c, e) || CM.preparer(drId) || 'Aisha Khan', a = ans(s);
+          return { k: e, ent: e, who: who, st: a || s === 'returned' ? s : 'draft', v: a && !qual ? (c.unit === '%' ? CM.hash(c.id + e) % 100 : (CM.hash(c.id + e) % 900) + 100) : null, a: a && qual ? c.label + ': see the attached document.' : undefined,
+            by: a ? who : undefined, at: a ? '10 Feb 2029 10:00' : undefined, app: s === 'approved' ? CM.approver(drId) : undefined, m: a && !qual ? 'actual' : undefined, ev: [] };
+        }), hist: [] });
+    });
+    DR.approver = CM.approver(drId);
+  }
+  DR.code = drId;
+  var info = drInfo(drId), STDX = STD[stdOf(drId)] || {}, CFG = drCfg[drId] || {};
+  DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || STDX.owner || '');
+  if (DR.owner === 'To assign') DR.owner = '';
+  DR.inScope = STDX.always ? true : CFG.scope !== false;
+  DR.due = CFG.due || '28 Feb 2029';
+  (function () { var r = info && info[3] ? { taken: true, first: 2028, years: parseInt(info[3], 10) } : { taken: false, first: 2028, years: 1 }; r = Object.assign(r, CFG.relief || {}); DR.relief = r.taken && 2028 >= r.first && 2028 < r.first + r.years ? (r.years === 1 ? '1 year (omitted in FY' + r.first + ')' : r.years + ' years (omitted FY' + r.first + ' to FY' + (r.first + r.years - 1) + ')') : ''; })();
+  function qOwner(q) { return dpOwners[q.id] || DR.owner || DR.backup; }
+  if (!DR.dps.some(function (d) { return d.id === selId; })) selId = DR.dps.length ? DR.dps[0].id : null;
+  function Q(id) { return DR.dps.filter(function (d) { return d.id === id; })[0]; }
+
+  /* ---------- State (per DR) ---------- */
+  /* Blank start (default demo): the requests have just gone out, so nothing is answered yet, unless the demo control on
+     Data collection has simulated this owner's contributors. Blank mode keeps its own Store keys (dpwB:, dpcB:). */
+  var BLANK = !!(UI.isBlank && UI.isBlank());
+  var SIM = Store.get('collectSim', { all: false, owners: {} });
+  if (BLANK && !(SIM.all || (SIM.owners || {})[DR.owner || 'Unassigned'])) {
+    DR.dps.forEach(function (q) { q.hist = []; q.rows = q.rows.map(function (r) { return { k: r.k, ent: r.ent, who: r.who, prior: r.prior, v: null, st: 'draft', ev: [] }; }); });
+  }
+  var NS = BLANK ? 'B:' : ':';
+  var SK = 'dpw' + NS + drId;
+  var S = Store.get(SK, { rows: {}, hist: [] });
+  var C = Store.get('dpc' + NS + drId, {});
+  function save() { Store.set(SK, S); }
+  function rk(q, k) { return q.id + '|' + k; }
+  function row(q, k) {
+    var seed = q.rows.filter(function (r) { return r.k === k; })[0], st = S.rows[rk(q, k)] || {};
+    var o = Object.assign({}, seed, st);
+    o.ev = st.ev || seed.ev.slice();
+    return o;
+  }
+  function put(q, k, patch) { S.rows[rk(q, k)] = Object.assign({}, S.rows[rk(q, k)] || {}, patch); save(); }
+  function rows(q) { return q.rows.map(function (r) { return row(q, r.k); }); }
+  function now() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function hist(q, who, what) { S.hist.unshift([now(), who, what, q.id]); save(); UI.log('Data collection', drId + ' · ' + q.q.slice(0, 60) + ': ' + what, '', who); }
+  /* No separate reviewer (FFD v1.8): the preparer accepts contributor work; the preparer's own answers go straight to the approver. */
+  function reviewerOf(r, q) { return q ? qOwner(q) : (DR.owner || DR.backup); }
+  function pillarKey() { return window.CM ? CM.pillarOf(drId) : ''; }
+  function tellWho(names, what) { UI.notify(names.filter(function (n, i, a) { return n && n !== view && a.indexOf(n) === i; }), what, 'datapoint.html?dr=' + encodeURIComponent(drId) + '&dp=' + encodeURIComponent(selId || '')); }
+  function entLabel(r) { return r.ent === 'grp' ? 'Group' : ENT[r.ent].short; }
+
+  /* ---------- Roles: each person sees and can do different things (segregation of duties) ---------- */
+  function people() {
+    var out = [], seen = {};
+    DR.dps.forEach(function (q) { q.rows.forEach(function (r) { if (!seen[r.who]) { seen[r.who] = 1; out.push([r.who, 'contributor']); } }); });
+    DR.dps.forEach(function (q) { if (dpOwners[q.id] && !seen[dpOwners[q.id]]) { seen[dpOwners[q.id]] = 1; out.push([dpOwners[q.id], 'datapoint preparer, reviews']); } });
+    [[DR.owner, 'preparer, reviews'], [DR.backup, 'backup reviewer'], [DR.approver, 'approver']].filter(function (p) { return p[0]; }).forEach(function (p) {
+      var hit = out.filter(function (o) { return o[0] === p[0]; })[0];
+      if (hit) hit[1] += ', ' + p[1]; else { out.push([p[0], p[1]]); seen[p[0]] = 1; }
+    });
+    return out;
+  }
+  /* Role-wise (FFD v1.8): the workspace follows the signed-in person. Read-only for the assurance provider, when opened
+     from the audit trail (?ro=1) and when the section is frozen. */
+  var RO_LINK = /[?&]ro=1\b/.test(location.search);
+  var FROZEN = window.CM && CM.lock(CM.pillarOf(drId));
+  var ASSURER = UI.can('read.all') && !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C');
+  var view = RO_LINK || FROZEN || ASSURER ? 'assurer' : UI.me().name;
+  var CONLY = view !== 'assurer' && view !== DR.owner && view !== DR.approver;
+  var drill = {}, errors = {}, ptab = 'overview', flt = Store.get('dpFlt', { st: '', mine: false });
+
+  /* ---------- Status ---------- */
+  /* FFD v1.8 statuses. Internally: submitted = sent to the preparer; reviewed = submitted to the approver. */
+  var ST = { draft: ['draft', 'In progress'], submitted: ['ready', 'With preparer'], reviewed: ['submitted', 'Submitted'], approved: ['approved', 'Approved'], returned: ['returned', 'Returned'] };
+  function badge(st) { var b = ST[st] || ST.draft; return '<span class="state k-' + b[0] + '">' + b[1] + '</span>'; }
+  function draftOf(q, k) { return Object.assign({ v: '', u: q.unit, m: '', mref: '', src: '', why: '' }, (S.rows[rk(q, k)] || {}).d || {}); }
+  function qState(q) {
+    var rs = rows(q), n = rs.length;
+    var app = rs.filter(function (r) { return r.st === 'approved'; }).length;
+    var sub = rs.filter(function (r) { return r.st === 'submitted' || r.st === 'reviewed' || r.st === 'approved'; }).length;
+    var touched = rs.some(function (r) { var d = (S.rows[rk(q, r.k)] || {}); return r.st === 'draft' && ((d.d && d.d.v) || d.a || d.ev); });
+    var key = app === n ? 'approved' : rs.some(function (r) { return r.st === 'returned'; }) ? 'returned' : sub === n ? (rs.every(function (r) { return r.st === 'reviewed' || r.st === 'approved'; }) ? 'reviewed' : 'submitted') : (sub || touched) ? 'progress' : 'notstarted';
+    var lab = { approved: ['ok', 'Approved'], returned: ['warn', 'Returned'], reviewed: ['warn', 'Submitted'], submitted: ['info', 'With preparer'], progress: ['info', 'In progress'], notstarted: ['', 'Not started'] }[key];
+    return { key: key, b: lab, n: n, sub: sub, app: app, answered: sub === n };
+  }
+  function conv(q, d) { var n = parseFloat(String(d.v).replace(/,/g, '')); if (isNaN(n)) return null; return q.units ? n * q.units[d.u] : n; }
+  function outOfTol(q, k, d) { var r = row(q, k), v = conv(q, d); return q.tol && r.prior && v != null && Math.abs(v - r.prior) / r.prior > q.tol; }
+  function fmtV(q, v) { return v == null || v === '' ? '—' : (q.unit === '£' ? '£' + FMT(v, q.dp1) : FMT(v, q.dp1) + ' ' + q.unit); }
+
+  /* Required fields for one submission and how many are filled (FR-028 AC-4: completeness per submission). */
+  function completeness(q, k) {
+    var r = row(q, k), d = draftOf(q, k), need = 0, got = 0;
+    function c(ok) { need++; if (ok) got++; }
+    if (q.kind === 'quant') {
+      c(d.v !== ''); c(!!d.m);
+      if (d.m === 'estimate' || d.m === 'proxy') c(!!d.mref);
+      if (q.src) c(!!d.src.trim());
+      if (outOfTol(q, k, d)) c(!!d.why.trim());
+    } else c(!!String(r.a || '').trim());
+    if (r.ai === 'draft') c(false);
+    c(r.ev.length > 0 || !!r.exc);
+    return Math.round(got / need * 100);
+  }
+
+  /* ---------- Validation (FR-028 AC-1/2, FR-030 AC-2, FR-034 AC-1/2, FR-044 AC-3, FR-045 AC-3) ---------- */
+  function validate(q, k) {
+    var r = row(q, k), d = draftOf(q, k), e = [];
+    if (q.kind === 'quant') {
+      var raw = String(d.v).trim();
+      if (!raw) e.push(['v', 'Enter a value. This field is mandatory.']);
+      else {
+        var n = parseFloat(raw.replace(/,/g, ''));
+        if (!/^-?[\d,]*\.?\d+$/.test(raw) || isNaN(n)) e.push(['v', 'Enter a number only, for example 372.4.']);
+        else if (n < 0) e.push(['v', 'The value cannot be negative.']);
+        else if (q.int && Math.round(n) !== n) e.push(['v', 'Enter a whole number.']);
+        else if (q.pct && n > 100) e.push(['v', 'A percentage must be between 0 and 100.']);
+      }
+      if (!d.m) e.push(['m', 'Choose whether the value is actual, an estimate or a proxy.']);
+      if ((d.m === 'estimate' || d.m === 'proxy') && !d.mref) e.push(['mref', 'An estimate or proxy needs a method reference from the methodology register.']);
+      if (q.src && !d.src.trim()) e.push(['src', 'Add the reference to the system of record.']);
+      if (!e.length && outOfTol(q, k, d) && !d.why.trim()) e.push(['why', 'The value is ' + Math.round(Math.abs(conv(q, d) - r.prior) / r.prior * 100) + '% different from FY2027 (' + fmtV(q, r.prior) + '). Explain why before you submit.']);
+    } else {
+      var a = String(r.a || '').trim();
+      if (!a) e.push(['a', 'An answer is mandatory.']);
+      else if (q.min && a.length < q.min) e.push(['a', 'At least ' + q.min + ' characters (' + a.length + ' so far).']);
+    }
+    if (r.ai === 'draft') e.push([q.kind === 'quant' ? 'v' : 'a', 'Accept or edit the AI suggestion before you submit. A person must confirm AI content.']);
+    if (!r.ev.length && !r.exc) e.push(['ev', 'Attach evidence or request an exception. A value cannot be submitted without one.']);
+    return e;
+  }
+  function err(id, f) { var e = (errors[id] || []).filter(function (x) { return x[0] === f; })[0]; return e ? '<span class="err" role="alert">' + esc(e[1]) + '</span>' : ''; }
+  function bad(id, f) { return (errors[id] || []).some(function (x) { return x[0] === f; }) ? ' bad' : ''; }
+  function editable(r) { return DR.inScope !== false && view === r.who && (r.st === 'draft' || r.st === 'returned'); }
+
+  /* ---------- Pieces ---------- */
+  function evBlock(q, r, edit) {
+    var id = rk(q, r.k);
+    var items = r.ev.map(function (e) {
+      return '<div class="ev-item"><span class="ic-box" style="width:28px;height:28px">' + icon(e.link ? 'link' : 'file', 'sm') + '</span><div class="grow"><strong>' + esc(e.f) + '</strong><span class="m">' + (e.link ? 'Reference' : 'Uploaded') + ' by ' + esc(e.by) + ', ' + esc(e.at) + (e.hash ? ' · hash ' + e.hash : '') + (e.lib ? ' · from the evidence library' : '') + '</span></div>' +
+        '<button class="btn ghost sm" type="button" data-ev-hist="' + esc(id) + '|' + esc(e.f) + '">History</button></div>';
+    }).join('');
+    if (r.exc) items += '<div class="ev-item"><span class="ic-box" style="width:28px;height:28px">' + icon('flag', 'sm') + '</span><div class="grow"><strong>Exception: no evidence</strong><span class="m">' + esc(r.exc) + '</span></div><span class="badge ' + (r.excOk ? 'ok">Accepted' : 'warn">Approver to decide') + '</span></div>';
+    if (!items) items = '<p class="muted" style="font-size:12.5px">No evidence attached yet.</p>';
+    var act = edit ? '<div class="row" style="gap:6px"><label class="btn sm" for="file-' + esc(id) + '" style="cursor:pointer">' + icon('upload', 'sm') + 'Attach a file</label><input class="sr" type="file" id="file-' + esc(id) + '" data-file="' + esc(id) + '" accept=".csv,.xlsx,.pdf,.docx,.jpg,.png">' +
+      '<button class="btn sm" type="button" data-ev-sample="' + esc(id) + '">Use a sample file</button><button class="btn sm" type="button" data-ev-lib="' + esc(id) + '">' + icon('book', 'sm') + 'Reuse from the library</button><button class="btn sm" type="button" data-ev-link="' + esc(id) + '">' + icon('link', 'sm') + 'Add a reference</button>' +
+      (!r.exc ? '<button class="btn ghost sm" type="button" data-ev-exc="' + esc(id) + '">No evidence: request an exception</button>' : '') + '</div><span class="muted" style="font-size:11.5px">csv, xlsx, pdf, docx, jpg or png, up to 100 MB, virus-scanned. A file already in the library is linked, not stored twice.</span>' : '';
+    return '<div class="field"><label>Evidence <span class="req">Required</span></label><div class="stack tight">' + items + '</div>' + act + err(id, 'ev') + '</div>';
+  }
+  function convText(q, d) {
+    var v = conv(q, d); if (v == null) return q.units ? 'Enter in ' + Object.keys(q.units).join(', ') + '; stored in ' + q.unit + '.' : '';
+    return q.units && d.u !== q.unit ? '= ' + FMT(v, q.dp1) + ' ' + q.unit + ' (converted from ' + d.u + ')' : '';
+  }
+  function retBanner(r) { return r.st === 'returned' ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned by ' + esc(r.retBy) + '</strong><p>' + esc(r.ret) + '</p></div></div>' : ''; }
+  function submitRow(q, r) { return '<div class="row between"><span class="muted" style="font-size:12.5px" id="cmp-' + esc(rk(q, r.k)) + '">Completeness ' + completeness(q, r.k) + '%</span><button class="btn primary" type="button" data-submit="' + esc(rk(q, r.k)) + '">' + icon('send', 'sm') + 'Submit for review</button></div>'; }
+  function aiNote(q, r) {
+    if (r.ai !== 'draft') return r.ai === 'accepted' ? '<span class="ai-tag">' + icon('spark', 'sm') + 'AI suggestion confirmed by ' + esc(r.aiBy || r.who) + ' · source: ' + esc(r.aiSrc || '') + '</span>' : '';
+    return '<div class="ai-box"><div class="row between"><span class="ai-tag">' + icon('spark', 'sm') + 'AI suggestion · needs your check</span><button class="btn sm primary" type="button" data-ai-accept="' + esc(rk(q, r.k)) + '">Confirm</button></div><span class="muted">From ' + esc(r.aiSrc || '') + '. Edit it if needed. It is used only after you confirm it and the approver approves.</span></div>';
+  }
+  function entryQuant(q, r) {
+    var d = draftOf(q, r.k), id = rk(q, r.k), e = esc(id);
+    var units = q.units ? Object.keys(q.units) : null;
+    var tolNote = q.tol && r.prior != null ? 'FY2027: ' + fmtV(q, r.prior) + '. A change of more than ' + Math.round(q.tol * 100) + '% needs an explanation.' : '';
+    return '<div class="dp-entry" id="entry-' + e + '">' + retBanner(r) +
+      '<div class="form-grid">' +
+        '<div class="field"><label for="v-' + e + '">Value' + (r.ent !== 'grp' ? ' · ' + esc(ENT[r.ent].short) : '') + ' <span class="req">Required</span></label><div class="val-unit"><input class="input' + bad(id, 'v') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="v-' + e + '" data-d="' + e + '|v" inputmode="decimal" value="' + esc(d.v) + '" placeholder="' + (q.int ? '0' : '0.0') + '">' +
+          (units ? '<select class="select" id="u-' + e + '" data-d="' + e + '|u" aria-label="Unit">' + units.map(function (u) { return '<option' + (u === d.u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' : '<span class="muted" style="align-self:center;font-size:12.5px">' + q.unit + '</span>') + '</div>' +
+          '<span class="conv" id="conv-' + e + '">' + convText(q, d) + '</span>' + aiNote(q, r) + err(id, 'v') + '</div>' +
+        '<div class="field"><label for="m-' + e + '">Actual, estimate or proxy <span class="req">Required</span></label><select class="select' + bad(id, 'm') + '" id="m-' + e + '" data-d="' + e + '|m"><option value="">Choose…</option>' + [['actual', 'Actual'], ['estimate', 'Estimate'], ['proxy', 'Proxy']].map(function (o) { return '<option value="' + o[0] + '"' + (d.m === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + err(id, 'm') + '</div>' +
+        '<div class="field"><label for="mref-' + e + '">Method reference <span class="muted" style="font-weight:400">for estimates and proxies</span></label><select class="select' + bad(id, 'mref') + '" id="mref-' + e + '" data-d="' + e + '|mref"><option value="">None</option>' + Object.keys(METHODS).map(function (m) { return '<option value="' + m + '"' + (d.mref === m ? ' selected' : '') + '>' + m + ' · ' + METHODS[m] + '</option>'; }).join('') + '</select>' + err(id, 'mref') + '</div>' +
+        (q.src ? '<div class="field"><label for="src-' + e + '">Reference in the system of record <span class="req">Required</span></label><input class="input' + bad(id, 'src') + '" id="src-' + e + '" data-d="' + e + '|src" value="' + esc(d.src) + '" placeholder="For example SafeCall report SC-2028-ANN">' + err(id, 'src') + '</div>' : '') +
+        (q.tol ? '<div class="field" style="grid-column:1/-1"><label for="why-' + e + '">Explanation of the change</label><textarea class="input' + bad(id, 'why') + '" id="why-' + e + '" data-d="' + e + '|why" rows="2">' + esc(d.why) + '</textarea><span class="why">' + icon('info', 'sm') + tolNote + '</span>' + err(id, 'why') + '</div>' : '') +
+      '</div>' + (q.aiSum ? aiSummary(q, r) : '') + evBlock(q, r, true) + submitRow(q, r) + '</div>';
+  }
+  function aiSummary(q, r) {
+    var e = esc(rk(q, r.k));
+    if (!r.aiS) return '<div class="ai-box"><div class="row between"><span class="ai-tag">' + icon('spark', 'sm') + 'AI</span><button class="btn ai sm" type="button" data-ai-sum="' + e + '">' + icon('spark', 'sm') + 'Count from the SafeCall export</button></div><span class="muted">Reads ' + q.aiSum + ' and returns totals only. Names and case details are never copied.</span></div>';
+    return '<div class="ai-box"><div class="row between"><span class="ai-tag">' + icon('spark', 'sm') + 'AI count · needs your check</span>' + (r.aiS === 'accepted' ? '<span class="badge ok">Used</span>' : '<button class="btn sm primary" type="button" data-ai-sum-ok="' + e + '">Use this count</button>') + '</div>' +
+      '<span>12 reports logged in 2028; 2 investigated as possible bribery; <strong>0 confirmed</strong>. No names, roles or case narratives kept.</span><span class="muted">Source: ' + q.aiSum + ' (SafeCall case IDs only).</span></div>';
+  }
+  function entryQual(q, r) {
+    var id = rk(q, r.k), e = esc(id), v = r.a || '';
+    var ctl = q.type === 'select' ? '<select class="select' + bad(id, 'a') + '" id="a-' + e + '" data-a="' + e + '"><option value="">Choose…</option>' + q.opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' :
+      q.type === 'date' ? '<input class="input' + bad(id, 'a') + '" type="date" id="a-' + e + '" data-a="' + e + '" value="' + esc(v) + '">' :
+      '<textarea class="input' + bad(id, 'a') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="a-' + e + '" data-a="' + e + '" rows="5">' + esc(v) + '</textarea>';
+    return '<div class="dp-entry" id="entry-' + e + '">' + retBanner(r) +
+      '<div class="field"><label for="a-' + e + '">Answer <span class="req">Required</span></label>' + ctl + (q.min ? '<span class="why">' + icon('info', 'sm') + 'At least ' + q.min + ' characters. See Guidance for what good looks like.</span>' : '') + aiNote(q, r) + err(id, 'a') + '</div>' +
+      evBlock(q, r, true) + submitRow(q, r) + '</div>';
+  }
+  var PROP = '<span class="prop-tag" title="Our proposal: not in Functional Flow v1.8">Proposal</span>';
+  function actions(q, r) {
+    if (view === 'assurer') return '';
+    var e = esc(rk(q, r.k));
+    if (r.st === 'submitted') {
+      var rv = reviewerOf(r, q);
+      if (view === rv && r.by !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-review="' + e + '">Accept and submit</button><button class="btn sm" type="button" data-return="' + e + '">Send back</button></div>';
+      if (view === r.by) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(rv) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
+      return '<span class="muted" style="font-size:12px">With ' + esc(rv) + '</span>';
+    }
+    if (r.st === 'reviewed') {
+      if (view === DR.approver && r.by !== view && r.rev !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Send back</button></div>';
+      if (view === r.rev || (view === r.by && view === reviewerOf(r, q))) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
+      if (view === DR.approver) return '<span class="muted" style="font-size:12px" title="Nobody approves their own work">You entered this; another approver signs off</span>';
+      return '<span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span>';
+    }
+    if (r.st === 'approved' && view === DR.approver) return '<div class="row" style="gap:6px"><span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span><button class="btn sm ghost" type="button" data-reopen="' + e + '">Reopen</button>' + PROP + '</div>';
+    if (r.st === 'approved') return '<span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span>';
+    return '';
+  }
+  function attr(r) {
+    if (r.st === 'draft') return '<span class="attr">' + esc(r.who) + ' · not submitted</span>';
+    return '<span class="attr">Submitted by ' + esc(r.by || r.who) + ', ' + esc(r.at || '') + ' · 100% complete' + (r.rev ? ' · accepted by ' + esc(r.rev) : '') + (r.app ? ' · approved by ' + esc(r.app) : '') + '</span>';
+  }
+  function answerText(q, r) {
+    if (q.kind === 'quant') return fmtV(q, r.v) + (r.m ? ' · ' + r.m + (r.mref ? ' (' + r.mref + ')' : '') : '') + (q.src && r.src ? ' · ' + esc(r.src) : '');
+    if (!r.a) return '<span class="muted">No answer yet.</span>';
+    return esc(q.type === 'date' ? new Date(r.a + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : r.a);
+  }
+
+  /* One question card (a datapoint) */
+  function card(q, i) {
+    /* Datapoint characteristics (Flavia #73): qualitative or quantitative, and the kind of field */
+    function fieldType(q) {
+      if (q.kind === 'quant') return 'Quantitative · ' + (q.unit === '£' ? 'monetary, £' : q.unit === '%' ? 'percentage' : (q.int ? 'whole number' : 'decimal') + (q.unit ? ', ' + q.unit : ''));
+      return 'Qualitative · ' + ({ select: 'choice', textarea: 'text', date: 'date' }[q.type] || 'text');
+    }
+    var s = qState(q), rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }), id = esc(q.id), cm = (C[q.id] || []).length;
+    var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num">' + (i + 1) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
+      '<div class="q-meta"><span class="badge plain">' + fieldType(q) + '</span>' + chgTag(q) + (q.level === 'entity' ? '<span>Per entity, consolidated</span>' : '<span>Group</span>') + '<span>' + esc(rs.map(function (r) { return r.who; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ')) + '</span>' +
+      '<button class="btn ghost sm" type="button" data-cmts="' + id + '">' + icon('chat', 'sm') + (cm ? cm + ' comment' + (cm > 1 ? 's' : '') : 'Comment') + '</button></div></div><span class="badge ' + s.b[0] + '" data-qst="' + id + '">' + s.b[1] + '</span></div>';
+    if (q.kind === 'quant' && q.level === 'entity') {
+      h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">' + q.unit + '</th><th>Method</th><th>Status</th><th></th></tr></thead><tbody>' +
+        rs.map(function (r) {
+          var t = '<tr data-row="' + esc(rk(q, r.k)) + '"><td>' + (r.sites ? '<button class="btn ghost sm" type="button" data-drill="' + esc(rk(q, r.k)) + '" aria-expanded="' + !!drill[rk(q, r.k)] + '" aria-label="Show sites">' + (drill[rk(q, r.k)] ? '▾' : '▸') + '</button> ' : '') + '<strong>' + esc(ENT[r.ent].short) + '</strong>' + attr(r) + '</td>' +
+            '<td class="n">' + (r.v == null ? '—' : FMT(r.v, q.dp1)) + '</td><td>' + (r.m ? r.m.charAt(0).toUpperCase() + r.m.slice(1) + (r.mref ? '<span class="sub">' + r.mref + '</span>' : '') : '—') + '</td><td>' + badge(r.st) + '</td><td class="n">' + actions(q, r) + '</td></tr>';
+          if (drill[rk(q, r.k)] && r.sites) t += r.sites.map(function (si) { return '<tr class="sub-row"><td class="sitecell">' + esc(si[0]) + '</td><td class="n">' + FMT(si[1], q.dp1) + '</td><td colspan="3"><span class="muted" style="font-size:12px">' + icon('file', 'sm') + ' ' + esc(si[2]) + '</span></td></tr>'; }).join('');
+          if (editable(r)) t += '<tr class="sub-row"><td colspan="5">' + entryQuant(q, r) + '</td></tr>';
+          return t;
+        }).join('') +
+        (CONLY ? '' : '<tr class="total"><td>Group total (consolidated)</td><td class="n">' + FMT(rs.reduce(function (a, r) { return a + (r.v || 0); }, 0), q.dp1) + '</td><td colspan="3"><span class="muted" style="font-size:12px">' + (s.app === s.n ? 'All entity values approved.' : 'Provisional: ' + s.app + ' of ' + s.n + ' entities approved.') + '</span></td></tr>') + '</tbody></table></div>';
+    } else {
+      var r = rs[0];
+      h += '<div class="row between"><div>' + badge(r.st) + attr(r) + '</div>' + actions(q, r) + '</div>';
+      if (editable(r)) h += q.kind === 'quant' ? entryQuant(q, r) : entryQual(q, r);
+      else h += '<div class="answer">' + answerText(q, r) + '</div>';
+    }
+    return h + '</section>';
+  }
+
+  /* Right panel: the selected datapoint */
+  var PST = [['notstarted', 'Not started'], ['progress', 'In progress'], ['submitted', 'With preparer'], ['reviewed', 'Submitted'], ['approved', 'Approved'], ['returned', 'Returned']];
+  function canDo(q, act) {
+    return rows(q).some(function (r) {
+      if (act === 'submitted') return editable(r);
+      if (act === 'reviewed') return r.st === 'submitted' && view === reviewerOf(r, q);
+      if (act === 'approved') return r.st === 'reviewed' && view === DR.approver && r.by !== view;
+      if (act === 'returned') return (r.st === 'submitted' && view === reviewerOf(r, q)) || (r.st === 'reviewed' && view === DR.approver);
+      return false;
+    });
+  }
+  /* What changed since the previous ESRS version. EXAMPLE content until Circolis loads the official comparison (Q5). */
+  var STD_PREV = 'ESRS 2023 (Delegated Regulation (EU) 2023/2772)', STD_NOW = 'Simplified ESRS, as loaded in Circolis (catalogue 2028.1)';
+  var CHG = {
+    'E1-5_02': { st: 'Reworded', before: 'Fuel consumption from natural gas, in MWh', now: 'Natural gas consumed, in MWh', means: 'Same value as last year. Only the wording changed.' },
+    'S1-1_02': { st: 'Reworded', before: 'Describe the policies, listing separately what they cover, who is accountable, how they are communicated and how they are reviewed', now: 'Describe the policies: what they cover, who is accountable, and how they are communicated and reviewed', means: 'One answer instead of four. Last year’s four answers can be combined.' },
+    'S1-1_04': { st: 'New', before: '', now: 'When was the main policy adopted or last reviewed?', means: 'Not asked last year. Answer it for the first time.' },
+    'G1-4_03': { st: 'Reworded', before: 'Describe the actions taken in response to incidents of corruption or bribery', now: 'Describe the actions taken to address breaches of anti-corruption and anti-bribery procedures', means: 'Covers breaches of procedures, not only confirmed incidents.' }
+  };
+  function chgTag(q) { var c = CHG[q.id]; return c ? '<button class="badge plain" type="button" data-chg="' + esc(q.id) + '" title="What changed since the previous ESRS version">' + c.st + ' since 2023</button>' : ''; }
+  function chgBlock(q) {
+    var c = CHG[q.id];
+    var head = '<div class="stack tight" id="std-ver"><h3 style="font-size:13.5px">Standard version</h3><div class="trace"><div class="box"><div class="kv"><span>Now</span><span>' + STD_NOW + '</span></div><div class="kv"><span>Previous</span><span>' + STD_PREV + '</span></div><div class="kv"><span>This datapoint</span><span>' + (c ? c.st : 'No change') + '</span></div></div></div>';
+    var body = !c ? '<p class="muted" style="font-size:12.5px">Asked the same way as in the previous version.</p>' :
+      (c.before ? '<div class="chg-ba"><div><span class="label">Before</span><p>' + esc(c.before) + '</p></div><div><span class="label">Now</span><p>' + esc(c.now) + '</p></div></div>' : '<div class="chg-ba one"><div><span class="label">New in this version</span><p>' + esc(c.now) + '</p></div></div>') +
+      '<p style="font-size:12.5px"><strong>What this means for you.</strong> ' + esc(c.means) + '</p>';
+    return head + body + '<p class="muted" style="font-size:11.5px">Example content. Circolis maintains the change log for each datapoint from the official texts.</p></div>';
+  }
+  function panel() {
+    var q = Q(selId);
+    if (!q) return '<aside class="card ws-panel"><p class="muted">Every datapoint for ' + drId + ' is approved.</p></aside>';
+    var s = qState(q), rs = rows(q);
+    var stSel = '<label class="sr" for="st-pick">Status</label><select class="select" id="st-pick" style="max-width:190px"' + (view === 'assurer' ? ' disabled' : '') + '>' + PST.map(function (p) {
+      var dis = p[0] !== s.key && !canDo(q, p[0]);
+      return '<option value="' + p[0] + '"' + (p[0] === s.key ? ' selected' : '') + (dis ? ' disabled' : '') + '>' + p[1] + '</option>';
+    }).join('') + '</select>';
+    var tabs = [['overview', 'Overview'], ['guidance', 'Guidance'], ['activity', 'Activity']];
+    /* All three tab bodies are rendered; a tab click only toggles them (no re-render). */
+    var bodies = ['overview', 'guidance', 'activity'].map(function (which) { var body = '';
+    if (which === 'overview') {
+      body = '<ol class="wf"><li><b>Contributors</b><span>' + esc(rs.map(function (r) { return r.who + (r.ent !== 'grp' ? ' (' + ENT[r.ent].short + ')' : ''); }).join(', ')) + '</span></li><li><b>Preparer</b><span>' + esc(qOwner(q) || 'Not assigned') + ': accepts or sends back, then submits</span></li><li><b>Approver</b><span>' + esc(DR.approver) + ': approves or sends back to the preparer</span></li></ol>' +
+        '<p class="muted" style="font-size:12px">Nobody approves their own work. The sender can withdraw until the next person acts (proposal).</p>' +
+        '<div class="stack tight"><h3 style="font-size:13.5px">Evidence' + (q.level === 'entity' ? ' by entity' : '') + '</h3>' + rs.map(function (r) { return (q.level === 'entity' ? '<div class="label">' + esc(ENT[r.ent].short) + '</div>' : '') + evBlock(q, r, false).replace('<label>Evidence <span class="req">Required</span></label>', ''); }).join('') + '</div>' +
+        '<div class="stack tight"><h3 style="font-size:13.5px">Basis of reporting</h3><div class="trace"><div class="box"><div class="kv"><span>Reference</span><span>' + DR.bor.ref + '</span></div><div class="kv"><span>Version</span><span>' + DR.bor.ver + '</span></div><div class="kv"><span>Effective</span><span>' + DR.bor.eff + '</span></div><div class="kv"><span>Approved by</span><span>' + DR.bor.by + '</span></div></div></div><a class="btn ghost sm" href="evidence.html" style="justify-self:start">Methodology register</a></div>';
+    } else if (which === 'guidance') {
+      body = '<p style="font-size:13px">' + esc(q.def) + '</p><div class="guide-ex"><strong>What good looks like.</strong> ' + esc(q.example) + '</div>' +
+        (q.kind === 'quant' ? '<p class="muted" style="font-size:12.5px">Tag every value as actual, estimate or proxy. Estimates and proxies need a method reference from the register: ' + Object.keys(METHODS).map(function (m) { return m + ' ' + METHODS[m].toLowerCase(); }).join('; ') + '.</p>' : '') +
+        '<p class="muted" style="font-size:12.5px">' + esc(DR.bor.text) + '</p>' + chgBlock(q);
+    } else {
+      var cms = C[q.id] || [], hs = S.hist.filter(function (x) { return x[3] === q.id; }).concat(q.hist.slice().reverse());
+      body = '<div class="stack tight"><h3 style="font-size:13.5px">Comments</h3>' + (cms.length ? cms.map(function (c) { return '<div class="cmt"><span class="when">' + esc(c.who) + ' · ' + esc(c.at) + '</span><span>' + mentionHtml(c.text) + '</span></div>'; }).join('') : '<p class="muted" style="font-size:12.5px">No comments yet.</p>') +
+        (view === 'assurer' ? '' : '<div class="field"><label for="cmt">Add a comment</label><textarea class="input" id="cmt" rows="3" placeholder="Type @ and a name to tag a colleague"></textarea><div class="row" style="gap:4px">' + mentionables().map(function (p) { return '<button class="chip" type="button" data-mention="' + esc(p) + '">@' + esc(p.split(' ')[0]) + '</button>'; }).join('') + '</div><button class="btn primary sm" type="button" id="cmt-post" style="justify-self:start">Post</button></div>') + '</div>' +
+        '<div class="stack tight"><h3 style="font-size:13.5px">Activity</h3><ul class="hist">' + (hs.length ? hs.map(function (x) { return '<li><span class="when">' + esc(x[0]) + ' · ' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></li>'; }).join('') : '<li><span>No activity yet.</span></li>') + '</ul></div>';
+    }
+    return '<div class="stack" data-pbody="' + which + '"' + (which === ptab ? '' : ' hidden') + '>' + body + '</div>'; }).join('');
+    return '<aside class="card ws-panel stack" id="panel"><div class="row between"><span class="code">' + esc(q.id.replace(/^gap:/, drId + ' · ')) + '</span>' + stSel + '</div><h2 style="font-size:15px">' + esc(q.q) + '</h2>' +
+      '<div class="p-tabs" role="tablist" aria-label="Datapoint details">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === ptab) + '" data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + bodies + '</aside>';
+  }
+  function mentionables() { var p = people().map(function (x) { return x[0]; }); if (p.indexOf('Sarah Collins') < 0) p.push('Sarah Collins'); return p.filter(function (x) { return x !== view; }); }
+  function mentionHtml(t) { var h = esc(t); mentionables().concat([view]).forEach(function (p) { h = h.split('@' + esc(p)).join('<span class="mention">@' + esc(p) + '</span>'); }); return h; }
+
+  function head() {
+    var s = DR.dps.map(qState), ans = s.filter(function (x) { return x.answered; }).length, n = DR.dps.length;
+    var std = STD[stdOf(drId)];
+    document.getElementById('dp-eyebrow').innerHTML = 'Step 4 of 5 · <a href="collect.html">Data collection</a> › ' + stdOf(drId) + ' ' + (std ? std.name : '') + ' · preparer ' + (DR.owner ? esc(DR.owner) : '<span class="badge bad">Unassigned</span>');
+    document.getElementById('dp-title').textContent = 'Disclosure requirement ' + drId.replace(/-/g, '‑') + ' · ' + (info ? info[1] : '');
+    document.getElementById('dp-sub').textContent = 'FY2028 · due ' + DR.due + '. ' + (DR.generic && !n ? 'All ' + (info ? info[2] : '') + ' datapoints are in.' : 'Answer each datapoint below; select one to see its guidance, evidence and activity.');
+    var r = document.getElementById('dp-reqs');
+    r.outerHTML = '<div id="dp-reqs" data-reqs="FR-028,FR-030,FR-032,FR-034,FR-055,FR-075,TR-012' + (stdOf(drId) === 'S4' ? ',FR-044,FR-003' : '') + (stdOf(drId) === 'G1' ? ',FR-045' : '') + (DR.generic ? ',FR-088' : '') + '"></div>';
+    UI.hydrate(document.getElementById('dp-head'));
+    return { ans: ans, n: n };
+  }
+  /* Blank mode: data collection is "in" when the user says so after submitting something here, or after the simulation on Data collection. */
+  function toCalc() {
+    if (!BLANK) return '';
+    if (Store.get('dataIn', false)) return '<a class="btn primary" href="calculations.html">Next: calculation' + icon('arrow', 'sm') + '</a>';
+    var any = SIM.all || Object.keys(Store.get('wsSubmitted', {})).length > 0;
+    return '<button class="btn primary" type="button" id="to-calc"' + (any ? '' : ' disabled title="Submit at least one datapoint first"') + '>Continue to checks' + icon('arrow', 'sm') + '</button>';
+  }
+  function toolbar(p) {
+    var drs = ['E1-5', 'S1-1', 'S4-1', 'G1-4']; if (drs.indexOf(drId) < 0) drs.push(drId);
+    var pct = p.n ? Math.round(p.ans / p.n * 100) : 100;
+    return '<section class="card" style="padding:12px 16px"><div class="tb">' +
+      '<div class="field" style="min-width:170px"><label for="dr-pick">Disclosure requirement</label><select class="select" id="dr-pick">' + drs.map(function (d) { var x = drInfo(d); return '<option value="' + d + '"' + (d === drId ? ' selected' : '') + '>' + d + (x ? ' · ' + x[1] : '') + '</option>'; }).join('') + '</select></div>' +
+      '<div class="prog-l"><span style="font-size:12.5px"><strong id="answered">' + p.ans + '/' + p.n + '</strong> answered questions</span><div class="bar"><span style="width:' + pct + '%"></span></div></div>' +
+      '<div class="field" style="min-width:150px"><label for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
+      '<label class="switch" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>' +
+      '<div class="row" style="gap:6px;align-self:end">' + (UI.hasRole('P') || UI.hasRole('Ap') ? '<a class="btn" href="report.html">' + icon('file', 'sm') + 'Report</a>' : '') + toCalc() + '</div>' +
+      '</div></section>';
+  }
+  /* Who I am here: my role on this disclosure, and the chain preparer → approver (no separate reviewer). */
+  function roleBar() {
+    var me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me; }); });
+    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
+    var can = { As: 'Read-only: values, evidence, basis of reporting and history. Raise a query from the audit trail.', link: 'Read-only, opened from the audit trail.', frozen: 'The section is frozen: nothing here can change.',
+      Ap: 'You approve submitted values or send them back to the preparer. Never your own.', P: 'You prepare ' + drId + ': accept or send back what contributors send, answer the rest, and submit to ' + (DR.approver || 'the approver') + '.',
+      C: 'You answer only the datapoints you were invited to, then send them to ' + (DR.owner || 'the preparer') + '.', '': 'You have no role on ' + drId + '. You can read it.' }[role];
+    var chip = role === 'As' || role === 'R' || role === 'Ap' || role === 'P' || role === 'C' ? UI.roleChip(role, null) : '<span class="state k-' + (role === 'frozen' ? 'frozen">Frozen' : 'none">Read-only') + '</span>';
+    return '<section class="card rolebar" style="padding:12px 16px"><div class="row" style="gap:12px;align-items:center">' + UI.avatar(UI.me()) + '<div class="grow"><div class="row" style="gap:8px"><strong>' + esc(me) + '</strong>' + chip + '</div><p class="muted" style="font-size:12.5px">' + can + '</p></div>' +
+      '<div class="chain">' + [['P', DR.owner || 'Not assigned'], ['Ap', DR.approver]].map(function (x) { return '<span class="row" style="gap:6px">' + UI.avatar(x[1], 'sm') + '<span><small>' + D.ROLE_DEFS[x[0]].name + '</small>' + esc(x[1]) + '</span></span>'; }).join(icon('arrow', 'sm')) + '</div>' +
+      '<button class="btn sm ghost" type="button" data-switch-person>Switch person</button></div></section>';
+  }
+  function banners() {
+    var h = '';
+    if (!DR.owner) h += '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>No preparer for ' + drId + '</strong><p>Assign one on the Disclosures page. Until then ' + DR.backup + ' reviews submitted values.</p></div><a class="btn sm" href="scope.html">Assign a preparer</a></div>';
+    if (!DR.inScope) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Out of scope for FY2028</strong><p>Set on the Disclosures page. Nothing is collected for ' + drId + ' this year.</p></div><a class="btn sm" href="scope.html">Disclosures</a></div>';
+    if (DR.relief) h += '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Transition relief: ' + DR.relief + '</strong><p>' + drId + ' can be left out of the FY2028 statement. Collecting it now is optional and prepares the first year it is required.</p></div></div>';
+    if (DR.restricted) h += '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Restricted access</strong><p>Visible to Compliance, the approver and the assurance provider only. Case records stay in ' + DR.restricted + '; only counts and references are held here.</p></div></div>';
+    if (FROZEN) h += '<div class="banner frozen-card">' + icon('lock') + '<div class="grow"><strong>' + esc((UI.section(pillarKey()) || {}).name || pillarKey()) + ' is frozen</strong><p>Approved and frozen by ' + esc(FROZEN.by) + ' on ' + esc(FROZEN.at) + '. Only the administrator can reopen it, with a reason.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
+    else if (RO_LINK) h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Read-only</strong><p>Opened from the audit trail. Values, evidence and history only.</p></div><a class="btn sm" href="audit.html">Back to the audit trail</a></div>';
+    else if (view === 'assurer') h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Assurance view</strong><p>Read-only access to every datapoint: values, evidence per input, the basis of reporting and the history.</p></div></div>';
+    DR.dps.forEach(function (q) { rows(q).forEach(function (r) {
+      if (r.st === 'returned' && r.who === view) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back to you: ' + esc(q.q) + '</strong><p>' + esc(r.retBy) + ': “' + esc(r.ret) + '”</p></div></div>';
+      if (r.st === 'submitted' && r.ret && view === reviewerOf(r, q)) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back by ' + esc(r.retBy) + ': ' + esc(q.q) + '</strong><p>“' + esc(r.ret) + '” Fix it and submit again, or send it back to ' + esc(r.who) + '.</p></div></div>';
+    }); });
+    return h;
+  }
+  function visible(q) {
+    if (CONLY && !rows(q).some(function (r) { return r.who === view; })) return false;
+    if (flt.st && qState(q).key !== flt.st) return false;
+    if (flt.mine && !rows(q).some(function (r) { return r.who === view || (view === reviewerOf(r, q) && r.st === 'submitted') || (view === DR.approver && r.st === 'reviewed'); })) return false;
+    return true;
+  }
+  function render() {
+    var p = head();
+    var list = DR.dps.map(function (q, i) { return visible(q) ? card(q, i) : ''; }).join('');
+    if (!DR.dps.length) list = '<section class="card empty-state"><span class="ic-box ok">' + icon('check') + '</span><h2>Every datapoint for ' + drId + ' is in</h2><p>Values are in the data check and approval steps.</p><a class="btn" href="collect.html">Back to data collection</a></section>';
+    else if (!list) list = '<section class="card"><p class="muted">No datapoints match the filter.</p></section>';
+    document.getElementById('ws').innerHTML = '<div class="stack">' + toolbar(p) + roleBar() + banners() + '</div><div class="ws" style="margin-top:16px"><div class="stack">' + list + '</div>' + panel() + '</div>';
+    UI.hydrate(document.getElementById('ws'));
+  }
+
+  /* ---------- Actions ---------- */
+  function parse(id) { var i = id.lastIndexOf('|'); return { q: Q(id.slice(0, i)), k: id.slice(i + 1) }; }
+  function setDraft(id, f, v) { var cur = S.rows[id] || {}; var p = parse(id); cur.d = Object.assign({}, draftOf(p.q, p.k), cur.d || {}); cur.d[f] = v; S.rows[id] = cur; save(); }
+  function refresh(id) {
+    var p = parse(id);
+    var c = document.getElementById('cmp-' + id); if (c) c.textContent = 'Completeness ' + completeness(p.q, p.k) + '%';
+    var cv = document.getElementById('conv-' + id); if (cv) cv.textContent = convText(p.q, draftOf(p.q, p.k));
+  }
+  function addEv(id, e, msg) { var p = parse(id), r = row(p.q, p.k); put(p.q, p.k, { ev: r.ev.concat([e]) }); hist(p.q, view, 'Attached ' + e.f + (e.lib ? ' (linked from the library)' : '')); errors[id] = (errors[id] || []).filter(function (x) { return x[0] !== 'ev'; }); render(); UI.toast(msg); }
+  function select(id, tab) { selId = id; if (tab) ptab = tab; if (history.replaceState) history.replaceState(null, '', '?dr=' + encodeURIComponent(drId) + '&dp=' + encodeURIComponent(id)); render(); }
+  function submit(id) {
+    var p = parse(id), q = p.q, k = p.k, e = validate(q, k);
+    errors[id] = e; selId = q.id;
+    if (e.length) { render(); UI.toast('Not submitted: ' + e.length + ' thing' + (e.length > 1 ? 's' : '') + ' to fix.'); return false; }
+    var own = view === reviewerOf(row(q, k), q);   // the preparer's own answer goes straight to the approver
+    var r = row(q, k), d = draftOf(q, k), patch = { st: own ? 'reviewed' : 'submitted', by: view, at: now(), ret: null, retBy: null, rev: own ? view : null, app: null };
+    if (q.kind === 'quant') { patch.v = conv(q, d); patch.m = d.m; patch.mref = d.mref; patch.src = d.src; patch.why = d.why; }
+    put(q, k, patch);
+    var ws = Store.get('wsSubmitted', {}); ws[drId] = (ws[drId] || 0) + 1; Store.set('wsSubmitted', ws);
+    hist(q, view, 'Submitted ' + (r.ent === 'grp' ? '' : ENT[r.ent].short + ': ') + (q.kind === 'quant' ? FMT(conv(q, d), q.dp1) + ' ' + q.unit + ', ' + d.m + (d.mref ? ' (' + d.mref + ')' : '') + (q.units && d.u !== q.unit ? ', entered as ' + d.v + ' ' + d.u : '') : 'the answer'));
+    if (q.gap) { var gs = Store.get('gapState', {}); gs[q.gap] = 'received'; Store.set('gapState', gs); UI.rebuild(); }
+    errors[id] = []; render(); flashRow(id);
+    var to = own ? DR.approver : reviewerOf(row(q, k), q);
+    tellWho([to], (own ? 'To approve: ' : 'Sent to you: ') + drId + ' · ' + q.q.slice(0, 70));
+    UI.toast(own ? 'Submitted for approval. ' + to + ' is notified.' : 'Sent to ' + to + ' (preparer), who accepts it or sends it back.');
+    return true;
+  }
+  function flashRow(id) { setTimeout(function () { var el = document.getElementById('entry-' + id) || document.querySelector('[data-row="' + id + '"]') || document.querySelector('[data-q="' + (id.split('|')[0]) + '"]'); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, 30); }
+  function review(id) { var p = parse(id), r = row(p.q, p.k); put(p.q, p.k, { st: 'reviewed', rev: view, ret: null, retBy: null }); hist(p.q, view, 'Accepted ' + entLabel(r) + ' and submitted it for approval'); tellWho([DR.approver], 'To approve: ' + drId + ' · ' + p.q.q.slice(0, 70)); tellWho([r.by], 'Accepted by ' + view + ': ' + p.q.q.slice(0, 70)); render(); flashRow(id); UI.toast('Submitted. ' + DR.approver + ' is asked to approve.'); }
+  function approve(id) { var p = parse(id), r = row(p.q, p.k); if (r.by === view || r.rev === view) { UI.toast('Nobody approves their own work.'); return; } put(p.q, p.k, { st: 'approved', app: view, excOk: r.exc ? 1 : 0 }); hist(p.q, view, 'Approved ' + entLabel(r) + (r.exc ? ' and accepted the evidence exception' : '')); tellWho([r.rev, r.by], 'Approved by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60)); render(); flashRow(id); var s = qState(p.q); UI.toast(s.app === s.n ? 'Approved. This datapoint is fully approved.' : 'Approved.'); }
+  function askReturn(id) {
+    var p = parse(id), r = row(p.q, p.k), toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who;
+    var to = r.st === 'reviewed' ? (r.rev || r.who) : r.who;
+    UI.openModal({ title: 'Send back', sub: 'Goes to ' + to + (toPrep ? ' (preparer), who fixes it or sends it on to ' + r.who : '') + ' with your comment, by email and as a task.', body: '<div class="field"><label for="ret-why">Comment</label><textarea class="input" id="ret-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ret-ok" data-k="' + esc(id) + '">Send back</button>' });
+  }
+  /* Withdraw (our proposal): only until the next person acts. Contributor: back from the preparer. Preparer: back from the approver. */
+  function withdraw(id) {
+    var p = parse(id), r = row(p.q, p.k), fromApprover = r.st === 'reviewed';
+    var back = fromApprover && r.rev && r.by !== r.rev ? 'submitted' : 'draft';
+    put(p.q, p.k, { st: back, rev: back === 'submitted' ? null : r.rev });
+    hist(p.q, view, 'Withdrew ' + entLabel(r) + (fromApprover ? ' from ' + DR.approver : ' from ' + reviewerOf(r, p.q)));
+    tellWho([fromApprover ? DR.approver : reviewerOf(r, p.q)], view + ' withdrew ' + drId + ' · ' + p.q.q.slice(0, 60) + '. No action needed until it is sent again.');
+    if (fromApprover && r.by !== view) tellWho([r.by], view + ' is reworking ' + p.q.q.slice(0, 60));
+    render(); flashRow(id); UI.toast('Withdrawn. It is back with you; ' + (fromApprover ? DR.approver : reviewerOf(r, p.q)) + ' is told.');
+  }
+  function askReopen(id) { UI.openModal({ title: 'Reopen an approved value', sub: 'It goes back to the preparer as Returned. Not possible once the section is frozen.', body: '<div class="field"><label for="ro-why">Reason</label><textarea class="input" id="ro-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ro-ok" data-k="' + esc(id) + '">Reopen</button>' }); }
+
+  document.addEventListener('change', function (e) {
+    var t = e.target, a;
+    if (t.id === 'view-as') { view = t.value; Store.set('dpView:' + drId, view); errors = {}; render(); return; }
+    if (t.id === 'dr-pick') { location.href = DSB.toB('datapoint.html?dr=' + encodeURIComponent(t.value)); return; }
+    if (t.id === 'flt-st') { flt.st = t.value; Store.set('dpFlt', flt); render(); return; }
+    if (t.id === 'flt-mine') { flt.mine = t.checked; Store.set('dpFlt', flt); render(); return; }
+    if (t.id === 'st-pick') {
+      var q = Q(selId), v = t.value, ids = rows(q).map(function (r) { return rk(q, r.k); });
+      if (v === 'submitted') { var mine = rows(q).filter(editable); if (mine.length) submit(rk(q, mine[0].k)); else render(); return; }
+      if (v === 'reviewed') { rows(q).forEach(function (r) { if (r.st === 'submitted' && view === reviewerOf(r, q)) review(rk(q, r.k)); }); return; }
+      if (v === 'approved') { rows(q).forEach(function (r) { if (r.st === 'reviewed' && view === DR.approver && r.by !== view) approve(rk(q, r.k)); }); return; }
+      if (v === 'returned') { var rr = rows(q).filter(function (r) { return (r.st === 'submitted' && view === reviewerOf(r, q)) || (r.st === 'reviewed' && view === DR.approver); })[0]; if (rr) askReturn(rk(q, rr.k)); render(); return; }
+      UI.toast('The status follows the work: it changes when values are entered, submitted, reviewed or approved.'); render(); return;
+    }
+    if ((a = t.getAttribute && t.getAttribute('data-d'))) { var i = a.lastIndexOf('|'); setDraft(a.slice(0, i), a.slice(i + 1), t.value); if (/\|(m|u)$/.test(a)) render(); else refresh(a.slice(0, i)); return; }
+    if ((a = t.getAttribute && t.getAttribute('data-a'))) { var pa = parse(a); put(pa.q, pa.k, { a: t.value }); refresh(a); return; }
+    if ((a = t.getAttribute && t.getAttribute('data-file')) && t.files.length) {
+      var file = t.files[0];
+      if (!ALLOWED.test(file.name)) { UI.toast('Format not accepted. Use csv, xlsx, pdf, docx, jpg or png.'); return; }
+      if (file.size > 100 * 1024 * 1024) { UI.toast('The file is over 100 MB.'); return; }
+      addEv(a, { f: file.name, by: view, at: D.TENANT.today, hash: 'new' }, file.name + ' attached and virus-scanned.');
+      return;
+    }
+    if (t.id === 'lib-dp' || t.id === 'lib-per') libList();
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target, a;
+    if ((a = t.getAttribute && t.getAttribute('data-d'))) { var i = a.lastIndexOf('|'); setDraft(a.slice(0, i), a.slice(i + 1), t.value); refresh(a.slice(0, i)); return; }
+    if ((a = t.getAttribute && t.getAttribute('data-a'))) { var p = parse(a); S.rows[a] = Object.assign({}, S.rows[a] || {}, { a: t.value }); save(); refresh(a); }
+  });
+  document.addEventListener('click', function (e) {
+    var t, id;
+    if ((t = e.target.closest('#to-calc'))) {
+      Store.set('dataIn', true);
+      UI.log('Data collection', 'Moved on to checks', 'Submitted in the disclosure workspaces: ' + Object.keys(Store.get('wsSubmitted', {})).join(', '));
+      UI.rebuild(); location.href = DSB.toB('review.html'); return;
+    }
+    if ((t = e.target.closest('[data-chg]'))) { select(t.getAttribute('data-chg'), 'guidance'); var sv = document.getElementById('std-ver'); if (sv && sv.scrollIntoView) sv.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if ((t = e.target.closest('[data-sel]'))) { select(t.getAttribute('data-sel')); return; }
+    if ((t = e.target.closest('[data-cmts]'))) { select(t.getAttribute('data-cmts'), 'activity'); var c = document.getElementById('cmt'); if (c) c.focus(); return; }
+    if ((t = e.target.closest('[data-ptab]'))) { ptab = t.getAttribute('data-ptab'); document.querySelectorAll('#panel [data-ptab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-ptab') === ptab)); }); document.querySelectorAll('#panel [data-pbody]').forEach(function (d) { d.hidden = d.getAttribute('data-pbody') !== ptab; }); return; }
+    if ((t = e.target.closest('[data-drill]'))) { id = t.getAttribute('data-drill'); drill[id] = !drill[id]; render(); return; }
+    if ((t = e.target.closest('[data-submit]'))) { submit(t.getAttribute('data-submit')); return; }
+    if ((t = e.target.closest('[data-review]'))) { review(t.getAttribute('data-review')); return; }
+    if ((t = e.target.closest('[data-approve]'))) { approve(t.getAttribute('data-approve')); return; }
+    if ((t = e.target.closest('[data-return]'))) { askReturn(t.getAttribute('data-return')); return; }
+    if ((t = e.target.closest('#ret-ok'))) {
+      var reason = document.getElementById('ret-why').value.trim(); if (!reason) { UI.toast('Give a reason so the contributor knows what to fix.'); return; }
+      var p = parse(t.getAttribute('data-k')), r = row(p.q, p.k);
+      // Approver → preparer (if a contributor's value, it waits with the preparer again); preparer → contributor.
+      var toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who, to = toPrep ? r.rev : r.who;
+      put(p.q, p.k, toPrep ? { st: 'submitted', ret: reason, retBy: view, rev: null } : { st: 'returned', ret: reason, retBy: view, rev: null });
+      hist(p.q, view, 'Sent back ' + entLabel(r) + ' to ' + to + ': ' + reason);
+      tellWho([to], 'Sent back by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60) + ' · “' + reason + '”');
+      UI.closeLayer(); render(); UI.toast(to + ' is notified with your comment.'); return;
+    }
+    if ((t = e.target.closest('[data-withdraw]'))) { withdraw(t.getAttribute('data-withdraw')); return; }
+    if ((t = e.target.closest('[data-reopen]'))) { askReopen(t.getAttribute('data-reopen')); return; }
+    if ((t = e.target.closest('#ro-ok'))) {
+      var why2 = document.getElementById('ro-why').value.trim(); if (!why2) { UI.toast('Give a reason for reopening.'); return; }
+      var po = parse(t.getAttribute('data-k')), ro = row(po.q, po.k), prep = reviewerOf(ro, po.q);
+      put(po.q, po.k, ro.who === prep ? { st: 'returned', ret: why2, retBy: view, app: null, rev: null } : { st: 'submitted', ret: why2, retBy: view, app: null, rev: null });
+      hist(po.q, view, 'Reopened ' + entLabel(ro) + ': ' + why2);
+      tellWho([prep, ro.who], 'Reopened by ' + view + ': ' + drId + ' · ' + po.q.q.slice(0, 60) + ' · “' + why2 + '”');
+      UI.closeLayer(); render(); UI.toast('Reopened. ' + prep + ' is notified.'); return;
+    }
+    if ((t = e.target.closest('[data-ev-sample]'))) {
+      id = t.getAttribute('data-ev-sample'); var ps = parse(id), rr = row(ps.q, ps.k);
+      var lib = LIB.filter(function (x) { return x.dp === drId && x.ent === rr.ent && x.period === 'FY2028'; })[0];
+      if (lib && !rr.ev.some(function (x) { return x.f === lib.f; })) { addEv(id, { f: lib.f, by: lib.by, at: lib.at, hash: lib.hash, lib: 1 }, 'Same file already in the evidence library (hash ' + lib.hash + '). Linked to the existing copy, not stored twice.'); return; }
+      var nm = drId.replace(/\W/g, '') + '_' + rr.k + '_supporting_FY2028.pdf';
+      addEv(id, { f: nm, by: view, at: D.TENANT.today, hash: 'b3e9…44a' }, nm + ' attached and virus-scanned.');
+      return;
+    }
+    if ((t = e.target.closest('[data-ev-lib]'))) {
+      id = t.getAttribute('data-ev-lib');
+      UI.openModal({ eyebrow: 'Evidence library', title: 'Reuse evidence', sub: 'Filter by datapoint and period. Linking keeps one copy and records this datapoint against it.',
+        body: '<div class="form-grid"><div class="field"><label for="lib-dp">Disclosure</label><select class="select" id="lib-dp"><option value="">All</option>' + ['E1-5', 'E1-6', 'S1-1', 'S4-1'].map(function (x) { return '<option' + (x === drId ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div><div class="field"><label for="lib-per">Period</label><select class="select" id="lib-per"><option value="">All</option><option selected>FY2028</option><option>FY2027</option></select></div></div><div class="list" id="lib-list" data-k="' + esc(id) + '" style="margin-top:12px"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button>' });
+      libList(); return;
+    }
+    if ((t = e.target.closest('[data-lib-pick]'))) { var it = LIB[+t.getAttribute('data-lib-pick')]; id = document.getElementById('lib-list').getAttribute('data-k'); UI.closeLayer(); addEv(id, { f: it.f, by: it.by, at: it.at, hash: it.hash, lib: 1 }, it.f + ' linked from the evidence library.'); return; }
+    if ((t = e.target.closest('[data-ev-link]'))) { id = t.getAttribute('data-ev-link'); UI.openModal({ title: 'Add a reference', sub: 'For evidence held in another system, for example a supplier portal or a system of record.', body: '<div class="field"><label for="lnk">Link or reference</label><input class="input" id="lnk" data-autofocus value="https://supplier-portal.example/statements/2028"></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="lnk-ok" data-k="' + esc(id) + '">Add</button>' }); return; }
+    if ((t = e.target.closest('#lnk-ok'))) { var v = document.getElementById('lnk').value.trim(); if (!v) { UI.toast('Enter a link or reference.'); return; } id = t.getAttribute('data-k'); UI.closeLayer(); addEv(id, { f: v, by: view, at: D.TENANT.today, link: 1 }, 'Reference added.'); return; }
+    if ((t = e.target.closest('[data-ev-exc]'))) { id = t.getAttribute('data-ev-exc'); UI.openModal({ title: 'Request an exception', sub: 'The approver decides. Without evidence, the value can only be approved with an accepted exception.', body: '<div class="field"><label for="exc">Why there is no evidence</label><textarea class="input" id="exc" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="exc-ok" data-k="' + esc(id) + '">Request exception</button>' }); return; }
+    if ((t = e.target.closest('#exc-ok'))) { var why = document.getElementById('exc').value.trim(); if (!why) { UI.toast('Give a reason for the exception.'); return; } id = t.getAttribute('data-k'); var px = parse(id); UI.closeLayer(); put(px.q, px.k, { exc: why }); hist(px.q, view, 'Requested an evidence exception: ' + why); errors[id] = []; render(); UI.toast('Exception requested. ' + DR.approver + ' decides when approving.'); return; }
+    if ((t = e.target.closest('[data-ev-hist]'))) {
+      var pp = t.getAttribute('data-ev-hist').split('|'), ph = parse(pp[0] + '|' + pp[1]), rh = row(ph.q, ph.k);
+      UI.openDrawer({ eyebrow: 'Evidence history', title: pp[2], sub: drId + ' · ' + entLabel(rh) + ' · FY2028',
+        body: '<ol class="hist"><li><span class="when">Uploaded</span><span>Virus scan passed; file hash recorded</span></li><li><span class="when">Linked</span><span>To ' + esc(ph.q.q) + ', ' + esc(entLabel(rh)) + '</span></li>' + (rh.st === 'approved' ? '<li><span class="when">Approved</span><span>With the value, by ' + esc(rh.app || DR.approver) + '</span></li>' : '') + '<li><span class="when">Retention</span><span>Kept under the workspace retention policy, then deleted unless a legal hold is set</span></li></ol><p class="muted" style="font-size:12.5px">The file is in the evidence library with this datapoint, the uploader and the approver.</p>',
+        foot: '<a class="btn" href="evidence.html">Evidence library</a><button class="btn primary" type="button" data-close>Close</button>' });
+      return;
+    }
+    if ((t = e.target.closest('#ai-suggest'))) {
+      var n = 0, src = [];
+      DR.dps.forEach(function (q) { rows(q).forEach(function (r) {
+        if (!editable(r)) return;
+        if (q.kind === 'qual' && q.aiText && !String(r.a || '').trim()) { put(q, r.k, { a: q.aiText, ai: 'draft', aiSrc: DR.ai }); n++; src.push(DR.ai); }
+        if (q.kind === 'quant' && q.ai && q.ai[r.k] && !draftOf(q, r.k).v) { setDraft(rk(q, r.k), 'v', q.ai[r.k].v); setDraft(rk(q, r.k), 'u', q.ai[r.k].u); put(q, r.k, { ai: 'draft', aiSrc: q.ai[r.k].src }); n++; src.push(q.ai[r.k].src); }
+      }); });
+      if (!n) { UI.toast('Nothing to suggest for the datapoints you can answer as ' + (view === 'assurer' ? 'the assurance provider' : view) + '.'); return; }
+      UI.log('Data collection', 'AI suggested ' + n + ' answer' + (n > 1 ? 's' : '') + ' for ' + drId, 'From ' + src.filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + '. Waiting for a person to confirm', 'Circolis AI');
+      render(); UI.toast('AI suggested ' + n + ' answer' + (n > 1 ? 's' : '') + '. Check and confirm each one; nothing is submitted until you do.');
+      return;
+    }
+    if ((t = e.target.closest('[data-ai-accept]'))) { id = t.getAttribute('data-ai-accept'); var pa = parse(id); put(pa.q, pa.k, { ai: 'accepted', aiBy: view }); hist(pa.q, view, 'Confirmed the AI suggestion (source: ' + (row(pa.q, pa.k).aiSrc || '') + ')'); errors[id] = []; render(); UI.toast('Confirmed. It still needs review and approval.'); return; }
+    if ((t = e.target.closest('[data-ai-sum]'))) { id = t.getAttribute('data-ai-sum'); var ps2 = parse(id); put(ps2.q, ps2.k, { aiS: 'draft' }); hist(ps2.q, 'Circolis AI', 'Counted cases from ' + ps2.q.aiSum + ' (totals only, no personal data)'); render(); return; }
+    if ((t = e.target.closest('[data-ai-sum-ok]'))) { id = t.getAttribute('data-ai-sum-ok'); var ps3 = parse(id); put(ps3.q, ps3.k, { aiS: 'accepted' }); setDraft(id, 'v', '0'); setDraft(id, 'm', 'actual'); hist(ps3.q, view, 'Used the AI count: 0 confirmed incidents'); render(); UI.toast('Count copied into the form. Add the system-of-record reference and submit.'); return; }
+    if ((t = e.target.closest('[data-mention]'))) { var box = document.getElementById('cmt'); if (box) { box.value += (box.value && !/\s$/.test(box.value) ? ' ' : '') + '@' + t.getAttribute('data-mention') + ' '; box.focus(); } return; }
+    if ((t = e.target.closest('#cmt-post'))) {
+      var txt = document.getElementById('cmt').value.trim(); if (!txt) { UI.toast('Write a comment first.'); return; }
+      var tagged = mentionables().filter(function (p) { return txt.indexOf('@' + p) >= 0; });
+      C[selId] = (C[selId] || []).concat([{ who: view, at: now(), text: txt }]); Store.set('dpc' + NS + drId, C);
+      hist(Q(selId), view, 'Commented' + (tagged.length ? ' and tagged ' + tagged.join(', ') : ''));
+      render(); UI.toast('Comment posted.' + (tagged.length ? ' ' + tagged.join(' and ') + ' notified.' : ''));
+      return;
+    }
+  });
+  function libList() {
+    var box = document.getElementById('lib-list'); if (!box) return;
+    var fdp = document.getElementById('lib-dp').value, fper = document.getElementById('lib-per').value;
+    var hits = LIB.map(function (x, i) { return [x, i]; }).filter(function (p) { return (!fdp || p[0].dp === fdp) && (!fper || p[0].period === fper); });
+    box.innerHTML = hits.length ? hits.map(function (p) { var x = p[0]; return '<div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>' + esc(x.f) + '</strong><p>' + x.dp + ' · ' + x.period + ' · ' + x.type + ' · uploaded by ' + esc(x.by) + ', ' + x.at + '</p></div><button class="btn sm" type="button" data-lib-pick="' + p[1] + '">Link</button></div>'; }).join('') : '<p class="muted">No evidence matches these filters.</p>';
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

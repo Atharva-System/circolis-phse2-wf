@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Circolis · CSRD reporting</title>
+<!-- Design B landing (3 Dec 2026): a marketing page whose only action is sign-in. Two ways in:
+     a company workspace (each person lands on what their roles allow) and the Circolis platform console
+     (Circolis staff: the list of customer companies). The earlier demo guide moved to guide-b.html. -->
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style>
+body.ds-b[data-page="landing"] { margin: 0; font-family: var(--font); color: var(--b-text); overflow-x: hidden; }
+body.ds-b[data-page="landing"] .lp-wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+/* ---------- Header ---------- */
+.lp-top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--b-page) 82%, transparent); -webkit-backdrop-filter: saturate(1.3) blur(14px); backdrop-filter: saturate(1.3) blur(14px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+.lp-top.scrolled { border-bottom-color: var(--b-bd); }
+.lp-top .lp-wrap { display: flex; align-items: center; gap: 28px; height: 68px; }
+.lp-top .brand { text-decoration: none; }
+body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
+.lp-links { display: flex; gap: 26px; margin-left: 12px; }
+.lp-links a { color: var(--b-sub); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color .2s; }
+.lp-links a:hover { color: var(--b-ink); }
+.lp-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.lp-right .b-theme { margin: 0; }
+.lp-proto { font: 500 11px/1 var(--b-mono); color: var(--b-faint); border: 1px solid var(--b-bd); border-radius: 999px; padding: 6px 10px; letter-spacing: .02em; }
+
+/* ---------- Hero ---------- */
+.lp-hero { position: relative; padding: 72px 0 88px; }
+.lp-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--b-line) 1px, transparent 1px), linear-gradient(90deg, var(--b-line) 1px, transparent 1px);
+  background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 30% 35%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 30% 35%, #000 20%, transparent 75%); }
+.lp-hero .lp-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 72px; align-items: start; }
+.lp-eyebrow { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--b-mono); color: var(--b-sub); letter-spacing: .04em; }
+.lp-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--b-green); box-shadow: 0 0 0 0 rgba(47, 122, 82, .5); animation: lp-pulse 2.4s var(--b-ease) infinite; }
+@keyframes lp-pulse { 0% { box-shadow: 0 0 0 0 rgba(47, 122, 82, .45); } 70%, 100% { box-shadow: 0 0 0 9px rgba(47, 122, 82, 0); } }
+.lp-h1 { margin: 22px 0 0; font-size: clamp(40px, 5.6vw, 72px); line-height: 1.02; font-weight: 600; letter-spacing: -.045em; color: var(--b-ink); max-width: 13ch; }
+.lp-h1 .w { display: inline-block; opacity: 0; transform: translateY(18px); filter: blur(6px); animation: lp-word .9s var(--b-ease) forwards; animation-delay: calc(var(--i) * 70ms + 80ms); }
+.lp-h1 .soft { color: var(--b-faint); }
+@keyframes lp-word { to { opacity: 1; transform: none; filter: none; } }
+.lp-lead { margin: 26px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--b-sub); opacity: 0; animation: lp-fade .8s var(--b-ease) .7s forwards; }
+@keyframes lp-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lp-facts { display: flex; gap: 0; margin-top: 44px; border-top: 1px solid var(--b-bd); max-width: 560px; opacity: 0; animation: lp-fade .8s var(--b-ease) .9s forwards; }
+.lp-facts > div { flex: 1; padding: 16px 18px 0 0; }
+.lp-facts > div + div { padding-left: 18px; border-left: 1px solid var(--b-line); }
+.lp-facts strong { display: block; font: 500 28px/1.1 var(--b-mono); color: var(--b-ink); letter-spacing: -.02em; }
+.lp-facts span { display: block; margin-top: 6px; font-size: 12.5px; color: var(--b-faint); }
+
+/* ---------- Sign-in card ---------- */
+.lp-card { position: relative; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 18px; padding: 28px; display: grid; gap: 18px; opacity: 0; animation: lp-card .9s var(--b-ease) .25s forwards; }
+@keyframes lp-card { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.lp-card h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--b-ink); }
+.lp-card .hint { margin: 4px 0 0; font-size: 13px; color: var(--b-faint); }
+.lp-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--b-bd-2); border-radius: 10px; }
+.lp-seg button { position: relative; z-index: 1; font: 500 13px/1 var(--font); color: var(--b-sub); background: none; border: 0; padding: 10px 8px; border-radius: 7px; cursor: pointer; transition: color .25s; }
+.lp-seg button[aria-pressed="true"] { color: var(--b-on-ink); }
+.lp-seg .ind { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px; background: var(--b-ink); transition: transform .45s var(--b-ease); }
+.lp-seg[data-mode="platform"] .ind { transform: translateX(100%); }
+.lp-form { display: grid; gap: 14px; }
+.lp-form[hidden] { display: none; }
+.lp-form.in { animation: lp-fade .45s var(--b-ease); }
+.lp-f { display: grid; gap: 6px; }
+.lp-f label { font-size: 12.5px; font-weight: 500; color: var(--b-sub); }
+.lp-f input { font: 400 14px/1.2 var(--font); color: var(--b-ink); background: transparent; border: 1px solid var(--b-bd-2); border-radius: 9px; padding: 12px 13px; transition: border-color .2s, box-shadow .2s; }
+.lp-f input:focus { outline: none; border-color: var(--b-ink); box-shadow: 0 0 0 3px rgba(var(--b-a), .08); }
+.lp-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 14px/1 var(--font); color: var(--b-on-ink); background: var(--b-green); border: 0; border-radius: 9px; padding: 14px; cursor: pointer; transition: background .2s; }
+.lp-go:hover { background: var(--b-green-h); }
+.lp-go svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--b-ease); }
+.lp-go:hover svg { transform: translateX(3px); }
+.lp-go.busy { pointer-events: none; }
+.lp-go.busy svg { animation: lp-spin .8s linear infinite; }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+.lp-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.lp-row a { color: var(--b-sub); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+.lp-row a:hover { color: var(--b-ink); }
+.lp-who { border-top: 1px solid var(--b-line); padding-top: 16px; display: grid; gap: 10px; }
+.lp-who .l { display: flex; justify-content: space-between; font: 500 11px/1 var(--b-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--b-faint); }
+.lp-people { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lp-p { display: flex; align-items: center; gap: 9px; min-width: 0; text-align: left; font: inherit; background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 8px 9px; cursor: pointer; transition: border-color .2s, background .2s; }
+.lp-p:hover { background: var(--b-hover); border-color: var(--b-bd-2); }
+.lp-p[aria-pressed="true"] { border-color: var(--b-ink); background: var(--b-hover); }
+.lp-p .avatar { flex: none; }
+.lp-p span.t { min-width: 0; display: grid; gap: 2px; }
+.lp-p strong { font-size: 12.5px; font-weight: 600; color: var(--b-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-p small { font-size: 11px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-plat { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--b-bd); border-radius: 10px; font-size: 12.5px; color: var(--b-sub); line-height: 1.5; }
+.lp-plat .mk { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--b-ink); color: var(--b-on-ink); display: grid; place-items: center; font: 600 12px/1 var(--b-mono); }
+.lp-plat strong { color: var(--b-ink); font-weight: 600; display: block; }
+
+/* ---------- Trace (one figure, followed back to its invoice) ---------- */
+.lp-sec { padding: 96px 0; border-top: 1px solid var(--b-bd); }
+.lp-sh { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; margin-bottom: 48px; align-items: baseline; }
+.lp-sh .no { font: 500 12px/1 var(--b-mono); color: var(--b-faint); letter-spacing: .05em; }
+.lp-sh h2 { margin: 0; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; color: var(--b-ink); max-width: 22ch; }
+.lp-trace { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--b-bd); border-radius: 18px; background: var(--b-panel); overflow: hidden; }
+.lp-node { position: relative; padding: 24px 22px 26px; display: grid; gap: 10px; align-content: start; opacity: .25; transform: translateY(6px); transition: opacity .7s var(--b-ease), transform .7s var(--b-ease); transition-delay: calc(var(--i) * 260ms); }
+.lp-node + .lp-node { border-left: 1px solid var(--b-line); }
+.lp-trace.in .lp-node { opacity: 1; transform: none; }
+.lp-node .k { font: 500 11px/1 var(--b-mono); color: var(--b-faint); letter-spacing: .05em; text-transform: uppercase; }
+.lp-node .v { font: 500 26px/1.1 var(--b-mono); color: var(--b-ink); letter-spacing: -.02em; }
+.lp-node .v small { font-size: 13px; color: var(--b-faint); margin-left: 4px; letter-spacing: 0; }
+.lp-node p { margin: 0; font-size: 12.5px; color: var(--b-sub); line-height: 1.5; }
+.lp-node .dot { position: absolute; top: 26px; right: -5px; z-index: 2; width: 9px; height: 9px; border-radius: 50%; background: var(--b-panel); border: 1.5px solid var(--b-bd-2); transition: border-color .4s, background .4s; transition-delay: calc(var(--i) * 260ms + 200ms); }
+.lp-trace.in .lp-node .dot { border-color: var(--b-green); background: var(--b-green); }
+.lp-node:last-child .dot { display: none; }
+.lp-node.end { background: var(--b-head); }
+.lp-node.end .v { color: var(--b-green); }
+.lp-trace .flow { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--b-track); }
+.lp-trace .flow::after { content: ""; position: absolute; inset: 0; background: var(--b-ink); transform-origin: left; transform: scaleX(0); transition: transform 1.6s var(--b-ease) .2s; }
+.lp-trace.in .flow::after { transform: scaleX(1); }
+.lp-cap { margin-top: 14px; font: 400 11.5px/1.4 var(--b-mono); color: var(--b-faint); }
+
+/* ---------- Five steps ---------- */
+.lp-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; counter-reset: s; }
+.lp-steps li { counter-increment: s; position: relative; padding: 26px 22px 0 0; display: grid; gap: 10px; align-content: start; }
+.lp-steps li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--b-bd-2); transform-origin: left; transform: scaleX(0); transition: transform .9s var(--b-ease); transition-delay: calc(var(--i) * 140ms); }
+.lp-steps li::after { content: counter(s, decimal-leading-zero); position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--b-page); border: 1.5px solid var(--b-ink); font-size: 0; transform: scale(0); transition: transform .5s var(--b-ease); transition-delay: calc(var(--i) * 140ms + 300ms); }
+.lp-steps.in li::before { transform: scaleX(1); }
+.lp-steps.in li::after { transform: scale(1); }
+.lp-steps .n { font: 500 12px/1 var(--b-mono); color: var(--b-faint); }
+.lp-steps h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.015em; color: var(--b-ink); }
+.lp-steps p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--b-sub); max-width: 26ch; }
+
+/* ---------- Roles ---------- */
+.lp-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--b-bd); }
+.lp-role { padding: 24px 24px 26px 0; border-bottom: 1px solid var(--b-line); display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 14px; align-content: start; }
+.lp-role:nth-child(3n+2), .lp-role:nth-child(3n) { padding-left: 24px; border-left: 1px solid var(--b-line); }
+.lp-role .ic { grid-row: 1 / 3; width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--b-bd); display: grid; place-items: center; color: var(--b-ink); }
+.lp-role .ic svg { width: 16px; height: 16px; }
+.lp-role strong { font-size: 15px; font-weight: 600; color: var(--b-ink); }
+.lp-role p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--b-sub); }
+
+/* ---------- Closing band and footer ---------- */
+.lp-end { padding: 88px 0; border-top: 1px solid var(--b-bd); }
+.lp-end .lp-wrap { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.lp-end h2 { margin: 0; font-size: clamp(30px, 4vw, 52px); line-height: 1.05; font-weight: 600; letter-spacing: -.04em; color: var(--b-ink); max-width: 16ch; }
+.lp-end .lp-go { padding: 15px 22px; }
+.lp-foot { border-top: 1px solid var(--b-bd); padding: 22px 0 32px; }
+.lp-foot .lp-wrap { display: flex; gap: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 12.5px; color: var(--b-faint); }
+.lp-foot a { color: var(--b-sub); text-decoration: none; }
+.lp-foot a:hover { color: var(--b-ink); }
+.lp-foot nav { display: flex; gap: 20px; }
+
+[data-lp-reveal] { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--b-ease), transform .8s var(--b-ease); }
+[data-lp-reveal].in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-h1 .w, .lp-lead, .lp-facts, .lp-card { animation: none; opacity: 1; transform: none; filter: none; }
+  [data-lp-reveal], .lp-node { opacity: 1; transform: none; transition: none; }
+}
+@media (max-width: 1080px) {
+  .lp-hero .lp-wrap { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .lp-card { max-width: 520px; }
+  .lp-trace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-node + .lp-node { border-left: 0; }
+  .lp-node { border-top: 1px solid var(--b-line); }
+  .lp-node:nth-child(2n) { border-left: 1px solid var(--b-line); }
+  .lp-node:first-child, .lp-node:nth-child(2) { border-top: 0; }
+  .lp-node .dot { display: none; }
+  .lp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; }
+  .lp-sh { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+@media (max-width: 720px) {
+  body.ds-b[data-page="landing"] .lp-wrap { padding: 0 16px; }
+  .lp-links, .lp-proto { display: none; }
+  .lp-hero { padding: 40px 0 64px; }
+  .lp-card { padding: 20px; }
+  .lp-people { grid-template-columns: minmax(0, 1fr); }
+  .lp-trace { grid-template-columns: minmax(0, 1fr); }
+  .lp-node:nth-child(2n) { border-left: 0; }
+  .lp-node:nth-child(2) { border-top: 1px solid var(--b-line); }
+  .lp-steps { grid-template-columns: minmax(0, 1fr); }
+  .lp-roles { grid-template-columns: minmax(0, 1fr); }
+  .lp-role, .lp-role:nth-child(3n+2), .lp-role:nth-child(3n) { padding-left: 0; border-left: 0; }
+  .lp-sec { padding: 64px 0; }
+  .lp-facts strong { font-size: 22px; }
+}
+</style>
+</head>
+<body data-page="landing" class="ds-b">
+
+<header class="lp-top" id="lp-top">
+  <div class="lp-wrap">
+    <a class="brand" href="index.html"><span class="brand-mark"><span></span></span><span class="brand-name">circolis</span></a>
+    <nav class="lp-links" aria-label="Page">
+      <a href="#trace">Traceability</a>
+      <a href="#steps">How it works</a>
+      <a href="#roles">Roles</a>
+    </nav>
+    <div class="lp-right" data-b-controls>
+      <span class="lp-proto">Prototype · dummy data</span>
+    </div>
+  </div>
+</header>
+
+<section class="lp-hero">
+  <div class="lp-wrap">
+    <div>
+      <span class="lp-eyebrow"><i></i>CSRD · ESRS · Article 40a</span>
+      <h1 class="lp-h1" id="lp-h1">Sustainability reporting you can <span class="soft">trace.</span></h1>
+      <p class="lp-lead">From the first invoice to the signed statement, in one workspace. Every figure keeps its source, its owner and its approval.</p>
+      <div class="lp-facts">
+        <div><strong>5</strong><span>steps, in order</span></div>
+        <div><strong>12</strong><span>ESRS standards</span></div>
+        <div><strong>1</strong><span>trail for every figure</span></div>
+      </div>
+    </div>
+
+    <div class="lp-card" id="signin">
+      <div>
+        <h2>Sign in</h2>
+        <p class="hint" id="lp-hint">Use your work email.</p>
+      </div>
+      <div class="lp-seg" id="lp-seg" data-mode="tenant" role="group" aria-label="Where to sign in">
+        <span class="ind" aria-hidden="true"></span>
+        <button type="button" data-mode="tenant" aria-pressed="true">Company workspace</button>
+        <button type="button" data-mode="platform" aria-pressed="false">Circolis platform</button>
+      </div>
+
+      <!-- Company workspace: the email decides the person; their roles decide what they see -->
+      <form class="lp-form" id="f-tenant" autocomplete="off">
+        <div class="lp-f"><label for="t-em">Work email</label><input id="t-em" type="email" value="james.okafor@kestrel-demo.co.uk"></div>
+        <div class="lp-f"><label for="t-pw">Password</label><input id="t-pw" type="password" value="demo-password"></div>
+        <button class="lp-go" type="submit"><span>Sign in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="lp-row"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="signin.html">Company sign-in (SSO)</a></div>
+        <div class="lp-who">
+          <div class="l"><span>Demo · sign in as</span><span id="lp-org"></span></div>
+          <div class="lp-people" id="lp-people"></div>
+        </div>
+      </form>
+
+      <!-- Circolis platform: Circolis staff, who create and manage customer companies -->
+      <form class="lp-form" id="f-platform" autocomplete="off" hidden>
+        <div class="lp-f"><label for="p-em">Circolis email</label><input id="p-em" type="email" value="platform@circolis.io"></div>
+        <div class="lp-f"><label for="p-pw">Password</label><input id="p-pw" type="password" value="demo-password"></div>
+        <button class="lp-go" type="submit"><span>Sign in to the console</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="lp-plat"><span class="mk">C</span><span><strong>Circolis staff only</strong>Create customer companies and invite each company’s administrator.</span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="trace">
+  <div class="lp-wrap">
+    <div class="lp-sh" data-lp-reveal><span class="no">01 · Traceability</span><h2>Any figure in the report opens back to the invoice it came from.</h2></div>
+    <div class="lp-trace" id="lp-trace">
+      <div class="lp-node" style="--i:0"><span class="k">Source</span><div class="v">284,000<small>kWh</small></div><p>Q3 2028 electricity invoice, London HQ. Read by AI, checked by a person.</p><span class="dot"></span></div>
+      <div class="lp-node" style="--i:1"><span class="k">Calculation</span><div class="v">142.0<small>t</small></div><p>London HQ, market-based method, residual-mix factor.</p><span class="dot"></span></div>
+      <div class="lp-node" style="--i:2"><span class="k">Entity</span><div class="v">214<small>t</small></div><p>Kestrel UK Broking Ltd, nine sites.</p><span class="dot"></span></div>
+      <div class="lp-node" style="--i:3"><span class="k">Group</span><div class="v">418<small>tCO₂e</small></div><p>Five entities, financial control. Approved.</p><span class="dot"></span></div>
+      <div class="lp-node end" style="--i:4"><span class="k">Statement</span><div class="v">E1-6</div><p>Scope 2, market-based, in the sustainability statement.</p></div>
+      <span class="flow" aria-hidden="true"></span>
+    </div>
+    <p class="lp-cap">Example · Kestrel Insurance Group, reporting year 2028 · dummy data</p>
+  </div>
+</section>
+
+<section class="lp-sec" id="steps">
+  <div class="lp-wrap">
+    <div class="lp-sh" data-lp-reveal><span class="no">02 · How it works</span><h2>Five steps. Each one fills in the next.</h2></div>
+    <ol class="lp-steps" id="lp-steps">
+      <li style="--i:0"><span class="n">01</span><h3>Organisation</h3><p>Entities, people and the reporting calendar.</p></li>
+      <li style="--i:1"><span class="n">02</span><h3>Double materiality</h3><p>Impacts, risks and opportunities, approved for the year.</p></li>
+      <li style="--i:2"><span class="n">03</span><h3>Disclosures and owners</h3><p>Material topics switch on what to report, and who owns it.</p></li>
+      <li style="--i:3"><span class="n">04</span><h3>Data collection</h3><p>Each datapoint answered with evidence, checked and approved.</p></li>
+      <li style="--i:4"><span class="n">05</span><h3>Report</h3><p>Drafted, reviewed, approved and exported.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="lp-sec" id="roles">
+  <div class="lp-wrap">
+    <div class="lp-sh" data-lp-reveal><span class="no">03 · Roles</span><h2>Everyone sees their own part, and nothing more.</h2></div>
+    <div class="lp-roles" id="lp-roles" data-lp-reveal></div>
+  </div>
+</section>
+
+<section class="lp-end">
+  <div class="lp-wrap">
+    <h2 data-lp-reveal>Your report, from source to signature.</h2>
+    <a class="lp-go" href="#signin" data-lp-reveal><span>Sign in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<footer class="lp-foot">
+  <div class="lp-wrap">
+    <span>© Circolis · Prototype with dummy data</span>
+    <nav aria-label="Prototype"><a href="guide-b.html">Prototype guide</a><a href="notes.html">Dates and decisions</a></nav>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script>
+(function () {
+  var UI = window.UI, D = UI.D, S = UI.Store, esc = UI.esc;
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Headline: words rise in one by one */
+  var h1 = document.getElementById('lp-h1'), i = 0;
+  (function wrap(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+      if (n.nodeType === 3) {
+        var f = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (w) { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(w)); return; } var s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = w; f.appendChild(s); });
+        n.parentNode.replaceChild(f, n);
+      } else if (n.nodeType === 1) wrap(n);
+    });
+  })(h1);
+
+  /* Who can sign in (demo): one person per role, from the shared people list */
+  var LABEL = { Ad: 'Company administrator', P: 'Preparer', Ap: 'Approver', C: 'Contributor', R: 'Reviewer', As: 'External assurance' };
+  var PICK = ['james', 'sarah', 'daniel', 'tom', 'eva', 'catherine'];
+  function roleText(p) { return UI.rolesOf(p).map(function (r) { return LABEL[r.r]; }).join(' · '); }
+  document.getElementById('lp-org').textContent = D.TENANT.short;
+  var em = document.getElementById('t-em');
+  function paintPeople() {
+    var cur = em.value.trim().toLowerCase();
+    document.getElementById('lp-people').innerHTML = PICK.map(function (id) {
+      var p = UI.person(id);
+      return '<button type="button" class="lp-p" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(p.name) + '</strong><small>' + esc(roleText(p)) + '</small></span></button>';
+    }).join('');
+  }
+  paintPeople();
+  document.getElementById('lp-people').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-who]'); if (!b) return;
+    em.value = UI.person(b.getAttribute('data-who')).email; paintPeople();
+  });
+  em.addEventListener('input', paintPeople);
+
+  /* Company workspace or Circolis platform */
+  var seg = document.getElementById('lp-seg');
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]'); if (!b || b === seg) return;
+    var m = b.getAttribute('data-mode');
+    seg.setAttribute('data-mode', m);
+    seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    ['tenant', 'platform'].forEach(function (k) { var f = document.getElementById('f-' + k); f.hidden = k !== m; if (k === m) { f.classList.remove('in'); void f.offsetWidth; f.classList.add('in'); } });
+    document.getElementById('lp-hint').textContent = m === 'tenant' ? 'Use your work email.' : 'For the Circolis team.';
+  });
+
+  function busy(form) { var b = form.querySelector('.lp-go'); b.classList.add('busy'); b.querySelector('span').textContent = 'Signing in…'; b.querySelector('svg').innerHTML = '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>'; }
+  var WAIT = navigator.webdriver ? 30 : 650;
+
+  /* Company sign-in: the example workspace (reporting year 2028 in progress); each person lands where their roles start */
+  document.getElementById('f-tenant').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = em.value.trim().toLowerCase(), p = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === v; })[0];
+    if (!p) { UI.toast('No Circolis workspace for that email. Pick a person below.'); return; }
+    busy(this);
+    S.reset();
+    S.set('demoMode', 'example');
+    [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { S.set(kv[0], kv[1]); });
+    S.set('me', p.id);
+    UI.log('Platform', 'Signed in', 'Work email and password · ' + roleText(p), p.name);
+    setTimeout(function () { location.href = DSB.toB(UI.landing(p)); }, WAIT);
+  });
+
+  /* Platform sign-in: the Circolis console, a separate app with the list of customer companies */
+  document.getElementById('f-platform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!/@circolis\.(io|co\.uk|com)$/i.test(document.getElementById('p-em').value.trim())) { UI.toast('The console is for Circolis staff. Use a Circolis email.'); return; }
+    busy(this);
+    S.reset();
+    setTimeout(function () { location.href = 'circolis-admin-b.html'; }, WAIT);
+  });
+
+  /* Roles, from the shared role definitions */
+  var RIC = { Ad: 'key', P: 'edit', Ap: 'check', C: 'upload', R: 'eye', As: 'shield' };
+  document.getElementById('lp-roles').innerHTML = ['Ad', 'P', 'Ap', 'C', 'R', 'As'].map(function (k) {
+    var d = D.ROLE_DEFS[k]; if (!d) return '';
+    return '<div class="lp-role"><span class="ic">' + UI.icon(RIC[k] || d.icon || 'user') + '</span><strong>' + esc(LABEL[k]) + '</strong><p>' + esc((d.does || [])[0] || '') + '</p></div>';
+  }).join('');
+
+  /* Header line once the page scrolls; sections draw in as they arrive */
+  var top = document.getElementById('lp-top');
+  function onScroll() { top.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  var targets = [].slice.call(document.querySelectorAll('[data-lp-reveal], #lp-trace, #lp-steps'));
+  if (RM || !('IntersectionObserver' in window)) targets.forEach(function (t) { t.classList.add('in'); });
+  else {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: .18, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+  document.querySelector('.lp-end a[href="#signin"]').addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); setTimeout(function () { em.focus({ preventScroll: true }); }, 500); });
+})();
+</script>
+</body>
+</html>

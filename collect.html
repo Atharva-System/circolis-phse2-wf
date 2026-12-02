@@ -15,7 +15,19 @@
   .prog strong.big { font-size: 22px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
   /* Counters split by ESRS 2, Environment, Social, Governance (Flavia, 25 Nov 2026) */
   .pillars { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .pillars > div { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); min-width: 0; }
+  .pillars > button { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); min-width: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .pillars > button:hover { border-color: var(--line-strong); }
+  .pillars > button[aria-selected="true"] { background: var(--surface); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+  .pillars .label .ic { width: 13px; height: 13px; vertical-align: -2px; }
+  .viewbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .fbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 0 20px 12px; }
+  .fbar .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  .seg { display: inline-flex; gap: 4px; }
+  .tbl tr.grp td { background: var(--surface-2); font-weight: 600; font-size: 12.5px; color: var(--ink-strong); }
+  .tbl tr.sub-h td { font-weight: 600; font-size: 12.5px; padding-top: 14px; border-bottom-color: var(--line); }
+  .dpid { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--muted); margin-right: 4px; }
+  .tbl td.type { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .select.sm { padding: 4px 28px 4px 8px; font-size: 12.5px; height: auto; }
   .pillars .pv { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .pillars .pv strong { font-size: 18px; font-weight: 600; color: var(--ink-strong); }
   .pillars .bar { height: 6px; }
@@ -29,6 +41,12 @@
   .found { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid var(--ai); background: var(--surface); border-radius: 8px; font-size: 12.5px; }
   .found strong { color: var(--ink-strong); }
   .found .src { grid-column: 1 / -1; color: var(--muted); }
+  /* Role-wise (30 Nov 2026) */
+  .whoami small { line-height: 1.2; }
+  .prop-tag { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 1px 6px; }
+  .tbl tr.more-row td { text-align: center; padding: 6px; background: var(--surface-2); }
+  #inv-who .chip, #inv-dr .chip { gap: 6px; padding: 3px 10px 3px 3px; }
+  #inv-dr .chip { padding: 4px 10px; }
 </style>
 </head>
 <body data-page="collect">
@@ -43,78 +61,42 @@
         <div class="titles">
           <div class="eyebrow">Step 4 of 5 · Due 28 Feb 2029</div>
           <h1>Data collection</h1>
-          <p class="sub">Owners and contributors answer each datapoint with evidence; checks and approval follow, datapoint by datapoint.</p>
+          <p class="sub">Each section, disclosure and datapoint, for your role: preparer, approver or contributor.</p>
           <div data-reqs="FR-028,FR-088,FR-044,FR-045,FR-075,FR-030,FR-012"></div>
         </div>
         <div class="row" id="sub-pages"><a class="btn" href="review.html" id="go-checks" data-icon="flag">Checks</a><a class="btn" href="approvals.html" id="go-approvals" data-icon="check">Approvals</a></div>
       </div>
 
+      <div id="sim"></div>
+
+      <!-- Sections kept apart: ESRS 2, Environment, Social, Governance (Flavia, 30 Nov 2026) -->
       <section class="card">
-        <div class="prog" id="prog"></div>
+        <div class="prog">
+          <div class="stack tight"><span class="label">Datapoints answered</span><span><strong class="big" id="prog-n">0</strong> <span class="muted" id="prog-of"></span></span></div>
+          <div class="pillars" id="pillars" role="tablist" aria-label="Section"></div>
+        </div>
       </section>
 
-      <div class="tabs" role="tablist" data-tabs>
-        <button role="tab" aria-controls="by-owner" id="tab-owner" type="button">By owner</button>
-        <button role="tab" aria-controls="by-topic" id="tab-topic" type="button">By topic</button>
-        <button role="tab" aria-controls="by-entity" id="tab-ent" type="button">By entity</button>
-        <button role="tab" aria-controls="bulk" id="tab-bulk" type="button">Bulk upload for the whole group</button>
-        <button role="tab" aria-controls="templates" id="tab-tpl" type="button">Governed templates</button>
+      <div class="viewbar">
+        <div class="row whoami" id="whoami" style="gap:10px;align-items:center"></div>
+        <div class="row" id="roles" style="gap:6px" role="group" aria-label="Role"></div>
       </div>
 
-      <section id="templates" role="tabpanel" aria-labelledby="tab-tpl" class="stack" hidden>
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="by-owner" id="tab-owner" type="button">By person</button>
+        <button role="tab" aria-controls="by-topic" id="tab-topic" type="button">By topic</button>
+        <button role="tab" aria-controls="by-entity" id="tab-ent" type="button">By entity</button>
+      </div>
+      <section id="by-owner" role="tabpanel" aria-labelledby="tab-owner" class="stack" data-dim="person"></section>
+      <section id="by-topic" role="tabpanel" aria-labelledby="tab-topic" class="stack" data-dim="topic" hidden></section>
+      <section id="by-entity" role="tabpanel" aria-labelledby="tab-ent" class="stack" data-dim="entity" hidden></section>
+
+      <!-- Governed templates: kept for later as a shortcut to the datapoints that need a template upload (Flavia, 30 Nov 2026) -->
+      <section id="templates" class="stack" hidden>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Governed templates</h2><p>For any disclosure without a system of record: validated fields, evidence and approval on every submission.</p></div><button class="btn sm primary" type="button" id="tpl-new" data-icon="plus">Create template</button></div>
           <p class="detail muted" style="font-size:12.5px;padding:0 20px 12px" id="tpl-cover"></p>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Template</th><th>Disclosures</th><th>Who fills it in</th><th class="n">Fields</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody id="tpl-body"></tbody></table></div>
-        </div>
-      </section>
-
-      <section id="by-owner" role="tabpanel" aria-labelledby="tab-owner" class="stack">
-        <div class="card pad-0" id="my-card"></div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Owners</h2><p>One owner per disclosure requirement; contributors answer under it.</p></div></div>
-          <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>Owner</th><th class="n">Disclosures</th><th>Datapoints answered</th><th>Status</th><th></th></tr></thead>
-              <tbody id="owner-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="by-topic" role="tabpanel" aria-labelledby="tab-topic" class="stack" hidden>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Topics</h2><p>The topic owner collects for the whole group.</p></div></div>
-          <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>Topic</th><th>Owner</th><th class="n">Disclosures</th><th>Datapoints collected</th><th>Status</th><th></th></tr></thead>
-              <tbody id="topic-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="by-entity" role="tabpanel" aria-labelledby="tab-ent" class="stack" hidden>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Entities</h2><p>Datapoints collected per entity, by ESRS 2, Environment, Social and Governance.</p></div></div>
-          <div class="tbl-wrap">
-            <table class="tbl">
-              <thead><tr><th>Entity</th><th>Main contact</th><th class="n">Sites</th><th class="n">ESRS 2</th><th class="n">E</th><th class="n">S</th><th class="n">G</th><th>Status</th><th></th></tr></thead>
-              <tbody id="ent-body"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section id="bulk" role="tabpanel" aria-labelledby="tab-bulk" class="stack" hidden>
-        <div class="card">
-          <div class="card-h"><div class="t"><h2>Upload one file for the whole group</h2><p>Any export or spreadsheet; rows can mix entities and sites.</p></div></div>
-          <label class="drop" for="bulk-file" style="cursor:pointer">
-            <span data-icon="upload"></span><strong>Drop a file here or choose a file</strong><span>Excel or CSV, up to 50 MB</span>
-            <input id="bulk-file" type="file" accept=".xlsx,.xls,.csv" class="sr">
-          </label>
-          <div class="row"><button class="btn sm" type="button" id="bulk-sample">Use the sample file (Group_Energy_FY2028.xlsx)</button></div>
-          <div id="bulk-run"></div>
         </div>
       </section>
 
@@ -124,373 +106,449 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/collection-model.js"></script>
 <script>
 (function () {
-  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D;
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc, CM = window.CM;
   if (UI.isNew()) {
     var main = document.querySelector('main.page'), sent = Store.get('ny:scopeSent', false);
     Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
-    main.querySelector('.page-head').insertAdjacentHTML('afterend', '<section class="card empty-state"><span class="ic-box">' + icon('upload') + '</span><h2>' + (sent ? 'Requests sent for 2029, nothing received yet' : 'Data collection for 2029 has not started') + '</h2><p>' + (sent ? 'Contributors and owners see their 2029 requests. Values appear here as they come in.' : 'It opens when the 2029 disclosures and owners are confirmed and the data requests are sent.') + '</p><div class="row"><a class="btn primary" href="' + (sent ? 'dashboard.html' : 'scope.html') + '">' + (sent ? '2029 checklist' : 'Disclosures and owners') + icon('arrow', 'sm') + '</a></div></section>');
+    main.querySelector('.page-head').insertAdjacentHTML('afterend', '<section class="card empty-state"><span class="ic-box">' + icon('upload') + '</span><h2>' + (sent ? 'Requests sent for 2029, nothing received yet' : 'Data collection for 2029 has not started') + '</h2><p>' + (sent ? 'Contributors and preparers see their 2029 requests. Values appear here as they come in.' : 'It opens when the 2029 disclosures, preparers and approvers are confirmed and the data requests are sent.') + '</p><div class="row"><a class="btn primary" href="' + (sent ? 'dashboard.html' : 'scope.html') + '">' + (sent ? '2029 checklist' : 'Disclosures and owners') + icon('arrow', 'sm') + '</a></div></section>');
     return;
   }
 
-  /* ---------- Blank start (default demo) ----------
-     When step 4 first opens nothing has been received. Answers arrive from the disclosure workspaces (datapoint.html, Store dpwB:<DR>)
-     or from the demo control "Simulate contributors submitting", which counts up to the example level (the gaps that are
-     missing in the example stay missing) and then sets dataIn so step 5 opens. Example mode keeps today's populated page. */
-  var BLANK = !!(UI.isBlank && UI.isBlank());
-  var SIM = Store.get('collectSim', { all: false, owners: {} }); SIM.owners = SIM.owners || {};
-  var anim = null;   // { owner: name | null (everyone), f: 0..1 } while counting up
-  function simFor(owner) { return SIM.all || !!SIM.owners[owner || 'Unassigned']; }
-  function simFrac(owner) { if (simFor(owner)) return 1; if (anim && (anim.owner === null || anim.owner === (owner || 'Unassigned'))) return anim.f; return 0; }
-  function wsAnswered(dr) { var s = Store.get('dpwB:' + dr, null); if (!s || !s.rows) return 0; return Object.keys(s.rows).filter(function (k) { return ['submitted', 'reviewed', 'approved'].indexOf(s.rows[k].st) >= 0; }).length; }
-  // Share of the example's collected datapoints that has arrived so far (drives the progress card and the entity view).
-  function arrived() {
-    var ex = 0, now = 0;
-    drRows().forEach(function (r) { if (r.relief) return; ex += r.exGot; now += r.need - r.miss; });
-    return ex ? Math.min(1, now / ex) : 0;
+  /* ---------- Data collection by role (Flavia, 30 Nov 2026) ----------
+     - Three tabs, one structure: at the top what I need to do; underneath the people one level below me, with progress.
+       Approver: disclosures to approve, then their preparers. Preparer: disclosures to prepare, then their contributors.
+       Contributor: only the datapoints they were invited to. Nobody sees peers at their own level.
+     - ESRS 2, Environment, Social and Governance stay separate; narrative and numbers can be filtered.
+     - Every datapoint is visible and opens in its disclosure workspace; approve and lock per section, as for the DMA. */
+  var ENT = {}; D.ENTITIES.forEach(function (e) { ENT[e.id] = e; });
+  var cat = CM.catalogue();
+  var PEOPLE = D.PEOPLE.map(function (p) { return p.name; });
+  var ROLE_NAME = { approver: 'Approver', preparer: 'Preparer', contributor: 'Contributor' };
+  var ROLE_CODE = { approver: 'Ap', preparer: 'P', contributor: 'C' };
+  var ENT_ORDER = ['grp'].concat(CM.OPS);
+  var me = UI.me().name;   // role-wise: the page follows the signed-in person (switch person from the top bar)
+  var PROP = '<span class="prop-tag" title="Our proposal: not in Functional Flow v1.8">Proposal</span>';
+  var shown = {};          // DRs expanded beyond the first rows
+  var pk = Store.get('collectPillar', 'E');
+  var roleSel = Store.get('collectRole', {});
+  var modeSel = Store.get('collectMode', {});
+  var entSel = {};
+  var flt = { type: '', open: false };
+
+  function entName(id) { return id === 'grp' ? 'Group' : ENT[id].short; }
+  function drsIn(p) { return cat.drs.filter(function (d) { return d.pillar === p; }); }
+  function pairs(list) { var out = []; list.forEach(function (d) { d.dps.forEach(function (dp) { dp.ents.forEach(function (e) { out.push({ dp: dp, ent: e }); }); }); }); return out; }
+  function contribPairs(person, p) {
+    return pairs(drsIn(p).filter(function (d) { return CM.preparer(d.code) !== person; })).filter(function (x) { return CM.contributor(x.dp, x.ent) === person; });
+  }
+  function rolesOf(person, p) {
+    var ds = drsIn(p), r = [];
+    if (ds.some(function (d) { return CM.approver(d.code) === person; })) r.push('approver');
+    if (ds.some(function (d) { return CM.preparer(d.code) === person; })) r.push('preparer');
+    if (contribPairs(person, p).length) r.push('contributor');
+    return r;
+  }
+  function allRoles(person) { var r = {}; CM.PILLARS.forEach(function (p) { rolesOf(person, p.key).forEach(function (k) { r[k] = 1; }); }); return ['approver', 'preparer', 'contributor'].filter(function (k) { return r[k]; }); }
+  function role() { var rs = allRoles(me); return rs.indexOf(roleSel[me]) >= 0 ? roleSel[me] : rs[0]; }
+  function mode(R) { return R === 'contributor' ? 'dp' : modeSel[R] || (R === 'approver' ? 'dr' : 'dp'); }
+
+  /* What the person does in this section, as (datapoint, entity) pairs. */
+  function scope(R, p) {
+    if (R === 'approver') return pairs(drsIn(p).filter(function (d) { return CM.approver(d.code) === me; }));
+    if (R === 'preparer') return pairs(drsIn(p).filter(function (d) { return CM.preparer(d.code) === me; }));
+    return contribPairs(me, p);
+  }
+  /* Statuses (FFD v1.8). Per value: draft = In progress; submitted = with the preparer (a contributor sent it);
+     reviewed = Submitted to the approver; approved; returned (sent back). */
+  function st(x) { return CM.status(x.dp, x.ent); }
+  function isIn(s) { return ['submitted', 'reviewed', 'approved'].indexOf(s) >= 0; }
+  function ready(s) { return s === 'reviewed'; }
+  function isOpenFor(R, s) { return R === 'approver' ? ready(s) : R === 'preparer' ? ['none', 'draft', 'progress', 'returned', 'submitted'].indexOf(s) >= 0 : ['none', 'draft', 'progress', 'returned'].indexOf(s) >= 0; }
+  function typeOk(dp) { return !flt.type || (flt.type === 'narr' ? !dp.num : dp.num); }
+  function frozen() { return CM.lock(pk); }
+  /* rolled = a datapoint or disclosure summed over its values; otherwise one value. */
+  function badgeFor(key, R, rolled) {
+    var m = rolled ? { approved: ['approved', 'Approved'], submitted: ['submitted', 'All in'], progress: ['draft', 'In progress'], returned: ['returned', 'Sent back'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] }
+      : { approved: ['approved', 'Approved'], reviewed: ['submitted', 'Submitted'], submitted: ['ready', 'With preparer'], draft: ['draft', 'In progress'], progress: ['draft', 'In progress'], returned: ['returned', 'Sent back'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] };
+    var b = m[key] || m.none;
+    return '<span class="state k-' + b[0] + '">' + b[1] + '</span>';
+  }
+  /* Rolled-up status, counted in datapoints (a datapoint is in when every entity it asks has answered). */
+  function roll(list) {
+    var ks = groupBy(list, function (x) { return x.dp.id; }).map(function (g) { var r = rollPairs(g.items); return { key: r.key, ready: r.ready }; });
+    var c = function (f) { return ks.filter(f).length; };
+    var need = c(function (k) { return k.key !== 'relief'; }), inN = c(function (k) { return k.key === 'submitted' || k.key === 'approved'; }), app = c(function (k) { return k.key === 'approved'; });
+    var key = !need ? 'relief' : app === need ? 'approved' : c(function (k) { return k.key === 'returned'; }) ? 'returned' : inN === need ? 'submitted' : (inN || c(function (k) { return k.key === 'progress'; })) ? 'progress' : 'none';
+    return { n: ks.length, need: need, inN: inN, app: app, key: key, ready: c(function (k) { return k.ready; }), open: need - inN };
+  }
+  function rollPairs(list) {
+    var n = list.length, sts = list.map(st), c = function (f) { return sts.filter(f).length; };
+    var relief = c(function (s) { return s === 'relief'; }), need = n - relief, inN = c(isIn), app = c(function (s) { return s === 'approved'; });
+    var key = !need ? 'relief' : app === need ? 'approved' : c(function (s) { return s === 'returned'; }) ? 'returned' : inN === need ? 'submitted' : (inN || c(function (s) { return s === 'draft'; })) ? 'progress' : 'none';
+    return { n: n, need: need, inN: inN, app: app, key: key, ready: c(ready), open: need - inN };
+  }
+  function mini(a, b, bad) { var p = b ? Math.round(a / b * 100) : 0; return '<div class="mini"><div class="bar' + (bad ? ' bad' : '') + '"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + a + '/' + b + '</span></div>'; }
+  function href(dp) { return 'datapoint.html?dr=' + encodeURIComponent(dp.dr) + '&dp=' + encodeURIComponent(dp.id); }
+  function typeLabel(dp) { return dp.calc ? 'Calculated' : dp.num ? 'Number' : 'Narrative'; }
+
+  /* ---------- Sections (pillars) ---------- */
+  function sectionStats(p) {
+    var ds = drsIn(p).filter(function (d) { return !d.relief; }), dps = [];
+    ds.forEach(function (d) { dps = dps.concat(d.dps); });
+    var inN = 0, app = 0;
+    dps.forEach(function (dp) { var s = CM.dpState(dp); if (s.key === 'approved') { app++; inN++; } else if (s.key === 'submitted') inN++; });
+    return { n: dps.length, inN: inN, app: app };
+  }
+  function renderPillars() {
+    var R = role(), tot = 0, got = 0, appr = 0;
+    document.getElementById('pillars').innerHTML = CM.PILLARS.map(function (p) {
+      var s = R === 'contributor' ? (function () { var m = roll(scope(R, p.key)); return { n: m.n, inN: m.inN, app: m.app }; })() : sectionStats(p.key), lk = CM.lock(p.key); tot += s.n; got += s.inN; appr += s.app;   // contributors see only their own counts
+      var my = R ? countDps(scope(R, p.key).filter(function (x) { return isOpenFor(R, st(x)); })) : 0;
+      return '<button type="button" role="tab" data-pillar="' + p.key + '" aria-selected="' + (p.key === pk) + '"><span class="label">' + p.name + (lk ? ' ' + icon('key', 'sm') : '') + '</span><span class="pv"><strong>' + s.inN + '</strong> of ' + s.n + ' · ' + s.app + ' approved</span><div class="bar"><span style="width:' + (s.n ? Math.round(s.inN / s.n * 100) : 0) + '%"></span></div>' +
+        '<span class="codes">' + (lk ? 'Locked' : my ? my + (R === 'approver' ? ' to approve' : ' open for you') : rolesOf(me, p.key).length ? 'Nothing open for you' : 'No role for you') + '</span></button>';
+    }).join('');
+    document.getElementById('prog-n').textContent = got;
+    document.getElementById('prog-of').textContent = 'of ' + tot + ' this year · ' + appr + ' approved';
+    document.querySelector('#prog-n').previousElementSibling && (document.querySelector('.prog .label').textContent = R === 'contributor' ? 'Your datapoints answered' : 'Datapoints answered');
+    var gc = document.getElementById('go-checks'), ga = document.getElementById('go-approvals'); if (gc) gc.hidden = !UI.pageOk('review'); if (ga) ga.hidden = !UI.pageOk('approvals');
+  }
+  function renderViewbar() {
+    var rs = allRoles(me), R = role(), p = UI.me();
+    document.getElementById('whoami').innerHTML = UI.avatar(p) + '<span><strong style="font-size:13.5px;color:var(--ink-strong)">' + esc(p.name) + '</strong><small class="muted" style="display:block;font-size:11.5px">' + esc(p.title) + '</small></span><button class="btn sm ghost" type="button" data-switch-person>Switch person</button>';
+    document.getElementById('roles').innerHTML = rs.length > 1 ? '<span class="muted" style="font-size:12.5px">Working as</span><span class="seg-t" role="group">' + rs.map(function (r) { return '<button type="button" data-role="' + r + '" aria-pressed="' + (r === R) + '">' + ROLE_NAME[r] + '</button>'; }).join('') + '</span>' : rs.length ? UI.roleChip(ROLE_CODE[rs[0]], null) : '';
+  }
+  /* Administrator: no data actions (FFD v1.8); sees each section's state and reopens a frozen one, with a reason. */
+  function adminView(sec) {
+    sec.innerHTML = '<section class="card"><div class="card-h"><div class="t"><h2>Sections</h2><p>As administrator you do not enter or approve data. You can reopen a frozen section, with a reason; it is logged.</p></div></div><div class="deck">' +
+      CM.PILLARS.map(function (p, i) {
+        var s = sectionStats(p.key), lk = CM.lock(p.key), ap = CM.secApprover(p.key);
+        return '<div class="kan-card rise' + (lk ? ' frozen-card' : '') + '" style="--i:' + i + '"><div class="row between"><strong>' + esc(p.long) + '</strong>' + (lk ? '<span class="state k-frozen">Frozen</span>' : '<span class="state k-draft">Open</span>') + '</div>' +
+          '<span class="muted">' + s.app + ' of ' + s.n + ' approved</span><div class="bar"><span style="width:' + (s.n ? Math.round(s.app / s.n * 100) : 0) + '%"></span></div>' +
+          '<div class="row" style="gap:6px">' + UI.avatar(ap, 'sm') + '<span style="font-size:12px">' + esc(ap) + ' · section approver</span></div>' +
+          (lk ? '<button class="btn sm" type="button" data-unfreeze="' + p.key + '">Reopen section</button>' : '') + '</div>';
+      }).join('') + '</div></section>';
   }
 
-  // What AI finds in the sample documents for each missing item.
-  var FOUND = {
-    g1: ['Group_Climate_Risk_Report_2028.pdf', '20 values, for example: assets at high physical risk £214m', 93],
-    g2: ['FY2028_Group_Accounts.pdf', 'Net revenue £1,976m', 98],
-    g3: ['Repsol_FuelCard_Q4_2028.pdf', '4,180 litres of diesel', 96],
-    g4: ['LMS_Training_Export_IE.xlsx', '11,240 training hours, 3 values', 97],
-    g6: ['Compliance_Training_UKB.xlsx', '96% of staff completed, 4 values', 95],
-    g7: ['Compliance_Training_ES.xlsx', '93% of staff completed, 4 values', 95],
-    g8: ['Compliance_Training_NL.xlsx', '98% of staff completed, 4 values', 95],
-    g9: ['Conduct_Register_2028.xlsx', '0 confirmed incidents, 2 values', 99],
-    g10: ['Complaints_Log_UKB_2028.xlsx', '1,412 complaints, 2 data breaches', 94],
-    g11: ['Complaints_Log_IE_2028.xlsx', '488 complaints, 1 data breach', 94],
-    g12: ['Complaints_Log_NL_2028.xlsx', '284 complaints, 0 data breaches', 94],
-    g13: ['Remuneration_Report_2028.pdf', '10% of executive bonus linked to targets', 92]
-  };
-
-  function gapsFor(ent) {
-    var gs = Store.get('gapState', {});
-    return D.GAPS.filter(function (g) { return g.ent === ent && !g.relief && gs[g.id] !== 'received'; });
-  }
-  function entStats(e) {
-    var miss = gapsFor(e.id).reduce(function (a, g) { return a + g.n; }, 0);
-    var relief = D.GAPS.filter(function (g) { return g.ent === e.id && g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
-    return { miss: miss, relief: relief, got: e.total - miss - relief, need: e.total - relief };
-  }
-
-  /* ---------- Counters by ESRS 2, Environment, Social and Governance (Flavia, 25 Nov 2026) ----------
-     Same basis as the shell's dataState(): catalogue datapoints of each in-scope topic, minus those under relief, minus
-     the ones still missing. The four parts add up to the headline (301 of 359 in the example). */
-  var PILLARS = [['ESRS 2', 'ESRS 2', ['ESRS 2']], ['E', 'Environment', ['E1']], ['S', 'Social', ['S1', 'S4']], ['G', 'Governance', ['G1']]];
-  function pillarOf(code) { var s = stdOf(code); return s === 'ESRS 2' ? 'ESRS 2' : s.charAt(0); }
-  function pillarStats() {
-    var gs = Store.get('gapState', {}), rows = BLANK ? drRows() : null;
-    return PILLARS.map(function (p) {
-      var total = D.STDS.filter(function (s) { return p[2].indexOf(s.code) >= 0; }).reduce(function (a, s) { return a + s.drs.reduce(function (b, d) { return b + d[2]; }, 0); }, 0);
-      var gaps = D.GAPS.filter(function (g) { return pillarOf(g.dr) === p[0]; });
-      var relief = gaps.filter(function (g) { return g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
-      var miss = gaps.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; }).reduce(function (a, g) { return a + g.n; }, 0);
-      var need = total - relief, got = need - miss;
-      if (BLANK) {   // share of the example's collected datapoints that has arrived so far, per part
-        var mine = rows.filter(function (r) { return !r.relief && pillarOf(r.dr) === p[0]; });
-        var ex = mine.reduce(function (a, r) { return a + r.exGot; }, 0), now = mine.reduce(function (a, r) { return a + r.need - r.miss; }, 0);
-        got = Math.round(got * (ex ? Math.min(1, now / ex) : 0));
-      }
-      return { key: p[0], name: p[1], codes: p[2], need: need, got: got };
-    });
-  }
-  function collectedNow() { return pillarStats().reduce(function (a, p) { return a + p.got; }, 0); }
-  function pillarHtml(ps) {
-    return '<div class="pillars" id="pillars">' + ps.map(function (p) {
-      return '<div data-pillar="' + p.key + '"><span class="label">' + p.name + '</span><span class="pv"><strong>' + p.got + '</strong> of ' + p.need + '</span><div class="bar"><span style="width:' + (p.need ? Math.round(p.got / p.need * 100) : 0) + '%"></span></div>' + (p.key === 'ESRS 2' ? '' : '<span class="codes">' + p.codes.join(', ') + '</span>') + '</div>';
-    }).join('') + '</div>';
-  }
-  function renderProg() {
-    var ds = UI.dataState(), ps = pillarStats(), got = ps.reduce(function (a, p) { return a + p.got; }, 0);
-    var head = '<div class="stack tight"><span class="label">Datapoints collected</span><span><strong class="big" id="prog-n">' + got + '</strong> <span class="muted">of ' + ds.required + ' needed this year</span></span></div>' +
-      pillarHtml(ps);
-    if (BLANK) {
-      var dataIn = Store.get('dataIn', false), none = got === 0;
-      document.getElementById('prog').innerHTML = head +
-        '<div id="sim-box" style="grid-column:1/-1">' + (dataIn ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Data is in</strong><p>' + (ds.required - got) + ' datapoints are still missing; they stay open in Checks.</p></div><a class="btn" href="calculations.html">See emissions</a><a class="btn primary" href="report.html">Next: Report' + icon('arrow', 'sm') + '</a></div>' :
-          '<div class="banner">' + icon('send') + '<div class="grow"><strong>' + (none ? 'Requests sent. Nothing received yet.' : 'Answers are arriving') + '</strong><p>Owners and contributors answer in each disclosure’s workspace. For the demo, you can simulate their submissions.</p></div>' +
-          '<button class="btn primary" type="button" id="sim-all"' + (anim ? ' disabled' : '') + '>Simulate contributors submitting</button>' + (Object.keys(Store.get('wsSubmitted', {})).length ? '<button class="btn" type="button" id="blank-calc">Data is in: continue to Report</button>' : '') + '</div>') + '</div>';
+  /* ---------- One tab ---------- */
+  function renderTab(sec) {
+    var dim = sec.getAttribute('data-dim'), R = role(), P = CM.pillar(pk);
+    if (!R && UI.hasRole('Ad')) { adminView(sec); return; }
+    if (!R && UI.can('read.all')) { sec.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('eye') + '</span><h2>' + (UI.hasRole('R') ? 'Read-only review' : 'Read-only for assurance') + '</h2><p>Open any disclosure to read its values, evidence and history. Frozen sections: ' + (CM.PILLARS.filter(function (p) { return CM.lock(p.key); }).map(function (p) { return p.long; }).join(', ') || 'none yet') + '.</p><div class="row">' + drsIn(pk).slice(0, 6).map(function (d) { return '<a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(d.code) + '">' + d.code + '</a>'; }).join('') + '</div></section>'; return; }
+    if (!R) { sec.innerHTML = '<section class="card empty-state"><h2>No role in data collection</h2><p>' + esc(me) + ' is not a preparer, approver or contributor this year.</p></section>'; return; }
+    var items = scope(R, pk);
+    if (!items.length) {
+      var where = CM.PILLARS.filter(function (p) { return scope(R, p.key).length; });
+      sec.innerHTML = '<section class="card empty-state"><h2>Nothing for you as ' + ROLE_NAME[R].toLowerCase() + ' in ' + P.long + '</h2>' + (where.length ? '<div class="row">' + where.map(function (p) { return '<button class="btn" type="button" data-pillar="' + p.key + '">' + p.long + '</button>'; }).join('') + '</div>' : '') + '</section>';
       return;
     }
-    document.getElementById('prog').innerHTML = head;
+    var ents = ENT_ORDER.filter(function (e) { return items.some(function (x) { return x.ent === e; }); });
+    var ent = null;
+    if (dim === 'entity') { ent = ents.indexOf(entSel[me]) >= 0 ? entSel[me] : ents[0]; items = items.filter(function (x) { return x.ent === ent; }); }
+    var M = mode(R), perPair = R === 'contributor' || dim === 'entity';
+    var vis = items.filter(function (x) { return typeOk(x.dp) && (!flt.open || isOpenFor(R, st(x))); });
+    var all = roll(items), nAll = countDps(items), nNarr = countDps(items.filter(function (x) { return !x.dp.num; }));
+    var verb = { approver: 'To approve', preparer: 'To prepare', contributor: 'To answer' }[R];
+    var drsMine = []; items.forEach(function (x) { var d = CM.dr(x.dp.dr); if (drsMine.indexOf(d) < 0) drsMine.push(d); });
+    var next = R !== 'approver' ? vis.filter(function (x) { return isOpenFor(R, st(x)); })[0] || items.filter(function (x) { return isOpenFor(R, st(x)); })[0] : null;
+    var readyN = R === 'approver' ? items.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length : 0;
+
+    var h = '<div class="card pad-0">' +
+      '<div class="card-h"><div class="t"><h2>' + verb + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + drsMine.length + ' disclosure' + (drsMine.length > 1 ? 's' : '') + ' · ' + countDps(items) + ' datapoints · ' + (R === 'approver' ? all.ready + ' ready to approve' : all.open + ' open') + '</p></div>' +
+      '<div class="row" style="gap:6px">' + (R !== 'contributor' ? '<span class="seg" role="group" aria-label="Show"><button class="chip" type="button" data-mode="dr" aria-pressed="' + (M === 'dr') + '">Disclosures</button><button class="chip" type="button" data-mode="dp" aria-pressed="' + (M === 'dp') + '">Datapoints</button></span>' : '') +
+      (next ? '<a class="btn sm primary" href="' + href(next.dp) + '">Next open datapoint' + icon('arrow', 'sm') + '</a>' : '') +
+      (readyN ? '<button class="btn sm primary" type="button" data-approve-all>Approve all ready (' + readyN + ')</button>' : '') + '</div></div>' +
+      lockBar(R) +
+      '<div class="fbar">' + (dim === 'entity' ? '<label class="muted" for="ent-pick" style="font-size:12.5px">Entity</label><select class="select sm" id="ent-pick">' + ents.map(function (e) { return '<option value="' + e + '"' + (e === ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select><span class="sep"></span>' : '') +
+      '<button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All ' + nAll + '</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative ' + nNarr + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers ' + (nAll - nNarr) + '</button>' +
+      '<label class="switch" style="margin-left:8px"><input type="checkbox" id="open-only"' + (flt.open ? ' checked' : '') + '>' + (R === 'approver' ? 'Ready to approve only' : 'Open only') + '</label></div>' +
+      (M === 'dr' ? drTable(vis, R, dim) : dpTable(vis, R, dim, perPair)) + '</div>';
+    if (R !== 'contributor') h += teamCard(items, R, dim, ent);
+    sec.innerHTML = h;
   }
-  /* Entry points to the sub-pages Checks and Approvals, with what is open there. */
-  function renderSubs() {
-    var ds = UI.dataState(), n = BLANK && !Store.get('dataIn', false) ? 0 : ds.issues;
-    var a = document.getElementById('go-checks');
-    if (a) a.innerHTML = icon('flag', 'sm') + 'Checks' + (n ? ' <span class="badge warn">' + n + ' to review</span>' : '');
+  function countDps(list) { var s = {}; list.forEach(function (x) { s[x.dp.id] = 1; }); return Object.keys(s).length; }
+  /* Section approve and freeze (FFD v1.8): the section approver freezes once every datapoint is approved; only the administrator reopens. */
+  function lockBar(R) {
+    var lk = CM.lock(pk), s = sectionStats(pk), P = CM.pillar(pk);
+    if (lk) return '<div class="banner frozen-card" style="margin:0 20px 12px">' + icon('lock') + '<div class="grow"><strong>' + P.long + ' is approved and frozen</strong><p>By ' + esc(lk.by) + ' on ' + lk.at + '. Nothing in it can change. Only the administrator can reopen it.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
+    if (R !== 'approver' || CM.secApprover(pk) !== me) return '';
+    var done = s.app === s.n;
+    return '<div class="banner" style="margin:0 20px 12px">' + icon('check') + '<div class="grow"><strong>You approve ' + P.long + ' as a whole</strong><p>' + s.app + ' of ' + s.n + ' datapoints approved. When all are, approve and freeze the section.</p></div><button class="btn sm' + (done ? ' primary' : '') + '" type="button" data-lock' + (done ? '' : ' disabled title="Every datapoint must be approved first"') + '>Approve and freeze ' + P.name + '</button></div>';
   }
-  /* Datapoints requested from each entity, split by ESRS 2, E, S and G (dummy split of D.ENTITIES[].total;
-     each row adds up to the entity total and each column to the topic totals: 64, 128, 150, 44). */
-  var ENT_SPLIT = { grp: { 'ESRS 2': 40, E: 23, S: 31, G: 2 }, ukb: { 'ESRS 2': 8, E: 50, S: 30, G: 16 }, ukw: { 'ESRS 2': 4, E: 18, S: 12, G: 6 },
-    ie: { 'ESRS 2': 4, E: 14, S: 26, G: 8 }, es: { 'ESRS 2': 4, E: 12, S: 24, G: 6 }, nl: { 'ESRS 2': 4, E: 11, S: 27, G: 6 } };
-  function entPillars(e, F) {
-    var gs = Store.get('gapState', {}), sp = ENT_SPLIT[e.id] || {};
-    return PILLARS.map(function (p) {
-      var gaps = D.GAPS.filter(function (g) { return g.ent === e.id && pillarOf(g.dr) === p[0]; });
-      var relief = gaps.filter(function (g) { return g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
-      var miss = gaps.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; }).reduce(function (a, g) { return a + g.n; }, 0);
-      var need = (sp[p[0]] || 0) - relief, got = need - miss;
-      if (F < 1) got = Math.round(got * F);
-      return { key: p[0], need: need, got: got, miss: need - got };
-    });
-  }
-  function renderEnt() {
-    var gs = Store.get('gapState', {});
-    var F = BLANK ? arrived() : 1;
-    document.getElementById('ent-body').innerHTML = D.ENTITIES.map(function (e) {
-      var s = entStats(e), ps = entPillars(e, F);
-      if (BLANK) s.got = Math.round(s.got * F);
-      var open = gapsFor(e.id);
-      // No counts in the status: the columns on the left already show them (Flavia, 25 Nov 2026).
-      var status = BLANK && F < 1 ? (s.got ? '<span class="badge info">In progress</span>' : '<span class="badge">Not started</span>') : !open.length ? '<span class="badge ok">Complete</span>' : (open.every(function (g) { return gs[g.id] === 'notified'; }) ? '<span class="badge info">Reminder sent</span>' : '<span class="badge warn">Due 28 Feb</span>');
-      return '<tr class="clickable" data-ent="' + e.id + '" tabindex="0"><td><strong>' + e.name + '</strong>' + (e.note ? '<span class="sub">' + e.note + '</span>' : '') + '</td><td>' + e.owner + '</td><td class="n">' + (e.sites || '—') + '</td>' +
-        ps.map(function (p) { return '<td class="n"><span class="pcell' + (p.need && p.got < p.need && (!BLANK || F >= 1) ? ' miss' : '') + '" title="' + p.key + ': ' + p.got + ' of ' + p.need + ' datapoints">' + (p.need ? p.got + '/' + p.need : '—') + '</span></td>'; }).join('') +
-        '<td>' + status + '</td><td class="n"><button class="btn sm" type="button" data-ent="' + e.id + '">Open</button></td></tr>';
-    }).join('');
-  }
-  /* By topic: owner per standard (set on the Disclosures page), progress from the open gaps. */
-  function stdOf(dr) { return /^(GOV|SBM|IRO|BP)/.test(dr) ? 'ESRS 2' : dr.slice(0, 2); }
-  function renderTopic() {
-    var gs = Store.get('gapState', {}), own = Store.get('stdOwners', {});
-    var on = ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
-    if (BLANK) {
-      var rows = drRows();
-      document.getElementById('topic-body').innerHTML = D.STDS.filter(function (s) { return on.indexOf(s.code) >= 0; }).map(function (s) {
-        var mine = rows.filter(function (r) { return r.std === s.code && !r.relief; }), need = mine.reduce(function (a, r) { return a + r.need; }, 0), got = mine.reduce(function (a, r) { return a + r.need - r.miss; }, 0), p = need ? Math.round(got / need * 100) : 100;
-        var status = !got ? '<span class="badge">Not started</span>' : got < need ? (mine.every(function (r) { return simFor(r.owner); }) ? '<span class="badge warn">Due 28 Feb</span>' : '<span class="badge info">In progress</span>') : '<span class="badge ok">Complete</span>';
-        return '<tr class="clickable" data-topic="' + s.code + '" tabindex="0"><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td>' + (own[s.code] || s.owner) + '</td><td class="n">' + s.drs.length + '</td>' +
-          '<td><div class="mini"><div class="bar"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + need + '</span></div></td><td>' + status + '</td><td class="n"><button class="btn sm" type="button" data-topic="' + s.code + '">Open</button></td></tr>';
+
+  /* Disclosures view: one row per disclosure requirement. */
+  function drTable(vis, R, dim) {
+    var groups = groupBy(vis, function (x) { return dim === 'topic' ? CM.dr(x.dp.dr).std : ''; });
+    var rows = groups.map(function (g) {
+      var byDr = groupBy(g.items, function (x) { return x.dp.dr; });
+      return (g.key ? '<tr class="grp"><td colspan="6">' + esc(stdName(g.key)) + '</td></tr>' : '') + byDr.map(function (b) {
+        var d = CM.dr(b.key), r = roll(b.items), nn = countDps(b.items.filter(function (x) { return !x.dp.num; })), nq = countDps(b.items) - nn;
+        var who = R === 'approver' ? 'Preparer: ' + (CM.preparer(d.code) || 'not assigned') : 'Approver: ' + CM.approver(d.code);
+        return '<tr><td><span class="code">' + d.code + '</span> ' + esc(d.name) + '<span class="sub">' + esc(who) + ' · due ' + d.due + '</span></td>' +
+          '<td class="type">' + (nn ? nn + ' narrative' : '') + (nn && nq ? ', ' : '') + (nq ? nq + ' number' + (nq > 1 ? 's' : '') : '') + '</td>' +
+          '<td>' + (d.relief ? '<span class="muted" style="font-size:12px">Optional this year</span>' : mini(r.inN, r.need)) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, R, true) + '</td>' +
+          '<td class="n"><button class="btn sm" type="button" data-open-dr="' + d.code + '">' + (R === 'approver' && r.ready ? 'Review ' + r.ready : 'Datapoints') + '</button></td></tr>';
       }).join('');
-      return;
-    }
-    document.getElementById('topic-body').innerHTML = D.STDS.filter(function (s) { return on.indexOf(s.code) >= 0; }).map(function (s) {
-      var total = s.drs.reduce(function (a, d) { return a + d[2]; }, 0);
-      var mine = D.GAPS.filter(function (g) { return stdOf(g.dr) === s.code; });
-      var relief = mine.filter(function (g) { return g.relief; }).reduce(function (a, g) { return a + g.n; }, 0);
-      var open = mine.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; });
-      var miss = open.reduce(function (a, g) { return a + g.n; }, 0), need = total - relief, got = need - miss, p = Math.round(got / need * 100);
-      var status = !open.length ? '<span class="badge ok">Complete</span>' : open.every(function (g) { return gs[g.id] === 'notified'; }) ? '<span class="badge info">Reminder sent</span>' : '<span class="badge warn">Due 28 Feb</span>';
-      return '<tr class="clickable" data-topic="' + s.code + '" tabindex="0"><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td>' + (own[s.code] || s.owner) + '</td><td class="n">' + s.drs.length + '</td>' +
-        '<td><div class="mini"><div class="bar"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + need + '</span></div></td><td>' + status + '</td><td class="n"><button class="btn sm" type="button" data-topic="' + s.code + '">Open</button></td></tr>';
     }).join('');
+    return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure requirement</th><th>Datapoints</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + (rows || empty(6)) + '</tbody></table></div>';
   }
-  function openTopic(code) {
-    var s = D.STDS.filter(function (x) { return x.code === code; })[0], gs = Store.get('gapState', {}), own = Store.get('stdOwners', {})[code] || s.owner;
-    if (BLANK) {
-      UI.openDrawer({ eyebrow: 'Topic owner · ' + own, title: code + ' ' + s.name, sub: 'FY2028 data requests · due 28 Feb 2029', wide: true,
-        body: drList(drRows().filter(function (r) { return r.std === code; }), false) + '<p class="muted" style="font-size:12.5px">Open a disclosure requirement to answer it. To change who owns a disclosure, use the Disclosures page.</p>',
-        foot: '<a class="btn" href="scope.html">Owners and contributors</a><button class="btn" type="button" data-close>Close</button>' });
-      return;
-    }
-    var open = D.GAPS.filter(function (g) { return stdOf(g.dr) === code && !g.relief && gs[g.id] !== 'received'; });
-    var ent = function (id) { return D.ENTITIES.filter(function (e) { return e.id === id; })[0].short; };
-    UI.openDrawer({
-      eyebrow: 'Topic owner · ' + own, title: code + ' ' + s.name, sub: 'FY2028 data requests · due 28 Feb 2029', wide: true,
-      body: (open.length ? '<div class="stack tight"><h3>Still needed</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure</th><th>What</th><th>Entity</th><th>Contributor</th><th class="n">Datapoints</th><th></th></tr></thead><tbody>' +
-          open.map(function (g) { return '<tr><td><span class="code">' + g.dr + '</span></td><td>' + g.what + '</td><td>' + ent(g.ent) + '</td><td>' + g.owner + (gs[g.id] === 'notified' ? '<span class="sub">Reminder sent</span>' : '') + '</td><td class="n">' + g.n + '</td><td class="n"><a class="btn sm" href="' + dpHref(g) + '">Open</a></td></tr>'; }).join('') +
-          '</tbody></table></div></div>' : '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Everything for ' + code + ' is in</strong><p>Values go to Checks before they are used in the report.</p></div></div>') +
-        '<p class="muted" style="font-size:12.5px">To change who owns a disclosure, or who contributes for an entity, use the Disclosures page.</p>',
-      foot: '<a class="btn" href="scope.html">Owners and contributors</a><button class="btn" type="button" data-close>Close</button>'
-    });
-  }
-  /* ---------- By owner (Tejas, 25 Nov 2026: collection is shown per owner) ----------
-     Owner of each disclosure requirement: set on the Disclosures page (drOwners, stdOwners), else the standard's owner.
-     Contributors answer under the owner's disclosures, by function in each entity. Internal due dates are dummy. */
-  var IN_SCOPE = ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
-  var DUE = { 'E1-9': '14 Feb', 'GOV-3': '15 Feb', 'S1-13': '16 Feb' };   // earlier internal deadlines; everything else 28 Feb
-  var UNASSIGNED = { 'E1-9': true };                                   // no owner by default, as on the Disclosures page
-  var TODAY = 18;                                                         // 18 Feb 2029 (D.TENANT.today)
-  var ENT_FN = { 'E1-5': 'Facilities', 'E1-6': 'Facilities', 'S1-6': 'HR', 'S1-13': 'HR', 'S1-14': 'HR', 'S4-5': 'Customer operations', 'G1-3': 'Compliance', 'G1-4': 'Compliance' };
-  function dpHref(g) { if (!g) return 'datapoint.html'; var dr = g.dr.split(',')[0].trim(); return 'datapoint.html?dr=' + encodeURIComponent(dr) + (dr === 'G1-4' ? '' : '&dp=' + encodeURIComponent('gap:' + g.id)); }
-  function drRows() {
-    var gs = Store.get('gapState', {}), so = Store.get('stdOwners', {}), dro = Store.get('drOwners', {}), cfg = Store.get('drCfg', {}), out = [];
-    D.STDS.filter(function (s) { return IN_SCOPE.indexOf(s.code) >= 0; }).forEach(function (s) {
-      s.drs.forEach(function (d) {
-        var c = cfg[d[0]] || {};
-        if (!s.always && c.scope === false) return;   // out of scope on the Disclosures page
-        var own = dro[d[0]] || (UNASSIGNED[d[0]] ? '' : so[s.code] || s.owner); if (own === 'To assign') own = '';
-        var gaps = D.GAPS.filter(function (g) { return !g.relief && g.dr.split(',')[0].trim() === d[0] && gs[g.id] !== 'received'; });
-        var rl = Object.assign(d[3] ? { taken: true, first: 2028, years: parseInt(d[3], 10) } : { taken: false, first: 2028, years: 1 }, c.relief || {});
-        var relief = rl.taken && 2028 >= rl.first && 2028 < rl.first + rl.years;   // transition relief this year (FR-003)
-        var miss = Math.min(d[2], gaps.reduce(function (a, g) { return a + g.n; }, 0)), due = c.due ? c.due.replace(/ 20\d\d$/, '') : (DUE[d[0]] || '28 Feb'), late = miss > 0 && parseInt(due, 10) < TODAY;
-        var exGot = d[2] - miss;
-        if (BLANK) {
-          if (!c.due) { due = '28 Feb'; late = false; }   // requests have just gone out: nothing is overdue yet
-          var got = Math.max(Math.round(exGot * simFrac(own)), Math.min(d[2], wsAnswered(d[0])));
-          miss = d[2] - got;
-          late = late && simFor(own) && miss > 0;
-          if (!simFor(own)) gaps = [];
-        }
-        out.push({ dr: d[0], name: d[1], std: s.code, owner: own, need: d[2], miss: relief ? 0 : miss, exGot: exGot, relief: relief, due: due, late: late, gaps: gaps });
-      });
-    });
-    return out;
-  }
-  function owners() {
-    var m = {};
-    drRows().forEach(function (r) { var key = r.owner || 'Unassigned'; var o = m[key] = m[key] || { name: key, none: !r.owner, drs: [], need: 0, miss: 0, late: 0 }; o.drs.push(r); if (!r.relief) { o.need += r.need; o.miss += r.miss; } if (r.late) o.late += r.miss; });
-    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return (b.none - a.none) || b.late - a.late || b.miss - a.miss; });
-  }
-  function ownStatus(o) { if (BLANK && !simFor(o.none ? '' : o.name)) return o.need - o.miss ? '<span class="badge info">In progress</span>' : '<span class="badge">Not started</span>'; return o.late ? '<span class="badge bad">' + o.late + ' overdue</span>' : o.miss ? '<span class="badge warn">Due 28 Feb</span>' : '<span class="badge ok">Complete</span>'; }
-  function drStatus(r) { if (BLANK && !r.relief && !simFor(r.owner)) return r.miss === r.need ? '<span class="badge">Not started</span>' : r.miss ? '<span class="badge info">In progress</span>' : '<span class="badge ok">Answered</span>'; return r.relief ? '<span class="badge">Can wait (relief)</span>' : r.late ? '<span class="badge bad">Overdue since ' + r.due + '</span>' : r.miss ? '<span class="badge warn">Due ' + r.due + '</span>' : '<span class="badge ok">Answered</span>'; }
-  function drList(list, compact) {
-    return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure requirement</th><th>Datapoints answered</th><th>Status</th><th></th></tr></thead><tbody>' + list.map(function (r) {
-      var got = r.need - r.miss, p = Math.round(got / r.need * 100), fn = ENT_FN[r.dr];
-      return '<tr><td><span class="code">' + r.dr + '</span> ' + r.name + (fn && !compact ? '<span class="sub">Contributors: ' + fn + ' contacts in 5 entities</span>' : '') + (r.gaps.length && !compact ? '<span class="sub">Waiting on ' + r.gaps.map(function (g) { return g.owner; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', ') + '</span>' : '') + '</td>' +
-        '<td>' + (r.relief ? '<span class="muted" style="font-size:12px">Optional this year</span>' : '<div class="mini"><div class="bar' + (r.late ? ' bad' : '') + '"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + r.need + '</span></div>') + '</td><td>' + drStatus(r) + '</td>' +
-        '<td class="n"><a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(r.dr) + '" data-open-dr="' + r.dr + '">Open</a></td></tr>';
-    }).join('') + '</tbody></table></div>';
-  }
-  function renderOwner() {
-    var os = owners(), me = D.USER.name, mine = drRows().filter(function (r) { return r.owner === me; });
-    var mLate = mine.filter(function (r) { return r.late; }).length, mOpen = mine.filter(function (r) { return r.miss && !r.relief; }).length;
-    var focus = mine.filter(function (r) { return r.miss && !r.relief; }).concat(mine.filter(function (r) { return !r.miss || r.relief; })).slice(0, 5);
-    document.getElementById('my-card').innerHTML = '<div class="card-h"><div class="t"><h2>My disclosures</h2><p>The disclosure requirements you own' + (mLate ? ': ' + mLate + ' overdue' : '') + '.</p></div><button class="btn sm" type="button" data-owner-open="' + me + '">All ' + mine.length + '</button></div>' + drList(focus, true);
-    UI.hydrate(document.getElementById('my-card'));
-    document.getElementById('owner-body').innerHTML = os.map(function (o) {
-      var got = o.need - o.miss, p = o.need ? Math.round(got / o.need * 100) : 100;
-      return '<tr class="clickable" data-owner-open="' + o.name + '" tabindex="0"><td><strong>' + (o.none ? '<span class="badge bad">Unassigned</span>' : o.name) + '</strong>' + (o.name === me ? '<span class="sub">You</span>' : '') + (o.none ? '<span class="sub">Assign an owner on the Disclosures page</span>' : '') + '</td><td class="n">' + o.drs.length + '</td>' +
-        '<td><div class="mini"><div class="bar"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + got + '/' + o.need + '</span></div></td><td>' + ownStatus(o) + '</td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + (BLANK && !simFor(o.none ? '' : o.name) && !Store.get('dataIn', false) ? '<button class="btn sm ghost" type="button" data-sim-owner="' + o.name + '"' + (anim ? ' disabled' : '') + '>Simulate submissions</button>' : '') + '<button class="btn sm" type="button" data-owner-open="' + o.name + '">Open</button></div></td></tr>';
+  /* Datapoints view: every datapoint, grouped by disclosure requirement. */
+  function dpTable(vis, R, dim, perPair) {
+    var groups = groupBy(vis, function (x) { return dim === 'topic' ? CM.dr(x.dp.dr).std : ''; });
+    var rows = groups.map(function (g) {
+      var byDr = groupBy(g.items, function (x) { return x.dp.dr; });
+      return (g.key ? '<tr class="grp"><td colspan="6">' + esc(stdName(g.key)) + '</td></tr>' : '') + byDr.map(function (b) {
+        var d = CM.dr(b.key), r = roll(b.items);
+        var head = '<tr class="sub-h"><td colspan="6"><span class="code">' + d.code + '</span> ' + esc(d.name) + ' <span class="muted">· ' + r.inN + ' of ' + r.need + ' answered</span></td></tr>';
+        var list = perPair ? b.items.map(function (x) { return { dp: x.dp, ents: [x.ent], key: st(x) }; }) : uniqDps(b.items).map(function (dp) { var s = CM.dpState(dp); return { dp: dp, ents: dp.ents, key: s.key, s: s }; });
+        // No long scroll: 8 rows per disclosure, then "Show all".
+        var cap = shown[d.code] ? list.length : 8, more = list.length - cap;
+        return head + list.slice(0, cap).map(function (o) { return dpRow(o, R); }).join('') + (more > 0 ? '<tr class="more-row"><td colspan="6"><button class="btn sm ghost" type="button" data-more="' + d.code + '">Show ' + more + ' more in ' + d.code + '</button></td></tr>' : '');
+      }).join('');
     }).join('');
+    return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Type</th><th>Entity</th><th>' + (R === 'contributor' ? 'Due' : 'Contributor') + '</th><th>Status</th><th></th></tr></thead><tbody>' + (rows || empty(6)) + '</tbody></table></div>';
   }
-  function openOwner(name) {
-    var o = owners().filter(function (x) { return x.name === name; })[0]; if (!o) return;
-    UI.openDrawer({ eyebrow: o.none ? 'No owner assigned' : 'Owner' + (name === D.USER.name ? ' · you' : ''), title: o.none ? 'Unassigned disclosures' : name, sub: o.drs.length + ' disclosure requirements · ' + (o.need - o.miss) + ' of ' + o.need + ' datapoints answered' + (o.late ? ' · ' + o.late + ' overdue' : ''), wide: true,
-      body: drList(o.drs.slice().sort(function (a, b) { return (b.late - a.late) || (b.miss - a.miss); }), false) + '<p class="muted" style="font-size:12.5px">Open a disclosure requirement to answer, review or approve its datapoints. Ownership is changed on the Disclosures page.</p>',
-      foot: '<a class="btn" href="scope.html">Owners and contributors</a><button class="btn" type="button" data-close>Close</button>' });
-  }
-  function renderAll() { renderProg(); renderSubs(); renderOwner(); renderTopic(); renderEnt(); }
-  function finishSim() {
-    var ds = UI.dataState(), got = collectedNow();
-    Store.set('dataIn', true);
-    UI.log('Data collection', 'Contributors submitted their data (demo simulation)', got + ' of ' + ds.required + ' datapoints received; ' + (ds.required - got) + ' still missing and open in Checks');
-    UI.rebuild(); renderAll();
-    UI.toast('Data is in: ' + got + ' of ' + ds.required + ' datapoints. Step 5, Report, is open.');
-  }
-  function simulate(owner) {
-    if (anim) return;
-    anim = { owner: owner, f: 0 }; renderAll();
-    var tm = setInterval(function () {
-      anim.f = Math.min(1, anim.f + 0.125); renderAll();
-      if (anim.f >= 1) {
-        clearInterval(tm);
-        if (owner === null) SIM.all = true; else SIM.owners[owner] = true;
-        Store.set('collectSim', SIM); anim = null;
-        if (owner !== null) UI.log('Data collection', 'Contributors for ' + owner + ' submitted (demo simulation)', '');
-        var allDone = SIM.all || owners().every(function (o) { return SIM.owners[o.none ? 'Unassigned' : o.name] || !o.need; });
-        if (allDone) finishSim(); else { renderAll(); UI.toast(owner + '’s disclosures are in.'); }
-      }
-    }, 110);
-  }
-
-  /* ---------- Entity drawer: what the data owner sees ---------- */
-  var curEnt = null;
-  function openEntity(id) {
-    curEnt = D.ENTITIES.filter(function (e) { return e.id === id; })[0];
-    var s = entStats(curEnt), open = gapsFor(id);
-    var gs = Store.get('gapState', {});
-    var body = '<div class="banner">' + icon('eye') + '<div class="grow"><strong>What ' + curEnt.owner + ' sees</strong><p>Only this entity’s requests. Owners can type values, upload documents, or both.</p></div></div>' +
-      '<div class="tiles c3"><div><strong>' + s.got + '</strong><span>datapoints sent</span></div><div class="' + (s.miss ? 'warn' : '') + '"><strong>' + s.miss + '</strong><span>still needed</span></div><div class="mute"><strong>' + (curEnt.sites || '—') + '</strong><span>sites</span></div></div>';
-    if (!open.length) {
-      body += '<div class="banner">' + icon('check') + '<div class="grow"><strong>Everything for this entity is in</strong><p>Values go to Checks before they are used in the report.</p></div></div>';
+  function dpRow(o, R) {
+    var dp = o.dp, one = o.ents.length === 1, e0 = o.ents[0];
+    var who = dp.calc ? '<span class="muted">Calculated</span>' : one ? esc(CM.contributor(dp, e0) || 'Not assigned') : uniq(o.ents.map(function (e) { return CM.contributor(dp, e); })).map(esc).join(', ');
+    var entCell = one ? entName(e0) : o.s.inN + ' of ' + o.s.n + ' entities in';
+    var act = '', tgt = dp.id + '|' + (one ? e0 : '*'), has = function (s) { return o.ents.some(function (e) { return CM.status(dp, e) === s; }); };
+    var lk = frozen();
+    if (lk) act = '<a class="btn sm ghost" href="' + href(dp) + '">Open</a>';
+    else if (R === 'approver') {
+      var own = o.ents.some(function (e) { return CM.contributor(dp, e) === me; }) || CM.preparer(dp.dr) === me;
+      if (has('reviewed')) act = own ? '<button class="btn sm" type="button" disabled title="Nobody approves their own work">Approve</button>' : '<button class="btn sm primary" type="button" data-flow="approve|' + tgt + '">Approve</button><button class="btn sm ghost" type="button" data-flow="return|' + tgt + '">Send back</button>';
+      else if (o.key === 'approved' && one) act = '<button class="btn sm ghost" type="button" data-flow="reopen|' + tgt + '">Reopen</button>';
+      else if (o.key !== 'approved') act = remindBtn(dp, o.ents);
+      act += '<a class="btn sm ghost" href="' + href(dp) + '">Open</a>';
+    } else if (R === 'preparer') {
+      var others = !o.ents.every(function (e) { return CM.contributor(dp, e) === me; });
+      if (has('submitted')) act = '<button class="btn sm primary" type="button" data-flow="accept|' + tgt + '">Accept and submit</button>' + (one ? '<button class="btn sm ghost" type="button" data-flow="sendback|' + tgt + '">Send back</button>' : '');
+      else if (has('reviewed') && one) act = '<button class="btn sm ghost" type="button" data-flow="withdrawP|' + tgt + '">Withdraw</button>' + PROP;
+      else if ((isOpenFor(R, o.key) || o.key === 'progress') && !dp.calc && others) act = remindBtn(dp, o.ents);
+      var answer = (isOpenFor('contributor', o.key) || o.key === 'progress') && !dp.calc && !others;
+      act += '<a class="btn sm' + (answer ? ' primary' : ' ghost') + '" href="' + href(dp) + '">' + (answer ? 'Answer' : 'Open') + '</a>';
     } else {
-      body += '<div class="stack tight"><h3>Still needed</h3><div class="list">' + open.map(function (g) {
-        return '<div class="list-item"><span class="code">' + g.dr + '</span><div class="grow"><strong>' + g.what + '</strong><p>' + g.n + ' datapoint' + (g.n > 1 ? 's' : '') + (gs[g.id] === 'notified' ? ' · reminder sent' : '') + '</p></div><a class="btn sm" href="' + dpHref(g) + '">Open</a></div>';
-      }).join('') + '</div></div>' +
-      '<div class="stack tight" id="ent-up"><h3>Send the data</h3><label class="drop" for="ent-file" style="cursor:pointer;padding:16px">' + icon('upload') + '<strong>Upload documents or a spreadsheet</strong><span>Invoices, statements, exports. AI reads them and fills in the values.</span><input id="ent-file" type="file" multiple class="sr"></label>' +
-      '<div class="row"><button class="btn sm" type="button" id="ent-sample">Use sample documents</button><a class="btn sm" href="' + dpHref(open[0]) + '">Type values instead</a></div></div>';
+      if (o.key === 'submitted') act = '<button class="btn sm ghost" type="button" data-flow="withdrawC|' + tgt + '">Withdraw</button>' + PROP;
+      var openC = isOpenFor('contributor', o.key) || o.key === 'progress';
+      act += '<a class="btn sm' + (openC ? ' primary' : ' ghost') + '" href="' + href(dp) + '">' + (openC && !dp.calc ? 'Answer' : 'Open') + '</a>';
     }
-    UI.openDrawer({ eyebrow: curEnt.country + ' · data owner ' + curEnt.owner, title: curEnt.name, sub: 'FY2028 data requests · due 28 Feb 2029', body: body, wide: true,
-      foot: '<button class="btn" type="button" data-close>Close</button>' + (open.length ? '<button class="btn primary" type="button" id="ent-submit" disabled>Confirm and submit</button>' : '') });
+    return '<tr><td><span class="dpid">' + dp.id + '</span> ' + esc(dp.label) + '</td><td class="type">' + typeLabel(dp) + (dp.unit && dp.num ? ' · ' + esc(dp.unit) : '') + '</td><td>' + entCell + '</td><td>' + (R === 'contributor' ? CM.dr(dp.dr).due : who) + '</td><td>' + badgeFor(o.key, R, !!o.s) + '</td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + act + '</div></td></tr>';
   }
-  function runEntity() {
-    var open = gapsFor(curEnt.id);
-    var box = document.getElementById('ent-up');
-    var steps = ['Reading ' + open.length + ' document' + (open.length > 1 ? 's' : ''), 'Finding the values (AI)', 'Matching each value to its disclosure and site'];
-    var i = 0;
-    function draw() {
-      box.innerHTML = '<h3>Send the data</h3><ol class="run">' + steps.map(function (s, k) { return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s + '</strong></div></li>'; }).join('') + '</ol>' +
-        (i >= steps.length ? '<div class="stack tight"><h3>AI found these values. Check them, then submit.</h3>' + open.map(function (g) {
-          var f = FOUND[g.id] || ['Document.pdf', 'Value found', 90];
-          return '<div class="found"><strong>' + g.dr + ' · ' + g.what + '</strong><span class="badge ' + (f[2] >= 90 ? 'ok' : 'warn') + '">' + f[2] + '% sure</span><span>' + f[1] + '</span><span></span><span class="src">From ' + f[0] + '</span></div>';
-        }).join('') + '</div>' : '');
-    }
-    draw();
-    var t = setInterval(function () { i++; draw(); if (i >= steps.length) { clearInterval(t); var b = document.getElementById('ent-submit'); if (b) b.disabled = false; } }, 600);
-  }
-  function submitEntity() {
-    var open = gapsFor(curEnt.id), gs = Store.get('gapState', {}), n = 0;
-    open.forEach(function (g) { gs[g.id] = 'received'; n += g.n; });
-    Store.set('gapState', gs);
-    UI.log('Data collection', curEnt.owner + ' submitted ' + n + ' datapoints for ' + curEnt.name, 'Read by AI from ' + open.length + ' document' + (open.length > 1 ? 's' : '') + ', confirmed by ' + curEnt.owner, curEnt.owner);
-    UI.closeLayer(); UI.rebuild(); renderAll();
-    UI.toast(curEnt.short + ': ' + n + ' datapoints submitted. They go to Checks.');
+  function remindBtn(dp, ents) {
+    var key = dp.id + '|' + ents.join(','), done = Store.get('reminded', {})[key];
+    return done ? '<span class="muted" style="font-size:12px">Reminded</span>' : '<button class="btn sm ghost" type="button" data-remind="' + key + '">Remind</button>';
   }
 
-  /* ---------- Bulk upload ---------- */
-  var heat = '';
-  function runBulk(name) {
-    var box = document.getElementById('bulk-run');
-    var steps = [
-      ['Reading ' + UI.esc(name), '2,402 rows, 15 columns'],
-      ['Matching columns to datapoints (AI)', '14 of 15 columns matched. 1 needs you (below).'],
-      ['Sorting rows by entity and site (AI)', '5 entities, 18 sites. 12 rows had no site name: matched from the address.'],
-      ['Checking the values', '6 duplicate rows skipped. 1 unusual value sent to Checks (Manchester gas +62%).']
-    ];
-    var i = 0;
-    function draw() {
-      box.innerHTML = '<div class="card" style="background:var(--surface-2)"><ol class="run">' + steps.map(function (s, k) {
-        return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s[0] + '</strong>' + (k < i ? '<p>' + s[1] + '</p>' : '') + '</div></li>';
-      }).join('') + '</ol>' + (i >= steps.length ? bulkResult() : '') + '</div>';
+  /* People one level below me: preparers (for an approver) or contributors (for a preparer). */
+  function teamCard(items, R, dim, ent) {
+    var lower = R === 'approver' ? 'Preparers' : 'Contributors';
+    var whoOf = function (x) { return R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent); };
+    var mine = items.filter(function (x) { var w = whoOf(x); return w && w !== me; });
+    if (!mine.length) return '<div class="card"><div class="row between"><p class="muted" style="font-size:12.5px">' + (R === 'preparer' ? 'You answer every datapoint here yourself; no contributors are invited.' : 'You prepare these yourself.') + '</p>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div></div>';
+    var rows;
+    if (dim === 'topic') {
+      rows = groupBy(mine, function (x) { return CM.dr(x.dp.dr).std; }).map(function (g) {
+        var r = roll(g.items), ppl = uniq(g.items.map(whoOf));
+        return '<tr><td>' + esc(stdName(g.key)) + '</td><td>' + ppl.map(esc).join(', ') + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td><td class="n">' + (r.open ? '<button class="btn sm ghost" type="button" data-remind-people="' + esc(ppl.join(';')) + '">Remind</button>' : '') + '</td></tr>';
+      }).join('');
+      return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + ' by topic</h2><p>Progress of the people ' + (R === 'approver' ? 'whose work you approve' : 'you invited') + '.</p></div>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>' + lower + '</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
     }
-    draw();
-    var t = setInterval(function () { i++; draw(); if (i >= steps.length) clearInterval(t); }, 650);
+    rows = groupBy(mine, whoOf).map(function (g) {
+      var r = roll(g.items), nd = uniq(g.items.map(function (x) { return x.dp.dr; })).length, reminded = Store.get('remindedPeople', {})[g.key];
+      return '<tr><td><strong>' + esc(g.key) + '</strong><span class="sub">' + esc(CM.ROLE_OF[g.key] || '') + '</span></td><td class="n">' + nd + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td>' +
+        '<td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + (r.open ? (reminded ? '<span class="muted" style="font-size:12px">Reminded</span>' : '<button class="btn sm ghost" type="button" data-remind-people="' + esc(g.key) + '">Remind</button>') : '') + '<button class="btn sm" type="button" data-open-person="' + esc(g.key) + '">Datapoints</button></div></td></tr>';
+    }).join('');
+    return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + (R === 'approver' ? 'Who prepares the disclosures you approve.' : 'Who you invited to answer datapoints. They see only their own.') + '</p></div>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (R === 'approver' ? 'Preparer' : 'Contributor') + '</th><th class="n">Disclosures</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
-  function bulkResult() {
-    var rows = [['Kestrel UK Broking Ltd', 9, 1180], ['Kestrel Underwriting Ltd', 2, 262], ['Kestrel Europe DAC', 3, 398], ['Kestrel Iberia SL', 2, 286], ['Kestrel Benelux BV', 2, 270]];
-    return '<div class="stack"><div class="list-item" style="border:0;padding:0"><span class="ic-box ai">' + icon('spark') + '</span><div class="grow"><strong>Column “Energy_Use_Type = Purchased Heat” (42,000 kWh): where does it go?</strong><p>AI is 54% sure. Please choose.</p></div>' +
-        '<label class="sr" for="heat">Purchased heat goes to</label><select class="select" id="heat" style="max-width:240px"><option value="">Choose…</option><option value="dh"' + (heat === 'dh' ? ' selected' : '') + '>District heating (Scope 2)</option><option value="gas"' + (heat === 'gas' ? ' selected' : '') + '>Natural gas (Scope 1)</option></select></div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">Sites</th><th class="n">Rows</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td><td class="n">' + UI.fmt(r[2]) + '</td></tr>'; }).join('') + '<tr class="total"><td>Total</td><td class="n">18</td><td class="n">2,396</td></tr></tbody></table></div>' +
-      '<div class="row"><button class="btn primary" type="button" id="bulk-import">Import 2,396 rows</button><a class="btn ghost sm" href="extract.html">See how AI reads a document</a></div></div>';
+
+  /* ---------- Helpers ---------- */
+  function groupBy(list, f) { var m = {}, order = []; list.forEach(function (x) { var k = f(x); if (!m[k]) { m[k] = []; order.push(k); } m[k].push(x); }); return order.map(function (k) { return { key: k, items: m[k] }; }); }
+  function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
+  function uniqDps(items) { var out = []; items.forEach(function (x) { if (out.indexOf(x.dp) < 0) out.push(x.dp); }); return out; }
+  function stdName(code) { var s = D.STDS.filter(function (x) { return x.code === code; })[0]; return code + ' ' + (s ? s.name : ''); }
+  function empty(n) { return '<tr><td colspan="' + n + '" class="muted" style="text-align:center;padding:18px">Nothing matches the filter.</td></tr>'; }
+
+  /* ---------- Drawers ---------- */
+  var curDr = null, curPerson = null;
+  function openDr(code) {
+    curDr = code; curPerson = null;
+    var d = CM.dr(code), R = role(), items = pairs([d]);
+    if (R === 'contributor') items = items.filter(function (x) { return CM.contributor(x.dp, x.ent) === me; });
+    var r = roll(items), first = items.filter(function (x) { return isOpenFor('preparer', st(x)); })[0];
+    var readyN = items.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
+    UI.openDrawer({ eyebrow: CM.pillar(d.pillar).long + ' · preparer ' + (CM.preparer(code) || 'not assigned') + ' · approver ' + CM.approver(code), title: code + ' ' + d.name, sub: countDps(items) + ' datapoints · ' + r.inN + ' of ' + r.need + ' answered · ' + r.app + ' approved · due ' + d.due, wide: true,
+      body: dpTable(items, R, 'person', false),
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (R === 'approver' && readyN ? '<button class="btn primary" type="button" data-approve-dr="' + code + '">Approve all ready (' + readyN + ')</button>' : first ? '<a class="btn primary" href="' + href(first.dp) + '">Answer in order' + icon('arrow', 'sm') + '</a>' : '<a class="btn" href="datapoint.html?dr=' + encodeURIComponent(code) + '">Open the workspace</a>') });
+  }
+  function openPerson(name) {
+    curPerson = name; curDr = null;
+    var R = role(), items = scope(R, pk).filter(function (x) { return (R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent)) === name; });
+    var r = roll(items);
+    UI.openDrawer({ eyebrow: (R === 'approver' ? 'Preparer' : 'Contributor') + ' · ' + (CM.ROLE_OF[name] || ''), title: name, sub: CM.pillar(pk).long + ' · ' + r.inN + ' of ' + r.need + ' answered · ' + r.app + ' approved', wide: true,
+      body: dpTable(items, R, 'person', R === 'preparer'),
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (r.open ? '<button class="btn primary" type="button" data-remind-people="' + esc(name) + '">Send a reminder</button>' : '') });
+  }
+  function refreshDrawer() { if (!document.querySelector('aside.drawer')) return; if (curDr) { UI.closeLayer(); openDr(curDr); } else if (curPerson) { UI.closeLayer(); openPerson(curPerson); } }
+
+  /* ---------- Actions ---------- */
+  function approvePairs(list) {
+    var n = 0, tell = {};
+    list.forEach(function (x) { if (ready(st(x)) && CM.contributor(x.dp, x.ent) !== me && CM.preparer(x.dp.dr) !== me) { CM.setStatus(x.dp, x.ent, { st: 'approved', app: me, by: me, act: 'Approved', at: D.TENANT.today }); n++; tell[CM.preparer(x.dp.dr)] = 1; } });
+    if (n) { UI.log('Data collection', me + ' approved ' + n + ' datapoint value' + (n > 1 ? 's' : ''), CM.pillar(pk).long, me); UI.notify(Object.keys(tell), me + ' approved ' + n + ' value' + (n > 1 ? 's' : '') + ' in ' + CM.pillar(pk).long, 'collect.html'); }
+    return n;
+  }
+  /* The flow, value by value (FFD v1.8; withdraw and reopen are our proposal). x = {dp, ent}. */
+  var FLOWS = {
+    accept: { from: ['submitted'], to: 'reviewed', act: 'Accepted and submitted for approval', tell: function (x) { return [CM.approver(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { rev: me, ret: null, retBy: null }; } },
+    sendback: { from: ['submitted'], to: 'returned', note: 'Comment for the contributor', act: 'Sent back to the contributor', tell: function (x) { return [CM.contributor(x.dp, x.ent)]; } },
+    approve: { from: ['reviewed'], to: 'approved', act: 'Approved', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: me }; } },
+    'return': { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Comment for the preparer', act: 'Sent back to the preparer', tell: function (x) { return [CM.preparer(x.dp.dr)]; }, patch: function () { return { rev: null }; } },
+    withdrawC: { from: ['submitted'], to: 'draft', act: 'Withdrawn by the contributor', tell: function (x) { return [CM.preparer(x.dp.dr)]; } },
+    withdrawP: { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === me ? 'draft' : 'submitted'; }, act: 'Withdrawn from the approver', tell: function (x) { return [CM.approver(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { rev: null }; } },
+    reopen: { from: ['approved'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Reason for reopening', act: 'Reopened after approval', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: null, rev: null }; } }
+  };
+  function runFlow(k, tgt, note) {
+    var f = FLOWS[k], p = tgt.split('|'), dp = cat.byId[p[0]], ents = p[1] === '*' ? dp.ents : [p[1]], n = 0, tell = [];
+    if (frozen()) { UI.toast('The section is frozen. Only the administrator can reopen it.'); return; }
+    ents.forEach(function (en) {
+      var x = { dp: dp, ent: en };
+      if (f.from.indexOf(st(x)) < 0) return;
+      if (k === 'approve' && (CM.contributor(dp, en) === me || CM.preparer(dp.dr) === me)) return;
+      var to = typeof f.to === 'function' ? f.to(x) : f.to;
+      CM.setStatus(dp, en, Object.assign({ st: to, by: me, act: f.act, note: note || '', at: D.TENANT.today }, note && f.note ? { ret: note, retBy: me } : {}, f.patch ? f.patch(x) : {}));
+      tell = tell.concat(f.tell(x)); n++;
+    });
+    if (!n) { UI.toast('Nothing to do: it has moved on.'); return; }
+    tell = uniq(tell).filter(function (w) { return w && w !== me; });
+    UI.log('Data collection', f.act + ': ' + dp.id + ' ' + dp.label.slice(0, 50), (ents.length === 1 && ents[0] !== 'grp' ? entName(ents[0]) + ' · ' : '') + (note || ''), me);
+    UI.notify(tell, f.act + ' by ' + me + ': ' + dp.id + (note ? ' · “' + esc(note) + '”' : ''), href(dp));
+    UI.toast(f.act + '.' + (tell.length ? ' ' + tell.join(', ') + ' ' + (tell.length > 1 ? 'are' : 'is') + ' told.' : ''));
+    renderAll(); refreshDrawer();
+  }
+  function askFlow(k, tgt) {
+    var f = FLOWS[k], dp = cat.byId[tgt.split('|')[0]];
+    if (!f.note) { runFlow(k, tgt); return; }
+    UI.openModal({ eyebrow: dp.id + ' · ' + esc(dp.label.slice(0, 60)), title: { sendback: 'Send back to the contributor', 'return': 'Send back to the preparer', reopen: 'Reopen an approved value' }[k], sub: k === 'reopen' ? 'It goes back to the preparer. Not possible once the section is frozen.' : 'They get your comment in Circolis and by email.',
+      body: '<div class="field"><label for="flow-note">' + f.note + '</label><textarea class="input" id="flow-note" rows="3" data-autofocus></textarea></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-flow-ok="' + k + '|' + tgt + '">' + (k === 'reopen' ? 'Reopen' : 'Send back') + '</button>' });
+  }
+  /* Preparers invite contributors in bulk: several disclosures and entities at once, never one subtopic at a time. */
+  function openInvite() {
+    var mine = drsIn(pk).filter(function (d) { return CM.preparer(d.code) === me; });
+    var cands = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'C'; }) && p.name !== me; });
+    UI.openDrawer({ eyebrow: 'Invite contributors · ' + CM.pillar(pk).long, title: 'Who helps you, and with what', sub: 'Contributors see only the datapoints you give them.', wide: true,
+      body: '<div class="stack"><div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + '</button>'; }).join('') + '</div>' +
+        '<div class="label">Disclosures</div><div class="row" id="inv-dr" style="gap:6px">' + mine.map(function (d) { return '<button type="button" class="chip" data-inv-dr="' + d.code + '" aria-pressed="false"><span class="code">' + d.code + '</span>' + esc(d.name) + '</button>'; }).join('') + '</div>' +
+        '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Numbers</button><button type="button" data-inv-type="narr" aria-pressed="false">Narrative</button></span>' +
+        '<p class="muted" id="inv-sum" style="font-size:12.5px">Pick at least one disclosure.</p></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="inv-ok" disabled>Invite</button>' });
+  }
+  function invSel() {
+    var who = document.querySelector('[data-inv-who][aria-pressed="true"]'), drs = Array.prototype.map.call(document.querySelectorAll('[data-inv-dr][aria-pressed="true"]'), function (b) { return b.getAttribute('data-inv-dr'); });
+    var ty = (document.querySelector('[data-inv-type][aria-pressed="true"]') || {}).getAttribute ? document.querySelector('[data-inv-type][aria-pressed="true"]').getAttribute('data-inv-type') : 'all';
+    var dps = []; drs.forEach(function (c) { CM.dr(c).dps.forEach(function (dp) { if (!dp.calc && (ty === 'all' || (ty === 'num' ? dp.num : !dp.num))) dps.push(dp); }); });
+    return { who: who ? who.getAttribute('data-inv-who') : '', drs: drs, dps: dps };
+  }
+  function renderSim() {
+    var box = document.getElementById('sim');
+    if (!CM.blankNow()) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace. For the demo, you can simulate their answers.</p></div><button class="btn primary" type="button" id="sim-all">Simulate contributors answering</button></div>';
+  }
+  function renderAll() {
+    renderSim(); renderPillars(); renderViewbar();
+    document.querySelectorAll('[data-dim]').forEach(renderTab);
+    var a = document.getElementById('go-checks'), ds = UI.dataState(), n = CM.blankNow() ? 0 : ds.issues;
+    if (a) a.innerHTML = icon('flag', 'sm') + 'Checks' + (n ? ' <span class="badge warn">' + n + ' to review</span>' : '');
   }
 
   document.addEventListener('click', function (e) {
-    var sm = e.target.closest('[data-sim-owner]');
-    if (sm) { e.stopPropagation(); var on = sm.getAttribute('data-sim-owner'); simulate(on === 'Unassigned' ? 'Unassigned' : on); return; }
-    if (e.target.closest('#sim-all')) { simulate(null); return; }
-    if (e.target.closest('#blank-calc')) { Store.set('dataIn', true); UI.log('Data collection', 'Marked the data as in and moved on to the report', 'With the answers submitted in the disclosure workspaces'); UI.rebuild(); location.href = 'report.html'; return; }
-    var ow = e.target.closest('[data-owner-open]');
-    if (ow && !e.target.closest('a')) { openOwner(ow.getAttribute('data-owner-open')); return; }
-    var tp = e.target.closest('[data-topic]');
-    if (tp) { openTopic(tp.getAttribute('data-topic')); return; }
-    var en = e.target.closest('[data-ent]');
-    if (en) { openEntity(en.getAttribute('data-ent')); return; }
-    if (e.target.closest('#ent-sample')) { runEntity(); return; }
-    if (e.target.closest('#ent-submit')) { submitEntity(); return; }
-    if (e.target.closest('#bulk-sample')) { runBulk('Group_Energy_FY2028.xlsx'); return; }
-    if (e.target.closest('#bulk-import')) {
-      if (!heat) { UI.toast('Choose where purchased heat goes first.'); document.getElementById('heat').focus(); return; }
-      var gs = Store.get('gapState', {}); gs.g3 = 'received'; Store.set('gapState', gs);
-      Store.set('bulkImported', true);
-      UI.log('Data collection', 'Bulk upload: imported 2,396 rows from Group_Energy_FY2028.xlsx', '5 entities, 18 sites; AI sorted rows by site; purchased heat mapped to ' + (heat === 'dh' ? 'district heating' : 'natural gas') + ' by hand');
-      document.getElementById('bulk-run').innerHTML = '<div class="banner">' + icon('check') + '<div class="grow"><strong>2,396 rows imported</strong><p>Every row is tagged with its entity and site. The file included Iberia’s Q4 fleet fuel, which was missing.</p></div><a class="btn sm" href="review.html">Open Checks' + icon('arrow', 'sm') + '</a></div>';
-      UI.rebuild(); renderAll();
-      UI.toast('2,396 rows imported for 5 entities and 18 sites.');
+    var t;
+    if ((t = e.target.closest('[data-pillar]'))) { pk = t.getAttribute('data-pillar'); Store.set('collectPillar', pk); renderAll(); return; }
+    if ((t = e.target.closest('[data-role]'))) { roleSel[me] = t.getAttribute('data-role'); Store.set('collectRole', roleSel); renderAll(); return; }
+    if ((t = e.target.closest('[data-mode]'))) { modeSel[role()] = t.getAttribute('data-mode'); Store.set('collectMode', modeSel); renderAll(); return; }
+    if ((t = e.target.closest('[data-type]'))) { flt.type = t.getAttribute('data-type'); renderAll(); return; }
+    if ((t = e.target.closest('[data-open-dr]'))) { openDr(t.getAttribute('data-open-dr')); return; }
+    if ((t = e.target.closest('[data-open-person]'))) { openPerson(t.getAttribute('data-open-person')); return; }
+    if ((t = e.target.closest('[data-flow]'))) { var fl = t.getAttribute('data-flow'), i0 = fl.indexOf('|'); askFlow(fl.slice(0, i0), fl.slice(i0 + 1)); return; }
+    if ((t = e.target.closest('[data-flow-ok]'))) {
+      var fo = t.getAttribute('data-flow-ok'), i1 = fo.indexOf('|'), nt = (document.getElementById('flow-note') || {}).value || '';
+      if (!nt.trim()) { var ta = document.getElementById('flow-note'); if (ta) { ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); } UI.toast('Add a short comment.'); return; }
+      UI.closeLayer(); runFlow(fo.slice(0, i1), fo.slice(i1 + 1), nt.trim()); return;
+    }
+    if ((t = e.target.closest('[data-more]'))) { shown[t.getAttribute('data-more')] = 1; renderAll(); refreshDrawer(); return; }
+    if ((t = e.target.closest('[data-invite]'))) { openInvite(); return; }
+    if ((t = e.target.closest('[data-inv-who]'))) { document.querySelectorAll('[data-inv-who]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); }
+    if ((t = e.target.closest('[data-inv-dr]'))) { t.setAttribute('aria-pressed', String(t.getAttribute('aria-pressed') !== 'true')); }
+    if ((t = e.target.closest('[data-inv-type]'))) { document.querySelectorAll('[data-inv-type]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); }
+    if (e.target.closest('[data-inv-who],[data-inv-dr],[data-inv-type]')) {
+      var sx = invSel(), ok = document.getElementById('inv-ok');
+      document.getElementById('inv-sum').textContent = sx.dps.length ? sx.who + ' gets ' + sx.dps.length + ' datapoints in ' + sx.drs.join(', ') + '.' : 'Pick at least one disclosure.';
+      if (ok) ok.disabled = !sx.dps.length || !sx.who; return;
+    }
+    if (e.target.closest('#inv-ok')) {
+      var si = invSel(), own = Store.get('dpOwners', {});
+      si.dps.forEach(function (dp) { own[dp.id] = si.who; }); Store.set('dpOwners', own);
+      UI.log('Data collection', 'Invited ' + si.who + ' as contributor', si.dps.length + ' datapoints in ' + si.drs.join(', '), me);
+      UI.notify([si.who], me + ' invited you to ' + si.dps.length + ' datapoints in ' + si.drs.join(', '), 'collect.html');
+      UI.closeLayer(); UI.toast(si.who + ' is invited and notified.'); renderAll(); return;
+    }
+    if ((t = e.target.closest('[data-unfreeze]'))) {
+      var uk = t.getAttribute('data-unfreeze');
+      UI.openModal({ title: 'Reopen ' + CM.pillar(uk).long, sub: 'The section approver and preparers are told. The section approver must freeze it again.', body: '<div class="field"><label for="uf-why">Reason (logged)</label><textarea class="input" id="uf-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-unfreeze-ok="' + uk + '">Reopen</button>' });
+      return;
+    }
+    if ((t = e.target.closest('[data-unfreeze-ok]'))) {
+      var why = (document.getElementById('uf-why') || {}).value || ''; if (!why.trim()) { UI.toast('Give a reason; it is logged.'); return; }
+      var k2 = t.getAttribute('data-unfreeze-ok'); CM.setLock(k2, null);
+      var prepS = uniq(drsIn(k2).map(function (d) { return CM.preparer(d.code); }));
+      UI.log('Data collection', CM.pillar(k2).long + ' reopened by the administrator', why.trim(), me);
+      UI.notify([CM.secApprover(k2)].concat(prepS), CM.pillar(k2).long + ' was reopened by ' + me + ': “' + esc(why.trim()) + '”', 'collect.html');
+      UI.closeLayer(); UI.toast(CM.pillar(k2).long + ' reopened. ' + CM.secApprover(k2) + ' is told.'); renderAll(); return;
+    }
+    if ((t = e.target.closest('[data-approve]'))) {
+      var p = t.getAttribute('data-approve').split('|'), dp = cat.byId[p[0]];
+      var n = approvePairs((p[1] === '*' ? dp.ents : [p[1]]).map(function (en) { return { dp: dp, ent: en }; }));
+      UI.toast(n ? dp.id + ' approved.' : 'Nothing to approve.'); renderAll(); refreshDrawer(); return;
+    }
+    if ((t = e.target.closest('[data-approve-dr]'))) { var n2 = approvePairs(pairs([CM.dr(t.getAttribute('data-approve-dr'))])); UI.toast(n2 + ' approved.'); renderAll(); refreshDrawer(); return; }
+    if (e.target.closest('[data-approve-all]')) {
+      var sec = e.target.closest('[data-dim]'), items = scope('approver', pk);
+      if (sec && sec.getAttribute('data-dim') === 'entity') { var ents = ENT_ORDER.filter(function (en) { return items.some(function (x) { return x.ent === en; }); }); var en0 = ents.indexOf(entSel[me]) >= 0 ? entSel[me] : ents[0]; items = items.filter(function (x) { return x.ent === en0; }); }
+      var n3 = approvePairs(items); UI.toast(n3 + ' datapoint value' + (n3 === 1 ? '' : 's') + ' approved.'); renderAll(); return;
+    }
+    if ((t = e.target.closest('[data-remind]'))) {
+      var k = t.getAttribute('data-remind'), rm = Store.get('reminded', {}); rm[k] = D.TENANT.today; Store.set('reminded', rm);
+      var dpr = cat.byId[k.split('|')[0]], who = uniq(k.split('|')[1].split(',').map(function (en) { return CM.contributor(dpr, en); }));
+      UI.log('Data collection', 'Reminder sent for ' + dpr.id, who.join(', '), me);
+      UI.toast('Reminder sent to ' + who.join(', ') + '.'); renderAll(); refreshDrawer(); return;
+    }
+    if ((t = e.target.closest('[data-remind-people]'))) {
+      var ppl = t.getAttribute('data-remind-people').split(';'), rp = Store.get('remindedPeople', {});
+      ppl.forEach(function (x) { rp[x] = D.TENANT.today; }); Store.set('remindedPeople', rp);
+      UI.log('Data collection', 'Reminder sent', ppl.join(', '), me);
+      UI.toast('Reminder sent to ' + ppl.join(', ') + '.'); renderAll(); refreshDrawer(); return;
+    }
+    if (e.target.closest('[data-lock]')) {
+      CM.setLock(pk, { by: me, at: D.TENANT.today });
+      UI.log('Data collection', CM.pillar(pk).long + ' approved and frozen', 'No further changes unless the administrator reopens it', me);
+      var admins = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'Ad' || r.r === 'As'; }); }).map(function (p) { return p.name; });
+      UI.notify(uniq(drsIn(pk).map(function (d) { return CM.preparer(d.code); })).concat(admins), CM.pillar(pk).long + ' is approved and frozen by ' + me, 'collect.html');
+      UI.toast(CM.pillar(pk).long + ' is approved and frozen.'); renderAll(); return;
+    }
+    if (e.target.closest('[data-unlock]')) { CM.setLock(pk, null); UI.log('Data collection', CM.pillar(pk).long + ' unlocked by an administrator', '', me); UI.toast('Unlocked.'); renderAll(); return; }
+    if (e.target.closest('#sim-all')) {
+      Store.set('collectSim', { all: true, owners: {} }); Store.set('dataIn', true);
+      UI.log('Data collection', 'Contributors answered their datapoints (demo simulation)', '');
+      UI.rebuild(); renderAll(); UI.toast('Answers are in. Approvers can now review them.'); return;
     }
   });
   document.addEventListener('change', function (e) {
-    if (e.target.id === 'bulk-file' && e.target.files.length) runBulk(e.target.files[0].name);
-    if (e.target.id === 'ent-file' && e.target.files.length) runEntity();
-    if (e.target.id === 'heat') heat = e.target.value;
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-ent]')) openEntity(e.target.getAttribute('data-ent'));
-    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-owner-open]')) openOwner(e.target.getAttribute('data-owner-open'));
+    if (e.target.id === 'as-who') { me = e.target.value; Store.set('collectAs', me); renderAll(); return; }
+    if (e.target.id === 'ent-pick') { entSel[me] = e.target.value; renderAll(); return; }
+    if (e.target.id === 'open-only') { flt.open = e.target.checked; renderAll(); return; }
   });
   renderAll();
 })();

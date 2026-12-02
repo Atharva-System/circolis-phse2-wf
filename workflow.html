@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Who does what · Circolis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  /* Roles */
+  .roles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .rcard { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .rcard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: currentColor; opacity: .55; }
+  .rcard h3 { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--ink-strong); }
+  .rcard .ic-r { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; }
+  .rcard ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 12.5px; color: var(--ink); }
+  .rcard li { display: flex; gap: 6px; align-items: flex-start; }
+  .rcard li .ic { width: 14px; height: 14px; margin-top: 2px; flex: none; }
+  .rcard .no li { color: var(--muted); }
+  .rcard .no .ic { color: var(--bad); }
+  .rcard .yes .ic { color: var(--sage); }
+  .rcard .people { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .rcard .note { font-size: 11.5px; color: var(--muted); }
+  @media (max-width: 1280px) { .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .roles { grid-template-columns: minmax(0, 1fr); } }
+  /* Access levels (FR-050) */
+  .acc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .acc > div { padding: 12px 14px; display: grid; gap: 6px; align-content: start; border-left: 1px solid var(--line); }
+  .acc > div:first-child { border-left: 0; }
+  .acc strong { font-size: 13px; color: var(--ink-strong); }
+  .acc p { font-size: 12.5px; color: var(--muted); margin: 0; }
+  .acc .who { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .acc .rl { display: flex; gap: 4px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .acc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .acc > div:nth-child(3) { border-left: 0; } .acc > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+  /* By step: what one role does in each of the five steps */
+  .rp { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rp button { font: inherit; font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .rp button:hover { border-color: var(--line-strong); }
+  .rp button[aria-pressed="true"] { border-color: var(--ink-strong); color: var(--ink-strong); font-weight: 600; box-shadow: 0 1px 2px rgba(17,24,39,.08); }
+  .rp .dt { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .steps5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; position: relative; padding: 40px 18px 42px; border: 1px solid var(--line); border-radius: 12px; background: #fafafa; }
+  .s5 { position: relative; display: grid; gap: 3px; justify-items: center; text-align: center; padding: 12px 10px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); text-decoration: none; color: inherit; transition: border-color .25s, opacity .25s, transform .25s var(--ease); }
+  .s5:hover { transform: translateY(-1px); }
+  .s5 + .s5::before { content: ""; position: absolute; left: -28px; top: 50%; width: 28px; height: 1.5px; background: var(--line-strong); }
+  .s5 + .s5::after { content: ""; position: absolute; left: -7px; top: calc(50% - 3.5px); border: 4px solid transparent; border-left: 5px solid var(--line-strong); }
+  .s5 .n { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .s5 b { font-size: 13.5px; color: var(--ink-strong); font-weight: 600; }
+  .s5 small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+  .s5 .tag { margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px; background: #f3f4f6; color: #4b5563; }
+  .s5.act { border-color: var(--brand); }
+  .s5.act .tag { background: var(--sage-soft); color: var(--sage); }
+  .s5.none { border-style: dashed; opacity: .55; }
+  .s5.none .tag { background: transparent; color: var(--muted); }
+  .loop { position: absolute; font-size: 11px; font-weight: 600; color: var(--bad); display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+  .loop.up { top: 12px; transform: translateX(-50%); }
+  .loop.dn { bottom: 10px; left: 60%; right: 10%; justify-content: center; border-bottom: 1.5px dashed color-mix(in srgb, var(--bad) 45%, transparent); padding-bottom: 2px; }
+  .loop .ic { width: 13px; height: 13px; }
+  .rdet { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+  .rdet h3 { font-size: 15px; }
+  .rdet .lv { font-size: 12.5px; color: var(--muted); }
+  .rdet ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; }
+  .rdet ol li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px; }
+  .rdet ol li span:first-child { color: var(--muted); }
+  .rdet ol li.none { color: var(--muted); }
+  .rdet .cant { font-size: 12.5px; color: var(--bad); margin: 0; }
+  .rdet > .stack { align-content: start; }
+  .rdet .ppl2 { display: grid; gap: 6px; align-content: start; }
+  .rdet .ppl2 button { font: inherit; font-size: 12.5px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; text-align: left; color: var(--ink-strong); }
+  .rdet .ppl2 button:hover { border-color: var(--line-strong); background: #f9fafb; }
+  .rdet .ppl2 button .grow small { display: block; color: var(--muted); font-size: 11.5px; }
+  @media (max-width: 980px) { .steps5 { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px; } .s5 + .s5::before, .s5 + .s5::after, .loop { display: none; } .rdet { grid-template-columns: minmax(0, 1fr); } }
+  .multi { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px dashed var(--line-strong); font-size: 13px; }
+
+  /* Flow lanes */
+  .flow-wrap2 { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .flow-wrap2 { grid-template-columns: minmax(0, 1fr); } }
+  .lanes { position: relative; display: grid; grid-template-columns: 120px repeat(6, minmax(78px, 1fr)); grid-auto-rows: 74px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .lanes .lh { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-strong); border-right: 1px solid var(--line); background: var(--surface-2); }
+  .lanes .lcell { border-top: 1px dashed var(--line); position: relative; }
+  .lanes .lh:not(:first-of-type) { border-top: 1px dashed var(--line); }
+  .lanes .colh { font-size: 11px; color: var(--muted); font-weight: 600; text-align: center; align-self: center; letter-spacing: .02em; }
+  .fnode { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 11.5px; font-weight: 600; white-space: nowrap; padding: 5px 10px; border-radius: 999px; border: 1.5px solid currentColor; background: var(--surface); cursor: default; transition: box-shadow .3s, transform .3s var(--spring); }
+  .fnode.on { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 16%, transparent); transform: translate(-50%, -50%) scale(1.08); }
+  .fnode.k-none { color: var(--muted); } .fnode.k-draft, .fnode.k-ready { color: var(--sky); } .fnode.k-submitted { color: var(--amber); }
+  .fnode.k-returned { color: var(--bad); } .fnode.k-approved { color: var(--sage); } .fnode.k-frozen { color: var(--ice); } .fnode.k-admin { color: var(--slate); border-style: dashed; }
+  .lanes svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+  .arrows path { fill: none; stroke: var(--line-strong); stroke-width: 1.6; }
+  .arrows path.hot { stroke: var(--brand); stroke-width: 2.4; stroke-dasharray: 6 5; animation: march 1s linear infinite; }
+  .arrows path.hot.back { stroke: var(--bad); }
+  @keyframes march { to { stroke-dashoffset: -22; } }
+  .token { position: absolute; z-index: 3; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 22%, transparent), 0 4px 10px rgba(0,0,0,.15); transition: left .7s var(--ease), top .7s var(--ease), background .3s; left: 0; top: 0; opacity: 0; }
+  .token.show { opacity: 1; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .acts button { font: inherit; font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; transition: all .15s; }
+  .acts button:hover { border-color: var(--brand); color: var(--brand); }
+  .acts button[aria-pressed="true"] { background: var(--ink-strong); border-color: var(--ink-strong); color: #fff; }
+  .acts .by { font-size: 10px; font-weight: 700; opacity: .7; }
+  .prop { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 1px 7px; }
+  .act-card { display: grid; gap: 12px; }
+  .act-card h3 { font-family: var(--serif); font-size: 20px; }
+  .fromto { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .kv2 { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 10px; font-size: 12.5px; align-items: center; }
+  .kv2 > span:nth-child(odd) { color: var(--muted); }
+  .ppl { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ppl .pp { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px 2px 2px; }
+  .ex { font-size: 11.5px; color: var(--muted); }
+  .play { display: flex; gap: 6px; flex-wrap: wrap; }
+  .caption { min-height: 22px; font-size: 13px; color: var(--ink-strong); font-weight: 500; }
+
+  /* Withdraw and reopen */
+  .cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 1180px) { .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .cases { grid-template-columns: minmax(0, 1fr); } }
+  .case { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .case h3 { font-size: 14.5px; }
+  .case .when { font-size: 12px; color: var(--muted); }
+  .case ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .case li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; position: relative; padding-bottom: 12px; font-size: 12.5px; }
+  .case li::before { content: ""; position: absolute; left: 10px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
+  .case li:last-child::before { display: none; }
+  .case li .d { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--neutral-soft); color: var(--ink-strong); font-size: 10.5px; font-weight: 700; }
+  .case li.bell .d { background: var(--amber-soft); color: var(--amber); }
+  .case li.act .d { background: var(--sage-soft); color: var(--sage); }
+  .case li.stop .d { background: var(--bad-soft); color: var(--bad); }
+  .case li { opacity: 0; transform: translateY(6px); transition: opacity .35s var(--ease), transform .35s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
+  .cases.go .case li { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .case li { opacity: 1; transform: none; } }
+</style>
+</head>
+<body data-page="workflow">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Roles and approvals · Functional Flow v1.8</div>
+          <h1>Who does what</h1>
+          <p class="sub">Each person has an access level and one or more roles. One flow for every datapoint, the DMA and each report chapter.</p>
+          <div data-reqs="FR-046,FR-050,FR-052,FR-053,FR-056,FR-057,FR-059,TR-030"></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="t-step" id="tb-step" type="button">By step</button>
+        <button role="tab" aria-controls="t-roles" id="tb-roles" type="button">Roles</button>
+        <button role="tab" aria-controls="t-flow" id="tb-flow" type="button">The flow</button>
+        <button role="tab" aria-controls="t-wd" id="tb-wd" type="button">Withdraw and reopen</button>
+      </div>
+
+      <section id="t-step" role="tabpanel" aria-labelledby="tb-step" class="stack">
+        <div class="rp" id="rp" role="group" aria-label="Pick a role"></div>
+        <div class="steps5" id="steps5"></div>
+        <div class="card rdet" id="rdet" aria-live="polite"></div>
+      </section>
+
+      <section id="t-roles" role="tabpanel" aria-labelledby="tb-roles" class="stack" hidden>
+        <div class="acc" id="acc"></div>
+        <div class="roles" id="roles"></div>
+        <div class="multi" id="multi"></div>
+      </section>
+
+      <section id="t-flow" role="tabpanel" aria-labelledby="tb-flow" class="stack" hidden>
+        <div class="row between">
+          <div class="play">
+            <button class="btn primary sm" type="button" data-play="happy" data-icon="arrow">Play: answer to freeze</button>
+            <button class="btn sm" type="button" data-play="back">Play: sent back</button>
+            <button class="btn sm" type="button" data-play="withdraw">Play: withdraw</button>
+          </div>
+          <div class="caption" id="caption" aria-live="polite"></div>
+        </div>
+        <div class="flow-wrap2">
+          <div class="stack">
+            <div class="lanes" id="lanes"></div>
+            <div class="acts" id="acts" role="group" aria-label="Actions"></div>
+          </div>
+          <div class="card act-card" id="act-card"></div>
+        </div>
+      </section>
+
+      <section id="t-wd" role="tabpanel" aria-labelledby="tb-wd" class="stack" hidden>
+        <div class="cases" id="cases"></div>
+        <p class="muted" style="font-size:12.5px"><span class="prop">Proposal</span> Withdraw and reopen-after-approval are our proposal; Functional Flow v1.8 defines send back, approve, freeze and the administrator's reopening of a frozen section.</p>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  var UI = window.UI, D = UI.D, icon = UI.icon, esc = UI.esc;
+  var ORDER = ['Ad', 'P', 'Ap', 'C', 'R', 'As'];
+
+  /* ---------- Access levels (FR-050, One-Pagers rev 1 Dec) ---------- */
+  document.getElementById('acc').innerHTML = ['SA', 'Ad', 'U', 'V'].map(function (k) {
+    var a = D.ACCESS[k];
+    return '<div><span class="who">' + (k === 'SA' ? 'Circolis' : 'Client') + '</span><strong>' + esc(a.name) + '</strong><div class="rl">' + (a.roles.length ? a.roles.map(function (r) { return UI.roleChip(r, null, true); }).join('') : '<span class="muted" style="font-size:12px">No workflow role</span>') + '</div><p>' + esc(a.what) + '</p></div>';
+  }).join('');
+
+  /* ---------- By step: one role across the five steps ---------- */
+  var STEP5 = [['Organisation', 'Entities, people, section approvers', 'company.html'], ['Double materiality', 'Upload, assess, approve', 'dma.html'], ['Disclosures and owners', 'Preparers and approvers per topic', 'scope.html'], ['Data collection', 'Datapoints and evidence', 'collect.html'], ['Report', 'Chapters, final freeze', 'report.html']];
+  var BY = {
+    Ad: [['act', 'Sets up entities, people and section approvers; confirms the step'], ['read', 'Reads; reopens a frozen DMA, with a reason'], ['act', 'Assigns preparers and approvers in bulk'], ['read', 'Reads; reopens a frozen section, with a reason'], ['read', 'Reads; reopens a frozen report, with a reason']],
+    P: [['read', 'Reads the set-up'], ['act', 'DMA preparer: uploads, assesses, submits'], ['act', 'DMA preparer: assigns preparers and approvers'], ['act', 'Answers, invites contributors, submits to the approver'], ['act', 'Report preparer: drafts chapters, submits']],
+    Ap: [['read', 'Reads the set-up'], ['act', 'DMA approver: approves and freezes, or sends back'], ['read', 'Reads the assignments'], ['act', 'Approves or sends back; section approver freezes'], ['act', 'Approves chapters; report approver freezes']],
+    C: [['none', ''], ['none', ''], ['none', ''], ['act', 'Answers the datapoints they are invited to; sends to the preparer'], ['none', '']],
+    R: [['read', 'Reads'], ['read', 'Reads at any stage; raises queries'], ['read', 'Reads'], ['read', 'Reads at any stage; raises queries'], ['read', 'Reads the draft; raises queries']],
+    As: [['none', ''], ['read', 'Reads the approved DMA; raises queries'], ['none', ''], ['read', 'Reads frozen data, evidence, calculations'], ['read', 'Reads the frozen report; raises queries']]
+  };
+  var ACC_OF = { Ad: 'Platform administrator', P: 'User (or Platform administrator)', Ap: 'User (or Platform administrator)', C: 'User (or Platform administrator)', R: 'Viewer', As: 'Viewer, with an end date' };
+  var TAG = { act: 'Acts', read: 'Read-only', none: 'No access' };
+  var curRole = (UI.myRoles()[0] || { r: 'P' }).r;
+  document.getElementById('rp').innerHTML = ORDER.map(function (k) { var d = D.ROLE_DEFS[k]; return '<button type="button" data-rp="' + k + '" style="--c:var(--' + d.tone + ')"><span class="dt"></span>' + esc(d.name) + ' (' + k + ')</button>'; }).join('');
+  function drawStep() {
+    var m = BY[curRole], d = D.ROLE_DEFS[curRole];
+    document.querySelectorAll('[data-rp]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-rp') === curRole)); });
+    document.getElementById('steps5').innerHTML = STEP5.map(function (s, i) {
+      return '<a class="s5 ' + m[i][0] + '" href="' + s[2] + '"><span class="n">Step ' + (i + 1) + '</span><b>' + esc(s[0]) + '</b><small>' + esc(s[1]) + '</small><span class="tag">' + TAG[m[i][0]] + '</span></a>';
+    }).join('') +
+      '<span class="loop up" style="left:30%">' + icon('history') + 'DMA sent back</span>' +
+      '<span class="loop up" style="left:70%">' + icon('history') + 'Datapoint sent back</span>' +
+      '<span class="loop dn">' + icon('history') + 'Chapter returned · admin reopens a frozen section</span>';
+    var holders = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === curRole; }); });
+    document.getElementById('rdet').innerHTML = '<div class="stack" style="gap:10px"><div><h3>' + esc(d.name) + ' (' + curRole + ')</h3><span class="lv">Access level: ' + esc(ACC_OF[curRole]) + '</span></div>' +
+      '<ol>' + STEP5.map(function (s, i) { return '<li class="' + m[i][0] + '"><span>' + (i + 1) + ' · ' + esc(s[0]) + '</span><span>' + (m[i][1] ? esc(m[i][1]) : 'No access') + '</span></li>'; }).join('') + '</ol>' +
+      '<p class="cant">Cannot: ' + esc(d.not.join('; ').toLowerCase()) + '</p></div>' +
+      '<div class="stack" style="gap:8px"><span class="label">Sign in as</span><div class="ppl2">' + holders.map(function (p) {
+        return '<button type="button" data-as="' + p.id + '">' + UI.avatar(p, 'sm') + '<span class="grow">' + esc(p.name) + (p.id === UI.me().id ? ' · you' : '') + '<small>' + esc(p.title) + '</small></span>' + icon('arrow', 'sm') + '</button>';
+      }).join('') + '</div></div>';
+  }
+  document.getElementById('rp').addEventListener('click', function (e) { var b = e.target.closest('[data-rp]'); if (b) { curRole = b.getAttribute('data-rp'); drawStep(); } });
+  document.getElementById('rdet').addEventListener('click', function (e) { var b = e.target.closest('[data-as]'); if (b) UI.switchTo(b.getAttribute('data-as')); });
+  drawStep();
+
+  /* ---------- Roles ---------- */
+  document.getElementById('roles').innerHTML = ORDER.map(function (k, i) {
+    var d = D.ROLE_DEFS[k], holders = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === k; }); });
+    return '<article class="rcard rise tone-' + d.tone + '" style="--i:' + i + ';background:var(--surface)">' +
+      '<div class="row between"><span class="ic-r tone-' + d.tone + '">' + icon(d.icon) + '</span><span class="role-chip tone-' + d.tone + ' sm">' + k + '</span></div>' +
+      '<h3>' + esc(d.name) + '</h3>' +
+      '<ul class="yes">' + d.does.map(function (x) { return '<li>' + icon('check') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>' +
+      '<ul class="no">' + d.not.map(function (x) { return '<li>' + icon('x') + '<span>' + esc(x) + '</span></li>'; }).join('') + '</ul>' +
+      (d.note ? '<span class="note">' + esc(d.note) + '</span>' : '') +
+      '<div class="people">' + holders.map(function (p) { return UI.avatar(p, 'sm'); }).join('') + '</div></article>';
+  }).join('');
+  var multi = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).length > 1; });
+  document.getElementById('multi').innerHTML = '<strong>Several roles, one person</strong>' + multi.map(function (p) {
+    return '<span class="row" style="gap:6px">' + UI.avatar(p, 'sm') + esc(p.name.split(' ')[0]) + ' ' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, r.on); }).join(' ') + '</span>';
+  }).join('');
+
+  /* ---------- The flow: lanes by who holds the item ---------- */
+  var LANES = [['C', 'Contributor'], ['P', 'Preparer'], ['Ap', 'Approver'], ['Ad', 'Administrator']];
+  var COLS = ['Not started', 'In progress', 'With preparer', 'Submitted', 'Approved', 'Frozen'];
+  var POS = { none: ['C', 0], draft: ['C', 1], returned: ['P', 1], ready: ['P', 2], submitted: ['Ap', 3], approved: ['Ap', 4], frozen: ['Ap', 5], admin: ['Ad', 5] };
+  var NAME = { none: 'Not started', draft: 'In progress', returned: 'Returned', ready: 'With preparer', submitted: 'Submitted', approved: 'Approved', frozen: 'Frozen', admin: 'Reopen' };
+  var lanes = document.getElementById('lanes');
+  var html = '<div class="lh" style="border-top:0"></div>' + COLS.map(function (c) { return '<div class="colh">' + c + '</div>'; }).join('');
+  LANES.forEach(function (l) {
+    html += '<div class="lh">' + UI.roleChip(l[0], null) + '</div>';
+    for (var c = 0; c < COLS.length; c++) {
+      var k = Object.keys(POS).filter(function (s) { return POS[s][0] === l[0] && POS[s][1] === c; })[0];
+      html += '<div class="lcell">' + (k ? '<span class="fnode k-' + k + '" data-node="' + k + '">' + NAME[k] + '</span>' : '') + '</div>';
+    }
+  });
+  lanes.innerHTML = html + '<svg class="arrows" id="arrows" aria-hidden="true"></svg><span class="token" id="token"></span>';
+  // lanes grid has a header row: give it a shorter height
+  lanes.style.gridTemplateRows = '34px repeat(' + LANES.length + ', 74px)';
+
+  function center(k) {
+    var n = lanes.querySelector('[data-node="' + k + '"]'), b = lanes.getBoundingClientRect(), r = n.getBoundingClientRect();
+    return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width };
+  }
+  var EDGES = [['none', 'draft'], ['draft', 'ready'], ['ready', 'draft', 'back'], ['ready', 'returned', 'back'], ['returned', 'ready'], ['ready', 'submitted'], ['submitted', 'returned', 'back'], ['submitted', 'ready', 'back'], ['submitted', 'approved'], ['approved', 'returned', 'back'], ['approved', 'frozen'], ['frozen', 'admin', 'back'], ['admin', 'approved', 'back']];
+  function edgeKey(a, b) { return a + '>' + b; }
+  var lastHot = [];
+  function drawArrows(hot) {
+    if (hot) lastHot = hot; else hot = lastHot;
+    var svg = document.getElementById('arrows'); if (!lanes.offsetParent) return;
+    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>' + EDGES.map(function (e) {
+      var a = center(e[0]), b = center(e[1]), back = !!e[2];
+      var sx = a.x + (b.x > a.x ? a.w / 2 : b.x < a.x ? -a.w / 2 : 0), ex = b.x + (b.x > a.x ? -b.w / 2 : b.x < a.x ? b.w / 2 : 0);
+      var bend = back ? 26 : -18, mx = (sx + ex) / 2, my = (a.y + b.y) / 2 + bend;
+      var isHot = hot && hot.indexOf(edgeKey(e[0], e[1])) >= 0;
+      return '<path class="' + (isHot ? 'hot' : '') + (back ? ' back' : '') + '" d="M' + sx + ' ' + a.y + ' Q' + mx + ' ' + my + ' ' + ex + ' ' + b.y + '"/>';
+    }).join('');
+  }
+
+  /* Actions, who acts, who is told. Example: a datapoint in E1-6 for Kestrel Iberia. */
+  var EX = { C: 'Marta López', P: 'Tom Reid', Ap: (UI.section('E') || {}).approver || 'Sarah Collins', Ad: 'James Okafor', As: 'Eva Lindqvist' };
+  var STATE_OF = { send: ['draft', 'ready'], withdrawC: ['ready', 'draft'], sendback: ['ready', 'returned'], submit: ['ready', 'submitted'], withdrawP: ['submitted', 'ready'], 'return': ['submitted', 'returned'], approve: ['submitted', 'approved'], reopen: ['approved', 'returned'], freeze: ['approved', 'frozen'], unfreeze: ['frozen', 'admin'] };
+  var acts = document.getElementById('acts');
+  acts.innerHTML = D.FLOW.actions.map(function (a) {
+    return '<button type="button" data-act="' + a.k + '" aria-pressed="false"><span class="by">' + a.by + '</span>' + esc(a.name) + (a.proposal ? ' <span class="prop">Proposal</span>' : '') + '</button>';
+  }).join('');
+  function pp(n) { var p = UI.person(n); return '<span class="pp">' + UI.avatar(p || n, 'sm') + esc(n) + '</span>'; }
+  function showAct(k) {
+    var a = D.FLOW.actions.filter(function (x) { return x.k === k; })[0]; if (!a) return;
+    Array.prototype.forEach.call(acts.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-act') === k ? 'true' : 'false'); });
+    var ft = STATE_OF[k], st = function (s) { var x = D.FLOW.states.filter(function (y) { return y.k === s; })[0]; return '<span class="state k-' + (s === 'admin' ? 'approved' : s) + '">' + (s === 'admin' ? 'Approved, reopened' : x ? x.name : s) + '</span>'; };
+    lanes.querySelectorAll('.fnode').forEach(function (n) { n.classList.toggle('on', n.getAttribute('data-node') === ft[0] || n.getAttribute('data-node') === ft[1]); });
+    var hot = [edgeKey(ft[0], ft[1])]; if (k === 'unfreeze') hot.push(edgeKey('admin', 'approved'));
+    drawArrows(hot);
+    document.getElementById('act-card').innerHTML =
+      '<div class="row between"><span class="label">Action</span>' + (a.proposal ? '<span class="prop">Proposal</span>' : '') + '</div>' +
+      '<h3>' + esc(a.name) + '</h3>' +
+      '<div class="fromto">' + st(ft[0]) + icon('arrow', 'sm') + st(k === 'unfreeze' ? 'admin' : ft[1]) + '</div>' +
+      '<div class="kv2"><span>Who</span><span>' + UI.roleChip(a.by, null) + (a.k === 'freeze' ? ' <span class="muted" style="font-size:11.5px">section approver</span>' : '') + '</span>' +
+      '<span>Notified</span><span class="ppl">' + a.notify.map(function (r) { return pp(EX[r]); }).join('') + '</span>' +
+      '<span>Acts next</span><span class="ppl">' + (a.acts ? pp(EX[a.acts]) : '<span class="muted">Nobody: the section is closed</span>') + '</span></div>' +
+      '<p style="font-size:13px">' + esc(a.what) + '</p>' +
+      '<p class="ex">Example: a datapoint in E1-6 for Kestrel Iberia. Notifications go in-app and by email; every action is in the audit trail.</p>';
+  }
+  acts.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) showAct(b.getAttribute('data-act')); });
+
+  /* Play a sequence: the token travels between states */
+  var SEQ = {
+    happy: [['none', 'Marta is invited to the datapoint'], ['draft', 'Marta enters the value and evidence'], ['ready', 'Marta sends it to Tom (preparer)'], ['submitted', 'Tom submits it to ' + EX.Ap.split(' ')[0] + ' (approver)'], ['approved', EX.Ap.split(' ')[0] + ' approves it'], ['frozen', 'Everything in Environment approved: ' + EX.Ap.split(' ')[0] + ' freezes the section']],
+    back: [['ready', 'Marta sends it to Tom'], ['submitted', 'Tom submits it'], ['returned', EX.Ap.split(' ')[0] + ' sends it back with a comment'], ['ready', 'Tom fixes it'], ['submitted', 'Tom submits again'], ['approved', 'Approved']],
+    withdraw: [['draft', 'Marta enters the value'], ['ready', 'Marta sends it to Tom'], ['draft', 'Marta spots a typo and withdraws it: Tom is told, his task disappears'], ['ready', 'Marta sends it again']]
+  };
+  var timer = null;
+  function play(name) {
+    clearTimeout(timer);
+    var seq = SEQ[name], tok = document.getElementById('token'), i = 0, prev = null;
+    tok.classList.add('show');
+    (function step() {
+      var s = seq[i], c = center(s[0]);
+      tok.style.left = c.x + 'px'; tok.style.top = c.y + 'px';
+      tok.style.background = s[0] === 'returned' ? 'var(--bad)' : s[0] === 'frozen' ? 'var(--ice)' : s[0] === 'approved' ? 'var(--sage)' : 'var(--brand)';
+      document.getElementById('caption').textContent = s[1];
+      lanes.querySelectorAll('.fnode').forEach(function (n) { n.classList.toggle('on', n.getAttribute('data-node') === s[0]); });
+      drawArrows(prev ? [edgeKey(prev, s[0])] : []);
+      prev = s[0]; i++;
+      if (i < seq.length) timer = setTimeout(step, navigator.webdriver ? 10 : 1400);
+    })();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-play]'); if (b) play(b.getAttribute('data-play')); });
+
+  /* ---------- Withdraw and reopen: four cases ---------- */
+  var CASES = [
+    { t: 'Contributor withdraws', w: 'After sending to the preparer, before the preparer acts', steps: [['act', 'Marta withdraws the datapoint, with an optional note'], ['bell', 'Tom (preparer) is told; his task disappears'], ['', 'Status back to In progress, with Marta'], ['act', 'Marta edits and sends again']] },
+    { t: 'Preparer withdraws', w: 'After submitting, before the approver acts', steps: [['act', 'Tom withdraws the submission'], ['bell', EX.Ap.split(' ')[0] + ' (approver) is told; the approval task disappears'], ['bell', 'Contributors on it are told it is being reworked'], ['act', 'Tom reworks, or sends back to a contributor, and submits again']] },
+    { t: 'Already approved', w: 'Withdraw is no longer possible', steps: [['stop', 'Tom cannot withdraw an approved datapoint'], ['act', 'Tom asks ' + EX.Ap.split(' ')[0] + ' to reopen it'], ['act', EX.Ap.split(' ')[0] + ' reopens with a reason: status Returned'], ['bell', 'Tom and the contributor are told; it goes round again']] },
+    { t: 'Section frozen', w: 'Environment approved and frozen', steps: [['stop', 'Nobody can change anything in the section'], ['act', EX.Ap.split(' ')[0] + ' asks the administrator to reopen'], ['act', 'James (administrator) reopens it with a reason; logged'], ['bell', EX.Ap.split(' ')[0] + ' and the preparers are told; ' + EX.Ap.split(' ')[0] + ' freezes it again when done']] }
+  ];
+  document.getElementById('cases').innerHTML = CASES.map(function (c, j) {
+    return '<article class="case"><div class="row between"><h3>' + esc(c.t) + '</h3>' + (j < 3 ? '<span class="prop">Proposal</span>' : '') + '</div><span class="when">' + esc(c.w) + '</span><ol>' + c.steps.map(function (s, i) {
+      return '<li class="' + s[0] + '" style="--i:' + (j * 4 + i) + '"><span class="d">' + (s[0] === 'bell' ? icon('bell', 'sm') : s[0] === 'stop' ? icon('x', 'sm') : i + 1) + '</span><span>' + esc(s[1]) + '</span></li>';
+    }).join('') + '</ol></article>';
+  }).join('');
+
+  function onTab() {
+    if (!document.getElementById('t-flow').hidden) { drawArrows(); if (!document.querySelector('#acts [aria-pressed="true"]')) showAct('submit'); }
+    if (!document.getElementById('t-wd').hidden) setTimeout(function () { document.getElementById('cases').classList.add('go'); }, 60);
+  }
+  document.querySelectorAll('[role="tab"]').forEach(function (b) { b.addEventListener('click', function () { setTimeout(onTab, 0); }); });
+  window.addEventListener('resize', function () { drawArrows(); });
+  setTimeout(onTab, 30);
+})();
+</script>
+</body>
+</html>

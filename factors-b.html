@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Emission factors (B) · Circolis</title>
+<!-- Design B fork of factors.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; counter-reset: h; }
+  .how li { counter-increment: h; display: grid; gap: 4px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 12.5px; color: var(--muted); }
+  .how li strong { color: var(--ink-strong); font-size: 13px; }
+  .how li strong::before { content: counter(h) ". "; color: var(--brand); }
+  .src { font-size: 11.5px; color: var(--muted); display: block; }
+  .fsearch { margin: 0; width: min(280px, 100%); }
+  @media (max-width: 900px) { .how { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-page-fix">
+/* Design B fixes for this page (2 Dec 2026). Every selector is scoped to this page; tokens only. */
+/* Rhythm: the page grid has no gap in design B, so space the blocks here */
+body.ds-b[data-page="factors"] main.page > .page-head + * { margin-top: 28px; }
+body.ds-b[data-page="factors"] main.page > .tabs + [role="tabpanel"], body.ds-b[data-page="factors"] main.page > [role="tabpanel"] { margin-top: 24px; }
+body.ds-b[data-page="factors"] main.page > .tabs { margin-top: 28px; }
+body.ds-b[data-page="factors"] main.page > [role="tabpanel"].stack, body.ds-b[data-page="factors"] main.page > .stack { gap: 20px; }
+/* Banners: a white panel with a coloured edge, no washes */
+body.ds-b[data-page="factors"] .banner { background: var(--b-panel) !important; border: 1px solid var(--b-bd); border-left: 3px solid var(--b-bd-2); border-radius: 12px; padding: 14px 18px; gap: 12px 14px; flex-wrap: wrap; color: var(--b-text); }
+body.ds-b[data-page="factors"] .banner > .grow { flex: 1 1 280px; min-width: 0; }
+body.ds-b[data-page="factors"] .banner .grow strong { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="factors"] .banner .grow p { color: var(--b-sub); }
+body.ds-b[data-page="factors"] .banner > .ic { color: var(--b-ink); flex: none; }
+body.ds-b[data-page="factors"] .banner.info { border-left-color: var(--b-ink); }
+body.ds-b[data-page="factors"] .banner.warn { border-left-color: var(--b-amber); }
+body.ds-b[data-page="factors"] .banner.warn > .ic { color: var(--b-amber); }
+body.ds-b[data-page="factors"] .banner.ok { border-left-color: var(--b-green); }
+body.ds-b[data-page="factors"] .banner.ok > .ic { color: var(--b-green); }
+body.ds-b[data-page="factors"] .banner.bad { border-left-color: var(--b-red); }
+body.ds-b[data-page="factors"] .banner.bad > .ic { color: var(--b-red); }
+/* Status pills: only ok, warn and error are tinted; info is neutral */
+body.ds-b[data-page="factors"] .badge.info, body.ds-b[data-page="factors"] .badge:not(.ok):not(.warn):not(.bad) { background: var(--b-track); color: var(--b-sub); border-color: transparent; }
+body.ds-b[data-page="factors"] .badge.bad { background: var(--b-red-soft); color: var(--b-red); }
+/* Tables: numbers right-aligned in tabular figures, codes and sub-lines quiet */
+body.ds-b[data-page="factors"] .tbl td.n, body.ds-b[data-page="factors"] .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.ds-b[data-page="factors"] .tbl td .sub { color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+body.ds-b[data-page="factors"] .tbl tr.total td { font-weight: 600; color: var(--b-ink); border-top: 1px solid var(--b-bd-2); border-bottom: 0; background: var(--b-head); }
+body.ds-b[data-page="factors"] .tbl tr.total td .sub { font-weight: 400; }
+/* AI marks are a violet outline, never a fill */
+body.ds-b[data-page="factors"] .ic-box.ai { background: transparent; border: 1px solid var(--b-violet-line); color: var(--b-violet); }
+body.ds-b[data-page="factors"] .ai-panel .ai-h, body.ds-b[data-page="factors"] .ai-panel .ai-h .ic { color: var(--b-violet); }
+body.ds-b[data-page="factors"] .ai-tag { color: var(--b-violet); border-color: var(--b-violet-line); }
+/* Switch: on is a neutral ink state, not green */
+body.ds-b[data-page="factors"] .switch input { background: var(--b-track); }
+body.ds-b[data-page="factors"] .switch input:checked { background: var(--b-ink); }
+body.ds-b[data-page="factors"] .switch input::after { background: var(--b-panel); }
+/* Drawers and modals: steps and summaries without boxes or green labels */
+body.ds-b[data-page="factors"] .trace .tn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--b-bd-2); color: var(--b-sub); font: 500 11.5px/1 var(--b-mono); }
+body.ds-b[data-page="factors"] .trace > li::before { background: var(--b-line); width: 1px; left: 13.5px; }
+body.ds-b[data-page="factors"] .trace .tb .label { color: var(--b-faint); font-size: 11.5px; letter-spacing: .02em; }
+body.ds-b[data-page="factors"] .trace .box { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 12px 14px; gap: 6px; }
+body.ds-b[data-page="factors"] .trace .kv span:first-child { color: var(--b-sub); }
+body.ds-b[data-page="factors"] .trace .kv span:last-child { color: var(--b-ink); font-weight: 500; }
+body.ds-b[data-page="factors"] .drawer-b > .box { background: transparent; border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+body.ds-b[data-page="factors"] .drawer-b > .box .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+body.ds-b[data-page="factors"] .drawer-b > .box .kv span:first-child { color: var(--b-sub); }
+body.ds-b[data-page="factors"] .drawer-b > .box .kv span:last-child { color: var(--b-ink); font-weight: 500; text-align: right; }
+body.ds-b[data-page="factors"] .drawer-b h3 { font-size: 14px; font-weight: 600; color: var(--b-ink); margin: 0; }
+body.ds-b[data-page="factors"] .drawer-b .tbl-wrap { border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+body.ds-b[data-page="factors"] .drawer-b .tbl th { border-top: 0; }
+body.ds-b[data-page="factors"] .drawer-b .tbl td:first-child, body.ds-b[data-page="factors"] .drawer-b .tbl th:first-child { padding-left: 16px; }
+body.ds-b[data-page="factors"] .drawer-b .tbl td:last-child, body.ds-b[data-page="factors"] .drawer-b .tbl th:last-child { padding-right: 16px; }
+body.ds-b[data-page="factors"] .drawer-b .list-item:first-child { padding-top: 0; }
+
+body.ds-b[data-page="factors"] main.page > .card + .card, body.ds-b[data-page="factors"] main.page > .banner + .card { margin-top: 20px; }
+body.ds-b[data-page="factors"] main.page > .banner:not([hidden]) { margin-bottom: 0; }
+/* Factor table: short columns on one line, codes quiet in mono */
+body.ds-b[data-page="factors"] #f-body td:nth-child(2), body.ds-b[data-page="factors"] #f-body td:nth-child(7), body.ds-b[data-page="factors"] #f-body td:nth-child(8), body.ds-b[data-page="factors"] #set-body td:nth-child(3), body.ds-b[data-page="factors"] #set-body td:nth-child(4) { white-space: nowrap; }
+body.ds-b[data-page="factors"] #f-body td:first-child { min-width: 220px; }
+body.ds-b[data-page="factors"] #f-body td .sub.mono { font-family: var(--b-mono); font-size: 11.5px; color: var(--b-faint); }
+body.ds-b[data-page="factors"] #f-body td.mono { font-family: var(--b-mono); font-size: 12.5px; color: var(--b-ink); }
+body.ds-b[data-page="factors"] #f-body td:nth-child(5) { color: var(--b-sub); font-size: 12.5px; }
+body.ds-b[data-page="factors"] .tbl td strong { font-weight: 500; }
+/* Search field in the design B input style */
+body.ds-b[data-page="factors"] .fsearch { background: var(--b-panel); border: 1px solid var(--b-bd-2); border-radius: var(--b-rc); padding: 7px 12px; color: var(--b-faint); }
+body.ds-b[data-page="factors"] .fsearch:focus-within { border-color: var(--b-ink); }
+body.ds-b[data-page="factors"] .fsearch input { color: var(--b-ink); }
+/* How it works: one list with hairlines, not five boxes */
+body.ds-b[data-page="factors"] .how { gap: 0; border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+body.ds-b[data-page="factors"] .how li { border: 0; border-radius: 0; border-top: 1px solid var(--b-line); background: transparent; padding: 14px 16px; color: var(--b-sub); font-size: 13px; line-height: 1.55; gap: 4px; }
+body.ds-b[data-page="factors"] .how li:first-child { border-top: 0; }
+body.ds-b[data-page="factors"] .how li strong { color: var(--b-ink); font-size: 13.5px; font-weight: 600; }
+body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "; color: var(--b-faint); font: 500 12px var(--b-mono); margin-right: 4px; }
+</style><!-- /b-page-fix -->
+</head>
+<body data-page="factors" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Settings · Library</div>
+          <h1>Emission factor library</h1>
+          <p class="sub">Every factor used in a calculation, where it came from and who approved it.</p>
+          <div data-reqs="FR-040,FR-026,FR-067"></div>
+        </div>
+        <div class="row"><button class="btn ghost" type="button" id="how" data-icon="info">How it works</button><button class="btn" type="button" id="import" data-icon="upload">Load a new factor set</button></div>
+      </div>
+
+      <div class="banner info detail" id="upd" data-icon="info">
+        <div class="grow"><strong>Example: the 2029 UK set has arrived</strong><p>41 of 312 factors changed, 6 of them used by Kestrel. It would apply to FY2029 only.</p></div>
+        <button class="btn primary sm" type="button" id="upd-btn">Review the changes</button>
+      </div>
+
+      <div class="card pad-0">
+        <div class="card-h"><div class="t"><h2>Factor sets</h2><p>Open a set for the full record of how it was loaded and checked</p></div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Set</th><th>Publisher</th><th>Published</th><th>Applies to</th><th>Approved by</th><th class="n">Factors</th></tr></thead><tbody id="set-body"></tbody></table></div>
+      </div>
+
+      <div class="card pad-0">
+        <div class="card-h"><div class="t"><h2>Factors</h2><p>Open a factor for where it sits in the source document and every figure that uses it</p></div>
+          <label class="top-search fsearch"><span data-icon="search" data-icon-cls="sm"></span><input id="f-q" type="search" placeholder="Search factors" aria-label="Search factors"></label></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>Scope</th><th>Region</th><th class="n">Value</th><th>Unit</th><th>Set</th><th>Published</th><th>Applies to</th><th class="n">Used by</th></tr></thead><tbody id="f-body"></tbody></table></div>
+        <p class="muted" style="font-size:12px;padding:10px 18px">Demo values. Real values are loaded from the publishers’ files.</p>
+      </div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script>
+(function () {
+  var UI = window.UI, icon = UI.icon, Store = UI.Store;
+  /* Factor sets: [id, name, publisher, document, web address, loaded (who, when, file), checks, approved, applies to, count, licence, published]
+     Published and applies-to are separate (Flavia, 25 Nov): a residual mix for one year is published the next. */
+  var SETS = [
+    ['desnz', 'UK conversion factors 2028', 'UK government (DESNZ)', 'Greenhouse gas reporting: conversion factors 2028, full set (.xlsx)', 'gov.uk, collection “Government conversion factors for company reporting”', ['Aisha Khan', '12 Jul 2028', 'ghg-conversion-factors-2028-full-set.xlsx', 'sha256 3b9e…c71a'], 'Units and completeness passed; 41 changes over 10% reviewed', 'Sarah Collins, 3 Jan 2029', 'FY2028', 402, 'Open Government Licence', 'Jun 2028'],
+    ['aib', 'European residual mix 2027', 'Association of Issuing Bodies (AIB)', 'European Residual Mixes 2027 (.pdf, table of country residual mixes), the latest available for FY2028', 'aib-net.org, “European Residual Mix” page', ['Aisha Khan', '20 Jun 2028', 'European-Residual-Mix-2027.pdf', 'sha256 77d0…19be'], 'All 4 EU site countries present', 'Sarah Collins, 3 Jan 2029', 'FY2028', 38, 'Free to use with attribution', 'May 2028'],
+    ['seai', 'Ireland grid factor 2028', 'Sustainable Energy Authority of Ireland (SEAI)', 'Conversion factors for Ireland, 2028 edition', 'seai.ie, “Conversion factors” page', ['Aisha Khan', '2 Sep 2028', 'seai-conversion-factors-2028.xlsx', 'sha256 c4a1…0e2f'], 'Matches the published value', 'Sarah Collins, 3 Jan 2029', 'FY2028', 6, 'Open', 'Aug 2028'],
+    ['supplier', 'Supplier fuel-mix disclosures 2028', 'Kestrel’s energy suppliers', 'Fuel-mix disclosure letters, one per supplier and site', 'Uploaded by Facilities as evidence', ['Tom Reid', '9 Jan 2029', '3 supplier letters (see Evidence)', 'linked to evidence'], 'Checked against the contract and the REGO certificate', 'Sarah Collins, 9 Jan 2029', 'FY2028', 7, 'Supplier documents', 'Jan 2029'],
+    ['ipcc', 'Global warming potentials (AR4)', 'Intergovernmental Panel on Climate Change (IPCC)', 'Fourth Assessment Report, Working Group I, table 2.14 (100-year values), as used by the EU and UK F-gas rules', 'ipcc.ch', ['Circolis content team', '4 Jan 2028', 'ipcc-ar4-gwp100.csv', 'sha256 0f6e…88a3'], 'Matches the DESNZ refrigerant table', 'Sarah Collins, 4 Jan 2028', 'All years until changed', 24, 'Open', '2007']
+  ];
+  var SM = {}; SETS.forEach(function (s) { SM[s[0]] = s; });
+  /* Factors: [id, activity, scope, region, value, unit, set, location in the source, period, used-by count, used-by list, change vs last year] */
+  var F = [
+    ['EF-DESNZ-ELEC-UK-28', 'Electricity, UK grid average (generation)', 'Scope 2', 'United Kingdom', '0.20705', 'kgCO₂e/kWh', 'desnz', 'Sheet “UK electricity” › row “Electricity: UK” › column kg CO₂e per kWh', '2028', 64, ['Scope 2 location-based · 1,236 t', 'SECR UK energy and carbon', '11 UK sites'], '−4.0% vs 2027'],
+    ['EF-SUP-RM-UK-28', 'Electricity, residual mix after certified renewables (market-based)', 'Scope 2', 'United Kingdom', '0.41280', 'kgCO₂e/kWh', 'supplier', 'London HQ supplier letter, section “Fuel mix and emissions”, residual figure', '2028', 12, ['Scope 2 market-based · 418 t', 'London HQ calculation · 142 t'], '−1.2% vs 2027'],
+    ['EF-SEAI-ELEC-IE-28', 'Electricity, Ireland grid average', 'Scope 2', 'Ireland', '0.29610', 'kgCO₂e/kWh', 'seai', 'Table “Electricity” › row “Grid average”', '2028', 12, ['Kestrel Europe DAC Scope 2 · 88 t'], '−6.3% vs 2027'],
+    ['EF-AIB-RM-NL-27', 'Electricity, Netherlands residual mix', 'Scope 2', 'Netherlands', '0.48900', 'kgCO₂e/kWh', 'aib', 'Table “Residual mixes 2027” › row “Netherlands” › emissions column', '2027', 8, ['Kestrel Benelux BV Scope 2 market-based · 24 t'], '+2.1% vs the 2026 mix'],
+    ['EF-DESNZ-GAS-28', 'Natural gas (gross calorific value)', 'Scope 1', 'United Kingdom', '0.18296', 'kgCO₂e/kWh', 'desnz', 'Sheet “Fuels” › “Gaseous fuels” › “Natural gas” › kWh (gross CV)', '2028', 72, ['Scope 1 · 412 t (gas 286 t)', 'Manchester gas check'], '0.0% vs 2027'],
+    ['EF-DESNZ-DSL-28', 'Diesel, average biofuel blend', 'Scope 1', 'United Kingdom', '2.51', 'kgCO₂e/litre', 'desnz', 'Sheet “Fuels” › “Liquid fuels” › “Diesel (average biofuel blend)” › litres', '2028', 18, ['Fleet fuel · 118 t', 'Iberia proxy Q4'], '−0.8% vs 2027'],
+    ['EF-DESNZ-FLT-LH-28', 'Flight, long-haul, economy, with radiative forcing', 'Scope 3', 'International', '0.14981', 'kgCO₂e/passenger-km', 'desnz', 'Sheet “Business travel – air” › “Long-haul, to/from UK” › “Economy class” › with RF', '2028', 1, ['Business travel · 6,210 t'], '−3.1% vs 2027'],
+    ['EF-DESNZ-HTL-UK-28', 'Hotel stay, UK', 'Scope 3', 'United Kingdom', '10.4', 'kgCO₂e/room-night', 'desnz', 'Sheet “Hotel stay” › row “UK”', '2028', 1, ['Business travel · 6,210 t'], '−2.9% vs 2027'],
+    ['EF-IPCC-R410A', 'Refrigerant R-410A', 'GWP', 'Global', '2,088', 'GWP, 100 years', 'ipcc', 'Table 2.14 › R-32 and R-125, blended 50/50 for R-410A', 'All', 3, ['Refrigerant leaks · 8 t'], 'No change']
+  ];
+  function renderSets() {
+    document.getElementById('set-body').innerHTML = SETS.map(function (s) {
+      return '<tr class="clickable" data-set="' + s[0] + '" tabindex="0"><td><strong>' + s[1] + '</strong></td><td>' + s[2] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td>' + s[7].split(', ')[0] + '</td><td class="n">' + s[9] + '</td></tr>';
+    }).join('');
+  }
+  /* One search box instead of scope filters (Flavia, 25 Nov): matches factor, ID, scope, region and set. */
+  function renderF() {
+    var q = (document.getElementById('f-q').value || '').trim().toLowerCase();
+    var rows = F.filter(function (f) { var s = SM[f[6]]; return !q || [f[0], f[1], f[2], f[3], s[1], s[2]].join(' ').toLowerCase().indexOf(q) >= 0; });
+    document.getElementById('f-body').innerHTML = rows.length ? rows.map(function (f) {
+      var s = SM[f[6]];
+      return '<tr class="clickable" data-fac="' + f[0] + '" tabindex="0"><td><strong>' + f[1] + '</strong><span class="sub mono">' + f[0] + '</span></td><td>' + f[2] + '</td><td>' + f[3] + '</td><td class="n mono">' + f[4] + '</td><td>' + f[5] + '</td><td>' + s[1] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td class="n">' + f[9] + '</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="muted">No factor matches “' + UI.esc(q) + '”.</td></tr>';
+  }
+  function trail(s, extra) {
+    var steps = [
+      ['Published', s[2] + ' · ' + s[3], 'Published ' + s[11] + ' · ' + s[4]],
+      ['Loaded', s[5][0] + ', ' + s[5][1], 'File ' + s[5][2] + ' · ' + s[5][3]],
+      ['Checked', s[6], ''],
+      ['Approved', s[7], 'Applies to ' + s[8]]
+    ];
+    if (extra) steps.splice(1, 0, extra);
+    return '<ol class="trace">' + steps.map(function (x, i) { return '<li><span class="tn">' + (i + 1) + '</span><div class="tb"><div class="label">' + x[0] + '</div><h4>' + x[1] + '</h4>' + (x[2] ? '<p class="muted" style="font-size:12.5px">' + x[2] + '</p>' : '') + '</div></li>'; }).join('') + '</ol>';
+  }
+  function openSet(id) {
+    var s = SM[id];
+    UI.openDrawer({ eyebrow: 'Factor set · ' + s[2], title: s[1], sub: s[9] + ' factors · ' + s[10], wide: true,
+      body: '<h3>How this set got into Circolis</h3>' + trail(s) + '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Nothing is typed in by hand</strong><p>Values come straight from the publisher’s file. If the publisher corrects it, the corrected file is loaded as a new version and the old one is kept.</p></div></div>',
+      foot: '<button class="btn" type="button" data-toast="Original file opened (prototype)." data-icon="download">Open the original file</button><button class="btn primary" type="button" data-close>Done</button>' });
+  }
+  function openF(id) {
+    var f = F.filter(function (x) { return x[0] === id; })[0], s = SM[f[6]];
+    UI.openDrawer({ eyebrow: 'Emission factor · ' + s[1], title: f[1], sub: '<span class="mono">' + f[0] + '</span> · <span class="mono">' + f[4] + ' ' + f[5] + '</span> · ' + f[11], wide: true,
+      body: '<div class="box"><div class="kv"><span>Published</span><span>' + s[11] + '</span></div><div class="kv"><span>Data year in the source</span><span>' + f[8] + '</span></div><div class="kv"><span>Applies to</span><span>' + s[8] + '</span></div></div>' +
+        '<h3>Where this value comes from</h3>' + trail(s, ['Found in the document', f[7], 'Region ' + f[3]]) +
+        '<h3>Where it is used</h3><div class="list">' + f[10].map(function (u) { return '<div class="list-item"><span class="ic-box">' + icon('calc') + '</span><div class="grow"><strong>' + u + '</strong><p>FY2028 · calculation run v12 stores this factor’s ID and version</p></div></div>'; }).join('') + '</div>',
+      foot: '<a class="btn" href="audit.html#reverse">' + icon('branch', 'sm') + 'Open trace both ways</a><button class="btn primary" type="button" data-close>Done</button>' });
+  }
+  function approvedNote() { document.getElementById('upd').className = 'banner ok detail'; document.getElementById('upd').innerHTML = icon('check') + '<div class="grow"><strong>2029 UK set approved for FY2029</strong><p>FY2028 figures keep the 2028 factors.</p></div>'; }
+  renderSets(); renderF();
+  if (Store.get('desnz29', false)) approvedNote();
+  document.getElementById('f-q').addEventListener('input', renderF);
+  document.addEventListener('click', function (e) {
+    var t;
+    if (e.target.closest('#how')) {
+      UI.openDrawer({ eyebrow: 'Emission factors', title: 'How a factor gets into Circolis', sub: 'The same five steps for every factor set. Nobody types a factor in by hand.', wide: true,
+        body: '<ol class="how" style="grid-template-columns:minmax(0,1fr)">' +
+          '<li><strong>Published</strong>The publisher releases its official file. The year it is published can differ from the year it applies to: a residual mix for 2027 is published in 2028.</li>' +
+          '<li><strong>Loaded</strong>The Circolis content team loads the original file. The file, its web address and a fingerprint (hash) are kept.</li>' +
+          '<li><strong>Checked</strong>Units and completeness are checked, and every change of more than 10% against the last set is listed for review.</li>' +
+          '<li><strong>Approved</strong>A named person approves the set and the reporting year it applies to. Until then it cannot be used.</li>' +
+          '<li><strong>Used</strong>Each calculated figure stores the factor’s ID and version, so it can be traced back and re-run. Past years keep the factor they used.</li></ol>',
+        foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+      return;
+    }
+    if ((t = e.target.closest('[data-set]'))) { openSet(t.getAttribute('data-set')); return; }
+    if ((t = e.target.closest('[data-fac]'))) { openF(t.getAttribute('data-fac')); return; }
+    if (e.target.closest('#import')) {
+      UI.openModal({ eyebrow: 'Load a factor set', title: 'Load a new factor set', sub: 'From the publisher’s original file. It cannot be used until it is approved.',
+        body: '<div class="form-grid"><div class="field"><label for="fs-pub">Publisher</label><select class="select" id="fs-pub"><option>UK government (DESNZ)</option><option>Association of Issuing Bodies (AIB)</option><option>SEAI (Ireland)</option><option>Supplier fuel-mix disclosure</option></select></div><div class="field"><label for="fs-pubyr">Year published</label><select class="select" id="fs-pubyr"><option>2029</option><option>2028</option></select></div><div class="field"><label for="fs-yr">Applies to reporting year</label><select class="select" id="fs-yr"><option>FY2029</option><option>FY2028</option></select></div><div class="field" style="grid-column:1/-1"><label for="fs-url">Where the file was downloaded from</label><input class="input" id="fs-url" value="https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting"></div></div><label class="drop" style="cursor:pointer"><span data-icon="upload"></span><strong>Choose the original file</strong><span>Excel, CSV or PDF as published</span></label>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-close data-toast="File loaded and checked. Waiting for approval before it can be used.">Load and check</button>' });
+      return;
+    }
+    if (e.target.closest('#upd-btn')) {
+      UI.openModal({ eyebrow: 'UK conversion factors 2029 · example', title: '6 factors you use have changed', sub: 'Would apply from 1 Jan 2029. FY2028 is not affected.', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th class="n">2028</th><th class="n">2029</th><th class="n">Change</th></tr></thead><tbody>' +
+          '<tr><td>Electricity, UK grid</td><td class="n mono">0.20705</td><td class="n mono">0.19173</td><td class="n">−7.4%</td></tr><tr><td>Natural gas</td><td class="n mono">0.18296</td><td class="n mono">0.18290</td><td class="n">0.0%</td></tr><tr><td>Diesel</td><td class="n mono">2.51</td><td class="n mono">2.49</td><td class="n">−0.8%</td></tr><tr><td>Flight, long-haul</td><td class="n mono">0.14981</td><td class="n mono">0.14512</td><td class="n">−3.1%</td></tr><tr><td>Rail, national</td><td class="n mono">0.03549</td><td class="n mono">0.03390</td><td class="n">−4.5%</td></tr><tr><td>Hotel stay, UK</td><td class="n mono">10.4</td><td class="n mono">10.1</td><td class="n">−2.9%</td></tr>' +
+          '</tbody></table></div><p class="muted" style="font-size:12.5px">Demo values. Source: the publisher’s 2029 file, loaded and checked like every set (see How it works).</p>',
+        foot: '<button class="btn" type="button" data-close>Later</button><button class="btn primary" type="button" id="upd-ok">Approve for FY2029</button>' });
+      return;
+    }
+    if (e.target.closest('#upd-ok')) {
+      Store.set('desnz29', true); UI.closeLayer();
+      approvedNote();
+      UI.log('Calculation', 'Approved UK conversion factors 2029', 'Effective 1 Jan 2029; 6 factors in use changed; FY2028 unchanged'); UI.toast('2029 set approved, effective 1 Jan 2029.');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || !e.target.matches) return;
+    if (e.target.matches('[data-fac]')) openF(e.target.getAttribute('data-fac'));
+    if (e.target.matches('[data-set]')) openSet(e.target.getAttribute('data-set'));
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Organisation (B) · Circolis</title>
+<!-- Design B (1 Dec 2026): same logic and data as company.html; one long scroll, hairlines instead of cards,
+     sticky section index, quiet motion. Styles in assets/ds-b.css, scoped to body.ds-b. A/B switch bottom-left. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); font-size: 12.5px; display: grid; gap: 4px; }
+  .kv { display: flex; justify-content: space-between; gap: 10px; }
+  .kv span:last-child { font-weight: 600; color: var(--ink-strong); text-align: right; }
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .hist li { display: grid; gap: 2px; padding-left: 14px; border-left: 2px solid var(--line-strong); font-size: 12.5px; }
+  .hist li strong { color: var(--ink-strong); }
+  .hist li .c { color: var(--muted); }
+  .err { color: var(--bad); font-size: 12px; }
+  .card-h .row { flex-wrap: wrap; }
+  #entities .pipe .stg { background: var(--neutral-soft); color: var(--ink-strong); }
+  .nace-sec { margin-top: 6px; font-size: 12.5px; }
+  .nace-sec summary { cursor: pointer; color: var(--muted); }
+  .nace-sec ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+  .nace-sec li .sub { display: block; color: var(--muted); }
+  .ind-cell { white-space: nowrap; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Step 1 in four parts (30 Nov 2026) */
+  .org-rail li.warn .n { border-color: var(--amber); color: var(--amber); }
+  .org-rail .n .ic { width: 13px; height: 13px; }
+  .org-rail li.done [aria-current="step"] .n { color: #fff; }
+  .chk-row .who .avatar + .avatar { margin-left: -4px; }
+  .stage { display: grid; gap: 16px; }
+  @keyframes stageIn { from { transform: translateY(8px); } to { transform: none; } }
+  .stage-in { animation: stageIn .35s var(--ease); }
+  @media (prefers-reduced-motion: reduce) { .stage-in, .org-pop { animation: none; } }
+  .stage[hidden], .sub-panel[hidden] { display: none !important; }
+  .sub-seg { justify-self: start; }
+  .sub-seg .badge { padding: 0 7px; margin-left: 2px; }
+  .sub-seg .badge:empty { display: none; }
+  .ro-form .nace-chips button { display: none; }
+
+  /* Responsibilities: one card per section, avatar pickers instead of a form table */
+  .resp-top { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .resp-you { display: flex; flex-wrap: wrap; gap: 8px; }
+  .you-line { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px 5px 10px; }
+  .you-line .ic { color: var(--brand); width: 14px; height: 14px; }
+  .you-line.muted { color: var(--muted); }
+  .resp-lead { display: flex; align-items: center; gap: 14px; }
+  .resp-count { display: flex; align-items: baseline; gap: 5px; font-size: 12px; color: var(--muted); }
+  .resp-count .big { font: 600 22px/1 var(--serif); color: var(--ink-strong); margin-left: 8px; }
+  .resp-count .big:first-child { margin-left: 0; }
+  .resp-count .big small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .warn-chip { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+  .warn-chip:hover { border-color: var(--amber); color: var(--amber); }
+  .ok-chip { background: var(--sage-soft); border-color: transparent; color: var(--sage); cursor: default; }
+  .ok-chip:hover { border-color: transparent; color: var(--sage); }
+  .ro-note { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .resp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 1180px) { .resp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .resp-grid { grid-template-columns: minmax(0, 1fr); } }
+  .sec-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 16px 12px; display: grid; gap: 8px; align-content: start; transition: box-shadow .25s var(--ease), border-color .2s, background .3s; }
+  .sec-card::before { content: ""; position: absolute; left: 18px; right: 18px; top: -1px; height: 3px; border-radius: 0 0 4px 4px; background: var(--tone); }
+  .sec-card:hover { box-shadow: var(--shadow-lift); }
+  .sec-card.mine { border-color: color-mix(in srgb, var(--tone) 40%, var(--line)); background: color-mix(in srgb, var(--tone-soft) 40%, var(--surface)); }
+  .sec-card.has-gap { border-style: dashed; border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
+  .sec-card header { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+  .sec-card header .grow { min-width: 0; flex: 1; }
+  .sec-mark { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--tone-soft); color: var(--tone); font: 600 19px/1 var(--serif); flex: none; transform: rotate(-3deg); }
+  .sec-card header strong { display: block; font-size: 14px; color: var(--ink-strong); }
+  .sec-card header small { display: block; font-size: 11.5px; color: var(--muted); }
+  .you-tag { font-size: 10.5px; font-weight: 600; color: var(--tone); background: var(--tone-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .slot { display: grid; grid-template-columns: 66px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 38px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .slot-l { font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .slot-note { font-size: 12px; color: var(--muted); }
+  .av-pick { display: flex; align-items: center; gap: 8px; min-width: 0; font: inherit; color: inherit; text-align: left; background: none; border: 1px solid transparent; border-radius: 999px; padding: 2px 10px 2px 2px; cursor: pointer; transition: border-color .15s, background .15s, transform .15s var(--ease); }
+  button.av-pick:hover { border-color: var(--line-strong); background: var(--surface-2); }
+  button.av-pick:active { transform: scale(.98); }
+  .av-pick.ro { cursor: default; }
+  .av-pick .avatar { width: 28px; height: 28px; font-size: 10.5px; }
+  .who-n { min-width: 0; display: grid; }
+  .who-n strong { font-size: 12.5px; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who-n small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .av-pick .chev { font-size: 10px; color: var(--muted); margin-left: auto; padding-left: 4px; }
+  .av-empty { width: 28px; height: 28px; border-radius: 50%; border: 1.5px dashed var(--amber); color: var(--amber); display: grid; place-items: center; flex: none; }
+  .av-empty .ic { width: 13px; height: 13px; }
+  .slot.gap .who-n strong { color: var(--amber); }
+  .due-pick { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink-strong); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; transition: border-color .15s; }
+  button.due-pick:hover { border-color: var(--tone); }
+  .due-pick.ro { cursor: default; }
+  .due-pick .ic { color: var(--tone); width: 14px; height: 14px; }
+  .sec-note { font-size: 12px; color: var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 6px 9px; display: flex; gap: 6px; align-items: flex-start; animation: rise .3s var(--ease); }
+  .sec-note[hidden] { display: none; }
+  .sec-note .ic { flex: none; width: 14px; height: 14px; margin-top: 1px; }
+  .flash-soft { animation: flash 1.6s ease-out; }
+  .ms-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: none; display: inline-block; margin-right: 7px; vertical-align: 1px; }
+  .who-inline { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+  /* Popover: avatar list or date */
+  @keyframes orgPopIn { from { transform: translateY(-4px) scale(.97); } to { transform: none; } }
+  .org-pop { animation: orgPopIn .28s var(--spring); transform-origin: top left; position: absolute; z-index: 70; width: 292px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lift); padding: 10px; display: grid; gap: 8px; }
+  .pop-h { display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--ink-strong); padding: 2px 4px; }
+  .pop-q { font-size: 12.5px; padding: 6px 10px; }
+  .pop-items { display: grid; gap: 2px; max-height: 300px; overflow: auto; }
+  .pop-item { display: flex; gap: 9px; align-items: center; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 9px; padding: 6px 8px; cursor: pointer; }
+  .pop-item[hidden] { display: none; }
+  .pop-item .grow { flex: 1; min-width: 0; }
+  .pop-item:hover:not([disabled]) { background: var(--surface-2); }
+  .pop-item.on { background: var(--brand-soft); }
+  .pop-item[disabled] { opacity: .5; cursor: not-allowed; }
+  .pop-item.clash small { color: var(--amber); }
+  .pop-item strong { display: block; font-size: 12.5px; color: var(--ink-strong); }
+  .pop-item small { display: block; font-size: 11px; color: var(--muted); }
+  .pop-item > .ic { color: var(--brand); }
+  .pop-shift { gap: 6px; }
+  .pop-hint { font-size: 11.5px; color: var(--muted); }
+
+  /* Confirm */
+  .confirm-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .confirm-wrap { grid-template-columns: minmax(0, 1fr); } }
+  .chk-list { display: grid; }
+  .chk-row { display: flex; gap: 12px; align-items: center; padding: 11px 4px; border-top: 1px solid var(--line); }
+  .chk-row:first-child { border-top: 0; }
+  .chk-ic { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .chk-ic .ic { width: 13px; height: 13px; }
+  .chk-row.ok .chk-ic { background: var(--sage-soft); color: var(--sage); }
+  .chk-row.warn .chk-ic { background: var(--amber-soft); color: var(--amber); }
+  .ic-soft { color: var(--muted); display: grid; }
+  .chk-row .grow { flex: 1; min-width: 0; }
+  .chk-row strong { font-size: 13.5px; color: var(--ink-strong); }
+  .chk-row p { font-size: 12.5px; color: var(--muted); }
+  .stamp-box { display: grid; justify-items: center; text-align: center; gap: 12px; padding: 18px 6px; }
+  .stamp-box .stamp { font-size: 15px; padding: 10px 16px; }
+  .stamp-box .stamp .ic { width: 17px; height: 17px; }
+  .stamp.still { animation: none; }
+  .stamp-box p { font-size: 12.5px; color: var(--muted); }
+  .gap-inline { display: grid; gap: 4px; justify-items: center; color: var(--amber); }
+  .gap-inline > .ic { width: 15px; height: 15px; }
+  .link-btn { font: inherit; font-size: 12px; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  #org-confirm[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+</style>
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+</head>
+<body data-page="company" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 1 of 5 · <span id="org-status" class="badge ok">Done</span></div>
+          <h1>Organisation and entities</h1>
+          <p class="sub">Who reports, and how entity data rolls up to the group.</p>
+          <div data-reqs="FR-005,FR-010,TR-006,FR-011,FR-012,FR-013,FR-026,FR-074,TR-009,FR-008"></div>
+        </div>
+      </div>
+
+      <div class="b-figs" id="b-figs" data-reveal></div>
+
+      <div id="ny-note"></div>
+
+      <div id="org-start"></div>
+
+      <!-- Design B: the four parts as one long scroll; this list is the sticky section index (scrollspy) -->
+      <ol class="stepper org-rail" id="org-rail" aria-label="Parts of step 1">
+        <span class="b-ind" aria-hidden="true"></span>
+        <li data-stage-li="group"><button type="button" data-stage="group"><span class="n">1</span><span>Group<small id="rs-group"></small></span></button></li>
+        <li data-stage-li="ent"><button type="button" data-stage="ent"><span class="n">2</span><span>Entities<small id="rs-ent"></small></span></button></li>
+        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n">3</span><span>Calendar and responsibilities<small id="rs-cal"></small></span></button></li>
+      </ol>
+
+      <div class="stage" id="st-group">
+      <header class="b-sh" data-reveal><div class="b-no">01</div><div class="b-t"><div class="b-h"><h2>Group</h2><span class="b-st" id="bs-group"></span></div><p>The parent company and how it reports, for every reporting year.</p></div></header>
+      <!-- Profile: not tied to a reporting year; yearly figures (headcount, turnover) are datapoints, not profile fields -->
+      <section id="profile" class="stack loose">
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Organisation profile</h2><p>Applies to every reporting year. Yearly figures such as headcount and turnover are datapoints in each report.</p></div><button class="btn primary sm" type="button" id="prof-save" data-can="edit.org" data-can-mode="disable">Save</button></div>
+          <div class="form-grid">
+            <div class="field"><label for="f-grp">Group name</label><input class="input" id="f-grp" value="Kestrel Insurance Group"></div>
+            <div class="field"><label for="f-name">Parent company</label><input class="input" id="f-name" value="Kestrel Insurance Group Ltd"></div>
+            <div class="field"><label for="f-hqa">Parent company HQ address</label><input class="input" id="f-hqa" value="1 Demo Street, London EC3A 1AA, United Kingdom"></div>
+            <div class="field"><label for="f-no">Company number</label><input class="input" id="f-no" value="01234567"></div>
+            <div class="field nace-field">
+              <label for="nace-q">Industry · NACE Rev. 2.1</label>
+              <div class="nace-chips" id="nace-chips"></div>
+              <div class="nace-pick">
+                <input class="input" id="nace-q" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="nace-list">
+                <ul class="nace-list" id="nace-list" role="listbox" aria-label="NACE activities" hidden></ul>
+              </div>
+              <div id="nace-sec"></div>
+            </div>
+            <div class="field"><label for="f-cur">Reporting currency</label>
+              <select class="select" id="f-cur"><option>GBP £</option><option>EUR €</option><option>USD $</option></select></div>
+            <div class="field"><label for="f-fy">Financial year</label>
+              <select class="select" id="f-fy"><option>1 January to 31 December</option><option>1 April to 31 March</option></select></div>
+            <div class="field"><label for="f-own">Ownership</label><select class="select" id="f-own"><option>Private company</option><option>Listed company</option></select></div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="stage" id="st-ent">
+        <header class="b-sh" data-reveal><div class="b-no">02</div><div class="b-t"><div class="b-h"><h2>Entities</h2><span class="b-st" id="bs-ent"></span></div><p>Legal entities in the reporting boundary, their change requests and reporting hierarchies.</p></div></header>
+        <div class="seg-t sub-seg" role="group" aria-label="Entities views">
+          <button type="button" id="tab-entities" data-sub="entities">Structure <span class="badge plain" id="ent-count">6</span></button>
+          <button type="button" id="tab-history" data-sub="history">Change requests <span class="badge info" id="onb-count">1</span></button>
+          <button type="button" id="tab-hier" data-sub="hier">Hierarchies <span class="badge plain">Parked</span></button>
+        </div>
+      <!-- Entities -->
+      <section id="entities" class="stack loose sub-panel">
+        <div class="ai-panel detail" id="ent-suggest">
+          <div class="ai-h" data-icon="spark">Checked against the finance entity list <span class="ai-tag" style="margin-left:auto">Suggestions only</span></div>
+          <div class="ai-row" id="sug-1"><span class="ic-box ai" data-icon="building"></span><div class="grow"><strong>Kestrel Claims Services Ltd is not in your structure</strong><p>United Kingdom · 100% owned · company code KCS12. Suggested parent: <strong>Kestrel UK Broking Ltd</strong> (same code prefix in the finance list).</p></div><button class="btn sm primary" type="button" data-add-entity="sug-1" data-name="Kestrel Claims Services Ltd" data-country="United Kingdom" data-own="100%" data-code="KCS12" data-parent="KUB10">Raise request</button><button class="btn sm" type="button" data-ignore="sug-1">Reject</button></div>
+          <div class="ai-row" id="sug-2"><span class="ic-box ai" data-icon="alert"></span><div class="grow"><strong>Possible duplicate: company code KUB10 appears twice</strong><p>“Kestrel UK Broking Ltd” and “Kestrel UK Broking Limited” in the finance entity list. Circolis holds one entity.</p></div><button class="btn sm" type="button" data-dup-ok="sug-2">Confirm one entity</button></div>
+          <div class="ai-foot" data-icon="info" data-icon-cls="sm">AI never changes the structure. Accepting a suggestion raises a request that goes through review and approval.</div>
+        </div>
+
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Legal entities</h2><p>The parent company and its subsidiaries. Data is collected by entity and consolidated to the group.</p></div><div class="row"><button class="btn sm ghost" type="button" id="map-report" data-icon="list">Mapping report</button><button class="btn sm" type="button" id="ent-import" data-icon="upload" data-can="edit.org" data-can-mode="disable">Import from Excel</button><button class="btn sm primary" type="button" id="add-ent" data-icon="plus" data-can="edit.org" data-can-mode="disable">Add entity</button></div></div>
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead><tr><th>Entity</th><th>Country</th><th>Industry (NACE)</th><th>Company code</th><th class="n">Ownership</th><th>Reporting unit</th><th>Mapping owner</th><th>Effective</th><th></th></tr></thead>
+              <tbody id="ent-body"></tbody>
+            </table>
+          </div>
+          <p class="muted" style="font-size:12px;padding:10px 18px" id="ent-foot"></p>
+        </div>
+
+        <div class="card pad-0 detail">
+          <div class="card-h"><div class="t"><h2>Records held for a missing tag</h2><p>A record without its entity, period or boundary is held until someone adds the tag.</p></div></div>
+          <div style="padding:0 18px 12px"><div class="pipe"><span class="stg">Entity: Kestrel UK Broking Ltd</span><span class="stg">Company code: KUB10</span><span class="stg">Boundary: financial control</span><span class="stg">Period: Q3 2028</span><span class="stg">Consolidation: 100%</span></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Held record</th><th>Source</th><th>Missing tag</th><th>Status</th></tr></thead><tbody id="tag-body"></tbody></table></div>
+          <p class="muted detail" style="font-size:12px;padding:10px 18px">Tags are effective-dated. A tag changed after reporting applies from its effective date; earlier reports keep the original tags.</p>
+        </div>
+
+
+        <div class="card detail">
+          <div class="card-h"><div class="t"><h2>How entity data rolls up to group</h2><p>Consolidation approach for FY2028</p></div></div>
+          <div class="radio-cards" data-radio>
+            <button class="radio-card" type="button" aria-pressed="true"><strong>Financial control</strong><span>Include entities you control financially, at 100%. Matches your financial statements.</span></button>
+            <button class="radio-card" type="button" aria-pressed="false"><strong>Operational control</strong><span>Include operations you run day to day, even where you don’t own them.</span></button>
+          </div>
+          <p class="muted" style="font-size:12.5px">The report is prepared at group (parent) level, with drill-down by entity.</p>
+        </div>
+      </section>
+
+      <!-- Hierarchies -->
+      <section id="hier" class="stack loose sub-panel" hidden>
+        <div class="banner" data-icon="info"><div class="grow"><strong>Parked</strong><p>Reporting hierarchies depend on how granular each datapoint is collected. They are defined once datapoint-level collection is agreed.</p></div></div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Reporting hierarchies</h2><p>One set of entities, several ways to group them.</p></div><button class="btn sm" type="button" id="rule-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a mapping rule</button></div>
+          <div class="radio-cards" id="h-pick">
+            <button class="radio-card" type="button" aria-pressed="true" data-h="legal"><strong>Legal structure</strong><span>Parent and subsidiaries, for the consolidated report</span></button>
+            <button class="radio-card" type="button" aria-pressed="false" data-h="mgmt"><strong>Management divisions</strong><span>Retail, Specialty, Reinsurance: for management dashboards</span></button>
+            <button class="radio-card" type="button" aria-pressed="false" data-h="geo"><strong>Geography</strong><span>UK, EU, rest of world: for S1-6 by country</span></button>
+            <button class="radio-card" type="button" aria-pressed="false" data-h="rep"><strong>Reporting units</strong><span>Units used for data collection and sign-off, each with a business owner</span></button>
+          </div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Includes</th><th>Mapping rule</th><th>Owner</th></tr></thead><tbody id="h-body"></tbody></table></div>
+        </div>
+
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Mapping rule versions</h2><p>Each change keeps the previous rule, who changed it, when and why</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Effective</th><th>Change</th><th>Previous rule</th><th>By</th><th>Reason</th></tr></thead><tbody id="rv-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Changes and history -->
+      <section id="history" class="stack loose sub-panel" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Entity change requests</h2><p>Onboarding, offboarding, re-mapping and renaming go through submit, review, approve and close. Click a request for its history.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Request</th><th>Effective</th><th>Included in reporting</th><th>Last step</th><th>Status</th></tr></thead><tbody id="onb-body"></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Structure over time</h2><p>See the group exactly as it was on any date. Reports for past years use the structure that applied then.</p></div>
+            <div class="row"><label for="asat" class="muted" style="font-size:12.5px">View as at</label><select class="select" id="asat" style="width:auto;max-width:190px"><option value="2028">31 Dec 2028</option><option value="2027">31 Dec 2027</option><option value="2025">31 Dec 2025 (base year)</option></select></div></div>
+          <div id="asat-body"></div>
+          <ol class="timeline" id="ver-line"></ol>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Reproduce a past report</h2><p>Regenerates a published period with the structure, tags and emission factors in force at the time</p></div><button class="btn sm" type="button" id="repro" data-icon="history">Reproduce FY2027</button></div>
+          <div id="repro-out"></div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Archive</h2><p>Disposed or inactive entities and users. Their history stays in past reports and the audit log, read-only.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity or user</th><th>Inactive from</th><th>What is kept</th></tr></thead><tbody id="arch-body"></tbody></table></div>
+        </div>
+      </section>
+      </div>
+
+      <div class="stage" id="st-cal">
+        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Calendar and responsibilities</h2><span class="b-st" id="bs-cal"></span></div><p>Who approves each section, who prepares the DMA and the report, and when each is due.</p></div></header>
+        <div class="seg-t sub-seg" role="group" aria-label="Calendar and responsibilities views">
+          <button type="button" id="tab-resp" data-sub="resp">Responsibilities <span class="badge plain" id="resp-count"></span></button>
+          <button type="button" id="tab-cal" data-sub="calendar">Milestones</button>
+          <button type="button" id="tab-remind" data-sub="remind">Reminders</button>
+          <button type="button" id="tab-past" data-sub="pastyears">Past years</button>
+        </div>
+
+        <!-- Responsibilities (FFD v1.8 R1, FR-046): each section's approver, the DMA and report preparers, and the due date -->
+        <section id="resp" class="sub-panel">
+          <div class="resp-top" id="resp-top"></div>
+          <div class="resp-grid" id="resp-grid"></div>
+        </section>
+
+        <!-- Reporting calendar -->
+        <section id="calendar" class="stack loose sub-panel" hidden>
+          <div class="card pad-0">
+            <div class="card-h"><div class="t"><h2 id="ms-title">Milestones</h2><p>Set once. Due dates in data entry and the reminders come from these dates.</p></div><button class="btn sm" type="button" id="cal-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a date</button></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Milestone</th><th>Date</th><th>Owner</th><th>Reminders</th><th>Update</th></tr></thead><tbody id="ms-body"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Change history</h2><p>A changed date keeps its previous value, with who changed it and why</p></div></div>
+            <ul class="hist" id="cal-hist"></ul>
+          </div>
+        </section>
+
+        <section id="remind" class="g2 sub-panel" hidden>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Your upcoming deadlines</h2><p>Data entry, Kestrel Iberia SL</p></div></div>
+            <div id="cal-preview"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Reminders</h2><p>Data due milestone</p></div></div>
+            <div class="list" id="rem-list"></div>
+          </div>
+        </section>
+
+        <section id="pastyears" class="sub-panel" hidden>
+          <div class="card pad-0">
+            <div class="card-h"><div class="t"><h2>Reporting history</h2><p>Reports from earlier years, kept read-only for comparatives.</p></div><div class="row"><button class="btn sm" type="button" id="past-data" data-icon="upload">Upload historical data</button><button class="btn sm" type="button" id="past-up" data-icon="upload">Upload a past report</button></div></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>Report</th><th>Published</th><th>Added</th></tr></thead><tbody id="past-body"></tbody></table></div>
+          </div>
+        </section>
+      </div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/nace-rev21.js"></script>
+<script src="assets/nace-picker.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
+  var NEW = UI.isNew();
+  function stamp() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  var CUR_START = NEW ? '1 Jan 2029' : '1 Jan 2028';
+
+  /* ---------- Dates ---------- */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function pd(s) { var p = String(s).trim().split(/\s+/); return new Date(+p[2], MON.indexOf(p[1]), +p[0]); }
+  function fd(d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
+  function addDays(s, n) { var d = pd(s); d.setDate(d.getDate() + n); return fd(d); }
+  var TODAY = pd(D.TENANT.today);
+
+  /* ---------- Entities (dummy). Effective-dated; changes go through requests. ---------- */
+  var BASE = [
+    { code: 'KIG01', name: 'Kestrel Insurance Group Ltd', country: 'United Kingdom', ind: '66.22', parent: null, own: '—', ru: 'RU-00 Group functions', owner: 'Sarah Collins', from: '1 Jan 2025' },
+    { code: 'KUB10', name: 'Kestrel UK Broking Ltd', country: 'United Kingdom', ind: '66.22', parent: 'KIG01', own: '100%', ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: '1 Jan 2025' },
+    { code: 'KUW11', name: 'Kestrel Underwriting Ltd', country: 'United Kingdom', ind: '65.12', parent: 'KIG01', own: '100%', ru: 'RU-02 Underwriting', owner: 'Tom Reid', from: '1 Jan 2025' },
+    { code: 'KED20', name: 'Kestrel Europe DAC', country: 'Ireland', ind: '65.12', parent: 'KIG01', own: '100%', ru: 'RU-03 Europe', owner: 'Niamh Byrne', from: '1 Jan 2025' },
+    { code: 'KIB21', name: 'Kestrel Iberia SL', country: 'Spain', ind: '66.22', parent: 'KED20', own: '100%', ru: 'RU-03 Europe', owner: 'Marta López', from: '1 Jan 2025' },
+    { code: 'KBX22', name: 'Kestrel Benelux BV', country: 'Netherlands', ind: '66.19', parent: 'KED20', own: '100%', ru: 'RU-03 Europe', owner: 'Niamh Byrne', from: '1 Jan 2025' }
+  ];
+  var NORDIC = { code: 'KNO23', name: 'Kestrel Nordic AB', country: 'Sweden', ind: '66.22', parent: 'KED20', own: '60%', ru: '', owner: '', from: '1 Oct 2028' };
+  var fx = Store.get('entFx', { added: [], inactive: {}, parent: {}, rename: {} });
+  function saveFx() { Store.set('entFx', fx); }
+
+  /* Industry per entity (NACE Rev. 2.1 class). A subsidiary can differ from the parent. */
+  var NACE_BY = {}; (window.NACE || []).forEach(function (x) { NACE_BY[x.c] = x; });
+  function indName(c) { return NACE_BY[c] ? NACE_BY[c].n : ''; }
+  function indCell(c) { return c && NACE_BY[c] ? '<span class="code" title="' + esc(indName(c)) + '">' + c + '</span>' : '—'; }
+
+  /* Inclusion in reporting is by quarter of the financial year (legal dates differ from operational reality). */
+  function qOf(s) { var d = pd(s); return 'Q' + (Math.floor(d.getMonth() / 3) + 1) + ' FY' + d.getFullYear(); }
+  function qStep(q, n) { var m = /Q(\d) FY(\d{4})/.exec(q), i = (+m[2]) * 4 + (+m[1] - 1) + n; return 'Q' + (i % 4 + 1) + ' FY' + Math.floor(i / 4); }
+  function qOptions(years, sel) { var o = []; years.forEach(function (y) { [1, 2, 3, 4].forEach(function (k) { var q = 'Q' + k + ' FY' + y; o.push('<option' + (q === sel ? ' selected' : '') + '>' + q + '</option>'); }); }); return o.join(''); }
+  function entOf(r) { return r.ent || r.title.replace(/^(Onboard|Offboard|Re-map|Rename) /, '').replace(/ to .*$/, ''); }
+  function inclOf(r) {
+    if (r.incl) return r.incl;
+    if (r.kind === 'Onboard') return { from: qOf(r.eff) };
+    if (r.kind === 'Offboard') return { upTo: qStep(qOf(r.eff), -1) };
+    return {};
+  }
+  function inclText(r) {
+    var i = inclOf(r);
+    if (i.from) return 'From ' + i.from;
+    if (i.upTo) { var nx = qStep(i.upTo, 1); return 'Up to ' + i.upTo + ' · not from ' + (/^Q1 /.test(nx) ? nx.slice(3) : nx); }
+    return 'Unchanged';
+  }
+  function impact(r) {
+    var i = inclOf(r), n = entOf(r);
+    if (i.from) return n + (r.par ? ' joins under ' + r.par + ' and' : '') + ' is counted from ' + i.from + '.';
+    if (i.upTo) return n + ' is counted up to ' + i.upTo + ' and not from ' + qStep(i.upTo, 1) + '.';
+    return r.what + '.';
+  }
+
+  /* Requests (FR-013): submit → review → approve → close, with rework. */
+  var SEED = [
+    { id: 'R-014', kind: 'Onboard', title: 'Onboard Kestrel Nordic AB', ent: 'Kestrel Nordic AB', par: 'Kestrel Europe DAC', sub: 'Sweden · 60% owned · financial control', eff: '1 Oct 2028', incl: { from: 'Q4 FY2028' }, status: 'reviewed', fx: { add: 'NORDIC' },
+      hist: [['Submitted', 'Sarah Collins', '2 Oct 2028 10:14', 'Acquisition completed 1 Oct 2028. Share purchase agreement attached.'], ['Reviewed', 'Aisha Khan', '3 Oct 2028 15:02', 'Ownership of 60% checked against the agreement. Financial control, so included at 100%.']] },
+    { id: 'R-011', kind: 'Offboard', title: 'Offboard Kestrel Re Malta Ltd', ent: 'Kestrel Re Malta Ltd', sub: 'Disposed', eff: '1 Feb 2028', incl: { upTo: 'Q4 FY2027' }, status: 'closed',
+      hist: [['Submitted', 'Sarah Collins', '20 Jan 2028 09:30', 'Sale completed 31 Jan 2028.'], ['Reviewed', 'Aisha Khan', '24 Jan 2028 11:05', 'Disposal date matches the finance entity list.'], ['Approved', 'Daniel Moore', '28 Jan 2028 16:40', ''], ['Closed', 'Circolis', '1 Feb 2028 00:00', 'Counted up to Q4 FY2027. Data requests stopped; history kept.']] }
+  ];
+  var reqs = Store.get('entReqs', null) || JSON.parse(JSON.stringify(SEED));
+  if (Store.get('nordicOk', false)) { var r14 = reqs.filter(function (r) { return r.id === 'R-014'; })[0]; if (r14 && r14.status !== 'closed') { r14.status = 'closed'; r14.hist.push(['Approved', 'Daniel Moore', stamp(), ''], ['Closed', 'Circolis', stamp(), 'Structure, owners and data requests updated.']); } }
+  function saveReqs() { Store.set('entReqs', reqs); }
+  function reqById(id) { return reqs.filter(function (r) { return r.id === id; })[0]; }
+  function nextId() { return 'R-0' + (15 + reqs.filter(function (r) { return +r.id.slice(2) >= 15; }).length); }
+
+  function allEntities(includeInactive) {
+    var list = BASE.concat(Store.get('nordicOk', false) ? [Object.assign({}, NORDIC, { ru: Store.get('nordicMapped', false) ? 'RU-03 Europe' : '', owner: Store.get('nordicOwner', '') })] : []).concat(fx.added || []);
+    return list.map(function (e) {
+      var c = Object.assign({}, e);
+      if (fx.rename[c.code]) { c.oldName = c.name; c.name = fx.rename[c.code]; }
+      if (fx.parent[c.code]) { c.oldParent = c.parent; c.parent = fx.parent[c.code].to; c.parentEff = fx.parent[c.code].eff; }
+      if (fx.inactive[c.code]) c.inactive = fx.inactive[c.code];
+      return c;
+    }).filter(function (e) { return includeInactive || !e.inactive; });
+  }
+  function nameOf(code) { var e = allEntities(true).filter(function (x) { return x.code === code; })[0]; return e ? e.name : code; }
+  function pendingFor(code) { return reqs.some(function (r) { return r.status !== 'closed' && r.fx && (r.fx.code === code); }); }
+
+  /* ---------- Day zero: settings carried over ---------- */
+  function renderNy() {
+    var box = document.getElementById('ny-note'), st = document.getElementById('org-status');
+    if (!NEW) { box.innerHTML = ''; return; }
+    var done = Store.get('ny:org', false);
+    st.className = 'badge ' + (done ? 'ok' : 'info'); st.textContent = done ? 'Checked for 2029' : 'Carried over from 2028';
+    box.innerHTML = '<div class="banner info">' + icon('cal') + '<div class="grow"><strong>Carried over from 2028</strong><p>Entities, hierarchies, owners and the calendar are reused for reporting year 2029. Raise a request for any acquisition, disposal or restructure.</p></div>' +
+      (done ? '<span class="badge ok">Checked</span>' : '') + '</div>';
+  }
+
+  /* ---------- Entities table (FR-005, FR-011, FR-012, TR-006) ---------- */
+  function renderEnt() {
+    var list = allEntities(false), rows = [];
+    function walk(parent, depth) {
+      list.filter(function (e) { return e.parent === parent; }).forEach(function (e) {
+        var pad = depth ? new Array(depth).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '└ ' : '';
+        var sub = !e.parent ? 'Reporting parent' : (e.oldParent ? 'Parent from ' + e.parentEff + ': ' + nameOf(e.parent) + ' · before: ' + nameOf(e.oldParent) : 'Subsidiary');
+        if (e.oldName) sub += ' · formerly ' + e.oldName;
+        var pend = pendingFor(e.code) ? ' <span class="badge info">Change pending approval</span>' : '';
+        rows.push('<tr><td>' + pad + (e.parent ? '' : '<strong>') + esc(e.name) + (e.parent ? '' : '</strong>') + pend + '<span class="sub">' + sub + '</span></td><td>' + e.country + '</td><td class="ind-cell">' + indCell(e.ind) + '</td><td class="mono">' + e.code + '</td><td class="n">' + e.own + '</td>' +
+          '<td>' + (e.ru || '<span class="badge warn">Not mapped</span>') + '</td><td>' + (e.owner || '<span class="badge warn">To name</span>') + '</td><td class="num">From ' + e.from + '</td>' +
+          '<td>' + (e.parent ? '<button class="btn sm ghost" type="button" data-manage="' + esc(e.name) + '" data-code="' + e.code + '"' + (UI.can('edit.org') ? '' : ' disabled title="Not part of your role"') + '>Manage</button>' : '') + '</td></tr>');
+        walk(e.code, depth + 1);
+      });
+    }
+    walk(null, 0);
+    document.getElementById('ent-body').innerHTML = rows.join('');
+    document.getElementById('ent-count').textContent = list.length;
+    var inact = allEntities(true).filter(function (e) { return e.inactive; }).length + 1;
+    document.getElementById('ent-foot').innerHTML = inact + ' inactive entit' + (inact > 1 ? 'ies are' : 'y is') + ' kept in the <a href="#history" data-go-tab="tab-history">archive</a>. Mapping owner: the person accountable for the entity’s mapping to reporting units and disclosures.';
+  }
+
+  /* Secondary industries (profile): industries on entities that are not a main industry. Read-only; set on each entity. */
+  function renderSec() {
+    var main = Store.get('nace', ['65.12', '66.22']), by = {};
+    allEntities(false).forEach(function (e) { if (e.ind && NACE_BY[e.ind] && main.indexOf(e.ind) < 0) (by[e.ind] = by[e.ind] || []).push(e.name); });
+    var codes = Object.keys(by).sort(), was = document.getElementById('nace-sec-d');
+    document.getElementById('nace-sec').innerHTML = codes.length ? '<details class="nace-sec" id="nace-sec-d"' + (was && was.open ? ' open' : '') + '><summary>+' + codes.length + ' secondary industr' + (codes.length > 1 ? 'ies' : 'y') + '</summary><ul>' +
+      codes.map(function (c) { return '<li><span class="code">' + c + '</span> ' + esc(indName(c)) + '<span class="sub">' + by[c].map(esc).join(', ') + '</span></li>'; }).join('') + '</ul></details>' : '';
+  }
+
+  /* Tagging exceptions (FR-012 AC-1) */
+  var TAGS = [['t1', 'Benelux utility upload, row 14 · 3,210 kWh', 'Kestrel_Benelux_Utilities_Q4.xlsx', 'Company code', 'KBX22'], ['t2', 'Fuel card line · 182 litres diesel', 'Repsol_FuelCard_Q4_2028.pdf', 'Period', 'Q4 2028']];
+  function renderTags() {
+    var fixed = Store.get('tagFixed', {});
+    document.getElementById('tag-body').innerHTML = TAGS.map(function (t) {
+      return '<tr><td>' + t[1] + '</td><td class="mono" style="font-size:12px">' + t[2] + '</td><td>' + t[3] + (fixed[t[0]] ? ' → ' + t[4] : '') + '</td><td>' + (fixed[t[0]] ? '<span class="badge ok">Tagged and loaded</span>' : '<span class="badge warn">Held as exception</span> <button class="btn sm" type="button" data-tag-fix="' + t[0] + '">Add tag</button>') + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------- Hierarchies (TR-009, FR-010) ---------- */
+  var H = {
+    legal: [['Group functions', 'Kestrel Insurance Group Ltd (business travel booked centrally)', 'Entity = KIG01', '—', 6210], ['UK', 'UK Broking, Underwriting', 'Country of incorporation = UK', '—', 12274], ['Europe', 'Europe DAC, Iberia, Benelux', 'Parent = Kestrel Europe DAC', '—', 3898]],
+    mgmt: [['Retail', 'UK Broking (7 of 9 sites), Iberia', 'Cost centre prefix RT-', 'Head of Retail', 4924], ['Specialty', 'UK Broking (London HQ, Dubai), Benelux', 'Cost centre prefix SP-', 'Head of Specialty', 6966], ['Reinsurance', 'Underwriting, Europe DAC', 'Cost centre prefix RE-', 'Head of Reinsurance', 4282], ['Group functions', 'Central travel and group costs', 'Cost centre prefix GF-', 'Sarah Collins', 6210]],
+    geo: [['United Kingdom', '11 sites and centrally booked travel', 'Site country = UK', '—', 18074], ['European Union', '7 sites incl. Paris and Brussels branches', 'Site country in EU-27', '—', 3898], ['Rest of world', 'Dubai branch', 'Everything else', '—', 410]],
+    rep: [['RU-00 Group functions', 'Kestrel Insurance Group Ltd', 'Entity KIG01', 'Sarah Collins', 6210], ['RU-01 UK Broking', '9 sites', 'Entity KUB10', 'Tom Reid', 10292], ['RU-02 Underwriting', '2 sites', 'Entity KUW11', 'Tom Reid', 1982], ['RU-03 Europe', '7 sites', 'Entities KED20, KIB21, KBX22', 'Niamh Byrne', 3898]]
+  };
+  var curH = 'legal';
+  function renderH() {
+    var rows = H[curH].map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + (curH === 'rep' && r[0] === 'RU-03 Europe' && Store.get('nordicMapped', false) ? ', Kestrel Nordic AB' : '') + '</td><td class="mono" style="font-size:12px">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; });
+    var gap = Store.get('nordicOk', false) && !Store.get('nordicMapped', false) && (curH === 'mgmt' || curH === 'rep');
+    if (gap) rows.push('<tr><td colspan="4"><span class="badge warn">Not mapped</span> Kestrel Nordic AB has no level in this hierarchy <button class="btn sm" type="button" data-map-nordic>Map to Europe</button></td></tr>');
+    else rows.push('<tr class="total"><td colspan="4">' + allEntities(false).length + ' entities <span class="badge ok">All mapped</span></td></tr>');
+    document.getElementById('h-body').innerHTML = rows.join('');
+  }
+  var RV0 = [
+    ['v1', '1 Jan 2025', 'Base-year rules for all four hierarchies', '—', 'Aisha Khan', 'Loaded from the finance entity list'],
+    ['v2', '1 Jul 2028', 'Dubai branch: Group functions → UK Broking (management, reporting units)', 'Dubai under Group functions', 'Sarah Collins', 'Branch now managed by UK Broking']
+  ];
+  function renderRv() {
+    var rv = RV0.concat(Store.get('ruleVers', []));
+    document.getElementById('rv-body').innerHTML = rv.slice().reverse().map(function (r) { return '<tr><td class="mono">' + r[0] + '</td><td class="num">' + r[1] + '</td><td>' + r[2] + '</td><td class="muted">' + r[3] + '</td><td>' + r[4] + '</td><td>' + esc(r[5]) + '</td></tr>'; }).join('');
+  }
+  function addRuleVersion(change, prev, reason, eff) {
+    var list = Store.get('ruleVers', []);
+    list.push(['v' + (RV0.length + list.length + 1), eff, change, prev, D.USER.name, reason]);
+    Store.set('ruleVers', list); renderRv();
+  }
+
+  /* ---------- Requests (FR-013) ---------- */
+  var ST = { submitted: ['info', 'Submitted · waiting for review'], rework: ['warn', 'Rework · back with submitter'], reviewed: ['info', 'Reviewed · waiting for approval'], closed: ['ok', 'Approved and closed'] };
+  function renderOnb() {
+    var open = reqs.filter(function (r) { return r.status !== 'closed'; }).length;
+    var c = document.getElementById('onb-count'); c.textContent = open; c.className = 'badge ' + (open ? 'info' : 'plain');
+    document.getElementById('onb-body').innerHTML = reqs.slice().sort(function (a, b) { return (a.status === 'closed') - (b.status === 'closed'); }).map(function (r) {
+      var last = r.hist[r.hist.length - 1];
+      var act = r.status === 'reviewed' ? '<button class="btn sm primary" type="button"' + (r.id === 'R-014' ? ' id="onb-ok"' : '') + ' data-rq-quick="' + r.id + '">Approve</button>' : '';
+      return '<tr class="clickable" data-req="' + r.id + '" tabindex="0"><td><strong>' + esc(r.title) + '</strong><span class="sub">' + r.id + ' · ' + esc(r.sub) + '</span></td><td class="num">' + r.eff + '</td><td>' + esc(inclText(r)) + '</td><td>' + last[0] + ' · ' + last[1] + '<span class="sub">' + last[2] + '</span></td><td><span class="badge ' + ST[r.status][0] + '">' + ST[r.status][1] + '</span> ' + act + '</td></tr>';
+    }).join('');
+  }
+  var NOTE = {
+    Onboard: function (r) { return 'On ' + r.eff + ' the Group ' + (r.id === 'R-014' ? 'acquired 60% of Kestrel Nordic AB (Sweden). Under financial control it is included at 100% from that date. Comparative figures are not restated.' : 'added ' + r.title.replace('Onboard ', '') + ' to the reporting boundary.'); },
+    Offboard: function (r) { return r.title.replace('Offboard ', '') + ' left the reporting boundary on ' + r.eff + '. Figures for earlier periods are unchanged.'; },
+    'Re-map': function (r) { return 'From ' + r.eff + ', ' + r.title.replace('Re-map ', '') + ' is reported under a new parent. Earlier periods keep the previous structure.'; },
+    Rename: function (r) { return r.title + ' with effect from ' + r.eff + '. Reported figures are unaffected.'; }
+  };
+  function openReq(id) {
+    var r = reqById(id);
+    var hist = '<ul class="hist">' + r.hist.map(function (h) { return '<li><strong>' + h[0] + '</strong><span>' + h[1] + ' · ' + h[2] + '</span>' + (h[3] ? '<span class="c">' + esc(h[3]) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+    var lastRework = r.hist.filter(function (h) { return h[0] === 'Sent back for rework'; }).pop();
+    var body = '<div class="box"><div class="kv"><span>Type</span><span>' + r.kind + '</span></div><div class="kv"><span>Effective</span><span>' + r.eff + '</span></div><div class="kv"><span>Included in reporting</span><span>' + esc(inclText(r)) + '</span></div><div class="kv"><span>Status</span><span>' + ST[r.status][1] + '</span></div></div>' +
+      (r.status !== 'closed' ? '<p id="rq-impact"><strong>On approval:</strong> ' + esc(impact(r)) + '</p>' : '') +
+      (r.status === 'rework' && lastRework ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back by ' + lastRework[1] + '</strong><p>' + esc(lastRework[3]) + '</p></div></div>' : '') +
+      '<h3>History</h3>' + hist;
+    var foot = '<button class="btn" type="button" data-close>Close</button>';
+    if (r.status !== 'closed') {
+      var who = r.status === 'submitted' ? 'Aisha Khan, reviewer' : r.status === 'rework' ? 'Sarah Collins, submitter' : 'Daniel Moore, approver';
+      body += '<div class="field"><label for="rq-c">Comment <span class="muted" style="font-weight:400">(demo as ' + who + ')</span></label><textarea class="input" id="rq-c" rows="2"></textarea><span class="err" id="rq-err" hidden>Add a comment to send the request back.</span></div>';
+      if (r.status === 'submitted') foot += '<button class="btn" type="button" data-rq-act="rework">Send back for rework</button><button class="btn primary" type="button" data-rq-act="review">Mark as reviewed</button>';
+      if (r.status === 'rework') foot += '<button class="btn primary" type="button" data-rq-act="resubmit">Resubmit</button>';
+      if (r.status === 'reviewed') foot += '<button class="btn" type="button" data-rq-act="rework">Send back for rework</button><button class="btn primary" type="button" data-rq-act="approve">Approve</button>';
+    } else if (NOTE[r.kind]) {
+      body += '<div class="ai-panel"><div class="ai-h">' + icon('spark', 'sm') + 'Draft note for the statement <span class="ai-tag" style="margin-left:auto">AI-generated · edit before use</span></div><textarea class="input" id="rq-note" rows="3">' + esc(Store.get('note:' + r.id, NOTE[r.kind](r))) + '</textarea><div><button class="btn sm" type="button" data-save-note="' + r.id + '">Save note</button></div></div>';
+    }
+    UI.openDrawer({ eyebrow: 'Entity change request · ' + r.id, title: r.title, sub: r.sub, body: body, foot: foot, wide: true }).setAttribute('data-req-open', r.id);
+  }
+  function applyFx(r) {
+    var f = r.fx || {};
+    if (f.add === 'NORDIC') Store.set('nordicOk', true);
+    else if (f.add) { fx.added.push(f.add); }
+    if (f.deactivate) fx.inactive[f.deactivate] = r.eff;
+    if (f.remap) fx.parent[f.code] = { to: f.remap, eff: r.eff };
+    if (f.rename) fx.rename[f.code] = f.rename;
+    saveFx();
+  }
+  function act(id, a, comment) {
+    var r = reqById(id), t = stamp();
+    if (a === 'rework') { r.status = 'rework'; r.hist.push(['Sent back for rework', r.hist[r.hist.length - 1][0] === 'Reviewed' ? 'Daniel Moore' : 'Aisha Khan', t, comment]); UI.log('Organisation', 'Sent back ' + r.id + ' for rework', comment, r.hist[r.hist.length - 1][1]); UI.toast(r.id + ' sent back. ' + r.hist[0][1] + ' sees the comment.'); }
+    if (a === 'resubmit') { r.status = 'submitted'; r.hist.push(['Resubmitted', 'Sarah Collins', t, comment || 'Corrected as requested.']); UI.log('Organisation', 'Resubmitted ' + r.id, comment || ''); UI.toast(r.id + ' resubmitted for review.'); }
+    if (a === 'review') { r.status = 'reviewed'; r.hist.push(['Reviewed', 'Aisha Khan', t, comment || '']); UI.log('Organisation', 'Reviewed ' + r.id + ' ' + r.title, comment || '', 'Aisha Khan'); UI.toast(r.id + ' reviewed. Daniel Moore is asked to approve.'); }
+    if (a === 'approve') {
+      r.status = 'closed';
+      r.hist.push(['Approved', 'Daniel Moore', t, comment || ''], ['Closed', 'Circolis', t, impact(r)]);
+      applyFx(r);
+      UI.log('Organisation', 'Approved ' + r.id + ' ' + r.title, impact(r), 'Daniel Moore');
+      UI.toast('Approved: ' + impact(r));
+    }
+    saveReqs(); renderAll();
+  }
+  /* o: { ent, par, incl, reason }. Reason is optional (none asked when adding an entity). */
+  function newReq(kind, title, sub, eff, what, f, o) {
+    o = o || {};
+    var r = { id: nextId(), kind: kind, title: title, ent: o.ent, par: o.par, sub: sub, eff: eff, incl: o.incl, what: what, status: 'submitted', fx: f, hist: [['Submitted', D.USER.name, stamp(), o.reason || '']] };
+    reqs.unshift(r); saveReqs();
+    UI.log('Organisation', 'Submitted ' + r.id + ' ' + title, (o.incl ? inclText(r) + '. ' : '') + 'Effective ' + eff + (o.reason ? '. Reason: ' + o.reason : ''));
+    return r;
+  }
+
+  /* ---------- Structure over time (FR-026, FR-074) ---------- */
+  function renderAsat(v) {
+    var nordic = Store.get('nordicOk', false);
+    var t = { '2028': (nordic ? '7 entities. Kestrel Nordic AB is counted from Q4 FY2028.' : '6 entities. Kestrel Nordic AB is counted from Q4 FY2028 once its request is approved.'), '2027': '7 entities. Kestrel Re Malta Ltd still owned.', '2025': '7 entities, including Kestrel Re Malta Ltd. This is the base-year structure.' }[v];
+    document.getElementById('asat-body').innerHTML = '<div class="banner info">' + icon('history') + '<div class="grow"><strong>As at 31 Dec ' + v + '</strong><p>' + t + '</p></div></div>';
+  }
+  function renderVer() {
+    var nordic = Store.get('nordicOk', false);
+    var extra = reqs.filter(function (r) { return r.status === 'closed' && +r.id.slice(2) >= 15; }).map(function (r, i) {
+      var a = r.hist.filter(function (h) { return h[0] === 'Approved'; })[0];
+      return '<li class="past"><span class="date">' + r.eff + '</span><span class="rail"></span><div class="what"><span class="muted">Update ' + (5 + i) + '</span> <strong>' + esc(r.title) + '</strong><p>' + (a ? 'Approved by ' + a[1] + ', ' + a[2] + '. ' : '') + esc(inclText(r)) + '.' + (r.hist[0][3] ? ' Reason: ' + esc(r.hist[0][3]) : '') + '</p></div></li>';
+    }).reverse().join('');
+    document.getElementById('ver-line').innerHTML = extra +
+      '<li class="past"><span class="date">1 Oct 2028</span><span class="rail"></span><div class="what"><span class="muted">Update 4</span> <strong>Kestrel Nordic AB acquired (60%)</strong><p>' + (nordic ? 'Approved by Daniel Moore. In force. The FY2028 calculation (run 12 Feb 2029) used update 3: re-run it to include this entity.' : 'Request R-014 waiting for approval. Not yet in force.') + '</p></div></li>' +
+      '<li class="past"><span class="date">1 Jul 2028</span><span class="rail"></span><div class="what"><span class="muted">Update 3</span> <strong>Dubai branch moved under UK Broking</strong><p>Requested by Sarah Collins, approved by Daniel Moore. Reason: the branch is now managed by UK Broking. Earlier periods keep the old mapping.' + (nordic ? '' : ' Used by the FY2028 calculation (12 Feb 2029) and the report draft.') + '</p></div></li>' +
+      '<li class="past"><span class="date">1 Feb 2028</span><span class="rail"></span><div class="what"><span class="muted">Update 2</span> <strong>Kestrel Re Malta Ltd sold</strong><p>Request R-011, approved by Daniel Moore on 28 Jan 2028. Deactivated, history kept. Base year re-baselined in Calculation.</p></div></li>' +
+      '<li class="past"><span class="date">1 Jan 2025</span><span class="rail"></span><div class="what"><span class="muted">Update 1</span> <strong>Base-year structure</strong><p>Loaded from the finance entity list by Aisha Khan, with effective dates. Used by the published FY2027 report.</p></div></li>';
+  }
+  function renderArch() {
+    var rows = ['<tr><td><strong>Kestrel Re Malta Ltd</strong><span class="sub">Entity · Malta · KRM30</span></td><td class="num">1 Feb 2028</td><td>FY2025–FY2027 data, evidence and reports, read-only</td></tr>'];
+    allEntities(true).filter(function (e) { return e.inactive; }).forEach(function (e) {
+      var rq = reqs.filter(function (r) { return r.fx && r.fx.deactivate === e.code; })[0], upTo = rq ? inclOf(rq).upTo : '';
+      rows.push('<tr><td><strong>' + esc(e.name) + '</strong><span class="sub">Entity · ' + e.country + ' · ' + e.code + ' · deactivated</span></td><td class="num">' + e.inactive + '</td><td>' + (upTo ? 'Data, evidence and reports up to ' + upTo : 'All data, evidence and reports before ' + e.inactive) + ', read-only. No new data requests.</td></tr>');
+    });
+    rows.push('<tr><td><strong>James Hart</strong><span class="sub">User · former facilities manager</span></td><td class="num">30 Sep 2028</td><td>214 audit log entries and 38 submissions, still shown under his name. Cannot sign in.</td></tr>');
+    document.getElementById('arch-body').innerHTML = rows.join('');
+  }
+
+  /* ---------- Reporting calendar (FR-008) ---------- */
+  var Y = NEW ? 1 : 0;
+  function yr(s) { var p = s.split(' '); return p[0] + ' ' + p[1] + ' ' + (+p[2] + Y); }
+  var FY = NEW ? 'FY2029' : 'FY2028';
+  /* Reporting milestones. The DMA and report-draft milestones are section milestones now (Responsibilities, with their
+     approver), so they are not listed here twice. Keys "due" and "approve" are also read by the Regulation hub. */
+  var MS = [
+    ['due', 'Data due', yr('28 Feb 2029'), 'Preparers and contributors', [-14, -3, 1, 7]],
+    ['review', 'Datapoint approvals complete', yr('21 Mar 2029'), 'Approvers', [-7]],
+    ['approve', 'Statement approved by the board', yr('30 Apr 2029'), 'Daniel Moore', [-14]],
+    ['publish', 'Sustainability statement published', yr('30 Jun 2029'), 'Sarah Collins', [-14]],
+    ['close', 'Close: period locked', yr('31 Jul 2029'), 'Sarah Collins', [-7]]
+  ];
+  var SEC_REM = [-14, -3];
+  function calChanges() {
+    var list = Store.get('calChanges', []);
+    if (!list.length && Store.get('calMoved', false) && !NEW) list = [{ fy: 'FY2028', ms: 'due', from: '28 Feb 2029', to: '7 Mar 2029', by: 'Sarah Collins', at: D.TENANT.today, reason: 'Recorded before change history was kept.' }];
+    return list.filter(function (c) { return c.fy === FY; });
+  }
+  /* Section milestones use keys "sec:<section key>" in calChanges; the current dates are mirrored to Store "secDue". */
+  var SEC_DUE0 = {}; D.SECTIONS.forEach(function (s) { SEC_DUE0[s.key] = yr(s.due); });
+  function msDate(k) {
+    var ch = calChanges().filter(function (c) { return c.ms === k; });
+    if (ch.length) return ch[ch.length - 1].to;
+    if (k.indexOf('sec:') === 0) return SEC_DUE0[k.slice(4)];
+    var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[2] : '';
+  }
+  function msLabel(k) {
+    if (k.indexOf('sec:') === 0) { var s = D.SECTIONS.filter(function (x) { return x.key === k.slice(4); })[0]; return s ? s.name + ' (section)' : k; }
+    var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[1] : k;
+  }
+  function remText(o) { return o.map(function (n) { return n < 0 ? (-n) + ' days before' : n + ' day' + (n > 1 ? 's' : '') + ' after'; }).join(', '); }
+  function renderCal() {
+    var ch = calChanges();
+    document.getElementById('ms-title').textContent = 'Milestones · ' + FY + (NEW ? ' (carried over, dates moved one year)' : '');
+    var rows = secs().map(function (s) { return { k: 'sec:' + s.key, name: s.name, sec: s, rem: SEC_REM }; })
+      .concat(MS.map(function (m) { return { k: m[0], name: m[1], owner: m[3], rem: m[4] }; }));
+    rows.forEach(function (r) { r.d = msDate(r.k); });
+    rows.sort(function (a, b) { return pd(a.d) - pd(b.d); });
+    document.getElementById('ms-body').innerHTML = rows.map(function (r) {
+      var mine = ch.filter(function (c) { return c.ms === r.k; }), cur = r.d;
+      var d = mine.length ? '<span class="diff"><del>' + mine[mine.length - 1].from + '</del> <ins>' + cur + '</ins></span>' : cur;
+      var name = r.sec ? '<span class="ms-dot" style="--tone:var(--' + r.sec.tone + ')"></span><strong>' + esc(r.name) + '</strong><span class="sub">Section · approved and frozen by its approver</span>' : '<strong>' + r.name + '</strong>';
+      var owner = r.sec ? (r.sec.approver ? '<span class="who-inline">' + UI.avatar(r.sec.approver, 'sm') + esc(r.sec.approver) + '</span>' : '<span class="badge warn">To name</span>') : r.owner;
+      return '<tr><td>' + name + '</td><td class="num">' + d + '</td><td>' + owner + '</td><td>' + remText(r.rem) + '</td><td>' + (mine.length ? (mine.length + 1) + ' · ' + mine[mine.length - 1].by : '1') + '</td></tr>';
+    }).join('');
+    var due = msDate('due');
+    document.getElementById('cal-preview').innerHTML = '<div class="list">' +
+      [['E1-6', 'Fleet fuel, Q4 2028'], ['G1-3', 'Anti-bribery training completion'], ['S1-6', 'Employee characteristics']].map(function (x) { return '<div class="list-item"><span class="code">' + x[0] + '</span><div class="grow"><strong>' + x[1] + '</strong><p>Kestrel Iberia SL</p></div><span class="badge">Due ' + due + '</span></div>'; }).join('') +
+      '</div><p class="muted" style="font-size:12px;margin-top:8px">Due dates come from the Data due milestone. They are not set separately, so a change here updates every request.</p>';
+    var m0 = MS.filter(function (x) { return x[0] === 'due'; })[0], earlier = [];
+    ch.filter(function (c) { return c.ms === 'due'; }).forEach(function (c) { m0[4].forEach(function (o) { var on = addDays(c.from, o); if (o < 0 && pd(on) <= TODAY) earlier.push('<div class="list-item"><span class="ic-box">' + icon('bell') + '</span><div class="grow"><strong>Reminder, ' + (-o) + ' days before</strong><p>' + on + ' · for the earlier date ' + c.from + '</p></div><span class="badge ok">Sent</span></div>'); }); });
+    document.getElementById('rem-list').innerHTML = earlier.join('') + m0[4].map(function (o) {
+      var on = addDays(due, o), sent = pd(on) <= TODAY;
+      return '<div class="list-item"><span class="ic-box">' + icon(o < 0 ? 'bell' : 'alert') + '</span><div class="grow"><strong>' + (o < 0 ? 'Reminder, ' + (-o) + ' days before' : 'Overdue notice, ' + o + ' day' + (o > 1 ? 's' : '') + ' after') + '</strong><p>' + on + ' · to every owner with open requests</p></div><span class="badge' + (sent ? ' ok">Sent' : '">Scheduled') + '</span></div>';
+    }).join('');
+    document.getElementById('cal-hist').innerHTML = ch.length ? ch.slice().reverse().map(function (c) { return '<li><strong>' + esc(msLabel(c.ms)) + ': ' + c.from + ' → ' + c.to + '</strong><span>' + c.by + ' · ' + c.at + '</span><span class="c">Reason: ' + esc(c.reason) + '</span></li>'; }).join('') : '<li><span class="c">No changes yet.</span></li>';
+  }
+
+  /* Reporting history (Flavia #39): past report PDFs, read-only; historical summary data from the Excel template for year-on-year comparison */
+  function renderPast() {
+    var rows = [['FY2027', 'Kestrel_Sustainability_Report_2027.pdf', '28 Jun 2028', 'Uploaded by Sarah Collins']].concat(Store.get('pastReports', []), Store.get('pastData', []));
+    document.getElementById('past-body').innerHTML = rows.map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td><a href="evidence.html">' + esc(r[1]) + '</a></td><td class="num">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('');
+  }
+
+  /* ---------- Responsibilities (FFD v1.8 R1 and FR-046; 30 Nov call) ----------
+     Each section (milestone) has one approver who approves and freezes it; the DMA and the report draft also have a
+     preparer, so the DMA has both before step 2 starts. Preparers for ESRS 2, E, S and G are set per disclosure in step 3.
+     Store: secApprovers {key: name}, secPreparers {key: name} (read by UI.sections() on every page), secDue {key: date},
+     secOpen [key:ap|pr] (slots Circolis left unnamed at onboarding, blank demo only). Only the administrator changes them. */
+  var ADMIN = UI.can('edit.org');
+  var SEC_MARK = { DMA: 'D', 'ESRS 2': '2', E: 'E', S: 'S', G: 'G', Report: 'R' };
+  var SEC_SUB = { DMA: 'Before step 2 starts', 'ESRS 2': 'General disclosures', E: 'E1 to E5', S: 'S1 to S4', G: 'G1', Report: 'Freezes the statement' };
+  function orgDone() { return NEW ? Store.get('ny:org', false) : UI.stepDone('org'); }
+  function openSlots() {
+    var o = Store.get('secOpen', null);
+    if (o === null) o = UI.isBlank() && !Store.get('setupDone', false) ? ['G:ap', 'Report:pr'] : [];
+    return o;
+  }
+  function secs() {
+    var open = openSlots();
+    return UI.sections().map(function (s) {
+      return Object.assign({}, s, { due: msDate('sec:' + s.key), hasPrep: s.key === 'DMA' || s.key === 'Report',
+        approver: open.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, preparer: open.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer });
+    });
+  }
+  function secByKey(k) { return secs().filter(function (s) { return s.key === k; })[0]; }
+  function gapList() {
+    var g = [];
+    secs().forEach(function (s) { if (!s.approver) g.push({ s: s, kind: 'ap', t: s.name + ' has no approver' }); if (s.hasPrep && !s.preparer) g.push({ s: s, kind: 'pr', t: s.name + ' has no preparer' }); });
+    return g;
+  }
+  function adminName() { var a = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'Ad'; }); })[0]; return a ? a.name : 'The platform administrator'; }
+  function first(n) { return String(n).split(' ')[0]; }
+  function rel(d) { var n = Math.round((pd(d) - TODAY) / 864e5); return n > 1 ? 'in ' + n + ' days' : n === 1 ? 'tomorrow' : n === 0 ? 'today' : 'passed'; }
+
+  function slot(kind, s) {
+    var name = kind === 'ap' ? s.approver : s.preparer, p = name ? UI.person(name) : null, lbl = kind === 'ap' ? 'Approves' : 'Prepares';
+    var inner = p ? UI.avatar(p) + '<span class="who-n"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span>'
+      : '<span class="av-empty">' + icon('plus', 'sm') + '</span><span class="who-n"><strong>To name</strong><small>Needed before step 2</small></span>';
+    var el = ADMIN ? '<button type="button" class="av-pick" data-pick="' + kind + '" data-sec="' + esc(s.key) + '" aria-haspopup="listbox" aria-label="' + lbl + ' ' + esc(s.name) + ': ' + esc(name || 'not named') + '. Change">' + inner + '<span class="chev">▾</span></button>'
+      : '<div class="av-pick ro">' + inner + '</div>';
+    return '<div class="slot' + (p ? '' : ' gap') + '" data-slot="' + kind + '"><span class="slot-l">' + lbl + '</span>' + el + '</div>';
+  }
+  function secCard(s, i) {
+    var me = UI.me().name, a = s.approver === me, p = s.preparer === me;
+    var you = a || p ? '<span class="you-tag">' + (a && p ? 'You' : a ? 'You approve' : 'You prepare') + '</span>' : '';
+    var dueEl = ADMIN ? '<button type="button" class="due-pick" data-due="' + esc(s.key) + '" aria-label="Due date ' + esc(s.name) + ': ' + s.due + '. Change">' + icon('cal', 'sm') + '<span>' + s.due + '</span></button>' : '<span class="due-pick ro">' + icon('cal', 'sm') + '<span>' + s.due + '</span></span>';
+    return '<article class="sec-card' + (a || p ? ' mine' : '') + (gapOf(s) ? ' has-gap' : '') + '" style="--i:' + i + ';--tone:var(--' + s.tone + ');--tone-soft:var(--' + s.tone + '-soft)" data-card="' + esc(s.key) + '">' +
+      '<header><span class="sec-mark">' + SEC_MARK[s.key] + '</span><div class="grow"><strong>' + esc(s.name) + '</strong><small>' + SEC_SUB[s.key] + '</small></div>' + you + '</header>' +
+      slot('ap', s) + (s.hasPrep ? slot('pr', s) : '<div class="slot"><span class="slot-l">Prepares</span><span class="slot-note">Per disclosure, in step 3</span></div>') +
+      '<div class="slot"><span class="slot-l">Due</span>' + dueEl + '<span class="slot-note">' + rel(s.due) + '</span></div>' +
+      '<p class="sec-note" role="status" hidden></p></article>';
+  }
+  var respDrawn = false;
+  function gapOf(s) { return !s.approver || (s.hasPrep && !s.preparer); }
+  function renderResp(flashKey, flashSlot) {
+    var list = secs(), gaps = gapList(), me = UI.me().name;
+    var nAp = list.filter(function (s) { return s.approver; }).length, nPr = list.filter(function (s) { return s.hasPrep && s.preparer; }).length;
+    var mineA = list.filter(function (s) { return s.approver === me; }).map(function (s) { return s.name; }), mineP = list.filter(function (s) { return s.preparer === me; }).map(function (s) { return s.name; });
+    var you = mineA.length || mineP.length
+      ? (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '') + (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '')
+      : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name people here. Administrators do not prepare or approve.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
+    var lead = ADMIN
+      ? '<div class="resp-count"><span class="big">' + nAp + '<small>/6</small></span><span>approvers</span><span class="big">' + nPr + '<small>/2</small></span><span>preparers</span></div>' +
+        (gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'All named</span>')
+      : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only · ' + esc(adminName()) + ' names section approvers</span>';
+    document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + you + '</div><div class="resp-lead">' + lead + '</div>';
+    var grid = document.getElementById('resp-grid');
+    grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Section</span><span>Approves</span><span>Prepares</span><span>Due</span></div>' + list.map(secCard).join('');
+    if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
+    respDrawn = true;
+    if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
+    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' to name' : '6'; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain');
+  }
+  function cardEl(k) { return document.querySelector('.sec-card[data-card="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); }
+  function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+  function note(card, html) { var n = card && card.querySelector('.sec-note'); if (!n) return; n.innerHTML = html; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 6000); }
+
+  /* Popover: an avatar list or a date, anchored to the button that opened it */
+  var pop = null;
+  function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function openPop(anchor, html, ctx) {
+    closePop();
+    pop = document.createElement('div'); pop.className = 'org-pop'; pop.setAttribute('role', 'dialog'); pop.innerHTML = html;
+    Object.keys(ctx).forEach(function (k) { pop.setAttribute('data-' + k, ctx[k]); });
+    document.body.appendChild(pop);
+    var r = anchor.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(r.left, vw - w - 8)), top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    pop.style.left = (left + window.scrollX) + 'px'; pop.style.top = (top + window.scrollY) + 'px';
+    var f = pop.querySelector('[data-pop-focus]'); if (f) f.focus();
+  }
+  /* Who may hold a section role: not Viewer access (Reviewer, external assurance). */
+  function blockedWhy(p) {
+    var rs = UI.rolesOf(p).map(function (r) { return r.r; });
+    // One-Pagers rev 1 Dec (FR-050): an administrator may also hold C, P or Ap; Viewer access (R, As) may not.
+    if (rs.indexOf('R') >= 0) return 'Reviewer: read-only';
+    if (rs.indexOf('As') >= 0) return 'External assurance: read-only';
+    return '';
+  }
+  /* Same-section clash: an approver cannot also prepare in that section (nobody approves their own work). */
+  function clashWhy(kind, s, p) {
+    if (kind === 'ap') {
+      if (s.preparer === p.name) return first(p.name) + ' prepares ' + s.name + ', so cannot approve it.';
+      var prep = UI.rolesOf(p).filter(function (r) { return r.r === 'P'; })[0], hit = prep && (s.stds || []).filter(function (c) { return prep.on.indexOf(c) >= 0; });
+      if (hit && hit.length) return first(p.name) + ' prepares ' + hit.join(', ') + ' in ' + s.name + ', so cannot approve it.';
+    } else if (s.approver === p.name) return first(p.name) + ' approves ' + s.name + ', so cannot prepare it.';
+    return '';
+  }
+  function pickHtml(kind, key) {
+    var s = secByKey(key), cur = kind === 'ap' ? s.approver : s.preparer;
+    var list = D.PEOPLE.map(function (p) { return { p: p, why: blockedWhy(p), clash: clashWhy(kind, s, p), work: UI.rolesOf(p).some(function (r) { return r.r === 'P' || r.r === 'Ap'; }) }; });
+    list.sort(function (a, b) { return (b.p.name === cur) - (a.p.name === cur) || (!!a.why) - (!!b.why) || b.work - a.work || a.p.name.localeCompare(b.p.name); });
+    return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>' + (kind === 'ap' ? 'Approver' : 'Preparer') + ' · ' + esc(s.name) + '</div>' +
+      '<label class="sr" for="pop-q">Find a person</label><input class="input pop-q" id="pop-q" data-pop-focus placeholder="Find a person" autocomplete="off">' +
+      '<div class="pop-items" role="listbox">' + list.map(function (x, i) {
+        var on = x.p.name === cur;
+        return '<button type="button" role="option" aria-selected="' + on + '" class="pop-item' + (on ? ' on' : '') + (x.clash ? ' clash' : '') + '" style="--i:' + i + '" data-choose="' + x.p.id + '"' + (x.why ? ' disabled' : '') + ' data-n="' + esc((x.p.name + ' ' + x.p.title).toLowerCase()) + '">' +
+          UI.avatar(x.p, 'sm') + '<span class="grow"><strong>' + esc(x.p.name) + '</strong><small>' + esc(x.why || (x.clash ? x.clash.replace(/, so .*$/, '') : x.p.title)) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
+      }).join('') + '</div>';
+  }
+  function choose(kind, key, pid) {
+    var p = UI.person(pid), s = secByKey(key), card = cardEl(key), cl = clashWhy(kind, s, p);
+    closePop();
+    if (cl) { note(card, icon('alert', 'sm') + esc(cl) + ' Nobody approves their own work.'); shake(card); return; }
+    var prev = kind === 'ap' ? s.approver : s.preparer, role = kind === 'ap' ? 'approver' : 'preparer';
+    if (prev === p.name) return;
+    var k = kind === 'ap' ? 'secApprovers' : 'secPreparers', m = Store.get(k, {}); m[key] = p.name; Store.set(k, m);
+    Store.set('secOpen', openSlots().filter(function (x) { return x !== key + ':' + kind; }));
+    UI.log('Organisation', 'Named ' + p.name + ' ' + role + ' of ' + s.name, (prev ? 'Was ' + prev : 'Not named before') + '. Due ' + s.due + '.');
+    UI.notify(p.name, 'You are now the ' + role + ' of <strong>' + esc(s.name) + '</strong>, due ' + s.due + '.', kind === 'ap' ? 'company.html#resp' : (key === 'DMA' ? 'dma.html' : 'report.html'));
+    if (prev) UI.notify(prev, esc(p.name) + ' is now the ' + role + ' of ' + esc(s.name) + ' in your place.', 'company.html#resp');
+    UI.toast(p.name + ' now ' + (kind === 'ap' ? 'approves' : 'prepares') + ' ' + s.name + '. ' + first(p.name) + ' is notified.');
+    refresh(); renderResp(key, kind); UI.rebuild();
+  }
+  function isoOf(s) { var d = pd(s); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function fromIso(v) { var p = v.split('-'); return fd(new Date(+p[0], +p[1] - 1, +p[2])); }
+  function dueHtml(key) {
+    var s = secByKey(key);
+    return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>Due · ' + esc(s.name) + '</div>' +
+      '<label class="sr" for="pop-date">Due date</label><input class="input" type="date" id="pop-date" data-pop-focus value="' + isoOf(s.due) + '">' +
+      '<div class="row pop-shift"><button type="button" class="chip" data-shift="-7">−1 week</button><button type="button" class="chip" data-shift="7">+1 week</button></div>' +
+      '<p class="pop-hint">Reminders go ' + remText(SEC_REM) + '.</p><button type="button" class="btn sm primary" data-due-save>Set date</button>';
+  }
+  function setDue(key, nd, reason) {
+    var s = secByKey(key), prev = s.due;
+    if (nd === prev) return;
+    var list = Store.get('calChanges', []); list.push({ fy: FY, ms: 'sec:' + key, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: reason || 'Set with the section approvers' }); Store.set('calChanges', list);
+    var sd = Store.get('secDue', {}); sd[key] = nd; Store.set('secDue', sd);
+    UI.log('Organisation', 'Changed the ' + s.name + ' due date (' + FY + ')', prev + ' → ' + nd + (reason ? '. Reason: ' + reason : ''));
+    UI.notify([s.approver, s.preparer].filter(Boolean), '<strong>' + esc(s.name) + '</strong> is now due ' + nd + ' (was ' + prev + ').', 'company.html#calendar');
+    UI.toast(s.name + ' due ' + nd + '. ' + [s.approver, s.preparer].filter(Boolean).map(first).join(' and ') + ' notified.');
+  }
+
+  /* ---------- Step 1 completes itself (3 Dec 2026): no Confirm on this page. Circolis creates the organisation
+     from the signed contract; the company administrator sets up the rest. Once every section has its approver and
+     the DMA and report have their preparer, step 1 is done, the people named are told, and step 2 opens.
+     A new reporting year is checked from the dashboard's year checklist instead. ---------- */
+  function renderConfirm() {
+    if (NEW || orgDone() || !ADMIN || gapList().length) return;
+    Store.set('setupDone', true);
+    var list = secs();
+    UI.log('Organisation', 'Organisation set up for ' + FY, list.map(function (s) { return s.short + ': ' + s.approver + (s.preparer ? ' (prepares: ' + s.preparer + ')' : ''); }).join('; '));
+    var who = {};
+    list.forEach(function (s) { [[s.approver, 'approve'], [s.preparer, 'prepare']].forEach(function (x) { if (x[0]) (who[x[0]] = who[x[0]] || []).push(x[1] + ' <strong>' + esc(s.name) + '</strong> (due ' + s.due + ')'); }); });
+    Object.keys(who).forEach(function (n) { UI.notify(n, 'The organisation is set up for ' + FY + '. You ' + who[n].join('; ') + '.', n === (secByKey('DMA') || {}).preparer ? 'dma.html' : 'dashboard.html'); });
+    UI.toast('Organisation set up. Double materiality is open, and ' + Object.keys(who).length + ' people are notified.');
+    UI.rebuild(); railState(); renderStart();
+  }
+
+  /* ---------- Parts of step 1 (design B): all four parts on one long page. The rail is a sticky section index;
+     clicking a part scrolls to it. Entities and Calendar keep their own small switch, which does not scroll. ---------- */
+  var SUBS = { ent: ['entities', 'history', 'hier'], cal: ['resp', 'calendar', 'remind', 'pastyears'] };
+  var HASH = { profile: ['group'], entities: ['ent', 'entities'], history: ['ent', 'history'], hier: ['ent', 'hier'], resp: ['cal', 'resp'], people: ['cal', 'resp'], calendar: ['cal', 'calendar'], remind: ['cal', 'remind'], pastyears: ['cal', 'pastyears'], confirm: ['cal', 'resp'] };
+  var curStage = null, curSub = { ent: 'entities', cal: 'resp' };
+  function setCurrent(st) {
+    curStage = st;
+    ['group', 'ent', 'cal'].forEach(function (k) {
+      var b = document.querySelector('[data-stage="' + k + '"]'); if (k === st) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    if (window.DSB) DSB.rail();
+  }
+  function goStage(st, sub, push, noScroll) {
+    var subChanged = sub && SUBS[st] && curSub[st] !== sub;
+    if (sub && SUBS[st]) curSub[st] = sub;
+    ['group', 'ent', 'cal'].forEach(function (k) { document.getElementById('st-' + k).hidden = false; });
+    Object.keys(SUBS).forEach(function (s) {
+      SUBS[s].forEach(function (id) {
+        document.getElementById(id).hidden = id !== curSub[s];
+        var b = document.querySelector('[data-sub="' + id + '"]'); b.setAttribute('aria-pressed', id === curSub[s] ? 'true' : 'false');
+      });
+    });
+    if (subChanged) { var shown = document.getElementById(curSub[st]); shown.classList.remove('stage-in'); void shown.offsetWidth; shown.classList.add('stage-in'); }
+    if (st === 'cal' && curSub.cal === 'resp' && sub) renderResp();
+    renderConfirm(false);
+    setCurrent(st);
+    if (window.DSB) DSB.tabs();
+    if (!noScroll && push !== false && window.DSB) DSB.scrollTo('st-' + st);
+    if (push !== false && history.replaceState) history.replaceState(null, '', '#' + (SUBS[st] ? curSub[st] : st === 'group' ? 'profile' : st));
+  }
+  function railState() {
+    var gaps = gapList(), ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length, done = orgDone();
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, gaps.length ? gaps.length + ' to name' : '6 approvers named'] };
+    Object.keys(st).forEach(function (k) {
+      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
+      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && k === 'cal');
+      document.getElementById('rs-' + k).textContent = st[k][1];
+      var bs = document.getElementById('bs-' + k); if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : k === 'cal' ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
+      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : String(['group', 'ent', 'cal'].indexOf(k) + 1);
+    });
+  }
+  /* Status banner above the rail (blank start, and day zero of a new year) */
+  function renderStart() {
+    var box = document.getElementById('org-start'), done = orgDone(), os = document.getElementById('org-status');
+    var gaps = gapList();
+    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Set up') : (NEW ? 'Carried over from 2028' : gaps.length ? gaps.length + ' to name' : 'To do'); }
+    if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
+    box.innerHTML = done
+      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
+      : ADMIN
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your organisation</strong><p>Name the ' + gaps.length + ' missing ' + (gaps.length === 1 ? 'person' : 'people') + '. Double materiality opens once every section has its people.</p></div><button class="btn primary" type="button" data-goto="cal:resp">Name missing people' + icon('arrow', 'sm') + '</button></div>'
+        : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>' + esc(adminName()) + ' is setting up the organisation</strong><p>Double materiality opens once every section has its people.</p></div></div>';
+  }
+  /* Design B: three figures under the title, counted up when they change */
+  function renderFigs() {
+    var list = secs(), nAp = list.filter(function (s) { return s.approver; }).length, ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length;
+    var due = list.map(function (s) { return s.due; }).filter(function (d) { return pd(d) >= TODAY; }).sort(function (a, b) { return pd(a) - pd(b); })[0];
+    var box = document.getElementById('b-figs');
+    if (!box.children.length) box.innerHTML =
+      '<div class="b-fig"><div class="v"><span data-b-count="ents">0</span></div><div class="l" id="bf-ents"></div></div>' +
+      '<div class="b-fig"><div class="v"><span data-b-count="ap">0</span><small>/' + list.length + '</small></div><div class="l">Section approvers named</div></div>' +
+      '<div class="b-fig"><div class="v"><span data-b-count="ppl">0</span></div><div class="l">People with a role</div></div>' +
+      '<div class="b-fig"><div class="v sm" id="bf-due"></div><div class="l" id="bf-due-l"></div></div>';
+    document.getElementById('bf-ents').textContent = 'Entities in scope' + (pend ? ' · ' + pend + ' pending' : '');
+    document.getElementById('bf-due').textContent = due || '—';
+    var nx = list.filter(function (s) { return s.due === due; })[0];
+    document.getElementById('bf-due-l').textContent = nx ? 'Next due · ' + nx.name : 'Next due';
+    if (window.DSB) { DSB.count('ents', ents); DSB.count('ap', nAp); DSB.count('ppl', D.PEOPLE.length); }
+  }
+  function refresh() { railState(); renderCal(); renderFigs(); renderConfirm(); }
+
+  function renderAll() { renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
+  window.DSB_ready = function () { renderFigs(); };
+  renderAll();
+  /* Open the part named in the address (#calendar from the dashboard, #resp from notifications) and scroll to it;
+     otherwise the page starts at the top with the first part current. */
+  (function () {
+    var h = HASH[(location.hash || '').slice(1)];
+    if (h) { goStage(h[0], h[1], false); window.addEventListener('load', function () { setTimeout(function () { if (window.DSB) DSB.scrollTo('st-' + h[0], true); }, 60); }); }
+    else goStage('group', null, false);
+  })();
+  if (!ADMIN) {
+    document.getElementById('profile').classList.add('ro-form');
+    document.querySelectorAll('#profile .input, #profile .select').forEach(function (x) { x.disabled = true; });
+  }
+
+  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: Store.get('nace', ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); renderSec(); } });
+  document.getElementById('prof-save').addEventListener('click', function () {
+    if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); document.getElementById('nace-q').focus(); return; }
+    UI.log('Organisation', 'Saved the organisation profile', 'Parent ' + document.getElementById('f-name').value + '; NACE ' + nace.labels().join(', '));
+    UI.toast('Profile saved.');
+  });
+  document.getElementById('past-up').addEventListener('click', function () {
+    var list = Store.get('pastReports', []);
+    if (list.length) { UI.toast('FY2026 report already uploaded.'); return; }
+    list.push(['FY2026', 'Kestrel_Sustainability_Report_2026.pdf', '30 Jun 2027', 'Uploaded by Sarah Collins, ' + D.TENANT.today]);
+    Store.set('pastReports', list); renderPast();
+    UI.log('Organisation', 'Uploaded a past report', 'FY2026, read-only');
+    UI.toast('FY2026 report uploaded, read-only.');
+  });
+  document.getElementById('past-data').addEventListener('click', function () {
+    var list = Store.get('pastData', []);
+    if (list.length) { UI.toast('Historical data for FY2026 and earlier already uploaded.'); return; }
+    list.push(['FY2025–FY2026', 'Circolis_Historical_Data_FY2026.xlsx', '—', 'Uploaded by ' + D.USER.name + ', ' + D.TENANT.today]);
+    Store.set('pastData', list); renderPast();
+    UI.log('Organisation', 'Uploaded historical data', 'Template for FY2026 and earlier: summary figures for year-on-year comparison');
+    UI.toast('Historical data uploaded for FY2026 and earlier. Year-on-year comparison is available.');
+  });
+
+  /* ---------- Events ---------- */
+  function entityOptions(exclude, sel) { return allEntities(false).filter(function (e) { return e.code !== exclude; }).map(function (e) { return '<option value="' + e.code + '"' + (e.code === sel ? ' selected' : '') + '>' + esc(e.name) + '</option>'; }).join(''); }
+  function effOptions() { return NEW ? '<option>1 Jan 2029</option><option>1 Jan 2030</option>' : '<option>1 Jan 2028</option><option>1 Jan 2029</option>'; }
+  var CUR_Y = NEW ? 2029 : 2028, CUR_Q = qOf(CUR_START);
+  function naceOptions() { return (window.NACE || []).filter(function (x) { return x.l === 4; }).map(function (x) { return '<option value="' + x.c + ' ' + esc(x.n) + '"></option>'; }).join(''); }
+  var addAnother = false;
+  function reasonVal(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function showErr(id) { var el = document.getElementById(id); if (el) el.hidden = false; }
+
+  document.getElementById('asat').addEventListener('change', function (e) { renderAsat(e.target.value); });
+  document.getElementById('h-pick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-h]'); if (!b) return; e.stopPropagation();
+    this.querySelectorAll('[data-h]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); curH = b.getAttribute('data-h'); renderH();
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'm-par') {
+      var code = e.target.getAttribute('data-code'), orig = e.target.getAttribute('data-orig'), eff = document.getElementById('m-eff').value;
+      document.getElementById('m-prev').innerHTML = e.target.value === orig ? '' : '<div class="banner info">' + icon('tree') + '<div class="grow"><strong>Consolidation after approval</strong><p>From ' + eff + ' it rolls up under ' + esc(nameOf(e.target.value)) + '. Periods before ' + eff + ' keep ' + esc(nameOf(orig)) + '.</p></div></div>';
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-confirm]');
+    if (c) {
+      var f = document.getElementById(c.getAttribute('data-confirm'));
+      f.querySelector('.input').classList.remove('ai-filled');
+      var tag = f.querySelector('.ai-tag'); if (tag) tag.outerHTML = '<span class="badge ok">Confirmed</span>';
+      c.remove(); UI.toast('Value confirmed and saved with its source page.'); return;
+    }
+    var r = e.target.closest('[data-radio] .radio-card');
+    if (r) { r.parentNode.querySelectorAll('.radio-card').forEach(function (b) { b.setAttribute('aria-pressed', b === r ? 'true' : 'false'); }); UI.toast('Consolidation approach set to ' + r.querySelector('strong').textContent.toLowerCase() + '.'); return; }
+    var gt = e.target.closest('[data-go-tab]');
+    if (gt) { e.preventDefault(); document.getElementById(gt.getAttribute('data-go-tab')).click(); return; }
+    /* Parts of step 1, responsibilities and confirm */
+    var sg = e.target.closest('[data-stage]');
+    if (sg) { goStage(sg.getAttribute('data-stage')); return; }
+    var sb = e.target.closest('[data-sub]');
+    if (sb) { var stg = sb.closest('.stage').id.slice(3); goStage(stg, sb.getAttribute('data-sub'), true, true); return; }
+    var gt2 = e.target.closest('[data-goto]');
+    if (gt2) {
+      var to = gt2.getAttribute('data-goto').split(':'), gk = gt2.getAttribute('data-gap-key');
+      goStage(to[0], to[1]);
+      if (gk) setTimeout(function () { var c = cardEl(gk); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { shake(c); }, 450); } }, 200);
+      return;
+    }
+    if (e.target.closest('[data-gap-go]')) { var g0 = gapList()[0]; if (g0) { var c0 = cardEl(g0.s.key); shake(c0); var b0 = c0 && c0.querySelector('[data-slot="' + g0.kind + '"] .av-pick'); if (b0) b0.click(); } return; }
+    var pk = e.target.closest('[data-pick]');
+    if (pk) { e.stopPropagation(); if (pop && pop.getAttribute('data-anchor') === pk.getAttribute('data-sec') + pk.getAttribute('data-pick')) { closePop(); return; } openPop(pk, pickHtml(pk.getAttribute('data-pick'), pk.getAttribute('data-sec')), { kind: pk.getAttribute('data-pick'), key: pk.getAttribute('data-sec'), anchor: pk.getAttribute('data-sec') + pk.getAttribute('data-pick') }); return; }
+    var ch0 = e.target.closest('[data-choose]');
+    if (ch0 && pop) { choose(pop.getAttribute('data-kind'), pop.getAttribute('data-key'), ch0.getAttribute('data-choose')); return; }
+    var du = e.target.closest('[data-due]');
+    if (du) { e.stopPropagation(); openPop(du, dueHtml(du.getAttribute('data-due')), { key: du.getAttribute('data-due'), anchor: 'due' + du.getAttribute('data-due') }); return; }
+    var shf = e.target.closest('[data-shift]');
+    if (shf && pop) { var di = pop.querySelector('#pop-date'); if (di.value) { var nd0 = addDays(fromIso(di.value), +shf.getAttribute('data-shift')); di.value = isoOf(nd0); di.classList.remove('flash-soft'); void di.offsetWidth; di.classList.add('flash-soft'); } return; }
+    if (e.target.closest('[data-due-save]') && pop) {
+      var dk = pop.getAttribute('data-key'), dv = pop.querySelector('#pop-date').value;
+      if (!dv) { shake(pop.querySelector('#pop-date')); return; }
+      closePop(); setDue(dk, fromIso(dv)); refresh(); renderResp(dk); return;
+    }
+    if (pop && !e.target.closest('.org-pop')) closePop();
+    
+    if (e.target.closest('#org-remind')) { var an = adminName(); UI.notify(an, esc(D.USER.name) + ' asks you to confirm the organisation for ' + FY + '.', 'company.html#confirm'); UI.log('Organisation', 'Asked ' + an + ' to confirm the organisation', FY); UI.toast(first(an) + ' reminded.'); e.target.closest('#org-remind').disabled = true; return; }
+
+    /* AI suggestions (FR-005 AI, AC-4) */
+    var a = e.target.closest('[data-add-entity]');
+    if (a) {
+      var ent = { code: a.dataset.code, name: a.dataset.name, country: a.dataset.country, ind: '66.21', parent: a.dataset.parent, own: a.dataset.own, ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: CUR_START };
+      var rq = newReq('Onboard', 'Onboard ' + ent.name, ent.country + ' · ' + ent.own + ' owned · AI suggestion accepted', CUR_START, 'Joins under ' + nameOf(ent.parent), { add: ent, code: ent.code }, { ent: ent.name, par: nameOf(ent.parent), incl: { from: CUR_Q }, reason: 'Found in the finance entity list; parent suggested by AI and accepted.' });
+      document.getElementById(a.dataset.addEntity).remove(); tidy(); renderAll();
+      UI.toast('Request ' + rq.id + ' raised for review. Nothing changes until it is approved.'); return;
+    }
+    var ig = e.target.closest('[data-ignore]');
+    if (ig) { document.getElementById(ig.dataset.ignore).remove(); tidy(); UI.log('Organisation', 'Rejected an AI suggestion', 'Kestrel Claims Services Ltd not added. No change applied.'); UI.toast('Suggestion rejected. No change applied.'); return; }
+    var dp = e.target.closest('[data-dup-ok]');
+    if (dp) { document.getElementById(dp.dataset.dupOk).remove(); tidy(); UI.log('Organisation', 'Reviewed a possible duplicate', 'KUB10 kept as one entity'); UI.toast('Kept as one entity. Recorded in the audit log.'); return; }
+
+    /* Tagging exceptions (FR-012) */
+    var tf = e.target.closest('[data-tag-fix]');
+    if (tf) { var fixed = Store.get('tagFixed', {}); fixed[tf.dataset.tagFix] = true; Store.set('tagFixed', fixed); var t = TAGS.filter(function (x) { return x[0] === tf.dataset.tagFix; })[0]; UI.log('Organisation', 'Added missing tag: ' + t[3] + ' = ' + t[4], t[1]); UI.toast('Tag added. The record is loaded and rolls up by its tags.'); renderTags(); return; }
+
+    /* Manage an entity (FR-005) */
+    var m = e.target.closest('[data-manage]');
+    if (m) {
+      var code = m.getAttribute('data-code') || (allEntities(false).filter(function (x) { return x.name === m.getAttribute('data-manage'); })[0] || {}).code, en = allEntities(false).filter(function (x) { return x.code === code; })[0];
+      UI.openDrawer({ eyebrow: 'Entity · ' + en.code, title: en.name, sub: 'Changes are dated, reviewed and approved. Past reports keep the old structure.',
+        body: '<div class="field"><label for="m-name">Name</label><input class="input" id="m-name" value="' + esc(en.name) + '" data-orig="' + esc(en.name) + '"></div>' +
+          '<div class="field"><label for="m-par">Parent (re-map)</label><select class="select" id="m-par" data-code="' + en.code + '" data-orig="' + en.parent + '">' + entityOptions(en.code, en.parent) + '</select></div>' +
+          '<div class="field"><label for="m-eff">Effective from</label><select class="select" id="m-eff">' + effOptions() + '</select></div>' +
+          '<div id="m-prev"></div>' +
+          '<div class="field"><label for="m-reason">Reason</label><textarea class="input" id="m-reason" rows="2" placeholder="For example: entity simplification approved by the board"></textarea><span class="err" id="m-err" hidden>Give a reason. It is kept with the change.</span></div>' +
+          '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Deactivate, never delete</strong><p>Past reports keep its data and evidence.</p></div></div>' +
+          '<div class="field"><label for="m-upto">Include this entity up to</label><select class="select" id="m-upto">' + qOptions([CUR_Y - 1, CUR_Y], qStep(CUR_Q, -1)) + '</select></div>',
+        foot: '<button class="btn danger" type="button" data-ent-act="de-activated">Deactivate</button><button class="btn primary" type="button" data-ent-act="saved">Save for approval</button>' }).setAttribute('data-ent-code', en.code);
+      return;
+    }
+    var ea = e.target.closest('[data-ent-act]');
+    if (ea) {
+      var dr = ea.closest('.drawer'), ecode = dr.getAttribute('data-ent-code'), cur = allEntities(false).filter(function (x) { return x.code === ecode; })[0];
+      var nm = document.getElementById('m-name').value.trim(), par = document.getElementById('m-par').value, eff = document.getElementById('m-eff').value, why = reasonVal('m-reason');
+      var deact = ea.getAttribute('data-ent-act') === 'de-activated', changedName = nm && nm !== cur.name, changedPar = par !== cur.parent;
+      if (!deact && !changedName && !changedPar) { UI.closeLayer(); UI.toast('Nothing changed.'); return; }
+      if (!why) { showErr('m-err'); return; }
+      var made = [];
+      if (deact) made.push(newReq('Offboard', 'Offboard ' + cur.name, cur.country + ' · deactivate', eff, 'Deactivated', { deactivate: cur.code, code: cur.code }, { ent: cur.name, incl: { upTo: document.getElementById('m-upto').value }, reason: why }));
+      else {
+        if (changedPar) made.push(newReq('Re-map', 'Re-map ' + cur.name, 'New parent: ' + nameOf(par), eff, 'Rolls up under ' + nameOf(par) + ' from ' + eff + '; earlier periods keep ' + nameOf(cur.parent), { remap: par, code: cur.code }, { ent: cur.name, reason: why }));
+        if (changedName) made.push(newReq('Rename', 'Rename ' + cur.name + ' to ' + nm, 'Name change', eff, 'Shown as ' + nm + ' from ' + eff + '; earlier reports keep the old name', { rename: nm, code: cur.code }, { ent: cur.name, reason: why }));
+      }
+      UI.closeLayer(); renderAll();
+      UI.toast('Request ' + made.map(function (x) { return x.id; }).join(' and ') + ' sent for review, effective ' + eff + '.');
+      return;
+    }
+    if (e.target.closest('#add-ent')) {
+      var blankForm = addAnother; addAnother = false;
+      UI.openDrawer({ eyebrow: 'Onboarding request', title: 'Add an entity', sub: 'Subsidiaries can be in any country. The request goes through review and approval.',
+        body: '<div class="form-grid"><div class="field"><label for="a-name">Legal name</label><input class="input" id="a-name" value="' + (blankForm ? '' : 'Kestrel Gulf Services LLC') + '"></div><div class="field"><label for="a-code">Company code</label><input class="input" id="a-code" value="' + (blankForm ? '' : 'KGS14') + '"></div>' +
+          '<div class="field"><label for="a-ctry">Country</label><select class="select" id="a-ctry"><option>United Arab Emirates</option><option>United Kingdom</option><option>Ireland</option><option>Spain</option><option>Netherlands</option><option>Sweden</option><option>Singapore</option><option>United States</option></select></div><div class="field"><label for="a-own">Ownership</label><input class="input" id="a-own" value="100%"></div>' +
+          '<div class="field"><label for="a-ind">Industry (NACE)</label><input class="input" id="a-ind" list="a-ind-list" autocomplete="off" placeholder="Type a code or a word" value="' + (blankForm ? '' : '66.19 ' + esc(indName('66.19'))) + '"><datalist id="a-ind-list">' + naceOptions() + '</datalist><span class="err" id="a-ind-err" hidden>Choose an industry from the NACE list.</span></div>' +
+          '<div class="field"><label for="a-par">Parent</label><select class="select" id="a-par">' + entityOptions('', 'KUB10') + '</select></div><div class="field"><label for="a-eff">Effective from</label><select class="select" id="a-eff">' + effOptions() + '</select></div>' +
+          '<div class="field"><label for="a-incl">Include from</label><select class="select" id="a-incl">' + qOptions([CUR_Y, CUR_Y + 1], CUR_Q) + '</select></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="add-more">Submit and add another</button><button class="btn primary" type="button" id="add-ok">Submit for review</button>' });
+      return;
+    }
+    if (e.target.closest('#add-ok') || e.target.closest('#add-more')) {
+      var more = !!e.target.closest('#add-more');
+      if (!document.getElementById('a-name').value.trim()) { UI.toast('Give the legal name.'); document.getElementById('a-name').focus(); return; }
+      var indM = /^\s*(\d{2}\.\d{2})\b/.exec(document.getElementById('a-ind').value);
+      if (!indM || !NACE_BY[indM[1]]) { showErr('a-ind-err'); document.getElementById('a-ind').focus(); return; }
+      var ne = { code: document.getElementById('a-code').value.trim() || 'NEW01', name: document.getElementById('a-name').value.trim(), country: document.getElementById('a-ctry').value, ind: indM[1], parent: document.getElementById('a-par').value, own: document.getElementById('a-own').value.trim(), ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: document.getElementById('a-eff').value };
+      var rq2 = newReq('Onboard', 'Onboard ' + ne.name, ne.country + ' · ' + ne.own + ' owned', ne.from, 'Joins under ' + nameOf(ne.parent), { add: ne, code: ne.code }, { ent: ne.name, par: nameOf(ne.parent), incl: { from: document.getElementById('a-incl').value } });
+      UI.closeLayer(); renderAll(); UI.toast('Request ' + rq2.id + ' submitted. Aisha Khan reviews it next.');
+      if (more) setTimeout(function () { addAnother = true; document.getElementById('add-ent').click(); }, 240);   // after the closing drawer has gone
+      return;
+    }
+    /* Import from Excel: for large groups, usually used by the Circolis onboarding team. New rows become onboarding requests. */
+    if (e.target.closest('#ent-import')) {
+      UI.openModal({ eyebrow: 'Entities', title: 'Import from Excel', sub: 'One row per legal entity: name, company code, country, parent code, ownership, effective from.',
+        body: '<div class="row"><button class="btn sm" type="button" data-toast="Circolis_Entities_Template.xlsx downloaded (prototype)." data-icon="download">Download template</button><button class="btn sm" type="button" id="imp-sample">Use the sample file</button></div><div id="imp-out"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="imp-ok" disabled>Import</button>' });
+      return;
+    }
+    if (e.target.closest('#imp-sample')) {
+      document.getElementById('imp-out').innerHTML = '<div class="box" style="margin-top:12px"><div class="kv"><span>Rows read</span><span>7</span></div><div class="kv"><span>Already in Circolis</span><span>6</span></div><div class="kv"><span>New</span><span>1 · Kestrel Claims Services Ltd</span></div></div>';
+      document.getElementById('imp-ok').disabled = false; return;
+    }
+    if (e.target.closest('#imp-ok')) {
+      var ni = { code: 'KCS12', name: 'Kestrel Claims Services Ltd', country: 'United Kingdom', ind: '66.21', parent: 'KUB10', own: '100%', ru: 'RU-01 UK Broking', owner: 'Tom Reid', from: CUR_START };
+      var rq3 = allEntities(true).some(function (x) { return x.code === ni.code; }) ? null : newReq('Onboard', 'Onboard ' + ni.name, ni.country + ' · ' + ni.own + ' owned · imported from Excel', ni.from, 'Joins under ' + nameOf(ni.parent), { add: ni, code: ni.code }, { ent: ni.name, par: nameOf(ni.parent), incl: { from: CUR_Q }, reason: 'Imported from the entity list.' });
+      UI.log('Organisation', 'Imported entities from Excel', '7 rows: 6 already in Circolis, ' + (rq3 ? '1 new, raised as ' + rq3.id : 'no new entities'));
+      UI.closeLayer(); renderAll(); UI.toast(rq3 ? '1 new entity raised as ' + rq3.id + ' for review. 6 were already in Circolis.' : 'No new entities.'); return;
+    }
+
+    /* Requests (FR-013) */
+    var q = e.target.closest('[data-rq-quick]');
+    if (q) { e.stopPropagation(); act(q.getAttribute('data-rq-quick'), 'approve', ''); return; }
+    var ra = e.target.closest('[data-rq-act]');
+    if (ra) {
+      var id = ra.closest('.drawer').getAttribute('data-req-open'), k = ra.getAttribute('data-rq-act'), cm = reasonVal('rq-c');
+      if (k === 'rework' && !cm) { showErr('rq-err'); return; }
+      act(id, k, cm); UI.closeLayer(); return;
+    }
+    var sn = e.target.closest('[data-save-note]');
+    if (sn) { Store.set('note:' + sn.dataset.saveNote, document.getElementById('rq-note').value); UI.log('Organisation', 'Saved the statement note for ' + sn.dataset.saveNote, 'AI draft edited and accepted'); UI.toast('Note saved for the statement, labelled as AI-assisted.'); return; }
+    var rr = e.target.closest('[data-req]');
+    if (rr && !e.target.closest('button')) { openReq(rr.getAttribute('data-req')); return; }
+
+    /* Hierarchy mapping (TR-009, FR-010) */
+    if (e.target.closest('[data-map-nordic]')) { Store.set('nordicMapped', true); addRuleVersion('Kestrel Nordic AB mapped to Europe (management, reporting units)', 'Not mapped', 'New acquisition', '1 Oct 2028'); UI.log('Organisation', 'Mapped Kestrel Nordic AB in all hierarchies', 'Reporting unit RU-03 Europe'); UI.toast('Kestrel Nordic AB mapped. New mapping version saved.'); renderAll(); return; }
+    if (e.target.closest('#rule-change')) {
+      UI.openModal({ eyebrow: 'Mapping rule', title: 'Change a mapping rule', sub: 'The current rule is kept as the previous version.',
+        body: '<div class="field"><label for="rc-lvl">Level</label><select class="select" id="rc-lvl"><option>Specialty (management divisions): cost centre prefix SP-</option><option>RU-03 Europe (reporting units): entities KED20, KIB21, KBX22</option></select></div>' +
+          '<div class="field"><label for="rc-new">New rule</label><input class="input" id="rc-new" value="Cost centre prefix SP- or MA-"></div><div class="field"><label for="rc-eff">Effective from</label><select class="select" id="rc-eff">' + effOptions() + '</select></div>' +
+          '<div class="field"><label for="rc-reason">Reason</label><textarea class="input" id="rc-reason" rows="2" placeholder="For example: marine team moved into Specialty"></textarea><span class="err" id="rc-err" hidden>Give a reason.</span></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rc-ok">Save new version</button>' });
+      return;
+    }
+    if (e.target.closest('#rc-ok')) {
+      var why3 = reasonVal('rc-reason'); if (!why3) { showErr('rc-err'); return; }
+      var lvl = document.getElementById('rc-lvl').value, nw = document.getElementById('rc-new').value;
+      addRuleVersion(lvl.split(':')[0] + ': ' + nw, lvl.split(': ')[1], why3, document.getElementById('rc-eff').value);
+      UI.log('Organisation', 'Changed mapping rule: ' + lvl.split(':')[0], 'New rule: ' + nw + '. Reason: ' + why3);
+      UI.closeLayer(); UI.toast('Mapping rule saved as a new version. The previous rule stays in history.'); return;
+    }
+
+    /* Mapping report (FR-010 AC-2, FR-011 AC-2, TR-006 AC-1, TR-009 AC-3) */
+    if (e.target.closest('#map-report')) {
+      var list = allEntities(false), flagged = 0;
+      var rows = list.map(function (en) {
+        var gap = !en.ru || !en.owner;
+        if (gap) flagged++;
+        var res = gap ? '<span class="badge warn">' + (!en.owner ? 'No mapping owner' : 'No reporting unit') + '</span>' : '<span class="badge ok">OK</span>';
+        var ownerCell = en.owner || '<select class="select" data-owner-pick="' + en.code + '" aria-label="Mapping owner for ' + esc(en.name) + '"><option value="">Name an owner</option><option>Niamh Byrne</option><option>Sarah Collins</option></select>';
+        return '<tr><td>' + esc(en.name) + '</td><td>' + (en.ru || '—') + '</td><td>' + ownerCell + '</td><td>' + (en.inactive ? 'No' : 'Yes') + '</td><td>' + res + '</td></tr>';
+      }).join('');
+      UI.openDrawer({ eyebrow: 'Mapping report · ' + FY, title: (list.length - flagged) + ' of ' + list.length + ' entities fully mapped', sub: 'Each in-scope entity needs a reporting unit, a named mapping owner, a place in data collection and in the group consolidation.', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Reporting unit</th><th>Mapping owner</th><th>In data collection</th><th>Result</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<p class="muted" style="font-size:12.5px">Data collection and the group consolidation use the same ' + list.length + ' entities as this structure.</p>',
+        foot: '<button class="btn" type="button" data-close>Close</button><button class="btn primary" type="button" data-close data-toast="Mapping report exported (.xlsx, prototype).">Export</button>' });
+      UI.log('Organisation', 'Ran the mapping report', (list.length - flagged) + ' of ' + list.length + ' entities fully mapped');
+      return;
+    }
+
+    /* Reproduce a past report (FR-026, FR-012 AC-3, TR-006 AC-3) */
+    if (e.target.closest('#repro')) {
+      document.getElementById('repro-out').innerHTML = '<div class="box"><div class="kv"><span>Structure</span><span>Version 1, in force on 31 Dec 2027 (7 entities incl. Kestrel Re Malta Ltd)</span></div><div class="kv"><span>Tags</span><span>As recorded at publication</span></div><div class="kv"><span>Emission factors</span><span>DESNZ 2027, as used then (not the 2028 update)</span></div><div class="kv"><span>Operational emissions, reproduced</span><span>24,157 tCO₂e</span></div><div class="kv"><span>As published</span><span>24,157 tCO₂e</span></div></div>' +
+        '<div class="banner ok" style="margin-top:10px">' + icon('check') + '<div class="grow"><strong>Identical to the published FY2027 figures</strong><p>Later restructures (updates 2 to 4) and factor updates did not change the prior period.</p></div></div>';
+      UI.log('Organisation', 'Reproduced the FY2027 report', 'Structure v1, DESNZ 2027 factors; 24,157 tCO₂e matches the published figure');
+      UI.toast('FY2027 reproduced: figures unchanged.'); return;
+    }
+
+    /* Calendar (FR-008): reporting milestones and section milestones, one history */
+    if (e.target.closest('#cal-change')) {
+      var opts = secs().map(function (s) { return '<option value="sec:' + esc(s.key) + '">' + esc(s.name) + ' (section) · now ' + s.due + '</option>'; }).join('') +
+        MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === 'due' ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('');
+      UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a milestone date', sub: 'The previous date stays in history. Due dates and reminders follow the new date.',
+        body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + opts + '</select></div>' +
+          '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + addDays(msDate('due'), 7) + '"></div>' +
+          '<div class="field"><label for="cc-reason">Reason</label><textarea class="input" id="cc-reason" rows="2" placeholder="For example: Finance close moved by one week"></textarea><span class="err" id="cc-err" hidden>Give a reason. It is kept with the change.</span></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cc-ok">Save change</button>' });
+      return;
+    }
+    if (e.target.closest('#cc-ok')) {
+      var why4 = reasonVal('cc-reason'), ms = document.getElementById('cc-ms').value, nd = document.getElementById('cc-date').value.trim();
+      if (!why4) { showErr('cc-err'); return; }
+      try { if (isNaN(pd(nd).getTime())) throw 0; } catch (x) { UI.toast('Use a date like 7 Mar 2029.'); return; }
+      if (ms.indexOf('sec:') === 0) { UI.closeLayer(); setDue(ms.slice(4), nd, why4); refresh(); renderResp(ms.slice(4)); return; }
+      var prev = msDate(ms), list2 = Store.get('calChanges', []);
+      list2.push({ fy: FY, ms: ms, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: why4 });
+      Store.set('calChanges', list2); if (ms === 'due' && !NEW) Store.set('calMoved', true);
+      var label = msLabel(ms);
+      UI.log('Organisation', 'Changed the ' + FY + ' ' + label + ' date', prev + ' → ' + nd + '. Reason: ' + why4);
+      UI.closeLayer(); renderCal(); UI.toast(label + ' moved to ' + nd + '. Data entry due dates and reminders updated.'); return;
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'pop-q' || !pop) return;
+    var q = e.target.value.trim().toLowerCase();
+    pop.querySelectorAll('[data-choose]').forEach(function (b) { b.hidden = q && b.getAttribute('data-n').indexOf(q) < 0; });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop) { closePop(); e.stopPropagation(); } }, true);
+  document.addEventListener('change', function (e) {
+    var op = e.target.closest && e.target.closest('[data-owner-pick]');
+    if (op && op.value) { Store.set('nordicOwner', op.value); UI.log('Organisation', 'Named the mapping owner of Kestrel Nordic AB', op.value); UI.toast(op.value + ' is now the mapping owner.'); renderAll(); op.closest('td').textContent = op.value; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-req]')) openReq(e.target.getAttribute('data-req')); });
+  function tidy() { var box = document.getElementById('ent-suggest'); if (box && !box.querySelector('.ai-row')) box.remove(); }
+})();
+</script>
+</body>
+</html>

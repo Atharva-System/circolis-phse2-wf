@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Circolis scope (B) · Circolis</title>
+<!-- Design B fork of circolis-scope.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .nest { display: grid; gap: 10px; padding: 16px; border: 2px solid var(--line-strong); border-radius: 14px; background: var(--surface-2); }
+  .nest > .lbl, .nest-in > .lbl { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .nest-in { display: grid; gap: 8px; padding: 14px; border: 2px solid var(--brand); border-radius: 12px; background: var(--brand-soft); }
+  .nest-in > .lbl { color: var(--brand); }
+  .nest-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .pill-box { padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 2px; font-size: 12.5px; min-width: 0; }
+  .pill-box strong { font-size: 20px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .st { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 5px; white-space: nowrap; }
+  .st.pilot { background: var(--ok-soft); color: var(--ok); } .st.optional { background: #ece6fa; color: #5a3f9e; } .st.later { background: var(--warn-soft); color: var(--warn); } .st.separate { background: var(--info-soft); color: var(--info); }
+  .tbl td.why { font-size: 12px; color: var(--muted); min-width: 220px; }
+  @media (max-width: 760px) { .nest-row { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-page-style">
+/* Design B: requirement lists (circolis-scope-b, coverage-b). Section rhythm in the page, figures as one strip
+   with hairlines, filters under the panel title, neutral selected filter, top-aligned table rows. Scoped to this page. */
+body.ds-b[data-page="circolis-scope"] main.page > * + * { margin-top: 20px; }
+body.ds-b[data-page="circolis-scope"] main.page > .page-head + * { margin-top: 32px; }
+body.ds-b[data-page="circolis-scope"] main.page > #page-foot { margin-top: 48px; }
+body.ds-b[data-page="circolis-scope"] .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
+
+/* Panel header: title first, filters and search on their own line */
+body.ds-b[data-page="circolis-scope"] .card.pad-0 > .card-h { flex-wrap: wrap; }
+body.ds-b[data-page="circolis-scope"] .card.pad-0 > .card-h > .row { width: 100%; justify-content: space-between; gap: 10px 16px; }
+body.ds-b[data-page="circolis-scope"] .card-h [role="group"] { gap: 6px; }
+body.ds-b[data-page="circolis-scope"] .chip { color: var(--b-sub); border-color: var(--b-bd-2); background: transparent; font-weight: 500; padding: 4px 11px; transition: background .2s, border-color .2s, color .2s; }
+body.ds-b[data-page="circolis-scope"] .chip:hover { color: var(--b-ink); border-color: rgba(var(--b-a), .32); background: transparent; }
+body.ds-b[data-page="circolis-scope"] .chip[aria-pressed="true"] { background: var(--b-track); border-color: transparent; color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="circolis-scope"] .top-search { background: var(--b-panel); border: 1px solid var(--b-bd-2); border-radius: var(--b-rc); padding: 7px 11px; color: var(--b-faint); }
+body.ds-b[data-page="circolis-scope"] .top-search:focus-within { border-color: var(--b-ink); }
+body.ds-b[data-page="circolis-scope"] .top-search input { color: var(--b-ink); }
+
+/* Tables: rows align to the top so long text reads cleanly; links in ink */
+body.ds-b[data-page="circolis-scope"] .tbl td { vertical-align: top; line-height: 1.5; }
+body.ds-b[data-page="circolis-scope"] .tbl td .code { display: inline-block; line-height: 18px; }
+body.ds-b[data-page="circolis-scope"] .tbl td a:not(.btn) { color: var(--b-ink); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+body.ds-b[data-page="circolis-scope"] .tbl td a:not(.btn):hover { text-decoration-color: var(--b-ink); }
+body.ds-b[data-page="circolis-scope"] .tbl td .sub { color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+body.ds-b[data-page="circolis-scope"] .tbl td.n, body.ds-b[data-page="circolis-scope"] .tbl th.n { font-family: var(--b-mono); }
+body.ds-b[data-page="circolis-scope"] .opt-badge { color: var(--b-sub); background: transparent; border-color: var(--b-bd-2); }
+body.ds-b[data-page="circolis-scope"] .muted { color: var(--b-faint); }
+
+/* Coverage: figure strip (one panel, hairlines, no coloured edges; amber number = needs attention) */
+body.ds-b[data-page="circolis-scope"] .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); }
+body.ds-b[data-page="circolis-scope"] .tiles > div { border: 0; border-left: 1px solid var(--b-line); padding: 18px 22px; gap: 6px; align-content: start; }
+body.ds-b[data-page="circolis-scope"] .tiles > div:first-child { border-left: 0; }
+body.ds-b[data-page="circolis-scope"] .tiles strong { order: 0; font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; color: var(--b-ink); }
+body.ds-b[data-page="circolis-scope"] .tiles > .warn strong { color: var(--b-amber); }
+body.ds-b[data-page="circolis-scope"] .tiles span { font-size: 12.5px; line-height: 1.45; color: var(--b-sub); }
+body.ds-b[data-page="circolis-scope"] .tbl tr.hit td { background: var(--b-hover); }
+body.ds-b[data-page="circolis-scope"] .tbl tr.hit td:first-child { box-shadow: inset 3px 0 0 var(--b-ink); }
+body.ds-b[data-page="circolis-scope"] .tbl td.det { color: var(--b-sub); font-size: 12.5px; }
+
+/* Circolis scope: how the scopes nest, as one panel with hairline rows instead of boxes in boxes */
+body.ds-b[data-page="circolis-scope"] .nest { gap: 0; padding: 0; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); overflow: hidden; }
+body.ds-b[data-page="circolis-scope"] .nest > .lbl, body.ds-b[data-page="circolis-scope"] .nest-in > .lbl { display: block; font: 500 12px/1.4 var(--font); letter-spacing: .02em; text-transform: none; color: var(--b-sub); }
+body.ds-b[data-page="circolis-scope"] .nest > .lbl { padding: 16px 22px 14px; border-bottom: 1px solid var(--b-bd); background: var(--b-head); }
+body.ds-b[data-page="circolis-scope"] .nest-in { gap: 0; padding: 0; border: 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--b-line); }
+body.ds-b[data-page="circolis-scope"] .nest-in > .lbl { padding: 16px 22px 0; color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="circolis-scope"] .nest-row { gap: 0; }
+body.ds-b[data-page="circolis-scope"] .pill-box { display: block; padding: 14px 22px 18px; border: 0; border-left: 1px solid var(--b-line); border-radius: 0; background: transparent; font-size: 12.5px; line-height: 1.5; color: var(--b-sub); }
+body.ds-b[data-page="circolis-scope"] .nest-row > .pill-box:first-child { border-left: 0; }
+body.ds-b[data-page="circolis-scope"] .nest > .nest-row .pill-box { padding-top: 18px; }
+body.ds-b[data-page="circolis-scope"] .pill-box strong { display: block; margin-bottom: 4px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; color: var(--b-ink); }
+body.ds-b[data-page="circolis-scope"] .pill-box a { color: var(--b-ink); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+body.ds-b[data-page="circolis-scope"] .pill-box .opt-badge { margin: 0 2px; }
+/* Status: in the pilot = done tint; the others stay neutral */
+body.ds-b[data-page="circolis-scope"] .st { font-size: 11.5px; font-weight: 500; line-height: 18px; padding: 0 9px; border-radius: 999px; }
+body.ds-b[data-page="circolis-scope"] .st.pilot { background: var(--b-green-soft); color: var(--b-green); }
+body.ds-b[data-page="circolis-scope"] .st.optional { background: transparent; color: var(--b-sub); box-shadow: inset 0 0 0 1px var(--b-bd-2); }
+body.ds-b[data-page="circolis-scope"] .st.later { background: var(--b-track); color: var(--b-ink); }
+body.ds-b[data-page="circolis-scope"] .st.separate { background: transparent; color: var(--b-faint); box-shadow: inset 0 0 0 1px var(--b-bd); }
+body.ds-b[data-page="circolis-scope"] .tbl td.why { color: var(--b-sub); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  body.ds-b[data-page="circolis-scope"] .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.ds-b[data-page="circolis-scope"] .tiles > div:nth-child(3) { border-left: 0; }
+  body.ds-b[data-page="circolis-scope"] .tiles > div:nth-child(n+3) { border-top: 1px solid var(--b-line); }
+}
+@media (max-width: 760px) {
+  body.ds-b[data-page="circolis-scope"] .pill-box { border-left: 0; border-top: 1px solid var(--b-line); padding: 14px 18px; }
+  body.ds-b[data-page="circolis-scope"] .nest-in .pill-box:first-child { border-top: 0; }
+  body.ds-b[data-page="circolis-scope"] .nest > .lbl, body.ds-b[data-page="circolis-scope"] .nest-in > .lbl { padding-left: 18px; padding-right: 18px; }
+  body.ds-b[data-page="circolis-scope"] .nest-in > .lbl { padding-bottom: 10px; }
+  body.ds-b[data-page="circolis-scope"] .tiles > div { padding: 16px 18px; }
+  body.ds-b[data-page="circolis-scope"] .tiles strong { font-size: 26px; }
+  body.ds-b[data-page="circolis-scope"] .top-search { width: 100% !important; }
+}
+</style>
+</head>
+<body data-page="circolis-scope" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">About this prototype · From the 16 Nov 2026 scope list</div>
+          <h1>Circolis scope: now and later</h1>
+          <p class="sub">Circolis as a platform has a bigger scope than Howden needs. Howden’s requirements are mostly part of Circolis’s own, so the pilot builds them as platform features every later customer reuses. This page shows every Circolis line and whether it is in the Howden pilot, optional, or left for a later stage.</p>
+        </div>
+        <div class="row"><a class="btn" href="coverage.html" data-icon="grid">Howden requirements covered</a></div>
+      </div>
+
+      <section class="nest" aria-label="How the scopes fit together">
+        <span class="lbl">Circolis platform · 176 Circolis lines + 109 Howden lines in the 16 Nov scope list</span>
+        <div class="nest-in">
+          <span class="lbl">Howden pilot · built now · 30 Nov 2026 to 27 Jun 2027</span>
+          <div class="nest-row">
+            <div class="pill-box"><strong>109</strong>Howden lines, all covered (<a href="coverage.html">see coverage</a>)</div>
+            <div class="pill-box"><strong id="n-pilot"></strong>Circolis lines built in the pilot: the same capability as a Howden line, or a foundation Howden cannot run without</div>
+            <div class="pill-box"><strong id="n-total"></strong>Howden pilot estimate</div>
+          </div>
+        </div>
+        <div class="nest-row">
+          <div class="pill-box"><strong id="n-opt"></strong>Optional lines, shown in the prototype with an <span class="opt-badge" style="margin:0">Optional · after pilot</span> badge</div>
+          <div class="pill-box"><strong id="n-later"></strong>Circolis lines left for a later stage (about 5,200 h, quoted separately)</div>
+          <div class="pill-box"><strong id="n-sep"></strong>Website and marketplace lines, in a separate estimate (about 1,500 h)</div>
+        </div>
+      </section>
+
+      <section class="card pad-0">
+        <div class="card-h"><div class="t"><h2>Left for a later stage, by module</h2><p>Circolis requirements we have not included in the Howden pilot. Nothing is dropped: each one is listed below and will be planned after go-live.</p></div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Module</th><th class="n">Lines</th><th>Examples</th></tr></thead><tbody id="later-body"></tbody></table></div>
+      </section>
+
+      <section class="card pad-0">
+        <div class="card-h"><div class="t"><h2>Every Circolis line</h2><p id="sub"></p></div>
+          <div class="row"><div class="row" role="group" aria-label="Filter by status" id="fl"></div>
+            <label class="top-search" style="margin:0;width:min(240px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="q" type="search" placeholder="Search ID or text"></label></div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Requirement</th><th>Module</th><th>Status</th><th>Where</th><th>Why</th></tr></thead><tbody id="body"></tbody></table></div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/circolis-reqs.js"></script>
+<script src="assets/estimate-summary.js"></script>
+<script>
+(function () {
+  var UI = window.UI, R = window.CIRCOLIS_REQS || [], esc = UI.esc;
+  document.getElementById('n-total').textContent = Number((window.ESTIMATE || {}).total || 0).toLocaleString('en-GB') + ' h';
+  var LBL = { pilot: 'In the pilot', optional: 'Optional', later: 'Later stage', separate: 'Separate estimate' };
+  var cnt = function (s) { return R.filter(function (r) { return r[3] === s; }).length; };
+  document.getElementById('n-pilot').textContent = cnt('pilot');
+  document.getElementById('n-opt').textContent = cnt('optional');
+  document.getElementById('n-later').textContent = cnt('later');
+  document.getElementById('n-sep').textContent = cnt('separate');
+  var mods = {};
+  R.filter(function (r) { return r[3] === 'later'; }).forEach(function (r) { (mods[r[2]] = mods[r[2]] || []).push(r); });
+  document.getElementById('later-body').innerHTML = Object.keys(mods).sort(function (a, b) { return mods[b].length - mods[a].length; }).map(function (m) {
+    return '<tr><td><strong>' + esc(m) + '</strong></td><td class="n">' + mods[m].length + '</td><td style="font-size:12.5px">' + mods[m].slice(0, 3).map(function (r) { return '<span class="code">' + r[0] + '</span> ' + esc(r[1]); }).join('<br>') + (mods[m].length > 3 ? '<br><span class="muted">and ' + (mods[m].length - 3) + ' more</span>' : '') + '</td></tr>';
+  }).join('');
+  var f = (location.hash || '').slice(1); if (!LBL[f]) f = 'all'; var q = '';
+  function render() {
+    document.getElementById('fl').innerHTML = ['all', 'pilot', 'optional', 'later', 'separate'].map(function (k) { return '<button class="chip" type="button" aria-pressed="' + (k === f) + '" data-fl="' + k + '">' + (k === 'all' ? 'All' : LBL[k]) + ' (' + (k === 'all' ? R.length : cnt(k)) + ')</button>'; }).join('');
+    var rows = R.filter(function (r) { return (f === 'all' || r[3] === f) && (!q || (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().indexOf(q) >= 0); });
+    document.getElementById('sub').textContent = rows.length + ' of ' + R.length + ' lines · Circolis platform and website/marketplace lines of the 16 Nov scope list';
+    document.getElementById('body').innerHTML = rows.map(function (r) {
+      var where = r[3] === 'optional' ? '<span class="opt-badge" style="margin:0">' + r[4] + '</span>' : (r[4] ? '<span class="mono" style="font-size:11.5px">' + esc(r[4]) + '</span>' : '—');
+      return '<tr><td><span class="code">' + r[0] + '</span></td><td>' + esc(r[1]) + '</td><td style="font-size:12.5px">' + esc(r[2]) + '</td><td><span class="st ' + r[3] + '">' + LBL[r[3]] + '</span></td><td>' + where + '</td><td class="why">' + esc(r[5]) + '</td></tr>';
+    }).join('');
+  }
+  render();
+  document.getElementById('q').addEventListener('input', function (e) { q = e.target.value.toLowerCase(); render(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-fl]'); if (b) { f = b.getAttribute('data-fl'); render(); } });
+})();
+</script>
+</body>
+</html>

@@ -21,7 +21,8 @@ window.CIRCOLIS = (function () {
     { fy: 'FY2027', label: 'Reporting year 2027', period: '1 Jan to 31 Dec 2027', state: 'locked', st: 'Published, read-only' }
   ];
 
-  var USER = { name: 'Sarah Collins', role: 'Head of Sustainability', initials: 'SC' };
+  /* The signed-in person. app.js replaces it with the persona chosen at sign-in (Store key "me"); default Sarah Collins. */
+  var USER = { id: 'sarah', name: 'Sarah Collins', role: 'Head of Sustainability', initials: 'SC' };
 
   /* Header link to the Circolis Marketplace (buyers and vendors). The two apps are linked by a
      signed, short-lived token, not one shared sign-in. Placeholder address: replace with the live one. */
@@ -48,7 +49,8 @@ window.CIRCOLIS = (function () {
     ] },
     { steps: true },
     { group: null, items: [
-      { p: 'audit', label: 'Audit trail', icon: 'shield', href: 'audit.html' }
+      { p: 'audit', label: 'Audit trail', icon: 'shield', href: 'audit.html' },
+      { p: 'workflow', label: 'Who does what', icon: 'users', href: 'workflow.html' }
     ] },
     { group: 'Settings', key: 'settings', items: [
       { p: 'sources', label: 'Data sources', icon: 'plug', href: 'sources.html' },
@@ -61,13 +63,13 @@ window.CIRCOLIS = (function () {
 
   var ORDER = ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'audit'];
   // Detail and library pages: the footer sends you back to the step they belong to.
-  var PARENT = { extract: 'collect', datapoint: 'collect', review: 'collect', approvals: 'collect', calculations: 'dashboard', sources: 'dashboard', regulations: 'dashboard', factors: 'dashboard', 'report-preview': 'report', 'report-editor': 'report', evidence: 'dashboard', admin: 'dashboard', coverage: 'dashboard', 'circolis-scope': 'dashboard' };
+  var PARENT = { extract: 'collect', datapoint: 'collect', review: 'collect', approvals: 'collect', calculations: 'dashboard', sources: 'dashboard', regulations: 'dashboard', factors: 'dashboard', 'report-preview': 'report', 'report-editor': 'report', evidence: 'dashboard', admin: 'dashboard', workflow: 'dashboard', coverage: 'dashboard', 'circolis-scope': 'dashboard' };
   var TITLES = {
     dashboard: 'Dashboard', company: 'Organisation and entities', regulations: 'Regulation hub', dma: 'Double materiality',
     scope: 'Disclosures and owners', collect: 'Data collection', extract: 'What AI read', datapoint: 'Datapoint', sources: 'Data sources',
     calculations: 'Metrics', factors: 'Emission factors', review: 'Checks', approvals: 'Approvals',
     report: 'Report', 'report-preview': 'Report preview', 'report-editor': 'Statement editor', audit: 'Audit trail', evidence: 'Evidence library',
-    admin: 'Settings and security', coverage: 'Howden requirements covered', 'circolis-scope': 'Circolis scope: now and later'
+    admin: 'Users and roles', workflow: 'Who does what', coverage: 'Howden requirements covered', 'circolis-scope': 'Circolis scope: now and later'
   };
 
   /* ---------- Double materiality ----------
@@ -253,5 +255,102 @@ window.CIRCOLIS = (function () {
       src: [['Report', 'report.html']] }
   ];
 
-  return { TENANT: TENANT, YEARS: YEARS, USER: USER, MARKETPLACE: MARKETPLACE, WORKSPACE: WORKSPACE, STEPS: STEPS, NAV: NAV, ORDER: ORDER, PARENT: PARENT, TITLES: TITLES, THRESHOLD: THRESHOLD, TOPICS: TOPICS, score: score, STDS: STDS, ENTITIES: ENTITIES, GAPS: GAPS, CHECKS: CHECKS, TOTAL_DP: TOTAL_DP, TRACE: TRACE, ASSIST: ASSIST };
+  /* ---------- Roles (One-Pagers v1.8 rev 1 Dec: FR-046, FR-050, FR-053, TR-030) ----------
+     Two dimensions. Access level (FR-050): Circolis Super Admin (SA, Circolis only), Platform administrator (Ad),
+     User (U), Viewer (V). Workflow roles (FR-046): Contributor (C), Preparer (P), Owner/Approver (Ap), Reviewer (R),
+     External assurance (As). Ad and U can hold C, P, Ap; V holds R or As. One person can hold several roles, by
+     section and entity. An administrator cannot approve unless also named approver for that scope (FR-053 AC-3).
+     All people are dummy personas. */
+  var ACCESS = {
+    SA: { name: 'Circolis Super Admin', short: 'Super Admin', roles: [], what: 'Circolis only. Views customer workspaces; edits only on the platform administrator’s request, for a limited time, every action logged (TR-030)' },
+    Ad: { name: 'Platform administrator', short: 'Administrator', roles: ['C', 'P', 'Ap'], what: 'Creates users, maps roles, configures settings and the organisation' },
+    U: { name: 'User', short: 'User', roles: ['C', 'P', 'Ap'], what: 'Works in the roles they are given' },
+    V: { name: 'Viewer', short: 'Viewer', roles: ['R', 'As'], what: 'Reads only; can raise queries to the approver' }
+  };
+  var ROLE_DEFS = {
+    Ad: { name: 'Platform administrator', short: 'Admin', tone: 'slate', icon: 'key',
+      does: ['Invites users and gives each one or more roles', 'Sets section approvers with the reporting calendar', 'Reopens a frozen section, with a reason; logged'],
+      not: ['Approve data, unless also named approver for that scope'] },
+    P: { name: 'Preparer', short: 'Preparer', tone: 'sage', icon: 'edit',
+      does: ['Drafts numbers and narrative for their disclosures', 'Invites contributors to specific datapoints and entities', 'Sends contributor work back, or accepts it', 'Submits to the approver; can withdraw until the approver acts'],
+      not: ['Approve their own work', 'Freeze a section'] },
+    Ap: { name: 'Approver', short: 'Approver', tone: 'amber', icon: 'check',
+      does: ['Approves or sends back, datapoint by datapoint or in bulk', 'As section approver: approves and freezes a whole section', 'Answers assurance queries'],
+      not: ['Edit data or report content directly', 'Approve anything they entered themselves'] },
+    C: { name: 'Contributor', short: 'Contributor', tone: 'sky', icon: 'upload',
+      does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer; can withdraw until the preparer acts'],
+      not: ['Sign off', 'Export documents', 'See anything not assigned to them'] },
+    As: { name: 'External assurance', short: 'Assurance', tone: 'lilac', icon: 'shield',
+      does: ['Reads frozen data, evidence, calculations and the audit trail', 'Raises queries to the approver'],
+      not: ['Change anything'], note: 'Viewer access, with an end date' },
+    R: { name: 'Reviewer', short: 'Reviewer', tone: 'ice', icon: 'eye',
+      does: ['Reads every section at any stage: DMA, data, evidence, report', 'Raises queries to the approver'],
+      not: ['Change, approve or sign off anything'], note: 'Viewer access, for top management' }
+  };
+
+  /* Sections (milestones). Each has one section approver who approves and freezes it; set in Step 1. */
+  var SECTIONS = [
+    { key: 'DMA', name: 'Double materiality', short: 'DMA', approver: 'Daniel Moore', preparer: 'Sarah Collins', due: '20 Jan 2029', tone: 'sand' },
+    { key: 'ESRS 2', name: 'ESRS 2 General disclosures', short: 'ESRS 2', approver: 'Daniel Moore', stds: ['ESRS 2'], due: '28 Feb 2029', tone: 'sand' },
+    { key: 'E', name: 'Environment', short: 'E', approver: 'Sarah Collins', stds: ['E1', 'E2', 'E3', 'E4', 'E5'], due: '28 Feb 2029', tone: 'sage' },
+    { key: 'S', name: 'Social', short: 'S', approver: 'Hannah Price', stds: ['S1', 'S2', 'S3', 'S4'], due: '28 Feb 2029', tone: 'peach' },
+    { key: 'G', name: 'Governance', short: 'G', approver: 'Daniel Moore', stds: ['G1'], due: '28 Feb 2029', tone: 'lilac' },
+    { key: 'Report', name: 'Report draft', short: 'Report', approver: 'Daniel Moore', preparer: 'Sarah Collins', due: '31 Mar 2029', tone: 'sky' }
+  ];
+
+  /* People and their roles. on = sections, standards or entity ids the role covers. */
+  var PEOPLE = [
+    { id: 'sarah', name: 'Sarah Collins', title: 'Head of Sustainability', initials: 'SC', email: 'sarah.collins@kestrel-demo.co.uk', av: '',
+      roles: [{ r: 'P', on: ['DMA', 'ESRS 2', 'Report'] }, { r: 'Ap', on: ['E'] }] },
+    { id: 'daniel', name: 'Daniel Moore', title: 'Chief Financial Officer', initials: 'DM', email: 'daniel.moore@kestrel-demo.co.uk', av: 'alt1',
+      roles: [{ r: 'Ap', on: ['DMA', 'ESRS 2', 'G', 'Report'] }] },
+    { id: 'hannah', name: 'Hannah Price', title: 'Chief People Officer', initials: 'HP', email: 'hannah.price@kestrel-demo.co.uk', av: 'alt2',
+      roles: [{ r: 'Ap', on: ['S'] }] },
+    { id: 'tom', name: 'Tom Reid', title: 'Facilities lead, UK', initials: 'TR', email: 'tom.reid@kestrel-demo.co.uk', av: 'alt4',
+      roles: [{ r: 'P', on: ['E1'] }, { r: 'C', on: ['ukb', 'ukw'] }] },
+    { id: 'priya', name: 'Priya Shah', title: 'HR director', initials: 'PS', email: 'priya.shah@kestrel-demo.co.uk', av: 'alt3',
+      roles: [{ r: 'P', on: ['S1'] }] },
+    { id: 'leah', name: 'Leah Grant', title: 'Compliance lead', initials: 'LG', email: 'leah.grant@kestrel-demo.co.uk', av: 'alt1',
+      roles: [{ r: 'P', on: ['S4', 'G1'] }] },
+    { id: 'aisha', name: 'Aisha Khan', title: 'Sustainability analyst', initials: 'AK', email: 'aisha.khan@kestrel-demo.co.uk', av: 'alt2', roles: [{ r: 'C', on: ['grp'] }] },
+    { id: 'grace', name: 'Grace Lee', title: 'People data analyst', initials: 'GL', email: 'grace.lee@kestrel-demo.co.uk', av: 'alt3', roles: [{ r: 'C', on: ['grp'] }] },
+    { id: 'owen', name: 'Owen Hughes', title: 'Compliance analyst', initials: 'OH', email: 'owen.hughes@kestrel-demo.co.uk', av: 'alt4', roles: [{ r: 'C', on: ['grp'] }] },
+    { id: 'niamh', name: 'Niamh Byrne', title: 'Finance, Ireland and Benelux', initials: 'NB', email: 'niamh.byrne@kestrel-demo.ie', av: 'alt1', roles: [{ r: 'C', on: ['ie', 'nl'] }] },
+    { id: 'marta', name: 'Marta López', title: 'Office manager, Iberia', initials: 'ML', email: 'marta.lopez@kestrel-demo.es', av: 'alt2', roles: [{ r: 'C', on: ['es'] }] },
+    { id: 'james', name: 'James Okafor', title: 'IT systems lead', initials: 'JO', email: 'james.okafor@kestrel-demo.co.uk', av: 'alt3', roles: [{ r: 'Ad', on: ['*'] }] },
+    { id: 'eva', name: 'Eva Lindqvist', title: 'Assurance partner, Northgate Assurance (external)', initials: 'EL', email: 'eva.lindqvist@northgate-demo.com', av: 'alt4',
+      roles: [{ r: 'As', on: ['*'] }], expires: '30 Apr 2029', external: true },
+    { id: 'catherine', name: 'Catherine Ward', title: 'Group Chief Executive', initials: 'CW', email: 'catherine.ward@kestrel-demo.co.uk', av: 'alt2',
+      roles: [{ r: 'R', on: ['*'] }] }
+  ];
+
+  /* The one flow every item follows (datapoints, the DMA, report chapters): FFD v1.8 statuses
+     Not started, In progress, Submitted, Approved, Returned. "With preparer" is a contributor hand-over inside
+     In progress. Withdraw is our proposal (not in FFD v1.8): the sender can take an item back only until the next
+     person acts on it; after approval, only a reopen by the approver (or, if frozen, the administrator) changes it. */
+  var FLOW = {
+    states: [
+      { k: 'none', name: 'Not started', tone: '' },
+      { k: 'draft', name: 'In progress', tone: 'info' },
+      { k: 'ready', name: 'With preparer', tone: 'info', sub: 'In progress' },
+      { k: 'submitted', name: 'Submitted', tone: 'warn' },
+      { k: 'returned', name: 'Returned', tone: 'bad' },
+      { k: 'approved', name: 'Approved', tone: 'ok' },
+      { k: 'frozen', name: 'Frozen', tone: 'ok', sub: 'Section' }
+    ],
+    actions: [
+      { k: 'send', name: 'Send to preparer', by: 'C', from: ['draft', 'returned'], to: 'ready', notify: ['P'], acts: 'P', what: 'The preparer accepts it or sends it back.' },
+      { k: 'withdrawC', name: 'Withdraw', by: 'C', from: ['ready'], to: 'draft', notify: ['P'], acts: 'C', what: 'Only until the preparer acts. Back with the contributor, who edits and sends again; the preparer’s task is removed.', proposal: true },
+      { k: 'sendback', name: 'Send back', by: 'P', from: ['ready'], to: 'returned', notify: ['C'], acts: 'C', what: 'With a comment. The contributor corrects and sends again.' },
+      { k: 'submit', name: 'Submit for approval', by: 'P', from: ['draft', 'ready', 'returned'], to: 'submitted', notify: ['Ap'], acts: 'Ap', what: 'The approver approves or sends back.' },
+      { k: 'withdrawP', name: 'Withdraw', by: 'P', from: ['submitted'], to: 'draft', notify: ['Ap', 'C'], acts: 'P', what: 'Only until the approver acts. Back with the preparer; the approver’s task is removed and contributors are told it is being reworked.', proposal: true },
+      { k: 'return', name: 'Send back', by: 'Ap', from: ['submitted'], to: 'returned', notify: ['P'], acts: 'P', what: 'With a comment. The preparer reworks (or sends back to the contributor) and submits again.' },
+      { k: 'approve', name: 'Approve', by: 'Ap', from: ['submitted'], to: 'approved', notify: ['P', 'C'], acts: 'Ap', what: 'Never their own work. When every item in a section is approved, the section approver can freeze it.' },
+      { k: 'reopen', name: 'Reopen', by: 'Ap', from: ['approved'], to: 'returned', notify: ['P', 'C'], acts: 'P', what: 'Instead of a withdraw after approval: the approver reopens with a reason. Not possible while the section is frozen.', proposal: true },
+      { k: 'freeze', name: 'Approve and freeze section', by: 'Ap', from: ['approved'], to: 'frozen', notify: ['P', 'Ad', 'As'], acts: '', what: 'Section approver only, once every item is approved. Nothing in the section can change.' },
+      { k: 'unfreeze', name: 'Reopen frozen section', by: 'Ad', from: ['frozen'], to: 'approved', notify: ['Ap', 'P'], acts: 'Ap', what: 'Administrator only, with a reason; logged. The section approver must freeze it again.' }
+    ]
+  };
+
+  return { ACCESS: ACCESS, ROLE_DEFS: ROLE_DEFS, SECTIONS: SECTIONS, PEOPLE: PEOPLE, FLOW: FLOW, TENANT: TENANT, YEARS: YEARS, USER: USER, MARKETPLACE: MARKETPLACE, WORKSPACE: WORKSPACE, STEPS: STEPS, NAV: NAV, ORDER: ORDER, PARENT: PARENT, TITLES: TITLES, THRESHOLD: THRESHOLD, TOPICS: TOPICS, score: score, STDS: STDS, ENTITIES: ENTITIES, GAPS: GAPS, CHECKS: CHECKS, TOTAL_DP: TOTAL_DP, TRACE: TRACE, ASSIST: ASSIST };
 })();

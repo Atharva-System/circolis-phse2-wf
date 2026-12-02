@@ -282,7 +282,7 @@
     UI.openDrawer({
       eyebrow: 'Data-quality score · ' + (p[0] === 'ent' ? 'entity' : 'disclosure'), title: p[1], sub: 'Rule-based score ' + total + ' of 100 · threshold ' + THR,
       body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th class="n">Weight</th><th class="n">Score</th></tr></thead><tbody>' +
-        FACTORS.map(function (f, i) { return '<tr><td>' + f + (i === 2 ? '<span class="sub">Rated by the reviewer' + (ovr != null ? ' (changed)' : ', AI proposal confirmed') + '</span>' : '') + (i === 5 && row[1] < 70 ? '<span class="sub">Includes a proxy (M-05)</span>' : '') + '</td><td class="n">' + w[i] + '%</td><td class="n">' + sc[i] + '</td></tr>'; }).join('') +
+        FACTORS.map(function (f, i) { return '<tr><td>' + f + (i === 2 ? '<span class="sub">Rated by the preparer' + (ovr != null ? ' (changed)' : ', AI proposal confirmed') + '</span>' : '') + (i === 5 && row[1] < 70 ? '<span class="sub">Includes a proxy (M-05)</span>' : '') + '</td><td class="n">' + w[i] + '%</td><td class="n">' + sc[i] + '</td></tr>'; }).join('') +
         '<tr class="total"><td>Weighted score</td><td class="n">100%</td><td class="n">' + total + '</td></tr></tbody></table></div>' +
         '<div class="ai-panel" style="padding:12px 14px"><div class="ai-h">' + icon('spark', 'sm') + 'AI evidence rating <span class="ai-tag" style="margin-left:auto">Advisory · confidence 76%</span></div>' +
         '<p style="font-size:13px">Proposed ' + Math.max(0, Math.min(100, row[1] - 9)) + ' for evidence quality: two landlord bills cover the floor-area share only, and one fuel statement is missing for Q4. Shown apart from the rule-based score; it never blocks approval on its own. Model: evidence-check v1.4.</p>' +
@@ -530,10 +530,10 @@
   var TPL = [
     ['t1', 'Invitation to contribute', 'A request is created', 'Contributor'],
     ['t2', 'Reminder before the due date', '5 and 2 days before the due date', 'Contributor'],
-    ['t3', 'Overdue reminder', '1 day after the due date, then weekly; after 10 days it escalates to the approver', 'Contributor, disclosure owner, reviewer'],
-    ['t4', 'Request for evidence or a comment', 'A reviewer asks', 'Contributor'],
-    ['t5', 'Revision request', 'A datapoint is sent back, with the reviewer’s comment', 'Submitter'],
-    ['t6', 'Ready for your review or approval', 'A datapoint reaches you', 'Reviewer or approver, and their delegate'],
+    ['t3', 'Overdue reminder', '1 day after the due date, then weekly; after 10 days it escalates to the approver', 'Contributor, preparer, approver'],
+    ['t4', 'Request for evidence or a comment', 'A preparer or approver asks', 'Contributor'],
+    ['t5', 'Revision request', 'A datapoint is sent back, with the comment', 'Whoever sent it'],
+    ['t6', 'Ready for your review or approval', 'A datapoint reaches you', 'Preparer or approver, and their delegate'],
     ['t7', 'Approval and lock confirmation', 'A datapoint is approved; a period is locked', 'Submitter, disclosure owner'],
     ['t8', 'Gap action reminder', '14 and 3 days before the due date; overdue to the programme lead', 'Action owner, programme lead']
   ];
@@ -624,7 +624,7 @@
       UI.openModal({ eyebrow: 'Unusual value · ' + m.dr + ' · ' + f.rule, title: m.name, sub: f.what + ' · flagged on ' + f.level + '. An explanation is required before it can be approved.',
         body: '<div class="ai-panel" style="padding:10px 14px;gap:4px"><div class="ai-h">' + icon('spark', 'sm') + 'Likely reason <span class="ai-tag" style="margin-left:auto">Advisory · confidence ' + f.conf + '%</span></div><p style="font-size:13px">' + c.ai + '</p></div>' +
           '<div class="field"><label for="ex-txt">Explanation <span class="ai-tag">' + icon('spark', 'sm') + 'AI draft · review and edit</span></label><textarea class="input" id="ex-txt" rows="4">' + esc(c.ai) + '</textarea><div id="ex-err"></div></div>' +
-          '<p class="muted" style="font-size:12.5px">Saved with your name and the time. Reviewers and the assurance provider see it with the datapoint.</p>',
+          '<p class="muted" style="font-size:12.5px">Saved with your name and the time. Preparers, approvers and the assurance provider see it with the datapoint.</p>',
         foot: (c.doc ? '<a class="btn ghost" href="' + c.doc + '">See the document</a>' : '') + (c.trace ? '<button class="btn ghost" type="button" data-trace="' + c.trace + '">Trace the figure</button>' : '') + '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ex-ok" data-id="' + c.id + '">Save explanation and accept</button>' });
       return;
     }

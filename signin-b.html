@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sign in (B) · Circolis</title>
+<!-- Design B fork of signin.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .ws-found { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .ws-found .grow p { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+  /* Role-wise sign-in (30 Nov 2026): pick a persona; the email decides who you are and where you land */
+  .auth-card { max-width: 460px; }
+  .who-pick { display: grid; gap: 8px; border-top: 1px dashed var(--line-strong); padding-top: 14px; margin-top: 4px; }
+  .who-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .who-btn { display: flex; gap: 8px; align-items: center; font: inherit; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; cursor: pointer; transition: border-color .15s, transform .2s var(--ease), box-shadow .2s; animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); min-width: 0; }
+  .who-btn:hover { border-color: var(--brand); transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+  .who-btn[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
+  .who-btn strong { display: block; font-size: 12.5px; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .who-btn .chips { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 2px; }
+  .who-btn .grow { min-width: 0; }
+  .signed-as { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .signed-as small { display: block; color: var(--muted); font-size: 11.5px; }
+  @media (max-width: 520px) { .who-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-page-style">
+/* Design B: sign-in and invitation pages. The brand panel becomes a calm inset panel on the page surface
+   (no green slab); the form follows the B type scale, inputs and choice tiles. Scoped to this page. */
+body.ds-b[data-page="signin"] .auth { background: var(--b-page); }
+body.ds-b[data-page="signin"] .auth-art { margin: 12px 0 12px 12px; padding: 32px 40px 32px; background: var(--b-panel); color: var(--b-text); border: 1px solid var(--b-bd); border-radius: var(--b-r); }
+body.ds-b[data-page="signin"] .auth-art .brand, body.ds-b[data-page="signin"] .auth-art .brand-name { color: var(--b-ink); }
+body.ds-b[data-page="signin"] .auth-art .brand-mark { background: var(--b-green); }
+body.ds-b[data-page="signin"] .auth-art .brand-mark span { border-color: var(--deep-ink); border-right-color: var(--brand-2); }
+body.ds-b[data-page="signin"] .auth-art h2 { color: var(--b-ink); font-size: 30px; line-height: 1.18; font-weight: 600; letter-spacing: -.03em; max-width: 19ch; }
+body.ds-b[data-page="signin"] .auth-art p { color: var(--b-sub); font-size: 14.5px; line-height: 1.6; max-width: 46ch; }
+body.ds-b[data-page="signin"] .auth-art > p { font-size: 12px; color: var(--b-faint); }
+body.ds-b[data-page="signin"] .auth-art .steps7 { gap: 0; max-width: 360px; border-top: 1px solid var(--b-line); }
+body.ds-b[data-page="signin"] .auth-art .steps7 li { gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--b-line); font-size: 13.5px; font-weight: 500; color: var(--b-ink); }
+body.ds-b[data-page="signin"] .auth-art .steps7 li::before { content: counter(s, decimal-leading-zero); width: auto; height: auto; border: 0; font: 500 12px/1 var(--b-mono); color: var(--b-faint); }
+
+body.ds-b[data-page="signin"] .auth-form { background: var(--b-page); padding-top: 84px; padding-bottom: 56px; }
+body.ds-b[data-page="signin"] .auth-card { gap: 18px; }
+body.ds-b[data-page="signin"] .auth-card h1 { font-size: 30px; line-height: 1.15; font-weight: 600; letter-spacing: -.03em; color: var(--b-ink); }
+body.ds-b[data-page="signin"] .auth-card .stack.tight { gap: 8px; }
+body.ds-b[data-page="signin"] .auth-card .proto-pill, body.ds-b[data-page="signin"] .auth-card .label { display: block; border: 0; background: none; padding: 0; border-radius: 0; font: 500 12px/1.5 var(--font); letter-spacing: .02em; text-transform: none; color: var(--b-sub); white-space: normal; }
+body.ds-b[data-page="signin"] .auth-card .muted { color: var(--b-sub); }
+body.ds-b[data-page="signin"] .auth-card a:not(.btn) { color: var(--b-ink); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+body.ds-b[data-page="signin"] .auth-card a:not(.btn):hover { text-decoration-color: var(--b-ink); }
+body.ds-b[data-page="signin"] .auth-card .btn { justify-content: center; }
+body.ds-b[data-page="signin"] .or { color: var(--b-faint); }
+body.ds-b[data-page="signin"] .or::before, body.ds-b[data-page="signin"] .or::after { background: var(--b-line); }
+body.ds-b[data-page="signin"] .otp input { font: 500 20px var(--b-mono); color: var(--b-ink); }
+body.ds-b[data-page="signin"] .switch { color: var(--b-text); font-size: 13px; }
+
+/* Sign in as (prototype): outlined choice tiles, neutral selection */
+body.ds-b[data-page="signin"] .who-pick { border-top: 1px solid var(--b-line); padding-top: 18px; margin-top: 6px; gap: 10px; }
+body.ds-b[data-page="signin"] .who-pick .label { font-size: 12px; }
+body.ds-b[data-page="signin"] .who-btn { background: transparent; border: 1px solid var(--b-bd-2); border-radius: 10px; padding: 8px 10px; color: var(--b-text); transition: background .2s, border-color .2s; }
+body.ds-b[data-page="signin"] .who-btn:hover { background: var(--b-hover); border-color: rgba(var(--b-a), .32); transform: none; box-shadow: none; }
+body.ds-b[data-page="signin"] .who-btn[aria-pressed="true"] { background: var(--b-hover); border-color: var(--b-ink); }
+body.ds-b[data-page="signin"] .who-btn strong { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="signin"] .signed-as { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; }
+body.ds-b[data-page="signin"] .signed-as strong { color: var(--b-ink); }
+body.ds-b[data-page="signin"] .signed-as small { color: var(--b-sub); }
+
+/* Invitation steps */
+body.ds-b[data-page="signin"] .su-steps li { height: 3px; background: var(--b-track); }
+body.ds-b[data-page="signin"] .su-steps li.on { background: var(--b-ink); }
+body.ds-b[data-page="signin"] .tenant-box { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 0; gap: 0; }
+body.ds-b[data-page="signin"] .tenant-box .kv { padding: 10px 14px; border-top: 1px solid var(--b-line); font-size: 13px; color: var(--b-ink); }
+body.ds-b[data-page="signin"] .tenant-box .kv:first-child { border-top: 0; }
+body.ds-b[data-page="signin"] .tenant-box .kv span:first-child { color: var(--b-sub); }
+body.ds-b[data-page="signin"] .input[readonly] { background-color: var(--b-head); color: var(--b-sub); }
+body.ds-b[data-page="signin"] .auth-card .card { padding: 16px !important; border-radius: 12px; }
+
+@media (max-width: 960px) {
+  body.ds-b[data-page="signin"] .auth-form { place-items: start center; padding-top: 80px; }
+  body.ds-b[data-page="signin"] .auth-card h1 { font-size: 28px; }
+}
+</style>
+</head>
+<body data-page="signin" class="ds-b">
+<div class="auth">
+  <section class="auth-art">
+    <a class="brand" href="index.html"><span class="brand-mark"><span></span></span><span class="brand-name">circolis</span></a>
+    <div class="stack loose">
+      <h2>Your sustainability report, from source document to signed statement</h2>
+      <p>One place for the whole CSRD cycle. Every figure can be traced back to the invoice, meter read or HR record it came from, and forward to every report that uses it.</p>
+      <ol class="steps7">
+        <li>Organisation</li>
+        <li>Double materiality</li>
+        <li>Disclosures and owners</li>
+        <li>Data collection</li>
+        <li>Report</li>
+      </ol>
+    </div>
+    <p style="font-size:12px">Prototype with dummy data · One isolated workspace per company</p>
+  </section>
+
+  <section class="auth-form">
+    <!-- 1. Email first: the domain decides between company sign-in (SSO) and password + two-step code -->
+    <form class="auth-card" id="step-find">
+      <div class="stack tight">
+        <span class="proto-pill" style="justify-self:start">Prototype · dummy data</span>
+        <h1>Sign in to Circolis</h1>
+        <p class="muted">Use your work email.</p>
+      </div>
+      <div class="field"><label for="em">Work email</label><input class="input" id="em" type="email" value="sarah.collins@kestrel-demo.co.uk" autocomplete="username"></div>
+      <button class="btn primary" type="submit" style="padding:12px">Continue</button>
+      <p class="muted" style="font-size:12.5px">Invited by Circolis? Use the link in your invitation email.</p>
+      <div class="or">New to Circolis?</div>
+      <a class="btn" href="#" style="padding:11px" data-toast="Opens the Circolis demo request form on the website." data-icon="cal">Book a demo</a>
+      <p class="muted" style="font-size:12px">Supplier or buyer on the Circolis Marketplace? <a href="https://circolis.co.uk" target="_blank" rel="noopener">Sign in to the Marketplace</a>. The two are separate apps, linked by a secure hand-off.</p>
+      <div class="who-pick">
+        <div class="row between"><span class="label">Prototype · sign in as</span><span class="muted" style="font-size:11.5px">Each role sees its own Circolis</span></div>
+        <div class="who-grid" id="who-grid"></div>
+      </div>
+    </form>
+
+    <!-- 2a. Company sign-in (SSO), when the email domain is set up for it -->
+    <div class="auth-card" id="step-sso" hidden>
+      <div class="stack tight">
+        <span class="label">Company sign-in</span>
+        <h1 id="sso-h">Sign in with your company account</h1>
+        <p class="muted" id="sso-p"></p>
+      </div>
+      <button class="btn primary" type="button" id="sso-go" style="padding:12px">Continue with company sign-in</button>
+      <button class="btn" type="button" id="use-pw" style="padding:11px">Use my password instead</button>
+      <p class="muted" style="font-size:12px" id="sso-note"></p>
+      <a href="#" class="muted" style="font-size:12.5px" data-back>Use a different email</a>
+    </div>
+
+    <!-- 2b. Password, then a two-step code -->
+    <form class="auth-card" id="step-pw" hidden>
+      <div class="stack tight">
+        <span class="label">Password</span>
+        <h1>Enter your password</h1>
+        <p class="muted" id="pw-who"></p>
+      </div>
+      <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" value="demo-password" autocomplete="current-password"></div>
+      <button class="btn primary" type="submit" style="padding:12px">Sign in</button>
+      <div class="row between" style="font-size:12.5px"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="#" data-back>Use a different email</a></div>
+    </form>
+
+    <!-- 3. Two-step verification -->
+    <div class="auth-card" id="step-mfa" hidden>
+      <div class="stack tight">
+        <span class="label">Two-step verification</span>
+        <h1>Enter your code</h1>
+        <p class="muted">Open your authenticator app and enter the 6-digit code for Circolis.</p>
+      </div>
+      <form class="stack" id="mfa-form">
+        <div class="otp" role="group" aria-label="6-digit code">
+          <input class="input" id="o1" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1">
+          <input class="input" id="o2" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2">
+          <input class="input" id="o3" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3">
+          <input class="input" id="o4" inputmode="numeric" maxlength="1" value="9" aria-label="Digit 4">
+          <input class="input" id="o5" inputmode="numeric" maxlength="1" value="1" aria-label="Digit 5">
+          <input class="input" id="o6" inputmode="numeric" maxlength="1" value="3" aria-label="Digit 6">
+        </div>
+        <label class="switch"><input type="checkbox" id="trust" checked> Trust this device for 30 days</label>
+        <button class="btn primary" type="submit" style="padding:12px">Verify and continue</button>
+      </form>
+    </div>
+  </section>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/sso.js"></script>
+<script>
+(function () {
+  var hit = null, UI = window.UI, D = UI.D;
+  /* Role-wise sign-in: the persona is found from the email; roles and access come from Circolis whatever the sign-in method (FFD v1.8). */
+  function personFor(em) { em = (em || '').toLowerCase(); return D.PEOPLE.filter(function (p) { return p.email.toLowerCase() === em; })[0] || null; }
+  function finish(how) {
+    var p = personFor(document.getElementById('em').value.trim()) || UI.person('sarah');
+    UI.Store.set('me', p.id);
+    UI.log('Platform', 'Signed in', how + ' · ' + UI.rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(', '), p.name);
+    return UI.landing(p);
+  }
+  var order = ['sarah', 'daniel', 'hannah', 'tom', 'priya', 'marta', 'niamh', 'james', 'eva'];
+  document.getElementById('who-grid').innerHTML = order.map(function (id, i) {
+    var p = UI.person(id);
+    return '<button type="button" class="who-btn" data-who="' + p.id + '" style="--i:' + i + '" aria-pressed="false">' + UI.avatar(p, 'sm') + '<span class="grow"><strong>' + UI.esc(p.name) + '</strong><span class="chips">' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join('') + '</span></span></button>';
+  }).join('');
+  document.getElementById('who-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-who]'); if (!b) return;
+    var p = UI.person(b.getAttribute('data-who'));
+    document.getElementById('em').value = p.email;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-who]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    document.getElementById('step-find').requestSubmit ? document.getElementById('step-find').requestSubmit() : document.getElementById('step-find').dispatchEvent(new Event('submit', { cancelable: true }));
+  });
+  function signedAs(id) {
+    var p = personFor(document.getElementById('em').value.trim()); if (!p) return;
+    var box = document.getElementById(id); if (!box) return;
+    var old = box.querySelector('.signed-as'); if (old) old.remove();
+    box.querySelector('.stack').insertAdjacentHTML('afterend', '<div class="signed-as rise">' + UI.avatar(p) + '<span class="grow"><strong>' + UI.esc(p.name) + '</strong><small>' + UI.esc(p.title) + '</small></span><span class="chips">' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join(' ') + '</span></div>');
+  }
+  function show(id) { ['step-find', 'step-sso', 'step-pw', 'step-mfa'].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); if (id !== 'step-find') signedAs(id); }
+  function toMfa(msg) { show('step-mfa'); window.UI.toast(msg); setTimeout(function () { document.getElementById('o6').focus(); }, 50); }
+  document.getElementById('step-find').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var em = document.getElementById('em').value.trim();
+    if (!/@/.test(em)) { window.UI.toast('Enter your work email.'); return; }
+    hit = window.SSO.find(em);
+    document.getElementById('pw-who').textContent = em;
+    if (hit && hit.sso) {
+      var c = hit.cfg, required = hit.domain.m === 'Required';
+      document.getElementById('sso-p').textContent = hit.name + ' signs in through its own identity provider (' + c.method + ').';
+      document.getElementById('use-pw').hidden = required && !hit.emergency;
+      document.getElementById('sso-note').textContent = required ? (hit.emergency ? 'You are the emergency administrator, so password and two-step code also work for you.' : 'Company sign-in is required for ' + hit.domain.d + '.') : 'Your company\'s sign-in handles two-step verification.';
+      show('step-sso'); return;
+    }
+    show('step-pw'); setTimeout(function () { document.getElementById('pw').focus(); }, 50);
+  });
+  document.getElementById('step-pw').addEventListener('submit', function (e) { e.preventDefault(); toMfa('Password accepted. Now verify it is you.'); });
+  document.getElementById('use-pw').addEventListener('click', function () { show('step-pw'); });
+  document.getElementById('sso-go').addEventListener('click', function () {
+    window.UI.toast('Opening your company sign-in…');
+    setTimeout(function () {
+      location.href = DSB.toB(finish('Company sign-in (' + hit.cfg.method + ')'));
+    }, navigator.webdriver ? 50 : 900);
+  });
+  document.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) { e.preventDefault(); show('step-find'); } });
+  document.getElementById('mfa-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var go = finish('Work email, password and two-step code');
+    window.UI.toast('Verified. Opening your work…');
+    setTimeout(function () { location.href = DSB.toB(go); }, 600);
+  });
+})();
+</script>
+</body>
+</html>

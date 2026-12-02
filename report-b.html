@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Report (B) · Circolis</title>
+<!-- Design B fork of report.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  #rsteps .st-done .n { background: var(--brand); border-color: var(--brand); color: #fff; }
+  #rsteps li[hidden] { display: none; }
+  .head-roles { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .head-roles .label { margin-right: 2px; }
+
+  /* ---------- 1 Template: controls left, live ACME preview right ---------- */
+  .tp { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .tp-ctl { gap: 16px; }
+  .tp-g { display: grid; gap: 8px; }
+  .tp-deck { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tp-card { display: grid; gap: 4px; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; transition: border-color .15s, transform .2s var(--ease), box-shadow .2s; }
+  .tp-card:hover:not([disabled]) { transform: translateY(-2px); border-color: var(--line-strong); }
+  .tp-card[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); background: var(--brand-soft); }
+  .tp-card strong { font-size: 12.5px; color: var(--ink-strong); }
+  .tp-card small { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .tp-card[disabled], .sw[disabled], .seg-t button[disabled] { cursor: default; }
+  .th { height: 54px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line); padding: 6px; display: grid; gap: 3px; align-content: start; }
+  .th i { display: block; height: 4px; border-radius: 2px; background: var(--line-strong); }
+  .th i.h { width: 60%; height: 6px; background: var(--ink-strong); opacity: .7; }
+  .th i.t { height: 12px; background: color-mix(in srgb, var(--brand) 22%, transparent); }
+  .th.editorial .f { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; } .th.editorial .f b { height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 30%, transparent); }
+  .th.compact .c { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; } .th.compact .c span { display: grid; gap: 3px; }
+  .seg-t .aa { font-weight: 600; margin-right: 4px; }
+  .sw-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .sw { width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; cursor: pointer; box-shadow: 0 0 0 1px var(--line); transform: rotate(-35deg); transition: transform .3s var(--spring), box-shadow .2s; }
+  .sw span { display: block; }
+  .sw:hover:not([disabled]) { transform: rotate(-35deg) scale(1.08); }
+  .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-strong); transform: rotate(145deg); }
+  .logo-box { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1.5px dashed var(--line-strong); border-radius: 12px; flex-wrap: wrap; }
+  .logo-box .lp { font-size: 16px; display: inline-flex; padding: 4px; border-radius: 8px; background: var(--surface-2); }
+  .logo-box .nm { font-size: 12px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; flex: 1 1 100px; }
+  .tp-prev { display: grid; gap: 10px; position: sticky; top: 72px; }
+  .tp-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 22px; border-radius: 16px; background: color-mix(in srgb, var(--surface-2) 80%, transparent); border: 1px solid var(--line); }
+  .tp-pg { font-size: clamp(7px, .72vw, 10.5px); box-shadow: var(--shadow-lift); border-radius: 3px; background: #fff; }
+  .tp-pg.swap { animation: pop .45s var(--spring) both; }
+  .lock-note { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  /* Sample page (ACME dummy) */
+  .rpage { aspect-ratio: 1/1.3; padding: 2.4em 2.4em; display: flex; flex-direction: column; gap: .9em; color: #22262c; font-family: var(--font); overflow: hidden; }
+  .rp-run { display: flex; justify-content: space-between; font-size: .7em; color: #7b827d; border-bottom: 1px solid #e3e6e3; padding-bottom: .5em; }
+  .rp-k { font-size: .7em; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--rs-a); }
+  .rp-h { font-family: var(--rs-hf); font-size: 1.7em; line-height: 1.15; font-weight: 600; color: #14201a; }
+  .rp-body { display: grid; gap: .6em; font-family: "Source Serif 4", Georgia, serif; font-size: .92em; line-height: 1.55; }
+  .rp-body p { margin: 0; }
+  .rp-pull { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8em; }
+  .rp-pull div { border-top: .25em solid var(--rs-a); padding-top: .4em; display: grid; }
+  .rp-pull b { font-size: 1.5em; color: #14201a; } .rp-pull span { font-size: .7em; color: #5c6560; }
+  .rp-tbl { width: 100%; border-collapse: collapse; font-size: .78em; }
+  .rp-tbl th { text-align: left; font-size: .85em; letter-spacing: .06em; text-transform: uppercase; color: #5c6560; border-bottom: .18em solid var(--rs-a); padding: .4em .3em; }
+  .rp-tbl td { border-bottom: 1px solid #e3e6e3; padding: .4em .3em; }
+  .rp-tbl td + td, .rp-tbl th + th { text-align: right; }
+  .rp-tbl tr.tot td { font-weight: 600; border-top: .18em solid var(--rs-a); }
+  .rp-bars { display: flex; align-items: flex-end; gap: .8em; height: 4.5em; border-bottom: 1px solid #e3e6e3; padding: 0 1em; }
+  .rp-bars i { flex: 1; background: color-mix(in srgb, var(--rs-a) 30%, #fff); border-radius: .2em .2em 0 0; }
+  .rp-bars i:last-child { background: var(--rs-a); }
+  .rpage.t-editorial { padding: 2.4em 3.4em; }
+  .rpage.t-editorial .rp-h { font-size: 2em; }
+  .rpage.t-compact { gap: .6em; font-size: .92em; }
+  .rpage.t-compact .rp-body { columns: 2; column-gap: 1.4em; display: block; }
+  .rpage.t-compact .rp-body p + p { margin-top: .5em; }
+
+  /* ---------- 2 Draft ---------- */
+  .ready-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .rd { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+  .rd strong { display: block; font-size: 13px; color: var(--ink-strong); }
+  .rd small { display: block; font-size: 11.5px; color: var(--muted); }
+  .rd .grow { min-width: 0; }
+  .rd .ic-box { width: 30px; height: 30px; }
+
+  /* ---------- 3 Chapters: freeze bar and status board ---------- */
+  .fz { display: grid; grid-template-columns: minmax(200px, auto) minmax(160px, 1fr) auto; gap: 14px 22px; align-items: center; }
+  .fz .who-l { display: flex; gap: 10px; align-items: center; }
+  .fz .who-l strong { display: block; font-size: 14px; color: var(--ink-strong); }
+  .fz .who-l small { display: block; font-size: 11.5px; color: var(--muted); }
+  .fz .prog { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .fz .prog b { color: var(--ink-strong); font-size: 15px; }
+  .fz .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .fz .stamp { font-size: 12px; padding: 7px 12px; }
+  .fz-meta { font-size: 11.5px; color: var(--muted); }
+  .kanban { --cols: 4; }
+  .kan-col > header .badge { font-size: 11px; padding: 0 7px; }
+  .kan-col.k-submitted { background: color-mix(in srgb, var(--amber-soft) 45%, transparent); }
+  .kan-col.k-returned { background: color-mix(in srgb, var(--bad-soft) 35%, transparent); }
+  .kan-col.k-approved { background: color-mix(in srgb, var(--sage-soft) 45%, transparent); }
+  .kan-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 18px 6px; border: 1.5px dashed var(--line); border-radius: 10px; }
+  .ch-card { position: relative; }
+  .ch-card .nm { font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-strong); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+  .ch-card .nm:hover { color: var(--brand); }
+  .ch-card .stds { font-size: 11.5px; color: var(--muted); }
+  .ch-card .ap { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .ch-card .ap strong { color: var(--ink); font-weight: 500; }
+  .ch-card .note { font-size: 12px; background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 6px 8px; overflow-wrap: anywhere; }
+  .ch-card .acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ch-card .stamp { justify-self: end; font-size: 9.5px; padding: 4px 7px; margin-top: -4px; }
+  .ch-card.mine { box-shadow: inset 3px 0 0 var(--amber); }
+  .yours { font-size: 10.5px; font-weight: 600; color: var(--amber); background: var(--amber-soft); border-radius: 999px; padding: 1px 7px; }
+  .q-n { font-size: 10.5px; font-weight: 600; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 1px 7px; }
+  .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .tl li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; padding-bottom: 12px; position: relative; font-size: 12.5px; }
+  .tl li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); margin-top: 5px; }
+  .tl li:not(:last-child)::after { content: ""; position: absolute; left: 4px; top: 16px; bottom: 0; width: 1px; background: var(--line); }
+  .tl .m { color: var(--muted); font-size: 11.5px; }
+  .qa { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 6px; font-size: 12.5px; }
+  .qa .a { border-left: 3px solid var(--sage); padding-left: 8px; }
+
+  /* ---------- 4 Export ---------- */
+  .out-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .out { display: grid; gap: 10px; align-content: start; padding: 16px; }
+  .out strong { font-size: 14px; color: var(--ink-strong); }
+  .out small { font-size: 12px; color: var(--muted); display: block; }
+  .tbl td .el { font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+  .tbl td.wrap { white-space: normal; min-width: 180px; }
+  .claim-q { font-weight: 600; color: var(--ink-strong); }
+  .hist-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .hist-l li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; font-size: 13px; overflow-wrap: anywhere; }
+  .hist-l li:first-child { border-top: 0; padding-top: 0; }
+  .hist-l .m { color: var(--muted); font-size: 12px; }
+  .card-b { padding: 0 18px 16px; display: grid; gap: 10px; }
+
+  @media (max-width: 1100px) { .tp { grid-template-columns: minmax(0, 1fr); } .tp-prev { position: static; } .fz { grid-template-columns: minmax(0, 1fr); } .fz .acts { justify-content: flex-start; } }
+  @media (max-width: 640px) { .tp-pages { grid-template-columns: minmax(0, 1fr); padding: 12px; } .tp-pg { font-size: 9px; } .tp-deck { grid-template-columns: repeat(3, minmax(90px, 1fr)); overflow-x: auto; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style>
+  /* Design B fixes for this page (2 Dec 2026): neutral selections, no boxes inside panels, calm kanban, token colours only */
+  body.ds-b[data-page="report"] .head-roles .label { font: 500 12px/1 var(--font); letter-spacing: 0; text-transform: none; color: var(--b-faint); }
+  body.ds-b[data-page="report"] .head-roles .role-chip { background: transparent; color: var(--b-sub); box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500; }
+  body.ds-b[data-page="report"] .head-roles .role-chip em { opacity: 1; color: var(--b-faint); }
+  body.ds-b[data-page="report"] #rsteps li.st-done .n { background: var(--b-green-soft); border-color: transparent; color: var(--b-green); }
+  body.ds-b[data-page="report"] #pane { margin-top: 28px; display: grid; gap: 20px; }
+  body.ds-b[data-page="report"] #pane:empty { display: none; }
+  body.ds-b[data-page="report"] .label { color: var(--b-sub); }
+  body.ds-b[data-page="report"] .lock-note { color: var(--b-sub); }
+  body.ds-b[data-page="report"] .prop { color: var(--b-sub) !important; background: transparent !important; box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500 !important; }
+  body.ds-b[data-page="report"] .stamp { transform: none; border-width: 1px; border-radius: 999px; letter-spacing: .06em; font-size: 10.5px; padding: 5px 11px; color: var(--b-green); }
+  body.ds-b[data-page="report"] .stamp.frozen { color: var(--b-sub); }
+
+  /* 1 Template */
+  body.ds-b[data-page="report"] .tp { gap: 20px; }
+  body.ds-b[data-page="report"] .tp-ctl { gap: 22px; }
+  body.ds-b[data-page="report"] .tp-g > .label, body.ds-b[data-page="report"] .tp-prev > .row .label { font: 500 12.5px/1.3 var(--font); letter-spacing: 0; text-transform: none; color: var(--b-sub); }
+  body.ds-b[data-page="report"] .tp-prev > .row .muted { display: none; } /* the label already says it is a dummy */
+  body.ds-b[data-page="report"] .tp-card { background: transparent; border: 1px solid var(--b-bd-2); border-radius: 10px; padding: 8px 8px 10px; }
+  body.ds-b[data-page="report"] .tp-card:hover:not([disabled]) { transform: none; background: var(--b-hover); border-color: rgba(var(--b-a), .32); }
+  body.ds-b[data-page="report"] .tp-card[aria-pressed="true"] { border-color: var(--b-ink); background: transparent; box-shadow: none; }
+  body.ds-b[data-page="report"] .tp-card strong { color: var(--b-ink); font-weight: 600; }
+  body.ds-b[data-page="report"] .tp-card small { color: var(--b-faint); }
+  body.ds-b[data-page="report"] .th { background: var(--b-head); border-color: var(--b-line); }
+  body.ds-b[data-page="report"] .th i { background: var(--b-track); }
+  body.ds-b[data-page="report"] .th i.h { background: var(--b-ink); opacity: .55; }
+  body.ds-b[data-page="report"] .th i.t, body.ds-b[data-page="report"] .th.editorial .f b { background: rgba(var(--b-a), .12); }
+  body.ds-b[data-page="report"] .sw { box-shadow: 0 0 0 1px var(--b-bd); }
+  body.ds-b[data-page="report"] .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--b-panel), 0 0 0 3.5px var(--b-ink); }
+  body.ds-b[data-page="report"] .logo-box { border: 0; border-radius: 0; padding: 0; gap: 12px; flex-wrap: nowrap; }
+  body.ds-b[data-page="report"] .logo-box .lp { background: transparent; padding: 0; }
+  body.ds-b[data-page="report"] .logo-box .nm { color: var(--b-sub); font-size: 12.5px; }
+  body.ds-b[data-page="report"] .logo-box .btn { flex: none; }
+  body.ds-b[data-page="report"] .tp-prev { gap: 12px; top: 84px; }
+  body.ds-b[data-page="report"] .tp-pages { background: transparent; border: 1px solid var(--b-bd); border-radius: var(--b-r); padding: 24px; }
+  body.ds-b[data-page="report"] .tp-pg { box-shadow: 0 0 0 1px var(--b-bd), 0 10px 28px rgba(var(--b-a), .08); }
+
+  /* 2 Draft: the checklist is one grid with hairlines, not six boxes */
+  body.ds-b[data-page="report"] .ready-g { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+  body.ds-b[data-page="report"] .rd { background: transparent; border: 0; border-radius: 0; border-left: 1px solid var(--b-line); border-top: 1px solid var(--b-line); padding: 14px 16px; }
+  body.ds-b[data-page="report"] .rd:nth-child(3n + 1) { border-left: 0; }
+  body.ds-b[data-page="report"] .rd:nth-child(-n + 3) { border-top: 0; }
+  body.ds-b[data-page="report"] .rd .ic-box { width: 26px; height: 26px; border: 0; border-radius: 50%; flex: none; }
+  body.ds-b[data-page="report"] .rd .ic-box.ok { background: var(--b-green-soft); color: var(--b-green); }
+  body.ds-b[data-page="report"] .rd .ic-box.warn { background: var(--b-amber-soft); color: var(--b-amber); }
+  body.ds-b[data-page="report"] .rd strong { color: var(--b-ink); font-weight: 500; }
+  body.ds-b[data-page="report"] .rd small { color: var(--b-faint); }
+  body.ds-b[data-page="report"] .run li, body.ds-b[data-page="report"] .run li p { color: var(--b-sub); }
+  body.ds-b[data-page="report"] .run li.doing, body.ds-b[data-page="report"] .run li.done { color: var(--b-ink); }
+  body.ds-b[data-page="report"] .run .dot { background: var(--b-panel); border-color: var(--b-bd-2); }
+  body.ds-b[data-page="report"] .run li.doing .dot { border-color: var(--b-ink); border-top-color: transparent; }
+  body.ds-b[data-page="report"] .run li.done .dot { background: var(--b-green-soft); border-color: transparent; color: var(--b-green); }
+  body.ds-b[data-page="report"] .run li.done .dot .ic { color: var(--b-green); }
+
+  /* 3 Chapters: freeze bar and a quiet kanban (plain column heads, cards as panels) */
+  body.ds-b[data-page="report"] .fz { padding: 18px 22px; }
+  body.ds-b[data-page="report"] .fz .who-l strong, body.ds-b[data-page="report"] .fz .prog b { color: var(--b-ink); }
+  body.ds-b[data-page="report"] .fz .who-l small, body.ds-b[data-page="report"] .fz .prog { color: var(--b-sub); }
+  body.ds-b[data-page="report"] .fz .bar { height: 6px; background: var(--b-track); }
+  body.ds-b[data-page="report"] .fz .bar > span { background: var(--b-green); }
+  body.ds-b[data-page="report"] .kanban { gap: 20px; }
+  body.ds-b[data-page="report"] .kan-col, body.ds-b[data-page="report"] .kan-col[class*="k-"] { background: transparent; border: 0; border-radius: 0; padding: 0; gap: 12px; min-height: 0; }
+  body.ds-b[data-page="report"] .kan-col > header { padding: 0 2px 12px; margin: 0; border-bottom: 1px solid var(--b-bd); font-size: 13.5px; font-weight: 600; color: var(--b-ink); }
+  body.ds-b[data-page="report"] .kan-col > header .badge { background: var(--b-track); color: var(--b-sub); font: 500 11px/18px var(--b-mono); padding: 0 7px; }
+  body.ds-b[data-page="report"] .kan-empty { border: 0; background: none; padding: 0 2px; text-align: left; color: var(--b-faint); }
+  body.ds-b[data-page="report"] .ch-card { padding: 14px; gap: 8px; border-radius: 14px; }
+  body.ds-b[data-page="report"] .ch-card.mine { box-shadow: none; }
+  body.ds-b[data-page="report"] .ch-card > .row.between .state { display: none; } /* the column already names the state */
+  body.ds-b[data-page="report"] .role-chip { background: transparent; color: var(--b-sub); box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500; }
+  body.ds-b[data-page="report"] .ch-card .role-chip { font: 500 11px/20px var(--b-mono); }
+  body.ds-b[data-page="report"] .ch-card .nm { font-size: 14px; color: var(--b-ink); }
+  body.ds-b[data-page="report"] .ch-card .nm:hover { color: var(--b-ink); text-decoration: underline; text-underline-offset: 3px; }
+  body.ds-b[data-page="report"] .ch-card .stds, body.ds-b[data-page="report"] .ch-card .ap { color: var(--b-faint); }
+  body.ds-b[data-page="report"] .ch-card .ap strong { color: var(--b-text); }
+  body.ds-b[data-page="report"] .ch-card .note { background: transparent; color: var(--b-red); border-left: 2px solid var(--b-red); border-radius: 0; padding: 2px 0 2px 10px; }
+  body.ds-b[data-page="report"] .ch-card .acts { margin-top: 4px; }
+  body.ds-b[data-page="report"] .ch-card .acts a.btn.primary { background: transparent; border-color: var(--b-bd-2); color: var(--b-ink); font-weight: 500; }
+  body.ds-b[data-page="report"] .ch-card .acts a.btn.primary .ic { color: var(--b-ink); }
+  body.ds-b[data-page="report"] .ch-card .acts a.btn.primary:hover { background: var(--b-hover); }
+  body.ds-b[data-page="report"] .yours { color: var(--b-amber); background: var(--b-amber-soft); font-weight: 500; }
+  body.ds-b[data-page="report"] .q-n { color: var(--b-sub); background: transparent; box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500; }
+  /* Chapter drawer: history timeline (the empty first span pushed the text into the 14px dot column) */
+  body.ds-b[data-page="report"] .tl li > span:first-child:empty { display: none; }
+  body.ds-b[data-page="report"] .tl li::before { background: var(--b-bd-2); }
+  body.ds-b[data-page="report"] .tl li:not(:last-child)::after { background: var(--b-line); }
+  body.ds-b[data-page="report"] .tl .m { color: var(--b-faint); }
+  body.ds-b[data-page="report"] .qa { border-color: var(--b-bd); }
+  body.ds-b[data-page="report"] .qa .a { border-left-color: var(--b-green); }
+
+  /* 4 Export */
+  body.ds-b[data-page="report"] #out-body { margin-top: -4px; }
+  body.ds-b[data-page="report"] #tagging > .card-h, body.ds-b[data-page="report"] #claims > .card-h { padding: 18px 22px 16px !important; }
+  body.ds-b[data-page="report"] .out .ic-box { background: transparent; color: var(--b-ink); }
+  body.ds-b[data-page="report"] .out strong, body.ds-b[data-page="report"] .claim-q { color: var(--b-ink); }
+  body.ds-b[data-page="report"] .out small, body.ds-b[data-page="report"] .hist-l .m { color: var(--b-faint); }
+  body.ds-b[data-page="report"] .hist-l li { border-top-color: var(--b-line); }
+  body.ds-b[data-page="report"] #claims .tbl .btn.primary { background: transparent; border-color: var(--b-bd-2); color: var(--b-ink); font-weight: 500; }
+  body.ds-b[data-page="report"] .tbl td .el { color: var(--b-text); }
+
+  @media (max-width: 1100px) { body.ds-b[data-page="report"] .tp-prev { position: static; } }
+  @media (max-width: 760px) {
+    body.ds-b[data-page="report"] .kanban { grid-template-columns: minmax(0, 1fr); overflow: visible; gap: 24px; }
+    body.ds-b[data-page="report"] .ready-g { grid-template-columns: minmax(0, 1fr); }
+    body.ds-b[data-page="report"] .rd { border-left: 0 !important; border-top: 1px solid var(--b-line) !important; }
+    body.ds-b[data-page="report"] .rd:first-child { border-top: 0 !important; }
+    body.ds-b[data-page="report"] .tp-pages { padding: 14px; }
+    body.ds-b[data-page="report"] .tp-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
+  }
+</style>
+</head>
+<body data-page="report" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 5 of 5 · CSRD sustainability statement FY2028</div>
+          <h1>Report</h1>
+          <p class="sub">Choose the look, generate the draft from approved data, approve chapter by chapter, freeze, then export.</p>
+          <div data-reqs="FR-016,FR-015,FR-017,FR-007,FR-020"></div>
+        </div>
+        <div class="row" id="head-r"></div>
+      </div>
+
+      <ol class="stepper" id="rsteps" aria-label="Report steps"></ol>
+      <div id="pane"></div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/report-flow.js"></script>
+<script>
+(function () {
+  var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
+  var ME = UI.me().name;
+
+  /* The administrator only reaches this page to reopen a frozen report (needs 'report' in the Ad page list in app.js). */
+  (function () {
+    var g = document.getElementById('role-gate');
+    if (g && UI.hasRole('Ad') && !document.getElementById('gate')) {
+      g.remove(); document.body.classList.remove('gated');
+      Array.prototype.forEach.call(document.querySelectorAll('main.page > .ny-hide'), function (c) { c.classList.remove('ny-hide'); });
+    }
+  })();
+  if (document.body.classList.contains('gated') || (UI.isNew && UI.isNew())) return;
+
+  var paneEl = document.getElementById('pane');
+  var STEPS = [
+    { k: 'tpl', n: 1, label: 'Template', show: function () { return UI.can('report.prepare'); } },
+    { k: 'gen', n: 2, label: 'Draft', show: function () { return UI.can('report.prepare') || UI.hasRole('Ap'); } },
+    { k: 'board', n: 3, label: 'Chapters', show: function () { return true; } },
+    { k: 'export', n: 4, label: 'Export', show: function () { return UI.can('export') || UI.can('report.prepare'); } }
+  ];
+  function visible() { return STEPS.filter(function (s) { return s.show(); }); }
+  function stepSub(k) {
+    var c = RF.counts();
+    if (k === 'tpl') return RF.style().ok ? 'Chosen' : 'To choose';
+    if (k === 'gen') return RF.generated() ? 'Draft ' + Store.get('reportVer', 1) : 'Not generated';
+    if (k === 'board') return RF.frozen() ? 'Frozen' : RF.generated() ? c.approved + ' of ' + c.total + ' approved' : 'After the draft';
+    return RF.frozen() ? 'Open' : 'After the freeze';
+  }
+  function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
+  function defaultPane() {
+    var h = (location.hash || '').slice(1), v = visible().map(function (s) { return s.k; });
+    if (v.indexOf(h) >= 0) return h;
+    if (UI.can('report.prepare') && !RF.frozen()) { if (!RF.style().ok) return 'tpl'; if (!RF.generated()) return 'gen'; }
+    return 'board';
+  }
+  var pane = defaultPane(), flashKey = null, stampKey = null, stampFreeze = false;
+
+  function renderHead() {
+    var keep = RF.KEYS.concat(['Report']);
+    var mine = UI.myRoles().map(function (r) {
+      var on = r.r === 'P' ? r.on.filter(function (o) { return o === 'Report'; }) : r.r === 'Ap' ? r.on.filter(function (o) { return keep.indexOf(o) >= 0; }) : r.on;
+      return (r.r === 'P' || r.r === 'Ap') && !on.length ? '' : UI.roleChip(r.r, on, false);
+    }).join('');
+    document.getElementById('head-r').innerHTML = '<div class="head-roles"><span class="label">You here</span>' + mine + '</div>' +
+      (RF.generated() ? '<a class="btn" href="report-preview.html">' + icon('eye', 'sm') + 'Preview</a>' : '');
+  }
+  function renderSteps() {
+    var v = visible();
+    document.getElementById('rsteps').innerHTML = v.map(function (s, i) {
+      return '<li class="' + (stepDone(s.k) ? 'st-done' : '') + '"><button type="button" data-pane="' + s.k + '"' + (pane === s.k ? ' aria-current="step"' : '') + '><span class="n">' + (stepDone(s.k) ? '✓' : i + 1) + '</span><span>' + s.label + '<small>' + stepSub(s.k) + '</small></span></button></li>';
+    }).join('');
+  }
+  function go(k) {
+    pane = k; if (history.replaceState) history.replaceState(null, '', '#' + k);
+    renderSteps(); renderPane(true);
+  }
+  function renderPane(anim) {
+    ({ tpl: renderTpl, gen: renderGen, board: renderBoard, export: renderExport })[pane]();
+    UI.hydrate(paneEl);
+    if (anim) { Array.prototype.forEach.call(paneEl.children, function (c, i) { c.style.setProperty('--i', i); c.classList.remove('rise'); void c.offsetWidth; c.classList.add('rise'); }); }
+  }
+  function all() { renderHead(); renderSteps(); renderPane(false); }
+
+  /* =================== 1 Template =================== */
+  var styleLogged = false;
+  function tplLocked() { return !UI.can('report.prepare') || !!RF.frozen(); }
+  function thumb(k) {
+    if (k === 'editorial') return '<span class="th editorial"><i class="h"></i><span class="f"><b></b><b></b><b></b></span><i></i><i></i></span>';
+    if (k === 'compact') return '<span class="th compact"><i class="h"></i><span class="c"><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></span></span>';
+    return '<span class="th"><i class="h"></i><i></i><i></i><i class="t"></i></span>';
+  }
+  function samplePage(s) {
+    return '<div class="rpage t-' + s.tpl + '" style="' + RF.vars(s) + '"><div class="rp-run"><span>ACME Group · Sustainability statement 2028</span><span>12</span></div>' +
+      '<div class="rp-k">4 · Climate change · ESRS E1</div><div class="rp-h">Cutting our own footprint</div>' +
+      (s.tpl === 'editorial' ? '<div class="rp-pull"><div><b>−5.7%</b><span>total emissions</span></div><div><b>62%</b><span>renewable energy</span></div><div><b>412</b><span>tCO₂e Scope 1</span></div></div>' : '') +
+      '<div class="rp-body"><p>In 2028 ACME’s gross Scope 1 emissions fell 9.5% to 412 tCO₂e, after lower gas use across the office estate and a smaller car fleet.</p><p>Market-based Scope 2 emissions fell 30.6% once the head office moved to a renewable tariff in March.</p>' + (s.tpl === 'compact' ? '<p>Business travel rose 34% as in-person client visits returned.</p>' : '') + '</div>' +
+      (s.tpl === 'standard' ? '<div class="rp-bars"><i style="height:92%"></i><i style="height:84%"></i><i style="height:76%"></i></div>' : '') +
+      '<table class="rp-tbl"><thead><tr><th>tCO₂e</th><th>2028</th><th>2027</th></tr></thead><tbody><tr><td>Scope 1</td><td>412</td><td>455</td></tr><tr><td>Scope 2, market</td><td>418</td><td>602</td></tr><tr class="tot"><td>Total</td><td>170,682</td><td>181,057</td></tr></tbody></table></div>';
+  }
+  function acmeCover(s) { return RF.coverHtml(s, { co: 'ACME Group', letter: 'A', title: 'ACME Group plc', sub: 'Group sustainability statement for the year ended 31 December 2028', foot: 'Prepared under ESRS · Draft' }); }
+  function renderTpl() {
+    var s = RF.style(), lk = tplLocked(), dis = lk ? ' disabled' : '';
+    var seg = function (list, cur, attr, extra) { return '<div class="seg-t" role="group">' + list.map(function (x) { return '<button type="button" ' + attr + '="' + x.k + '" aria-pressed="' + (x.k === cur) + '"' + dis + (extra ? extra(x) : '') + '>' + (attr === 'data-font' ? '<span class="aa" style="font-family:' + x.css.replace(/"/g, '&quot;') + '">Aa</span>' : '') + x.name + '</button>'; }).join('') + '</div>'; };
+    paneEl.innerHTML = '<section class="tp">' +
+      '<div class="card tp-ctl">' +
+        '<div class="tp-g"><div class="label">Template</div><div class="tp-deck">' + RF.TPLS.map(function (t) { return '<button type="button" class="tp-card" data-tpl="' + t.k + '" aria-pressed="' + (t.k === s.tpl) + '"' + dis + '>' + thumb(t.k) + '<strong>' + t.name + '</strong><small>' + t.d + '</small></button>'; }).join('') + '</div></div>' +
+        '<div class="tp-g"><div class="label">Cover</div>' + seg(RF.COVERS, s.cover, 'data-cover') + '</div>' +
+        '<div class="tp-g"><div class="label">Headings font</div>' + seg(RF.FONTS, s.font, 'data-font') + '</div>' +
+        '<div class="tp-g"><div class="label">Colours</div><div class="sw-row">' + RF.PALS.map(function (p) { return '<button type="button" class="sw" data-pal="' + p.k + '" aria-pressed="' + (p.k === s.pal) + '" title="' + p.name + '" aria-label="' + p.name + '"' + dis + '><span style="background:' + p.a + '"></span><span style="background:' + p.b + '"></span></button>'; }).join('') + '</div></div>' +
+        '<div class="tp-g"><div class="label">Logo</div><div class="logo-box"><span class="lp" style="' + RF.vars(s) + '">' + RF.logoHtml(s, 'K') + '</span><span class="nm">' + (s.logo ? esc(s.logo.name) : 'No logo yet') + '</span>' +
+          (lk ? '' : '<label class="btn sm" for="logo-in">' + icon('upload', 'sm') + 'Upload</label><input type="file" id="logo-in" accept="image/png,image/svg+xml,image/jpeg" hidden>' + (s.logo ? '<button class="btn sm ghost" type="button" data-logo="none">Remove</button>' : '<button class="btn sm ghost" type="button" data-logo="sample">Sample</button>')) + '</div></div>' +
+        (lk ? '<p class="lock-note">' + icon('lock', 'sm') + (RF.frozen() ? 'Locked: the report is frozen.' : 'Set by the report preparer, ' + esc(RF.preparer()) + '.') + '</p>'
+          : '<div class="row"><button class="btn primary" type="button" id="tp-ok">' + icon('check', 'sm') + (s.ok ? 'Style saved · next' : 'Use this style') + '</button><span class="muted" style="font-size:12px" id="tp-saved">' + (s.at ? 'Saved ' + esc(s.at.split(' ').pop()) : '') + '</span></div>') +
+      '</div>' +
+      '<div class="tp-prev"><div class="row between"><span class="label">Preview · ACME dummy</span><span class="muted" style="font-size:12px">Your statement uses the same style</span></div>' +
+        '<div class="tp-pages"><div class="tp-pg" id="pv-cover">' + acmeCover(s) + '</div><div class="tp-pg" id="pv-page">' + samplePage(s) + '</div></div></div>' +
+    '</section>';
+  }
+  function setStyle(patch, what) {
+    var s = RF.setStyle(patch);
+    if (!styleLogged) { styleLogged = true; UI.log('Report', 'Changed the statement style', what); }
+    var c = document.getElementById('pv-cover'), p = document.getElementById('pv-page');
+    renderTpl(); UI.hydrate(paneEl);
+    c = document.getElementById('pv-cover'); p = document.getElementById('pv-page');
+    [c, p].forEach(function (x) { if (x) { x.classList.remove('swap'); void x.offsetWidth; x.classList.add('swap'); } });
+    renderSteps(); return s;
+  }
+
+  /* =================== 2 Draft =================== */
+  function readiness() {
+    var ds = UI.dataState(), dma = Store.get('dmaApproved', false), sent = Store.get('scopeSent', false), ap = Store.get('approvedCount', 0);
+    return [
+      [RF.style().ok, 'Template chosen', RF.style().ok ? RF.pickOf(RF.TPLS, RF.style().tpl).name + ' · ' + RF.pickOf(RF.PALS, RF.style().pal).name : 'Pick it in step 1', '#tpl'],
+      [dma, 'Double materiality', dma ? 'Approved' : 'Not approved yet', 'dma.html'],
+      [sent, 'Disclosures confirmed', sent ? RF.inScope().length + ' standards in scope' : 'Not confirmed yet', 'scope.html'],
+      [!ds.missing, 'Data collected', ds.collected + ' of ' + ds.required + ' datapoints', 'review.html'],
+      [!ds.checksOpen, 'Values checked', ds.checksOpen ? ds.checksOpen + ' to check' : 'All checked', 'review.html'],
+      [ap >= 18, 'Figures approved', ap >= 18 ? 'All approved' : (18 - ap) + ' waiting', 'approvals.html']
+    ];
+  }
+  function renderGen() {
+    var items = readiness(), allOk = items.every(function (i) { return i[0]; }), gen = RF.generated(), prep = UI.can('report.prepare');
+    paneEl.innerHTML = '<section class="card"><div class="card-h"><div class="t"><h2>' + (gen ? 'Draft ' + Store.get('reportVer', 1) + ' generated' : 'Ready to generate?') + '</h2><p>Tables come from approved data; contributor text waits for you to include it.</p></div>' +
+        (gen ? '<span class="badge ok">Draft ' + Store.get('reportVer', 1) + '</span>' : '') + '</div>' +
+      '<div class="ready-g">' + items.map(function (i) {
+        var link = i[0] || !prep ? '' : (i[3].charAt(0) === '#' ? '<button class="btn sm ghost" type="button" data-pane="' + i[3].slice(1) + '">Open</button>' : '<a class="btn sm ghost" href="' + i[3] + '">Open</a>');
+        return '<div class="rd"><span class="ic-box ' + (i[0] ? 'ok' : 'warn') + '">' + icon(i[0] ? 'check' : 'alert', 'sm') + '</span><span class="grow"><strong>' + i[1] + '</strong><small>' + i[2] + '</small></span>' + link + '</div>';
+      }).join('') + '</div>' +
+      (prep ? '<div class="row">' + (RF.frozen() ? '<span class="lock-note">' + icon('lock', 'sm') + 'The report is frozen.</span>' :
+        '<button class="btn primary" type="button" id="generate">' + icon('file', 'sm') + (gen ? 'Generate again' : allOk ? 'Generate the draft' : 'Generate with gaps marked') + '</button>' + (gen ? '<a class="btn" href="report-editor.html">' + icon('edit', 'sm') + 'Open the editor</a>' : '')) + '</div>'
+        : '<p class="lock-note">' + icon('lock', 'sm') + esc(RF.preparer()) + ' generates and edits the draft.</p>') +
+    '</section><div id="gen-run"></div>';
+  }
+  function runGenerate() {
+    var ds = UI.dataState(), stds = RF.inScope(), off = D.STDS.length - stds.length;
+    var steps = [
+      ['Building tables from ' + ds.ready + ' checked datapoints', stds.join(', ')],
+      ['Pulling in contributor narrative and methodology', 'Left out until you include it'],
+      ['Adding reasons for the ' + off + ' topics not material', 'One line each, from the DMA'],
+      ['Tagging datapoints for the digital format', 'XBRL tag-ready, ESRS taxonomy'],
+      ['Checking consistency', 'Figures in the text match the data']
+    ];
+    var box = document.getElementById('gen-run'), i = 0, b = document.getElementById('generate'); if (b) b.disabled = true;
+    function draw() {
+      box.innerHTML = '<section class="card"><h2>Generating</h2><ol class="run">' + steps.map(function (s, k) {
+        return '<li class="' + (k < i ? 'done' : k === i ? 'doing' : '') + '"><span class="dot">' + (k < i ? icon('check', 'sm') : '') + '</span><div><strong>' + s[0] + '</strong>' + (k < i ? '<p>' + s[1] + '</p>' : '') + '</div></li>';
+      }).join('') + '</ol></section>';
+    }
+    draw();
+    var t = setInterval(function () {
+      i++; draw();
+      if (i >= steps.length) {
+        clearInterval(t);
+        var ver = RF.generated() ? Store.get('reportVer', 1) + 1 : 1;
+        Store.set('reportGenerated', true); Store.set('reportVer', ver); Store.set('reportGaps', ds.missing);
+        RF.onGenerate();
+        UI.log('Report', 'Generated report draft ' + ver, stds.length + ' standards in ' + RF.counts().total + ' chapters; ' + ds.ready + ' datapoints' + (ds.missing ? '; ' + ds.missing + ' missing values marked' : '') + '; no AI text');
+        UI.rebuild(); UI.toast('Draft ' + ver + ' is ready. Choose contributor text in the editor.');
+        renderHead(); go('board');
+      }
+    }, 550);
+  }
+
+  /* =================== 3 Chapters =================== */
+  var COLS = [['draft', 'In progress'], ['submitted', 'Submitted'], ['returned', 'Returned'], ['approved', 'Approved']];
+  function colOf(key) { var s = RF.rec(key).st; return s === 'none' ? 'draft' : s; }
+  function openQ(key) { return RF.queries().filter(function (q) { return q.key === key && !q.ans; }).length; }
+  function actsFor(c, inDrawer) {
+    var k = c.key, b = [];
+    var ed = '<a class="btn sm' + (RF.mayEdit(k) ? ' primary' : '') + '" href="report-editor.html#' + encodeURIComponent(k) + '">' + icon(RF.mayEdit(k) ? 'edit' : 'eye', 'sm') + (RF.mayEdit(k) ? 'Edit' : 'Read') + '</a>';
+    if (UI.can('report.prepare') || UI.hasRole('Ap')) b.push(ed);
+    else if (UI.can('read.all') || UI.hasRole('Ad')) b.push('<a class="btn sm" href="report-preview.html">' + icon('eye', 'sm') + 'Read</a>');
+    if (RF.maySubmit(k)) b.push('<button class="btn sm" type="button" data-act="submit" data-key="' + k + '">' + icon('send', 'sm') + 'Submit</button>');
+    if (RF.mayWithdraw(k)) b.push('<button class="btn sm ghost" type="button" data-act="withdraw" data-key="' + k + '">Withdraw</button>' + RF.PROP);
+    if (RF.mayDecide(k)) b.push('<button class="btn sm primary" type="button" data-act="approve" data-key="' + k + '">' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-act="sendback" data-key="' + k + '">Send back</button>');
+    if (RF.mayReopenChapter(k)) b.push('<button class="btn sm ghost" type="button" data-act="reopen" data-key="' + k + '">Reopen</button>' + RF.PROP);
+    if (RF.mayQuery()) b.push('<button class="btn sm ghost" type="button" data-act="query" data-key="' + k + '">' + icon('chat', 'sm') + 'Query</button>');
+    if (!inDrawer) b.push('<button class="btn sm ghost" type="button" data-open-ch="' + k + '" aria-label="History of ' + esc(c.name) + '" title="History">' + icon('history', 'sm') + '</button>');
+    return b.join('');
+  }
+  function card(c) {
+    var k = c.key, r = RF.rec(k), s = RF.st(k), mine = RF.mayDecide(k), q = openQ(k);
+    var stampHtml = s === 'approved' || s === 'frozen' ? '<span class="stamp' + (s === 'frozen' ? ' frozen' : '') + (stampKey === k ? '' : ' still') + '">' + icon(s === 'frozen' ? 'lock' : 'check') + (s === 'frozen' ? 'Frozen' : 'Approved') + '</span>' : '';
+    return '<article class="kan-card ch-card' + (mine ? ' mine' : '') + (flashKey === k ? ' pop flash' : '') + '" data-ch="' + k + '">' +
+      '<div class="row between"><span class="role-chip tone-' + c.tone + '">' + esc(c.short) + '</span>' + RF.pill(k) + '</div>' +
+      '<button type="button" class="nm" data-open-ch="' + k + '">' + esc(c.name) + '</button>' +
+      '<div class="stds">' + c.stds.map(function (x) { return x === 'ESRS 2' ? 'ESRS 2' : x + ' ' + esc(RF.stdName(x)); }).join(' · ') + '</div>' +
+      '<div class="ap">' + UI.avatar(c.approver, 'sm') + '<strong>' + esc(c.approver) + '</strong>' + (mine ? '<span class="yours">Yours to approve</span>' : '') + (q ? '<span class="q-n">' + q + ' query</span>' : '') + '</div>' +
+      (c.conflict ? '<div class="ap" style="font-size:11px">' + esc(c.secApprover) + ' prepares the report, so the final approver signs ' + RF.PROP + '</div>' : '') +
+      (r.st === 'returned' && r.note ? '<div class="note">' + esc(r.note) + '</div>' : '') +
+      '<div class="acts">' + actsFor(c, false) + '</div>' + stampHtml + '</article>';
+  }
+  function freezeBar() {
+    var f = RF.frozen(), c = RF.counts(), fa = RF.finalApprover(), pct = c.total ? Math.round(c.approved / c.total * 100) : 0, acts = [];
+    if (f) {
+      acts.push('<span class="stamp frozen' + (stampFreeze ? '' : ' still') + '">' + icon('lock') + 'Frozen</span>');
+      if (RF.mayUnfreeze()) acts.push('<button class="btn" type="button" data-act="unfreeze">' + icon('refresh', 'sm') + 'Reopen report</button>');
+      if (RF.mayQuery()) acts.push('<button class="btn" type="button" data-act="query">' + icon('chat', 'sm') + 'Raise a query</button>');
+      if (RF.mayExport()) acts.push('<button class="btn primary" type="button" data-pane="export">' + icon('download', 'sm') + 'Export</button>');
+    } else if (RF.isFinal()) {
+      acts.push('<button class="btn primary" type="button" data-act="freeze"' + (RF.mayFreeze() ? '' : ' disabled title="Every chapter must be approved first"') + '>' + icon('lock', 'sm') + 'Freeze report</button>');
+    }
+    var reop = Store.get('reportReopens', [])[0];
+    return '<section class="card fz' + (f ? ' frozen-card' : '') + '">' +
+      '<div class="who-l">' + UI.avatar(fa) + '<span><small>Final approver</small><strong>' + esc(fa) + '</strong>' + (f ? '<small>Frozen ' + esc(f.at) + '</small>' : reop ? '<small>Reopened by ' + esc(reop.by) + ' · ' + esc(reop.at) + '</small>' : '<small>Freezes when every chapter is approved</small>') + '</span></div>' +
+      '<div class="prog"><span><b data-count="' + c.approved + '">' + c.approved + '</b> of ' + c.total + ' chapters approved</span><div class="bar"><span style="width:' + pct + '%"></span></div></div>' +
+      '<div class="acts">' + acts.join('') + '</div></section>';
+  }
+  function renderBoard() {
+    if (!RF.generated()) {
+      paneEl.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>' + esc(RF.preparer()) + ' generates the draft first.</p>' +
+        (UI.can('report.prepare') ? '<div class="row"><button class="btn primary" type="button" data-pane="gen">Go to Draft' + icon('arrow', 'sm') + '</button></div>' : '') + '</section>';
+      return;
+    }
+    if (UI.hasRole('As') && !RF.frozen() && !UI.can('report.prepare') && !UI.hasRole('Ap')) {
+      paneEl.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('lock') + '</span><h2>Not frozen yet</h2><p>You can read the report once ' + esc(RF.finalApprover()) + ' freezes it.</p></section>';
+      return;
+    }
+    var cs = RF.chapters();
+    paneEl.innerHTML = freezeBar() + '<div class="kanban">' + COLS.map(function (col) {
+      var list = cs.filter(function (c) { return colOf(c.key) === col[0]; });
+      return '<div class="kan-col k-' + col[0] + '"><header><span>' + (col[0] === 'approved' && RF.frozen() ? 'Approved · frozen' : col[1]) + '</span><span class="badge plain">' + list.length + '</span></header>' +
+        (list.length ? list.map(card).join('') : '<div class="kan-empty">None</div>') + '</div>';
+    }).join('') + '</div>';
+    flashKey = null; stampKey = null; stampFreeze = false;
+    UI.countUp(paneEl);
+  }
+  function openChapter(key) {
+    var c = RF.chapter(key), r = RF.rec(key), qs = RF.queries().filter(function (q) { return q.key === key; });
+    var hist = (r.hist || []);
+    UI.openDrawer({
+      eyebrow: 'Chapter · ' + (key === 'ESRS 2' ? 'ESRS 2' : 'Section ' + key), title: c.name, sub: c.stds.map(function (x) { return x === 'ESRS 2' ? 'ESRS 2 General disclosures' : x + ' ' + RF.stdName(x); }).join(' · '),
+      body: '<div class="row">' + RF.pill(key) + '<span class="who">' + UI.avatar(RF.preparer(), 'sm') + UI.avatar(c.approver, 'sm') + '</span><span class="muted" style="font-size:12.5px">' + esc(RF.preparer()) + ' prepares · ' + esc(c.approver) + ' approves</span></div>' +
+        (c.conflict ? '<p class="muted" style="font-size:12.5px">' + RF.PROP + ' ' + esc(c.secApprover) + ' is the section approver but prepared this report. Nobody approves their own work, so the final approver signs.</p>' : '') +
+        '<div class="stack tight"><div class="label">History</div>' + (hist.length ? '<ol class="tl">' + hist.map(function (h) { return '<li><span></span><span>' + RF.pill(key, h.st) + ' <span class="m">' + esc(h.by) + ' · ' + esc(h.at) + '</span>' + (h.note ? '<br>' + esc(h.note) : '') + '</span></li>'; }).join('') + '</ol>' : '<p class="muted" style="font-size:12.5px">Nothing yet.</p>') + '</div>' +
+        (qs.length ? '<div class="stack tight"><div class="label">Assurance queries</div>' + qs.map(function (q) {
+          return '<div class="qa"><div><strong>' + esc(q.by) + '</strong> <span class="muted">' + esc(q.at) + '</span></div><div>' + esc(q.text) + '</div>' +
+            (q.ans ? '<div class="a"><strong>' + esc(q.ans.by) + '</strong> <span class="muted">' + esc(q.ans.at) + '</span><br>' + esc(q.ans.text) + '</div>' :
+              (c.approver === ME || RF.finalApprover() === ME ? '<textarea class="input" rows="2" id="ans-' + q.id + '" placeholder="Answer"></textarea><div><button class="btn sm primary" type="button" data-answer="' + q.id + '">Answer</button></div>' : '<span class="badge warn">Waiting for ' + esc(q.to) + '</span>')) + '</div>';
+        }).join('') + '</div>' : ''),
+      foot: '<div class="row">' + actsFor(c, true) + '</div>'
+    });
+  }
+
+  /* =================== 4 Export =================== */
+  var OUTS = [
+    { k: 'stmt', name: 'Sustainability statement', fmt: 'Word (.docx), in your style', ic: 'file', ext: 'docx' },
+    { k: 'xbrl', name: 'XBRL tag-ready data', fmt: 'ESRS taxonomy, for the filing tool', ic: 'grid', ext: 'xml' },
+    { k: 'index', name: 'ESRS content index', fmt: 'Word (.docx)', ic: 'list', ext: 'docx' },
+    { k: 'tables', name: 'Data tables', fmt: 'Word (.docx), with prior year', ic: 'db', ext: 'docx' }
+  ];
+  var outTab = 'files';
+  function renderExport() {
+    var tabs = [['files', 'Files'], ['tags', 'XBRL tagging'], ['claims', 'Impact claims']];
+    paneEl.innerHTML = '<div class="row between"><div class="seg-t" role="group">' + tabs.map(function (t) { return '<button type="button" data-out-tab="' + t[0] + '" aria-pressed="' + (outTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div></div><div id="out-body"></div>';
+    var el = document.getElementById('out-body');
+    if (outTab === 'tags') { el.innerHTML = '<section class="card pad-0" id="tagging"></section>'; renderTags(); return; }
+    if (outTab === 'claims') { el.innerHTML = '<section class="card pad-0" id="claims"></section>'; renderClaims(); return; }
+    if (!RF.frozen()) {
+      var c = RF.counts();
+      el.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('lock') + '</span><h2>Export opens after the freeze</h2><p>' + esc(RF.finalApprover()) + ' freezes the report once every chapter is approved: ' + c.approved + ' of ' + c.total + ' so far.</p>' +
+        '<div class="row"><button class="btn" type="button" data-pane="board">See the chapters' + icon('arrow', 'sm') + '</button></div></section>';
+      return;
+    }
+    var recent = Store.get('exRecent', []);
+    el.innerHTML = '<div class="out-deck">' + OUTS.map(function (o, i) {
+      return '<section class="card out rise" style="--i:' + i + '"><span class="ic-box info">' + icon(o.ic) + '</span><div><strong>' + o.name + '</strong><small>' + o.fmt + '</small></div>' +
+        '<button class="btn sm primary" type="button" data-out="' + o.k + '" data-can="export" data-can-mode="disable">' + icon('download', 'sm') + 'Export</button></section>';
+    }).join('') + '</div>' +
+      (recent.length ? '<section class="card"><div class="label">Recent exports</div><ul class="hist-l">' + recent.map(function (r) { return '<li><strong>' + esc(r.f) + '</strong><span class="m">' + esc(r.who) + ' · ' + esc(r.at) + ' · ' + esc(r.tpl) + '</span></li>'; }).join('') + '</ul></section>' : '');
+  }
+  function checks(out) {
+    var gs = Store.get('gapState', {}), miss = D.GAPS.filter(function (g) { return !g.relief && gs[g.id] !== 'received'; }).reduce(function (a, g) { return a + g.n; }, 0);
+    var c = RF.counts(), s = RF.style();
+    var list = [
+      [!!RF.frozen(), 'Report frozen', RF.frozen() ? 'By ' + RF.frozen().by + ' · ' + RF.frozen().at : 'Not frozen'],
+      [c.approved === c.total, 'Chapters approved', c.approved + ' of ' + c.total],
+      [!miss, 'Completeness', miss ? miss + ' values still missing' : 'Every disclosure has content or a relief note'],
+      [true, 'Totals reconcile', 'Figures in the text match the approved data'],
+      [tagsValid(), 'XBRL tags', tagsValid() ? 'Every tagged value maps to a valid element' : 'A tag fails validation']
+    ];
+    if (out === 'stmt') list.push([!!s.ok, 'Statement style', RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.pickOf(RF.FONTS, s.font).name + ' · ' + RF.pickOf(RF.PALS, s.pal).name]);
+    return list;
+  }
+  function openExport(k) {
+    var o = OUTS.filter(function (x) { return x.k === k; })[0], list = checks(k), ok = list.every(function (c) { return c[0]; });
+    UI.openModal({
+      eyebrow: 'Export · ' + o.name, title: ok ? 'All checks passed' : 'Export blocked: a check failed',
+      body: '<div class="list">' + list.map(function (c) { return '<div class="list-item"><span class="ic-box ' + (c[0] ? 'ok' : 'bad') + '">' + icon(c[0] ? 'check' : 'x') + '</span><div class="grow"><strong>' + c[1] + '</strong><p>' + esc(c[2]) + '</p></div></div>'; }).join('') + '</div>',
+      foot: '<button class="btn" type="button" data-close>Close</button>' + (ok ? '<button class="btn primary" type="button" data-produce="' + k + '">' + icon('download', 'sm') + 'Produce file</button>' : '')
+    });
+    UI.log('Report', 'Ran export checks: ' + o.name, ok ? 'All passed' : 'Blocked: ' + list.filter(function (c) { return !c[0]; }).map(function (c) { return c[1]; }).join(', '));
+  }
+
+  /* XBRL tagging (FR-007): tag-ready output; decisions kept as assurance evidence. The preparer proposes, the final approver approves. */
+  var TAXO = 'ESRS XBRL taxonomy (EFRAG, 2024)';
+  var TAGS = [
+    { id: 't1', dp: 'E1-6', label: 'Gross Scope 1 GHG emissions', v: '412 tCO₂e', el: 'esrs:GrossScope1GreenhouseGasEmissions', alt: ['esrs:GrossScope1GreenhouseGasEmissions', 'esrs:TotalGHGEmissions'], why: 'Direct match to the datapoint definition' },
+    { id: 't2', dp: 'E1-6', label: 'Gross Scope 2 GHG emissions, market-based', v: '418 tCO₂e', el: 'esrs:GrossMarketBasedScope2GreenhouseGasEmissions', alt: ['esrs:GrossMarketBasedScope2GreenhouseGasEmissions', 'esrs:GrossLocationBasedScope2GreenhouseGasEmissions'], why: 'Market-based method used for the headline figure' },
+    { id: 't3', dp: 'E1-6', label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', el: 'esrs:TotalGHGEmissionsMarketBased', alt: ['esrs:TotalGHGEmissionsMarketBased', 'esrs:TotalGHGEmissionsLocationBased'], why: 'Total reported on the market-based method' },
+    { id: 't4', dp: 'S1-6', label: 'Employees at year end (head count)', v: '4,812', el: 'esrs:NumberOfEmployeesHeadCount', alt: ['esrs:NumberOfEmployeesHeadCount', 'esrs:AverageNumberOfEmployeesHeadCount'], why: 'Year-end head count, as reported' },
+    { id: 't5', dp: 'G1-6', label: 'Average time to pay invoices', v: '31 days', el: 'esrs:AverageNumberOfDaysToPayInvoice', alt: ['esrs:AverageNumberOfDaysToPayInvoice'], why: 'Direct match to the datapoint definition' },
+    { id: 't6', dp: 'GOV-1', label: 'Role of the board (narrative block)', v: 'Text block', el: 'esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory', alt: ['esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory'], why: 'Narrative text block for GOV-1' }
+  ];
+  function tagState() { return Store.get('tagState', {}); }
+  function tagHist() { return Store.get('tagHist', TAGS.map(function (t) { return { dp: t.dp + ' ' + t.label, to: t.el, why: t.why, by: RF.preparer(), appr: RF.finalApprover(), at: '12 Feb 2029' }; })); }
+  function curEl(t) { var s = tagState()[t.id]; return s && s.el ? s.el : t.el; }
+  function tagsValid() { return TAGS.every(function (t) { return t.alt.indexOf(curEl(t)) >= 0; }); }
+  function renderTags() {
+    var el = document.getElementById('tagging'), st = tagState(), canProp = UI.can('report.prepare') && !RF.frozen(), canOk = RF.isFinal() && !RF.frozen();
+    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>XBRL tagging</h2><p>Tag-ready output; final tagging happens in the filing tool. ' + TAXO + ' · sample shown.</p></div>' +
+      '<div class="row"><button class="btn" type="button" id="tag-hist">' + icon('history', 'sm') + 'History</button><button class="btn" type="button" id="tag-val">' + icon('check', 'sm') + 'Validate</button></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Value</th><th>Taxonomy element</th><th>Decision</th><th></th></tr></thead><tbody>' +
+        TAGS.map(function (t) {
+          var s = st[t.id] || {}, pend = s.pend;
+          var dec = s.at ? 'Changed by ' + s.by + ' · approved by ' + RF.finalApprover() + ' · ' + s.at : RF.preparer() + ' · approved by ' + RF.finalApprover() + ' · 12 Feb 2029';
+          var act = pend ? (canOk && pend.by !== ME ? '<button class="btn sm primary" type="button" data-tag-ok="' + t.id + '">Approve</button>' : '<span class="muted" style="font-size:12px">With ' + esc(RF.finalApprover()) + '</span>') : (canProp ? '<button class="btn sm" type="button" data-tag-chg="' + t.id + '">Change</button>' : '');
+          return '<tr><td><span class="code">' + t.dp + '</span><span class="sub">' + t.label + '</span></td><td>' + t.v + '</td><td class="wrap"><span class="el">' + curEl(t) + '</span>' + (pend ? '<span class="sub">Proposed: <span class="el">' + pend.to + '</span></span>' : '') + '</td>' +
+            '<td class="wrap">' + (pend ? '<span class="state k-submitted">Submitted</span><span class="sub">' + esc(pend.why) + ' · ' + esc(pend.by) + '</span>' : '<span class="sub" style="margin:0">' + esc(dec) + '</span>') + '</td><td class="n">' + act + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+  }
+  /* Impact report claims (FR-020): every claim linked to governed data and reviewed. */
+  var DPS = [['s1', 'E1-6 · Gross Scope 1 emissions (412 tCO₂e)'], ['s2m', 'E1-6 · Scope 2, market-based (418 tCO₂e)'], ['total', 'E1-6 · Total, market-based (170,682 tCO₂e)'], ['hc', 'S1-6 · Employees at year end']];
+  var CLAIMS = [
+    { id: 'k1', text: 'We cut our own heating and fleet emissions by 9.5%', dp: 's1', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'Matches Scope 1: 412 against 455 tCO₂e.' } },
+    { id: 'k2', text: 'Our London HQ runs on renewable electricity', dp: 's2m', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'REGO RG-2028-55183 covers the HQ tariff from March 2028.' } },
+    { id: 'k3', text: '4,812 colleagues across the group', dp: 'hc', rev: { by: 'Leah Grant', at: '9 Feb 2029', out: 'Substantiated', c: 'Matches S1-6.' }, changed: 'Source changed after the review: 4,812 → 4,826' },
+    { id: 'k4', text: 'Total emissions down 5.7% on 2027', dp: 'total', rev: null },
+    { id: 'k5', text: 'A greener insurer', dp: null, rev: null }
+  ];
+  function claimList() { var st = Store.get('claimState', {}); return CLAIMS.map(function (c) { var s = st[c.id] || {}; return Object.assign({}, c, { dp: s.dp || c.dp, rev: s.rev || c.rev, changed: s.rev ? null : c.changed }); }); }
+  function claimStatus(c) {
+    if (!c.dp) return ['bad', 'No source link'];
+    if (c.changed) return ['warn', 'Source changed · re-review'];
+    if (!c.rev) return ['warn', 'Not reviewed'];
+    if (c.rev.out !== 'Substantiated') return ['warn', c.rev.out];
+    return ['ok', 'Linked and reviewed'];
+  }
+  function dpName(id) { var d = DPS.filter(function (x) { return x[0] === id; })[0]; return d ? d[1] : ''; }
+  function canClaims() { return UI.can('report.prepare') || UI.hasRole('Ap'); }
+  function renderClaims() {
+    var el = document.getElementById('claims'), list = claimList(), flagged = list.filter(function (c) { return claimStatus(c)[0] !== 'ok'; }), checked = Store.get('claimsChecked', null), w = canClaims();
+    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>Impact report claims</h2><p>Kestrel_Impact_Report_2028_draft.pdf. Each claim links to a governed datapoint and has a Green Claims Code review.</p></div>' +
+      (w ? '<div class="row"><button class="btn" type="button" id="claims-check">' + icon('flag', 'sm') + 'Check the report</button></div>' : '') + '</div>' +
+      (checked ? '<div class="card-b"><div class="banner ' + (flagged.length ? 'warn' : 'ok') + '">' + icon(flagged.length ? 'alert' : 'check') + '<div class="grow"><strong>' + (flagged.length ? flagged.length + ' of ' + list.length + ' claims flagged' : 'Every claim is linked and reviewed') + '</strong><p>Checked by ' + esc(checked.by) + ' · ' + esc(checked.at) + '</p></div></div></div>' : '') +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Claim</th><th>Source datapoint</th><th>Review</th><th>Status</th><th></th></tr></thead><tbody>' +
+        list.map(function (c) {
+          var s = claimStatus(c), tr = c.dp && c.dp !== 'hc' ? c.dp : null;
+          return '<tr><td class="wrap"><span class="claim-q">“' + c.text + '”</span></td>' +
+            '<td class="wrap">' + (c.dp ? dpName(c.dp) : '<span class="muted">None</span>') + (c.changed ? '<span class="sub">' + c.changed + '</span>' : '') + '</td>' +
+            '<td class="wrap">' + (c.rev ? c.rev.out + '<span class="sub">' + esc(c.rev.by) + ' · ' + esc(c.rev.at) + (c.rev.c ? ' · ' + esc(c.rev.c) : '') + '</span>' : '<span class="muted">None</span>') + '</td>' +
+            '<td><span class="badge ' + s[0] + '">' + s[1] + '</span></td>' +
+            '<td class="n"><span class="row" style="justify-content:flex-end;flex-wrap:nowrap">' + (tr ? '<button class="btn sm" type="button" data-trace="' + tr + '">Trace</button>' : '') +
+              (!w ? '' : !c.dp ? '<button class="btn sm" type="button" data-claim-link="' + c.id + '">Link</button>' : s[0] !== 'ok' ? '<button class="btn sm primary" type="button" data-claim-rev="' + c.id + '">Review</button>' : '') + '</span></td></tr>';
+        }).join('') + '</tbody></table></div>';
+  }
+  function setClaim(id, patch) { var st = Store.get('claimState', {}); st[id] = Object.assign(st[id] || {}, patch); Store.set('claimState', st); }
+
+  /* =================== Actions =================== */
+  function moved(key, msg) { flashKey = key; renderHead(); renderSteps(); renderPane(false); if (msg) UI.toast(msg); }
+  function textModal(o) {
+    UI.openModal({ eyebrow: o.eyebrow, title: o.title, sub: o.sub,
+      body: (o.pre || '') + '<label class="label" for="tm-text">' + o.label + '</label><textarea class="input" id="tm-text" rows="3" data-autofocus placeholder="' + esc(o.ph || '') + '"></textarea>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-tm="' + o.act + '" data-key="' + (o.key || '') + '">' + o.btn + '</button>' });
+  }
+  function act(a, key) {
+    var c = key ? RF.chapter(key) : null;
+    if (a === 'submit') { if (!RF.maySubmit(key)) return; RF.submit(key); moved(key, c.name + ' sent to ' + RF.approverOf(key) + '.'); return; }
+    if (a === 'withdraw') { if (!RF.mayWithdraw(key)) return; RF.withdraw(key); moved(key, c.name + ' withdrawn. It is back with you.'); return; }
+    if (a === 'approve') {
+      UI.openModal({ eyebrow: 'Approve chapter', title: 'Approve ' + c.name + '?', sub: 'The chapter locks. ' + RF.preparer() + ' is notified.', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-tm="approve" data-key="' + key + '">' + icon('check', 'sm') + 'Approve</button>' });
+      return;
+    }
+    if (a === 'sendback') { textModal({ eyebrow: 'Send back · ' + c.name, title: 'What needs to change?', label: 'Comment (required)', ph: 'For ' + RF.preparer(), btn: 'Send back', act: 'sendback', key: key }); return; }
+    if (a === 'reopen') { textModal({ eyebrow: 'Reopen an approved chapter', title: 'Reopen ' + c.name + '?', sub: 'It goes back to ' + RF.preparer() + ' as Returned.', pre: '<p>' + RF.PROP + '</p>', label: 'Reason (required)', btn: 'Reopen', act: 'reopen', key: key }); return; }
+    if (a === 'freeze') {
+      if (!RF.mayFreeze()) { UI.toast('Every chapter must be approved first.'); return; }
+      UI.openModal({ eyebrow: 'Final approval', title: 'Freeze the whole report?', sub: 'Nothing can change after this. Only the administrator can reopen it, with a reason.',
+        body: '<div class="list">' + RF.chapters().map(function (x) { return '<div class="list-item"><span class="ic-box ok">' + icon('check', 'sm') + '</span><div class="grow"><strong>' + esc(x.name) + '</strong><p>Approved by ' + esc(RF.rec(x.key).by || x.approver) + '</p></div></div>'; }).join('') + '</div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-tm="freeze">' + icon('lock', 'sm') + 'Freeze report</button>' });
+      return;
+    }
+    if (a === 'unfreeze') { textModal({ eyebrow: 'Administrator · reopen', title: 'Reopen the frozen report?', sub: 'Logged. ' + RF.finalApprover() + ' and ' + RF.preparer() + ' are told; the final approver freezes it again.', label: 'Reason (required)', ph: 'Why it must change', btn: 'Reopen report', act: 'unfreeze' }); return; }
+    if (a === 'query') {
+      var cs = RF.chapters(), k0 = key || cs[0].key;
+      UI.openModal({ eyebrow: 'Assurance query', title: 'Ask the approver', sub: 'Read-only access. The chapter approver answers.',
+        body: '<div class="label">Chapter</div><div class="seg-t" id="q-ch" role="group">' + cs.map(function (x) { return '<button type="button" data-qk="' + x.key + '" aria-pressed="' + (x.key === k0) + '">' + esc(x.short) + '</button>'; }).join('') + '</div>' +
+          '<label class="label" for="tm-text" style="margin-top:10px">Question</label><textarea class="input" id="tm-text" rows="3" data-autofocus placeholder="What you need explained or evidenced"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-tm="query" data-key="' + k0 + '">' + icon('send', 'sm') + 'Send query</button>' });
+    }
+  }
+  function confirmTm(a, key) {
+    var ta = document.getElementById('tm-text'), txt = ta ? ta.value.trim() : '';
+    if ((a === 'sendback' || a === 'reopen' || a === 'unfreeze' || a === 'query') && !txt) { if (ta) { ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.focus(); } UI.toast('Add a short note first.'); return; }
+    UI.closeLayer();
+    if (a === 'approve') { if (!RF.mayDecide(key)) return; RF.approve(key); stampKey = key; moved(key, RF.chapter(key).name + ' approved.' + (RF.allApproved() ? ' ' + RF.finalApprover() + ' can freeze the report.' : '')); return; }
+    if (a === 'sendback') { if (!RF.mayDecide(key)) return; RF.sendBack(key, txt); moved(key, 'Sent back to ' + RF.preparer() + '.'); return; }
+    if (a === 'reopen') { RF.reopenChapter(key, txt); moved(key, RF.chapter(key).name + ' reopened.'); return; }
+    if (a === 'freeze') { if (!RF.mayFreeze()) return; RF.freeze(); stampFreeze = true; moved(null, 'Report frozen. ' + RF.preparer() + ' can export.'); UI.rebuild(); return; }
+    if (a === 'unfreeze') { if (!RF.mayUnfreeze()) return; RF.unfreeze(txt); moved(null, 'Report reopened. ' + RF.finalApprover() + ' must freeze it again.'); return; }
+    if (a === 'query') { if (!RF.mayQuery()) return; RF.query(key, txt); moved(key, 'Query sent to ' + RF.approverOf(key) + '.'); }
+  }
+
+  document.addEventListener('click', function (e) {
+    var x;
+    if ((x = e.target.closest('[data-pane]'))) { go(x.getAttribute('data-pane')); return; }
+    if ((x = e.target.closest('[data-act]'))) { act(x.getAttribute('data-act'), x.getAttribute('data-key')); return; }
+    if ((x = e.target.closest('[data-tm]'))) { confirmTm(x.getAttribute('data-tm'), x.getAttribute('data-key')); return; }
+    if ((x = e.target.closest('[data-qk]'))) {
+      document.querySelectorAll('[data-qk]').forEach(function (b) { b.setAttribute('aria-pressed', b === x); });
+      var sb = document.querySelector('[data-tm="query"]'); if (sb) sb.setAttribute('data-key', x.getAttribute('data-qk')); return;
+    }
+    if ((x = e.target.closest('[data-open-ch]'))) { openChapter(x.getAttribute('data-open-ch')); return; }
+    if ((x = e.target.closest('[data-answer]'))) {
+      var id = x.getAttribute('data-answer'), t = (document.getElementById('ans-' + id).value || '').trim();
+      if (!t) { UI.toast('Write the answer first.'); return; }
+      var q = RF.queries().filter(function (y) { return y.id === id; })[0]; RF.answer(id, t); UI.closeLayer(); moved(q && q.key, 'Answer sent to ' + (q ? q.by : 'assurance') + '.'); return;
+    }
+    if (e.target.closest('#generate')) {
+      var busy = RF.chapters().some(function (c) { var s = RF.rec(c.key).st; return s === 'submitted' || s === 'approved'; });
+      if (busy) { UI.openModal({ eyebrow: 'Generate again', title: 'Start a new draft?', sub: 'Chapter approvals so far are cleared and every chapter goes back to In progress. Your edits are kept.', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-regen>Generate again</button>' }); return; }
+      runGenerate(); return;
+    }
+    if (e.target.closest('[data-regen]')) { UI.closeLayer(); runGenerate(); return; }
+    /* Template */
+    if (!tplLocked()) {
+      if ((x = e.target.closest('[data-tpl]'))) { setStyle({ tpl: x.getAttribute('data-tpl') }, 'Template'); return; }
+      if ((x = e.target.closest('[data-cover]'))) { setStyle({ cover: x.getAttribute('data-cover') }, 'Cover'); return; }
+      if ((x = e.target.closest('[data-font]'))) { setStyle({ font: x.getAttribute('data-font') }, 'Font'); return; }
+      if ((x = e.target.closest('[data-pal]'))) { setStyle({ pal: x.getAttribute('data-pal') }, 'Colours'); return; }
+      if ((x = e.target.closest('[data-logo]'))) { setStyle({ logo: x.getAttribute('data-logo') === 'sample' ? { name: 'kestrel-logo.svg' } : null }, 'Logo'); return; }
+      if (e.target.closest('#tp-ok')) {
+        var s = RF.setStyle({ ok: true });
+        UI.log('Report', 'Chose the statement style', RF.pickOf(RF.TPLS, s.tpl).name + ' template · ' + RF.pickOf(RF.COVERS, s.cover).name + ' cover · ' + RF.pickOf(RF.FONTS, s.font).name + ' · ' + RF.pickOf(RF.PALS, s.pal).name + (s.logo ? ' · logo ' + s.logo.name : ''));
+        UI.toast('Style saved. It applies to the preview and the Word export.'); go(RF.generated() ? 'board' : 'gen'); return;
+      }
+    }
+    /* Exports */
+    if ((x = e.target.closest('[data-out-tab]'))) { outTab = x.getAttribute('data-out-tab'); renderPane(false); return; }
+    if ((x = e.target.closest('[data-out]'))) { if (!RF.mayExport()) { UI.toast('Export opens after the freeze.'); return; } openExport(x.getAttribute('data-out')); return; }
+    if ((x = e.target.closest('[data-produce]'))) {
+      var o = OUTS.filter(function (y) { return y.k === x.getAttribute('data-produce'); })[0], st = RF.style();
+      var f = 'Kestrel_' + o.name.replace(/\s+/g, '_') + '_FY2028.' + o.ext;
+      var rec = Store.get('exRecent', []); rec.unshift({ f: f, who: ME, at: RF.now(), tpl: o.k === 'stmt' ? RF.pickOf(RF.TPLS, st.tpl).name + ' style' : 'Frozen report' }); Store.set('exRecent', rec.slice(0, 4));
+      UI.log('Report', 'Exported ' + f, 'From the frozen report; all checks passed');
+      UI.closeLayer(); renderSteps(); renderPane(false); UI.toast(f + ' produced (prototype).');
+      return;
+    }
+    if ((x = e.target.closest('[data-tag-chg]'))) {
+      var tg = TAGS.filter(function (t) { return t.id === x.getAttribute('data-tag-chg'); })[0], cur = curEl(tg), opts = tg.alt.filter(function (a) { return a !== cur; });
+      UI.openModal({ eyebrow: 'Change a tagging decision · ' + tg.dp, title: tg.label, sub: 'Current: ' + cur,
+        body: (opts.length ? '<label class="label" for="tag-to">New element</label><select class="select" id="tag-to">' + opts.map(function (a) { return '<option>' + a + '</option>'; }).join('') + '</select>' : '<p class="muted">No other valid element for this datapoint.</p>') +
+          '<label class="label" for="tag-why" style="margin-top:10px">Rationale (required)</label><textarea class="input" id="tag-why" rows="3"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button>' + (opts.length ? '<button class="btn primary" type="button" data-tag-send="' + tg.id + '">Send to ' + esc(RF.finalApprover()) + '</button>' : '') });
+      return;
+    }
+    if ((x = e.target.closest('[data-tag-send]'))) {
+      var why = (document.getElementById('tag-why').value || '').trim(); if (!why) { UI.toast('Add a rationale first.'); return; }
+      var to = document.getElementById('tag-to').value, ts = tagState(), tid = x.getAttribute('data-tag-send'); ts[tid] = Object.assign(ts[tid] || {}, { pend: { to: to, why: why, by: ME, at: RF.now() } }); Store.set('tagState', ts);
+      UI.notify([RF.finalApprover()], 'Tagging change to approve: ' + esc(to), 'report.html#export');
+      UI.log('Report', 'Proposed a tagging change', to + ' · ' + why); UI.closeLayer(); renderTags(); UI.toast('Sent to ' + RF.finalApprover() + '.');
+      return;
+    }
+    if ((x = e.target.closest('[data-tag-ok]'))) {
+      var id2 = x.getAttribute('data-tag-ok'), s2 = tagState(), pd = s2[id2].pend, tg2 = TAGS.filter(function (t) { return t.id === id2; })[0], from = curEl(tg2);
+      s2[id2] = { el: pd.to, by: pd.by, at: RF.now() }; Store.set('tagState', s2);
+      var h = tagHist(); h.unshift({ dp: tg2.dp + ' ' + tg2.label, from: from, to: pd.to, why: pd.why, by: pd.by, appr: ME, at: RF.now() }); Store.set('tagHist', h);
+      UI.notify([pd.by], 'Your tagging change on ' + esc(tg2.dp) + ' was approved', 'report.html#export');
+      UI.log('Report', 'Approved a tagging change', tg2.dp + ': ' + from + ' → ' + pd.to); renderTags(); UI.toast('Tagging change approved.');
+      return;
+    }
+    if (e.target.closest('#tag-hist')) {
+      UI.openDrawer({ eyebrow: 'Read-only', title: 'Tagging history', sub: TAXO,
+        body: '<ul class="hist-l">' + tagHist().map(function (h) { return '<li><strong>' + esc(h.dp) + '</strong><span style="font-family:var(--mono);font-size:11.5px;overflow-wrap:anywhere">' + (h.from ? esc(h.from) + ' → ' : '') + esc(h.to) + '</span><span>' + esc(h.why) + '</span><span class="m">' + esc(h.by) + ' · approved by ' + esc(h.appr) + ' · ' + esc(h.at) + '</span></li>'; }).join('') + '</ul>', wide: true });
+      return;
+    }
+    if (e.target.closest('#tag-val')) {
+      var ok = tagsValid();
+      UI.openModal({ eyebrow: 'Validation · ' + TAXO, title: ok ? 'Tagged output passes validation' : 'Validation failed',
+        body: '<div class="list"><div class="list-item"><span class="ic-box ok">' + icon('check') + '</span><div class="grow"><strong>Every tagged value maps to a valid element</strong><p>312 of 312 datapoints</p></div></div><div class="list-item"><span class="ic-box ok">' + icon('check') + '</span><div class="grow"><strong>Taxonomy rules</strong><p>Types, units and periods match; 0 errors</p></div></div></div>',
+        foot: '<button class="btn" type="button" data-close>Close</button>' });
+      UI.log('Report', 'Validated the XBRL tagging', ok ? 'Passed' : 'Failed');
+      return;
+    }
+    if (e.target.closest('#claims-check')) {
+      var fl = claimList().filter(function (c) { return claimStatus(c)[0] !== 'ok'; });
+      Store.set('claimsChecked', { by: ME, at: RF.now() });
+      UI.log('Report', 'Checked the impact report claims', fl.length + ' flagged'); renderClaims(); return;
+    }
+    if ((x = e.target.closest('[data-claim-link]'))) {
+      var cid = x.getAttribute('data-claim-link');
+      UI.openModal({ eyebrow: 'Link a source datapoint', title: '“' + CLAIMS.filter(function (c) { return c.id === cid; })[0].text + '”',
+        body: '<div class="list">' + DPS.map(function (d) { return '<div class="list-item"><div class="grow">' + d[1] + '</div><button class="btn sm" type="button" data-claim-dp="' + cid + '|' + d[0] + '">Link</button></div>'; }).join('') + '</div><p class="muted" style="font-size:12.5px">A claim that cannot be linked should be reworded or removed.</p>' });
+      return;
+    }
+    if ((x = e.target.closest('[data-claim-dp]'))) {
+      var pr = x.getAttribute('data-claim-dp').split('|'); setClaim(pr[0], { dp: pr[1] });
+      UI.log('Report', 'Linked an impact report claim to ' + dpName(pr[1]), ''); UI.closeLayer(); renderClaims(); UI.toast('Linked. It now needs a review.');
+      return;
+    }
+    if ((x = e.target.closest('[data-claim-rev]'))) {
+      var c2 = claimList().filter(function (c) { return c.id === x.getAttribute('data-claim-rev'); })[0];
+      UI.openModal({ eyebrow: 'Green Claims Code review', title: '“' + c2.text + '”', sub: 'Source: ' + dpName(c2.dp),
+        body: '<div class="label">Outcome</div><div class="seg-t" role="group" id="rev-out">' + ['Substantiated', 'Needs rewording', 'Not substantiated'].map(function (o, i) { return '<button type="button" data-rev-o="' + o + '" aria-pressed="' + (i === 0) + '">' + o + '</button>'; }).join('') + '</div>' +
+          '<label class="label" for="rev-c" style="margin-top:10px">Comment</label><textarea class="input" id="rev-c" rows="3" placeholder="What you checked"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-rev-save="' + c2.id + '">Record review</button>' });
+      return;
+    }
+    if ((x = e.target.closest('[data-rev-o]'))) { document.querySelectorAll('[data-rev-o]').forEach(function (b) { b.setAttribute('aria-pressed', b === x); }); return; }
+    if ((x = e.target.closest('[data-rev-save]'))) {
+      var rid = x.getAttribute('data-rev-save'), on = document.querySelector('[data-rev-o][aria-pressed="true"]'), outc = on ? on.getAttribute('data-rev-o') : 'Substantiated', cm = document.getElementById('rev-c').value.trim();
+      setClaim(rid, { rev: { by: ME, at: D.TENANT.today, out: outc, c: cm } });
+      UI.log('Report', 'Recorded a Green Claims Code review', '“' + CLAIMS.filter(function (c) { return c.id === rid; })[0].text + '”: ' + outc); UI.closeLayer(); renderClaims(); UI.toast('Review recorded.');
+    }
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'logo-in' || !e.target.files || !e.target.files[0]) return;
+    var f = e.target.files[0];
+    if (f.size > 150000) { setStyle({ logo: { name: f.name } }, 'Logo'); UI.toast('Logo added. Large files are shown as a placeholder in the prototype.'); return; }
+    var rd = new FileReader(); rd.onload = function () { setStyle({ logo: { name: f.name, src: rd.result } }, 'Logo'); }; rd.readAsDataURL(f);
+  });
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h !== pane && visible().some(function (s) { return s.k === h; })) go(h); });
+
+  all();
+})();
+</script>
+</body>
+</html>

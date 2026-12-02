@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Double materiality (B) · Circolis</title>
+<!-- Design B: same logic and data as dma.html; styles in assets/ds-b.css (scoped to body.ds-b). A/B switch in the top bar. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  /* Double materiality (Step 2): Prepare · Assess · Review results · Approval, one screen each (30 Nov call with Flavia).
+     Page-level styles only. Method colours: pch = impact, mint = financial, lav = material, beige = not material.
+     Matrix colours (30 Nov): negative impacts red, positive impacts green; risks amber, opportunities blue; shape = IRO type. */
+  :root { --pch: #fbefea; --pch-line: #e9b9a8; --pch-ink: #7d2a12; --mint: #e8f5ee; --mint-line: #a9d6bd; --mint-ink: #1b5a3a;
+    --lav: #eff0fd; --lav-line: #b4b9ee; --lav-ink: #2d3787; --beige: #f2efe8; --beige-line: #d6d0c2; --beige-ink: #5a5446;
+    --c-neg: #c0392b; --c-pos: #2e8540; --c-risk: #c27c0e; --c-opp: #2c6aa8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --pch: #2e1f19; --pch-line: #6b3f2e; --pch-ink: #f3b49b; --mint: #16291f; --mint-line: #2f6146; --mint-ink: #9fdcb9;
+    --lav: #1d1f36; --lav-line: #474d8f; --lav-ink: #c3c8ff; --beige: #26241f; --beige-line: #4a463c; --beige-ink: #d8d1c0;
+    --c-neg: #f07a6c; --c-pos: #6cc76f; --c-risk: #f0b04a; --c-opp: #86b5e8; } }
+  :root[data-theme="dark"] {
+    --pch: #2e1f19; --pch-line: #6b3f2e; --pch-ink: #f3b49b; --mint: #16291f; --mint-line: #2f6146; --mint-ink: #9fdcb9;
+    --lav: #1d1f36; --lav-line: #474d8f; --lav-ink: #c3c8ff; --beige: #26241f; --beige-line: #4a463c; --beige-ink: #d8d1c0;
+    --c-neg: #f07a6c; --c-pos: #6cc76f; --c-risk: #f0b04a; --c-opp: #86b5e8; }
+
+  #stage { grid-template-columns: minmax(0, 1fr); }
+  #stage > * { min-width: 0; }
+  body[data-page="dma"] .page-foot .next.btn.primary { background: var(--surface); color: var(--ink-strong); border-color: var(--line-strong); box-shadow: none; }
+  .head-meta { gap: 6px 16px; margin-top: 6px; }
+  .dma-who { display: inline-flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .dma-who > span { display: inline-flex; align-items: center; gap: 6px; }
+  .dma-who b { color: var(--ink-strong); font-weight: 600; }
+  .dma-who .avatar.sm { width: 22px; height: 22px; font-size: 9.5px; }
+  .year-use { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .year-use strong { color: var(--ink-strong); font-weight: 600; }
+  .head-meta .btn.ghost { padding: 2px 6px; font-size: 12.5px; }
+  .tag { display: inline-flex; align-items: center; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 17px; padding: 0 7px; border-radius: 999px; white-space: nowrap; vertical-align: middle; }
+  .tag.soon { background: var(--lilac-soft); color: var(--lilac); }
+  .tag.prop { background: var(--amber-soft); color: var(--amber); }
+  .tag.tbc { background: var(--sky-soft); color: var(--sky); }
+  .tag.fut { background: var(--neutral-soft); color: var(--muted); }
+
+  /* Stepper */
+  #wiz .lbl { display: grid; min-width: 0; }
+  #wiz button[disabled] { cursor: default; opacity: .55; }
+  #wiz .done [aria-current] .n { color: #fff; }
+  #wiz .done button:not([aria-current]) { color: var(--ink-strong); }
+  .role-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; font-size: 12.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+  .role-line .ic { color: var(--muted); }
+  .role-line.bad { background: var(--bad-soft); border-color: transparent; }
+  .role-line.warn { background: var(--warn-soft); border-color: transparent; }
+  .role-line.info { background: var(--sky-soft); border-color: transparent; }
+  .role-line b { font-weight: 600; color: var(--ink-strong); }
+  .role-line q { font-style: italic; color: var(--ink-strong); }
+  .role-line q::before, .role-line q::after { content: '"'; }
+
+  /* Prepare: one decision per card */
+  .routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .route { display: flex; gap: 12px; align-items: center; text-align: left; font: inherit; color: inherit; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); cursor: pointer; transition: border-color .2s, background .2s, box-shadow .2s; }
+  .route[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+  .route[disabled] { cursor: not-allowed; background: var(--surface-2); border-style: dashed; }
+  .route[disabled] .ic-b { background: var(--neutral-soft); color: var(--muted); }
+  .route .ic-b { width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center; background: var(--sage-soft); color: var(--sage); }
+  .route strong { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-strong); }
+  .route small { display: block; font-size: 12px; color: var(--muted); }
+  .prep-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .dk { border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; display: grid; gap: 10px; align-content: start; background: var(--surface); transition: border-color .25s, background .25s; min-width: 0; }
+  .dk.todo { border-color: color-mix(in srgb, var(--amber) 40%, var(--line)); background: color-mix(in srgb, var(--amber-soft) 40%, var(--surface)); }
+  .dk-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-strong); }
+  .dk-h .k { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; background: var(--sage-soft); color: var(--sage); }
+  .dk-h .k .ic { width: 12px; height: 12px; }
+  .dk.todo .dk-h .k { background: var(--amber-soft); color: var(--amber); }
+  .dk-h .grow { display: flex; justify-content: flex-end; }
+  .dk-n { font-size: 11.5px; color: var(--muted); }
+  .dk .seg-t { justify-self: start; }
+  .big-n { font-size: 24px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .big-n small { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .thermo button { font-variant-numeric: tabular-nums; }
+  .thr-r { display: grid; grid-template-columns: 92px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink); }
+  .thr-r input[type="range"] { width: 100%; accent-color: var(--brand); margin: 0; }
+  .thr-r input[disabled] { opacity: .6; }
+  .thr-v { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-strong); text-align: right; }
+  .thr-v small { font-weight: 400; color: var(--muted); }
+  .cal-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; font-size: 12px; font-weight: 600; }
+  .cal-bar .c { background: var(--sage-soft); color: var(--sage); display: flex; align-items: center; padding: 0 10px; white-space: nowrap; transition: width .5s var(--ease); }
+  .cal-bar .s { background: var(--sky-soft); color: var(--sky); flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; white-space: nowrap; min-width: 0; }
+  .cal-bar.unset { border: 1.5px dashed var(--line-strong); justify-content: center; align-items: center; gap: 8px; color: var(--muted); font-weight: 500; background: var(--surface); }
+  .cal-bar.off { background: var(--neutral-soft); color: var(--muted); justify-content: center; align-items: center; font-weight: 500; }
+  .cal-stops { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .cal-stops button { font: inherit; font-size: 11.5px; padding: 5px 0; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; transition: all .15s; }
+  .cal-stops button:hover:not([disabled]) { border-color: var(--line-strong); color: var(--ink-strong); }
+  .cal-stops button[aria-pressed="true"] { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+  .cal-stops button[disabled] { cursor: default; opacity: .55; }
+  .app-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .app-chip { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--neutral-soft); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .app-chip b { color: var(--ink-strong); font-weight: 600; }
+  .app-chip.part { background: var(--beige); color: var(--beige-ink); }
+  .who-r { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+  .who-r .grow small { display: block; color: var(--muted); font-size: 11.5px; }
+  .who-r b { font-weight: 600; color: var(--ink-strong); }
+  .stage-foot { border-top: 1px solid var(--line); padding-top: 14px; }
+  .foot-hint { font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  /* Applicability drawer */
+  .app-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px 22px; }
+  .app-t { display: grid; gap: 4px; align-content: start; }
+  .app-th { font-size: 12.5px; font-weight: 600; color: var(--ink-strong); margin-bottom: 2px; }
+  .app-s { display: flex; align-items: baseline; gap: 7px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+  .app-s input { accent-color: var(--brand); margin: 0; transform: translateY(2px); }
+  .app-s.off { color: var(--muted); text-decoration: line-through; }
+  .app-why { font-size: 12.5px; padding: 6px 9px; margin: 0 0 4px 21px; width: calc(100% - 21px); }
+  .app-why.miss { border-color: var(--warn); background: var(--warn-soft); }
+
+  /* Assess */
+  .imp-bar { padding: 12px 16px; }
+  .imp-bar .ic-b { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--sage-soft); color: var(--sage); flex: none; }
+  .imp-bar strong { font-size: 13.5px; color: var(--ink-strong); display: block; }
+  .imp-bar small { font-size: 12px; color: var(--muted); display: block; }
+  .drop { padding: 20px 18px; cursor: pointer; }
+  .drop span { font-size: 12.5px; }
+  .as-h { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding: 16px 18px 4px; }
+  .as-h h2 { font-size: 17px; }
+  .as-meters { display: flex; gap: 18px; flex-wrap: wrap; }
+  .meter { display: grid; gap: 4px; min-width: 150px; font-size: 12px; color: var(--muted); }
+  .meter b { color: var(--ink-strong); font-weight: 600; }
+  .meter .bar { height: 6px; border-radius: 999px; background: var(--neutral-soft); overflow: hidden; }
+  .meter .bar > span { display: block; height: 100%; border-radius: inherit; background: var(--sage); }
+  .meter.part .bar > span { background: var(--amber); }
+  .as-tabs { padding: 0 18px; }
+  .as-tabs .dotw { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); display: inline-block; }
+  .nm-strip { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; padding: 10px 18px; background: var(--beige); border-bottom: 1px solid var(--line); font-size: 12px; color: var(--beige-ink); }
+  .nm-strip .label { color: var(--beige-ink); margin-right: 4px; }
+  .nm-chip { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--beige-line); background: var(--surface); color: var(--ink-strong); cursor: pointer; }
+  .nm-chip .ic { width: 13px; height: 13px; color: var(--sage); }
+  .nm-chip.miss { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .as-wrap { max-height: 48vh; overflow: auto; }
+  .as-wrap thead th { position: sticky; top: 0; z-index: 1; }
+  .as-tbl td { vertical-align: top; }
+  .as-tbl td.d { white-space: normal; min-width: 240px; width: 34%; }
+  .as-tbl td:last-child { min-width: 230px; }
+  .iro-id { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .iro-d { font-size: 13px; color: var(--ink-strong); line-height: 1.45; }
+  .ty { display: flex; gap: 7px; align-items: flex-start; white-space: nowrap; }
+  .ty .lg { margin: 3px 0 0; }
+  .ty b { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-strong); }
+  .ty small { display: block; font-size: 11.5px; color: var(--muted); }
+  .ev-file { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-strong); max-width: 220px; }
+  .ev-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .why { font-size: 12.5px; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 340px; white-space: normal; }
+  .cell-b { display: flex; align-items: flex-start; gap: 4px; }
+  .mini { padding: 0 4px !important; min-height: 0; }
+  .as-foot { padding: 12px 18px; border-top: 1px solid var(--line); }
+
+  /* Results */
+  .res-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px 20px; flex-wrap: wrap; padding: 16px 18px 12px; }
+  .res-stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 6px; }
+  .res-stats > div { display: grid; gap: 0; }
+  .res-stats b { font-size: 22px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .res-stats b small { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .res-stats > div > span { font-size: 12px; color: var(--muted); }
+  .res-flags { padding: 0 18px 12px; display: grid; gap: 8px; }
+  .res-flags .banner { padding: 10px 14px; }
+  .res-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  .res-foot { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); gap: 6px 12px; }
+  .rk-wrap { max-height: 54vh; overflow: auto; }
+  .rk thead th { position: sticky; top: 0; z-index: 1; }
+  .rk td { vertical-align: top; }
+  .rk td.d { white-space: normal; min-width: 340px; width: 40%; }
+  .rk .iro-d { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rk td { padding-top: 9px; padding-bottom: 9px; }
+  .rk td.n { color: var(--muted); font-variant-numeric: tabular-nums; width: 1%; }
+  .tbl td.sc, .tbl th.sc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sort-b { font: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  .sort-b:hover { color: var(--ink-strong); }
+  th[aria-sort] .sort-b { color: var(--ink-strong); }
+  .sort-b .arr { font-size: 10px; opacity: .35; }
+  th[aria-sort] .sort-b .arr { opacity: 1; color: var(--brand); }
+  .scv { display: inline-block; min-width: 34px; text-align: center; padding: 1px 6px; border-radius: 6px; font-weight: 600; color: var(--ink-strong); }
+  .scv.m { background: var(--lav); color: var(--lav-ink); }
+  .rk tr.clickable { cursor: pointer; }
+
+  /* Matrix */
+  .lg { width: 13px; height: 13px; vertical-align: -2px; margin-right: 5px; overflow: visible; flex: none; }
+  .pt { stroke-width: 1.5; }
+  .pt.In { fill: var(--c-neg); stroke: var(--c-neg); }
+  .pt.Ip { fill: var(--c-pos); stroke: var(--c-pos); }
+  .pt.R { fill: var(--c-risk); stroke: var(--c-risk); }
+  .pt.O { fill: var(--c-opp); stroke: var(--c-opp); }
+  .pt.n { fill: var(--surface); }
+  .lg .thr-l { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 2; }
+  .chart .reg-m { fill: var(--lav); }
+  .chart .reg-n { fill: var(--beige); }
+  .chart .reg-t { font-size: 11px; font-weight: 600; }
+  .chart .reg-t.m { fill: var(--lav-ink); }
+  .chart .reg-t.n { fill: var(--beige-ink); }
+  .chart .hit { fill: transparent; }
+  .chart .ax-title { fill: var(--ink-strong); font-weight: 600; font-size: 11.5px; }
+  .chart .sel-ring { fill: none; stroke: var(--ink-strong); stroke-width: 1.5; }
+  .chart g[data-pt] { cursor: pointer; }
+  .chart g[data-pt]:focus { outline: none; }
+  .chart g[data-pt]:focus .pt, .chart g[data-pt]:hover .pt { stroke: var(--ink-strong); }
+  .chart g.in { transform-box: fill-box; transform-origin: center; animation: mx-in .9s var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms + 120ms); }
+  @media (prefers-reduced-motion: reduce) { .chart g.in, .cal-bar .c { animation: none !important; transition: none !important; } }
+  @keyframes mx-in { from { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.3); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+  .mx-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; padding: 16px 18px; align-items: start; }
+  #dma-matrix { max-width: 560px; width: 100%; justify-self: center; }
+  .mx-leg { justify-content: center; }
+  .mx-side { display: grid; gap: 12px; }
+  .mx-sel { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; }
+  .mx-sel h3 { font-size: 13.5px; display: flex; align-items: center; }
+  .mx-kv { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 4px 12px; margin: 0; font-size: 12.5px; }
+  .mx-kv dt { color: var(--muted); }
+  .mx-kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-strong); font-weight: 600; }
+  .mx-kv .sep { border-top: 1px solid var(--line); padding-top: 4px; }
+  .mx-hint { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 12px; padding: 14px; text-align: center; }
+  .mx-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mx-n > div { border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; }
+  .mx-n b { display: block; font-size: 20px; font-weight: 600; color: var(--ink-strong); line-height: 1.2; }
+  .mx-n span { font-size: 11.5px; color: var(--muted); }
+  .mx-n .m { background: var(--lav); border-color: var(--lav-line); }
+  .mx-n .m b, .mx-n .m span { color: var(--lav-ink); }
+  .exp-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Subtopics and disclosure requirements */
+  .sd { padding: 14px 18px 16px; display: grid; gap: 10px; }
+  .sd-box { border: 1px solid var(--lav-line); border-radius: 12px; overflow: hidden; }
+  .sd-h, .sd-r { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 18px; align-items: start; }
+  .sd-h { background: var(--lav); padding: 10px 16px; font-size: 12px; font-weight: 600; color: var(--lav-ink); letter-spacing: .04em; text-transform: uppercase; }
+  .sd-r { padding: 10px 16px; border-top: 1px solid var(--line); }
+  .sd-s { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-strong); }
+  .sd-s .mono { font-weight: 600; }
+  .sd-i, .sd-d { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sd-f { padding: 10px 16px; border-top: 1px solid var(--lav-line); background: var(--lav); font-size: 12.5px; color: var(--lav-ink); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .sd-f a { color: var(--lav-ink); text-decoration: underline; }
+  .cnt-split { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+  .cnt-split b { font-weight: 600; }
+  .sd-non { border: 1px solid var(--beige-line); border-radius: 12px; overflow: hidden; }
+  .sd-non > summary { cursor: pointer; padding: 10px 16px; background: var(--beige); color: var(--beige-ink); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; list-style: none; display: flex; gap: 8px; align-items: center; }
+  .sd-non > summary::-webkit-details-marker { display: none; }
+  .sd-non > summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 14px; }
+  .sd-non[open] > summary::before { transform: rotate(90deg); }
+  .sd-non .sd-r { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .sd-non .sd-s { font-weight: 500; color: var(--ink); }
+  .iro-chip { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-family: var(--mono); font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-strong); cursor: pointer; }
+  .iro-chip:hover { border-color: var(--brand); }
+  .iro-chip .lg { width: 10px; height: 10px; margin: 0; }
+
+  /* Approval */
+  .ap-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 16px; align-items: start; }
+  .frz-rib { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 10px; background: var(--ice-soft); color: var(--ice); font-size: 12.5px; font-weight: 600; }
+  .frz-rib .ic { width: 15px; height: 15px; }
+  .ap-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .ap-tile { border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; background: var(--surface); display: grid; gap: 2px; align-content: start; min-width: 0; }
+  .ap-tile b { font-size: 21px; font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .ap-tile b small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .ap-tile > span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ap-tile.sm b { font-size: 14px; line-height: 1.35; }
+  .ap-note { font-size: 12.5px; color: var(--muted); }
+  .ap-act { display: grid; gap: 12px; }
+  .ap-state { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ap-btns { display: grid; gap: 8px; }
+  .ap-btns .btn { justify-content: center; }
+  .blk { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: var(--warn-soft); font-size: 12.5px; color: var(--ink); }
+  .blk b { color: var(--warn); font-weight: 600; }
+  .blk ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; }
+  .tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .tl li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; position: relative; padding-bottom: 12px; font-size: 12.5px; }
+  .tl li::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 1.5px; background: var(--line); }
+  .tl li:last-child { padding-bottom: 0; }
+  .tl li:last-child::before { display: none; }
+  .tl .avatar.sm { width: 24px; height: 24px; font-size: 9.5px; }
+  .tl b { font-weight: 600; color: var(--ink-strong); }
+  .tl small { display: block; color: var(--muted); font-size: 11.5px; }
+  .tl q { display: block; font-style: italic; color: var(--ink); margin-top: 2px; }
+
+  /* Menus */
+  .menu { position: fixed; z-index: 70; width: 268px; max-width: calc(100vw - 32px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: grid; }
+  .menu button { display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; font-size: 13px; padding: 9px 10px; border: 0; background: none; border-radius: 8px; color: var(--ink-strong); cursor: pointer; }
+  .menu button:hover { background: var(--surface-2); }
+  .menu button .ic { color: var(--muted); }
+  .menu button.ai-item, .menu button.ai-item .ic { color: var(--ai-ink); }
+  .menu button .badge { margin-left: auto; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+  /* Method drawer: a light version of the client's DMA workflow */
+  .method { display: grid; gap: 0; font-size: 12.5px; }
+  .method b { font-weight: 600; color: var(--ink-strong); display: block; font-size: 13px; }
+  .method small { color: var(--muted); font-size: 12px; display: block; }
+  .m-top, .m-thr { justify-self: center; text-align: center; padding: 10px 18px; border-radius: 12px; width: min(460px, 100%); }
+  .m-top { background: var(--beige); border: 1px solid var(--beige-line); }
+  .m-thr { background: var(--lav); border: 1px solid var(--lav-line); }
+  .m-thr b, .m-thr small { color: var(--lav-ink); }
+  .m-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .m-col { border-radius: 12px; padding: 12px; display: grid; gap: 0; align-content: start; }
+  .m-col h4 { text-align: center; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .m-col.imp { background: var(--pch); border: 1px solid var(--pch-line); }
+  .m-col.imp h4 { color: var(--pch-ink); }
+  .m-col.fin { background: var(--mint); border: 1px solid var(--mint-line); }
+  .m-col.fin h4 { color: var(--mint-ink); }
+  .m-box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; text-align: center; }
+  .m-arr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; height: 22px; }
+  .m-arr span, .m-col .m-a { position: relative; justify-self: center; width: 1.5px; height: 100%; background: var(--muted); opacity: .7; }
+  .m-arr span::after, .m-col .m-a::after { content: ""; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%); border: 4px solid transparent; border-top: 5px solid var(--muted); border-bottom: 0; }
+  .m-col .m-a { height: 14px; margin: 3px 0 5px; }
+
+  /* Drawers */
+  .ver-year { display: grid; gap: 8px; }
+  .ver-prev { border: 1px solid var(--line); border-radius: 10px; }
+  .ver-prev > summary { cursor: pointer; padding: 10px 14px; font-size: 13px; font-weight: 600; color: var(--ink-strong); list-style: none; display: flex; gap: 8px; align-items: center; }
+  .ver-prev > summary::-webkit-details-marker { display: none; }
+  .ver-prev .tbl-wrap { border-top: 1px solid var(--line); }
+  .tbl td small { display: block; font-size: 11.5px; color: var(--muted); }
+  .tbl td.nowrap { white-space: nowrap; }
+  .tbl tr.hl-row td { background: var(--info-soft); }
+  .guide-t { margin-bottom: 20px; }
+  .guide-t h3 { font-size: 14px; margin-bottom: 4px; }
+  .guide-t p { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .guide-t td:first-child { white-space: nowrap; font-weight: 600; color: var(--ink-strong); width: 1%; }
+  .iro-full { font-size: 14px; color: var(--ink-strong); line-height: 1.6; }
+  .dr-h3 { font-size: 13.5px; margin: 18px 0 8px; }
+  .delta li { font-size: 13px; }
+  .ai-panel .ai-h .badge { margin-left: auto; }
+
+  @media (max-width: 1100px) { .prep-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ap-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 960px) { .mx-wrap { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .routes, .prep-grid, .m-cols, .m-arr { grid-template-columns: minmax(0, 1fr); }
+    .ap-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sd-h, .sd-r { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .res-h, .res-flags, .res-bar, .res-foot, .mx-wrap, .sd, .as-h, .as-tabs, .nm-strip, .as-foot { padding-left: 14px; padding-right: 14px; }
+  }
+</style>
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+</head>
+<body data-page="dma" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow"><span id="dma-step">Step 2 of 5</span> · <span id="dma-status" class="state k-none">Not started</span></div>
+          <h1>Double materiality</h1>
+          <p class="sub">Impacts, risks and opportunities (IROs) per ESRS subtopic decide the disclosure requirements to report.</p>
+          <div class="row head-meta"><span class="dma-who" id="dma-who"></span><span class="year-use" id="year-use"></span><button class="btn ghost sm" type="button" data-history>Version history</button></div>
+          <div data-reqs="FR-001,FR-002,TR-001,TR-002,TR-003"></div>
+        </div>
+      </div>
+
+      <ol class="stepper" id="wiz" aria-label="DMA steps"></ol>
+
+      <div id="stage" class="stack"></div>
+
+      <!-- Version register: shown in the "Version history" drawer. -->
+      <div id="versions" hidden></div>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/dma-data.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D, DMA = window.DMA;
+  var NEW = !!(UI.isNew && UI.isNew());
+  var BLANK = !!(UI.isBlank && UI.isBlank());   // blank start: no FY2028 DMA until the user loads one
+  var FY = NEW ? 'FY2029' : 'FY2028', YR = FY.slice(2);
+  var TODAY = D.TENANT.today;
+  function K(k) { return (NEW ? 'ny:dma' : 'dma') + k; }
+
+  /* ---------- Who is who (FFD v1.8): the DMA preparer and approver are set in Step 1 ---------- */
+  var SEC = UI.section('DMA') || {}, PREP = SEC.preparer || '', APPR = SEC.approver || '';
+  var ME = UI.me().name;
+  var IS_P = UI.can('dma.prepare'), IS_A = UI.can('dma.approve'), IS_AD = UI.can('section.unfreeze');
+  var SELF = !!PREP && PREP === APPR;                 // nobody approves their own work
+  function first(n) { return String(n || '').split(' ')[0]; }
+  function withRole(code) { return D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === code; }); }).map(function (p) { return p.name; }); }
+
+  /* The shared role-page list leaves the DMA out for administrators and assurance; they need it read-only
+     (the administrator to reopen a frozen DMA). Page-level fallback until assets/app.js ROLE_PAGES lists 'dma' for Ad and As. */
+  (function () {
+    if (UI.pageOk('dma') || !(UI.hasRole('Ad') || UI.can('read.all'))) return;
+    var g = document.getElementById('role-gate'); if (g) g.remove();
+    if (!document.getElementById('gate')) { document.body.classList.remove('gated'); document.querySelectorAll('main.page > .ny-hide').forEach(function (c) { c.classList.remove('ny-hide'); }); }
+  })();
+
+  /* ---------- State (per reporting year) ---------- */
+  var source = Store.get(K('Source'), null);          // 'upload' | 'reuse' | 'score' (legacy)
+  var settings = Object.assign({}, DMA.DEFAULTS, { method: 'upload' }, Store.get(K('Settings'), {}) || {});
+  settings.excluded = Object.assign({}, settings.excluded || {});
+  settings.groups = DMA.DEFAULTS.groups.slice();
+  delete settings.stkImp; delete settings.stkFin;      // named stakeholder groups: future phase (30 Nov call)
+  /* 30 Nov call: stakeholders involved (yes / none) and the company/stakeholder weighting are captured in Prepare,
+     never assumed. A DMA already loaded (the example data) carries the values its preparer set. */
+  if (settings.stakeSet == null) {
+    if (source || (!BLANK && !NEW)) { settings.stakeSet = true; if (settings.stake !== false) { settings.stake = true; if (settings.calib == null) settings.calib = Math.round((1 - settings.weight) * 100); } }
+    else { settings.stakeSet = false; settings.stake = true; settings.calib = null; }
+  }
+  if (settings.calib != null) settings.weight = (100 - settings.calib) / 100;
+  var evid = Store.get(K('Evidence'), null);           // IRO id -> evidence file for the company score
+  if (evid === null) { evid = {}; if (source) DMA.IROS.forEach(function (i) { if (i.ev) evid[i.id] = i.ev; }); }
+  var iroWhy = Store.get(K('IroWhy'), {});             // IRO id -> rationale (default: the rationale in the file)
+  var edits = Store.get(K('Edits'), {});
+  var rationale = Store.get(K('Rationale'), {});       // topic code -> non-materiality rationale
+  var phase = Store.get(K('Phase'), NEW ? 'start' : 'setup');
+  if (phase === 'score') phase = source ? 'review' : 'load';
+  Store.get(K('Added'), []).forEach(function (i) { if (!DMA.IROS.some(function (x) { return x.id === i.id; })) DMA.IROS.push(i); });
+  if (Store.get(K('Submitted'), false) || Store.get(K('Approved'), false)) phase = 'review';
+
+  var view = 1;                 // stage on screen: 1 Prepare, 2 Assess, 3 Review results, 4 Approval
+  var resView = 'rank';         // results: 'rank' | 'mx' | 'dr'
+  var asTab = 'E';              // Assess tab: E | S | G
+  var rk = { by: 'final', dir: -1, t: '', mat: false };
+  var sel = null, mxAnim = true, justApproved = false, reup = false;
+  var run = null;               // upload check in progress: { file: 1 | 2, step: n }
+
+  function O() { return Object.assign({}, settings, { edits: edits }); }
+  function save() {
+    Store.set(K('Settings'), settings); Store.set(K('Edits'), edits); Store.set(K('Rationale'), rationale);
+    Store.set(K('Source'), source); Store.set(K('Phase'), phase);
+  }
+  function submitted() { return Store.get(K('Submitted'), false); }
+  function approved() { return Store.get(K('Approved'), false); }
+  function returned() { return Store.get(K('Returned'), null); }
+  function reopened() { return Store.get(K('Reopened'), null); }
+  function locked() { return submitted() || approved(); }
+  function canEdit() { return IS_P && !locked(); }
+  function trail() {
+    var t = Store.get(K('Trail'), null);
+    if (t) return t;
+    return approved() ? [{ t: '12 Feb 2029', who: PREP, what: 'Submitted for approval' }, { t: '14 Feb 2029', who: APPR, what: 'Approved and froze the DMA' }] : submitted() ? [{ t: TODAY, who: PREP, what: 'Submitted for approval' }] : [];
+  }
+  function addTrail(what, note) { var t = trail().slice(); t.push({ t: TODAY, who: ME, what: what, note: note || '' }); Store.set(K('Trail'), t); }
+  function stateKey() {
+    if (approved()) return 'frozen';
+    if (submitted()) return 'submitted';
+    if (returned()) return 'returned';
+    if (source || phase === 'load' || phase === 'review' || (!BLANK && !NEW)) return 'draft';
+    return 'none';
+  }
+  var STATE = { none: 'Not started', draft: 'In progress', submitted: 'Submitted', returned: 'Returned', frozen: 'Approved · frozen' };
+  function statePill(k) { return '<span class="state k-' + k + '">' + STATE[k] + '</span>'; }
+
+  function version() {
+    if (!NEW) return BLANK ? 'FY2028 v1' : source ? 'FY2028 v3' : 'FY2028 v2';
+    return source === 'reuse' ? 'FY2028 v3, reused' : 'FY2029 v1';
+  }
+  function rat(code) {
+    if (rationale[code]) return rationale[code];
+    if (DMA.RATIONALE[code]) return DMA.RATIONALE[code];
+    if (source === 'reuse' && DMA.CARRIED_RATIONALE[code]) return DMA.CARRIED_RATIONALE[code];
+    return '';
+  }
+  function whyOf(i) { return Object.prototype.hasOwnProperty.call(iroWhy, i.id) ? iroWhy[i.id] : (i.why || ''); }
+  function flags() {
+    var tps = DMA.topics(O()), mat = tps.filter(function (t) { return t.mat; });
+    var app = tps.filter(function (t) { return t.assessed > 0; });
+    return { missing: app.filter(function (t) { return !t.mat && !rat(t.code); }), all: mat.length === app.length, none: mat.length === 0 };
+  }
+  function calibOk() { return settings.stakeSet && (!settings.stake || settings.calib != null); }
+  function blockers() {
+    var f = flags(), b = [];
+    if (!calibOk()) b.push('Stakeholders and calibration are not set in Prepare');
+    if (f.missing.length) b.push(f.missing.length + ' non-material topic' + (f.missing.length === 1 ? '' : 's') + ' without a rationale (' + f.missing.map(function (t) { return t.code; }).join(', ') + ')');
+    if (f.all) b.push('Every topic is material: review the thresholds and scores');
+    if (f.none) b.push('No topic is material: review the thresholds and scores');
+    if (SELF) b.push(PREP + ' is both preparer and approver; set another approver in Step 1');
+    return b;
+  }
+
+  /* IRO type: "Impact" for positive or negative, actual or potential impacts; otherwise Risk or Opportunity (30 Nov). */
+  function tyName(i) { return i.t === 'I' ? 'Impact' : i.t === 'R' ? 'Risk' : 'Opportunity'; }
+  function tySub(i) { return i.t === 'I' ? (i.pn === '+' ? 'Positive' : 'Negative') + ', ' + (i.ap === 'A' ? 'actual' : 'potential') : ''; }
+  function tyCls(i) { return i.t === 'I' ? (i.pn === '+' ? 'Ip' : 'In') : i.t; }
+  function shape(i, mat, size) {
+    var c = 'pt ' + tyCls(i) + (mat === false ? ' n' : ''), z = size || 12, h = z / 2;
+    var g = i.t === 'R' ? '<path class="' + c + '" d="M' + h + ' 1 L' + (z - 1) + ' ' + (z - 1.5) + ' L1 ' + (z - 1.5) + ' Z"/>' : i.t === 'O' ? '<rect class="' + c + '" x="2" y="2" width="' + (z - 4) + '" height="' + (z - 4) + '"/>' : '<circle class="' + c + '" cx="' + h + '" cy="' + h + '" r="' + (h - 1.5) + '"/>';
+    return '<svg class="lg" viewBox="0 0 ' + z + ' ' + z + '" aria-hidden="true">' + g + '</svg>';
+  }
+  function tyCell(i, mat) { return '<div class="ty">' + shape(i, mat) + '<span><b>' + tyName(i) + '</b>' + (i.t === 'I' ? '<small>' + tySub(i) + '</small>' : '') + '</span></div>'; }
+  function dimName(s) { return s.dim === 'imp' ? 'Impact' : 'Financial'; }
+  function n1(v) { return v == null ? '<span class="muted">—</span>' : v.toFixed(1); }
+  function lkName(v) { return v < 0.3 ? 'Remote' : v < 0.5 ? 'Unlikely' : v < 0.7 ? 'Possible' : v < 0.9 ? 'Likely' : 'Virtually certain'; }
+  function calLine() { return !settings.stakeSet ? 'Not set' : !settings.stake ? 'Company only (no stakeholders)' : settings.calib == null ? 'Not set' : 'Company ' + settings.calib + '% · stakeholders ' + (100 - settings.calib) + '%'; }
+  /* Disclosure requirement counts split by ESRS 2, Environment, Social and Governance (never one big total). */
+  function drSplit(u) {
+    var of = {}; D.STDS.forEach(function (st) { st.drs.forEach(function (d) { of[d[0]] = st.code; }); });
+    var n = { 'ESRS 2': 0, E: 0, S: 0, G: 0 };
+    u.drs.forEach(function (c) { var t = of[c] || ''; n[t === 'ESRS 2' ? 'ESRS 2' : t.charAt(0)]++; });
+    return '<span class="cnt-split"><span>ESRS 2 <b>' + n['ESRS 2'] + '</b></span><span>E <b>' + n.E + '</b></span><span>S <b>' + n.S + '</b></span><span>G <b>' + n.G + '</b></span><span>' + UI.fmt(u.dps) + ' datapoints</span></span>';
+  }
+
+  /* ---------- Header, stepper ---------- */
+  function workStage() { if (locked()) return 4; if (phase === 'start' || phase === 'setup') return 1; if (phase === 'load') return 2; return 3; }
+  function maxStage() { if (source) return 4; return IS_P && phase === 'load' ? 2 : 1; }
+  function initialView() {
+    var h = (location.hash || '').slice(1), hs = h.split(':');
+    if (hs[0] === 'matrix' && hs[1]) { h = 'matrix'; sel = hs[1]; }   // deep link to a point: #matrix:E1.1-01
+    var map = { prepare: 1, assess: 2, results: 3, ranking: 3, matrix: 3, drs: 3, approval: 4 };
+    if (map[h] && map[h] <= maxStage()) { if (h === 'matrix') resView = 'mx'; if (h === 'drs') resView = 'dr'; return map[h]; }
+    if (IS_P) return workStage();
+    if (approved() || submitted()) return (IS_A || IS_AD) ? 4 : 3;
+    return source ? 3 : 1;
+  }
+  function renderHead() {
+    var me = D.STEPS.filter(function (x) { return x.key === 'dma'; })[0];
+    if (me) document.getElementById('dma-step').textContent = 'Step ' + me.n + ' of ' + D.STEPS.length;
+    var st = document.getElementById('dma-status'), k = stateKey();
+    st.className = 'state k-' + k; st.textContent = STATE[k];
+    document.getElementById('dma-who').innerHTML = '<span>' + UI.avatar(PREP || '?', 'sm') + 'Prepares <b>' + esc(PREP || 'not set') + '</b></span><span>' + UI.avatar(APPR || '?', 'sm') + 'Approves <b>' + esc(APPR || 'not set') + '</b></span>';
+    var use = (NEW || BLANK) && !source ? 'no DMA yet' : 'DMA ' + version() + (approved() ? ', approved' : !NEW && !source ? ', draft' : '');
+    document.getElementById('year-use').innerHTML = icon('cal', 'sm') + 'Reporting year ' + YR + ' uses <strong>' + use + '</strong>';
+    var cur = workStage(), mx = maxStage();
+    var labels = [['Prepare', 'Scale, thresholds, weighting'], ['Assess', 'Upload, evidence, rationale'], ['Review results', 'Ranking and matrix'], ['Approval', APPR ? first(APPR) + ' approves' : 'Approver']];
+    document.getElementById('wiz').innerHTML = labels.map(function (l, i) {
+      var n = i + 1, done = (n < cur && source) || (n === 4 && approved()) || (n === 1 && cur > 1);
+      return '<li class="' + (done ? 'done' : '') + '"><button type="button" data-stage="' + n + '"' + (n === view ? ' aria-current="step"' : '') + (n > mx ? ' disabled' : '') + '><span class="n">' + (done ? icon('check', 'sm') : n) + '</span><span class="lbl">' + l[0] + '<small>' + l[1] + '</small></span></button></li>';
+    }).join('');
+  }
+  /* One line under the stepper: what this person can do here, or what happened. */
+  function roleLine() {
+    var r = returned(), ro = reopened(), out = '';
+    if (SELF) out += '<div class="role-line warn">' + icon('alert', 'sm') + '<span><b>' + esc(PREP) + '</b> is both preparer and approver of the DMA. Nobody approves their own work: set another approver in Step 1.</span><a class="btn sm" href="company.html">Step 1</a></div>';
+    if (r && !submitted() && !approved()) out += '<div class="role-line bad">' + icon('back', 'sm') + '<span>Returned by <b>' + esc(r.by) + '</b> on ' + esc(r.at) + ': <q>' + esc(r.note) + '</q></span></div>';
+    if (ro && !approved()) out += '<div class="role-line info">' + icon('refresh', 'sm') + '<span>Reopened by <b>' + esc(ro.by) + '</b> on ' + esc(ro.at) + ': <q>' + esc(ro.reason) + '</q> · ' + esc(APPR) + ' approves again.</span></div>';
+    if (IS_P) return out;
+    var who = 'Prepared by <b>' + esc(PREP) + '</b> · approved by <b>' + esc(APPR) + '</b>.';
+    if (IS_A) out += '<div class="role-line">' + UI.roleChip('Ap', ['DMA'], true) + '<span>' + (submitted() && !approved() ? 'Submitted by <b>' + esc(PREP) + '</b>. Approve it or send it back.' : approved() ? 'You approved and froze this DMA.' : 'Read-only until <b>' + esc(PREP) + '</b> submits it. You are notified.') + '</span></div>';
+    else if (IS_AD) out += '<div class="role-line">' + UI.roleChip('Ad', null, true) + '<span>Read-only: administrators do not enter or approve data. ' + who + (approved() ? ' You can reopen the frozen DMA, with a reason.' : '') + '</span></div>';
+    else out += '<div class="role-line">' + icon('eye', 'sm') + '<span>Read-only. ' + who + '</span></div>';
+    return out;
+  }
+
+  /* ---------- Version register ---------- */
+  function renderVersions() {
+    var st = approved() ? '<span class="state k-frozen">Approved · frozen</span>' : submitted() ? '<span class="state k-submitted">Submitted</span>' : '<span class="state k-draft">In progress</span>';
+    var thr = settings.thrImp + ' / ' + settings.thrFin, appr = approved() ? esc(APPR) + ', ' + TODAY : '—';
+    var file = function (n) { return '<button class="btn ghost sm" type="button" data-toast="' + n + ' downloaded: the original file, kept as evidence (prototype)." style="padding:0 4px">File</button>'; };
+    var locked2 = '<span class="state k-frozen">Frozen</span>', repl = '<span class="badge plain">Replaced, read-only</span>';
+    var cur = [], prev = [];
+    if (NEW) {
+      if (source === 'upload' || source === 'score') cur.push(['FY2029 v1', st, thr, appr, file(fileName(2))]);
+      if (source === 'reuse') cur.push(['FY2028 v3<small>Reused: used by FY2028, FY2029</small>', st, '2.5 / 2.5', 'Daniel Moore, 12 Feb 2029' + (approved() ? '<small>For 2029: ' + appr + '</small>' : ''), '']);
+      prev.push(['FY2028 v3', locked2, '2.5 / 2.5', 'Daniel Moore, 12 Feb 2029', '']);
+    } else if (BLANK) {
+      if (source) cur.push(['FY2028 v1', st, thr, appr, file(fileName(2))]);
+    } else {
+      if (source) cur.push(['FY2028 v3', st, thr, appr, file(fileName(2))]);
+      cur.push(['FY2028 v2', source ? repl : '<span class="state k-draft">In progress</span>', '2.5 / 2.5', '—', file('Kestrel_DMA_FY2028_v2.xlsx')]);
+      cur.push(['FY2028 v1', repl, '2.5 / 2.5', '—', '']);
+    }
+    prev.push(['FY2027 v1', locked2, '2.5 / 2.5', 'Daniel Moore, 21 Jan 2028', '<button class="btn ghost sm" type="button" data-ver="FY2027" style="padding:0 4px">View</button>']);
+    var tbl = function (rows) { return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Status</th><th>Thresholds</th><th>Approved</th><th></th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td class="mono nowrap">' + r[0] + '</td><td>' + r[1] + '</td><td class="nowrap">' + r[2] + '</td><td>' + r[3] + '</td><td class="nowrap">' + r[4] + '</td></tr>'; }).join('') + '</tbody></table></div>'; };
+    document.getElementById('versions').innerHTML = '<div class="ver-year"><div class="label">Reporting year ' + YR + '</div>' + (cur.length ? tbl(cur) : '<p class="muted" style="font-size:13px">No version yet. The first upload becomes ' + FY + ' v1.</p>') + '</div>' +
+      '<details class="ver-prev"><summary>Previous years <span class="muted">' + prev.map(function (r) { return r[0]; }).join(', ') + '</span></summary>' + tbl(prev) + '</details>';
+  }
+  function openVersions() {
+    UI.openDrawer({ eyebrow: 'Double materiality', title: 'Version history', wide: true, sub: 'Each upload is a new version of the reporting year; approved and replaced versions are read-only.', body: '<div class="stack" id="ver-tbl">' + document.getElementById('versions').innerHTML + '</div>' });
+  }
+  function openHistory() {
+    var P = DMA.PREV;
+    UI.openDrawer({
+      eyebrow: 'DMA ' + P.version + ' · read-only', title: 'Reporting year 2027', wide: true,
+      sub: 'Approved by ' + P.approved + '. Thresholds: impact ' + P.thrImp + ', financial ' + P.thrFin + '. ' + P.iros + ' IROs.',
+      body: '<div class="tbl-wrap"><table class="tbl" id="hist"><thead><tr><th>Subtopic</th><th class="sc">Impact</th><th class="sc">Financial</th><th>Result</th></tr></thead><tbody>' +
+        Object.keys(P.subs).map(function (c) { var v = P.subs[c], m = (v[0] != null && v[0] >= P.thrImp) || (v[1] != null && v[1] >= P.thrFin);
+          return '<tr><td><span class="mono">' + c + '</span> ' + DMA.sub(c).name + '</td><td class="sc">' + n1(v[0]) + '</td><td class="sc">' + n1(v[1]) + '</td><td>' + (m ? '<span class="badge ok">Material</span>' : '<span class="badge plain">Not material</span>') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>',
+      foot: '<button class="btn" type="button" data-toast="Kestrel_DMA_FY2027_v1.xlsx downloaded (prototype)." data-icon="download">Original file</button><button class="btn primary" type="button" data-close>Close</button>'
+    });
+  }
+  function prevSubs() {
+    if (!NEW) return DMA.PREV.subs;
+    var m = {}; DMA.subtopics(DMA.DEFAULTS).forEach(function (s) { m[s.code] = [s.imp ? s.imp.final : null, s.fin ? s.fin.final : null]; }); return m;
+  }
+  function openCompare() {
+    var pfy = NEW ? 'FY2028' : 'FY2027', rows = DMA.compare(O(), prevSubs(), [2.5, 2.5]), ch = rows.filter(function (r) { return r.change; }).length;
+    UI.openDrawer({
+      eyebrow: 'Double materiality · ' + pfy + ' compared with ' + FY, title: ch ? ch + ' subtopics changed' : 'No subtopic changed status', wide: true,
+      sub: 'Matched by subtopic and stable IRO ID. ' + pfy + ' is read-only.',
+      body: '<div class="tbl-wrap"><table class="tbl" id="cmp"><thead><tr><th>Subtopic</th><th class="sc">Impact ' + pfy.slice(2) + '</th><th class="sc">Impact ' + YR + '</th><th class="sc">Financial ' + pfy.slice(2) + '</th><th class="sc">Financial ' + YR + '</th><th>Change</th></tr></thead><tbody>' +
+        rows.map(function (r) { return '<tr' + (r.change ? ' class="hl-row"' : '') + '><td><span class="mono">' + r.code + '</span> ' + r.name + '</td><td class="sc">' + n1(r.prevImp) + '</td><td class="sc">' + n1(r.imp) + '</td><td class="sc">' + n1(r.prevFin) + '</td><td class="sc">' + n1(r.fin) + '</td><td>' + (r.change ? '<span class="badge info">' + r.change + '</span>' : '<span class="muted">—</span>') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>'
+    });
+  }
+
+  /* Thresholds: preview the effect before applying it (TR-001). */
+  var pendingDelta = '';
+  function openThr() {
+    UI.openModal({
+      eyebrow: 'Reporting year ' + YR + ' · scale 1 to ' + settings.scaleMax, title: 'Change the thresholds',
+      body: '<div class="form-grid"><div class="field"><label for="ch-ti">Impact materiality</label><input class="input" id="ch-ti" type="number" min="0" max="' + settings.scaleMax + '" step="0.1" value="' + settings.thrImp + '"></div><div class="field"><label for="ch-tf">Financial materiality</label><input class="input" id="ch-tf" type="number" min="0" max="' + settings.scaleMax + '" step="0.1" value="' + settings.thrFin + '"></div></div><div id="thr-delta" style="margin-top:12px"></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="thr-ok">Apply</button>'
+    });
+    thrDelta();
+  }
+  function thrDelta() {
+    var box = document.getElementById('thr-delta'); if (!box) return;
+    var ti = parseFloat(document.getElementById('ch-ti').value), tf = parseFloat(document.getElementById('ch-tf').value);
+    if (isNaN(ti) || isNaN(tf)) { box.innerHTML = ''; return; }
+    var o1 = O(), o2 = Object.assign({}, O(), { thrImp: ti, thrFin: tf });
+    var s1 = DMA.subtopics(o1), s2 = DMA.subtopics(o2), u1 = DMA.unlocked(o1), u2 = DMA.unlocked(o2);
+    var subs = s2.filter(function (x, k) { return x.mat !== s1[k].mat; });
+    var iros = DMA.applicableIros(o1).filter(function (i) { return DMA.score(i, o1).mat !== DMA.score(i, o2).mat; }).length;
+    pendingDelta = subs.length ? subs.map(function (x) { return x.code + (x.mat ? ' becomes material' : ' falls below the threshold'); }).join('; ') + '. Disclosure requirements ' + u1.drs.length + ' → ' + u2.drs.length : 'No change in materiality';
+    box.innerHTML = '<div class="label">Effect</div>' + (subs.length || iros ?
+      (subs.length ? '<ul class="delta" style="padding-left:18px;display:grid;gap:4px;margin:8px 0">' + subs.map(function (x) { return '<li><strong>' + x.code + ' ' + x.name + '</strong>: ' + (x.mat ? 'becomes material' : 'falls below the threshold') + '</li>'; }).join('') + '</ul>' : '') +
+      '<div class="trace"><div class="box"><div class="kv"><span>IROs changing result</span><span>' + iros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u1.drs.length + ' → ' + u2.drs.length + '</span></div><div class="kv"><span>Datapoints</span><span>' + UI.fmt(u1.dps) + ' → ' + UI.fmt(u2.dps) + '</span></div></div></div>'
+      : '<p class="muted" style="font-size:13px;margin-top:6px">No IRO changes result.</p>');
+  }
+  function aiSummary() {
+    var st = Store.get(K('Ai'), null), end = '</div>';
+    var h = '<div class="ai-panel" id="ai-sum"><div class="ai-h">' + icon('spark', 'sm') + 'Draft the IRO-1 description <span class="badge">Phase 2</span></div>';
+    if (!st) return h + '<p style="font-size:12.5px">Circolis AI drafts a description of these results for ESRS 2 IRO-1, citing the IROs and scores it uses. The approver accepts it before it is used.</p><div><button class="btn ai sm" type="button" id="ai-draft" data-can="dma.prepare">' + icon('spark', 'sm') + 'Draft a description</button></div>' + end;
+    var o = O(), mat = DMA.subtopics(o).filter(function (s) { return s.mat; });
+    var cite = function (s) { var b = (s.imp && s.matImp) ? s.imp : s.fin; return s.name.toLowerCase() + ' (' + b.iro.id + ', ' + b.final.toFixed(1) + ')'; };
+    var txt = 'For reporting year ' + YR + ', ' + esc(D.TENANT.short) + ' assessed ' + DMA.applicableIros(o).length + ' impacts, risks and opportunities across ' + DMA.subtopics(o).length + ' subtopics. ' + mat.length + ' subtopics are material: ' + mat.map(cite).join('; ') + '.';
+    return h + '<div><span class="ai-tag">' + icon('spark', 'sm') + 'AI-generated · cites ' + mat.length + ' IROs</span></div><p style="font-size:13px">' + txt + '</p>' +
+      (st === 'accepted' ? '<div><span class="badge ok" style="white-space:normal">Accepted by ' + esc(APPR) + ' for IRO-1</span></div>' : '<div class="row"><button class="btn sm" type="button" id="ai-discard" data-can="dma.prepare">Discard</button><button class="btn primary sm" type="button" id="ai-accept" data-can="dma.approve">Accept for IRO-1</button></div>') + end;
+  }
+  function openAi() { UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'IRO-1 description', sub: 'AI-generated text is labelled, cites its IROs and needs the approver’s acceptance.', body: aiSummary(), wide: true }); }
+  function redrawAi() { var b = document.getElementById('ai-sum'); if (b) { b.outerHTML = aiSummary(); UI.hydrate(document.querySelector('.drawer') || document); } }
+
+  /* ---------- Stage 1: Prepare (one decision per card) ---------- */
+  function renderStart() {
+    return '<section class="card rise"><div class="card-h"><div class="t"><h2>Reporting year 2029 has no DMA yet</h2><p>Reuse the 2028 assessment, or carry out a new one.</p></div></div>' +
+      '<div class="routes">' +
+        '<button class="route" type="button" data-reuse' + (IS_P ? '' : ' disabled') + '><span class="ic-b">' + icon('history') + '</span><span><strong>Reuse the 2028 DMA</strong><small>FY2028 v3, approved by Daniel Moore. All ' + DMA.IROS.length + ' IROs carried over for reassessment.</small></span></button>' +
+        '<button class="route" type="button" data-new29' + (IS_P ? '' : ' disabled') + '><span class="ic-b">' + icon('upload') + '</span><span><strong>Carry out a new assessment</strong><small>Same template and scoring guide; 2028 IROs matched by stable ID.</small></span></button>' +
+      '</div></section>';
+  }
+  function appChips() {
+    var ex = settings.excluded, has = function (c) { return Object.prototype.hasOwnProperty.call(ex, c); };
+    return DMA.TOPICS.map(function (t) { var all = DMA.SUBS.filter(function (x) { return x.topic === t.code; }), on = all.filter(function (x) { return !has(x.code); }).length; return '<span class="app-chip' + (on < all.length ? ' part' : '') + '" title="' + t.name + '"><b>' + t.code + '</b> ' + on + '/' + all.length + '</span>'; }).join('');
+  }
+  function appList(ro) {
+    var ex = settings.excluded, has = function (c) { return Object.prototype.hasOwnProperty.call(ex, c); };
+    return '<div class="app-list" id="app-list">' + DMA.TOPICS.map(function (t) {
+      return '<div class="app-t"><div class="app-th"><span class="mono">' + t.code + '</span> ' + t.name + '</div>' + DMA.SUBS.filter(function (x) { return x.topic === t.code; }).map(function (x) {
+        var off = has(x.code);
+        return '<label class="app-s' + (off ? ' off' : '') + '"><input type="checkbox" data-app="' + x.code + '"' + (off ? '' : ' checked') + (ro ? ' disabled' : '') + '><span><span class="mono">' + x.code + '</span> ' + esc(x.name) + '</span></label>' +
+          (off ? '<input class="input app-why' + (ex[x.code] ? '' : ' miss') + '" data-app-why="' + x.code + '" placeholder="Reason (required)" aria-label="Reason ' + x.code + ' is not applicable" value="' + esc(ex[x.code] || '') + '"' + (ro ? ' disabled' : '') + '>' : '');
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+  function appMissing() { var ex = settings.excluded; return Object.keys(ex).filter(function (c) { return !ex[c]; }); }
+  function openApp() {
+    var ro = !canEdit();
+    UI.openDrawer({ eyebrow: 'Prepare · reporting year ' + YR, title: 'Applicable subtopics', wide: true, sub: 'A subtopic marked not applicable carries no IROs and needs a reason. Optional evidence follows in a later phase.', body: '<div id="app-drawer">' + appList(ro) + '</div>', foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+  }
+  function prepCards(ro) {
+    var dis = ro ? ' disabled' : '', mx = settings.scaleMax, c = DMA.counts(O());
+    var k = function (n, done) { return '<span class="k">' + (done ? icon('check', 'sm') : n) + '</span>'; };
+    var scales = [3, 4, 5, 10];
+    var scale = '<div class="dk" id="dk-scale"><div class="dk-h">' + k(1, true) + 'Scoring scale</div>' +
+      '<div class="thermo" style="--n:4" role="group" aria-label="Scoring scale">' + scales.map(function (s, i) { var on = s <= mx; return '<button type="button" data-scale="' + s + '" class="' + (on ? 'fill' : '') + '" style="--k:' + (0.35 + i * 0.22) + '" aria-pressed="' + (s === mx) + '"' + dis + '>1–' + s + '</button>'; }).join('') + '</div>' +
+      '<div class="thermo-l"><span>Fewer levels</span><span>More levels</span></div>' +
+      '<div class="row" style="gap:8px"><span class="dk-n">Impact severity</span><div class="seg-t" role="group" aria-label="Impact severity">' + [['avg', 'Average'], ['max', 'Highest']].map(function (x) { return '<button type="button" data-sev="' + x[0] + '" aria-pressed="' + (settings.sevRule === x[0]) + '"' + dis + '>' + x[1] + '</button>'; }).join('') + '</div></div></div>';
+    var thrRow = function (key, label) { return '<div class="thr-r"><span>' + label + '</span><input type="range" min="0" max="' + mx + '" step="0.1" value="' + settings[key] + '" data-thr-r="' + key + '" aria-label="' + label + ' threshold"' + dis + '><span class="thr-v" id="v-' + key + '">' + settings[key].toFixed(1) + '<small> /' + mx + '</small></span></div>'; };
+    var thr = '<div class="dk" id="dk-thr"><div class="dk-h">' + k(2, true) + 'Thresholds<span class="grow"><span class="tag tbc" title="The scoring formula and its thresholds are settled with Howden on Wednesday 2 December">To confirm 2 Dec</span></span></div>' +
+      thrRow('thrImp', 'Impact') + thrRow('thrFin', 'Financial') + '<span class="dk-n">On the 1–' + mx + ' scale. An IRO at or above its threshold is material.</span></div>';
+    var app = '<div class="dk" id="dk-app"><div class="dk-h">' + k(3, !appMissing().length) + 'Applicable subtopics<span class="grow"><button class="btn ghost sm mini" type="button" data-app-open>' + (ro ? 'View' : 'Select') + '</button></span></div>' +
+      '<div class="big-n">' + c.subtopics + '<small>of ' + DMA.SUBS.length + '</small></div><div class="app-chips">' + appChips() + '</div></div>';
+    var stk = '<div class="dk' + (settings.stakeSet ? '' : ' todo') + '" id="dk-stk"><div class="dk-h">' + k(4, settings.stakeSet) + 'Stakeholders involved</div>' +
+      '<div class="seg-t" role="group" aria-label="Stakeholders involved">' + [[true, 'Yes'], [false, 'None']].map(function (x) { return '<button type="button" data-stake="' + x[0] + '" aria-pressed="' + (settings.stakeSet && settings.stake === x[0]) + '"' + dis + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="dk-n">' + (!settings.stakeSet ? 'Choose one.' : settings.stake ? 'One stakeholder score per IRO, beside the company score.' : 'Company scores only.') + '</span>' +
+      '<span class="dk-n">Named stakeholder groups <span class="tag fut">Future phase</span></span></div>';
+    var calSet = settings.stake && settings.calib != null, cal;
+    if (settings.stakeSet && !settings.stake) cal = '<div class="cal-bar off">Company 100% · no stakeholders</div>';
+    else if (!calSet) cal = '<div class="cal-bar unset">Not set<span class="badge warn">Required</span></div>';
+    else cal = '<div class="cal-bar"><span class="c" style="width:' + settings.calib + '%">Company ' + settings.calib + '%</span><span class="s">' + (100 - settings.calib) + '% Stakeholders</span></div>';
+    var calTodo = settings.stakeSet ? (settings.stake && settings.calib == null) : true;
+    var calib = '<div class="dk' + (calTodo ? ' todo' : '') + '" id="dk-cal"><div class="dk-h">' + k(5, !calTodo) + 'Calibration<span class="grow"><span class="dk-n">Company / stakeholders</span></span></div>' + cal +
+      '<div class="cal-stops" role="group" aria-label="Company and stakeholder weighting">' + [50, 60, 70, 80, 90].map(function (v) { return '<button type="button" data-calib="' + v + '" aria-pressed="' + (calSet && settings.calib === v) + '"' + (ro || !settings.stakeSet || !settings.stake ? ' disabled' : '') + '>' + v + '/' + (100 - v) + '</button>'; }).join('') + '</div>' +
+      '<span class="dk-n">' + (settings.stakeSet ? (settings.stake ? 'Combined score = company × company share + stakeholder × stakeholder share. No default.' : 'Not needed without stakeholders.') : 'Answer “Stakeholders involved” first.') + '</span></div>';
+    var who = '<div class="dk" id="dk-who"><div class="dk-h">' + k(icon('users', 'sm'), true).replace('<span class="k">' + icon('users', 'sm') + '</span>', '<span class="k">' + icon('users', 'sm') + '</span>') + 'Who signs off</div>' +
+      '<div class="who-r">' + UI.avatar(PREP || '?', 'sm') + '<span class="grow"><b>' + esc(PREP || 'Not set') + '</b><small>Preparer</small></span>' + UI.roleChip('P', null, true) + '</div>' +
+      '<div class="who-r">' + UI.avatar(APPR || '?', 'sm') + '<span class="grow"><b>' + esc(APPR || 'Not set') + '</b><small>Approver · approves and freezes</small></span>' + UI.roleChip('Ap', null, true) + '</div>' +
+      '<span class="dk-n">Set in Step 1 with the reporting calendar.</span></div>';
+    return scale + thr + app + stk + calib + who;
+  }
+  function prepFoot(ro) {
+    if (ro) return '<span class="foot-hint">' + icon('lock', 'sm') + (locked() ? 'Submitted settings are read-only.' : 'Read-only. ' + esc(PREP) + ' prepares the DMA.') + '</span><span></span>';
+    var left = [];
+    if (!settings.stakeSet) left.push('stakeholders and calibration');
+    if (settings.stakeSet && settings.stake && settings.calib == null) left.push('calibration');
+    if (appMissing().length) left.push('reasons for ' + appMissing().join(', '));
+    return (NEW ? '<button class="btn" type="button" data-back="start">' + icon('back', 'sm') + 'Back</button>' : '<span class="foot-hint">' + (left.length ? icon('alert', 'sm') + 'Still to set: ' + left.join(', ') : icon('check', 'sm') + 'All set') + '</span>') +
+      '<button class="btn primary" type="button" id="to-load"' + (left.length ? ' disabled' : '') + '>' + (source ? 'Save, back to results' : 'Continue to Assess') + icon('arrow', 'sm') + '</button>';
+  }
+  function renderPrepare() {
+    var ro = !canEdit();
+    return '<section class="card rise" id="prep"><div class="card-h"><div class="t"><h2>Prepare</h2><p>Written into the DMA template and its formulas.</p></div><button class="btn ghost sm" type="button" data-how>How it works</button></div>' +
+      '<div class="routes" role="group" aria-label="Route">' +
+        '<button class="route" type="button" aria-pressed="true"' + (ro ? ' disabled style="cursor:default;opacity:1;border-style:solid"' : '') + '><span class="ic-b">' + icon('upload') + '</span><span><strong>Upload the DMA template</strong><small>Fill in the Circolis template, then upload it in Assess.</small></span></button>' +
+        '<button class="route" type="button" disabled aria-pressed="false" title="Coming soon"><span class="ic-b">' + icon('grid') + '</span><span><strong>Do the DMA on screen <span class="tag soon">Coming soon</span></strong><small>Score each IRO in Circolis, stage by stage.</small></span></button>' +
+      '</div>' +
+      '<div class="prep-grid" id="prep-grid">' + prepCards(ro) + '</div>' +
+      '<div class="row between stage-foot" id="prep-foot">' + prepFoot(ro) + '</div></section>';
+  }
+  function drawPrep() {
+    var g = document.getElementById('prep-grid'), f = document.getElementById('prep-foot'), ro = !canEdit();
+    if (g) { g.innerHTML = prepCards(ro); UI.hydrate(g); }
+    if (f) { f.innerHTML = prepFoot(ro); UI.hydrate(f); }
+  }
+  function syncScale() { var mx = settings.scaleMax; ['thrImp', 'thrFin', 'thrAll'].forEach(function (k) { if (settings[k] > mx) settings[k] = mx; }); save(); }
+
+  /* ---------- Stage 2: Assess: upload, then evidence and rationale per IRO (30 Nov call) ---------- */
+  function steps() {
+    return [
+      ['Reading the file', 'Sheet “DMA Structure”: ' + DMA.IROS.length + ' IROs in 18 subtopics'],
+      ['Checking mandatory fields and ' + (settings.stake ? 'company and stakeholder scores' : 'company scores'), ''],
+      ['Matching topic and subtopic names to the ESRS list (AI)', ''],
+      ['Checking for duplicate IROs', '']
+    ];
+  }
+  function fileName(n) { return 'Kestrel_DMA_' + FY + (n === 2 ? '_corrected' : '') + '.xlsx'; }
+  function tplLine() { return 'thresholds ' + settings.thrImp + ' / ' + settings.thrFin + ' · scale 1 to ' + settings.scaleMax + ' · ' + calLine().toLowerCase(); }
+  function passed() { return !!run && run.file === 2 && run.step >= steps().length; }
+  function runHtml() {
+    if (!run) return '';
+    var errs = run.file === 1, S = steps();
+    var h = '<div class="card" style="background:var(--surface-2);box-shadow:none"><div class="label">' + esc(run.name) + '</div><ol class="run">' + S.map(function (s, k) {
+      var cls = k < run.step ? 'done' : (k === run.step ? 'doing' : '');
+      var note = k === 1 ? (errs ? '3 rows failed' : 'Scores present and in range for every IRO') : k === 2 ? (errs ? '35 names matched; 1 not recognised, closest match suggested' : 'All 36 names matched') : k === 3 ? (errs ? '1 duplicate' : 'No duplicates') : s[1];
+      return '<li class="' + cls + '"><span class="dot">' + (k < run.step ? icon('check', 'sm') : '') + '</span><div><strong>' + s[0] + '</strong>' + (k < run.step && note ? '<p>' + note + '</p>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+    if (run.step >= S.length) {
+      if (errs) {
+        h += '<div class="banner bad shake" id="xls-errors">' + icon('alert') + '<div class="grow"><strong>5 rows need correction. Nothing was saved.</strong><p>Correct them in the file and upload it again.</p></div><button class="btn sm" type="button" data-toast="Error report downloaded: ' + fileName(1).replace('.xlsx', '_errors.xlsx') + ' (prototype)." data-icon="download">Error report</button></div>' +
+          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">Row</th><th>Column</th><th>Problem</th></tr></thead><tbody>' +
+          '<tr><td class="n">9</td><td>IRO description</td><td>Missing.</td></tr>' +
+          '<tr><td class="n">12</td><td>Stakeholder score</td><td>Missing for a risk.</td></tr>' +
+          '<tr><td class="n">17</td><td>Likelihood</td><td>1.4 is outside 0.2 to 1.0.</td></tr>' +
+          '<tr><td class="n">21</td><td>Subtopic</td><td>“E1.4 Carbon removals” is not in the ESRS list. <span class="ai-tag">AI suggests</span> E1.1 Climate change mitigation.</td></tr>' +
+          '<tr><td class="n">24</td><td>IRO</td><td>Repeats row 23.</td></tr></tbody></table></div>' +
+          '<div class="row"><button class="btn primary" type="button" id="xls-fixed">' + icon('upload', 'sm') + 'Upload the corrected file</button></div>';
+      } else {
+        var cc = DMA.counts(O());
+        h += '<div class="banner ok pop">' + icon('check') + '<div class="grow"><strong>All checks passed</strong><p>' + cc.iros + ' IROs in ' + cc.subtopicsWithIros + ' subtopics. Next: evidence and rationale below.</p></div></div>';
+      }
+    }
+    return h + '</div>';
+  }
+  function uploadCard() {
+    return '<section class="card rise"><div class="card-h"><div class="t"><h2>Upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
+        '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button><a class="btn sm" href="assets/templates/Circolis_DMA_Template.xlsx" download="Circolis_DMA_Template.xlsx" data-tpl>' + icon('download', 'sm') + 'Template and example</a></div></div>' +
+      '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Drop the completed template (.xlsx)</strong><span>' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.xls" class="sr"></label>' +
+      '<div class="row between"><button class="btn sm" type="button" id="xls-sample">Use the sample file</button>' + (reup ? '<button class="btn ghost sm" type="button" id="reup-cancel">Cancel</button>' : '') + '</div>' +
+      '<div id="xls-run">' + runHtml() + '</div></section>';
+  }
+  function importedBar(ro) {
+    var fm = DMA.fileMeta(FY), cc = DMA.counts(O());
+    var what = source === 'reuse' ? 'Reused DMA FY2028 v3' : fileName(2);
+    return '<section class="card imp-bar rise"><div class="row between"><div class="row" style="flex-wrap:nowrap"><span class="ic-b">' + icon(source === 'reuse' ? 'history' : 'file') + '</span><span><strong>' + what + '</strong><small>DMA ' + version() + ' · ' + cc.iros + ' IROs · all checks passed' + (source === 'reuse' ? '' : ' · SHA-256 ' + fm.hash + '…') + '</small></span></div>' +
+      '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button>' + (ro ? '' : '<button class="btn sm" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a corrected file</button>') + '</div></div></section>';
+  }
+  function evIros() { return DMA.applicableIros(O()); }
+  function evName(i) { return i.ev || DMA.sub(i.sub).name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + YR + '.pdf'; }
+  function evMissing(list) { return (list || evIros()).filter(function (i) { return !evid[i.id]; }).length; }
+  function whyMissing(list) { return (list || evIros()).filter(function (i) { return !whyOf(i); }).length; }
+  function meter(label, n, of) { return '<div class="meter' + (n < of ? ' part' : '') + '"><span>' + label + ' <b>' + n + '</b> of ' + of + '</span><span class="bar"><span style="width:' + (of ? Math.round(n / of * 100) : 0) + '%"></span></span></div>'; }
+  /* Design B (3 Dec 2026): evidence and rationale as one ledger. No inner scroll; each row shows whether it is
+     complete; the rationale is typed in place and saved as you go; evidence is dropped on the row or browsed. */
+  function evDone(i) { return !!evid[i.id] && !!whyOf(i); }
+  function evCard(ro) {
+    var o = O(), all = evIros(), tps = DMA.topics(o), doneN = all.filter(evDone).length;
+    var seg = all.map(function (i) { var e = !!evid[i.id], w = !!whyOf(i); return '<i class="' + (e && w ? 'ok' : e || w ? 'part' : '') + '" title="' + i.id + '"></i>'; }).join('');
+    var tabs = [['E', 'Environment'], ['S', 'Social'], ['G', 'Governance']].map(function (t) {
+      var l = all.filter(function (i) { return i.sub.charAt(0) === t[0]; }), d = l.filter(evDone).length;
+      return '<button type="button" role="tab" data-astab="' + t[0] + '" aria-selected="' + (asTab === t[0]) + '">' + t[1] + ' <span class="evb-tn' + (d === l.length ? ' ok' : '') + '">' + d + '/' + l.length + '</span></button>';
+    }).join('');
+    var list = all.filter(function (i) { return i.sub.charAt(0) === asTab; });
+    var nm = tps.filter(function (t) { return t.code.charAt(0) === asTab && t.assessed > 0 && !t.mat; });
+    var strip = nm.length ? '<div class="evb-nm"><span>Not material, rationale needed</span>' + nm.map(function (t) { var r = rat(t.code); return '<button class="evb-nmc' + (r ? ' ok' : '') + '" type="button" data-rat="' + t.code + '" title="' + esc(r || 'Add the rationale') + '">' + (r ? icon('check', 'sm') : icon('plus', 'sm')) + '<b>' + t.code + '</b> ' + esc(t.name) + '</button>'; }).join('') + '</div>' : '';
+    var rows = list.map(function (i, k) {
+      var s = DMA.score(i, o), f = evid[i.id], w = whyOf(i), st = f && w ? 'ok' : f || w ? 'part' : 'none';
+      var ev = f ? '<span class="evb-file" title="' + esc(f) + '">' + icon('file', 'sm') + '<span>' + esc(f) + '</span>' + (ro ? '' : '<button type="button" data-ev-del="' + i.id + '" aria-label="Remove the file">' + icon('x', 'sm') + '</button>') + '</span>'
+        : (ro ? '<span class="evb-none">No file</span>' : '<button type="button" class="evb-drop" data-ev-att="' + i.id + '">' + icon('upload', 'sm') + '<span>Drop a file or <u>browse</u></span></button>');
+      var why = ro ? '<p class="evb-ro">' + (w ? esc(w) : '<span class="evb-none">No rationale</span>') + '</p>'
+        : '<textarea class="evb-why" rows="2" data-why-inline="' + i.id + '" placeholder="Why this score? Feeds ESRS 2 IRO-1" aria-label="Rationale for ' + i.id + '">' + esc(w) + '</textarea><span class="evb-saved" aria-live="polite"></span>';
+      return '<tr data-ev-row="' + i.id + '" class="evb-r st-' + st + '" style="--i:' + k + '">' +
+        '<td class="evb-st"><span class="evb-c" title="' + (st === 'ok' ? 'Complete' : st === 'part' ? (f ? 'Rationale missing' : 'Evidence missing') : 'Evidence and rationale missing') + '">' + (st === 'ok' ? icon('check', 'sm') : '') + '</span></td>' +
+        '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span></td>' +
+        '<td class="evb-ev" data-ev-target="' + (ro ? '' : i.id) + '">' + ev + '</td><td class="evb-wy">' + why + '</td></tr>';
+    }).join('');
+    var foot;
+    if (!source) foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn primary" type="button" id="xls-import">Import as ' + (NEW ? 'FY2029 v1' : BLANK ? 'FY2028 v1' : 'FY2028 v3') + icon('arrow', 'sm') + '</button>';
+    else foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn' + (IS_P && !locked() ? ' primary' : '') + '" type="button" data-stage="3">Review results' + icon('arrow', 'sm') + '</button>';
+    return '<section class="card pad-0 rise" id="ev-card"><div class="evb-h"><h2>Evidence and rationale</h2>' +
+        '<div class="evb-prog"><span><b id="evb-done">' + doneN + '</b> of ' + all.length + ' IROs complete</span><span class="evb-seg" id="evb-seg">' + seg + '</span></div>' +
+        (ro ? '' : '<div class="evb-act"><label class="btn sm" for="ev-files" id="ev-drop">' + icon('upload', 'sm') + 'Add several files<input id="ev-files" type="file" multiple class="sr"></label><button class="btn ghost sm" type="button" id="ev-sample">Use sample files</button></div>') + '</div>' +
+      '<div class="tabs as-tabs" role="tablist" aria-label="ESRS pillar">' + tabs + '</div>' + strip +
+      '<table class="tbl evb"><thead><tr><th class="evb-st"><span class="sr">Status</span></th><th>IRO</th><th>Evidence</th><th>Rationale</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="muted">No IROs in this pillar.</td></tr>') + '</tbody></table>' +
+      '<div class="row between as-foot">' + foot + '</div></section>';
+  }
+  /* Rationale typed in place: save while typing, update the row and the progress without redrawing (focus stays) */
+  var whyT = {};
+  function evMeta() {
+    var all = evIros(), d = document.getElementById('evb-done'), sg = document.getElementById('evb-seg');
+    if (d) d.textContent = all.filter(evDone).length;
+    if (sg) sg.innerHTML = all.map(function (i) { var e = !!evid[i.id], w = !!whyOf(i); return '<i class="' + (e && w ? 'ok' : e || w ? 'part' : '') + '" title="' + i.id + '"></i>'; }).join('');
+    document.querySelectorAll('#ev-card [data-astab]').forEach(function (b) { var p = b.getAttribute('data-astab'), l = all.filter(function (i) { return i.sub.charAt(0) === p; }), n = l.filter(evDone).length, t = b.querySelector('.evb-tn'); if (t) { t.textContent = n + '/' + l.length; t.classList.toggle('ok', n === l.length); } });
+  }
+  document.addEventListener('input', function (e) {
+    var ta = e.target.closest && e.target.closest('[data-why-inline]'); if (!ta) return;   /* height follows the text (CSS field-sizing) */
+    var id = ta.getAttribute('data-why-inline'), row = ta.closest('tr'), i = DMA.IROS.filter(function (x) { return x.id === id; })[0];
+    iroWhy[id] = ta.value; clearTimeout(whyT[id]);
+    whyT[id] = setTimeout(function () { Store.set(K('IroWhy'), iroWhy); var sv = row && row.querySelector('.evb-saved'); if (sv) { sv.textContent = 'Saved'; sv.classList.remove('on'); void sv.offsetWidth; sv.classList.add('on'); } }, 450);
+    if (row && i) { var st = evid[id] && whyOf(i) ? 'ok' : evid[id] || whyOf(i) ? 'part' : 'none'; row.className = 'evb-r st-' + st; var c = row.querySelector('.evb-c'); if (c) c.innerHTML = st === 'ok' ? icon('check', 'sm') : ''; }
+    evMeta();
+  });
+  document.addEventListener('focusout', function (e) {
+    var ta = e.target.closest && e.target.closest('[data-why-inline]'); if (!ta || ta.value === ta.defaultValue) return;
+    ta.defaultValue = ta.value; Store.set(K('IroWhy'), iroWhy);
+    UI.log('Materiality', 'Updated the rationale of IRO ' + ta.getAttribute('data-why-inline'), ta.value.slice(0, 80));
+  });
+  /* Drop a file on a row: it becomes that IRO's evidence */
+  document.addEventListener('dragover', function (e) { var c = e.target.closest && e.target.closest('[data-ev-target]'); if (c && c.getAttribute('data-ev-target')) { e.preventDefault(); c.classList.add('over'); } });
+  document.addEventListener('dragleave', function (e) { var c = e.target.closest && e.target.closest('[data-ev-target]'); if (c) c.classList.remove('over'); });
+  document.addEventListener('drop', function (e) {
+    var c = e.target.closest && e.target.closest('[data-ev-target]'), id = c && c.getAttribute('data-ev-target'); if (!id) return;
+    e.preventDefault(); c.classList.remove('over');
+    var fl = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0], i = DMA.IROS.filter(function (x) { return x.id === id; })[0];
+    evid[id] = fl ? fl.name : evName(i); saveEv(id); UI.log('Materiality', 'Attached evidence to IRO ' + id, evid[id]); UI.toast(evid[id] + ' attached to ' + id + '.');
+  });
+  function evCardOld(ro) {
+    var o = O(), all = evIros(), tps = DMA.topics(o);
+    var tabs = [['E', 'Environment'], ['S', 'Social'], ['G', 'Governance']].map(function (t) {
+      var l = all.filter(function (i) { return i.sub.charAt(0) === t[0]; }), nmMiss = tps.some(function (x) { return x.code.charAt(0) === t[0] && x.assessed > 0 && !x.mat && !rat(x.code); });
+      var warn = evMissing(l) || whyMissing(l) || nmMiss;
+      return '<button type="button" role="tab" data-astab="' + t[0] + '" aria-selected="' + (asTab === t[0]) + '">' + t[1] + ' <span class="badge plain">' + l.length + '</span>' + (warn ? '<span class="dotw" title="Something to complete"></span>' : '') + '</button>';
+    }).join('');
+    var list = all.filter(function (i) { return i.sub.charAt(0) === asTab; });
+    var nm = tps.filter(function (t) { return t.code.charAt(0) === asTab && t.assessed > 0 && !t.mat; });
+    var strip = nm.length ? '<div class="nm-strip"><span class="label">Not material · rationale</span>' + nm.map(function (t) { var r = rat(t.code); return '<button class="nm-chip' + (r ? '' : ' miss') + '" type="button" data-rat="' + t.code + '" title="' + esc(r || 'Rationale required') + '">' + (r ? icon('check', 'sm') : icon('alert', 'sm')) + t.code + ' ' + t.name + (r ? '' : ' · add') + '</button>'; }).join('') + '</div>' : '';
+    var rows = list.map(function (i, k) {
+      var s = DMA.score(i, o), f = evid[i.id], w = whyOf(i);
+      var ev = f ? '<span class="cell-b"><span class="ev-file">' + icon('file', 'sm') + '<span>' + esc(f) + '</span></span>' + (ro ? '' : '<button class="icon-btn" style="width:22px;height:22px;border:0" type="button" data-ev-del="' + i.id + '" aria-label="Remove the file">' + icon('x', 'sm') + '</button>') + '</span>'
+        : (ro ? '<span class="muted">—</span>' : '<button class="btn sm" type="button" data-ev-att="' + i.id + '">' + icon('upload', 'sm') + 'Attach</button>');
+      var why = w ? '<span class="cell-b"><span class="why" title="' + esc(w) + '">' + esc(w) + '</span>' + (ro ? '' : '<button class="icon-btn" style="width:24px;height:24px;border:0;flex:none" type="button" data-why="' + i.id + '" aria-label="Edit the rationale">' + icon('edit', 'sm') + '</button>') + '</span>'
+        : (ro ? '<span class="muted">—</span>' : '<button class="btn sm" type="button" data-why="' + i.id + '">' + icon('plus', 'sm') + 'Add</button>');
+      return '<tr data-ev-row="' + i.id + '" class="rise" style="--i:' + k + '"><td class="d"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span></td><td>' + tyCell(i, s.mat) + '</td><td class="sc">' + n1(s.company) + '</td><td>' + ev + '</td><td>' + why + '</td></tr>';
+    }).join('');
+    var foot;
+    if (!source) foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn primary" type="button" id="xls-import">Import as ' + (NEW ? 'FY2029 v1' : BLANK ? 'FY2028 v1' : 'FY2028 v3') + icon('arrow', 'sm') + '</button>';
+    else foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn' + (IS_P && !locked() ? ' primary' : '') + '" type="button" data-stage="3">Review results' + icon('arrow', 'sm') + '</button>';
+    return '<section class="card pad-0 rise" id="ev-card"><div class="as-h"><div><h2>Evidence and rationale</h2></div>' +
+        '<div class="as-meters">' + meter('Evidence', all.length - evMissing(all), all.length) + meter('Rationale', all.length - whyMissing(all), all.length) + '</div>' +
+        (ro ? '' : '<div class="row"><label class="btn sm" for="ev-files" id="ev-drop">' + icon('upload', 'sm') + 'Add several files<input id="ev-files" type="file" multiple class="sr"></label><button class="btn ghost sm" type="button" id="ev-sample">Use sample files</button></div>') + '</div>' +
+      '<div class="tabs as-tabs" role="tablist" aria-label="ESRS pillar">' + tabs + '</div>' + strip +
+      '<div class="as-wrap"><table class="tbl as-tbl"><thead><tr><th>IRO description</th><th>IRO type</th><th class="sc">Company score</th><th>Evidence</th><th>Rationale</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5" class="muted">No IROs in this pillar.</td></tr>') + '</tbody></table></div>' +
+      '<div class="row between as-foot">' + foot + '</div></section>';
+  }
+  function renderAssess() {
+    var ro = !canEdit(), h = '';
+    if (!source || reup) {
+      if (!IS_P) return '<section class="card empty-state rise"><span class="ic-box">' + icon('upload') + '</span><h2>No DMA uploaded yet</h2><p>' + esc(PREP) + ' uploads the completed template here.</p></section>';
+      h += uploadCard();
+    } else h += importedBar(ro);
+    if ((source && !reup) || passed()) h += evCard(ro || (reup && !passed()));
+    return h;
+  }
+  function drawEv(flashId) {
+    var c = document.getElementById('ev-card');
+    if (c) { var ro = !canEdit(); var tmp = document.createElement('div'); tmp.innerHTML = evCard(ro); var n = tmp.firstChild; n.classList.remove('rise'); n.querySelectorAll('tr.rise').forEach(function (r) { r.classList.remove('rise'); }); c.replaceWith(n); UI.hydrate(n); }
+    else if (passed()) { var st = document.getElementById('stage'); st.insertAdjacentHTML('beforeend', evCard(!canEdit())); UI.hydrate(st); }
+    if (flashId) { var r = document.querySelector('[data-ev-row="' + flashId + '"]'); if (r) r.classList.add('flash'); }
+  }
+  function saveEv(id) { Store.set(K('Evidence'), evid); drawEv(id); }
+  function matchEv() {
+    var n = 0; evIros().forEach(function (i) { if (i.ev && !evid[i.id]) { evid[i.id] = i.ev; n++; } });
+    saveEv(); UI.toast(n ? n + ' files matched to IROs by file name.' : 'No new file matched.');
+    if (n) UI.log('Materiality', 'Matched ' + n + ' evidence files to IROs by file name', 'DMA ' + version());
+  }
+  var timer = null;
+  function startRun(n, name) {
+    run = { file: n, step: 0, name: name || fileName(n) };
+    clearInterval(timer); drawRun();
+    timer = setInterval(function () { run.step++; drawRun(); if (run.step >= steps().length) clearInterval(timer); }, 450);
+  }
+  function drawRun() { var b = document.getElementById('xls-run'); if (b) { b.innerHTML = runHtml(); UI.hydrate(b); } if (passed()) drawEv(); }
+  function doImport() {
+    source = 'upload'; phase = 'review'; run = null; reup = false; save();
+    Store.set(K('Evidence'), evid); Store.set(K('Returned'), null);
+    UI.log('Materiality', 'Imported the DMA for reporting year ' + YR + ' as ' + version(), fileName(2) + ', SHA-256 ' + DMA.fileMeta(FY).hash + '…; ' + DMA.IROS.length + ' IROs; all checks passed; evidence ' + (evIros().length - evMissing()) + ' of ' + evIros().length + (NEW || BLANK ? '' : '; FY2028 v2 kept read-only'));
+    view = 3; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); UI.rebuild();
+    UI.toast('Imported as ' + version() + '. Review the results.');
+  }
+
+  /* ---------- Stage 3: Review results: a sortable IRO ranking, the matrix, subtopics and their DRs ---------- */
+  var VC = DMA.STAGES;
+  function rankRows() {
+    var o = O();
+    var rows = DMA.applicableIros(o).map(function (i) { return DMA.score(i, o); }).filter(function (s) { return (!rk.t || s.iro.t === rk.t) && (!rk.mat || s.mat); });
+    var num = function (v) { return v == null ? -1 : v; };
+    rows.sort(function (a, b) {
+      var d = rk.by === 'vc' ? (VC.indexOf(a.iro.vc) - VC.indexOf(b.iro.vc)) * -rk.dir : (num(a[rk.by]) - num(b[rk.by])) * rk.dir;
+      return d || (b.final - a.final) || (a.iro.id < b.iro.id ? -1 : 1);
+    });
+    return rows;
+  }
+  function th(key, label, cls) {
+    var on = rk.by === key, arr = on ? (key === 'vc' ? (rk.dir === -1 ? '↑' : '↓') : (rk.dir === -1 ? '↓' : '↑')) : '↕';
+    return '<th class="' + (cls || '') + '"' + (on ? ' aria-sort="' + (rk.dir === -1 && key !== 'vc' ? 'descending' : 'ascending') + '"' : '') + '><button class="sort-b" type="button" data-sort="' + key + '">' + label + '<span class="arr" aria-hidden="true">' + arr + '</span></button></th>';
+  }
+  function rankHtml() {
+    var o = O(), rows = rankRows(), st = o.stake;
+    var thr = function (s) { return s.dim === 'imp' ? o.thrImp : o.thrFin; };
+    var body = rows.map(function (s, k) {
+      var i = s.iro;
+      return '<tr class="clickable rise" style="--i:' + Math.min(k, 14) + '" data-iro="' + i.id + '" tabindex="0"><td class="n">' + (k + 1) + '</td><td class="d"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span></td><td>' + tyCell(i, s.mat) + '</td><td class="nowrap">' + i.vc + '</td>' +
+        '<td class="sc">' + n1(s.company) + '</td>' + (st ? '<td class="sc">' + n1(s.stake) + '</td>' : '') + '<td class="sc"><span class="scv' + (s.mat ? ' m' : '') + '" title="' + dimName(s) + ' threshold ' + thr(s) + '">' + s.final.toFixed(1) + '</span></td><td>' + (s.mat ? '<span class="badge ok">Material</span>' : '<span class="badge plain">Not material</span>') + '</td></tr>';
+    }).join('');
+    return '<div class="rk-wrap"><table class="tbl rk" id="rank"><thead><tr><th class="n">#</th><th>IRO description</th><th>IRO type</th>' + th('vc', 'Value chain') + th('company', 'Company', 'sc') + (st ? th('stake', 'Stakeholders', 'sc') : '') + th('final', st ? 'Combined' : 'Score', 'sc') + '<th>Result</th></tr></thead><tbody>' +
+      (body || '<tr><td colspan="8" class="muted">No IRO matches.</td></tr>') + '</tbody></table></div>';
+  }
+  /* One point per IRO: its own score on its dimension; on the other axis its subtopic's highest score. */
+  function points(o) {
+    var subs = {}; DMA.subtopics(o).forEach(function (x) { subs[x.code] = x; });
+    return DMA.applicableIros(o).map(function (i) {
+      var sc = DMA.score(i, o), sb = subs[i.sub];
+      return { id: i.id, t: i.t, s: sc, fx: sc.dim === 'fin' ? sc.final : (sb && sb.fin ? sb.fin.final : 0), iy: sc.dim === 'imp' ? sc.final : (sb && sb.imp ? sb.imp.final : 0) };
+    });
+  }
+  function matrix(pts, anim, noSel) {
+    var o = O();
+    var X0 = 48, X1 = 444, Y0 = 16, Y1 = 316;
+    function x(v) { return X0 + (Math.max(0, Math.min(5, v)) / 5) * (X1 - X0); }
+    function y(v) { return Y1 - (Math.max(0, Math.min(5, v)) / 5) * (Y1 - Y0); }
+    var s = '<rect class="reg-m" x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/>';
+    s += '<rect class="reg-n" x="' + X0 + '" y="' + y(o.thrImp) + '" width="' + (x(o.thrFin) - X0) + '" height="' + (Y1 - y(o.thrImp)) + '"/>';
+    for (var t = 0; t <= 5; t++) {
+      s += '<line class="grid-line" x1="' + x(t) + '" y1="' + Y0 + '" x2="' + x(t) + '" y2="' + Y1 + '" opacity=".6"/><line class="grid-line" x1="' + X0 + '" y1="' + y(t) + '" x2="' + X1 + '" y2="' + y(t) + '" opacity=".6"/>';
+      s += '<text x="' + x(t) + '" y="' + (Y1 + 15) + '" text-anchor="middle">' + t + '</text><text x="' + (X0 - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t + '</text>';
+    }
+    s += '<line class="thr" x1="' + x(o.thrFin) + '" y1="' + Y0 + '" x2="' + x(o.thrFin) + '" y2="' + Y1 + '"/><line class="thr" x1="' + X0 + '" y1="' + y(o.thrImp) + '" x2="' + X1 + '" y2="' + y(o.thrImp) + '"/>';
+    s += '<text class="reg-t m" x="' + (X1 - 8) + '" y="' + (Y0 + 16) + '" text-anchor="end">Material</text>';
+    if (x(o.thrFin) - X0 > 90 && Y1 - y(o.thrImp) > 30) s += '<text class="reg-t n" x="' + (x(o.thrFin) - 8) + '" y="' + (y(o.thrImp) + 16) + '" text-anchor="end">Not material</text>';
+    s += '<text class="ax-title" x="' + ((X0 + X1) / 2) + '" y="352" text-anchor="middle">Financial materiality →</text>';
+    s += '<text class="ax-title" x="14" y="' + ((Y0 + Y1) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + ((Y0 + Y1) / 2) + ')">Impact materiality →</text>';
+    var placed = [], OFF = [0, 11, -11, 22, -22, 33, -33, 44, -44, 55];
+    pts.slice().sort(function (a, b) { return b.s.final - a.s.final; }).forEach(function (p) {
+      var bx = x(p.fx), by = y(p.iy), cx = bx, cy = by, own = p.t === 'I' ? 'y' : 'x';
+      for (var k = 0; k < OFF.length; k++) {
+        var tx = Math.max(X0 + 7, Math.min(X1 - 7, own === 'y' ? bx + OFF[k] : bx)), ty = Math.max(Y0 + 7, Math.min(Y1 - 7, own === 'x' ? by + OFF[k] : by));
+        if (!placed.some(function (q) { return Math.hypot(q[0] - tx, q[1] - ty) < 10.5; })) { cx = tx; cy = ty; break; }
+      }
+      placed.push([cx, cy]); p.cx = cx; p.cy = cy;
+    });
+    pts.forEach(function (p, n) {
+      var i = p.s.iro, m = p.s.mat, c = 'pt ' + tyCls(i) + (m ? '' : ' n'), sh;
+      if (p.t === 'R') sh = '<path class="' + c + '" d="M' + p.cx + ' ' + (p.cy - 6.5) + ' L' + (p.cx + 6.2) + ' ' + (p.cy + 4.5) + ' L' + (p.cx - 6.2) + ' ' + (p.cy + 4.5) + ' Z"/>';
+      else if (p.t === 'O') sh = '<rect class="' + c + '" x="' + (p.cx - 4.6) + '" y="' + (p.cy - 4.6) + '" width="9.2" height="9.2"/>';
+      else sh = '<circle class="' + c + '" cx="' + p.cx + '" cy="' + p.cy + '" r="5"/>';
+      var st = anim ? ' class="in" style="--i:' + n + ';--dx:' + Math.round(X0 - p.cx) + 'px;--dy:' + Math.round(Y1 - p.cy) + 'px"' : '';
+      s += '<g data-pt="' + i.id + '" tabindex="0" role="button"' + st + ' aria-label="' + i.id + ', ' + tyName(i) + ', score ' + p.s.final.toFixed(1) + ', ' + (m ? 'material' : 'not material') + '">' +
+        (!noSel && sel === i.id ? '<circle class="sel-ring" cx="' + p.cx + '" cy="' + p.cy + '" r="10"/>' : '') + '<circle class="hit" cx="' + p.cx + '" cy="' + p.cy + '" r="9"/>' + sh +
+        '<title>' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '\n' + tyName(i) + (i.t === 'I' ? ' (' + tySub(i).toLowerCase() + ')' : '') + ': ' + p.s.final.toFixed(1) + (m ? ', material' : ', not material') + '</title></g>';
+    });
+    return s;
+  }
+  function legendHtml() {
+    var o = O();
+    return '<div class="legend mx-leg"><span>' + shape({ t: 'I', pn: '-' }) + 'Negative impact</span><span>' + shape({ t: 'I', pn: '+' }) + 'Positive impact</span><span>' + shape({ t: 'R' }) + 'Risk</span><span>' + shape({ t: 'O' }) + 'Opportunity</span><span>' + shape({ t: 'I', pn: '-' }, false) + 'Hollow: not material</span><span><svg class="lg" viewBox="0 0 14 12" aria-hidden="true"><line class="thr-l" x1="0" y1="6" x2="14" y2="6"/></svg>Thresholds ' + o.thrImp + ' / ' + o.thrFin + '</span></div>';
+  }
+  function selHtml(pts) {
+    var p = sel && pts.filter(function (q) { return q.id === sel; })[0];
+    if (!p) return '<p class="mx-hint">Select a point to see its scores.</p>';
+    var i = p.s.iro, o = O(), thr = p.s.dim === 'imp' ? o.thrImp : o.thrFin, dn = dimName(p.s);
+    return '<div class="mx-sel pop" id="mx-sel-box"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><div class="label">' + i.sub + ' ' + esc(DMA.sub(i.sub).name) + '</div><h3>' + shape(i, p.s.mat) + i.id + ' · ' + tyName(i) + '</h3></div><button class="icon-btn" style="width:28px;height:28px" type="button" data-unsel aria-label="Clear the selection">' + icon('x', 'sm') + '</button></div>' +
+      '<p class="iro-d" style="font-size:12.5px">' + esc(i.d) + '</p><dl class="mx-kv">' + (p.s.stake != null ? '<dt>' + dn + ' – company</dt><dd>' + p.s.company.toFixed(1) + '</dd><dt>' + dn + ' – stakeholders</dt><dd>' + p.s.stake.toFixed(1) + '</dd><dt>' + dn + ' – combined</dt><dd>' + p.s.final.toFixed(1) + '</dd>' : '<dt>' + dn + ' – company</dt><dd>' + p.s.final.toFixed(1) + '</dd>') +
+      '<dt class="sep">Threshold</dt><dd class="sep">' + thr + '</dd><dt>Result</dt><dd>' + (p.s.mat ? 'Material' : 'Not material') + '</dd></dl>' +
+      '<div><button class="btn sm" type="button" data-iro="' + i.id + '">Open the IRO</button></div></div>';
+  }
+  function matrixHtml() {
+    var o = O(), pts = points(o), m = pts.filter(function (p) { return p.s.mat; }).length;
+    var h = '<div class="mx-wrap"><div class="stack tight"><svg class="chart" id="dma-matrix" viewBox="0 0 460 360" role="img" aria-label="Materiality matrix: one point per IRO, financial materiality across, impact materiality up">' + matrix(pts, mxAnim) + '</svg>' + legendHtml() + '</div>' +
+      '<div class="mx-side"><div id="mx-sel">' + selHtml(pts) + '</div><div class="mx-n"><div class="m"><b data-count="' + m + '">' + m + '</b><span>Material IROs</span></div><div><b data-count="' + (pts.length - m) + '">' + (pts.length - m) + '</b><span>Not material</span></div></div>' +
+      '<div class="stack tight"><span class="label">Export the matrix</span><div class="exp-row"><button class="btn sm" type="button" data-export="png">' + icon('download', 'sm') + 'PNG</button><button class="btn sm" type="button" data-export="jpeg">JPEG</button><button class="btn sm" type="button" data-export="pdf">PDF</button></div></div></div></div>';
+    mxAnim = false;
+    return h;
+  }
+  function chip(r) { return '<button class="iro-chip" type="button" data-iro="' + r.iro.id + '" title="' + esc(tyName(r.iro) + ': ' + r.iro.d) + '">' + shape(r.iro, r.mat, 10) + r.iro.id + '</button>'; }
+  function drHtml() {
+    var o = O(), u = DMA.unlocked(o), subs = DMA.subtopics(o), mat = subs.filter(function (x) { return x.mat; }), non = subs.filter(function (x) { return !x.mat; });
+    return '<div class="sd"><div class="sd-box"><div class="sd-h"><span>Material subtopics · ' + mat.length + '</span><span>Disclosure requirements · ' + u.drs.length + '</span></div>' +
+      mat.map(function (x, k) {
+        return '<div class="sd-r rise" style="--i:' + k + '"><div class="sd-s"><span><span class="mono">' + x.code + '</span> ' + esc(x.name) + '</span><span class="sd-i">' + x.rows.map(chip).join('') + '</span></div>' +
+          '<div class="sd-d">' + (u.bySub[x.code] || []).map(function (c) { return '<span class="code" title="' + esc(u.name(c)) + '">' + c + '</span>'; }).join('') + '</div></div>';
+      }).join('') +
+      '<div class="sd-f">' + drSplit(u) + '<span>ESRS 2 is always reported.</span><a href="scope.html">Disclosures</a></div></div>' +
+      (non.length ? '<details class="sd-non"><summary>Non-material subtopics · ' + non.length + '</summary>' + non.map(function (x) {
+        return '<div class="sd-r"><div class="sd-s"><span><span class="mono">' + x.code + '</span> ' + esc(x.name) + '</span></div><div class="sd-i">' + x.rows.map(chip).join('') + '</div></div>';
+      }).join('') + '</details>' : '') + '</div>';
+  }
+  function menuHtml() {
+    var b = function (attrs, ic, label, cls) { return '<button type="button" role="menuitem" ' + attrs + (cls ? ' class="' + cls + '"' : '') + '>' + icon(ic, 'sm') + label + '</button>'; };
+    return '<div class="menu" id="more-menu" role="menu" hidden>' + b('data-how', 'info', 'How it works') + b('data-guide', 'book', 'Scoring guide') +
+        (canEdit() ? b('data-thr', 'edit', 'Change the thresholds') : '') + b('data-compare', 'history', 'Compare with ' + (NEW ? 'FY2028' : 'FY2027')) + b('data-history', 'layers', 'Version history') + '<hr>' +
+        b('data-ai', 'spark', 'Draft the IRO-1 description<span class="badge">Phase 2</span>', 'ai-item') + '</div>' +
+      '<div class="menu" id="exp-menu" role="menu" hidden>' + b('data-export="png"', 'download', 'Matrix as PNG') + b('data-export="jpeg"', 'download', 'Matrix as JPEG') + b('data-export="pdf"', 'download', 'Matrix as PDF') + '<hr>' + b('data-export="xls"', 'grid', 'IRO table to Excel') + '</div>';
+  }
+  function resBody() { return resView === 'mx' ? matrixHtml() : resView === 'dr' ? drHtml() : rankHtml(); }
+  function resTools() {
+    if (resView !== 'rank') return '';
+    return '<div class="row" style="gap:8px"><div class="seg-t" role="group" aria-label="IRO type">' + [['', 'All'], ['I', 'Impacts'], ['R', 'Risks'], ['O', 'Opportunities']].map(function (x) { return '<button type="button" data-rkt="' + x[0] + '" aria-pressed="' + (rk.t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<label class="switch" style="font-size:12.5px"><input type="checkbox" id="rk-mat"' + (rk.mat ? ' checked' : '') + '> Material only</label></div>';
+  }
+  function renderResults() {
+    var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), f = flags(), ro = !canEdit();
+    var h = '<section class="card pad-0 rise" id="res-card"><div class="res-h"><div><div class="label">Results · DMA ' + version() + (ro ? ' · read-only' : '') + '</div>' +
+        '<div class="res-stats"><div><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div><div><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div><div><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div><div><b style="font-size:15px;line-height:1.9">' + o.thrImp + ' / ' + o.thrFin + '</b><span>Thresholds</span></div><div><b style="font-size:15px;line-height:1.9">' + (settings.stake ? (settings.calib != null ? settings.calib + ' / ' + (100 - settings.calib) : '—') : 'Company only') + '</b><span>Calibration</span></div></div></div>' +
+        '<div class="row"><button class="btn" type="button" data-dmenu="exp-menu" aria-haspopup="true" aria-expanded="false">' + icon('download', 'sm') + 'Export</button><button class="btn" type="button" data-dmenu="more-menu" aria-haspopup="true" aria-expanded="false">More<span aria-hidden="true">▾</span></button></div></div>';
+    var fl = '';
+    if (IS_P && !locked()) {
+      if (f.missing.length) fl += '<div class="banner warn" id="flag-rat">' + icon('alert') + '<div class="grow"><strong>' + f.missing.length + ' non-material topic' + (f.missing.length === 1 ? '' : 's') + ' without a rationale</strong><p>' + f.missing.map(function (t) { return t.code + ' ' + t.name; }).join(', ') + '. Add it in Assess before submitting.</p></div><button class="btn sm" type="button" data-stage="2" data-astab-go="' + f.missing[0].code.charAt(0) + '">Go to Assess</button></div>';
+      if (f.all || f.none) fl += '<div class="banner bad" id="flag-all">' + icon('alert') + '<div class="grow"><strong>' + (f.all ? 'Every topic is material' : 'No topic is material') + '</strong><p>Review the thresholds and scores before submitting.</p></div><button class="btn sm" type="button" data-stage="1">Prepare</button></div>';
+    }
+    if (fl) h += '<div class="res-flags">' + fl + '</div>';
+    h += '<div class="res-bar"><div class="seg-t" role="tablist" aria-label="Results view">' + [['rank', 'IRO ranking'], ['mx', 'Matrix'], ['dr', 'Subtopics and disclosures']].map(function (x) { return '<button type="button" role="tab" data-resview="' + x[0] + '" aria-pressed="' + (resView === x[0]) + '" aria-selected="' + (resView === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div><div id="res-tools">' + resTools() + '</div></div>' +
+      '<div id="res-body">' + resBody() + '</div>' +
+      '<div class="row between res-foot"><span>' + icon('info', 'sm') + ' Each IRO is tested on its own score; a material IRO makes its subtopic material. <button class="btn ghost sm mini" type="button" data-guide>Scoring guide</button></span>' +
+        (approved() || submitted() ? '<button class="btn" type="button" data-stage="4">Approval' + icon('arrow', 'sm') + '</button>' : IS_P ? '<button class="btn primary" type="button" data-stage="4">Continue to approval' + icon('arrow', 'sm') + '</button>' : '<button class="btn" type="button" data-stage="4">Approval' + icon('arrow', 'sm') + '</button>') + '</div>' +
+      menuHtml() + '</section>';
+    return h;
+  }
+  function drawRes() {
+    var b = document.getElementById('res-body'), t = document.getElementById('res-tools');
+    if (b) { b.innerHTML = resBody(); UI.hydrate(b); UI.countUp(b); }
+    if (t) t.innerHTML = resTools();
+    document.querySelectorAll('[data-resview]').forEach(function (x) { var on = x.getAttribute('data-resview') === resView; x.setAttribute('aria-pressed', on); x.setAttribute('aria-selected', on); });
+  }
+  function drawSel() {
+    var pts = points(O()), box = document.getElementById('mx-sel'), svg = document.getElementById('dma-matrix');
+    if (box) box.innerHTML = selHtml(pts);
+    if (svg) svg.innerHTML = matrix(pts, false);
+  }
+
+  /* ---------- Exports: matrix as PNG, JPEG or PDF (drawn from the stored scores), IRO table to Excel ---------- */
+  function download(blob, name) { var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }
+  function matrixCanvas(done) {
+    var host = document.createElement('div');
+    host.style.cssText = 'position:absolute;left:-9999px;top:0;width:920px';
+    host.innerHTML = '<svg class="chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 360" width="920" height="720">' + matrix(points(O()), false, true) + '</svg>';
+    document.body.appendChild(host);
+    var svg = host.firstChild, clone = svg.cloneNode(true), a = svg.querySelectorAll('*'), b = clone.querySelectorAll('*');
+    var props = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-weight', 'font-family'];
+    for (var i = 0; i < a.length; i++) { var cs = getComputedStyle(a[i]); b[i].setAttribute('style', props.map(function (p) { return p + ':' + cs.getPropertyValue(p); }).join(';')); }
+    host.remove();
+    var xml = new XMLSerializer().serializeToString(clone), img = new Image();
+    img.onload = function () {
+      var W = 1000, H = 900, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var g = cv.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#14201a'; g.font = '600 22px Poppins, Arial, sans-serif'; g.fillText(D.TENANT.short + ' · DMA ' + version() + ' · materiality matrix', 40, 46);
+      g.fillStyle = approved() ? '#1d7a44' : '#9a5b00'; g.font = '600 14px Poppins, Arial, sans-serif'; g.fillText(approved() ? 'Approved by ' + APPR + ' · frozen' : 'DRAFT · not approved', 40, 72);
+      g.drawImage(img, 40, 90, 920, 720);
+      var lg = [['#c0392b', 'c', 'Negative impact'], ['#2e8540', 'c', 'Positive impact'], ['#c27c0e', 't', 'Risk'], ['#2c6aa8', 's', 'Opportunity']], x0 = 60;
+      g.font = '14px Poppins, Arial, sans-serif';
+      lg.forEach(function (l) {
+        g.fillStyle = l[0]; g.beginPath();
+        if (l[1] === 'c') g.arc(x0 + 7, 852, 7, 0, Math.PI * 2); else if (l[1] === 't') { g.moveTo(x0 + 7, 844); g.lineTo(x0 + 14, 858); g.lineTo(x0, 858); g.closePath(); } else g.rect(x0, 845, 14, 14);
+        g.fill(); g.fillStyle = '#44525c'; g.fillText(l[2], x0 + 22, 857); x0 += g.measureText(l[2]).width + 56;
+      });
+      g.fillText('Hollow: not material · thresholds ' + settings.thrImp + ' / ' + settings.thrFin, x0, 857);
+      done(cv, W, H);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  }
+  function pdfFromJpeg(bin, w, h) {
+    var pw = Math.round(w * 0.6), ph = Math.round(h * 0.6), cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+    var objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n' + bin + '\nendstream',
+      '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream'];
+    var out = '%PDF-1.4\n', offs = [];
+    objs.forEach(function (o, k) { offs.push(out.length); out += (k + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
+    var xr = out.length;
+    out += 'xref\n0 6\n0000000000 65535 f \n' + offs.map(function (o) { return ('0000000000' + o).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF';
+    var u = new Uint8Array(out.length); for (var i = 0; i < out.length; i++) u[i] = out.charCodeAt(i) & 255;
+    return new Blob([u], { type: 'application/pdf' });
+  }
+  function exportTable() {
+    var o = O(), rows = DMA.applicableIros(o).map(function (i) { return DMA.score(i, o); }).sort(function (a, b) { return b.final - a.final; });
+    var c = function (v) { return '<td>' + esc(v == null ? '' : v) + '</td>'; };
+    var head = ['Rank', 'IRO ID', 'Topic', 'Subtopic', 'IRO description', 'IRO type', 'Effect', 'Time horizon', 'Value chain stage', 'Company score', 'Stakeholder score', 'Combined score', 'Threshold', 'Result'];
+    var html = '<html><head><meta charset="utf-8"><style>td,th{border:1px solid #999;padding:3px 6px;font-family:Arial;font-size:11pt}th{background:#e8f3ea}</style></head><body><table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (s, k) { var i = s.iro; return '<tr>' + c(k + 1) + c(i.id) + c(i.sub.slice(0, 2) + ' ' + DMA.topic(i.sub.slice(0, 2)).name) + c(i.sub + ' ' + DMA.sub(i.sub).name) + c(i.d) + c(tyName(i)) + c(tySub(i)) + c(i.h) + c(i.vc) + c(s.company) + c(s.stake) + c(s.final) + c(s.dim === 'imp' ? o.thrImp : o.thrFin) + c(s.mat ? 'Material' : 'Not material') + '</tr>'; }).join('') + '</table></body></html>';
+    download(new Blob([html], { type: 'application/vnd.ms-excel' }), 'Kestrel_DMA_IROs_' + FY + '.xls');
+  }
+  function doExport(fmt) {
+    var tag = approved() ? '' : ', marked draft', name = 'Kestrel_DMA_matrix_' + FY;
+    if (fmt === 'xls') { exportTable(); UI.log('Materiality', 'Exported the IRO table to Excel', 'DMA ' + version() + ', sorted by combined score' + tag); UI.toast('IRO table exported to Excel, sorted by combined score.'); return; }
+    matrixCanvas(function (cv, W, H) {
+      if (fmt === 'png') cv.toBlob(function (b) { download(b, name + '.png'); }, 'image/png');
+      else if (fmt === 'jpeg') cv.toBlob(function (b) { download(b, name + '.jpg'); }, 'image/jpeg', 0.92);
+      else download(pdfFromJpeg(atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]), W, H), name + '.pdf');
+    });
+    UI.log('Materiality', 'Exported the materiality matrix as ' + fmt.toUpperCase(), 'DMA ' + version() + tag);
+    UI.toast('Matrix exported as ' + fmt.toUpperCase() + (approved() ? '.' : ', marked draft until approved.'));
+  }
+
+  /* ---------- Stage 4: Approval: submit, withdraw (proposal), send back, approve and freeze, reopen ---------- */
+  function renderApproval() {
+    var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), ok = approved(), sub = submitted(), fm = DMA.fileMeta(FY), lk = Store.get('secLock', {}).DMA;
+    var tiles = '<div class="ap-tiles">' +
+      '<div class="ap-tile"><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div>' +
+      '<div class="ap-tile"><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div>' +
+      '<div class="ap-tile"><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div>' +
+      '<div class="ap-tile sm"><b>' + o.thrImp + ' / ' + o.thrFin + '</b><span>Thresholds</span></div>' +
+      '<div class="ap-tile sm"><b>' + calLine().replace(' · ', '<br>') + '</b><span>Calibration</span></div>' +
+      '<div class="ap-tile sm"><b>DMA ' + version() + '</b><span>' + (source === 'upload' ? fileName(2) : source === 'reuse' ? 'Reused' : 'Draft') + '</span></div></div>';
+    var left = '<section class="card rise' + (ok ? ' frozen-card' : '') + '" id="ap-sum">' + (ok ? '<div class="frz-rib">' + icon('lock') + 'Frozen ' + esc(lk ? lk.at : TODAY) + ' by ' + esc(lk ? lk.by : APPR) + ' · only an administrator can reopen it</div>' : '') +
+      '<div class="card-h"><div class="t"><div class="label">Approval · reporting year ' + YR + '</div><h2>' + (ok ? 'Approved and frozen' : sub ? 'Awaiting approval by ' + esc(APPR) : 'Ready to submit?') + '</h2></div></div>' + tiles +
+      '<div class="row" style="gap:8px"><span class="label" style="margin-right:4px">Disclosures</span>' + drSplit(u) + '</div>' +
+      '<p class="ap-note">Approval freezes this version and unlocks the disclosure requirements of every material subtopic for Step 3.</p>' +
+      '<div class="row"><button class="btn sm" type="button" data-stage="3" data-rv="rank">IRO ranking</button><button class="btn sm" type="button" data-stage="3" data-rv="mx">Matrix</button><button class="btn sm" type="button" data-stage="3" data-rv="dr">Subtopics and disclosures</button></div></section>';
+    var act = '';
+    if (ok) {
+      act = '<div class="ap-state">' + statePill('frozen') + '<span class="stamp frozen"' + (justApproved ? '' : ' style="animation:none"') + '>' + icon('lock') + 'Approved</span></div>' +
+        (IS_AD ? '<div class="ap-btns"><button class="btn" type="button" id="reopen">' + icon('refresh', 'sm') + 'Reopen DMA</button><span class="ap-note">With a reason. Logged; ' + esc(APPR) + ' and ' + esc(PREP) + ' are notified.</span></div>' : '') +
+        ((IS_P || IS_A) ? '<a class="btn primary" href="scope.html" style="justify-content:center">Next: disclosures' + icon('arrow', 'sm') + '</a>' : '');
+    } else if (sub) {
+      act = '<div class="ap-state">' + statePill('submitted') + '<span class="who">' + UI.avatar(PREP, 'sm') + UI.avatar(APPR, 'sm') + '</span></div>';
+      if (IS_A && ME !== PREP && !SELF) act += '<div class="ap-btns"><button class="btn primary" type="button" id="approve">' + icon('lock', 'sm') + 'Approve and freeze</button><button class="btn" type="button" id="sendback">' + icon('back', 'sm') + 'Send back with a comment</button></div>';
+      else if (IS_A) act += '<div class="blk"><b>You cannot approve this DMA</b><span>Nobody approves their own work.</span></div>';
+      if (IS_P) act += '<div class="ap-btns"><button class="btn" type="button" id="withdraw">' + icon('back', 'sm') + 'Withdraw <span class="tag prop" title="Our proposal, not in the Functional Flow v1.8">Proposal</span></button><span class="ap-note">Possible until ' + esc(first(APPR)) + ' acts. Back to Assess; ' + esc(first(APPR)) + ' is notified.</span>' +
+        (IS_A ? '' : '<button class="btn ghost sm" type="button" data-as="' + esc(APPR) + '">See it as ' + esc(APPR) + ' (demo)</button>') + '</div>';
+      if (!IS_A && !IS_P) act += '<p class="ap-note">' + esc(APPR) + ' approves or sends it back.</p>';
+    } else {
+      var bl = blockers(), r = returned();
+      act = '<div class="ap-state">' + statePill(r ? 'returned' : 'draft') + '</div>';
+      if (IS_P) act += bl.length ? '<div class="blk"><b>Before submitting</b><ul>' + bl.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div><button class="btn primary" type="button" disabled>Submit to ' + esc(APPR) + '</button>'
+        : '<div class="ap-btns"><button class="btn primary" type="button" id="submit">' + icon('send', 'sm') + 'Submit to ' + esc(APPR) + '</button><span class="ap-note">' + esc(first(APPR)) + ' is notified, then approves and freezes it or sends it back.</span></div>';
+      else act += '<p class="ap-note">Not submitted yet. ' + esc(PREP) + ' submits it to ' + esc(APPR) + '.</p>';
+    }
+    var tl = trail();
+    var right = '<section class="card ap-act rise" style="--i:1" id="ap-act"><div class="label">Decision</div>' + act +
+      (tl.length ? '<div class="label" style="margin-top:4px">History</div><ol class="tl">' + tl.slice().reverse().map(function (e) { return '<li>' + UI.avatar(e.who, 'sm') + '<span><b>' + esc(e.who) + '</b> ' + esc(e.what.charAt(0).toLowerCase() + e.what.slice(1)) + '<small>' + esc(e.t) + '</small>' + (e.note ? '<q>' + esc(e.note) + '</q>' : '') + '</span></li>'; }).join('') + '</ol>' : '') + '</section>';
+    justApproved = false;
+    return '<div class="ap-grid">' + left + right + '</div>';
+  }
+
+  /* ---------- Drawers ---------- */
+  function methodHtml() {
+    var c = DMA.counts(O());
+    var box = function (n, t, f) { return '<div class="m-box"><b>' + n + '. ' + t + '</b><small>' + f + '</small></div>'; };
+    var a = '<span class="m-a" aria-hidden="true"></span>';
+    return '<div class="method" role="group" aria-label="Assessment method">' +
+      '<div class="m-top"><b>ESRS topics and subtopics</b><small>' + c.subtopics + ' of ' + DMA.SUBS.length + ' applicable, selected by the preparer</small></div>' +
+      '<div class="m-arr" aria-hidden="true"><span></span><span></span></div>' +
+      '<div class="m-cols"><div class="m-col imp"><h4>Impact materiality (inside-out)</h4>' + box(1, 'Company: impacts', 'Severity × likelihood') + a + box(2, 'Stakeholders: impacts', settings.stake ? 'One stakeholder score per impact' : 'Not involved') + '</div>' +
+        '<div class="m-col fin"><h4>Financial materiality (outside-in)</h4>' + box(3, 'Company: risks and opportunities', 'Magnitude × likelihood') + a + box(4, 'Stakeholders: risks and opportunities', settings.stake ? 'One stakeholder score per IRO' : 'Not involved') + '</div></div>' +
+      '<div class="m-arr" aria-hidden="true"><span></span><span></span></div>' +
+      '<div class="m-thr"><b>5. Threshold</b><small>Each IRO tested on its own score · impact ' + settings.thrImp + ' · financial ' + settings.thrFin + '</small></div></div>';
+  }
+  function openHow() { UI.openDrawer({ eyebrow: 'Double materiality', title: 'How it works', wide: true, sub: 'From the applicable subtopics to the disclosure requirements.', body: methodHtml() }); }
+  function openGuide() {
+    var G = DMA.GUIDE, o = O();
+    var body = ['sc', 'sp', 'rm', 'mag', 'lk'].map(function (k) {
+      return '<div class="guide-t"><h3>' + G[k].name + '</h3><p>' + G[k].q + '</p><table class="tbl"><tbody>' + G[k].levels.map(function (l, n) { return '<tr><td>' + (k === 'lk' ? l[0] : (n + 1) + ' · ' + l[0]) + '</td><td>' + l[1] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }).join('') +
+      '<div class="guide-t"><h3>Time horizons</h3><table class="tbl"><tbody>' + DMA.HORIZONS.map(function (h) { return '<tr><td>' + h + '</td><td>' + DMA.HORIZON_DEF[h] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="guide-t"><h3>How scores are calculated <span class="tag tbc">To confirm 2 Dec</span></h3><div class="formula" style="white-space:normal">Actual positive impact = average(scale, scope)<br>Actual negative impact = average(scale, scope, remediability)<br>Potential impact = severity × likelihood<br>Risk or opportunity = magnitude × likelihood<br>' +
+        (o.stake && settings.calib != null ? 'Combined = company × ' + settings.calib + '% + stakeholder × ' + (100 - settings.calib) + '%' : o.stake ? 'Combined = company and stakeholder score, weighted as set in Prepare' : 'No stakeholders: the company score decides') + '<br>Material when the score reaches the threshold (impact ' + o.thrImp + ', financial ' + o.thrFin + ')</div></div>';
+    UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'Scoring guide', sub: 'Circolis default scales.', body: body, wide: true });
+  }
+  function openIro(id, fromResults) {
+    var base = DMA.IROS.filter(function (x) { return x.id === id; })[0]; if (!base) return;
+    var o = O(), s = DMA.score(base, o), i = s.iro, G = DMA.GUIDE, t = DMA.topic(i.sub.slice(0, 2)), dn = dimName(s);
+    var crit = [];
+    if (i.t === 'I') {
+      crit.push(['Scale', i.sc + ' · ' + G.sc.levels[i.sc - 1][0]], ['Scope', i.sp + ' · ' + G.sp.levels[i.sp - 1][0]]);
+      if (i.pn === '-') crit.push(['Remediability', i.rm + ' · ' + G.rm.levels[i.rm - 1][0]]);
+      if (i.ap === 'P') crit.push(['Likelihood', i.lk + ' · ' + lkName(i.lk)]);
+    } else crit.push(['Magnitude', i.mag + ' · ' + G.mag.levels[i.mag - 1][0]], ['Likelihood', i.lk + ' · ' + lkName(i.lk)]);
+    var thr = s.dim === 'imp' ? o.thrImp : o.thrFin, ev = evid[i.id] || '';
+    var body = '<p class="iro-full">' + esc(i.d) + '</p>' +
+      '<div class="trace" style="margin-top:12px"><div class="box">' +
+        '<div class="kv"><span>IRO type</span><span>' + tyName(i) + (i.t === 'I' ? ' · ' + tySub(i).toLowerCase() : '') + '</span></div>' +
+        '<div class="kv"><span>Time horizon</span><span>' + i.h + '</span></div>' +
+        '<div class="kv"><span>Value chain stage</span><span>' + i.vc + '</span></div>' +
+        (i.ss ? '<div class="kv"><span>Sub-subtopic</span><span>' + esc(i.ss) + '</span></div>' : '') +
+        '<div class="kv"><span>Stable ID</span><span class="mono">' + i.id + '</span></div></div></div>' +
+      '<h3 class="dr-h3">Company score</h3><div class="tbl-wrap"><table class="tbl"><tbody>' + crit.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="sc">' + r[1] + '</td></tr>'; }).join('') +
+        '<tr class="total"><td>' + dn + ' – company</td><td class="sc">' + s.company.toFixed(1) + '</td></tr></tbody></table></div><div class="formula" style="margin-top:8px">' + DMA.formula(i, o.sevRule) + ' = ' + s.company.toFixed(1) + '</div>' +
+      '<h3 class="dr-h3">Result</h3><div class="trace"><div class="box">' +
+        (s.stake != null ? '<div class="kv"><span>' + dn + ' – stakeholders</span><span>' + s.stake.toFixed(1) + '</span></div><div class="kv"><span>' + dn + ' – combined</span><span>' + s.company.toFixed(1) + ' × ' + settings.calib + '% + ' + s.stake.toFixed(1) + ' × ' + (100 - settings.calib) + '% = ' + s.final.toFixed(1) + '</span></div>' : '') +
+        '<div class="kv"><span>Threshold</span><span>' + thr + '</span></div>' +
+        '<div class="kv"><span>Result</span><span>' + (s.mat ? 'Material' : 'Not material, monitored') + '</span></div></div></div>' +
+      (fromResults ? '' : '<h3 class="dr-h3">Rationale and evidence</h3><p style="font-size:13px">' + esc(whyOf(i) || '—') + '</p>' + (ev ? '<div style="margin-top:8px"><button class="chip" type="button" data-toast="' + esc(ev) + ' opened (prototype)." data-icon="file">' + esc(ev) + '</button></div>' : '')) +
+      '<h3 class="dr-h3">Used in data collection</h3><ul style="margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px">' + DMA.copiedTo(i, s.mat).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    UI.openDrawer({ eyebrow: 'IRO ' + i.id + ' · ' + t.code + ' ' + t.name, title: DMA.sub(i.sub).name, sub: tyName(i) + ' · ' + i.h + ' · ' + i.vc, body: body, wide: true });
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    renderHead(); renderVersions();
+    var el = document.getElementById('stage'), body;
+    if (view === 1) body = NEW && phase === 'start' && !source ? renderStart() : renderPrepare();
+    else if (view === 2) body = renderAssess();
+    else if (view === 3) body = renderResults();
+    else body = renderApproval();
+    el.innerHTML = roleLine() + body;
+    UI.hydrate(el); UI.countUp(el);
+  }
+  function goView(n) {
+    if (n > maxStage()) return;
+    view = n; if (n === 3) mxAnim = true;
+    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function go(p, n) { phase = p; save(); goView(n); }
+
+  /* Menus are placed against the viewport so they never widen the page. */
+  var menuAt = 0;
+  function openMenu(btn) {
+    var m = document.getElementById(btn.getAttribute('data-dmenu'));
+    if (!m) return;
+    var was = !m.hidden; closeMenu(); if (was) return;
+    m.hidden = false; btn.setAttribute('aria-expanded', 'true'); menuAt = Date.now();
+    var r = btn.getBoundingClientRect(), w = m.offsetWidth, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    m.style.left = Math.max(16, Math.min(r.right - w, vw - 16 - w)) + 'px';
+    var top = r.bottom + 6; if (top + m.offsetHeight > vh - 8 && r.top - 6 - m.offsetHeight > 8) top = r.top - 6 - m.offsetHeight;
+    m.style.top = top + 'px';
+    var f = m.querySelector('button'); if (f) f.focus({ preventScroll: true });
+  }
+  function closeMenu() { document.querySelectorAll('.menu').forEach(function (m) { m.hidden = true; }); document.querySelectorAll('[data-dmenu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+  window.addEventListener('scroll', function () { if (Date.now() - menuAt > 400) closeMenu(); }, { passive: true });
+  window.addEventListener('resize', closeMenu);
+
+  function askText(opts) {
+    UI.openModal({ eyebrow: opts.eyebrow, title: opts.title, body: (opts.sub ? '<p class="muted" style="font-size:13px">' + opts.sub + '</p>' : '') + '<label class="sr" for="ask-text">' + opts.label + '</label><textarea class="input" id="ask-text" rows="4" data-autofocus placeholder="' + esc(opts.placeholder || '') + '"' + (opts.ro ? ' disabled' : '') + '>' + esc(opts.value || '') + '</textarea>',
+      foot: '<button class="btn" type="button" data-close>' + (opts.ro ? 'Close' : 'Cancel') + '</button>' + (opts.ro ? '' : '<button class="btn primary" type="button" id="ask-ok" data-askkind="' + opts.kind + '" data-arg="' + esc(opts.arg || '') + '">' + opts.ok + '</button>') });
+  }
+
+  /* ---------- Events ---------- */
+  document.addEventListener('click', function (e) {
+    var tg = function (s) { return e.target.closest(s); };
+    var mb = tg('[data-dmenu]'); if (mb) { openMenu(mb); return; }
+    closeMenu();
+    if (tg('[data-guide]')) { openGuide(); return; }
+    if (tg('[data-how]')) { openHow(); return; }
+    if (tg('[data-compare]')) { openCompare(); return; }
+    if (tg('[data-history]')) { openVersions(); return; }
+    if (tg('[data-ver]')) { openHistory(); return; }
+    if (tg('[data-thr]')) { openThr(); return; }
+    if (tg('[data-ai]')) { openAi(); return; }
+    var ex = tg('[data-export]'); if (ex) { doExport(ex.getAttribute('data-export')); return; }
+    var as = tg('[data-as]'); if (as) { var pp = UI.person(as.getAttribute('data-as')); if (pp) UI.switchTo(pp.id); return; }
+    if (tg('#thr-ok')) {
+      var ti = parseFloat(document.getElementById('ch-ti').value), tf = parseFloat(document.getElementById('ch-tf').value);
+      if (isNaN(ti) || isNaN(tf)) return;
+      var from = settings.thrImp + ' / ' + settings.thrFin; thrDelta(); settings.thrImp = Math.min(ti, settings.scaleMax); settings.thrFin = Math.min(tf, settings.scaleMax); save(); UI.closeLayer();
+      UI.log('Materiality', 'Changed the thresholds from ' + from + ' to ' + settings.thrImp + ' / ' + settings.thrFin, pendingDelta); mxAnim = true; render(); UI.toast('Thresholds changed. ' + pendingDelta + '.'); return;
+    }
+    if (tg('#ai-draft')) { Store.set(K('Ai'), 'draft'); UI.log('Materiality', 'AI drafted the IRO-1 description', 'Awaiting the approver', 'Circolis AI'); redrawAi(); return; }
+    if (tg('#ai-discard')) { Store.set(K('Ai'), null); redrawAi(); return; }
+    if (tg('#ai-accept')) { Store.set(K('Ai'), 'accepted'); UI.log('Materiality', 'Accepted the AI draft for IRO-1', 'Cites the material IROs'); redrawAi(); UI.toast('Draft accepted for IRO-1.'); return; }
+
+    var stg = tg('[data-stage]');
+    if (stg && !stg.disabled) {
+      var rv = stg.getAttribute('data-rv'); if (rv) resView = rv;
+      var at = stg.getAttribute('data-astab-go'); if (at) asTab = at;
+      goView(+stg.getAttribute('data-stage')); return;
+    }
+    var rvb = tg('[data-resview]'); if (rvb) { resView = rvb.getAttribute('data-resview'); if (resView === 'mx') mxAnim = true; drawRes(); return; }
+    var sb = tg('[data-sort]'); if (sb) { var by = sb.getAttribute('data-sort'); if (rk.by === by) rk.dir = -rk.dir; else { rk.by = by; rk.dir = -1; } drawRes(); return; }
+    var rt = tg('[data-rkt]'); if (rt) { rk.t = rt.getAttribute('data-rkt'); drawRes(); return; }
+    var atb = tg('[data-astab]'); if (atb) { asTab = atb.getAttribute('data-astab'); var cd = document.getElementById('ev-card'); if (cd) { var tmp = document.createElement('div'); tmp.innerHTML = evCard(!canEdit() || (reup && !passed())); var nn = tmp.firstChild; nn.classList.remove('rise'); cd.replaceWith(nn); UI.hydrate(nn); } return; }
+    if (tg('[data-unsel]')) { sel = null; drawSel(); return; }
+    var row = tg('[data-iro]'); if (row) { openIro(row.getAttribute('data-iro'), view === 3); return; }
+    var dot = tg('[data-pt]'); if (dot) { sel = dot.getAttribute('data-pt'); drawSel(); return; }
+
+    /* Prepare */
+    if (tg('[data-app-open]')) { openApp(); return; }
+    var sc = tg('[data-scale]'); if (sc && canEdit()) { settings.scaleMax = +sc.getAttribute('data-scale'); syncScale(); drawPrep(); if (settings.scaleMax !== 5) UI.toast('The template will use 1 to ' + settings.scaleMax + '. The sample file uses 1 to 5.'); return; }
+    var sv = tg('[data-sev]'); if (sv && canEdit()) { settings.sevRule = sv.getAttribute('data-sev'); save(); drawPrep(); return; }
+    var sk = tg('[data-stake]'); if (sk && canEdit()) { settings.stake = sk.getAttribute('data-stake') === 'true'; settings.stakeSet = true; save(); drawPrep(); return; }
+    var cb = tg('[data-calib]');
+    if (cb && canEdit()) {
+      var was = settings.calib; settings.calib = +cb.getAttribute('data-calib'); settings.weight = (100 - settings.calib) / 100; save();
+      var bar = document.querySelector('#dk-cal .cal-bar .c');
+      if (bar && was != null) {
+        bar.style.width = settings.calib + '%'; bar.textContent = 'Company ' + settings.calib + '%'; bar.nextSibling.textContent = (100 - settings.calib) + '% Stakeholders';
+        document.querySelectorAll('[data-calib]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === cb)); });
+        var f = document.getElementById('prep-foot'); if (f) { f.innerHTML = prepFoot(false); UI.hydrate(f); }
+      } else drawPrep();
+      return;
+    }
+    if (tg('[data-back]')) { go(tg('[data-back]').getAttribute('data-back'), 1); return; }
+    if (tg('[data-reuse]')) {
+      UI.openModal({ eyebrow: 'Reporting year 2029', title: 'Reuse the 2028 DMA for 2029?',
+        body: '<div class="trace"><div class="box"><div class="kv"><span>Version</span><span>DMA FY2028 v3</span></div><div class="kv"><span>Approved</span><span>Daniel Moore, 12 Feb 2029</span></div><div class="kv"><span>Material topics</span><span>' + DMA.materialTopics().join(', ') + '</span></div><div class="kv"><span>IROs carried over</span><span>' + DMA.IROS.length + '</span></div></div></div><p class="muted" style="font-size:13px">' + esc(APPR) + ' confirms it for 2029.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="reuse-ok">Reuse for 2029</button>' });
+      return;
+    }
+    if (tg('#reuse-ok')) {
+      source = 'reuse'; phase = 'setup'; save();
+      UI.log('Materiality', 'Reused DMA FY2028 v3 for reporting year 2029', DMA.IROS.length + ' IROs carried over for reassessment');
+      UI.closeLayer(); view = 1; render(); UI.rebuild(); UI.toast('DMA FY2028 v3 carried over. Check the set-up, then review it.');
+      return;
+    }
+    if (tg('[data-new29]')) { go('setup', 1); return; }
+    if (tg('[data-tpl]')) { UI.toast('Circolis_DMA_Template.xlsx downloaded: DMA Structure to fill in and a filled example; ' + tplLine() + '.'); return; }
+    if (tg('#to-load')) {
+      if (appMissing().length || !calibOk()) return;
+      UI.log('Materiality', 'Saved the DMA set-up for reporting year ' + YR, DMA.counts(O()).subtopics + ' of 37 subtopics applicable; scale 1 to ' + settings.scaleMax + '; thresholds ' + settings.thrImp + ' / ' + settings.thrFin + '; stakeholders ' + (settings.stake ? 'involved' : 'none') + '; calibration ' + calLine().toLowerCase());
+      if (source) go('review', 3); else go('load', 2);
+      return;
+    }
+
+    /* Assess */
+    if (tg('#xls-sample')) { startRun(1); return; }
+    if (tg('#xls-fixed')) { startRun(2); return; }
+    if (tg('#reup')) { reup = true; run = null; render(); return; }
+    if (tg('#reup-cancel')) { reup = false; run = null; render(); return; }
+    var ea = tg('[data-ev-att]'); if (ea && canEdit() || ea && !source) { var ei = DMA.IROS.filter(function (x) { return x.id === ea.getAttribute('data-ev-att'); })[0]; if (ei) { evid[ei.id] = evName(ei); saveEv(ei.id); UI.log('Materiality', 'Attached evidence to IRO ' + ei.id, evid[ei.id]); } return; }
+    var ed = tg('[data-ev-del]'); if (ed) { var di = ed.getAttribute('data-ev-del'); delete evid[di]; saveEv(di); UI.log('Materiality', 'Removed the evidence of IRO ' + di, ''); return; }
+    if (tg('#ev-sample')) { matchEv(); return; }
+    var wy = tg('[data-why]'); if (wy) { var wi = DMA.IROS.filter(function (x) { return x.id === wy.getAttribute('data-why'); })[0]; askText({ kind: 'why', arg: wi.id, eyebrow: 'Rationale · IRO ' + wi.id, title: DMA.sub(wi.sub).name, sub: esc(wi.d), label: 'Rationale', value: whyOf(wi), ok: 'Save' }); return; }
+    var rb = tg('[data-rat]'); if (rb) { var rc = rb.getAttribute('data-rat'); askText({ kind: 'rat', arg: rc, eyebrow: 'Non-materiality rationale · ' + FY, title: rc + ' ' + DMA.topic(rc).name, sub: 'Why this topic is not material. Used in the ESRS 2 index.', label: 'Rationale', value: rat(rc), ok: 'Save', ro: !canEdit() }); return; }
+    var ok = tg('#ask-ok');
+    if (ok) {
+      var kind = ok.getAttribute('data-askkind'), arg = ok.getAttribute('data-arg'), txt = document.getElementById('ask-text').value.trim();
+      if (!txt) { document.getElementById('ask-text').classList.add('shake'); setTimeout(function () { var t = document.getElementById('ask-text'); if (t) t.classList.remove('shake'); }, 450); return; }
+      UI.closeLayer();
+      if (kind === 'why') { iroWhy[arg] = txt; Store.set(K('IroWhy'), iroWhy); UI.log('Materiality', 'Updated the rationale of IRO ' + arg, txt.slice(0, 80)); drawEv(arg); return; }
+      if (kind === 'rat') { rationale[arg] = txt; save(); UI.log('Materiality', 'Added the non-materiality rationale for ' + arg, txt.slice(0, 80)); drawEv(); UI.toast('Rationale saved for ' + arg + '.'); return; }
+      if (kind === 'return') {
+        Store.set(K('Submitted'), false); Store.set(K('Returned'), { by: ME, at: TODAY, note: txt }); Store.set(K('Reopened'), null); phase = 'review'; save();
+        addTrail('Sent it back', txt);
+        UI.log('Materiality', 'Sent DMA ' + version() + ' back to ' + PREP, txt, ME);
+        UI.notify([PREP], ME + ' sent the DMA back: “' + esc(txt) + '”', 'dma.html#results');
+        view = 4; render(); UI.rebuild(); UI.toast('Sent back. ' + PREP + ' is notified.'); return;
+      }
+      if (kind === 'reopen') {
+        Store.set(K('Approved'), false); Store.set(K('Reopened'), { by: ME, at: TODAY, reason: txt });
+        var L = Store.get('secLock', {}); delete L.DMA; Store.set('secLock', L);
+        addTrail('Reopened the frozen DMA', txt);
+        UI.log('Materiality', 'Reopened the frozen DMA ' + version(), 'Reason: ' + txt, ME);
+        UI.notify([APPR, PREP], ME + ' reopened the frozen DMA: “' + esc(txt) + '”. ' + APPR + ' approves it again.', 'dma.html#approval');
+        view = 4; render(); UI.rebuild(); UI.toast('DMA reopened. ' + APPR + ' and ' + PREP + ' are notified.'); return;
+      }
+      return;
+    }
+    if (tg('#xls-import')) {
+      if (NEW || BLANK) { doImport(); return; }
+      UI.openModal({ eyebrow: 'Reporting year 2028', title: 'A DMA already exists for this year',
+        body: '<p style="font-size:13.5px">DMA FY2028 v2 (draft, uploaded 9 Jan 2029 by Sarah Collins) is the current reference.</p><ul style="font-size:13px;padding-left:18px;display:grid;gap:4px"><li><strong>Replace:</strong> the new file becomes FY2028 v3; v2 stays read-only.</li><li><strong>Keep v2:</strong> the new file is not imported.</li></ul>',
+        foot: '<button class="btn" type="button" id="ov-no">Keep v2</button><button class="btn primary" type="button" id="ov-yes">Replace with the new file</button>' });
+      return;
+    }
+    if (tg('#ov-yes')) { UI.closeLayer(); doImport(); return; }
+    if (tg('#ov-no')) { UI.closeLayer(); run = null; render(); UI.log('Materiality', 'Kept DMA FY2028 v2 as the reference', 'New upload not imported'); UI.toast('FY2028 v2 remains the reference.'); return; }
+
+    /* Approval */
+    if (tg('#submit')) {
+      if (!IS_P || blockers().length) return;
+      Store.set(K('Submitted'), true); Store.set(K('Returned'), null); Store.set(K('Reopened'), null);
+      addTrail('Submitted for approval');
+      UI.log('Materiality', 'Submitted DMA ' + version() + ' to ' + APPR + ' for approval', DMA.counts(O()).materialSubtopics + ' material subtopics; ' + DMA.counts(O()).materialIros + ' material IROs');
+      UI.notify([APPR], ME + ' submitted DMA ' + version() + ' for your approval.', 'dma.html#approval');
+      view = 4; render(); UI.rebuild(); UI.toast('Submitted. ' + APPR + ' is notified.');
+      return;
+    }
+    if (tg('#withdraw')) {
+      if (!IS_P || !submitted() || approved()) return;
+      Store.set(K('Submitted'), false); phase = 'load'; save();
+      addTrail('Withdrew the submission');
+      UI.log('Materiality', 'Withdrew DMA ' + version() + ' from approval', 'Before ' + APPR + ' acted (proposal)');
+      UI.notify([APPR], ME + ' withdrew DMA ' + version() + ' to rework it. Your approval task is removed.', 'dma.html');
+      view = 2; render(); UI.rebuild(); UI.toast('Withdrawn. Back in Assess; ' + APPR + ' is notified.');
+      return;
+    }
+    if (tg('#sendback')) { askText({ kind: 'return', eyebrow: 'Send back · DMA ' + version(), title: 'What should ' + first(PREP) + ' change?', sub: PREP + ' is notified and the DMA shows Returned.', label: 'Comment', placeholder: 'e.g. Add evidence for S4.1-02 and recheck the E1.2 likelihood.', ok: 'Send back' }); return; }
+    if (tg('#approve')) {
+      var cc = DMA.counts(O()), u = DMA.unlocked(O());
+      UI.openModal({ eyebrow: 'Approval · ' + ME, title: 'Approve and freeze DMA ' + version() + '?',
+        body: '<div class="trace"><div class="box"><div class="kv"><span>Material subtopics</span><span>' + cc.materialSubtopics + ' of ' + cc.subtopicsWithIros + '</span></div><div class="kv"><span>Material IROs</span><span>' + cc.materialIros + ' of ' + cc.iros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u.drs.length + ' (' + UI.fmt(u.dps) + ' datapoints)</span></div><div class="kv"><span>Calibration</span><span>' + calLine() + '</span></div></div></div><p class="muted" style="font-size:13px">Nothing in the DMA can change after this. Only an administrator can reopen it.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="confirm-approve">' + icon('lock', 'sm') + 'Approve and freeze</button>' });
+      return;
+    }
+    if (tg('#confirm-approve')) {
+      if (!IS_A || ME === PREP || SELF) return;
+      Store.set(K('Approved'), true); Store.set(K('Returned'), null); Store.set(K('Reopened'), null);
+      var L2 = Store.get('secLock', {}); L2.DMA = { by: ME, at: TODAY }; Store.set('secLock', L2);
+      addTrail('Approved and froze the DMA');
+      UI.log('Materiality', 'Approved and froze DMA ' + version() + ' for reporting year ' + YR, DMA.materialTopics(O()).join(', ') + ' material; ' + DMA.unlocked(O()).drs.length + ' disclosure requirements unlocked', ME);
+      UI.notify([PREP].concat(withRole('Ad'), withRole('As')), ME + ' approved and froze DMA ' + version() + '. Disclosures can now be set up.', 'dma.html#approval');
+      UI.closeLayer(); justApproved = true; view = 4; render(); UI.rebuild();
+      UI.toast('Approved and frozen. ' + PREP + ' is notified.');
+      return;
+    }
+    if (tg('#reopen')) { if (!IS_AD) return; askText({ kind: 'reopen', eyebrow: 'Administrator · DMA ' + version(), title: 'Reopen the frozen DMA?', sub: 'The reason is logged. ' + APPR + ' must approve it again; ' + PREP + ' can then withdraw it to make changes.', label: 'Reason', placeholder: 'e.g. Acquisition of Atlas Re changes the scope.', ok: 'Reopen' }); return; }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMenu();
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var r = e.target.closest && e.target.closest('tr[data-iro], g[data-pt]');
+    if (r) { e.preventDefault(); if (r.hasAttribute('data-iro')) openIro(r.getAttribute('data-iro'), view === 3); else { sel = r.getAttribute('data-pt'); drawSel(); var g = document.querySelector('#dma-matrix [data-pt="' + sel + '"]'); if (g) g.focus(); } }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 'ch-ti' || t.id === 'ch-tf') thrDelta();
+    var k = t.getAttribute && t.getAttribute('data-thr-r');
+    if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value) * 10) / 10; var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k].toFixed(1) + '<small> /' + settings.scaleMax + '</small>'; save(); }
+    var w = t.getAttribute && t.getAttribute('data-app-why');
+    if (w) { settings.excluded[w] = t.value.trim(); t.classList.toggle('miss', !settings.excluded[w]); save(); var f = document.getElementById('prep-foot'); if (f) { f.innerHTML = prepFoot(!canEdit()); UI.hydrate(f); } }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'xls-file' && t.files.length) { startRun(1, t.files[0].name); return; }
+    if (t.id === 'ev-files' && t.files.length) { matchEv(); return; }
+    if (t.id === 'rk-mat') { rk.mat = t.checked; drawRes(); return; }
+    var k = t.getAttribute && t.getAttribute('data-thr-r'); if (k && canEdit()) { UI.log('Materiality', 'Set the ' + (k === 'thrImp' ? 'impact' : 'financial') + ' threshold to ' + settings[k], 'Scale 1 to ' + settings.scaleMax); return; }
+    if (t.hasAttribute && t.hasAttribute('data-app') && canEdit()) {
+      var ac = t.getAttribute('data-app');
+      if (t.checked) delete settings.excluded[ac]; else settings.excluded[ac] = '';
+      save(); var d = document.getElementById('app-drawer'); if (d) d.innerHTML = appList(false); drawPrep();
+      if (!t.checked) { var wi = document.querySelector('[data-app-why="' + ac + '"]'); if (wi) wi.focus(); }
+    }
+  });
+  document.addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('#ev-drop, .drop')) e.preventDefault(); });
+  document.addEventListener('drop', function (e) { if (e.target.closest && e.target.closest('#ev-drop')) { e.preventDefault(); matchEv(); } else if (e.target.closest && e.target.closest('.drop')) { e.preventDefault(); startRun(1); } });
+
+  view = initialView();
+  render();
+})();
+</script>
+</body>
+</html>

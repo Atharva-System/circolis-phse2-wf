@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard (B) · Circolis</title>
+<!-- Design B (1 Dec 2026): same logic and data as dashboard.html; styles in assets/ds-b.css (scoped to body.ds-b). A/B switch in the top bar. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  /* Role-wise home (FR-018, FFD v1.8 "Dashboard: shows only what the role may see"), 30 Nov 2026.
+     One screen: greeting and the one next action, the six sections, then My work (or Setup for the administrator)
+     beside the person's notifications. Overview keeps overall progress, the five steps and key dates. */
+  body.dash-on #page-foot { display: none; }
+  main.page.dash { gap: 16px; padding-block: 20px 24px; grid-template-columns: minmax(0, 1fr); }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); gap: 24px; align-items: stretch; }
+  .hero-l { display: grid; align-content: center; gap: 8px; min-width: 0; }
+  .hero-l .eyebrow { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .03em; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hero-l .eyebrow i { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+  .hero-l h1 { font-family: var(--serif); font-weight: 600; font-size: 34px; letter-spacing: -.02em; line-height: 1.1; }
+  .hero-l h1 em { font-style: italic; font-weight: 400; color: var(--muted); }
+  .hero-roles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 1px 10px 1px 6px; line-height: 20px; }
+  .tick .ic { width: 14px; height: 14px; color: var(--muted); }
+  .tick b { font-variant-numeric: tabular-nums; }
+  .hero-demo { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+
+  .next { --t: var(--sage); --t-soft: var(--sage-soft); position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px 14px 20px; display: grid; gap: 8px; align-content: center; box-shadow: var(--shadow); overflow: hidden; }
+  .next::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--t); }
+  .next[data-tone="amber"] { --t: var(--amber); --t-soft: var(--amber-soft); }
+  .next[data-tone="slate"] { --t: var(--slate); --t-soft: var(--slate-soft); }
+  .next[data-tone="ice"] { --t: var(--ice); --t-soft: var(--ice-soft); }
+  .next .lbl { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--t); }
+  .next-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .next .big { font-family: var(--serif); font-size: 50px; line-height: .95; font-weight: 600; color: var(--t); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .next .bigic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--t-soft); color: var(--t); flex: none; }
+  .next .bigic .ic { width: 24px; height: 24px; }
+  .next-main strong { display: block; font-size: 15px; font-weight: 600; color: var(--ink-strong); line-height: 1.3; }
+  .next-main small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .next-f { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .also { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; text-decoration: none; transition: border-color .15s, transform .2s var(--ease); }
+  .also:hover { border-color: var(--line-strong); text-decoration: none; transform: translateY(-1px); }
+  .also b { font-variant-numeric: tabular-nums; }
+
+  /* Sections strip */
+  .secs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .sec { position: relative; display: grid; gap: 8px; align-content: start; padding: 10px 12px 0; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s, border-color .2s; min-width: 0; }
+  a.sec:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); text-decoration: none; }
+  .sec-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .sec-n { font-family: var(--serif); font-size: 17px; font-weight: 600; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1 1 auto; min-width: 0; }
+  .sec-n::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 7px; vertical-align: 2px; background: var(--sw, var(--line-strong)); transform: rotate(45deg); }
+  .sec .avatar.sm { width: 24px; height: 24px; font-size: 10px; }
+  .sec-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .sec-row small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sec-bar { height: 4px; margin: 0 -12px; background: var(--neutral-soft); overflow: hidden; }
+  .sec-bar span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--sage); transform-origin: left; animation: grow .9s var(--ease) both; }
+  .sec.mine { border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); }
+  .sec.mine .avatar { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--amber); }
+  .sec .you { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--amber); }
+  .sec-row small { flex: 0 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
+  .sec.frozen { background-color: var(--surface); background-image: repeating-linear-gradient(-45deg, transparent 0 12px, color-mix(in srgb, var(--ice) 6%, transparent) 12px 14px); }
+  .sec .state { font-size: 11px; line-height: 18px; padding: 0 8px; }
+
+  /* Body: work on the left, notifications on the right */
+  .dash-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; height: clamp(380px, calc(100vh - 380px), 680px); min-height: 0; }
+  .dash-main { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; min-height: 0; min-width: 0; }
+  .dash-tabs { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .dash-tabs .seg-t b { font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 4px; color: var(--muted); }
+  .dash-tabs .aside { font-size: 12px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .dash-tabs .aside a { font-weight: 500; }
+  .panel { min-height: 0; height: 100%; }
+  .panel[hidden] { display: none; }
+
+  /* Kanban (My work) */
+  .panel .kanban { height: 100%; grid-template-columns: repeat(4, minmax(168px, 1fr)); align-items: stretch; }
+  .panel .kan-col { min-height: 0; overflow: hidden; grid-template-rows: auto minmax(0, 1fr); padding: 8px; }
+  .kan-col > header { padding: 2px 4px 6px; }
+  .kan-col > header .n { font-size: 11px; font-weight: 600; min-width: 20px; text-align: center; padding: 0 6px; line-height: 18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .kan-col > header .dotc { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 7px; vertical-align: 1px; }
+  .kan-list { display: grid; gap: 8px; align-content: start; overflow-y: auto; min-height: 0; padding: 2px 2px 4px; scrollbar-width: thin; }
+  .kc { color: inherit; text-decoration: none; gap: 5px; padding: 9px 11px; }
+  a.kc:hover { text-decoration: none; }
+  .kc-top { display: flex; align-items: center; gap: 6px; justify-content: space-between; min-width: 0; }
+  .kc-top .code { font-size: 11px; }
+  .kc-t { font-size: 12.5px; font-weight: 500; color: var(--ink-strong); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kc-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted); min-width: 0; }
+  .kc-f > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .kc-f > .kc-go { flex: none; }
+  .kc-f b { color: var(--ink-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kc-go { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--brand); }
+  .kc-go .ic { width: 13px; height: 13px; transition: transform .2s var(--ease); }
+  a.kc:hover .kc-go .ic { transform: translateX(2px); }
+  .kc.mine { border-left: 3px solid var(--sage); }
+  .kc.mine.r-Ap { border-left-color: var(--amber); }
+  .kc.mine.r-Ap .kc-go { color: var(--amber); }
+  .kc.wait { background: transparent; border-style: dashed; box-shadow: none; }
+  .kc.wait .kc-t { font-weight: 400; color: var(--ink); }
+  .kc.done { background: color-mix(in srgb, var(--sage-soft) 45%, var(--surface)); }
+  .kc-n { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .kc-n b { font-size: 13px; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .kc.done .kc-f .ic, .kc.done .kc-top .ic { width: 15px; height: 15px; color: var(--sage); }
+  .kc.locked { opacity: .7; }
+  .kc .p-tag { font-size: 11px; font-weight: 600; color: var(--ink-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .kc-top .kc-n { flex: none; }
+  .kc .avatar.sm { width: 22px; height: 22px; font-size: 9.5px; }
+  .kan-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 18px 8px; border: 1px dashed var(--line); border-radius: 10px; }
+  .kan-col.act { background: color-mix(in srgb, var(--surface-2) 40%, var(--surface)); }
+
+  /* Overview */
+  .ov { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 12px; height: 100%; min-height: 0; }
+  .ov > .card { padding: 14px 16px; gap: 10px; overflow: hidden; align-content: start; }
+  .ov h3 { font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ov-big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+  .ov-big strong { font-family: var(--serif); font-size: 40px; line-height: 1; color: var(--ink-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ov-p { display: grid; gap: 8px; }
+  .ov-p .meter { grid-template-columns: 92px minmax(0, 1fr) 64px; font-size: 12.5px; }
+  .ov-p .meter .n { font-size: 12px; }
+  .ov-p .meter .n small { color: var(--muted); font-weight: 400; }
+  .ov-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ov-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .ov-steps a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 6px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 13px; transition: background .15s; }
+  .ov-steps a:hover { background: var(--surface-2); }
+  .ov-steps .dot { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--muted); background: var(--surface); }
+  .ov-steps .dot .ic { width: 13px; height: 13px; }
+  .ov-steps .done .dot { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .ov-steps .now .dot { border-color: var(--brand); color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 12%, transparent); }
+  .ov-steps .now { font-weight: 600; color: var(--ink-strong); }
+  .ov-steps .locked { opacity: .55; }
+  .ov-steps .st { font-size: 11.5px; color: var(--muted); font-weight: 400; white-space: nowrap; }
+  .dates { list-style: none; margin: 0; padding: 0; display: grid; }
+  .dates li { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12.5px; align-items: baseline; }
+  .dates li:first-child { border-top: 0; }
+  .dates .d { font-weight: 600; color: var(--ink-strong); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .dates .d small { display: block; font-weight: 400; color: var(--muted); font-size: 10.5px; }
+  .dates .w strong { display: block; font-weight: 500; color: var(--ink-strong); }
+  .dates .w span { color: var(--muted); font-size: 11.5px; }
+  .dates li.past { opacity: .5; }
+  .dates li.soon .d { color: var(--amber); }
+
+  /* Setup health (administrator) */
+  .health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-content: start; }
+  .hth { display: grid; gap: 6px; align-content: start; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; min-height: 0; overflow: hidden; }
+  .hth .ic-box { width: 30px; height: 30px; }
+  .hl-v { font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .hl-v.txt { font-family: var(--font); font-size: 15px; line-height: 1.3; }
+  .hth strong { font-size: 13px; color: var(--ink-strong); font-weight: 600; }
+  .hth p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .hth .row { justify-content: space-between; }
+  .hth.warn { border-color: color-mix(in srgb, var(--amber) 40%, var(--line)); }
+  .hth.warn .hl-v { color: var(--amber); }
+
+  /* Notifications */
+  .feed { padding: 14px 16px; gap: 6px; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; overflow: hidden; }
+  .feed-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .feed-h h2 { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .feed-h .n { font-size: 10.5px; font-weight: 600; background: var(--bad); color: #fff; border-radius: 999px; padding: 0 6px; line-height: 17px; }
+  .feed-list { display: grid; align-content: start; gap: 0; overflow-y: auto; min-height: 0; }
+  .fi { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+  .fi:first-child { border-top: 0; }
+  a.fi:hover { text-decoration: none; }
+  a.fi:hover .fi-t { color: var(--brand); }
+  .fi-t { font-size: 12.5px; color: var(--ink-strong); line-height: 1.4; }
+  .fi-t .code { font-size: 10.5px; }
+  .fi small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .fi.unread .fi-t::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--bad); margin-right: 6px; vertical-align: 2px; }
+  .feed .empty-mini { padding: 24px 8px; font-size: 12.5px; }
+
+  @media (max-width: 1360px) { .sec .you, .kc-f .role-chip { display: none; } .dash-body { grid-template-columns: minmax(0, 1fr) 260px; } .panel .kanban { grid-template-columns: repeat(4, minmax(148px, 1fr)); gap: 10px; } .kc-f { justify-content: flex-end; } }
+  @media (max-width: 1180px) { .dash-body { grid-template-columns: minmax(0, 1fr) 260px; } .ov { grid-template-columns: 1fr 1fr; } .ov > .card:last-child { display: none; } }
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .secs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dash-body { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .panel .kanban { height: auto; }
+    .panel .kan-col { max-height: 420px; }
+    .ov, .health { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .ov > .card:last-child { display: grid; }
+    .feed { max-height: 420px; }
+  }
+  @media (max-width: 640px) { .secs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-l h1 { font-size: 28px; } .next .big { font-size: 40px; } }
+  @media (prefers-reduced-motion: reduce) { .sec-bar span { animation: none; } }
+
+  /* 1 Dec 2026 (Tejas): the action box sat oddly top right. Greeting and roles on one line; "Next for you" is a slim full-width bar under it. */
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .hero-l { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; }
+  .hero-l .eyebrow { grid-column: 1 / -1; }
+  .hero-l h1 { font-family: var(--font); font-size: 22px; letter-spacing: -.01em; }
+  .hero-demo { grid-column: 1 / -1; }
+  .next { display: flex; align-items: center; gap: 16px; padding: 10px 14px 10px 18px; border-radius: 10px; box-shadow: none; border-color: var(--line); }
+  .next::before { top: 10px; bottom: 10px; width: 3px; }
+  .next .lbl { flex: none; width: 96px; color: var(--muted); }
+  .next-main { flex: 1 1 auto; min-width: 0; gap: 12px; }
+  .next .big { font-family: var(--font); font-size: 26px; line-height: 1; color: var(--ink-strong); }
+  .next .bigic { width: 34px; height: 34px; border-radius: 9px; background: #f3f4f6; color: #111827; }
+  .next .bigic .ic { width: 18px; height: 18px; }
+  .next-main strong { font-size: 14px; display: inline; }
+  .next-main small { display: inline; margin: 0 0 0 8px; }
+  .next-f { flex: none; }
+  @media (max-width: 900px) { .next { flex-wrap: wrap; } .next .lbl { width: auto; } .hero-l { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+</head>
+<body data-page="dashboard" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page dash">
+      <section class="hero" id="hero" aria-label="Welcome"></section>
+      <section class="secs" id="secs" aria-label="Sections"></section>
+      <div id="bd-root"></div>
+      <section class="dash-body" id="dash-body">
+        <div class="dash-main">
+          <div class="dash-tabs"><div class="seg-t" role="tablist" aria-label="View" id="dash-tabs"></div><div class="aside" id="tabs-aside"></div></div>
+          <div class="panel" id="p-work" role="tabpanel"></div>
+          <div class="panel" id="p-over" role="tabpanel" hidden></div>
+        </div>
+        <aside class="card feed" id="feed" aria-label="Notifications"></aside>
+      </section>
+      <div data-reqs="FR-018,FR-046,FR-047,FR-057" class="detail"></div>
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/collection-model.js"></script>
+<script src="assets/sso.js"></script>
+<script>
+/* Day zero of a new reporting year (Flavia, 25 Nov 2026): the same workspace, empty, with a guided checklist.
+   Store keys start with "ny:" so the FY2028 demo state is untouched. */
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon;
+  if (!UI.isNew()) return;
+  var main = document.querySelector('main.page');
+  Array.prototype.forEach.call(main.children, function (c) { if (c.id !== 'page-foot') c.classList.add('ny-hide'); });
+  var box = document.createElement('div');
+  box.className = 'stack loose';
+  box.id = 'ny';
+  main.insertBefore(box, main.firstChild);
+
+  var ny = function (k) { return Store.get('ny:' + k, false); };
+  function steps() {
+    var dma = ny('dmaApproved') ? ['ok', 'Approved'] : ny('dmaSubmitted') ? ['info', 'Waiting for approval'] : ['', 'Not started'];
+    return [
+      { k: 'year', t: 'Confirm the reporting year', d: '1 Jan to 31 Dec 2029 · CSRD Article 40a group report · publish by 31 Dec 2030', done: ny('year'), act: '<button class="btn sm primary" type="button" data-ny="year">Confirm</button>' },
+      { k: 'org', t: 'Confirm entities and the reporting boundary', d: '6 entities carried over from 2028. Check for acquisitions, disposals and renamed entities.', done: ny('org'), act: '<a class="btn sm" href="company.html">Review</a><button class="btn sm primary" type="button" data-ny="org">No changes</button>', need: 'year' },
+      { k: 'people', t: 'Confirm people and roles', d: 'Owners, approvers and contributors carried over from 2028. Add anyone new.', done: ny('people'), act: '<a class="btn sm" href="admin.html">Review</a><button class="btn sm primary" type="button" data-ny="people">No changes</button>', need: 'org' },
+      { k: 'dma', t: 'Double materiality for 2029', d: 'Upload a new DMA, or reuse the approved FY2028 DMA if nothing major has changed.', st: dma, done: ny('dmaApproved'), act: '<a class="btn sm primary" href="dma.html">Open</a>', need: 'people' },
+      { k: 'scope', t: 'Confirm disclosures and owners', d: 'The DMA switches disclosures on. Check who owns each one, down to the disclosure requirement.', done: ny('scopeSent'), act: '<a class="btn sm primary" href="scope.html">Open</a>', need: 'dmaApproved' }
+    ];
+  }
+  function render() {
+    var s = steps(), n = s.filter(function (x) { return x.done; }).length;
+    var next = s.filter(function (x) { return !x.done; })[0];
+    box.innerHTML =
+      '<div class="page-head"><div class="titles"><div class="eyebrow">Reporting year 2029 · <span class="badge">Not started</span></div><h1>Set up reporting year 2029</h1>' +
+        '<p class="sub">Work through these steps in order. Data collection opens once the disclosures and owners are confirmed.</p></div>' +
+        '<div class="row"><button class="btn" type="button" data-year="FY2028">Back to 2028 (work in progress)</button></div></div>' +
+      '<section class="card pad-0"><div class="card-h"><div class="t"><h2>Checklist</h2><p>' + n + ' of ' + s.length + ' done</p></div></div><div class="list" style="padding:4px 18px 14px">' +
+        s.map(function (x, i) {
+          var locked = x.need && !ny(x.need) && !x.done;
+          var badge = x.done ? '<span class="badge ok">Done</span>' : x.st && x.st[0] ? '<span class="badge ' + x.st[0] + '">' + x.st[1] + '</span>' : locked ? '<span class="badge">Waiting for step ' + i + '</span>' : (x === next ? '<span class="badge info">Next</span>' : '<span class="badge">Not started</span>');
+          return '<div class="list-item"><span class="ic-box' + (x.done ? ' ok' : '') + '">' + (x.done ? icon('check') : (i + 1)) + '</span><div class="grow"><strong>' + x.t + '</strong><p>' + x.d + '</p></div>' + badge + (x.done || locked ? '' : '<div class="row">' + x.act + '</div>') + '</div>';
+        }).join('') + '</div></section>' +
+      '<section class="g2"><div class="card"><div class="card-h"><div class="t"><h2>Carried over from 2028</h2><p>Set up once, reused each year</p></div></div><ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px">' +
+          '<li>Entities, reporting units and hierarchies</li><li>Users, roles and owners</li><li>Data sources, templates and unit conversions</li><li>Emission factor sets (2029 updates applied when published)</li><li>The FY2028 DMA, only if you choose to reuse it</li></ul></div>' +
+        '<div class="card"><div class="card-h"><div class="t"><h2>Starts empty each year</h2><p>Kept per reporting year</p></div></div><ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px">' +
+          '<li>Collected values and evidence</li><li>Checks, approvals and sign-offs</li><li>Report text</li><li>Audit log entries (2028 stays read-only)</li></ul>' +
+          '<p class="detail muted" style="font-size:12px;margin-top:8px">A new client starts from the same checklist. Circolis sets up the workspace, entities and users during onboarding, so nothing is carried over in the first year.</p></div></section>';
+    UI.hydrate(box);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ny]'); if (!b) return;
+    var k = b.getAttribute('data-ny');
+    Store.set('ny:' + k, true);
+    UI.log('Reporting year', { year: 'Confirmed reporting year 2029', org: 'Confirmed entities for 2029, no changes', people: 'Confirmed people and roles for 2029, no changes' }[k], 'FY2029 set-up checklist');
+    UI.toast({ year: 'Reporting year 2029 confirmed.', org: 'Entities confirmed for 2029.', people: 'People and roles confirmed for 2029.' }[k]);
+    UI.rebuild(); render();
+  });
+  render();
+})();
+
+/* Role-wise home (30 Nov 2026). Everything below reads the same Store keys as the step pages:
+   collection-model statuses (dpw:<DR>), dmaSubmitted / dmaApproved / dmaReturned, reportGenerated, reportChapters,
+   reportFrozen, secLock, inbox, sso:kestrel. It writes only collectPillar (so Data collection opens on the chosen section). */
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc, CM = window.CM;
+  if (UI.isNew() || !UI.pageOk('dashboard') || !CM) return;
+  document.body.classList.add('dash-on');
+
+  var ME = UI.me(), NAME = ME.name, FIRST = NAME.split(' ')[0];
+  var isAd = UI.hasRole('Ad'), isP = UI.hasRole('P'), isAp = UI.hasRole('Ap'), isC = UI.hasRole('C');
+  var ADMIN = isAd && !isP && !isAp;
+  var READER = UI.hasRole('R') && !isAd && !isP && !isAp && !isC;   // Reviewer (Viewer access): sees all sections, read-only
+  var BLANK = UI.isBlank();
+  var CAT = CM.catalogue();
+  var PNAME = {}; CM.PILLARS.forEach(function (p) { PNAME[p.key] = p.name; });
+  var STDNAME = {}; D.STDS.forEach(function (s) { STDNAME[s.code] = s.name; });
+  var DR_OPEN = !BLANK || UI.stepDone('scope');      // blank start: disclosures reach people after step 3
+  var STATE_LBL = { none: 'Not started', draft: 'In progress', submitted: 'Submitted', returned: 'Returned', approved: 'Approved', frozen: 'Frozen' };
+
+  /* ---------- Dates ---------- */
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function day(s) { var p = String(s).split(' '); return Date.UTC(+(p[2] || 2029), MON[p[1]], +p[0]); }
+  var TODAY = day(D.TENANT.today);
+  function daysTo(s) { return Math.round((day(s) - TODAY) / 864e5); }
+  var DATES = [
+    ['12 Dec 2028', 'DMA approved and locked', 'dma'],
+    ['28 Feb 2029', 'Data collection closes', 'collect'],
+    ['31 Mar 2029', 'Report draft due', 'report'],
+    ['30 Apr 2029', 'Board approval', ''],
+    ['31 May 2029', 'Limited assurance', ''],
+    ['31 Dec 2029', 'Statement published', '']
+  ];
+
+  /* ---------- Status of every datapoint, once (same rules as Data collection) ---------- */
+  var ST = {};
+  CAT.drs.forEach(function (d) { d.dps.forEach(function (dp) { ST[dp.id] = d.relief ? 'relief' : CM.dpState(dp).key; }); });
+  function bucket(k) { return k === 'none' || k === 'progress' ? 'todo' : k === 'submitted' ? 'sub' : k === 'returned' ? 'ret' : k === 'approved' ? 'app' : ''; }
+  function pillarStats(pk) {
+    var s = { n: 0, inN: 0, app: 0, sub: 0, ret: 0, started: 0 };
+    CAT.drs.forEach(function (d) {
+      if (d.pillar !== pk || d.relief) return;
+      d.dps.forEach(function (dp) { var k = ST[dp.id]; s.n++; if (k === 'approved') { s.app++; s.inN++; } else if (k === 'submitted') { s.sub++; s.inN++; } else if (k === 'returned') s.ret++; else if (k === 'progress') s.started++; });
+    });
+    return s;
+  }
+
+  /* ---------- Section state: DMA, ESRS 2, E, S, G, Report ---------- */
+  function chapters() {
+    var c = Store.get('reportChapters', null), out = [];
+    if (!c || typeof c !== 'object') return out;
+    (Array.isArray(c) ? c : Object.keys(c).map(function (k) { return c[k]; })).forEach(function (v) {
+      var s = typeof v === 'string' ? v : v && (v.st || v.status || v.state);
+      if (s) out.push(String(s).toLowerCase());
+    });
+    return out;
+  }
+  function secState(key) {
+    var lk = CM.lock(key);
+    if (key === 'DMA') {
+      if (lk || Store.get('dmaApproved', false)) return { k: 'frozen', sub: 'Locked', tip: 'Approved and locked', pct: 100 };
+      if (Store.get('dmaReturned', false)) return { k: 'returned', sub: '', pct: 40 };
+      if (Store.get('dmaSubmitted', false)) return { k: 'submitted', sub: '', tip: 'Waiting for approval', pct: 80 };
+      if (BLANK && !Store.get('dmaSource', null)) return { k: 'none', sub: '', tip: UI.stepOpen('dma') ? 'Ready to start' : 'Opens after step 1', pct: 0 };
+      return { k: 'draft', sub: '', tip: 'Being prepared', pct: 40 };
+    }
+    if (key === 'Report') {
+      if (lk || Store.get('reportFrozen', false)) return { k: 'frozen', sub: 'Locked', tip: 'Approved and locked', pct: 100 };
+      var ch = chapters();
+      if (ch.length) {
+        var a = ch.filter(function (s) { return s === 'approved' || s === 'frozen'; }).length;
+        var sub = a + '/' + ch.length, pct = Math.round(a / ch.length * 100);
+        if (a === ch.length) return { k: 'approved', sub: sub, pct: 100 };
+        if (ch.indexOf('returned') >= 0) return { k: 'returned', sub: sub, pct: pct };
+        if (ch.indexOf('submitted') >= 0) return { k: 'submitted', sub: sub, pct: pct };
+        return { k: 'draft', sub: sub, pct: pct };
+      }
+      if (Store.get('reportGenerated', false)) return { k: 'draft', sub: '', tip: 'Draft ready', pct: 30 };
+      return { k: 'none', sub: '', tip: UI.stepOpen('report') ? 'Not drafted' : 'Opens after step 4', pct: 0 };
+    }
+    var s = pillarStats(key), pct = s.n ? Math.round(s.app / s.n * 100) : 0, line = s.app + '/' + s.n, tip = s.app + ' of ' + s.n + ' datapoints approved';
+    if (lk) return { k: 'frozen', sub: 'Locked ' + String(lk.at || '').replace(/ 20\d\d$/, ''), pct: 100, s: s };
+    if (!s.n || (!s.inN && !s.started && !s.ret)) return { k: 'none', sub: DR_OPEN ? line : '', pct: 0, s: s, tip: DR_OPEN ? tip : 'Opens after step 3' };
+    if (s.app === s.n) return { k: 'approved', sub: line, pct: 100, s: s, tip: tip };
+    if (s.inN === s.n) return { k: 'submitted', sub: line, pct: pct, s: s, tip: tip };
+    return { k: 'draft', sub: line, pct: pct, s: s, tip: tip };
+  }
+  var SECS = UI.sections().map(function (s) { return Object.assign({}, s, { st: secState(s.key) }); });
+  function sec(key) { return SECS.filter(function (s) { return s.key === key; })[0]; }
+  var TONE = { sand: 'var(--sand)', sage: 'var(--sage)', peach: 'var(--peach)', lilac: 'var(--lilac)', sky: 'var(--sky)' };
+  function secHref(s) {
+    if (ADMIN) return s.key === 'DMA' || s.key === 'Report' ? 'company.html#calendar' : 'scope.html';
+    return s.key === 'DMA' ? 'dma.html' : s.key === 'Report' ? 'report.html' : 'collect.html';
+  }
+
+  /* ---------- My work: datapoints grouped by disclosure, by FFD status ---------- */
+  var COLS = [['todo', 'To do', 'var(--line-strong)'], ['sub', 'Submitted', 'var(--amber)'], ['ret', 'Returned', 'var(--bad)'], ['app', 'Approved', 'var(--sage)']];
+  function work() {
+    var W = { todo: [], sub: [], ret: [], app: [] }, agg = {}, sums = { P: { todo: {}, ret: {} }, Ap: { sub: {} } }, drsPA = 0;
+    if (DR_OPEN) CAT.drs.forEach(function (d) {
+      if (d.relief) return;
+      var p = CM.preparer(d.code), a = CM.approver(d.code), iP = p === NAME, iA = a === NAME;
+      if (!iP && !iA && !READER) return;
+      drsPA++;
+      var b = { todo: 0, sub: 0, ret: 0, app: 0 };
+      d.dps.forEach(function (dp) { var c = bucket(ST[dp.id]); if (c) b[c]++; });
+      COLS.forEach(function (c) {
+        var col = c[0], n = b[col]; if (!n) return;
+        var mine = (iP && (col === 'todo' || col === 'ret')) || (iA && col === 'sub');
+        if (mine) {
+          var role = iA && col === 'sub' ? 'Ap' : 'P';
+          W[col].push({ kind: 'dr', d: d, n: n, role: role, mine: true });
+          var g = role === 'Ap' ? d.pillar : d.std, S = sums[role][col];
+          S[g] = S[g] || { n: 0, drs: [] }; S[g].n += n; S[g].drs.push(d.code);
+          return;
+        }
+        var who = col === 'sub' ? a : col === 'app' ? '' : (p || ''), r = iP ? 'P' : 'Ap';
+        var k = col + '|' + d.pillar + '|' + who;
+        if (!agg[k]) { agg[k] = { kind: 'agg', col: col, pillar: d.pillar, who: who, role: r, n: 0, drs: 0, unassigned: !p && col !== 'sub' && col !== 'app' }; W[col].push(agg[k]); }
+        agg[k].n += n; agg[k].drs++;
+      });
+    });
+    /* DMA and the report: one card each for their preparer and approver */
+    ['DMA', 'Report'].forEach(function (key) {
+      var s = sec(key), iP = s.preparer === NAME, iA = s.approver === NAME; if (!iP && !iA && !READER) return;
+      var k = s.st.k, col = k === 'frozen' || k === 'approved' ? 'app' : k === 'submitted' ? 'sub' : k === 'returned' ? 'ret' : 'todo';
+      var locked = BLANK && !UI.stepOpen(key === 'DMA' ? 'dma' : 'report');
+      var mine = !locked && ((iP && (col === 'todo' || col === 'ret')) || (iA && col === 'sub'));
+      var other = col === 'sub' ? s.approver : s.preparer;
+      W[col].unshift({ kind: 'sec', key: key, s: s, col: col, role: iA && (col === 'sub' || !iP) ? 'Ap' : 'P', mine: mine, locked: locked, who: other === NAME ? '' : other });
+    });
+    COLS.forEach(function (c) { W[c[0]].sort(function (x, y) { return (y.mine ? 1 : 0) - (x.mine ? 1 : 0) || (x.kind === 'sec' ? -1 : 0) || (y.n || 0) - (x.n || 0); }); });
+    return { W: W, sums: sums, drs: drsPA };
+  }
+  var WORK = ADMIN ? null : work();
+
+  /* Contributor work (Tom also answers for the UK entities): values to enter, shown as a side note only. */
+  function contribOpen() {
+    if (!isC || !DR_OPEN) return 0;
+    var n = 0;
+    CAT.drs.forEach(function (d) { if (d.relief) return; d.dps.forEach(function (dp) { dp.ents.forEach(function (e) { if (CM.contributor(dp, e) === NAME && CM.preparer(dp.dr) !== NAME) { var s = CM.status(dp, e); if (s === 'none' || s === 'draft' || s === 'returned') n++; } }); }); });
+    return n;
+  }
+
+  /* ---------- Administrator: setup health (no data actions) ---------- */
+  function health() {
+    var noRole = D.PEOPLE.filter(function (p) { return !UI.rolesOf(p).length; });
+    var noAp = SECS.filter(function (s) { return !s.approver; });
+    var noPrep = SECS.filter(function (s) { return (s.key === 'DMA' || s.key === 'Report') && !s.preparer; });
+    var drNo = CAT.drs.filter(function (d) { return !CM.preparer(d.code); });
+    var sso = window.SSO && window.SSO.get ? window.SSO.get('kestrel') : null;
+    var dom = sso ? sso.domains.filter(function (d) { return !d.ok; }).length : 0;
+    var ext = D.PEOPLE.filter(function (p) { return p.external; })[0];
+    var frozen = SECS.filter(function (s) { return s.st.k === 'frozen'; });
+    return [
+      { k: 'sec', bad: noAp.length + noPrep.length, v: noAp.length + noPrep.length, ic: 'layers', t: 'Sections without responsibilities', p: noAp.length + noPrep.length ? noAp.concat(noPrep).map(function (s) { return s.short; }).join(', ') + ' need a ' + (noAp.length ? 'section approver' : 'preparer') : 'Every section has its approver', href: 'company.html#calendar', btn: 'Calendar', act: function (n) { return n + ' section' + (n > 1 ? 's' : '') + ' waiting for responsibilities'; } },
+      { k: 'users', bad: noRole.length, v: noRole.length, ic: 'users', t: 'People without a role', p: noRole.length ? noRole.map(function (p) { return p.name; }).join(', ') : D.PEOPLE.length + ' people, each with at least one role', href: 'admin.html#users', btn: 'Users', act: function (n) { return n + ' ' + (n > 1 ? 'people' : 'person') + ' without a role'; } },
+      { k: 'drs', bad: drNo.length, v: drNo.length, ic: 'list', t: 'Disclosures without a preparer', p: drNo.length ? drNo.map(function (d) { return d.code; }).slice(0, 4).join(', ') + (drNo.length > 4 ? ' and ' + (drNo.length - 4) + ' more' : '') : 'Every disclosure in scope has a preparer', href: 'scope.html', btn: 'Disclosures', act: function (n) { return n + ' disclosure' + (n > 1 ? 's' : '') + ' without a preparer'; } },
+      { k: 'sso', bad: sso && sso.on && !sso.tested ? 1 : 0, txt: sso ? (sso.on ? sso.method + (sso.tested ? ', tested ' + String(sso.tested).replace(/ 20\d\d$/, '') : ', not tested') : 'Off') : 'Not set up', ic: 'key', t: 'Company sign-in (SSO)', p: sso ? (dom ? dom + ' email domain' + (dom > 1 ? 's' : '') + ' not verified yet' : 'All email domains verified') : '', href: 'admin.html#signin', btn: 'Sign-in', act: function () { return 'Test company sign-in'; } },
+      { k: 'as', bad: 0, txt: ext ? ext.name.split(' ')[0] + ', until ' + String(ext.expires || '').replace(/ 20\d\d$/, '') : 'Not invited', ic: 'shield', t: 'Assurance access', p: ext ? 'Read-only; ends automatically' : '', href: 'admin.html#auditor', btn: 'Access' },
+      { k: 'frozen', bad: 0, v: frozen.length, ic: 'lock', t: 'Frozen sections', p: frozen.length ? frozen.map(function (s) { return s.short; }).join(', ') + '. Only you can reopen one, with a reason.' : 'None yet. Only you can reopen one, with a reason.', href: 'audit.html', btn: 'Audit trail' }
+    ];
+  }
+
+  /* ---------- The one next action ---------- */
+  function biggest(S) { var best = null; Object.keys(S).forEach(function (g) { if (!best || S[g].n > S[best].n) best = g; }); return best ? { g: best, n: S[best].n, drs: S[best].drs } : null; }
+  function actions() {
+    var A = [];
+    if (READER) return [
+      { ic: 'eye', t: 'Read the report draft', s: 'Read-only · raise a query to the chapter approver', href: 'report-preview.html', btn: 'Read', tone: 'sage' },
+      { ic: 'eye', t: 'Double materiality', s: 'Read-only', href: 'dma.html', btn: 'Read', tone: 'sage' }
+    ];
+    if (ADMIN) {
+      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'building', t: 'Set up the organisation', s: 'Step 1 · entities, people and section approvers', href: 'company.html', btn: 'Start', tone: 'slate' });
+      health().forEach(function (h) { if (h.bad && h.act) A.push({ n: h.v, t: h.act(h.v).replace(/^\d+ /, ''), full: h.act(h.v), s: h.p, href: h.href, btn: 'Open', tone: 'slate', ic: h.ic }); });
+      return A;
+    }
+    var dma = sec('DMA'), rep = sec('Report'), W = WORK;
+    var r = biggest(W.sums.P.ret);
+    if (r) A.push({ n: r.n, t: 'datapoint' + (r.n > 1 ? 's' : '') + ' returned in ' + r.g, s: r.drs.length + ' disclosure' + (r.drs.length > 1 ? 's' : '') + ' · rework and submit again', href: 'collect.html', cp: CM.pillarOf(r.drs[0]), btn: 'Rework', tone: 'sage' });
+    if (dma.approver === NAME && dma.st.k === 'submitted') A.push({ ic: 'target', t: 'Approve the DMA', s: 'Submitted by ' + dma.preparer + ' · approving locks it', href: 'dma.html', btn: 'Review and approve', tone: 'amber' });
+    if (dma.preparer === NAME && (dma.st.k === 'draft' || dma.st.k === 'returned' || (dma.st.k === 'none' && UI.stepOpen('dma')))) A.push({ ic: 'target', t: dma.st.k === 'none' ? 'Prepare the DMA' : dma.st.k === 'returned' ? 'Rework the DMA' : 'Submit the DMA', s: 'Approver: ' + dma.approver, href: 'dma.html', btn: 'Open the DMA', tone: 'sage' });
+    if (Store.get('dmaApproved', false) && !Store.get('scopeSent', false) && UI.can('assign')) A.push({ ic: 'list', t: 'Confirm disclosures and owners', s: 'Step 3 · then the data requests go out', href: 'scope.html', btn: 'Open', tone: 'sage' });
+    var a = biggest(W.sums.Ap.sub);
+    if (a) A.push({ n: a.n, t: 'datapoint' + (a.n > 1 ? 's' : '') + ' to approve in ' + PNAME[a.g], s: a.drs.length + ' disclosure' + (a.drs.length > 1 ? 's' : '') + ' · ' + a.drs.slice(0, 3).join(', ') + (a.drs.length > 3 ? '…' : ''), href: 'collect.html', cp: a.g, btn: 'Start approving', tone: 'amber' });
+    var p = biggest(W.sums.P.todo);
+    if (p) A.push({ n: p.n, t: 'datapoint' + (p.n > 1 ? 's' : '') + ' to prepare in ' + p.g, s: p.drs.length + ' disclosure' + (p.drs.length > 1 ? 's' : '') + ' · due ' + CM.dr(p.drs[0]).due, href: 'collect.html', cp: CM.pillarOf(p.drs[0]), btn: 'Start preparing', tone: 'sage' });
+    SECS.forEach(function (s) { if (s.approver === NAME && s.st.k === 'approved' && s.key !== 'DMA') A.push({ ic: 'lock', t: 'Freeze ' + s.name, s: 'Every datapoint is approved', href: s.key === 'Report' ? 'report.html' : 'collect.html', cp: s.key === 'Report' ? '' : s.key, btn: 'Approve and freeze', tone: 'ice' }); });
+    if (rep.approver === NAME && rep.st.k === 'submitted') A.push({ ic: 'file', t: 'Approve report chapters', s: rep.st.sub, href: 'report.html', btn: 'Open the report', tone: 'amber' });
+    if (rep.preparer === NAME && UI.stepOpen('report') && (rep.st.k === 'none' || rep.st.k === 'draft' || rep.st.k === 'returned')) A.push({ ic: 'file', t: rep.st.k === 'none' ? 'Draft the report' : 'Finish the report draft', s: 'Approver: ' + rep.approver + ' · draft due 31 Mar', href: 'report.html', btn: 'Open the report', tone: 'sage' });
+    var c = contribOpen();
+    if (c) A.push({ n: c, t: 'value' + (c > 1 ? 's' : '') + ' to enter as contributor', s: 'For your entities', href: 'collect.html', btn: 'Open', tone: 'sage', side: true });
+    return A;
+  }
+  var ACTS = actions();
+
+  /* ---------- Render: hero ---------- */
+  function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
+  function renderHero() {
+    var dt = new Date(TODAY), date = dt.getUTCDate() + ' ' + MONTHS[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
+    var up = DATES.filter(function (d) { return daysTo(d[0]) >= 0; })[0];
+    var main = ACTS.filter(function (x) { return !x.side; })[0] || ACTS[0], also = ACTS.filter(function (x) { return x !== main; }).slice(0, 1);
+    var waitFor = !main ? waiting() : null;
+    var big = main && main.n != null ? '<span class="big" data-count="' + main.n + '">' + main.n + '</span>' : '<span class="bigic">' + icon(main ? main.ic : 'check') + '</span>';
+    var lbl = ADMIN ? 'Workspace setup' : READER ? 'Your view' : 'Next for you';
+    document.getElementById('hero').innerHTML =
+      '<div class="hero-l">' +
+        '<div class="eyebrow"><span>' + date + '</span><i></i><span>Reporting year ' + UI.cycleFy().slice(2) + '</span>' + (BLANK ? '<i></i><span>Blank start</span>' : '') + '</div>' +
+        '<h1>' + greeting() + ', ' + esc(FIRST) + '</h1>' +
+        '<div class="hero-roles">' + UI.myRoles().map(function (r) { return UI.roleChip(r.r, r.on); }).join('') +
+          (up ? '<span class="tick" title="' + esc(up[0]) + '">' + icon('cal') + esc(up[1]) + ' in <b>' + daysTo(up[0]) + '</b> days</span>' : '') + '</div>' +
+        (BLANK ? '<div class="hero-demo"><button class="btn ghost sm" type="button" data-demo="example">See an example in progress</button></div>' : '') +
+      '</div>' +
+      '<div class="next" data-tone="' + (main ? main.tone : 'sage') + '">' +
+        '<span class="lbl">' + lbl + '</span>' +
+        '<div class="next-main">' + big + '<div class="grow"><strong>' + (main ? esc(main.t) : ADMIN ? 'Setup is healthy' : 'Nothing waiting for you') + '</strong><small>' + (main ? esc(main.s || '') : esc(waitFor)) + '</small></div></div>' +
+        (main || also.length ? '<div class="next-f">' + (main ? '<a class="btn primary sm" href="' + main.href + '"' + (main.cp ? ' data-cp="' + esc(main.cp) + '"' : '') + '>' + esc(main.btn) + icon('arrow', 'sm') + '</a>' : '') +
+          also.map(function (x) { return '<a class="also" href="' + x.href + '"' + (x.cp ? ' data-cp="' + esc(x.cp) + '"' : '') + '>' + (x.n != null ? '<b>' + x.n + '</b> ' + esc(x.t) : esc(x.t)) + '</a>'; }).join('') + '</div>' : '') +
+      '</div>';
+  }
+  function waiting() {
+    if (ADMIN) return 'Users, sections and sign-in are in order.';
+    if (READER) return 'Read-only. Open any section; raise a query to its approver.';
+    var dma = sec('DMA');
+    if (dma.approver === NAME && (dma.st.k === 'none' || dma.st.k === 'draft')) return dma.preparer + ' is preparing the DMA. It comes to you to approve.';
+    if (BLANK && !DR_OPEN) return 'Your disclosures arrive after step 3.';
+    return 'New requests and send-backs arrive here and by email.';
+  }
+
+  /* ---------- Render: sections strip ---------- */
+  function renderSecs() {
+    document.getElementById('secs').innerHTML = SECS.map(function (s, i) {
+      var st = s.st, mine = s.approver === NAME;
+      return '<a class="sec' + (mine ? ' mine' : '') + (st.k === 'frozen' ? ' frozen' : '') + '" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' : '') + ' style="--sw:' + (TONE[s.tone] || 'var(--line-strong)') + '" title="' + esc(s.name + ' · approver ' + (s.approver || 'not set')) + '">' +
+        '<div class="sec-h"><span class="sec-n">' + esc(s.short) + '</span>' + (mine ? '<span class="you">You</span>' : '') + (s.approver ? UI.avatar(s.approver, 'sm') : '<span class="avatar sm" title="No approver">?</span>') + '</div>' +
+        '<div class="sec-row"><span class="state k-' + st.k + '">' + STATE_LBL[st.k] + '</span><small title="' + esc(st.tip || st.sub) + '">' + esc(st.sub) + '</small></div>' +
+        '<div class="sec-bar"><span style="width:' + st.pct + '%;animation-delay:' + (i * 60) + 'ms"></span></div></a>';
+    }).join('');
+  }
+
+  /* ---------- Render: My work ---------- */
+  function roleTag(r) { return UI.roleChip(r, null, true); }
+  function cnt(n) { return '<span class="kc-n" title="' + n + ' datapoint' + (n > 1 ? 's' : '') + '"><b>' + n + '</b> datapoint' + (n > 1 ? 's' : '') + '</span>'; }
+  function card(x, i) {
+    var st = 'style="--i:' + Math.min(i, 8) + '"';
+    if (x.kind === 'sec') {
+      var s = x.s, href = x.key === 'DMA' ? 'dma.html' : 'report.html';
+      var go = x.mine ? (x.col === 'sub' ? 'Approve' : x.col === 'ret' ? 'Rework' : x.key === 'DMA' && s.st.k !== 'none' ? 'Submit' : 'Open') : '';
+      var foot = x.locked ? (x.key === 'DMA' ? 'Opens after step 1' : 'Opens after step 4') : x.col === 'app' ? (s.st.k === 'frozen' ? 'Approved and locked' : 'Approved') : x.who && !x.mine ? 'With ' + esc(x.who) : esc(s.st.sub);
+      return '<a class="kan-card kc rise' + (x.mine ? ' mine r-' + x.role : x.col === 'app' ? ' done' : ' wait') + (x.locked ? ' locked' : '') + '" href="' + href + '" ' + st + '>' +
+        '<div class="kc-top"><span class="p-tag">' + (x.key === 'DMA' ? 'DMA' : 'Report') + '</span>' + (x.col === 'app' ? icon(s.st.k === 'frozen' ? 'lock' : 'check') : x.who && !x.mine ? UI.avatar(x.who, 'sm') : roleTag(x.role)) + '</div>' +
+        '<div class="kc-t">' + esc(s.name) + '</div>' +
+        '<div class="kc-f"><span>' + foot + '</span>' + (go ? '<span class="kc-go">' + go + icon('arrow', 'sm') + '</span>' : '') + '</div></a>';
+    }
+    if (x.kind === 'dr') {
+      var d = x.d, verb = x.role === 'Ap' ? 'Approve' : WORK.W.ret.indexOf(x) >= 0 ? 'Rework' : 'Prepare';
+      return '<a class="kan-card kc rise mine r-' + x.role + '" href="datapoint.html?dr=' + encodeURIComponent(d.code) + '" ' + st + ' title="' + esc(d.code + ' ' + d.name) + '">' +
+        '<div class="kc-top"><span class="code">' + d.code + '</span>' + cnt(x.n) + '</div>' +
+        '<div class="kc-t">' + esc(d.name) + '</div>' +
+        '<div class="kc-f">' + roleTag(x.role) + '<span class="kc-go">' + verb + icon('arrow', 'sm') + '</span></div></a>';
+    }
+    var t = x.col === 'app' ? 'Approved' : x.unassigned ? 'No preparer yet' : 'With ' + esc(x.who);
+    return '<a class="kan-card kc rise ' + (x.col === 'app' ? 'done' : 'wait') + '" href="collect.html" data-cp="' + esc(x.pillar) + '" ' + st + '>' +
+      '<div class="kc-top"><span class="p-tag">' + esc(PNAME[x.pillar]) + '</span>' + cnt(x.n) + '</div>' +
+      '<div class="kc-t">' + t + '</div>' +
+      '<div class="kc-f"><span>' + x.drs + ' disclosure' + (x.drs > 1 ? 's' : '') + '</span>' + (x.col === 'app' ? icon('check') : x.who ? UI.avatar(x.who, 'sm') : '') + '</div></a>';
+  }
+  function renderWork() {
+    var el = document.getElementById('p-work');
+    if (ADMIN) { renderHealth(el); return; }
+    var W = WORK.W;
+    el.innerHTML = '<div class="kanban" style="--cols:4">' + COLS.map(function (c) {
+      var list = W[c[0]], mineN = list.filter(function (x) { return x.mine; }).length;
+      var none = c[0] === 'todo' && !DR_OPEN ? 'Your disclosures arrive after step 3' : { todo: 'Nothing to start', sub: 'Nothing submitted', ret: 'Nothing sent back', app: 'Nothing approved yet' }[c[0]];
+      return '<section class="kan-col' + (mineN ? ' act' : '') + '" aria-label="' + c[1] + '"><header><span><span class="dotc" style="background:' + c[2] + '"></span>' + c[1] + '</span><span class="n" title="' + (mineN ? mineN + ' need you' : '') + '">' + list.length + '</span></header>' +
+        '<div class="kan-list">' + list.map(card).join('') + ((c[0] === 'todo' && !DR_OPEN) || !list.length ? '<div class="kan-empty">' + none + '</div>' : '') + '</div></section>';
+    }).join('') + '</div>';
+  }
+  function renderHealth(el) {
+    el.innerHTML = '<div class="health">' + health().map(function (h, i) {
+      var v = h.txt != null ? '<div class="hl-v txt">' + esc(h.txt) + '</div>' : '<div class="hl-v" data-count="' + h.v + '">' + h.v + '</div>';
+      return '<div class="hth rise' + (h.bad ? ' warn' : '') + '" style="--i:' + i + '"><div class="row"><span class="ic-box ' + (h.bad ? 'warn' : 'ok') + '">' + icon(h.bad ? h.ic : 'check') + '</span><a class="btn ghost sm" href="' + h.href + '">' + esc(h.btn) + icon('arrow', 'sm') + '</a></div>' +
+        '<strong>' + esc(h.t) + '</strong>' + v + '<p>' + esc(h.p) + '</p></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- Render: Overview (overall progress, the five steps, key dates) ---------- */
+  function renderOverview() {
+    var tot = { n: 0, inN: 0, app: 0 }, rows = CM.PILLARS.map(function (p) {
+      var s = pillarStats(p.key); tot.n += s.n; tot.inN += s.inN; tot.app += s.app;
+      var v = s.n ? Math.round(s.inN / s.n * 100) : 0;
+      return '<div class="meter"><span>' + p.name + '</span><div class="bar' + (v < 70 ? ' warn' : '') + '"><span style="width:' + v + '%"></span></div><span class="n">' + s.inN + ' <small>/ ' + s.n + '</small></span></div>';
+    }).join('');
+    var pct = tot.n ? Math.round(tot.inN / tot.n * 100) : 0;
+    var steps = D.STEPS.filter(function (s) { return s.key !== 'audit'; });
+    var now = steps.filter(function (s) { return UI.stepStatus(s).status !== 'done'; })[0];
+    var ok = function (p) { return UI.pageOk(p); };
+    document.getElementById('p-over').innerHTML = '<div class="ov">' +
+      '<div class="card rise" style="--i:0"><h3>Overall progress' + (ok('collect') ? '<a class="btn ghost sm" href="collect.html">Data collection</a>' : '') + '</h3>' +
+        '<div class="ov-big"><strong data-count="' + pct + '">' + pct + '</strong>% in · <span>' + tot.inN + ' of ' + tot.n + ' datapoints</span></div>' +
+        '<div class="ov-p">' + rows + '</div>' +
+        '<div class="ov-chips"><span class="badge ok">' + tot.app + ' approved</span><span class="badge warn">' + (tot.inN - tot.app) + ' submitted</span><span class="badge">' + (tot.n - tot.inN) + ' open</span></div>' +
+        (BLANK && Store.get('dataIn', false) && ok('calculations') ? '<a class="also" href="calculations.html">' + icon('chart', 'sm') + 'Emissions for 2028 are calculated</a>' : '') + '</div>' +
+      '<div class="card rise" style="--i:1"><h3>Reporting steps<span class="muted" style="font-size:12px;font-weight:500">' + steps.filter(function (s) { return UI.stepStatus(s).status === 'done'; }).length + ' of ' + steps.length + '</span></h3><ol class="ov-steps">' + steps.map(function (s) {
+          var st = UI.stepStatus(s), done = st.status === 'done', locked = st.status === 'locked';
+          var lbl = s.key === 'dma' && done ? 'Approved, locked' : st.st;
+          var inner = '<span class="dot">' + (done ? icon('check') : s.n) + '</span><span>' + s.label + '</span><span class="st">' + esc(lbl) + '</span>';
+          return '<li class="' + (done ? 'done' : s === now ? 'now' : locked ? 'locked' : '') + '">' + (ok(s.pages[0]) ? '<a href="' + s.href + '">' + inner + '</a>' : '<a aria-disabled="true">' + inner + '</a>') + '</li>';
+        }).join('') + '</ol></div>' +
+      '<div class="card rise" style="--i:2"><h3>Key dates' + (ok('company') ? '<a class="btn ghost sm" href="company.html#calendar">Calendar</a>' : '') + '</h3><ol class="dates">' + DATES.map(function (d) {
+          var n = daysTo(d[0]), dmaOk = Store.get('dmaApproved', false), dm = d[2] === 'dma' && !dmaOk, past = !dm && (n < 0 || (d[2] === 'dma' && dmaOk));
+          var dt = d[0].split(' ');
+          return '<li class="' + (past ? 'past' : n <= 14 ? 'soon' : '') + '"><span class="d">' + dt[0] + ' ' + dt[1] + '<small>' + dt[2] + '</small></span><span class="w"><strong>' + (dm ? 'DMA approval' : d[1]) + '</strong><span>' + (dm ? 'Not yet' : n < 0 ? 'Done' : n === 0 ? 'Today' : 'In ' + n + ' day' + (n > 1 ? 's' : '')) + '</span></span></li>';
+        }).join('') + '</ol></div>' +
+      '</div>';
+  }
+
+  /* ---------- Render: notifications (the person's inbox, then what the workflow is waiting on) ---------- */
+  function feedItems() {
+    var out = UI.inbox().slice(0, 4).map(function (m) { return { from: m.from, html: m.what, when: m.t, link: m.link, unread: m.unread }; });
+    if (out.length >= 4) return out;
+    var dma = sec('DMA');
+    if (ADMIN || dma.preparer === NAME || dma.approver === NAME) {
+      if (Store.get('dmaApproved', false)) out.push({ from: dma.approver, html: 'Approved and locked the DMA', when: '12 Dec', link: UI.pageOk('dma') ? 'dma.html' : '' });
+      else if (dma.st.k === 'submitted' && dma.approver === NAME) out.push({ from: dma.preparer, html: 'Submitted the DMA for your approval', link: 'dma.html' });
+    }
+    Object.keys(Store.get('secLock', {})).forEach(function (k) { var l = CM.lock(k), s = sec(k); if (l && s) out.push({ from: l.by, html: 'Froze ' + esc(s.name), when: String(l.at || '').replace(/ 20\d\d$/, '') }); });
+    if (WORK) {
+      WORK.W.sub.filter(function (x) { return x.kind === 'dr' && x.role === 'Ap'; }).slice(0, 3).forEach(function (x) {
+        out.push({ from: CM.preparer(x.d.code) || 'Circolis', html: 'Submitted ' + x.n + ' datapoint' + (x.n > 1 ? 's' : '') + ' in <span class="code">' + x.d.code + '</span>', link: 'datapoint.html?dr=' + encodeURIComponent(x.d.code) });
+      });
+      WORK.W.ret.filter(function (x) { return x.kind === 'dr'; }).slice(0, 2).forEach(function (x) {
+        out.push({ from: CM.approver(x.d.code), html: 'Returned ' + x.n + ' datapoint' + (x.n > 1 ? 's' : '') + ' in <span class="code">' + x.d.code + '</span>', link: 'datapoint.html?dr=' + encodeURIComponent(x.d.code) });
+      });
+    }
+    return out.slice(0, 4);
+  }
+  function renderFeed() {
+    var items = feedItems(), unread = UI.inbox().filter(function (m) { return m.unread; }).length;
+    document.getElementById('feed').innerHTML =
+      '<div class="feed-h"><h2>Notifications' + (unread ? '<span class="n">' + unread + '</span>' : '') + '</h2><button class="btn ghost sm" type="button" data-notifications>See all</button></div>' +
+      '<div class="feed-list">' + (items.length ? items.map(function (m, i) {
+        var tag = m.link ? 'a' : 'div';
+        return '<' + tag + ' class="fi note-in' + (m.unread ? ' unread' : '') + '"' + (m.link ? ' href="' + m.link + '"' : '') + ' style="--i:' + i + '">' + UI.avatar(m.from, 'sm') +
+          '<div><div class="fi-t">' + m.html + '</div><small>' + (m.from === NAME ? 'You' : esc(m.from)) + (m.when ? ' · ' + esc(m.when) : '') + '</small></div></' + tag + '>';
+      }).join('') : '<div class="empty-mini">' + icon('bell') + '<p>Nothing new yet</p></div>') + '</div>';
+  }
+
+  /* ---------- Design B: insight sections (2 Dec 2026) ----------
+     Everything here is calculated: datapoint statuses from the collection model (same as Data collection),
+     section readiness from secState(), emissions from the E1-6 trace data (D.TRACE, demo values), dates from DATES.
+     Emissions show only to people who may open Calculations or the Report (role-wise dashboard, FR-018). */
+  function renderB() {
+    var root = document.getElementById('bd-root'); if (!root) return;
+    var T = D.TRACE || {};
+    function num(s) { return parseFloat(String(s).replace(/[^\d.\-]/g, '')) || 0; }
+    function f0(v) { return Math.round(v).toLocaleString('en-GB'); }
+    function prior(key) { var r = ((T[key] && T[key].steps[0].rows) || []).filter(function (x) { return /Change vs 2027/.test(x[0]); })[0]; var m = r && /\(([\d,]+) → ([\d,]+)\)/.exec(r[1]); return m ? num(m[1]) : null; }
+    function delta(cur, prev) { if (!prev) return ''; var d = (cur - prev) / prev * 100, dn = d < 0; return '<span class="delta ' + (dn ? 'down' : 'up') + '">' + '<svg viewBox="0 0 20 20" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dn ? 'M10 4v12M5 11l5 5 5-5' : 'M10 16V4M5 9l5-5 5 5') + '"/></svg>' + Math.abs(d).toFixed(1) + '%</span>'; }
+    var secN = 0;
+    function head(no, title, sub, aside) { return '<div class="bd-h"><div class="t"><span class="no">' + no + '</span><h2>' + title + '</h2>' + (sub ? '<p>' + sub + '</p>' : '') + '</div>' + (aside || '') + '</div>'; }
+    var link = function (href, t) { return UI.pageOk(href.split('.')[0].split('#')[0]) ? '<a href="' + href + '">' + t + icon('arrow', 'sm') + '</a>' : ''; };
+
+    /* Datapoints */
+    var tot = { n: 0, inN: 0, app: 0, sub: 0, ret: 0 };
+    var P = CM.PILLARS.map(function (p) { var s = pillarStats(p.key); ['n', 'inN', 'app', 'sub', 'ret'].forEach(function (k) { tot[k] += s[k]; }); return { p: p, s: s }; });
+    var todo = Math.max(0, tot.n - tot.app - tot.sub - tot.ret), pct = tot.n ? Math.round(tot.inN / tot.n * 100) : 0;
+    function w(v, n) { return n ? (v / n * 100).toFixed(2) + '%' : '0%'; }
+
+    /* Emissions (E1-6 trace, demo values) */
+    var showEm = UI.pageOk('calculations') || UI.pageOk('report');
+    var rows = (T.total && T.total.steps[1].rows) || [], S1 = num((rows[0] || [])[1]), S2 = num((rows[1] || [])[1]), S3 = num((rows[2] || [])[1]), C15 = num((rows[3] || [])[1]);
+    var TOT = T.total ? num(T.total.value) : 0, TOT0 = prior('total'), OPS = S1 + S2 + S3;
+
+    /* Next milestone */
+    var up = DATES.filter(function (d) { return daysTo(d[0]) >= 0; })[0], after = up ? DATES[DATES.indexOf(up) + 1] : null;
+
+    /* ---- KPI band ---- */
+    var kpi = '<div class="bd-kpi" data-bd>' +
+      '<div class="bd-k"><div class="l">Data collected</div><div class="bd-gauge"><svg viewBox="0 0 120 66" role="img" aria-label="' + pct + '% of datapoints in">' +
+        '<path class="g-track" d="M10 60 A50 50 0 0 1 110 60" pathLength="100"/><path class="g-val" d="M10 60 A50 50 0 0 1 110 60" pathLength="100" style="--off:' + (100 - pct) + '"/>' +
+        '<text class="g-num" x="60" y="54" text-anchor="middle"><tspan data-b-num="' + pct + '">0</tspan>%</text></svg>' +
+        '<div class="s" style="display:grid;gap:2px"><span><b style="color:var(--b-ink);font-weight:600" data-b-num="' + tot.inN + '">0</b> of ' + f0(tot.n) + ' datapoints in</span><span>' + f0(todo) + ' still to start</span></div></div></div>' +
+      '<div class="bd-k"><div class="l">Approved</div><div class="v"><span data-b-num="' + tot.app + '">0</span><small>/ ' + f0(tot.n) + '</small></div>' +
+        '<div class="bd-mini" title="Approved, submitted, returned, to do"><i class="c-app" style="--w:' + w(tot.app, tot.n) + '"></i><i class="c-sub" style="--w:' + w(tot.sub, tot.n) + '"></i><i class="c-ret" style="--w:' + w(tot.ret, tot.n) + '"></i></div>' +
+        '<div class="s">' + f0(tot.sub) + ' submitted · ' + f0(tot.ret) + ' returned</div></div>' +
+      (showEm && TOT ? '<div class="bd-k"><div class="l">Total GHG emissions' + (BLANK ? ' <span class="bd-tag ex" style="padding:1px 7px;font-size:10.5px"><i></i>Example</span>' : '') + '</div><div class="v"><span data-b-num="' + TOT + '">0</span><small>tCO₂e</small></div><div class="s">' + delta(TOT, TOT0) + ' vs FY2027 (' + f0(TOT0) + ')</div></div>'
+        : '<div class="bd-k"><div class="l">Disclosures in scope</div><div class="v"><span data-b-num="' + CAT.drs.filter(function (d) { return !d.relief; }).length + '">0</span></div><div class="s">' + CAT.drs.filter(function (d) { return d.relief; }).length + ' more under first-year relief</div></div>') +
+      (up ? '<div class="bd-k"><div class="l">Next milestone</div><div class="v"><span data-b-num="' + daysTo(up[0]) + '">0</span><small>days</small></div><div class="s">' + esc(up[1]) + ' · ' + esc(up[0].replace(/ 20\d\d$/, '')) + '</div>' + (after ? '<div class="s" style="color:var(--b-faint)">Then ' + esc(after[1].toLowerCase()) + ', ' + esc(after[0].replace(/ 20\d\d$/, '')) + '</div>' : '') + '</div>' : '') +
+    '</div>';
+
+    /* ---- 01 Progress ---- */
+    var bars = P.map(function (x, i) {
+      var s = x.s, t = Math.max(0, s.n - s.app - s.sub - s.ret);
+      return '<div class="bd-row" style="--r:' + i + '"><span class="nm">' + esc(x.p.name) + '</span>' +
+        '<div class="bd-bar" title="' + s.app + ' approved, ' + s.sub + ' submitted, ' + s.ret + ' returned, ' + t + ' to do"><i class="c-app" style="--w:' + w(s.app, s.n) + ';--r:' + i + '"></i><i class="c-sub" style="--w:' + w(s.sub, s.n) + ';--r:' + i + '"></i><i class="c-ret" style="--w:' + w(s.ret, s.n) + ';--r:' + i + '"></i></div>' +
+        '<span class="ct">' + s.inN + ' <small>/ ' + s.n + '</small></span></div>';
+    }).join('');
+    var rings = SECS.map(function (s, i) {
+      var st = s.st, done = st.k === 'frozen' || st.k === 'approved';
+      return '<a class="bd-ring" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' : '') + ' title="' + esc(s.name + (st.tip ? ' · ' + st.tip : '')) + '">' +
+        '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r-track" cx="18" cy="18" r="15.9155"/><circle class="r-val' + (done ? ' ok' : '') + (st.pct ? '' : ' zero') + '" cx="18" cy="18" r="15.9155" pathLength="100" style="--off:' + (100 - st.pct) + ';--r:' + i + '"/></svg>' +
+        '<span class="pc"><span><span data-b-num="' + st.pct + '">0</span>%</span></span>' +
+        '<strong>' + esc(s.short) + '</strong><small>' + (s.approver ? UI.avatar(s.approver, 'sm') : '') + STATE_LBL[st.k] + '</small></a>';
+    }).join('');
+    var prog = '<section class="bd-sec">' + head('01', 'Where the report stands', 'Datapoints by status, from the same records as Data collection.') +
+      '<div class="bd-grid bd-two" style="grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)">' +
+        '<div class="bd-p" data-bd><header><h3>Datapoints by section</h3>' + link('collect.html', 'Data collection') + '</header>' +
+          '<div class="bd-legend"><span><i class="c-app"></i>Approved</span><span><i class="c-sub"></i>Submitted</span><span><i class="c-ret"></i>Returned</span><span><i class="c-todo"></i>To do</span></div>' +
+          '<div class="bd-stack">' + bars + '</div>' +
+          '<div class="bd-foot"><span><b data-b-num="' + pct + '">0</b><b>%</b> in · <b>' + f0(tot.inN) + '</b> of ' + f0(tot.n) + ' datapoints</span><span><b>' + f0(tot.app) + '</b> approved · <b>' + f0(tot.ret) + '</b> returned</span></div></div>' +
+        '<div class="bd-p" data-bd><header><h3>Section readiness</h3><small>Approver and state</small></header><div class="bd-rings">' + rings + '</div></div>' +
+      '</div></section>';
+
+    /* ---- 02 Emissions ---- */
+    var em = '';
+    if (showEm && TOT) {
+      var segs = [['Scope 1', S1, 'var(--cat1)'], ['Scope 2 (market)', S2, 'var(--cat2)'], ['Scope 3 (cat. 1–7)', S3, 'var(--cat3)']], acc = 0;
+      var donut = segs.map(function (g, i) { var len = g[1] / OPS * 100, off = -acc; acc += len; return '<circle class="d-seg" cx="21" cy="21" r="15.9155" pathLength="100" stroke="' + g[2] + '" style="--len:' + Math.max(0.4, len - 0.5).toFixed(2) + ';stroke-dashoffset:' + off.toFixed(2) + ';--r:' + i + '"/>'; }).join('');
+      var leg = segs.map(function (g) { return '<div><i style="background:' + g[2] + '"></i><span>' + g[0] + '</span><b>' + f0(g[1]) + '<em>' + (g[1] / OPS * 100).toFixed(1) + '%</em></b></div>'; }).join('');
+      var cmp = [['Scope 1', 's1'], ['Scope 2, market-based', 's2m'], ['Scope 2, location-based', 's2l'], ['Business travel (Scope 3, cat. 6)', 's3c6'], ['Total GHG emissions', 'total']].map(function (r) {
+        var t = T[r[1]]; if (!t) return ''; var c = num(t.value), p = prior(r[1]);
+        return '<tr><td>' + r[0] + '</td><td>' + (p != null ? f0(p) : '—') + '</td><td>' + f0(c) + '</td><td>' + delta(c, p) + '</td></tr>';
+      }).join('');
+      var ents = ((T.s2m && T.s2m.steps[1].rows) || []).map(function (r) { return [r[0].replace(/^Kestrel /, '').replace(/ \((.*)\)$/, ''), num(r[1])]; }).sort(function (a, b) { return b[1] - a[1]; });
+      var mx = ents.length ? ents[0][1] : 1;
+      var hb = ents.map(function (e, i) { return '<div style="--r:' + i + '"><span title="' + esc(e[0]) + '">' + esc(e[0]) + '</span><span class="tr"><i style="--w:' + (e[1] / mx * 100).toFixed(1) + '%;--r:' + i + '"></i></span><b>' + f0(e[1]) + '</b></div>'; }).join('');
+      /* Scope 1 and 2 by month. The annual totals are the E1-6 values; the split across months is ILLUSTRATIVE
+         (heating-led winter peak for Scope 1; Scope 2 drops after the London HQ REGO tariff from March 2028). */
+      function spread(total, w) { var sw = w.reduce(function (a, b) { return a + b; }, 0), out = w.map(function (x) { return Math.round(total * x / sw); }); out[11] += total - out.reduce(function (a, b) { return a + b; }, 0); return out; }
+      var M1 = spread(S1, [1.45, 1.35, 1.2, .95, .75, .6, .55, .55, .7, .95, 1.25, 1.4]), M2 = spread(S2, [1.6, 1.55, 1, .8, .75, .78, .82, .8, .78, .82, .9, 1]);
+      var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], top = 0;
+      M1.forEach(function (v, i) { top = Math.max(top, v + M2[i]); });
+      var yMax = Math.ceil(top / 20) * 20, CW = 760, CH = 230, pl = 40, pb = 26, pt = 10, bw = 30, gx = (CW - pl - 10) / 12;
+      var yv = function (v) { return pt + (CH - pt - pb) * (1 - v / yMax); };
+      var grid = [0, .25, .5, .75, 1].map(function (k) { var v = Math.round(yMax * k), y = yv(v); return '<line class="mg" x1="' + pl + '" x2="' + (CW - 6) + '" y1="' + y + '" y2="' + y + '"/><text class="ml" x="' + (pl - 8) + '" y="' + (y + 3.5) + '" text-anchor="end">' + v + '</text>'; }).join('');
+      var mbars = MN.map(function (mo, i) {
+        var x = pl + gx * i + (gx - bw) / 2, y1 = yv(M1[i]), y2 = yv(M1[i] + M2[i]), base = yv(0);
+        return '<g class="mb" data-i="' + i + '" style="--r:' + i + '"><rect class="hit" x="' + (pl + gx * i) + '" y="' + pt + '" width="' + gx + '" height="' + (base - pt) + '"/>' +
+          '<rect class="s1" x="' + x + '" y="' + y1 + '" width="' + bw + '" height="' + (base - y1) + '" rx="3"/><rect class="s2" x="' + x + '" y="' + y2 + '" width="' + bw + '" height="' + Math.max(0, y1 - y2 - 2) + '" rx="3"/>' +
+          '<text class="mx" x="' + (x + bw / 2) + '" y="' + (CH - 8) + '" text-anchor="middle">' + mo + '</text></g>';
+      }).join('');
+      var peak = 0; M1.forEach(function (v, i) { if (v + M2[i] > M1[peak] + M2[peak]) peak = i; });
+      var monthly = '<div class="bd-p bd-month" data-bd><header><h3>Scope 1 and 2 by month, 2028</h3><div class="bd-legend"><span><i style="background:var(--cat1)"></i>Scope 1</span><span><i style="background:var(--cat2)"></i>Scope 2 (market)</span><span class="bd-tag ex" style="padding:2px 9px"><i></i>Monthly split illustrative</span></div></header>' +
+        '<div class="mc"><svg viewBox="0 0 ' + CW + ' ' + CH + '" role="img" aria-label="Scope 1 and 2 by month">' + grid + mbars + '</svg><div class="mtip" aria-hidden="true"></div></div>' +
+        '<div class="bd-strip"><div><small>Scope 1</small><b data-b-num="' + S1 + '">0</b><span>tCO₂e</span></div><div><small>Scope 2, market-based</small><b data-b-num="' + S2 + '">0</b><span>tCO₂e</span></div><div><small>Peak month</small><b>' + MN[peak] + '</b><span>' + f0(M1[peak] + M2[peak]) + ' tCO₂e</span></div><div><small>Monthly average</small><b data-b-num="' + Math.round((S1 + S2) / 12) + '">0</b><span>tCO₂e</span></div></div></div>';
+      window.__bdMonths = { M1: M1, M2: M2, MN: MN };
+      em = '<section class="bd-sec">' + head('02', 'Greenhouse gas emissions, FY2028', 'From the E1-6 calculation. Any figure in the report traces back to its source document.', '<span class="bd-tag' + (BLANK ? ' ex' : '') + '"><i></i>' + (BLANK ? 'Example figures · data collection not started' : 'Calculated from approved inputs') + '</span>') +
+        monthly +
+        '<div class="bd-grid bd-three" style="margin-top:20px;grid-template-columns:minmax(0,1.1fr) minmax(0,1.25fr) minmax(0,.95fr)">' +
+          '<div class="bd-p" data-bd><header><h3>Operational emissions by scope</h3><small>tCO₂e</small></header>' +
+            '<div class="bd-donut"><div class="d-c"><svg viewBox="0 0 42 42" role="img" aria-label="Scope split"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--b-track)" stroke-width="6"/>' + donut + '</svg>' +
+            '<div class="mid"><b data-b-num="' + OPS + '">0</b><small>tCO₂e</small></div></div><div class="bd-leg">' + leg + '</div></div>' +
+            (C15 ? '<div class="bd-note">Plus <b>' + f0(C15) + ' tCO₂e</b> financed emissions (category 15, PCAF estimate), shown separately in the statement.</div>' : '') + '</div>' +
+          '<div class="bd-p flush" data-bd><header><h3>Change vs FY2027</h3>' + link('calculations.html', 'Calculations') + '</header>' +
+            '<table class="bd-tbl"><thead><tr><th>Metric, tCO₂e</th><th>FY2027</th><th>FY2028</th><th>Change</th></tr></thead><tbody>' + cmp + '</tbody></table></div>' +
+          '<div class="bd-p" data-bd><header><h3>Scope 2 by entity</h3><small>Market-based, tCO₂e</small></header><div class="bd-hb">' + hb + '</div>' +
+            '<div class="bd-note">' + f0(S2) + ' tCO₂e across ' + ents.length + ' entities · London HQ moved to a REGO-backed tariff in March 2028.</div></div>' +
+        '</div></section>';
+    }
+
+    /* ---- 03 Calendar ---- */
+    var start = day('1 Dec 2028'), end = day('31 Dec 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };
+    var dmaOk = Store.get('dmaApproved', false);
+    var ms = DATES.map(function (d, i) {
+      var n = daysTo(d[0]), dm = d[2] === 'dma' && !dmaOk, past = !dm && (n < 0 || (d[2] === 'dma' && dmaOk)), soon = !past && n >= 0 && n <= 14;
+      var cls = 'ms ' + (i % 2 ? 'dn' : 'up') + (past ? ' past' : soon ? ' soon' : '') + (i === 0 ? ' first' : i === DATES.length - 1 ? ' last' : '');
+      return '<div class="' + cls + '" style="left:' + pos(day(d[0])).toFixed(2) + '%;--r:' + i + '"><div class="dot"></div><div class="lab"><strong>' + esc(d[2] === 'dma' ? (dm ? 'DMA approval' : 'DMA approved') : d[1]) + '</strong><small>' + esc(d[0]) + ' · ' + (dm ? 'not yet' : n < 0 ? 'done' : n === 0 ? 'today' : 'in ' + n + ' days') + '</small></div></div>';
+    }).join('');
+    var months = '', MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    for (var m = 0; m <= 12; m += 2) { var t = Date.UTC(2029, m, 1); if (t <= end) months += '<span class="mo" style="left:' + pos(t).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>'; }
+    var today = pos(TODAY);
+    var cal = '<section class="bd-sec">' + head('03', 'Reporting calendar', 'Milestones for the FY2028 report, from the Organisation calendar.', link('company.html#calendar', 'Calendar')) +
+      '<div class="bd-p" data-bd style="padding:26px 30px 18px"><div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months +
+        '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div></div></section>';
+
+    var work = '<section class="bd-sec" style="margin-bottom:0">' + head('', ADMIN ? 'Workspace setup' : 'Your work', ADMIN ? 'What still needs a decision before the next step.' : 'Datapoints in your name, by status. Notifications on the right.') + '</section>';
+    /* ---- AI summary: written from the figures above; suggestions only, the questions open the assistant ---- */
+    var gapP = P.slice().sort(function (a, b) { return (b.s.n - b.s.inN) - (a.s.n - a.s.inN); })[0];
+    var lines = [];
+    lines.push(tot.inN ? '<b>' + pct + '%</b> of datapoints are in (' + f0(tot.inN) + ' of ' + f0(tot.n) + '). The largest gap is <b>' + esc(gapP.p.name) + '</b>, with ' + f0(gapP.s.n - gapP.s.inN) + ' still open.' : 'Data collection for FY2028 has not started: <b>' + f0(tot.n) + '</b> datapoints are in scope across ' + P.length + ' sections.');
+    if (showEm && TOT) { var p2 = prior('s2m'), pt6 = prior('s3c6'), t6 = T.s3c6 ? num(T.s3c6.value) : 0;
+      lines.push((BLANK ? 'In the example figures, ' : '') + 'Scope 2 (market-based) is <b>down ' + Math.abs((S2 - p2) / p2 * 100).toFixed(1) + '%</b> on FY2027' + (t6 && pt6 ? ', while business travel is <b>up ' + ((t6 - pt6) / pt6 * 100).toFixed(1) + '%</b>.' : '.')); }
+    if (up) lines.push(esc(up[1]) + ' in <b>' + daysTo(up[0]) + ' days</b>.');
+    var qs = (D.ASSIST || []).filter(function (a) { return /scope 2|travel|e1-6|40a/i.test(a.q); }).slice(0, 3);
+    var ai = '<section class="bd-ai" data-bd><div class="bd-ai-l"><div class="bd-ai-h"><span class="bd-ai-ic">' + icon('spark', 'sm') + '</span><strong>AI summary</strong><span class="bd-ai-tag">Suggestions only</span></div><p>' + lines.join(' ') + '</p></div>' +
+      '<div class="bd-ai-r">' + qs.map(function (a) { return '<button type="button" class="bd-q" data-ask="' + esc(a.q) + '">' + esc(a.q) + icon('arrow', 'sm') + '</button>'; }).join('') +
+      '<button type="button" class="bd-askbox" data-open-assistant>' + icon('spark', 'sm') + '<span>Ask about your figures…</span></button></div></section>';
+
+    root.innerHTML = kpi + ai + prog + em + cal + work;
+
+    /* Monthly chart tooltip */
+    var mc = root.querySelector('.bd-month .mc'), tip = mc && mc.querySelector('.mtip'), MD = window.__bdMonths;
+    if (mc && MD) {
+      mc.addEventListener('mousemove', function (e) {
+        var g = e.target.closest && e.target.closest('.mb'); if (!g) return;
+        var i = +g.getAttribute('data-i'), r = g.querySelector('.s2').getBoundingClientRect(), c = mc.getBoundingClientRect();
+        mc.querySelectorAll('.mb').forEach(function (x) { x.classList.toggle('dim', x !== g); });
+        tip.innerHTML = '<b>' + MD.MN[i] + ' 2028</b><span><i style="background:var(--cat1)"></i>Scope 1<em>' + f0(MD.M1[i]) + '</em></span><span><i style="background:var(--cat2)"></i>Scope 2<em>' + f0(MD.M2[i]) + '</em></span><span class="tt">Total<em>' + f0(MD.M1[i] + MD.M2[i]) + ' tCO₂e</em></span>';
+        tip.style.left = Math.min(c.width - 90, Math.max(90, r.left - c.left + r.width / 2)) + 'px'; tip.style.top = (r.top - c.top) + 'px'; tip.classList.add('on');
+      });
+      mc.addEventListener('mouseleave', function () { tip.classList.remove('on'); mc.querySelectorAll('.mb').forEach(function (x) { x.classList.remove('dim'); }); });
+    }
+  }
+
+  /* ---------- Tabs ---------- */
+  function workCount() { if (ADMIN) return health().filter(function (h) { return h.bad; }).length; var n = 0; COLS.forEach(function (c) { n += WORK.W[c[0]].filter(function (x) { return x.mine; }).length; }); return n; }
+  var tab = 'work';   /* Design B: the insight sections replace the Overview tab */
+  function renderTabs() {
+    var wc = workCount();
+    document.getElementById('dash-tabs').innerHTML =
+      '<button type="button" role="tab" data-dtab="work" aria-pressed="' + (tab === 'work') + '" aria-selected="' + (tab === 'work') + '">' + (ADMIN ? 'Setup' : 'My work') + (wc ? '<b>' + wc + '</b>' : '') + '</button>' +
+      '<button type="button" role="tab" data-dtab="over" aria-pressed="' + (tab === 'over') + '" aria-selected="' + (tab === 'over') + '">Overview</button>';
+    document.getElementById('p-work').hidden = tab !== 'work';
+    document.getElementById('p-over').hidden = tab !== 'over';
+    var aside = document.getElementById('tabs-aside');
+    aside.innerHTML = tab === 'work' && !ADMIN && WORK.drs ? '<span>' + WORK.drs + ' disclosures in your name</span>' + (UI.pageOk('collect') ? '<a href="collect.html">Data collection' + '</a>' : '') : '';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-dtab]');
+    if (t) {
+      tab = t.getAttribute('data-dtab');
+      if (history.replaceState) history.replaceState(null, '', '#' + (tab === 'over' ? 'overview' : 'work'));
+      renderTabs(); UI.countUp(document.getElementById(tab === 'over' ? 'p-over' : 'p-work'));
+      return;
+    }
+    var cp = e.target.closest('[data-cp]');
+    if (cp && cp.getAttribute('data-cp')) Store.set('collectPillar', cp.getAttribute('data-cp'));
+  });
+
+  renderHero(); renderSecs(); renderB(); renderWork(); renderOverview(); renderFeed(); renderTabs();
+  UI.hydrate(document.querySelector('main.page'));
+})();
+</script>
+</body>
+</html>

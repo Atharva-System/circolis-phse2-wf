@@ -4,26 +4,154 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Audit and trace · Circolis</title>
+<title>Audit trail · Circolis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/styles.css">
 <style>
-  .tbl tr.you td { background: var(--neutral-soft); }
-  .ba { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; }
-  .ba > div { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
-  .ba .lbl { display: block; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-  .ba del { color: var(--bad); } .ba ins { color: var(--ok); text-decoration: none; font-weight: 600; }
-  .one-line { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 13px; margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--muted); }
-  .one-line strong { color: var(--ink-strong); }
-  .tbl td.when { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; }
-  .impact { display: grid; gap: 6px; font-size: 12.5px; }
-  .impact div { display: flex; gap: 8px; align-items: center; }
-  /* Three trace columns of equal width (Flavia #92) */
-  .trace2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  @media (max-width: 900px) { .trace2 { grid-template-columns: minmax(0, 1fr); } }
-  .impact .d { width: 18px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* Role bands (assurance access, queries waiting) */
+  .band { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; font-size: 12.5px; background: var(--bt-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--bt) 22%, transparent); }
+  .band strong { color: var(--ink-strong); display: block; font-size: 13px; }
+  .band .grow { flex: 1; min-width: 0; }
+  .band .grow span { color: var(--muted); }
+  .band.lilac { --bt: var(--lilac); --bt-soft: var(--lilac-soft); } .band.amber { --bt: var(--amber); --bt-soft: var(--amber-soft); } .band.slate { --bt: var(--slate); --bt-soft: var(--slate-soft); }
+  .exp { display: grid; justify-items: end; gap: 4px; font-size: 12px; color: var(--bt); font-weight: 600; white-space: nowrap; }
+  .exp small { font-weight: 500; color: var(--muted); }
+  .exp i { display: block; width: 120px; height: 4px; border-radius: 3px; background: color-mix(in srgb, var(--bt) 18%, transparent); overflow: hidden; }
+  .exp i b { display: block; height: 100%; background: var(--bt); transform-origin: left; animation: grow 1s var(--ease) both; }
+
+  /* Filter bar: one line, not a form */
+  .fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; }
+  .fbar .seg-t small { font-size: 10.5px; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .fbar .select { width: auto; min-width: 0; max-width: 230px; font-size: 12.5px; padding-top: 6px; padding-bottom: 6px; }
+  .fbar .select:disabled { opacity: .5; }
+  .fbar .sep { width: 1px; height: 22px; background: var(--line); }
+  .integ { margin-left: auto; margin-right: 8px; display: inline-flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .integ .ic { width: 14px; height: 14px; color: var(--sage); }
+  .ctx { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 12.5px; }
+  .ctx strong { color: var(--ink-strong); }
+
+  /* Trail table */
+  .trail td { font-size: 12.5px; padding: 9px 10px; }
+  .trail th { padding: 9px 10px; }
+  .trail td:first-child { box-shadow: inset 3px 0 0 var(--tc, transparent); }
+  .trail td.when { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-strong); font-weight: 500; }
+  .trail td.subt { color: var(--muted); max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trail .tpc { white-space: nowrap; color: var(--muted); }
+  .trail .dpc { white-space: nowrap; }
+  .trail .dpc .lbl { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: var(--ink-strong); }
+  .trail .whoc > div { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .trail .whatc > div { display: flex; gap: 7px; align-items: flex-start; }
+  .trail .whatc span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 270px; }
+  .trail tr.you td { background: color-mix(in srgb, var(--brand-soft) 55%, transparent); }
+  .trail td.act { white-space: nowrap; text-align: right; }
+  .ib { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; }
+  .ib:hover { border-color: var(--line-strong); color: var(--ink-strong); background: var(--surface); text-decoration: none; }
+  .ib.q:hover { color: var(--lilac); border-color: color-mix(in srgb, var(--lilac) 40%, transparent); }
+  .rowin { animation: rise .4s var(--ease) both; animation-delay: calc(var(--i, 0) * 28ms); }
+  .avatar.xs { width: 22px; height: 22px; font-size: 9.5px; }
+  .avatar.sys { background: var(--slate-soft); color: var(--slate); }
+  .avatar.sys.ai { background: var(--ai-soft); color: var(--ai-ink); }
+  .avatar.sys .ic { width: 12px; height: 12px; }
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .pager .pg { display: flex; gap: 4px; align-items: center; }
+  .pager .pg button[aria-current="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .empty-row td { padding: 34px 12px !important; text-align: center; color: var(--muted); }
+
+  /* Kind pills on top of .state */
+  .state.k-plain { background: var(--neutral-soft); color: var(--muted); }
+  .state.k-plain::before { display: none; }
+  .state.k-ai { background: var(--ai-soft); color: var(--ai-ink); }
+  .state.k-query { background: var(--lilac-soft); color: var(--lilac); }
+  .state.k-answer { background: var(--amber-soft); color: var(--amber); }
+  .state.k-open { background: var(--amber-soft); color: var(--amber); }
+
+  /* Per-datapoint timeline (drawer) */
+  .tl-ents { display: flex; }
+  .tl-sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+  .tl-sum .v { font: 600 24px/1.1 var(--serif); color: var(--ink-strong); letter-spacing: -.01em; }
+  .tl-sum .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .tl-sum .row { gap: 8px; }
+  .tl-cast { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tl-cast > div { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+  .tl-cast .who-line { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--ink-strong); font-weight: 600; min-width: 0; }
+  .tl-cast .who-line span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tl { list-style: none; margin: 0; padding: 0; position: relative; display: grid; }
+  .tl::before { content: ""; position: absolute; left: 13px; top: 8px; bottom: 16px; width: 2px; border-radius: 2px; background: linear-gradient(var(--line-strong), var(--line)); transform-origin: top; animation: tl-draw var(--dur, .9s) var(--ease) both; }
+  @keyframes tl-draw { from { transform: scaleY(0); } }
+  .tl-i { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding-bottom: 16px; --tc: var(--slate); --ts: var(--slate-soft); animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 75ms + 120ms); }
+  .tl-i[data-tone="sage"] { --tc: var(--sage); --ts: var(--sage-soft); } .tl-i[data-tone="sky"] { --tc: var(--sky); --ts: var(--sky-soft); }
+  .tl-i[data-tone="amber"] { --tc: var(--amber); --ts: var(--amber-soft); } .tl-i[data-tone="lilac"] { --tc: var(--lilac); --ts: var(--lilac-soft); }
+  .tl-i[data-tone="ai"] { --tc: var(--ai); --ts: var(--ai-soft); }
+  .tl-dot { width: 12px; height: 12px; margin: 5px 0 0 8px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--tc); box-shadow: 0 0 0 3px var(--surface); position: relative; z-index: 1; }
+  .tl-i.k-approve .tl-dot, .tl-i.k-freeze .tl-dot { background: var(--tc); }
+  .tl-i.k-return .tl-dot, .tl-i.k-sendback .tl-dot { border-color: var(--bad); }
+  .tl-b { display: grid; gap: 5px; min-width: 0; }
+  .tl-h { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12.5px; }
+  .tl-h strong { color: var(--ink-strong); font-weight: 600; }
+  .tl-t { margin-left: auto; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tl-w { font-size: 13px; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; color: var(--ink); }
+  .tl-note { margin: 0; padding: 7px 11px; border-left: 3px solid var(--tc); background: var(--ts); border-radius: 0 9px 9px 0; font: italic 13px/1.45 var(--serif); color: var(--ink-strong); }
+  .tl-ba { display: flex; gap: 8px; align-items: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .tl-ba del { color: var(--bad); } .tl-ba ins { color: var(--ok); text-decoration: none; font-weight: 600; }
+  .tl-doc { justify-self: start; display: inline-flex; gap: 8px; align-items: center; max-width: 100%; font: inherit; font-size: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); cursor: pointer; color: var(--ink); transition: border-color .15s, transform .15s var(--ease); }
+  .tl-doc span:not(.dv-type) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tl-doc:hover { border-color: var(--brand); transform: translateX(2px); }
+  .tl-i.ghost { opacity: .62; }
+  .tl-i.ghost .tl-dot { border-style: dashed; background: var(--surface); }
+  .tl-i.ghost .tl-w { color: var(--muted); }
+  .tl-i.live .tl-t::after { content: " · this demo"; color: var(--brand); font-weight: 600; }
+  .tl-sep { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 0 0 10px 38px; }
+  .q-to { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--amber-soft); }
+  .q-to small { display: block; color: var(--muted); font-size: 11.5px; }
+  .q-to strong { color: var(--ink-strong); font-size: 13px; }
+  .q-to .grow { flex: 1; }
+  .quote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--lilac); background: var(--lilac-soft); border-radius: 0 9px 9px 0; font: italic 13.5px/1.45 var(--serif); color: var(--ink-strong); }
+
+  /* Trace both ways */
+  .tr-top { display: grid; gap: 12px; }
+  .tr-dir { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tr-dir b { color: var(--ink-strong); font-weight: 600; }
+  .tr-dir .ic { width: 13px; height: 13px; }
+  .tr-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tr-pick .chip .dv-type { min-width: 26px; height: 16px; font-size: 8.5px; }
+  .tr-pick .select { width: auto; max-width: 280px; font-size: 12.5px; padding-top: 5px; padding-bottom: 5px; }
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px; }
+  .fcol { display: grid; gap: 8px; align-content: start; position: relative; min-width: 0; animation: rise .5s var(--ease) both; animation-delay: calc(var(--c, 0) * 140ms); }
+  .fcol + .fcol::before { content: ""; position: absolute; left: -26px; top: 44px; width: 20px; height: 2px; background: var(--line-strong); transform-origin: left; animation: grow .35s var(--ease) both; animation-delay: calc(var(--c, 0) * 140ms + 60ms); }
+  .fcol + .fcol::after { content: ""; position: absolute; left: -9px; top: 40px; border: 5px solid transparent; border-left-color: var(--line-strong); }
+  .fcol > header { display: flex; align-items: center; gap: 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; height: 22px; }
+  .fcol > header b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; background: var(--brand-soft); color: var(--brand); }
+  .fnode { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: left; font: inherit; color: inherit; width: 100%; min-width: 0; }
+  button.fnode { cursor: pointer; transition: border-color .15s, transform .2s var(--ease), box-shadow .2s; }
+  button.fnode:hover { border-color: var(--brand); transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+  .fnode.focus { border: 1.5px solid var(--brand); background: var(--brand-soft); }
+  .fnode .k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .fnode strong { font-size: 13px; color: var(--ink-strong); font-weight: 600; overflow-wrap: anywhere; }
+  .fnode span.s { font-size: 11.5px; color: var(--muted); }
+  .fnode .row { gap: 6px; }
+  .fnode .formula { white-space: normal; font-size: 11.5px; }
+  .tr-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); padding: 10px 14px; border: 1px dashed var(--line-strong); border-radius: 12px; }
+  .tr-foot strong { color: var(--ink-strong); }
+  @media (max-width: 1000px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fcol + .fcol::before, .fcol + .fcol::after { display: none; } }
+  @media (max-width: 640px) { .flow { grid-template-columns: minmax(0, 1fr); } .tl-cast { grid-template-columns: minmax(0, 1fr); } }
+
+  /* Queries */
+  .q-list { display: grid; }
+  .q-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 18px; border-top: 1px solid var(--line); }
+  .q-item:first-child { border-top: 0; }
+  .q-item > .state { min-width: 96px; justify-content: center; }
+  .q-item.mine { box-shadow: inset 3px 0 0 var(--amber); }
+  .q-item .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .q-item .meta .ic { width: 13px; height: 13px; }
+  .q-item .body { display: grid; gap: 7px; min-width: 0; }
+  .q-item .ans { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; background: var(--amber-soft); }
+  .q-item .ans p { color: var(--ink-strong); }
+  .q-item .ans small { display: block; color: var(--muted); font-size: 11px; }
+  .q-item .acts { display: flex; gap: 6px; }
+  .q-id { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  @media (max-width: 760px) { .q-item { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body data-page="audit">
@@ -37,48 +165,64 @@
       <div class="page-head">
         <div class="titles">
           <div class="eyebrow">Runs through every step</div>
-          <h1>Audit and trace</h1>
-          <p class="sub">Every upload, change, approval and access, recorded and never edited. Any record can be traced both ways.</p>
-          <div data-reqs="FR-049,FR-051,FR-022,FR-038,FR-036,TR-011,FR-024,FR-037,FR-026"></div>
+          <h1>Audit trail</h1>
+          <p class="sub">Every action on every datapoint, recorded and never edited.</p>
+          <div data-reqs="FR-049,FR-051,FR-022,FR-038,FR-036,TR-011,FR-024,FR-037,FR-026,FR-059"></div>
         </div>
         <div class="row">
-          <a class="btn" href="admin.html#auditor" data-icon="users">Auditor access</a>
-          <button class="btn primary" type="button" id="export-log" data-icon="download">Export the log</button>
+          <a class="btn" href="admin.html#auditor" data-icon="users" data-can="admin">Auditor access</a>
+          <button class="btn primary" type="button" id="export-log" data-icon="download" data-can="export">Export the log</button>
         </div>
       </div>
 
+      <div id="band"></div>
+
       <div class="tabs" role="tablist" data-tabs>
-        <button role="tab" aria-controls="log" id="tb-log" type="button">Audit log</button>
-        <button role="tab" aria-controls="reverse" id="tb-rev" type="button">Trace both ways</button>
+        <button role="tab" aria-controls="trail" id="tb-trail" type="button">Trail</button>
+        <button role="tab" aria-controls="trace" id="tb-trace" type="button">Trace</button>
+        <button role="tab" aria-controls="queries" id="tb-q" type="button">Queries <span class="badge plain" id="q-n" hidden></span></button>
       </div>
 
-      <!-- Audit log -->
-      <section id="log" role="tabpanel" aria-labelledby="tb-log" class="stack">
-        <p class="one-line" data-icon="shield"><strong>Log integrity verified</strong> 4,212 entries, append-only. Checked today at 06:00.</p>
+      <!-- Trail: filter by topic, subtopic, disclosure and datapoint -->
+      <section id="trail" role="tabpanel" aria-labelledby="tb-trail" class="stack">
+        <div class="card fbar" role="group" aria-label="Filter the trail">
+          <div class="seg-t" id="f-topic" role="group" aria-label="Topic"></div>
+          <span class="sep" aria-hidden="true"></span>
+          <label class="sr" for="f-sub">Subtopic</label><select class="select" id="f-sub"></select>
+          <label class="sr" for="f-dr">Disclosure requirement</label><select class="select" id="f-dr"></select>
+          <label class="sr" for="f-dp">Datapoint</label><select class="select" id="f-dp"></select>
+          <button class="btn sm ghost" type="button" id="f-clear" hidden>Clear</button>
+        </div>
         <section class="card pad-0">
-          <div class="card-h"><div class="t"><h2>What happened</h2><p id="log-sub">Newest first</p></div>
-            <div class="row" role="group" aria-label="Filter by step" id="filters"></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>When</th><th>Step</th><th>Who</th><th>What happened</th><th>Detail</th><th>Approver</th><th></th></tr></thead><tbody id="ev-body"></tbody></table></div>
+          <div class="ctx" id="ctx" hidden></div>
+          <div class="tbl-wrap"><table class="tbl trail"><thead><tr><th>When</th><th>Topic</th><th>Subtopic</th><th>Disclosure</th><th>Datapoint</th><th>Who</th><th>What</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="tr-body"></tbody></table></div>
+          <div class="pager" id="pager"></div>
         </section>
       </section>
 
-      <!-- Trace both ways -->
-      <section id="reverse" role="tabpanel" aria-labelledby="tb-rev" class="stack" hidden>
-        <div class="card">
-          <div class="card-h"><div class="t"><h2>Pick a record to trace</h2><p>A reported figure, an entity, a document, a factor or an import</p></div></div>
-          <div class="row" id="pick"></div>
-        </div>
-        <div class="trace2" id="tr2"></div>
-        <div class="g2">
-          <div class="card">
-            <div class="card-h"><div class="t"><h2 id="imp-h">If this changes</h2><p>Everything downstream, all the way to published outputs</p></div></div>
-            <div class="impact" id="impact"></div>
+      <!-- Trace both ways: from a document forward, or from a datapoint back -->
+      <section id="trace" role="tabpanel" aria-labelledby="tb-trace" class="stack" hidden>
+        <div class="card tr-top">
+          <div class="row between">
+            <div class="seg-t" id="tr-mode" role="group" aria-label="Start from">
+              <button type="button" data-trmode="doc" aria-pressed="true">From a document</button>
+              <button type="button" data-trmode="dp" aria-pressed="false">From a datapoint</button>
+            </div>
+            <p class="tr-dir" id="tr-dir"></p>
           </div>
-          <div class="card detail">
-            <div class="card-h"><div class="t"><h2>This record’s audit trail</h2><p>Every action on it, newest first</p></div></div>
-            <ol class="timeline" id="node-log"></ol>
-          </div>
+          <div class="tr-pick" id="tr-pick"></div>
         </div>
+        <div class="flow" id="tr-flow"></div>
+        <div class="tr-foot" id="tr-foot"></div>
+      </section>
+
+      <!-- Queries from assurance -->
+      <section id="queries" role="tabpanel" aria-labelledby="tb-q" class="stack" hidden>
+        <section class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Queries from assurance</h2><p>Raised by the assurance provider, answered by the approver of the disclosure.</p></div>
+            <div class="seg-t" id="q-seg" role="group" aria-label="Show"></div></div>
+          <div class="q-list" id="q-list"></div>
+        </section>
       </section>
 
       <nav id="page-foot" aria-label="Previous and next step"></nav>
@@ -87,119 +231,546 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/collection-model.js"></script>
+<script src="assets/doc-viewer.js"></script>
 <script>
 (function () {
-  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc;
+  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D, CM = window.CM, DV = window.DocView;
+  var CAT = CM.catalogue(), ME = UI.me(), CAN_Q = UI.can('query');
 
-  /* ---------- Audit log ---------- */
-  /* kind: upload | override | post-approval change | approval | access | other. Change entries carry reason, evidence, approver, before and after (FR-049). */
-  var SEED = [
-    { t: '18 Feb 09:12', step: 'Access', who: 'Tom Reid', what: 'Access denied: Tom Reid tried to open S1-16 pay gap (HR data)', detail: 'Facilities users cannot see HR data', kind: 'access' },
-    { t: '18 Feb 08:55', step: 'Access', who: 'Priya Shah', what: 'Opened S1-16 pay gap, all entities', detail: 'HR data, viewed by the HR owner', kind: 'access' },
-    { t: '17 Feb 16:30', step: 'Data collection', who: 'Niamh Byrne', what: 'Submitted 38 datapoints for Kestrel Europe DAC', detail: 'Read by AI from 5 documents, confirmed by Niamh Byrne', node: 'ent-ie', kind: 'upload', evidence: '5 documents (invoices and meter statements)', approver: 'Waiting for review' },
-    { t: '17 Feb 11:20', step: 'Approval', who: 'Niamh Byrne', what: 'Changed approved value: Benelux gas, FY2028', detail: 'Units corrected after approval', kind: 'post-approval change', reason: 'Reported in cubic metres, recorded as kWh. Converted with the supplier’s calorific value.', evidence: 'Eneco_Gas_Statement_FY2028.pdf', approver: 'Sarah Collins, 17 Feb 2029 14:02', before: '5,410 kWh', after: '57,600 kWh (5,410 m³)', dp: 'E1-5' },
-    { t: '15 Feb 15:40', step: 'Calculation', who: 'Marta López', what: 'Override: Iberia Q4 fleet fuel set by proxy', detail: 'Flagged as an estimate (method M-07)', kind: 'override', reason: 'The Q4 fuel card statement arrives after the close. Proxy from Q3 under method M-07.', evidence: 'Fuel_cards_Q3_2028_Iberia.pdf; proxy workings', approver: 'Sarah Collins, 15 Feb 2029 17:10', before: 'No value', after: '3,980 litres diesel (estimate)', dp: 'E1-6' },
-    { t: '16 Feb 11:05', step: 'Data check', who: 'Circolis AI', what: 'Suggested likely reasons for 4 unusual values', detail: 'Waiting for a person to decide', ai: 1 },
-    { t: '16 Feb 09:18', step: 'Approval', who: 'Sarah Collins', what: 'Approved E1-6 Scope 2, location and market', detail: 'Reviewed by Aisha Khan; submitter Tom Reid', node: 'fig', kind: 'approval', approver: 'Sarah Collins, 16 Feb 2029 09:18', before: 'Submitted, 418 t', after: 'Approved and locked, 418 t', dp: 'E1-6' },
-    { t: '12 Feb 02:00', step: 'Data collection', who: 'System', what: 'Imported the Facilities meter-read file (run R-2029-0212-01)', detail: '4,826 records; totals reconcile to the file', node: 'run' },
-    { t: '12 Feb 10:00', step: 'Notifications', who: 'System', what: 'Weekly reminder sent to 6 data owners', detail: 'Automatic, every Monday until the requests are done' },
-    { t: '12 Jan 10:46', step: 'Data collection', who: 'Tom Reid', what: 'Corrected a value read by AI: London HQ night units, Q3 2028', detail: 'Before confirming the invoice', kind: 'override', reason: 'AI read the estimated figure; the invoice shows an actual read on page 2.', evidence: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf, page 2', approver: 'Aisha Khan (reviewer), 14 Jan 2029', before: '3,150 kWh', after: '3,450 kWh', node: 'dp', dp: 'E1-5' },
-    { t: '12 Jan 10:44', step: 'Data collection', who: 'Circolis AI', what: 'Read 7 values from UKPower_Invoice_Q3_2028_LondonHQ.pdf', detail: 'Confirmed by Tom Reid; 1 value corrected', ai: 1, node: 'dp' },
-    { t: '12 Jan 10:42', step: 'Data collection', who: 'Tom Reid', what: 'Uploaded UKPower_Invoice_Q3_2028_LondonHQ.pdf', detail: 'Kestrel UK Broking Ltd · London HQ', node: 'doc', kind: 'upload', evidence: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf (sha256 9f2c…a41e)', approver: 'Confirmed by Tom Reid; reviewed by Aisha Khan' },
-    { t: '9 Jan 11:30', step: 'Calculation', who: 'Sarah Collins', what: 'Approved Scope 2 market-based method v3', detail: 'FY2027 restated: 655 → 602 t', node: 'calc-lon', kind: 'post-approval change', reason: 'Supplier-specific residual mix factors became available; FY2027 restated for comparability.', evidence: 'Methodology register M-02 v3; supplier fuel-mix disclosure 2028', approver: 'Sarah Collins, 9 Jan 2029 11:30', before: 'FY2027 Scope 2 market-based 655 t (M-02 v2)', after: 'FY2027 Scope 2 market-based 602 t (M-02 v3)' },
-    { t: '3 Jan 09:40', step: 'Organisation', who: 'Sarah Collins', what: 'Confirmed which regulations apply', detail: 'AI proposed 5; all confirmed' },
-    { t: '4 Nov 2028 10:00', step: 'Materiality', who: 'Sarah Collins', what: 'Set the materiality threshold', detail: '2.5, agreed by the sustainability committee' }
+  /* ---------- Time ---------- */
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  var RX_T = /(\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?(?: (\d{1,2}):(\d{2}))?/;
+  function parseT(s) { var m = RX_T.exec(s || ''); if (!m) return 0; return new Date(+(m[3] || 2029), MON[m[2]] || 0, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime(); }
+  function fmtT(s) { var m = RX_T.exec(s || ''); if (!m) return { d: esc(s || '—'), h: '' }; return { d: m[1] + ' ' + m[2] + (m[3] && m[3] !== '2029' ? ' ' + m[3] : ''), h: m[4] ? ('0' + m[4]).slice(-2) + ':' + m[5] : '' }; }
+  function nowT() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  /* ---------- Topic and subtopic. Subtopics follow ESRS 1 AR 16; the mapping of each DR to one subtopic is a demo assumption. ---------- */
+  var TOPIC = {}; D.STDS.forEach(function (s) { TOPIC[s.code] = s.name; });
+  function subOf(dr) {
+    if (!dr) return ''; var s = CM.stdOf(dr), n = +dr.split('-')[1];
+    if (s === 'ESRS 2') return /^BP/.test(dr) ? 'Basis for preparation' : /^GOV/.test(dr) ? 'Governance' : /^SBM/.test(dr) ? 'Strategy' : 'Impact, risk and opportunity management';
+    if (s === 'E1') return dr === 'E1-5' ? 'Energy' : dr === 'E1-9' ? 'Climate change adaptation' : 'Climate change mitigation';
+    if (s === 'S1') return [9, 12, 13, 16].indexOf(n) >= 0 ? 'Equal treatment and opportunities' : n === 17 ? 'Other work-related rights' : 'Working conditions';
+    if (s === 'S4') return 'Information-related impacts';
+    if (s === 'G1') return n === 1 ? 'Corporate culture' : n === 2 || n === 6 ? 'Relationships with suppliers' : n === 5 ? 'Political engagement' : 'Corruption and bribery';
+    return TOPIC[s] || '';
+  }
+  function drName(dr) { var x = CM.dr(dr); if (x) return x.name; for (var i = 0; i < D.STDS.length; i++) for (var j = 0; j < D.STDS[i].drs.length; j++) if (D.STDS[i].drs[j][0] === dr) return D.STDS[i].drs[j][1]; return ''; }
+  function entName(e) { if (!e) return ''; if (e === 'grp') return 'Group'; var x = D.ENTITIES.filter(function (y) { return y.id === e; })[0]; return x ? x.short : e; }
+  function roLink(dp) { return 'datapoint.html?dr=' + encodeURIComponent(dp.split('_')[0]) + '&dp=' + encodeURIComponent(dp) + '&ro=1'; }
+  function short(s, n) { return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+  /* ---------- Kinds of action: pill label and tone ---------- */
+  var KIND = {
+    request: ['Requested', 'plain'], invite: ['Invited', 'plain'], value: ['Entered', 'draft'], evidence: ['Evidence', 'draft'], ai: ['AI read', 'ai'],
+    comment: ['Comment', 'plain'], send: ['Sent to preparer', 'ready'], sendback: ['Sent back', 'returned'], submit: ['Submitted', 'submitted'],
+    withdraw: ['Withdrawn', 'none'], 'return': ['Sent back', 'returned'], reopen: ['Reopened', 'returned'], approve: ['Approved', 'approved'], freeze: ['Frozen', 'frozen'],
+    change: ['Changed', 'returned'], query: ['Query', 'query'], answer: ['Answered', 'answer'], access: ['Viewed', 'plain'], denied: ['Denied', 'returned'],
+    'import': ['Import', 'plain'], export: ['Export', 'plain'], system: ['Platform', 'plain']
+  };
+  function pill(k) { var x = KIND[k] || KIND.system; return '<span class="state k-' + x[1] + '">' + x[0] + '</span>'; }
+  var PREF = { approve: 'Ap', 'return': 'Ap', reopen: 'Ap', answer: 'Ap', freeze: 'Ap', submit: 'P', sendback: 'P', invite: 'P', comment: 'P', send: 'C', withdraw: 'C', value: 'C', evidence: 'C', change: 'C', query: 'As' };
+  function roleFor(k, who) { var rs = UI.rolesOf(who).map(function (r) { return r.r; }); if (!rs.length) return null; return rs.indexOf(PREF[k]) >= 0 ? PREF[k] : rs[0]; }
+  function toneOf(r) { if (r.who === 'Circolis AI') return 'ai'; if (r.who === 'System') return 'slate'; var ro = r.role || roleFor(r.k, r.who); return ro ? D.ROLE_DEFS[ro].tone : 'slate'; }
+  function av(who, cls) {
+    if (who === 'Circolis AI') return '<span class="avatar sys ai ' + (cls || 'xs') + '" title="Circolis AI">' + icon('spark') + '</span>';
+    if (!UI.person(who)) return '<span class="avatar sys ' + (cls || 'xs') + '" title="' + esc(who) + '">' + icon('gear') + '</span>';
+    return UI.avatar(who, cls || 'xs');
+  }
+
+  /* ---------- Seeded history per datapoint and entity (dummy). [when, who, role, kind, what, extra] ---------- */
+  var TL = [];
+  function seed(dp, ent, list) { list.forEach(function (x) { TL.push(Object.assign({ dp: dp, dr: dp.split('_')[0], ent: ent, t: x[0], who: x[1], role: x[2], k: x[3], what: x[4] }, x[5] || {})); }); }
+  var INV = 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', MRF = 'Facilities_meter_reads_FY2028.xlsx';
+  seed('E1-5_01', 'ukb', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
+    ['12 Jan 2029 10:42', 'Tom Reid', 'C', 'evidence', 'Uploaded the Q3 London HQ invoice', { doc: INV }],
+    ['12 Jan 2029 10:44', 'Circolis AI', null, 'ai', 'Read 284,000 kWh from page 1', { note: 'Night units read as 3,150 kWh. Confidence 96%.' }],
+    ['12 Jan 2029 10:46', 'Tom Reid', 'C', 'value', 'Corrected the night units', { before: '3,150 kWh', after: '3,450 kWh', note: 'AI read the estimated figure. Page 2 shows an actual read.' }],
+    ['12 Feb 2029 02:14', 'System', null, 'import', 'Loaded Q1, Q2 and Q4 from the meter-read file', { doc: MRF }],
+    ['13 Feb 2029 09:30', 'Tom Reid', 'C', 'value', 'Entered 2,140.6 MWh', { val: '2,140.6 MWh' }],
+    ['13 Feb 2029 09:31', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
+    ['13 Feb 2029 11:05', 'Tom Reid', 'P', 'comment', 'Checked against the meter-read file', { note: 'Totals agree with the file. Certificate volumes sit in E1-5_03.' }],
+    ['13 Feb 2029 11:06', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['16 Feb 2029 09:18', 'Sarah Collins', 'Ap', 'approve', 'Approved 2,140.6 MWh']
+  ]);
+  seed('E1-5_01', 'ukw', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
+    ['12 Feb 2029 02:14', 'System', null, 'import', 'Loaded 4 quarters for 2 sites from the meter-read file', { doc: MRF }],
+    ['12 Feb 2029 16:20', 'Tom Reid', 'C', 'value', 'Entered 412.8 MWh', { val: '412.8 MWh' }],
+    ['12 Feb 2029 16:21', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
+    ['14 Feb 2029 10:02', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
+  ]);
+  seed('E1-5_01', 'ie', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Niamh Byrne'],
+    ['9 Feb 2029 15:10', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the annual ESB Networks statement', { doc: 'ESB_Networks_statement_2028.pdf' }],
+    ['10 Feb 2029 09:40', 'Niamh Byrne', 'C', 'value', 'Entered 305.6 MWh', { val: '305.6 MWh' }],
+    ['10 Feb 2029 09:41', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
+    ['11 Feb 2029 14:25', 'Tom Reid', 'P', 'sendback', 'Sent back to Niamh Byrne', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
+    ['12 Feb 2029 10:15', 'Niamh Byrne', 'C', 'value', 'Changed the value', { before: '305.6 MWh', after: '401.9 MWh', val: '401.9 MWh' }],
+    ['12 Feb 2029 10:16', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
+    ['17 Feb 2029 16:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
+  ]);
+  seed('E1-5_01', 'es', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Marta López'],
+    ['9 Feb 2029 11:00', 'Marta López', 'C', 'value', 'Entered 118.4 MWh', { val: '118.4 MWh' }],
+    ['9 Feb 2029 11:02', 'Marta López', 'C', 'send', 'Sent to the preparer'],
+    ['10 Feb 2029 08:50', 'Marta López', 'C', 'withdraw', 'Withdrew it before the preparer acted', { note: 'Wrong invoice period. Replacing the Q4 file.' }],
+    ['10 Feb 2029 09:05', 'Marta López', 'C', 'evidence', 'Uploaded the Q4 Iberdrola invoice', { doc: 'Iberdrola_Factura_Q4_2028.pdf' }]
+  ]);
+  seed('E1-5_01', 'nl', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Niamh Byrne'],
+    ['9 Feb 2029 15:30', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the 2028 Eneco meter statement', { doc: 'Eneco_Meter_Statement_Q4_2028.pdf' }],
+    ['9 Feb 2029 15:34', 'Niamh Byrne', 'C', 'value', 'Entered 254.0 MWh', { val: '254.0 MWh' }],
+    ['9 Feb 2029 15:35', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
+    ['15 Feb 2029 12:00', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
+  ]);
+  seed('E1-5_02', 'nl', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Niamh Byrne'],
+    ['10 Feb 2029 09:30', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the Eneco gas statement', { doc: 'Eneco_Gas_Statement_FY2028.pdf' }],
+    ['10 Feb 2029 09:36', 'Niamh Byrne', 'C', 'value', 'Entered 5.41 MWh', { val: '5.41 MWh' }],
+    ['10 Feb 2029 09:37', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
+    ['11 Feb 2029 10:00', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['12 Feb 2029 08:55', 'Sarah Collins', 'Ap', 'approve', 'Approved 5.41 MWh'],
+    ['17 Feb 2029 10:50', 'Sarah Collins', 'Ap', 'reopen', 'Reopened with a reason', { note: 'This looks like cubic metres, not kWh. Please check the statement.' }],
+    ['17 Feb 2029 11:20', 'Niamh Byrne', 'C', 'change', 'Converted cubic metres to energy', { before: '5.41 MWh', after: '57.6 MWh (5,410 m³)', val: '57.6 MWh' }],
+    ['17 Feb 2029 11:21', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
+    ['17 Feb 2029 13:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['17 Feb 2029 14:02', 'Sarah Collins', 'Ap', 'approve', 'Approved 57.6 MWh']
+  ]);
+  seed('E1-6_01', 'ukb', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
+    ['12 Feb 2029 08:30', 'System', null, 'import', 'Calculated from gas reads and fleet fuel (run v12)', { doc: MRF }],
+    ['12 Feb 2029 15:00', 'Tom Reid', 'C', 'value', 'Confirmed 151.2 tCO2e', { val: '151.2 tCO2e' }],
+    ['12 Feb 2029 15:01', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
+    ['13 Feb 2029 11:10', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['16 Feb 2029 09:18', 'Sarah Collins', 'Ap', 'approve', 'Approved 151.2 tCO2e']
+  ]);
+  seed('E1-6_01', 'es', [
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Marta López'],
+    ['15 Jan 2029 12:10', 'Marta López', 'C', 'evidence', 'Uploaded fuel card statements, Q1 to Q3', { doc: 'Fuel_cards_Q3_2028_Iberia.pdf' }],
+    ['15 Feb 2029 15:40', 'Marta López', 'C', 'value', 'Set Q4 fleet fuel by proxy (method M-07)', { note: 'The Q4 statement arrives after the close.', val: '46.8 tCO2e (estimate)' }],
+    ['15 Feb 2029 15:41', 'Marta López', 'C', 'send', 'Sent to the preparer'],
+    ['15 Feb 2029 16:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['15 Feb 2029 17:10', 'Sarah Collins', 'Ap', 'approve', 'Approved, with the estimate flagged']
+  ]);
+  seed('S1-1_02', 'grp', [
+    ['9 Jan 2029 10:00', 'Priya Shah', 'P', 'invite', 'Invited Grace Lee to draft the answer'],
+    ['20 Jan 2029 16:40', 'Grace Lee', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
+    ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the narrative (412 words)', { val: 'Narrative, 412 words' }],
+    ['21 Jan 2029 09:10', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
+    ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Sent back to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
+    ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the narrative (468 words)', { val: 'Narrative, 468 words' }],
+    ['27 Jan 2029 14:06', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
+    ['28 Jan 2029 09:20', 'Priya Shah', 'P', 'submit', 'Submitted for approval to Hannah Price'],
+    ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Sent back to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
+    ['5 Feb 2029 10:15', 'Priya Shah', 'P', 'value', 'Reworking: adding the review date from the board minutes', { doc: 'Board_minutes_Sustainability_Nov2028.pdf' }]
+  ]);
+  seed('G1-4_01', 'grp', [
+    ['10 Jan 2029 09:30', 'Leah Grant', 'P', 'invite', 'Invited Owen Hughes'],
+    ['24 Jan 2029 13:00', 'Owen Hughes', 'C', 'evidence', 'Uploaded the 2028 whistleblowing register', { doc: 'Whistleblowing_register_2028.xlsx' }],
+    ['24 Jan 2029 13:05', 'Owen Hughes', 'C', 'value', 'Entered 0 confirmed incidents', { val: '0 incidents' }],
+    ['24 Jan 2029 13:06', 'Owen Hughes', 'C', 'send', 'Sent to the preparer'],
+    ['29 Jan 2029 10:40', 'Leah Grant', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
+    ['30 Jan 2029 08:15', 'Leah Grant', 'P', 'withdraw', 'Withdrew it before the approver acted', { note: 'Legal has one case under review. Waiting for the outcome.' }]
+  ]);
+
+  /* Platform and disclosure-level entries (no single datapoint) */
+  var PLAT = [
+    { t: '18 Feb 2029 09:12', who: 'Tom Reid', k: 'denied', what: 'Tried to open S1-16 pay gap (HR data)', detail: 'Facilities users cannot see HR data', dr: 'S1-16' },
+    { t: '18 Feb 2029 08:55', who: 'Priya Shah', k: 'access', what: 'Opened S1-16 pay gap, all entities', detail: 'HR data, viewed by the HR preparer', dr: 'S1-16' },
+    { t: '16 Feb 2029 11:05', who: 'Circolis AI', k: 'ai', what: 'Suggested likely reasons for 4 unusual values', detail: 'Waiting for a person to decide', dr: 'E1-6' },
+    { t: '12 Feb 2029 10:00', who: 'System', k: 'system', what: 'Weekly reminder sent to 6 contributors', detail: 'Every Monday until the requests are done' },
+    { t: '12 Feb 2029 02:00', who: 'System', k: 'import', what: 'Imported the Facilities meter-read file (run R-2029-0212-01)', detail: '4,826 records; totals reconcile to the file', dr: 'E1-5', doc: MRF },
+    { t: '9 Jan 2029 11:30', who: 'Sarah Collins', k: 'change', what: 'Approved Scope 2 market-based method M-02 v3', detail: 'Supplier-specific residual mix factors; FY2027 restated for comparability', dr: 'E1-6', before: 'FY2027: 655 t (v2)', after: 'FY2027: 602 t (v3)' },
+    { t: '3 Jan 2029 09:40', who: 'Sarah Collins', k: 'system', what: 'Confirmed which regulations apply', detail: 'AI proposed 5; all confirmed' },
+    { t: '4 Nov 2028 10:00', who: 'Sarah Collins', k: 'system', what: 'Set the materiality threshold', detail: 'Agreed by the sustainability committee' }
   ];
-  var FILTERS = ['All', 'Changes', 'Access', 'Organisation', 'Materiality', 'Disclosures', 'Data collection', 'Calculation', 'Data check', 'Approval', 'Report', 'Admin', 'AI'];
-  var CHANGE = { upload: 1, override: 1, 'post-approval change': 1 };
-  var f = 'All', shown = [];
-  /* One entry in full (FR-049 AC-1, AC-3). Evidence history (AC-2). */
-  var EVHIST = {
-    'UKPower_Invoice_Q3_2028_LondonHQ.pdf': [['12 Jan 10:42', 'Uploaded by Tom Reid; virus scan passed; hash recorded'], ['12 Jan 10:44', 'Read by Circolis AI (7 values)'], ['12 Jan 10:46', 'Linked to E1-5 and E1-6, London HQ'], ['14 Jan 16:05', 'Reviewed by Aisha Khan']],
-    'Eneco_Gas_Statement_FY2028.pdf': [['10 Feb 09:30', 'Uploaded by Niamh Byrne; virus scan passed'], ['17 Feb 11:20', 'Attached as evidence for the unit correction'], ['17 Feb 14:02', 'Approved with the change by Sarah Collins']]
-  };
-  function openEntry(e) {
-    var ev = (e.evidence || '').split(/[;(]/)[0].trim();
-    var hist = EVHIST[ev];
-    UI.openDrawer({
-      eyebrow: 'Audit log entry · ' + e.step + (e.kind ? ' · ' + e.kind : ''), title: e.what, sub: e.t + (/20\d\d/.test(e.t) ? '' : ' 2029') + ' · ' + e.who, wide: true,
-      body: '<div class="box"><div class="kv"><span>Timestamp</span><span>' + e.t + (/20\d\d/.test(e.t) ? '' : ' 2029') + '</span></div><div class="kv"><span>User</span><span>' + esc(e.who) + '</span></div><div class="kv"><span>Approver</span><span>' + esc(e.approver || 'Not needed for this action') + '</span></div><div class="kv"><span>Reason</span><span>' + esc(e.reason || e.detail || '—') + '</span></div><div class="kv"><span>Evidence</span><span>' + esc(e.evidence || 'None attached') + '</span></div>' + (e.dp ? '<div class="kv"><span>Datapoint</span><span><a href="datapoint.html?dp=' + e.dp + '">' + e.dp + '</a></span></div>' : '') + '</div>' +
-        (e.before || e.after ? '<div class="ba"><div><span class="lbl">Before</span><del>' + esc(e.before || '—') + '</del></div><span aria-hidden="true">' + icon('arrow', 'sm') + '</span><div><span class="lbl">After</span><ins>' + esc(e.after || '—') + '</ins></div></div>' : '') +
-        (hist ? '<div class="stack tight"><h3>Evidence history</h3><ol class="timeline">' + hist.map(function (h) { return '<li><span class="date">' + h[0] + '</span><span class="rail"></span><div class="what"><strong>' + h[1] + '</strong></div></li>'; }).join('') + '</ol><p class="muted" style="font-size:12px">Retrieved with its history intact. Replacing a file adds a version; the earlier version is kept.</p></div>' : '') +
-        '<div class="banner" data-icon="lock"><div class="grow"><strong>This entry cannot be edited or deleted</strong><p>The log is append-only for every user, including admins. A correction is a new entry that refers to this one.</p></div><button class="btn sm" type="button" disabled title="The audit log is append-only">Edit</button></div>',
-      foot: (e.node ? '<button class="btn" type="button" data-node="' + e.node + '" data-close>' + icon('branch', 'sm') + 'Trace this record</button>' : '') + '<button class="btn primary" type="button" data-close>Close</button>'
-    });
-  }
-  function all() { return Store.get('auditLog', []).map(function (e) { e.ai = e.who === 'Circolis AI'; return e; }).concat(SEED); }
-  function renderLog() {
-    var list = all(), mine = Store.get('auditLog', []).length;
-    document.getElementById('filters').innerHTML = FILTERS.map(function (s) { return '<button class="chip" type="button" aria-pressed="' + (s === f) + '" data-ef="' + s + '">' + s + '</button>'; }).join('');
-    document.getElementById('log-sub').textContent = 'Newest first · ' + (mine ? mine + ' entr' + (mine === 1 ? 'y' : 'ies') + ' from your clicks in this demo, highlighted' : 'click through the steps and your actions appear here');
-    shown = list.filter(function (e) { return f === 'All' || (f === 'AI' ? e.ai : f === 'Changes' ? CHANGE[e.kind] : e.step === f); });
-    document.getElementById('ev-body').innerHTML = shown.length ? shown.map(function (e, i) {
-      var tag = CHANGE[e.kind] ? ' <span class="badge plain">' + e.kind + '</span>' : e.kind === 'access' && /denied/i.test(e.what) ? ' <span class="badge bad">Denied</span>' : '';
-      return '<tr class="clickable' + (e.you ? ' you' : '') + '" data-entry="' + i + '" tabindex="0"><td class="when">' + e.t + '</td><td><span class="badge plain">' + e.step + '</span></td><td>' + (e.ai ? '<span class="ai-tag">' + icon('spark', 'sm') + 'Circolis AI</span>' : esc(e.who)) + '</td><td>' + esc(e.what) + tag + '</td><td class="muted">' + esc(e.detail) + '</td><td class="muted">' + esc(e.approver || '—') + '</td><td>' + (e.node ? '<button class="btn sm ghost" type="button" data-node="' + e.node + '">' + icon('branch', 'sm') + 'Trace</button>' : '') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" class="muted">Nothing for this step yet.</td></tr>';
+
+  /* ---------- Assurance queries (Store "auditQueries"; seeded until the first change) ---------- */
+  var QSEED = [
+    { id: 'Q-03', dp: 'G1-4_01', dr: 'G1-4', ent: 'grp', from: 'Eva Lindqvist', to: 'Daniel Moore', t: '17 Feb 2029 15:20', q: 'The value was withdrawn on 30 Jan. Will the case under legal review be reported as confirmed?', st: 'open' },
+    { id: 'Q-02', dp: 'E1-5_01', dr: 'E1-5', ent: 'ukb', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '18 Feb 2029 08:40', q: 'The night units were corrected from 3,150 to 3,450 kWh. Please confirm the read on page 2 of the invoice.', st: 'open' },
+    { id: 'Q-01', dp: 'E1-6_01', dr: 'E1-6', ent: 'es', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '16 Feb 2029 14:10', q: 'Iberia Q4 fleet fuel is an estimate. Which method, and who approved it?', st: 'answered',
+      a: 'Proxy method M-07: prior quarter scaled by days. Approved with the value on 15 Feb; the Q4 statement arrives after the close.', by: 'Sarah Collins', at: '17 Feb 2029 09:02' }
+  ];
+  function queries() { return Store.get('auditQueries', null) || QSEED.slice(); }
+  function qEvents(q) {
+    var out = [{ dp: q.dp, dr: q.dr, ent: q.ent, t: q.t, who: q.from, role: (UI.rolesOf(q.from).some(function (r) { return r.r === 'R'; }) ? 'R' : 'As'), k: 'query', what: q.id + ' to ' + q.to, note: q.q, qid: q.id, live: q.live }];
+    if (q.st === 'answered') out.push({ dp: q.dp, dr: q.dr, ent: q.ent, t: q.at, who: q.by || q.to, role: 'Ap', k: 'answer', what: 'Answered ' + q.id, note: q.a, qid: q.id, live: q.liveA });
+    return out;
   }
 
-  /* ---------- Trace graph: every record knows what it came from (up) and what uses it (down) ---------- */
-  var N = {
-    doc: { k: 'Source document', t: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', s: 'Uploaded by Tom Reid, 12 Jan 2029', up: [], down: ['dp'],
-      log: [['12 Jan 10:44', 'Circolis AI read 7 values; Tom Reid confirmed them (1 corrected)'], ['12 Jan 10:42', 'Uploaded by Tom Reid, London HQ']] },
-    rego: { k: 'Source document', t: 'REGO_Certificate_2028_LondonHQ.pdf', s: '940,000 kWh renewable', up: [], down: ['calc-lon'], log: [['12 Jan 10:50', 'Uploaded by Tom Reid; linked to London HQ Scope 2']] },
-    run: { k: 'Import run', t: 'Facilities meter-read upload R-2029-0212-01', s: '4,826 records · reconciled to the file totals', up: [], down: ['dp-meter'], log: [['12 Feb 02:14', 'Published after validation and mapping (rules v3)'], ['12 Feb 02:00', 'Started by the daily schedule']] },
-    dp: { k: 'Datapoint', t: 'London HQ electricity, Q3 2028: 284,000 kWh', s: 'AI extracted, confirmed by Tom Reid', up: ['doc'], down: ['calc-lon'],
-      log: [['14 Jan 16:05', 'Reviewed by Aisha Khan'], ['12 Jan 10:46', 'Confirmed by Tom Reid; night units corrected 3,150 → 3,450'], ['12 Jan 10:44', 'Created by Circolis AI from the invoice, page 1']] },
-    'dp-meter': { k: 'Datapoints', t: 'London HQ electricity, Q1, Q2, Q4 2028: 1,000,000 kWh', s: 'From the Facilities meter-read file', up: ['run'], down: ['calc-lon'], log: [['12 Feb 02:14', 'Loaded with lineage: source, time, owner, method']] },
-    fac: { k: 'Emission factor', t: 'UK residual mix 0.41280 kgCO₂e/kWh', s: 'EF-SUP-RM-UK-28 · supplier fuel-mix disclosure 2028', up: [], down: ['calc-lon'], log: [['3 Jan 09:55', 'Approved by Sarah Collins, effective 1 Jan 2028']] },
-    'calc-lon': { k: 'Calculation', t: 'London HQ Scope 2, market-based: 142.0 t', s: 'Method M-02 v3 · run v12', up: ['dp', 'dp-meter', 'rego', 'fac'], down: ['ent-ukb'],
-      log: [['12 Feb 08:30', 'Re-run in calculation v12: no change'], ['9 Jan 11:30', 'Method v3 approved by Sarah Collins']] },
-    'ent-ukb': { k: 'Entity', t: 'Kestrel UK Broking Ltd: 214 t', s: '9 sites · owner Tom Reid · in scope since 1 Jan 2025', up: ['calc-lon'], down: ['calc-grp', 'secr'],
-      log: [['14 Feb 10:20', 'Data owner backup set: Facilities deputy'], ['1 Jul 2028', 'Structure version 4: Dubai branch moved under UK Broking (effective-dated)'], ['3 Jan 2029', 'Confirmed in the FY2028 reporting boundary']] },
-    'ent-ie': { k: 'Entity', t: 'Kestrel Europe DAC (Ireland): 88 t', s: '3 sites · owner Niamh Byrne', up: [], down: ['calc-grp'], log: [['17 Feb 16:30', 'Niamh Byrne submitted 38 datapoints']] },
-    'calc-grp': { k: 'Calculation', t: 'Group Scope 2, market-based: 418 t', s: 'Sum of 5 entities · financial control · run v12', up: ['ent-ukb', 'ent-ie'], down: ['fig'], log: [['12 Feb 08:30', 'Calculated in run v12'], ['16 Feb 09:18', 'Approved and locked']] },
-    fig: { k: 'Reported figure', t: 'E1-6 Scope 2, market-based: 418 t', s: 'Approved by Sarah Collins, 16 Feb 2029', up: ['calc-grp'], down: ['stmt', 'crp', 'pack'],
-      log: [['16 Feb 09:18', 'Approved by Sarah Collins (submitter Tom Reid, reviewer Aisha Khan)'], ['14 Feb 16:05', 'Reviewed by Aisha Khan']] },
-    secr: { k: 'Output', t: 'SECR, directors’ report 2028', s: 'UK energy and carbon', up: ['ent-ukb'], down: [], log: [['—', 'Draft; due 30 Sep 2029']] },
-    stmt: { k: 'Output', t: 'Sustainability statement FY2028, draft 3', s: 'E1 Climate change › E1-6 table', up: ['fig'], down: [], log: [['18 Feb', 'Draft 3 generated']] },
-    crp: { k: 'Output', t: 'Carbon Reduction Plan (PPN 006)', s: 'Refresh due 30 Jun 2029', up: ['fig'], down: [], log: [['—', 'Will use the approved figure']] },
-    pack: { k: 'Output', t: 'Assurance evidence pack', s: 'For the limited assurance provider', up: ['fig'], down: [], log: [['—', 'Built on request']] }
-  };
-  var START = [['fig', 'Reported figure · Scope 2 market 418 t'], ['ent-ukb', 'Entity · Kestrel UK Broking'], ['doc', 'Document · Q3 invoice'], ['fac', 'Emission factor · UK residual mix'], ['run', 'Import · Facilities meter-read upload']];
-  var cur = 'fig';
-  function nodeBtn(id, focus) { var n = N[id]; return '<button class="node' + (focus ? ' focus' : '') + '" type="button" data-node="' + id + '"><span class="k">' + n.k + '</span><strong>' + n.t + '</strong><span>' + n.s + '</span></button>'; }
-  function walk(id, dir, depth, out, seen) { (N[id][dir] || []).forEach(function (c) { if (seen[c]) return; seen[c] = 1; out.push([c, depth]); walk(c, dir, depth + 1, out, seen); }); return out; }
-  function renderTrace() {
-    document.getElementById('pick').innerHTML = START.map(function (s) { return '<button class="chip" type="button" aria-pressed="' + (s[0] === cur) + '" data-node="' + s[0] + '">' + s[1] + '</button>'; }).join('');
-    var n = N[cur];
-    document.getElementById('tr2').innerHTML =
-      '<div class="col"><div class="label">' + icon('back', 'sm') + ' Comes from</div>' + (n.up.length ? n.up.map(function (u) { return nodeBtn(u); }).join('') : '<p class="muted" style="font-size:12.5px">This is a source record.</p>') + '</div>' +
-      '<div class="col"><div class="label">Selected record</div>' + nodeBtn(cur, true) + '</div>' +
-      '<div class="col"><div class="label">Used in ' + icon('arrow', 'sm') + '</div>' + (n.down.length ? n.down.map(function (d) { return nodeBtn(d); }).join('') : '<p class="muted" style="font-size:12.5px">Published output: nothing further uses it.</p>') + '</div>';
-    var imp = walk(cur, 'down', 1, [], {});
-    var lin = walk(cur, 'up', 1, [], {});
-    document.getElementById('imp-h').textContent = imp.length ? 'If this changes, ' + imp.length + ' records change' : 'Nothing downstream';
-    document.getElementById('impact').innerHTML = (imp.length ? imp.map(function (x) { return '<div><span class="d">' + x[1] + '</span>' + icon('arrow', 'sm') + '<a href="#" data-node="' + x[0] + '">' + N[x[0]].t + '</a></div>'; }).join('') : '<p class="muted">This is a published output.</p>') +
-      (lin.length ? '<p class="muted" style="margin-top:8px">Built from ' + lin.length + ' upstream records, ' + lin.filter(function (x) { return N[x[0]].k === 'Source document' || N[x[0]].k === 'Import run'; }).length + ' of them source documents or imports.</p>' : '');
-    document.getElementById('node-log').innerHTML = n.log.map(function (l, i) { return '<li class="' + (i ? '' : 'past') + '"><span class="date">' + l[0] + '</span><span class="rail"></span><div class="what"><strong>' + l[1] + '</strong></div></li>'; }).join('');
+  /* ---------- Live history: Store "auditLog" (every page) and the disclosure workspace history (dpw:<DR>) ---------- */
+  var RX_CODE = /\b((?:GOV|SBM|IRO|BP|E\d|S\d|G\d)-\d{1,2})(?:_(\d{2}))?\b/;
+  function kindOf(s) {
+    return /denied/i.test(s) ? 'denied' : /answered (a |the )?query|answered Q-/i.test(s) ? 'answer' : /query/i.test(s) ? 'query' : /freez|frozen|\block/i.test(s) ? 'freeze' : /withdr/i.test(s) ? 'withdraw' :
+      /sent back|returned|reopen/i.test(s) ? 'return' : /approv/i.test(s) ? 'approve' : /submit/i.test(s) ? 'submit' : /sent to (the )?preparer/i.test(s) ? 'send' :
+      /upload|attach|evidence|linked/i.test(s) ? 'evidence' : /viewed|opened|signed in|traced/i.test(s) ? 'access' : /export/i.test(s) ? 'export' : /entered|changed|value|draft|answer/i.test(s) ? 'value' : 'system';
   }
-
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ef]');
-    if (b) { f = b.getAttribute('data-ef'); renderLog(); return; }
-    if (!e.target.closest('[data-node]')) { var row = e.target.closest('[data-entry]'); if (row) { openEntry(shown[+row.getAttribute('data-entry')]); return; } }
-    var nd = e.target.closest('[data-node]');
-    if (nd) {
-      e.preventDefault(); if (nd.hasAttribute('data-close')) UI.closeLayer(); cur = nd.getAttribute('data-node');
-      if (document.getElementById('reverse').hidden) document.getElementById('tb-rev').click();
-      renderTrace(); UI.log('Audit', 'Traced ' + N[cur].k.toLowerCase() + ': ' + N[cur].t, 'Both directions'); renderLog();
-      document.getElementById('tr2').scrollIntoView({ block: 'nearest' });
-      return;
+  function ns() { return UI.isBlank && UI.isBlank() ? 'B:' : ':'; }
+  function wsHist(dr) { return (Store.get('dpw' + ns() + dr, { rows: {}, hist: [] }).hist || []); }
+  function fromLog(e) {
+    var txt = (e.what || '') + ' ' + (e.detail || ''), m = RX_CODE.exec(txt), dr = m ? m[1] : null, dp = m && m[2] ? m[1] + '_' + m[2] : null;
+    if (dp && !CAT.byId[dp]) dp = null;
+    if (dr && !dp && /^Data collection$/.test(e.step || '')) {   // datapoint workspace: "E1-5 · question: what" → find the datapoint in its history
+      var tail = (e.what || '').split(': ').slice(1).join(': '), h = wsHist(dr).filter(function (x) { return x[2] === tail && x[1] === e.who; })[0];
+      if (h && CAT.byId[h[3]]) dp = h[3];
     }
-    if (e.target.closest('#export-log')) { UI.log('Report', 'Exported the audit log', all().length + ' entries, with the integrity check'); renderLog(); UI.toast('Audit log exported with its integrity check (prototype).'); }
+    return { t: e.t, who: e.who || '—', k: kindOf(txt), what: e.what || '', detail: e.detail || '', dr: dr, dp: dp, ent: null, you: !!e.you };
+  }
+  function liveEvents(dp) {
+    return wsHist(dp.split('_')[0]).filter(function (h) { return h[3] === dp; }).map(function (h) { return { dp: dp, t: h[0], who: h[1] || '—', k: kindOf(h[2]), what: h[2], live: true }; });
+  }
+
+  /* ---------- All rows for the trail, newest first (this session's actions on top) ---------- */
+  function allRows() {
+    var mine = Store.get('auditLog', []).map(fromLog);
+    var rest = TL.concat(PLAT).concat([].concat.apply([], queries().filter(function (q) { return !q.live; }).map(qEvents)).map(function (x) { return x.live ? null : x; }).filter(Boolean));
+    rest.sort(function (a, b) { return parseT(b.t) - parseT(a.t); });
+    return mine.concat(rest);
+  }
+
+  /* ---------- State of one datapoint for one entity ---------- */
+  var TO_ST = { value: 'draft', evidence: 'draft', change: 'draft', send: 'ready', sendback: 'returned', submit: 'submitted', withdraw: 'draft', 'return': 'returned', reopen: 'returned', approve: 'approved', freeze: 'frozen' };
+  function tlEvents(dp, ent) {
+    var ev = TL.filter(function (e) { return e.dp === dp && e.ent === ent; });
+    queries().forEach(function (q) { if (q.dp === dp && (!q.ent || q.ent === ent)) ev = ev.concat(qEvents(q)); });
+    ev = ev.concat(liveEvents(dp));
+    return ev.sort(function (a, b) { return parseT(a.t) - parseT(b.t); });
+  }
+  function stateOf(dp, ent, evs) {
+    var ws = Store.get('dpw' + ns() + dp.split('_')[0], { rows: {} }).rows[dp + '|' + ent], st = ws && ws.st;
+    if (!st) evs.forEach(function (e) { if (e.dp === dp && TO_ST[e.k] && !e.qid) st = TO_ST[e.k]; });
+    if (!st) st = CM.status(CAT.byId[dp], ent);
+    if (st === 'reviewed') st = 'submitted';
+    if (st === 'approved' && CM.lock(CM.pillarOf(dp.split('_')[0]))) st = 'frozen';
+    return st;
+  }
+  function stName(st) { var s = D.FLOW.states.filter(function (x) { return x.k === st; })[0]; return s ? s.name : st === 'relief' ? 'Can wait (relief)' : 'Not started'; }
+  function stPill(st) { return '<span class="state k-' + (st === 'relief' ? 'none' : st) + '">' + stName(st) + '</span>'; }
+
+  /* ---------- Filters ---------- */
+  var F = { topic: '', sub: '', dr: '', dp: '' }, PAGE = 0, PER = 10, ROWS = [], SHOWN = [];
+  var TOPICS = [['', 'All'], ['ESRS 2', 'ESRS 2'], ['E1', 'E1'], ['S1', 'S1'], ['S4', 'S4'], ['G1', 'G1'], ['plat', 'Platform']];
+  function topicOfRow(r) { return r.dr ? CM.stdOf(r.dr) : 'plat'; }
+  function match(r) {
+    if (F.topic && topicOfRow(r) !== F.topic) return false;
+    if (F.sub && subOf(r.dr) !== F.sub) return false;
+    if (F.dr && r.dr !== F.dr) return false;
+    if (F.dp && r.dp !== F.dp) return false;
+    return true;
+  }
+  function drsFor() { return CAT.drs.filter(function (d) { return (!F.topic || F.topic === d.std) && (!F.sub || subOf(d.code) === F.sub); }); }
+  function fillFilters() {
+    var tc = {}; ROWS.forEach(function (r) { var t = topicOfRow(r); tc[t] = (tc[t] || 0) + 1; });
+    document.getElementById('f-topic').innerHTML = TOPICS.map(function (t) { return '<button type="button" data-topic="' + t[0] + '" aria-pressed="' + (F.topic === t[0]) + '">' + t[1] + '<small>' + (t[0] ? tc[t[0]] || 0 : ROWS.length) + '</small></button>'; }).join('');
+    var sub = document.getElementById('f-sub'), subs = F.topic && F.topic !== 'plat' ? CAT.drs.filter(function (d) { return d.std === F.topic; }).map(function (d) { return subOf(d.code); }).filter(function (x, i, a) { return a.indexOf(x) === i; }) : [];
+    sub.disabled = !subs.length;
+    sub.innerHTML = '<option value="">Subtopic</option>' + subs.map(function (s) { return '<option' + (s === F.sub ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('');
+    var drs = drsFor(), dr = document.getElementById('f-dr'), groups = {};
+    dr.disabled = F.topic === 'plat';
+    drs.forEach(function (d) { (groups[d.std] = groups[d.std] || []).push(d); });
+    dr.innerHTML = '<option value="">Disclosure requirement</option>' + Object.keys(groups).map(function (g) { return '<optgroup label="' + esc(g + ' ' + TOPIC[g]) + '">' + groups[g].map(function (d) { return '<option value="' + d.code + '"' + (d.code === F.dr ? ' selected' : '') + '>' + d.code + ' ' + esc(short(d.name, 38)) + '</option>'; }).join('') + '</optgroup>'; }).join('');
+    var dp = document.getElementById('f-dp'), x = F.dr ? CM.dr(F.dr) : null;
+    dp.disabled = !x;
+    dp.innerHTML = '<option value="">Datapoint</option>' + (x ? x.dps.map(function (p) { return '<option value="' + p.id + '"' + (p.id === F.dp ? ' selected' : '') + '>' + p.id + ' ' + esc(short(p.label, 40)) + '</option>'; }).join('') : '');
+    document.getElementById('f-clear').hidden = !(F.topic || F.dr || F.dp || F.sub);
+  }
+  function rowHtml(r, i) {
+    var dp = r.dp && CAT.byId[r.dp], std = r.dr ? CM.stdOf(r.dr) : '', w = fmtT(r.t), canQ = CAN_Q && r.dr && CM.dr(r.dr);
+    return '<tr class="clickable rowin' + (r.you ? ' you' : '') + '" data-row="' + i + '" tabindex="0" style="--i:' + (i % PER) + ';--tc:var(--' + toneOf(r) + ')">' +
+      '<td class="when">' + w.d + '<span class="sub">' + w.h + '</span></td>' +
+      '<td>' + (std ? '<span class="code" title="' + esc(TOPIC[std] || '') + '">' + esc(std) + '</span>' : '<span class="muted">Platform</span>') + '</td>' +
+      '<td class="subt"' + (r.dr ? ' title="' + esc(subOf(r.dr)) + '"' : '') + '>' + (r.dr ? esc(subOf(r.dr)) : '—') + '</td>' +
+      '<td>' + (r.dr ? '<span class="code" title="' + esc(drName(r.dr)) + '">' + esc(r.dr) + '</span>' : '—') + '</td>' +
+      '<td class="dpc">' + (dp ? '<span class="code">' + dp.id + '</span> <span class="lbl" title="' + esc(dp.label) + '">' + esc(dp.label) + '</span>' + (r.ent ? '<span class="sub">' + esc(entName(r.ent)) + '</span>' : '') : r.dr ? '<span class="muted">Whole disclosure</span>' : '—') + '</td>' +
+      '<td class="whoc"><div>' + av(r.who) + '<span>' + esc(r.who) + '</span></div></td>' +
+      '<td class="whatc"><div>' + pill(r.k) + '<span title="' + esc(r.what) + '">' + esc(r.what) + '</span></div></td>' +
+      '<td class="act">' + (r.doc ? '<button class="ib" type="button" data-view="' + esc(r.doc) + '"' + (r.dp ? ' data-dp="' + r.dp + '" data-ent="' + (r.ent || '') + '"' : '') + ' title="View ' + esc(r.doc) + '">' + icon('file', 'sm') + '</button>' : '') +
+        (dp ? '<a class="ib" href="' + roLink(dp.id) + '" title="Open datapoint (read-only)">' + icon('eye', 'sm') + '</a>' : '') +
+        (canQ ? '<button class="ib q" type="button" data-q-row="' + i + '" title="Raise a query to ' + esc(CM.approver(r.dr) || 'the approver') + '">' + icon('chat', 'sm') + '</button>' : '') + '</td></tr>';
+  }
+  function renderTrail(keepPage) {
+    ROWS = allRows(); fillFilters();
+    SHOWN = ROWS.filter(match);
+    var pages = Math.max(1, Math.ceil(SHOWN.length / PER));
+    if (!keepPage || PAGE >= pages) PAGE = keepPage ? Math.min(PAGE, pages - 1) : 0;
+    var from = PAGE * PER, slice = SHOWN.slice(from, from + PER);
+    var ctx = document.getElementById('ctx');
+    if (F.dp) {
+      var p = CAT.byId[F.dp];
+      ctx.hidden = false;
+      ctx.innerHTML = '<span class="code">' + p.id + '</span><strong class="grow" style="flex:1;min-width:0">' + esc(p.label) + '</strong><button class="btn sm" type="button" data-tl="' + p.id + '">' + icon('history', 'sm') + 'Timeline</button><a class="btn sm ghost" href="' + roLink(p.id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a>';
+    } else ctx.hidden = true;
+    document.getElementById('tr-body').innerHTML = slice.length ? slice.map(function (r, k) { return rowHtml(r, from + k); }).join('') :
+      '<tr class="empty-row"><td colspan="8">' + (F.dp ? 'No activity on ' + F.dp + ' yet.' : 'Nothing recorded for this selection yet.') + '</td></tr>';
+    var pg = '';
+    if (pages > 1) {
+      var a = Math.max(0, Math.min(PAGE - 2, pages - 5)), b = Math.min(pages, a + 5);
+      pg = '<button class="btn sm ghost" type="button" data-pg="' + (PAGE - 1) + '"' + (PAGE ? '' : ' disabled') + ' aria-label="Previous page">' + icon('back', 'sm') + '</button>';
+      for (var i = a; i < b; i++) pg += '<button class="btn sm ghost" type="button" data-pg="' + i + '" aria-current="' + (i === PAGE) + '">' + (i + 1) + '</button>';
+      pg += '<button class="btn sm ghost" type="button" data-pg="' + (PAGE + 1) + '"' + (PAGE < pages - 1 ? '' : ' disabled') + ' aria-label="Next page">' + icon('arrow', 'sm') + '</button>';
+    }
+    var mine = ROWS.filter(function (r) { return r.you; }).length;
+    document.getElementById('pager').innerHTML = '<span>' + (SHOWN.length ? (from + 1) + '–' + (from + slice.length) + ' of ' + SHOWN.length : '0') + (mine ? ' · ' + mine + ' from this demo, highlighted' : '') + '</span><span class="integ" title="The log is append-only for every user, including administrators">' + icon('lock') + 'Append-only · integrity verified today 06:00</span><div class="pg">' + pg + '</div>';
+  }
+
+  /* ---------- Per-datapoint timeline (drawer) ---------- */
+  var TLC = null;   // { dp, ent }
+  function tlItem(e, i, dp, ent) {
+    var tone = e.who === 'Circolis AI' ? 'ai' : e.role ? D.ROLE_DEFS[e.role].tone : (UI.person(e.who) ? toneOf(e) : 'slate'), role = e.role || (UI.person(e.who) ? roleFor(e.k, e.who) : null);
+    var w = fmtT(e.t);
+    return '<li class="tl-i k-' + e.k + (e.live ? ' live' : '') + '" data-tone="' + tone + '" style="--i:' + i + '"><span class="tl-dot"></span><div class="tl-b">' +
+      '<div class="tl-h">' + av(e.who) + '<strong>' + esc(e.who) + '</strong>' + (role ? UI.roleChip(role, null, true) : '') + '<span class="tl-t">' + w.d + (w.h ? ' · ' + w.h : '') + '</span></div>' +
+      '<div class="tl-w">' + pill(e.k) + '<span>' + esc(e.what) + '</span></div>' +
+      (e.note ? '<blockquote class="tl-note">' + esc(e.note) + '</blockquote>' : '') +
+      (e.k === 'query' && openTo(e.qid) ? '<button class="btn sm primary" type="button" data-answer="' + e.qid + '" style="justify-self:start">Answer</button>' : '') +
+      (e.before ? '<div class="tl-ba"><del>' + esc(e.before) + '</del>' + icon('arrow', 'sm') + '<ins>' + esc(e.after) + '</ins></div>' : '') +
+      (e.doc ? '<button class="tl-doc" type="button" data-view="' + esc(e.doc) + '" data-dp="' + dp + '" data-ent="' + ent + '">' + DV.chip(e.doc) + '<span>' + esc(e.doc) + '</span>' + icon('eye', 'sm') + '</button>' : '') +
+      '</div></li>';
+  }
+  function ghost(name, role, what, i) {
+    return '<li class="tl-i ghost" data-tone="' + D.ROLE_DEFS[role].tone + '" style="--i:' + i + '"><span class="tl-dot"></span><div class="tl-b"><div class="tl-h">' + (name ? av(name) + '<strong>' + esc(name) + '</strong>' : '<strong>To assign</strong>') + UI.roleChip(role, null, true) + '<span class="tl-t">Next</span></div><div class="tl-w"><span>' + esc(what) + '</span></div></div></li>';
+  }
+  function tlBody(id, ent) {
+    var dp = CAT.byId[id], dr = dp.dr, pk = CM.pillarOf(dr), sec = UI.section(pk) || {};
+    var evs = tlEvents(id, ent), st = stateOf(id, ent, evs);
+    var prep = CM.preparer(dr), appr = CM.approver(dr);
+    var cs = evs.filter(function (e) { return e.role === 'C'; }).map(function (e) { return e.who; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    if (!cs.length) { var c0 = CM.contributor(dp, ent); if (c0 && c0 !== prep) cs = [c0]; }
+    var val = ''; evs.forEach(function (e) { if (e.val) val = e.val; });
+    var counts = {}; dp.ents.forEach(function (e) { counts[e] = TL.filter(function (x) { return x.dp === id && x.ent === e; }).length; });
+    var ents = dp.ents.length > 1 ? '<div class="seg-t tl-ents" role="group" aria-label="Entity">' + dp.ents.map(function (e) { return '<button type="button" data-tl-ent="' + e + '" aria-pressed="' + (e === ent) + '">' + esc(entName(e)) + (counts[e] ? '' : ' ·') + '</button>'; }).join('') + '</div>' : '';
+    var stamp = st === 'frozen' ? '<span class="stamp frozen">' + icon('lock') + 'Frozen</span>' : st === 'approved' ? '<span class="stamp">' + icon('check') + 'Approved</span>' : '';
+    var sum = '<div class="tl-sum"><div class="stack tight"><span class="lbl">' + (st === 'approved' || st === 'frozen' ? 'Final result' : 'Latest value') + '</span><span class="v">' + esc(val || (dp.num ? 'No value yet' : 'No answer yet')) + '</span><div class="row">' + stPill(st) + (st === 'approved' || st === 'frozen' ? '<span class="muted" style="font-size:12px">by ' + esc(lastBy(evs, 'approve') || appr) + '</span>' : '') + '</div></div>' + stamp + '</div>';
+    var cast = '<div class="tl-cast">' +
+      '<div>' + UI.roleChip('P', null, true) + '<div class="who-line">' + (prep ? av(prep, 'xs') + '<span>' + esc(prep) + '</span>' : '<span class="muted">To assign</span>') + '</div></div>' +
+      '<div>' + UI.roleChip('C', null, true) + '<div class="who-line">' + (cs.length ? '<span class="who">' + cs.map(function (n) { return av(n, 'xs'); }).join('') + '</span><span>' + esc(cs.join(', ')) + '</span>' : '<span class="muted">None engaged</span>') + '</div></div>' +
+      '<div>' + UI.roleChip('Ap', null, true) + '<div class="who-line">' + (appr ? av(appr, 'xs') + '<span>' + esc(appr) + '</span>' : '<span class="muted">To assign</span>') + '</div></div></div>';
+    var items = evs.map(function (e, i) { return tlItem(e, i, id, ent); }), n = items.length;
+    var next = [];
+    if (['none', 'draft', 'returned'].indexOf(st) >= 0 && cs.length) next.push([cs[0], 'C', 'Send to the preparer']);
+    if (['none', 'draft', 'returned', 'ready'].indexOf(st) >= 0) next.push([prep, 'P', 'Submit for approval']);
+    if (['none', 'draft', 'returned', 'ready', 'submitted'].indexOf(st) >= 0) next.push([appr, 'Ap', 'Approve']);
+    if (st !== 'frozen' && st !== 'relief') next.push([sec.approver, 'Ap', 'Freeze ' + (CM.pillar(pk) ? CM.pillar(pk).long : pk)]);
+    var ghosts = next.map(function (g, k) { return ghost(g[0], g[1], g[2], n + k); }).join('');
+    return ents + sum + cast +
+      '<div class="stack tight"><h3 style="font-size:13.5px">What happened</h3>' + (n ? '<ol class="tl" style="--dur:' + Math.min(1.6, .4 + (n + next.length) * .08) + 's">' + items.join('') + (ghosts ? '</ol><div class="tl-sep">Still to come</div><ol class="tl">' + ghosts : '') + '</ol>' :
+        '<p class="muted" style="font-size:12.5px">Nothing recorded for ' + esc(entName(ent)) + ' yet.</p>' + (ghosts ? '<ol class="tl">' + ghosts + '</ol>' : '')) + '</div>';
+  }
+  function openTo(id) { return queries().some(function (q) { return q.id === id && q.st === 'open' && q.to === ME.name; }); }
+  function lastBy(evs, k) { var w = ''; evs.forEach(function (e) { if (e.k === k) w = e.who; }); return w; }
+  function firstEnt(dp) { var d = CAT.byId[dp]; var hit = d.ents.filter(function (e) { return TL.some(function (x) { return x.dp === dp && x.ent === e; }); })[0]; return hit || d.ents[0]; }
+  function openTimeline(id, ent) {
+    var dp = CAT.byId[id]; if (!dp) { UI.toast('That datapoint is not in this year’s scope.'); return; }
+    if (!ent || dp.ents.indexOf(ent) < 0) ent = firstEnt(id);
+    TLC = { dp: id, ent: ent };
+    var std = CM.stdOf(dp.dr);
+    UI.openDrawer({ eyebrow: esc(std + ' ' + (TOPIC[std] || '') + ' · ' + subOf(dp.dr) + ' · ' + dp.dr), title: '<span class="code" style="font-size:13px;vertical-align:3px">' + id + '</span> ' + esc(dp.label), sub: (dp.num ? 'Quantitative' : 'Narrative') + (dp.unit ? ' · ' + esc(dp.unit) : '') + ' · ' + (dp.level === 'entity' ? 'one value per entity' : 'group'), wide: true,
+      body: '<div class="stack" id="tl-body">' + tlBody(id, ent) + '</div>',
+      foot: '<a class="btn" href="' + roLink(id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a><button class="btn" type="button" data-raise data-can="query">' + icon('chat', 'sm') + 'Raise query</button><button class="btn primary" type="button" data-close>Close</button>' });
+  }
+  function switchEnt(ent) {
+    var b = document.getElementById('tl-body'); if (!b || !TLC) return;
+    TLC.ent = ent; b.innerHTML = tlBody(TLC.dp, ent); UI.hydrate(b);
+  }
+
+  /* ---------- One entry without a datapoint ---------- */
+  function openEntry(r) {
+    var w = fmtT(r.t), dr = r.dr && CM.dr(r.dr);
+    UI.openDrawer({ eyebrow: 'Audit trail · ' + (r.dr ? esc(CM.stdOf(r.dr) + ' · ' + subOf(r.dr) + ' · ' + r.dr) : 'Platform'), title: esc(r.what), sub: w.d + (w.h ? ' ' + w.h : '') + ' · ' + esc(r.who), wide: true,
+      body: '<div class="box"><div class="kv"><span>When</span><span>' + w.d + ' ' + w.h + '</span></div><div class="kv"><span>Who</span><span>' + esc(r.who) + '</span></div><div class="kv"><span>What</span><span>' + pill(r.k) + '</span></div>' + (r.detail ? '<div class="kv"><span>Detail</span><span>' + esc(r.detail) + '</span></div>' : '') + (r.dr ? '<div class="kv"><span>Disclosure</span><span>' + esc(r.dr + ' ' + drName(r.dr)) + '</span></div>' : '') + '</div>' +
+        (r.before ? '<div class="tl-ba" style="font-size:13.5px"><del>' + esc(r.before) + '</del>' + icon('arrow', 'sm') + '<ins>' + esc(r.after) + '</ins></div>' : '') +
+        (r.doc ? '<button class="tl-doc" type="button" data-view="' + esc(r.doc) + '">' + DV.chip(r.doc) + '<span>' + esc(r.doc) + '</span>' + icon('eye', 'sm') + '</button>' : '') +
+        '<p class="tr-dir">' + icon('lock') + 'Append-only. A correction is a new entry that refers to this one.</p>',
+      foot: (dr && CAN_Q ? '<button class="btn" type="button" data-raise-dr="' + r.dr + '">' + icon('chat', 'sm') + 'Raise query</button>' : '') + (dr ? '<button class="btn" type="button" data-filter-dr="' + r.dr + '" data-close>Show ' + r.dr + ' only</button>' : '') + '<button class="btn primary" type="button" data-close>Close</button>' });
+  }
+
+  /* ---------- Queries: assurance asks, the approver answers ---------- */
+  var QCTX = null;
+  function openQuery(ctx) {
+    var to = CM.approver(ctx.dr) || ''; QCTX = Object.assign({ to: to }, ctx);
+    UI.openDrawer({ eyebrow: 'Query to the approver', title: esc(ctx.dp || ctx.dr) + (ctx.ent ? ' · ' + esc(entName(ctx.ent)) : ''), sub: esc(ctx.dp ? CAT.byId[ctx.dp].label : drName(ctx.dr)),
+      body: '<div class="q-to">' + av(to, 'sm') + '<div class="grow"><small>To</small><strong>' + esc(to || 'To assign') + '</strong></div>' + UI.roleChip('Ap', [ctx.dr], false) + '</div>' +
+        '<div class="field"><label for="q-text">Question</label><textarea class="input" id="q-text" rows="4" data-autofocus placeholder="What should the approver confirm or show?"></textarea></div>',
+      foot: (ctx.back ? '<button class="btn" type="button" data-q-back>' + icon('back', 'sm') + 'Back</button>' : '<button class="btn" type="button" data-close>Cancel</button>') + '<button class="btn primary" type="button" id="q-send">' + icon('send', 'sm') + 'Send query</button>' });
+  }
+  function sendQuery() {
+    var ta = document.getElementById('q-text'), txt = ta.value.trim();
+    if (!txt) { ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.focus(); return; }
+    var Q = queries(), n = Q.reduce(function (m, q) { return Math.max(m, +q.id.slice(2)); }, 0) + 1, id = 'Q-' + (n < 10 ? '0' : '') + n;
+    var q = { id: id, dp: QCTX.dp || null, dr: QCTX.dr, ent: QCTX.ent || null, from: ME.name, to: QCTX.to, t: nowT(), q: txt, st: 'open', live: true };
+    Q.unshift(q); Store.set('auditQueries', Q);
+    UI.notify([q.to], 'Assurance query ' + id + ' on ' + esc(q.dp || q.dr) + ': “' + esc(short(txt, 90)) + '”', 'audit.html#queries');
+    UI.log('Audit', 'Raised query ' + id + ' on ' + (q.dp || q.dr) + ' to ' + q.to, txt, ME.name);
+    UI.closeLayer(); FRESH = id; QF = 'all'; showTab('queries'); renderAll();
+    UI.toast(id + ' sent to ' + q.to + '.');
+  }
+  function openAnswer(id) {
+    var q = queries().filter(function (x) { return x.id === id; })[0]; if (!q) return;
+    UI.openDrawer({ eyebrow: 'Answer ' + q.id, title: esc(q.dp || q.dr) + (q.ent ? ' · ' + esc(entName(q.ent)) : ''), sub: 'From ' + esc(q.from) + ', ' + fmtT(q.t).d,
+      body: '<blockquote class="quote">' + esc(q.q) + '</blockquote><div class="field"><label for="a-text">Your answer</label><textarea class="input" id="a-text" rows="4" data-autofocus></textarea></div>' +
+        (q.dp ? '<button class="tl-doc" type="button" data-tl="' + q.dp + '" data-ent="' + (q.ent || '') + '">' + icon('history', 'sm') + '<span>See the timeline of ' + q.dp + '</span></button>' : ''),
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="a-send" data-q="' + q.id + '">' + icon('send', 'sm') + 'Send answer</button>' });
+  }
+  function sendAnswer(id) {
+    var ta = document.getElementById('a-text'), txt = ta.value.trim();
+    if (!txt) { ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.focus(); return; }
+    var Q = queries(), q = Q.filter(function (x) { return x.id === id; })[0];
+    q.st = 'answered'; q.a = txt; q.by = ME.name; q.at = nowT(); q.liveA = true; Store.set('auditQueries', Q);
+    UI.notify([q.from], 'Answer to ' + q.id + ' on ' + esc(q.dp || q.dr) + ' from ' + esc(ME.name), 'audit.html#queries');
+    UI.log('Audit', 'Answered query ' + q.id + ' on ' + (q.dp || q.dr), txt, ME.name);
+    UI.closeLayer(); FRESH = id; renderAll(); UI.toast('Answer sent to ' + q.from + '.');
+  }
+  var QF = 'all', FRESH = null;
+  function renderQueries() {
+    var Q = queries(), open = Q.filter(function (q) { return q.st === 'open'; }), toMe = open.filter(function (q) { return q.to === ME.name; });
+    var segs = [['all', 'All', Q.length], ['open', 'Open', open.length], ['answered', 'Answered', Q.length - open.length]];
+    if (UI.hasRole('Ap') || toMe.length) segs.push(['mine', 'To you', toMe.length]);
+    document.getElementById('q-seg').innerHTML = segs.map(function (s) { return '<button type="button" data-qf="' + s[0] + '" aria-pressed="' + (QF === s[0]) + '">' + s[1] + ' <small class="muted">' + s[2] + '</small></button>'; }).join('');
+    var list = Q.filter(function (q) { return QF === 'all' || (QF === 'open' ? q.st === 'open' : QF === 'answered' ? q.st === 'answered' : q.st === 'open' && q.to === ME.name); });
+    document.getElementById('q-list').innerHTML = list.length ? list.map(function (q, i) {
+      var p = q.dp && CAT.byId[q.dp], mine = q.to === ME.name && q.st === 'open';
+      return '<div class="q-item rise' + (mine ? ' mine' : '') + (FRESH === q.id ? ' flash' : '') + '" style="--i:' + i + '">' + '<span class="state k-' + (q.st === 'open' ? 'open' : 'approved') + '">' + (q.st === 'open' ? 'Open' : 'Answered') + '</span>' +
+        '<div class="body"><div class="meta"><span class="q-id">' + q.id + '</span><span class="code">' + esc(q.dp || q.dr) + '</span>' + (p ? '<span>' + esc(short(p.label, 60)) + '</span>' : '') + (q.ent ? '<span>· ' + esc(entName(q.ent)) + '</span>' : '') + '</div>' +
+        '<blockquote class="quote">' + esc(q.q) + '</blockquote>' +
+        '<div class="meta">' + av(q.from) + esc(q.from) + icon('arrow') + av(q.to) + esc(q.to) + '<span>· ' + fmtT(q.t).d + ' ' + fmtT(q.t).h + '</span>' + (mine ? '<span class="role-chip tone-amber sm">To you</span>' : '') + '</div>' +
+        (q.st === 'answered' ? '<div class="ans">' + av(q.by || q.to) + '<div><p>' + esc(q.a) + '</p><small>' + esc(q.by || q.to) + ' · ' + fmtT(q.at).d + ' ' + fmtT(q.at).h + '</small></div></div>' : '') + '</div>' +
+        '<div class="acts">' + (q.dp ? '<button class="btn sm ghost" type="button" data-tl="' + q.dp + '" data-ent="' + (q.ent || '') + '">' + icon('history', 'sm') + 'Timeline</button>' : '') + (mine ? '<button class="btn sm primary" type="button" data-answer="' + q.id + '">Answer</button>' : '') + '</div></div>';
+    }).join('') : '<div class="empty-mini">' + icon('chat') + '<p>No queries here.</p></div>';
+    var badge = document.getElementById('q-n'), n = UI.can('read.all') ? open.length : toMe.length || 0;
+    badge.hidden = !n; badge.textContent = n;
+    FRESH = null;
+  }
+
+  /* ---------- Role band ---------- */
+  function renderBand() {
+    var b = document.getElementById('band'), h = '';
+    if (UI.hasRole('As')) {
+      var exp = ME.expires || '', left = exp ? Math.max(0, Math.round((parseT(exp) - parseT(D.TENANT.today)) / 864e5)) : null, firm = (ME.title.split(', ')[1] || 'External').replace(/\s*\(external\)/, '');
+      h = '<div class="band lilac rise">' + UI.avatar(ME, 'sm') + '<div class="grow"><strong>Read-only access · ' + esc(firm) + '</strong><span>Frozen data, evidence, calculations and this trail. Raise a query from any item.</span></div>' +
+        (exp ? '<div class="exp">Expires ' + esc(exp) + '<i><b style="width:' + Math.min(100, Math.round(left / 90 * 100)) + '%"></b></i><small>' + left + ' days left</small></div>' : '') + '</div>';
+    } else if (UI.hasRole('R') && !UI.hasRole('P') && !UI.hasRole('Ap')) {
+      h = '<div class="band slate rise">' + UI.avatar(ME, 'sm') + '<div class="grow"><strong>Read-only review · Viewer access</strong><span>Every section, at any stage. Raise a query from any item; it goes to the approver.</span></div></div>';
+    } else {
+      var toMe = queries().filter(function (q) { return q.st === 'open' && q.to === ME.name; }).length;
+      if (toMe) h = '<div class="band amber rise">' + icon('chat') + '<div class="grow"><strong>' + toMe + ' assurance quer' + (toMe === 1 ? 'y waits' : 'ies wait') + ' for your answer</strong></div><button class="btn sm" type="button" data-go-q>Answer</button></div>';
+      else if (UI.hasRole('Ad') && !UI.hasRole('P') && !UI.hasRole('Ap')) h = '<div class="band slate">' + icon('key') + '<div class="grow"><strong>Read-only for administrators</strong><span>You can export the log.</span></div></div>';
+    }
+    b.innerHTML = h; b.hidden = !h;
+  }
+
+  /* ---------- Trace both ways ---------- */
+  var TR = { mode: 'doc', doc: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', dp: 'E1-5_01' };
+  var TR_DOCS = ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'REGO_Certificate_2028_LondonHQ.pdf', 'People_policy_Board_pack_2028.pptx', 'Whistleblowing_register_2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'];
+  var LIN = {
+    'E1-5_01': { val: '3,327.7 MWh', calc: ['Sum of 5 entities', '2,140.6 + 412.8 + 401.9 + 118.4 + 254.0 = 3,327.7 MWh'],
+      src: [['UK Broking · 2,140.6 MWh', 'Meter-read file and the Q3 invoice read by AI'], ['Underwriting · 412.8 MWh', 'Meter-read file'], ['Europe DAC · 401.9 MWh', 'Annual statement, entered by Niamh Byrne'], ['Iberia · 118.4 MWh', 'Invoices, entered by Marta López'], ['Benelux · 254.0 MWh', 'Meter statement, entered by Niamh Byrne']],
+      docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'ESB_Networks_statement_2028.pdf', 'Iberdrola_Factura_Q4_2028.pdf', 'Eneco_Meter_Statement_Q4_2028.pdf'] },
+    'E1-6_01': { val: '412 tCO2e', calc: ['Fuel × factor, by source', '1,563,000 kWh gas × 0.18296 = 286.0 t|47,000 l diesel × 2.51 = 118.0 t|3.8 kg R-410A × 2,088 = 7.9 t'],
+      src: [['Gas meter reads, 18 sites', 'Meter-read file'], ['Fleet fuel cards', 'Statements; Iberia Q4 by proxy M-07'], ['Refrigerant service logs', 'Entered by Facilities']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Fuel_cards_Q3_2028_Iberia.pdf'], full: 's1' },
+    'E1-6_04': { val: '418 tCO2e', calc: ['Market-based, method M-02 v3', '(1,284,000 − 940,000 kWh) × 0.41280 = 142.0 t London HQ|+ 4 other entities = 418 t'],
+      src: [['London HQ electricity · 1,284,000 kWh', 'Three quarters from the meter-read file, Q3 from the invoice'], ['Renewable certificates · 940,000 kWh', 'REGO, London HQ'], ['UK residual mix factor', 'EF-SUP-RM-UK-28']], docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'REGO_Certificate_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx'], full: 's2m' },
+    'S1-1_02': { val: 'Narrative, 468 words', calc: null, src: [['Draft by Grace Lee', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
+    'G1-4_01': { val: '0 incidents', calc: ['Count of confirmed cases', 'Cases marked “Confirmed corruption = Yes” in the 2028 register = 0'], src: [['Whistleblowing register', 'Compliance · 6 cases, 1 under legal review']], docs: ['Whistleblowing_register_2028.xlsx'] }
+  };
+  var REPORT = { 'E1-5': 'E1 › Energy consumption and mix table', 'E1-6': 'E1 › GHG emissions table', 'S1-1': 'S1 › Policies', 'S1-6': 'S1 › Employee table', 'G1-4': 'G1 › Corruption and bribery', 'GOV-1': 'ESRS 2 › Governance' };
+  function fnode(kind, title, sub, attrs, extra, focus) {
+    var tag = attrs ? 'button' : 'div';
+    return '<' + tag + ' class="fnode' + (focus ? ' focus' : '') + '"' + (attrs ? ' type="button" ' + attrs : '') + '><span class="k">' + kind + '</span><strong>' + title + '</strong>' + (sub ? '<span class="s">' + sub + '</span>' : '') + (extra || '') + '</' + tag + '>';
+  }
+  function fcol(n, label, nodes) { return '<div class="fcol" style="--c:' + (n - 1) + '"><header><b>' + n + '</b>' + label + '</header>' + nodes + '</div>'; }
+  function renderTrace() {
+    document.querySelectorAll('[data-trmode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-trmode') === TR.mode); });
+    var dir = TR.mode === 'doc' ? ['Document', 'Datapoints', 'Disclosure', 'Report'] : ['Datapoint', 'Calculation', 'Sources', 'Documents'];
+    document.getElementById('tr-dir').innerHTML = (TR.mode === 'doc' ? 'Forward: ' : 'Backward: ') + dir.map(function (d) { return '<b>' + d + '</b>'; }).join(icon('arrow'));
+    var pick = document.getElementById('tr-pick'), flow = document.getElementById('tr-flow'), foot = document.getElementById('tr-foot');
+    if (TR.mode === 'doc') {
+      pick.innerHTML = TR_DOCS.map(function (f) { return '<button class="chip" type="button" data-trdoc="' + esc(f) + '" aria-pressed="' + (f === TR.doc) + '">' + DV.chip(f) + esc(short(f.replace(/\.[a-z]+$/, '').replace(/_/g, ' '), 34)) + '</button>'; }).join('');
+      var m = DV.meta(TR.doc), links = m.links || [], drs = links.map(function (l) { return l[0].split('_')[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      var outs = drs.map(function (d) { return REPORT[d] || CM.stdOf(d) + ' › ' + drName(d); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      flow.innerHTML =
+        fcol(1, 'Document', fnode(DV.chip(TR.doc) + esc(m.type || ''), esc(TR.doc), esc((m.by ? m.by + ', ' : '') + (m.on || '')), 'data-view="' + esc(TR.doc) + '"', '<span class="s" style="color:var(--brand)">' + icon('eye', 'sm') + ' View</span>', true)) +
+        fcol(2, 'Datapoints', links.map(function (l) { var p = CAT.byId[l[0]]; return fnode('<span class="code">' + l[0] + '</span>' + esc(entName(l[1])), esc(p ? p.label : l[0]), esc(l[2]), p ? 'data-trdp="' + l[0] + '" data-ent="' + l[1] + '" title="Trace this datapoint back"' : '', p ? '<div class="row">' + stPill(stateOf(l[0], l[1], tlEvents(l[0], l[1]))) + '</div>' : ''); }).join('')) +
+        fcol(3, 'Disclosure', drs.map(function (d) { return fnode('<span class="code">' + d + '</span>' + esc(subOf(d)), esc(drName(d)), 'Approver: ' + esc(CM.approver(d) || 'to assign'), 'data-filter-dr="' + d + '" title="Show its trail"'); }).join('')) +
+        fcol(4, 'Report', outs.map(function (o) { return fnode('Sustainability statement', esc(o), 'FY2028 draft 3'); }).join('') + fnode('Assurance', 'Evidence pack', 'For the limited assurance provider'));
+      foot.innerHTML = icon('alert', 'sm') + '<span>Replace this document and <strong>' + links.length + ' datapoint' + (links.length === 1 ? '' : 's') + '</strong>, <strong>' + drs.length + ' disclosure' + (drs.length === 1 ? '' : 's') + '</strong> and <strong>' + outs.length + ' report section' + (outs.length === 1 ? '' : 's') + '</strong> go back for approval.</span>';
+    } else {
+      var ids = Object.keys(LIN);
+      if (ids.indexOf(TR.dp) < 0) ids.push(TR.dp);
+      pick.innerHTML = ids.map(function (id) { return '<button class="chip" type="button" data-trdp="' + id + '" aria-pressed="' + (id === TR.dp) + '"><span class="code">' + id + '</span>' + esc(short(CAT.byId[id].label, 26)) + '</button>'; }).join('') +
+        '<label class="sr" for="tr-any">Any datapoint</label><select class="select" id="tr-any"><option value="">Any datapoint…</option>' + CAT.drs.map(function (d) { return '<optgroup label="' + esc(d.code + ' ' + d.name) + '">' + d.dps.map(function (p) { return '<option value="' + p.id + '">' + p.id + ' ' + esc(short(p.label, 44)) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>';
+      var p = CAT.byId[TR.dp], L = LIN[TR.dp], ent = TR.ent || firstEnt(TR.dp), evs = TL.filter(function (e) { return e.dp === TR.dp; });
+      var docs = L ? L.docs : evs.filter(function (e) { return e.doc; }).map(function (e) { return e.doc; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      var src = L ? L.src : evs.filter(function (e) { return e.k === 'value' || e.k === 'import'; }).map(function (e) { return [esc(e.what), esc(e.who + (e.ent ? ' · ' + entName(e.ent) : ''))]; });
+      var val = L ? L.val : (evs.filter(function (e) { return e.val; }).pop() || {}).val;
+      flow.innerHTML =
+        fcol(1, 'Datapoint', fnode('<span class="code">' + p.id + '</span>' + esc(p.dr), esc(p.label), esc(val || (p.num ? 'No value yet' : 'No answer yet')), 'data-tl="' + p.id + '" data-ent="' + ent + '"', '<div class="row">' + stPill(stateOf(p.id, ent, tlEvents(p.id, ent))) + '<span class="s" style="color:var(--brand)">' + icon('history', 'sm') + ' Timeline</span></div>', true)) +
+        fcol(2, 'Calculation', L && L.calc ? fnode('Method', esc(L.calc[0]), '', '', L.calc[1].split('|').map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('')) : fnode(p.calc ? 'Calculated' : 'Entered', p.calc ? 'From the other datapoints of ' + p.dr : p.num ? 'Entered value, no calculation' : 'Narrative, no calculation', '')) +
+        fcol(3, 'Sources', src.length ? src.map(function (s) { return fnode('Source', s[0], s[1]); }).join('') : fnode('Source', 'Nothing recorded yet', 'Lineage builds as values arrive')) +
+        fcol(4, 'Documents', docs.length ? docs.map(function (f) { var m2 = DV.meta(f); return fnode(DV.chip(f) + esc(m2.type || ''), esc(f), esc((m2.by ? m2.by + ', ' : '') + (m2.on || '')), 'data-view="' + esc(f) + '" data-dp="' + p.id + '" data-ent="' + ent + '"', '<span class="s" style="color:var(--brand)">' + icon('eye', 'sm') + ' View</span>'); }).join('') : fnode('Evidence', 'No document attached', ''));
+      foot.innerHTML = icon('branch', 'sm') + '<span>Built from <strong>' + src.length + ' source' + (src.length === 1 ? '' : 's') + '</strong> and <strong>' + docs.length + ' document' + (docs.length === 1 ? '' : 's') + '</strong>.</span>' +
+        (L && L.full ? '<button class="btn sm" type="button" data-trace="' + L.full + '" style="margin-left:auto">' + icon('eye', 'sm') + 'Full trace to the report</button>' : '') +
+        '<a class="btn sm ghost" href="' + roLink(p.id) + '"' + (L && L.full ? '' : ' style="margin-left:auto"') + '>' + icon('eye', 'sm') + 'Open datapoint (read-only)</a>';
+    }
+    UI.hydrate(flow);
+  }
+
+  /* ---------- Tabs and events ---------- */
+  function showTab(id) { var b = document.querySelector('[aria-controls="' + id + '"]'); if (b) b.click(); }
+  function renderAll() { renderBand(); renderTrail(true); renderQueries(); renderTrace(); }
+  function viewDoc(f, dp, ent) {
+    var back = TLC && document.querySelector('.drawer.show #tl-body') ? { label: 'Back to ' + TLC.dp, fn: (function (c) { return function () { openTimeline(c.dp, c.ent); }; })(TLC) } : null;
+    DV.open(f, { cite: dp ? { dp: dp, ent: ent || null } : null, back: back });
+  }
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-topic]'))) { F.topic = t.getAttribute('data-topic'); F.sub = ''; F.dr = ''; F.dp = ''; renderTrail(); return; }
+    if ((t = e.target.closest('#f-clear'))) { F = { topic: '', sub: '', dr: '', dp: '' }; renderTrail(); return; }
+    if ((t = e.target.closest('[data-pg]'))) { PAGE = +t.getAttribute('data-pg'); renderTrail(true); document.getElementById('trail').scrollIntoView({ block: 'nearest' }); return; }
+    if ((t = e.target.closest('[data-view]'))) { e.preventDefault(); viewDoc(t.getAttribute('data-view'), t.getAttribute('data-dp'), t.getAttribute('data-ent')); return; }
+    if ((t = e.target.closest('[data-q-row]'))) { var qr = SHOWN[+t.getAttribute('data-q-row')]; openQuery({ dp: qr.dp, dr: qr.dr, ent: qr.ent }); return; }
+    if ((t = e.target.closest('[data-raise]'))) { openQuery({ dp: TLC.dp, dr: TLC.dp.split('_')[0], ent: TLC.ent, back: TLC }); return; }
+    if ((t = e.target.closest('[data-raise-dr]'))) { openQuery({ dr: t.getAttribute('data-raise-dr') }); return; }
+    if ((t = e.target.closest('[data-q-back]'))) { if (QCTX && QCTX.back) openTimeline(QCTX.back.dp, QCTX.back.ent); else UI.closeLayer(); return; }
+    if ((t = e.target.closest('#q-send'))) { sendQuery(); return; }
+    if ((t = e.target.closest('[data-answer]'))) { openAnswer(t.getAttribute('data-answer')); return; }
+    if ((t = e.target.closest('#a-send'))) { sendAnswer(t.getAttribute('data-q')); return; }
+    if ((t = e.target.closest('[data-qf]'))) { QF = t.getAttribute('data-qf'); renderQueries(); return; }
+    if ((t = e.target.closest('[data-go-q]'))) { QF = 'mine'; showTab('queries'); renderQueries(); return; }
+    if ((t = e.target.closest('[data-tl-ent]'))) { switchEnt(t.getAttribute('data-tl-ent')); return; }
+    if ((t = e.target.closest('[data-tl]'))) { openTimeline(t.getAttribute('data-tl'), t.getAttribute('data-ent')); return; }
+    if ((t = e.target.closest('[data-filter-dr]'))) { var d = t.getAttribute('data-filter-dr'); F = { topic: CM.stdOf(d), sub: subOf(d), dr: d, dp: '' }; showTab('trail'); renderTrail(); return; }
+    if ((t = e.target.closest('[data-trmode]'))) { TR.mode = t.getAttribute('data-trmode'); renderTrace(); return; }
+    if ((t = e.target.closest('[data-trdoc]'))) { TR.mode = 'doc'; TR.doc = t.getAttribute('data-trdoc'); renderTrace(); UI.log('Audit', 'Traced ' + TR.doc + ' forward', 'Datapoints, disclosures and report'); return; }
+    if ((t = e.target.closest('[data-trdp]'))) { TR.mode = 'dp'; TR.dp = t.getAttribute('data-trdp'); TR.ent = t.getAttribute('data-ent') || null; renderTrace(); UI.log('Audit', 'Traced ' + TR.dp + ' back to its sources', 'Calculation, sources and documents'); return; }
+    if ((t = e.target.closest('#export-log'))) { var n = allRows().length; UI.log('Audit', 'Exported the audit log', n + ' entries with the integrity check'); renderTrail(true); UI.toast('Audit log exported: ' + n + ' entries, with its integrity check (prototype).'); return; }
+    var row = e.target.closest('tr[data-row]');
+    if (row && !e.target.closest('a,button')) { var r = SHOWN[+row.getAttribute('data-row')]; if (r.dp) openTimeline(r.dp, r.ent); else openEntry(r); }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-entry]')) openEntry(shown[+e.target.getAttribute('data-entry')]); });
-  renderLog(); renderTrace();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('tr[data-row]')) { var r = SHOWN[+e.target.getAttribute('data-row')]; if (r.dp) openTimeline(r.dp, r.ent); else openEntry(r); }
+  });
+  document.addEventListener('change', function (e) {
+    var id = e.target.id;
+    if (id === 'f-sub') { F.sub = e.target.value; F.dr = ''; F.dp = ''; renderTrail(); }
+    if (id === 'f-dr') { F.dr = e.target.value; F.dp = ''; if (F.dr) { F.topic = CM.stdOf(F.dr); F.sub = subOf(F.dr); } renderTrail(); }
+    if (id === 'f-dp') { F.dp = e.target.value; renderTrail(); }
+    if (id === 'tr-any' && e.target.value) { TR.mode = 'dp'; TR.dp = e.target.value; TR.ent = null; renderTrace(); }
+  });
+
+  /* Old links: #log and #reverse. Deep links: ?dp=E1-5_01&ent=ukb opens its timeline; ?doc= opens the viewer. */
+  var h = location.hash.slice(1), qs = new URLSearchParams(location.search);
+  if (qs.get('trdp') && CAT.byId[qs.get('trdp')]) { TR.mode = 'dp'; TR.dp = qs.get('trdp'); }
+  renderAll();
+  if (h === 'reverse' || qs.get('trdp')) showTab('trace');
+  /* A tab hash should open the tab, not jump the page to it */
+  if (h && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+  window.addEventListener('load', function () { if (h) setTimeout(function () { window.scrollTo(0, 0); }, 30); });
+  if (qs.get('dp') && CAT.byId[qs.get('dp')]) { F.dr = qs.get('dp').split('_')[0]; F.topic = CM.stdOf(F.dr); F.sub = subOf(F.dr); F.dp = qs.get('dp'); renderTrail(); openTimeline(qs.get('dp'), qs.get('ent')); }
+  else if (qs.get('doc')) viewDoc(qs.get('doc'));
 })();
 </script>
 </body>

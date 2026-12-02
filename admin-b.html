@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Settings and security (B) · Circolis</title>
+<!-- Design B fork of admin.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .err { color: var(--bad); font-size: 12px; margin: 8px 0 0; }
+  .prop-tag { display: inline-flex; align-items: center; font: 700 9.5px/16px var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 0 7px; vertical-align: 1px; white-space: nowrap; }
+  #bk-body td:first-child strong { white-space: nowrap; }
+
+  /* People (30 Nov 2026): one card per person, roles as chips, one drawer to edit */
+  .sec-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sec-strip .label { margin-right: 4px; }
+  .sec-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--ink-strong); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 4px 3px 11px; text-decoration: none; transition: border-color .15s, transform .15s var(--ease); }
+  .sec-pill:hover { border-color: var(--tone); transform: translateY(-1px); text-decoration: none; }
+  .sec-pill .avatar { width: 22px; height: 22px; font-size: 9.5px; }
+  .ms-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone); flex: none; display: inline-block; }
+  .p-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .p-tools .grow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .p-tools .input { width: 220px; }
+  .seg-t .cnt { font-size: 10.5px; color: var(--muted); margin-left: 4px; font-weight: 500; }
+  .ro-note { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+  .p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .p-card { display: grid; gap: 10px; align-content: start; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; cursor: pointer; transition: border-color .15s, box-shadow .25s var(--ease), transform .25s var(--ease); position: relative; }
+  .p-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+  .p-card.me { border-color: color-mix(in srgb, var(--brand) 40%, var(--line)); }
+  .p-card.invited { border-style: dashed; }
+  .p-card header { display: flex; gap: 10px; align-items: center; }
+  .p-card header .grow { min-width: 0; flex: 1; }
+  .p-card strong { display: block; font-size: 13.5px; color: var(--ink-strong); }
+  .p-card small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .role-chip.step1 { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 30%, transparent); }
+  .role-chip .ic { width: 11px; height: 11px; }
+  .p-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+  .you-dot { font-size: 10.5px; font-weight: 600; color: var(--brand); background: var(--brand-soft); border-radius: 999px; padding: 1px 8px; }
+  .p-card.flash { animation: flash 1.6s ease-out; }
+
+  /* Role rows in the drawer */
+  .step1-box { display: grid; gap: 8px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 12px; padding: 10px 12px; }
+  .step1-box .row { gap: 6px; flex-wrap: wrap; }
+  .step1-box p { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .rr-list { display: grid; gap: 8px; }
+  .rr { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 10px; background: var(--surface); transition: border-color .2s, background .25s; }
+  .rr.on { border-color: color-mix(in srgb, var(--tone) 45%, var(--line)); background: color-mix(in srgb, var(--tone-soft) 35%, var(--surface)); }
+  .rr-h { display: flex; gap: 10px; align-items: center; }
+  .rr-h .grow { flex: 1; min-width: 0; }
+  .rr-h strong { font-size: 13.5px; color: var(--ink-strong); }
+  .rr-h small { display: block; font-size: 11.5px; color: var(--muted); }
+  .rr-ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--tone-soft); color: var(--tone); flex: none; }
+  .rr-ic .ic { width: 15px; height: 15px; }
+  .lock-tag { display: inline-flex; gap: 4px; align-items: center; font-size: 10.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .lock-tag .ic { width: 11px; height: 11px; }
+  .rr-b { display: grid; gap: 6px; padding-left: 40px; }
+  .rr-b .label { font-size: 10px; }
+  .cov { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cov .chip { font-size: 11.5px; padding: 3px 9px; }
+  .cov .chip[aria-pressed="true"] { background: var(--tone); border-color: var(--tone); color: #fff; }
+  .cov .chip[disabled] { cursor: default; opacity: .8; }
+  .cov .chip.fixed { background: var(--tone-soft); border-color: transparent; color: var(--tone); cursor: default; }
+  .rr-why { font-size: 12px; color: var(--bad); background: var(--bad-soft); border-radius: 8px; padding: 6px 9px; display: flex; gap: 6px; align-items: flex-start; }
+  .rr-why[hidden] { display: none; }
+  .rr-why .ic { flex: none; width: 14px; height: 14px; margin-top: 1px; }
+  .rr-why a { color: inherit; font-weight: 600; }
+  .rr-note { font-size: 11.5px; color: var(--muted); }
+  .date-in { width: auto; max-width: 180px; }
+
+  /* Who can do what */
+  .mx-wrap { overflow-x: auto; }
+  .mx { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .mx th, .mx td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  .mx th:first-child, .mx td:first-child { text-align: left; }
+  .mx thead th { position: sticky; top: 0; background: var(--surface); }
+  .mx td:first-child strong { font-weight: 600; color: var(--ink-strong); }
+  .mx td:first-child .sub { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .mx .col-me { background: color-mix(in srgb, var(--brand-soft) 50%, transparent); }
+  .mx-y { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--tone-soft); color: var(--tone); }
+  .mx-y .ic { width: 12px; height: 12px; }
+  .mx-q { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .mx-n { color: var(--line-strong); }
+  .mx tbody tr { transition: background .15s; }
+  .mx tbody tr:hover { background: var(--surface-2); }
+  .sep-list { display: grid; gap: 6px; margin-top: 10px; }
+  .sep-list div { display: flex; gap: 8px; align-items: center; font-size: 12.5px; }
+  .sep-list .ic { width: 14px; height: 14px; }
+  .sep-list .ok .ic { color: var(--ok); } .sep-list .bad .ic { color: var(--bad); }
+  @media (max-width: 640px) { .p-tools .input { width: 100%; } .rr-b { padding-left: 0; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style>
+  /* Design B: Users and roles (page-scoped) */
+  body.ds-b[data-page="admin"] .page > [role="tabpanel"] { margin-top: 24px; }
+  body.ds-b[data-page="admin"] .label { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--b-sub); }
+  /* Role chips: neutral outline, no pastel per role */
+  body.ds-b[data-page="admin"] .role-chip { background: transparent; border: 1px solid var(--b-bd-2); color: var(--b-ink); font-weight: 500; box-shadow: none; line-height: 20px; }
+  body.ds-b[data-page="admin"] .role-chip em { color: var(--b-faint); opacity: 1; }
+  body.ds-b[data-page="admin"] .role-chip .ic { color: var(--b-faint); }
+  body.ds-b[data-page="admin"] .role-chip.step1 { box-shadow: none; }
+  body.ds-b[data-page="admin"] .badge.info, body.ds-b[data-page="admin"] .badge:not(.ok):not(.warn):not(.bad) { background: var(--b-track); color: var(--b-sub); border: 0; }
+  body.ds-b[data-page="admin"] .badge.info::before { background: var(--b-faint); }
+  body.ds-b[data-page="admin"] .prop-tag { background: transparent; color: var(--b-sub); border: 1px dashed var(--b-bd-2); font: 500 10.5px/16px var(--font); letter-spacing: 0; text-transform: none; }
+
+  /* Section approvers: one divided strip, not loose pills */
+  body.ds-b[data-page="admin"] .sec-strip { gap: 0; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+  body.ds-b[data-page="admin"] .sec-strip .label { margin: 0; padding: 10px 16px; }
+  body.ds-b[data-page="admin"] .sec-pill { border: 0; border-left: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 8px 14px; font-size: 12.5px; font-weight: 500; color: var(--b-ink); transform: none !important; transition: background .2s; }
+  body.ds-b[data-page="admin"] .sec-pill:hover { background: var(--b-hover); }
+  body.ds-b[data-page="admin"] .ms-dot { display: none; }
+
+  /* Filter row */
+  body.ds-b[data-page="admin"] .p-tools .input { height: 36px; padding-top: 0; padding-bottom: 0; }
+  body.ds-b[data-page="admin"] .seg-t .cnt { color: inherit; opacity: .6; font-family: var(--b-mono); }
+  body.ds-b[data-page="admin"] .ro-note .ic { color: var(--b-faint); }
+
+  /* People: one panel, one row per person (was a grid of cards) */
+  body.ds-b[data-page="admin"] .b-plist { background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); overflow: hidden; }
+  body.ds-b[data-page="admin"] .b-phead, body.ds-b[data-page="admin"] .p-card { display: grid; grid-template-columns: minmax(220px, 1.15fr) minmax(0, 1.6fr) minmax(0, 1.15fr) minmax(120px, .7fr); gap: 0 20px; align-items: center; }
+  body.ds-b[data-page="admin"] .b-phead { padding: 11px 22px; background: var(--b-head); border-bottom: 1px solid var(--b-bd-2); font-size: 12px; font-weight: 600; color: var(--b-sub); }
+  body.ds-b[data-page="admin"] .p-grid { display: block; }
+  body.ds-b[data-page="admin"] .p-card, body.ds-b[data-page="admin"] .p-card.me, body.ds-b[data-page="admin"] .p-card.invited { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--b-line); border-radius: 0; padding: 12px 22px; box-shadow: none; transform: none; transition: background .2s; }
+  body.ds-b[data-page="admin"] .p-card:last-child { border-bottom: 0; }
+  body.ds-b[data-page="admin"] .p-card:hover { background: var(--b-hover); box-shadow: none; transform: none; }
+  body.ds-b[data-page="admin"] .p-card strong { font-size: 13.5px; font-weight: 500; color: var(--b-ink); }
+  body.ds-b[data-page="admin"] .p-card small { font-size: 12px; color: var(--b-faint); }
+  body.ds-b[data-page="admin"] .p-card header .avatar { width: 30px; height: 30px; font-size: 11px; flex: none; }
+  body.ds-b[data-page="admin"] .p-meta { display: contents; }
+  body.ds-b[data-page="admin"] .p-meta span { font-size: 12.5px; color: var(--b-sub); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.ds-b[data-page="admin"] .p-meta span + span { color: var(--b-faint); }
+  body.ds-b[data-page="admin"] .you-dot { background: var(--b-green-soft); color: var(--b-green); font-weight: 500; }
+  body.ds-b[data-page="admin"] .p-grid .empty-mini { padding: 28px 22px; }
+
+  /* Who can do what */
+  body.ds-b[data-page="admin"] .mx { font-size: 13px; }
+  body.ds-b[data-page="admin"] .mx thead th { background: var(--b-head); border-top: 1px solid var(--b-bd); border-bottom: 1px solid var(--b-bd-2); padding: 11px 10px; font-size: 12px; font-weight: 600; color: var(--b-sub); }
+  body.ds-b[data-page="admin"] .mx thead .role-chip { border: 0; padding: 0; background: none; color: var(--b-sub); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+  body.ds-b[data-page="admin"] .mx th, body.ds-b[data-page="admin"] .mx td { border-bottom-color: var(--b-line); }
+  body.ds-b[data-page="admin"] .mx tbody td { padding: 12px 10px; }
+  body.ds-b[data-page="admin"] .mx th:first-child, body.ds-b[data-page="admin"] .mx td:first-child { padding-left: 22px; }
+  body.ds-b[data-page="admin"] .mx th:last-child, body.ds-b[data-page="admin"] .mx td:last-child { padding-right: 22px; }
+  body.ds-b[data-page="admin"] .mx tr:last-child td { border-bottom: 0; }
+  body.ds-b[data-page="admin"] .mx td:first-child strong { font-weight: 500; color: var(--b-ink); }
+  body.ds-b[data-page="admin"] .mx td:first-child .sub { color: var(--b-faint); }
+  body.ds-b[data-page="admin"] .mx .col-me { background: var(--b-hover); }
+  body.ds-b[data-page="admin"] .mx thead th.col-me .role-chip { color: var(--b-ink); }
+  body.ds-b[data-page="admin"] .mx tbody tr:hover { background: var(--b-hover); }
+  body.ds-b[data-page="admin"] .mx-y { background: transparent; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-bd-2); width: 20px; height: 20px; }
+  body.ds-b[data-page="admin"] .mx-q { color: var(--b-faint); font-size: 11px; }
+  body.ds-b[data-page="admin"] .mx-n { color: var(--b-bd-2); }
+  body.ds-b[data-page="admin"] #sep-out:not(:empty) { padding: 16px 22px 18px !important; border-top: 1px solid var(--b-line); }
+  body.ds-b[data-page="admin"] .sep-list .ok .ic { color: var(--b-green); }
+  body.ds-b[data-page="admin"] .sep-list .bad .ic { color: var(--b-red); }
+
+  /* Backups and reviews */
+  body.ds-b[data-page="admin"] #bk-body .sub { display: block; font-size: 12px; color: var(--b-faint); margin-top: 3px; }
+  body.ds-b[data-page="admin"] #bk-res .banner { margin: 0 22px 14px !important; }
+  body.ds-b[data-page="admin"] #rev-out .tbl-wrap { margin: 0 -24px; }
+  body.ds-b[data-page="admin"] #rev-out .row { margin-top: 14px !important; }
+
+  /* Key-value lists inside panels: hairline rows, not a box in a box */
+  body.ds-b[data-page="admin"] .card .box, body.ds-b[data-page="admin"] .drawer .box { background: transparent; border: 0; border-radius: 0; padding: 0; }
+  body.ds-b[data-page="admin"] .box .kv { display: grid; grid-template-columns: minmax(120px, 38%) minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px solid var(--b-line); font-size: 13px; }
+  body.ds-b[data-page="admin"] .box .kv span:first-child { color: var(--b-sub); }
+  body.ds-b[data-page="admin"] .box .kv span:last-child { text-align: left; font-weight: 400; color: var(--b-text); }
+  body.ds-b[data-page="admin"] .switch { color: var(--b-text); font-size: 13px; }
+
+  /* Go-live figures: one strip with dividers */
+  body.ds-b[data-page="admin"] section.g4 { gap: 0; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); overflow: hidden; }
+  body.ds-b[data-page="admin"] section.g4 > .card { border: 0 !important; border-left: 1px solid var(--b-line) !important; border-radius: 0; background: transparent !important; padding: 18px 22px; }
+  body.ds-b[data-page="admin"] section.g4 > .card:first-child { border-left: 0 !important; }
+  body.ds-b[data-page="admin"] .kpi .label { font-size: 12.5px; }
+  body.ds-b[data-page="admin"] .kpi .v { font-size: 28px !important; font-weight: 600; letter-spacing: -.02em; color: var(--b-ink); }
+  body.ds-b[data-page="admin"] .kpi .d { font-size: 12.5px; color: var(--b-sub); }
+
+  /* Assurance access */
+  body.ds-b[data-page="admin"] #aud-state h3 { font-size: 14px; font-weight: 600; color: var(--b-ink); margin-top: 8px; }
+
+  /* Edit and invite drawers: role rows without washes */
+  body.ds-b[data-page="admin"] .step1-box { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; }
+  body.ds-b[data-page="admin"] .step1-box p { color: var(--b-sub); }
+  body.ds-b[data-page="admin"] .rr-list { gap: 0; border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+  body.ds-b[data-page="admin"] .rr, body.ds-b[data-page="admin"] .rr.on { border: 0; border-top: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 12px 14px; }
+  body.ds-b[data-page="admin"] .rr:first-child { border-top: 0; }
+  body.ds-b[data-page="admin"] .rr-h strong { font-weight: 600; color: var(--b-ink); }
+  body.ds-b[data-page="admin"] .rr-h small, body.ds-b[data-page="admin"] .rr-note { color: var(--b-faint); }
+  body.ds-b[data-page="admin"] .rr-ic { background: transparent; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-bd); }
+  body.ds-b[data-page="admin"] .rr.on .rr-ic { box-shadow: inset 0 0 0 1px var(--b-ink); }
+  body.ds-b[data-page="admin"] .lock-tag { color: var(--b-faint); font-weight: 500; }
+  body.ds-b[data-page="admin"] .cov .chip { color: var(--b-text); }
+  body.ds-b[data-page="admin"] .cov .chip[aria-pressed="true"] { background: var(--b-ink); border-color: var(--b-ink); color: var(--b-on-ink); }
+  body.ds-b[data-page="admin"] .cov .chip.fixed { background: var(--b-track); border-color: transparent; color: var(--b-ink); }
+  body.ds-b[data-page="admin"] .rr-why { background: var(--b-red-soft); color: var(--b-red); }
+
+  body.ds-b[data-page="admin"] #ny-people:empty, body.ds-b[data-page="admin"] #bk-res:empty { display: none; }
+  body.ds-b[data-page="admin"] .b-phead, body.ds-b[data-page="admin"] .p-card { grid-template-columns: minmax(220px, 1.1fr) minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(150px, .8fr); }
+  body.ds-b[data-page="admin"] .p-meta span + span { white-space: normal; }
+  body.ds-b[data-page="admin"] .mx thead th:first-child { text-transform: none; letter-spacing: 0; }
+  body.ds-b[data-page="admin"] #sep-out .banner { border: 0; border-radius: 0; padding: 0; background: transparent !important; }
+  /* Dark: keep the on state of switches and the ok / attention tints */
+  html.b-dark body.ds-b[data-page="admin"] .switch input:checked { background: var(--b-green); }
+  html.b-dark body.ds-b[data-page="admin"] .badge.ok { background: var(--b-green-soft); color: var(--b-green); }
+  html.b-dark body.ds-b[data-page="admin"] .badge.warn { background: var(--b-amber-soft); color: var(--b-amber); }
+  @media (max-width: 1100px) {
+    body.ds-b[data-page="admin"] .b-phead { display: none; }
+    body.ds-b[data-page="admin"] .p-card { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+    body.ds-b[data-page="admin"] .p-card header, body.ds-b[data-page="admin"] .p-chips { grid-column: 1 / -1; }
+    body.ds-b[data-page="admin"] .p-chips { padding-left: 40px; }
+    body.ds-b[data-page="admin"] .p-meta span:first-child { padding-left: 40px; }
+    body.ds-b[data-page="admin"] section.g4 { grid-template-columns: 1fr 1fr; }
+    body.ds-b[data-page="admin"] section.g4 > .card:nth-child(3) { border-left: 0 !important; }
+    body.ds-b[data-page="admin"] section.g4 > .card:nth-child(n+3) { border-top: 1px solid var(--b-line) !important; }
+  }
+  @media (max-width: 760px) {
+    body.ds-b[data-page="admin"] .sec-strip { display: grid; grid-template-columns: 1fr 1fr; }
+    body.ds-b[data-page="admin"] .sec-strip .label { grid-column: 1 / -1; border-bottom: 1px solid var(--b-line); }
+    body.ds-b[data-page="admin"] .sec-pill { border-left: 0; border-top: 1px solid var(--b-line); justify-content: flex-start; }
+    body.ds-b[data-page="admin"] .sec-pill:nth-of-type(even) { border-left: 1px solid var(--b-line); }
+    body.ds-b[data-page="admin"] .sec-strip .label + .sec-pill, body.ds-b[data-page="admin"] .sec-strip .label + .sec-pill + .sec-pill { border-top: 0; }
+    body.ds-b[data-page="admin"] .main .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 22px; }
+    body.ds-b[data-page="admin"] .main .tabs > button { flex: none; white-space: nowrap; }
+    body.ds-b[data-page="admin"] .p-tools .grow { width: 100%; }
+    body.ds-b[data-page="admin"] .p-tools .seg-t { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    body.ds-b[data-page="admin"] .p-tools .seg-t button { flex: none; white-space: nowrap; }
+    body.ds-b[data-page="admin"] .p-chips, body.ds-b[data-page="admin"] .p-meta span:first-child { padding-left: 0; }
+    body.ds-b[data-page="admin"] .box .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    body.ds-b[data-page="admin"] #rev-out .tbl-wrap { margin: 0 -22px; }
+  }
+</style>
+</head>
+<body data-page="admin" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow" id="adm-eyebrow">Settings</div>
+          <h1>Users and roles</h1>
+          <p class="sub">Who can do what, how people sign in and how data is protected.</p>
+          <div data-reqs="FR-046,FR-050,FR-051,FR-053,FR-011,FR-059,TR-021,TR-029,TR-030,TR-031,TR-033,TR-019,TR-020,TR-022,TR-023,TR-024,TR-025,TR-026,TR-027,TR-028,TR-032"></div>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="users" id="tb-users" type="button">People <span class="badge plain" id="ppl-count"></span></button>
+        <button role="tab" aria-controls="who" id="tb-who" type="button">Who can do what</button>
+        <button role="tab" aria-controls="controls" id="tb-controls" type="button">Backups and reviews</button>
+        <button role="tab" aria-controls="signin" id="tb-signin" type="button">Sign-in and security</button>
+        <button role="tab" aria-controls="data" id="tb-data" type="button">Data protection</button>
+        <button role="tab" aria-controls="auditor" id="tb-auditor" type="button">Assurance access</button>
+        <button role="tab" aria-controls="golive" id="tb-golive" type="button">Go-live readiness</button>
+      </div>
+
+      <!-- People: one person can hold several roles, by section, standard and entity (FFD v1.8, FR-046; 30 Nov call) -->
+      <section id="users" role="tabpanel" aria-labelledby="tb-users" class="stack loose">
+        <div id="ny-people"></div>
+        <div class="sec-strip" id="sec-strip"></div>
+        <div class="p-tools">
+          <div class="grow">
+            <div class="seg-t" role="group" aria-label="Filter by role" id="p-filter"></div>
+            <label class="sr" for="p-q">Find a person</label><input class="input" id="p-q" type="search" placeholder="Find a person" autocomplete="off">
+          </div>
+          <div id="p-act"></div>
+        </div>
+        <div class="b-plist">
+          <div class="b-phead" aria-hidden="true"><span>Person</span><span>Roles</span><span>Email</span><span>Access</span></div>
+          <div class="p-grid" id="p-grid"></div>
+        </div>
+      </section>
+
+      <!-- Who can do what: roles × actions, from the flow (D.FLOW) -->
+      <section id="who" role="tabpanel" aria-labelledby="tb-who" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Who can do what</h2><p>Every item follows one flow: Not started, In progress, Submitted, Approved or Returned; a section is then frozen. Nobody approves their own work.</p></div><button class="btn sm" type="button" id="sep-test" data-icon="shield">Test the separation</button></div>
+          <div class="mx-wrap"><table class="mx" id="mx"></table></div>
+          <div id="sep-out" style="padding:0 18px 14px"></div>
+        </div>
+      </section>
+
+      <!-- Backups, delegation and the periodic access review -->
+      <section id="controls" role="tabpanel" aria-labelledby="tb-controls" class="stack" hidden>
+        <div class="card pad-0" id="backups">
+          <div class="card-h"><div class="t"><h2>Backups and delegation</h2><p>Every preparer and approver has a named backup. A delegate never approves what they prepared.</p></div>
+            <div class="row"><button class="btn sm" type="button" id="bk-check" data-icon="check">Run backup check</button><button class="btn sm primary" type="button" id="bk-delegate" data-can="edit.users" data-can-mode="disable">Delegate approvals</button></div></div>
+          <div id="bk-res"></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Roles</th><th>Backup</th><th>Delegation</th></tr></thead><tbody id="bk-body"></tbody></table></div>
+        </div>
+        <div class="card" id="review-box">
+          <div class="card-h"><div class="t"><h2>Periodic access review</h2><p>Managers attest every user’s roles. Last done 2 Jan 2029, next due 2 Apr 2029.</p></div>
+            <div class="row"><label class="sr" for="rev-freq">Review frequency</label><select class="select" id="rev-freq" style="width:auto"><option>Every quarter</option><option>Every 6 months</option><option>Every year</option></select><button class="btn sm primary" type="button" id="rev-btn" data-can="edit.users" data-can-mode="disable">Start access review</button></div></div>
+          <div id="rev-out"></div>
+          <p class="detail muted" style="font-size:12px">The frequency is configurable; the spec leaves it open (FR-053). Quarterly is shown.</p>
+        </div>
+      </section>
+
+      <!-- Sign-in and privileged access -->
+      <section id="signin" role="tabpanel" aria-labelledby="tb-signin" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Company sign-in (SSO)</h2><p>Connect the company's identity provider. Circolis can also set this up from its admin console.</p></div></div>
+          <div id="sso-ws"></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Accounts</h2><p>How people get access</p></div></div>
+            <div class="box"><div class="kv"><span>Without company sign-in</span><span>Work email and password, then a two-step code</span></div><div class="kv"><span>With company sign-in</span><span>The company's identity provider; two-step verification happens there</span></div><div class="kv"><span>Who creates accounts</span><span>Circolis invites the administrator; the administrator invites everyone else, or users are created on their first company sign-in</span></div></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><div class="t"><h2>Sign-in rules</h2><p>Apply to every user in this workspace</p></div></div>
+            <label class="switch"><input type="checkbox" checked disabled> Two-step verification for everyone who signs in with a password</label>
+            <label class="switch"><input type="checkbox" checked data-can="edit.users" data-can-mode="disable"> Sign out after 30 minutes without activity</label>
+            <label class="switch"><input type="checkbox" data-can="edit.users" data-can-mode="disable"> Only allow sign-in from company networks</label>
+            <div class="box"><div class="kv"><span>Encryption</span><span>At rest and in transit; own key per workspace</span></div><div class="kv"><span>Hosting region</span><span>To confirm</span></div><div class="kv"><span>Vulnerability management</span><span>Scan on every release; penetration test before go-live (Gate 5)</span></div><div class="kv"><span>Logging and monitoring</span><span>Every sign-in, access denial and admin action is logged and alerted on</span></div><div class="kv"><span>Access reviews</span><span>Periodic, see Backups and reviews</span></div><div class="kv"><span>Cyber Essentials Plus</span><span>In progress</span></div></div>
+          </div>
+        </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Privileged access</h2><p>Administrator rights are few, named and logged. Circolis Super Admin can view; it edits only on your request, for a set time.</p></div><button class="btn sm" type="button" id="sup" data-can="edit.users" data-can-mode="disable">Allow Circolis to edit, 4 hours</button></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Account</th><th>Rights</th><th>How it is controlled</th><th>Last used</th></tr></thead><tbody id="priv-body"></tbody></table></div>
+          <p class="muted" style="font-size:12px;padding:10px 18px">Administrators hold no preparer, approver or contributor rights (FFD v1.8, FR-053).</p>
+        </div>
+      </section>
+
+      <!-- Data protection -->
+      <section id="data" role="tabpanel" aria-labelledby="tb-data" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Classification and retention</h2><p>Each record type has a classification, an access rule and a retention period. Deletion is automatic unless a legal hold is set.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Record type</th><th>Classification</th><th>Who can see it</th><th>Kept for</th><th>Personal data</th><th>Legal hold</th></tr></thead><tbody>
+            <tr><td>Reported figures and disclosures</td><td>Confidential until published</td><td>By role, entity and function</td><td>10 years</td><td>No</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold" data-can="edit.users" data-can-mode="disable"></label></td></tr>
+            <tr><td>Evidence documents</td><td>Internal or confidential</td><td>As the datapoints they support</td><td>10 years</td><td>Some</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold" data-can="edit.users" data-can-mode="disable"></label></td></tr>
+            <tr><td>HR extracts (Workday)</td><td>Confidential, personal data</td><td>HR only; others see aggregates; excluded from bulk exports unless approved</td><td>Aggregates 10 years; row-level 2 years</td><td>Yes</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold" data-can="edit.users" data-can-mode="disable"></label></td></tr>
+            <tr><td>Audit log</td><td>Confidential</td><td>Administrators, approvers, assurance provider</td><td>10 years, cannot be edited</td><td>Names only</td><td><label class="switch"><input type="checkbox" checked disabled aria-label="Always kept"></label></td></tr>
+            <tr><td>AI call log</td><td>Internal</td><td>Administrators</td><td>2 years</td><td>No</td><td><label class="switch"><input type="checkbox" aria-label="Legal hold" data-can="edit.users" data-can-mode="disable"></label></td></tr>
+          </tbody></table></div>
+          <p class="muted" style="font-size:12px;padding:10px 18px">Retention periods follow Howden’s data retention guidelines once they are provided; the periods shown are examples.</p>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Export everything</h2><p>Your data stays yours. A full export can be taken at any time, and on exit.</p></div><button class="btn" type="button" data-toast="Full export requested: data (CSV and JSON), evidence documents, audit history and configuration (entities, mappings, methods, roles). Ready within 24 hours (prototype)." data-icon="download" data-can="export" data-can-mode="disable">Request full export</button></div>
+        </div>
+      </section>
+
+      <!-- Assurance access (FR-059): read-only, ends automatically -->
+      <section id="auditor" role="tabpanel" aria-labelledby="tb-auditor" class="stack" hidden>
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Assurance provider access</h2><p>Read-only, limited to one engagement and period. They see frozen data, flagged variances, explanations, evidence and calculation outputs, and raise queries to the approver.</p></div></div>
+          <div id="as-people" class="list"></div>
+          <div id="aud-state"></div>
+        </div>
+      </section>
+
+      <!-- Go-live -->
+      <section id="golive" role="tabpanel" aria-labelledby="tb-golive" class="stack" hidden>
+        <section class="g4" aria-label="Platform status">
+          <div class="card"><div class="kpi"><span class="label">Availability, 30 days</span><span class="v">99.95%</span><span class="d">Target 99.5%</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Last restore test</span><span class="v" style="font-size:20px">6 Feb 2029</span><span class="d">Restored in 41 min · daily backups</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Report page load (p95)</span><span class="v">1.4 s</span><span class="d">At 50 concurrent users</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Open incidents</span><span class="v">0</span><span class="d">Last: 12 Jan, resolved</span></div></div>
+        </section>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Go-live checklist</h2><p>Gate 5 (security and performance) and Gate 6 (go-live). Every item needs evidence before the go/no-go decision.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Requirement</th><th>Evidence</th><th>Status</th></tr></thead><tbody id="gl-body"></tbody></table></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script src="assets/sso.js"></script>
+<script>
+(function () {
+  var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc, D = UI.D;
+  var ADMIN = UI.can('edit.users'), ME = UI.me().name, NEW = UI.isNew();
+  window.SSO.render(document.getElementById('sso-ws'), 'kestrel', { actor: ME, who: 'Platform administrator' });
+  document.getElementById('adm-eyebrow').innerHTML = 'Settings · ' + (ADMIN ? 'you manage people and roles' : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only · the platform administrator edits</span>');
+
+  /* ---------- Roles, sections, coverage ---------- */
+  var ORDER = ['C', 'P', 'Ap', 'R', 'As', 'Ad'];
+  var SEC_KEYS = D.SECTIONS.map(function (s) { return s.key; });
+  var SEC_NAME = { DMA: 'DMA', 'ESRS 2': 'ESRS 2', E: 'Environment', S: 'Social', G: 'Governance', Report: 'Report draft' };
+  var STD_CODES = D.STDS.map(function (s) { return s.code; });
+  /* Slots Circolis left unnamed at onboarding (blank demo, Store secOpen from Step 1) show as unnamed here too. */
+  function secs() {
+    var o = Store.get('secOpen', null); if (o === null) o = UI.isBlank() && !Store.get('setupDone', false) ? ['G:ap', 'Report:pr'] : [];
+    return UI.sections().map(function (s) { return Object.assign({}, s, { approver: o.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, preparer: o.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer }); });
+  }
+  function isSec(r, o) { return (r === 'Ap' && SEC_KEYS.indexOf(o) >= 0) || (r === 'P' && (o === 'DMA' || o === 'Report')); }
+  function entShort(id) { var e = D.ENTITIES.filter(function (x) { return x.id === id; })[0]; return e ? e.short : id; }
+  function first(n) { return String(n).split(' ')[0]; }
+  /* Section roles always come from Step 1 (Store secApprovers / secPreparers via secs()). */
+  function step1Of(p) {
+    var out = [];
+    secs().forEach(function (s) { if (s.approver === p.name) out.push({ r: 'Ap', key: s.key }); if (s.preparer === p.name) out.push({ r: 'P', key: s.key }); });
+    return out;
+  }
+  function overrides() { return Store.get('peopleRoles', {}); }
+  /* Editable roles (not from Step 1): { P: { on: [...] }, As: { on: ['*'], until } } */
+  function draftOf(p) {
+    var src = overrides()[p.id] || p.roles, d = {};
+    src.forEach(function (r) {
+      d[r.r] = d[r.r] || { on: [] };
+      if (r.until) d[r.r].until = r.until;
+      (r.on || []).forEach(function (o) { if (!isSec(r.r, o) && d[r.r].on.indexOf(o) < 0) d[r.r].on.push(o); });
+    });
+    if (d.As && !d.As.until) d.As.until = p.expires || '30 Jun 2029';
+    step1Of(p).forEach(function (x) { d[x.r] = d[x.r] || { on: [] }; });
+    return d;
+  }
+  function roleText(code, on) { var w = (on || []).filter(function (o) { return o !== '*'; }).map(entShort); return D.ROLE_DEFS[code].short + (w.length ? ' · ' + w.join(', ') : ''); }
+
+  /* ---------- People cards ---------- */
+  var filt = '', invites = Store.get('invites', []);
+  function chipsFor(p) {
+    var s1 = step1Of(p), html = '';
+    UI.rolesOf(p).forEach(function (r) {
+      var mine = s1.filter(function (x) { return x.r === r.r; }).map(function (x) { return x.key; });
+      var rest = r.on.filter(function (o) { return mine.indexOf(o) < 0; });
+      if (rest.length || !mine.length) html += UI.roleChip(r.r, rest, false);
+      if (mine.length) html += '<span class="role-chip tone-' + D.ROLE_DEFS[r.r].tone + ' step1" title="Section ' + D.ROLE_DEFS[r.r].short.toLowerCase() + ', set in Step 1">' + icon('lock') + D.ROLE_DEFS[r.r].short + '<em> · ' + mine.map(function (k) { return SEC_NAME[k]; }).join(', ') + '</em></span>';
+    });
+    return html;
+  }
+  function roleCodes(p) { return UI.rolesOf(p).map(function (r) { return r.r; }); }
+  function renderPeople(flashId) {
+    var q = document.getElementById('p-q').value.trim().toLowerCase();
+    var counts = { '': D.PEOPLE.length + invites.length };
+    ORDER.forEach(function (c) { counts[c] = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf(c) >= 0; }).length + invites.filter(function (v) { return v.roles.some(function (r) { return r.r === c; }); }).length; });
+    document.getElementById('p-filter').innerHTML = [['', 'All']].concat(['Ad', 'P', 'Ap', 'C', 'R', 'As'].map(function (c) { return [c, D.ROLE_DEFS[c].short]; })).map(function (f) {
+      return '<button type="button" data-pf="' + f[0] + '" aria-pressed="' + (filt === f[0]) + '">' + f[1] + '<span class="cnt">' + counts[f[0]] + '</span></button>';
+    }).join('');
+    document.getElementById('ppl-count').textContent = counts[''];
+    var ov = overrides();
+    var cards = D.PEOPLE.filter(function (p) {
+      return (!filt || roleCodes(p).indexOf(filt) >= 0) && (!q || (p.name + ' ' + p.title + ' ' + p.email).toLowerCase().indexOf(q) >= 0);
+    }).map(function (p, i) {
+      var isMe = p.id === UI.me().id, as = UI.rolesOf(p).some(function (r) { return r.r === 'As'; }), d = draftOf(p);
+      var meta = esc(D.ACCESS[UI.accessOf(p)].short) + ' · ' + (as ? 'until ' + esc(d.As.until) : ov[p.id] ? 'roles changed in this demo' : p.external ? 'external' : 'active');
+      return '<button type="button" class="p-card rise' + (isMe ? ' me' : '') + (p.id === flashId ? ' flash' : '') + '" style="--i:' + Math.min(i, 10) + '" data-person-card="' + p.id + '">' +
+        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div>' + (isMe ? '<span class="you-dot">You</span>' : '') + '</header>' +
+        '<div class="p-chips">' + chipsFor(p) + '</div>' +
+        '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + meta + '</span></div></button>';
+    });
+    var inv = invites.filter(function (v) {
+      return (!filt || v.roles.some(function (r) { return r.r === filt; })) && (!q || (v.name + ' ' + v.email).toLowerCase().indexOf(q) >= 0);
+    }).map(function (v) {
+      var ini = v.name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+      return '<button type="button" class="p-card invited rise' + (v.id === flashId ? ' flash' : '') + '" data-invite="' + v.id + '">' +
+        '<header><span class="avatar alt3">' + esc(ini) + '</span><div class="grow"><strong>' + esc(v.name) + '</strong><small>' + esc(v.email) + '</small></div><span class="state k-draft">Invited</span></header>' +
+        '<div class="p-chips">' + v.roles.map(function (r) { return UI.roleChip(r.r, r.on, false); }).join('') + '</div>' +
+        '<div class="p-meta"><span>Invited ' + esc(v.at) + '</span><span>' + (v.resent ? 'Reminder sent' : 'Waiting for sign-in') + '</span></div></button>';
+    });
+    document.getElementById('p-grid').innerHTML = cards.concat(inv).join('') || '<div class="empty-mini">' + icon('users') + '<p>Nobody matches. Clear the search or the filter.</p></div>';
+  }
+  function renderStrip() {
+    document.getElementById('sec-strip').innerHTML = '<span class="label">Section approvers · set in Step 1</span>' + secs().map(function (s) {
+      return '<a class="sec-pill" style="--tone:var(--' + s.tone + ')" href="company.html#resp" title="' + esc(s.name + ': approved and frozen by ' + s.approver + (s.preparer ? '; prepared by ' + s.preparer : '')) + '"><span class="ms-dot"></span>' + esc(SEC_NAME[s.key]) + (s.approver ? UI.avatar(s.approver, 'sm') : '<span class="badge warn">To name</span>') + '</a>';
+    }).join('');
+    document.getElementById('p-act').innerHTML = ADMIN ? '<button class="btn primary sm" type="button" id="invite">' + icon('plus', 'sm') + 'Invite person</button>' : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
+  }
+  function renderNy() {
+    var box = document.getElementById('ny-people');
+    if (!NEW) { box.innerHTML = ''; return; }
+    var done = Store.get('ny:people', false);
+    box.innerHTML = '<div class="banner ' + (done ? 'ok' : 'info') + '">' + icon(done ? 'check' : 'cal') + '<div class="grow"><strong>' + (done ? 'People and roles confirmed for 2029' : 'Carried over from 2028') + '</strong><p>' + (done ? 'Changes stay possible at any time; each one is logged.' : 'Everyone keeps their roles in reporting year 2029. Invite anyone new, then confirm.') + '</p></div>' +
+      (done ? '' : '<button class="btn sm primary" type="button" id="ny-ok" data-can="edit.users" data-can-mode="disable">No changes for 2029</button>') + '</div>';
+    UI.hydrate(box);
+  }
+
+  /* ---------- Role rows (edit drawer and invite drawer) ---------- */
+  var cur = null;   // { p, d, s1, invite }
+  function lockedRole(code) { return cur && cur.s1.some(function (x) { return x.r === code; }); }
+  function roleRow(code) {
+    var def = D.ROLE_DEFS[code], d = cur.d, on = !!d[code], locked = lockedRole(code), ro = !ADMIN;
+    var right = locked ? '<span class="lock-tag">' + icon('lock') + 'Step 1</span>' : '';
+    right += '<label class="switch" title="' + (locked ? 'Section role set in Step 1' : on ? 'Turn off' : 'Turn on') + '"><span class="sr">' + def.name + '</span><input type="checkbox" data-rtoggle="' + code + '"' + (on ? ' checked' : '') + (locked || ro ? ' disabled' : '') + '></label>';
+    var body = '';
+    if (on) {
+      var mine = d[code].on;
+      function chips(list, label, fmt) {
+        return '<span class="label">' + label + '</span><div class="cov">' + list.map(function (v) { var pr = mine.indexOf(v) >= 0; return '<button type="button" class="chip" data-cov="' + code + '|' + esc(v) + '" aria-pressed="' + pr + '"' + (ro ? ' disabled' : '') + '>' + esc(fmt ? fmt(v) : v) + '</button>'; }).join('') + '</div>';
+      }
+      var s1 = cur.s1.filter(function (x) { return x.r === code; });
+      if (s1.length) body += '<span class="label">Sections · from Step 1</span><div class="cov">' + s1.map(function (x) { return '<span class="chip fixed">' + icon('lock', 'sm') + esc(SEC_NAME[x.key]) + '</span>'; }).join('') + '</div>';
+      if (code === 'P') body += chips(STD_CODES, s1.length ? 'Also prepares standards' : 'Standards');
+      if (code === 'Ap') body += chips(STD_CODES, s1.length ? 'Also approves standards' : 'Standards') + '<span class="rr-note">Approvers per disclosure are set in step 3.</span>';
+      if (code === 'C') body += chips(D.ENTITIES.map(function (e) { return e.id; }), 'Entities', entShort) + '<span class="rr-note">The preparer invites them to specific datapoints.</span>';
+      if (code === 'As') body += '<span class="label">Access ends</span><div class="row"><label class="sr" for="as-until">Access ends</label><input class="input date-in" id="as-until" type="date" value="' + isoOf(d.As.until || '30 Jun 2029') + '"' + (ro ? ' disabled' : '') + '><span class="rr-note">Read-only. Sign-in ends automatically on this date.</span></div>';
+      if (code === 'R') body += '<span class="rr-note">Viewer access. Reads every section at any stage and raises queries to the approver. Changes nothing.</span>';
+      if (code === 'Ad') body += '<span class="rr-note">Whole workspace: users, roles, Step 1 and settings. Can also hold contributor, preparer or approver roles; approves only where named approver (FR-053).</span>';
+    }
+    return '<div class="rr' + (on ? ' on' : '') + '" data-rr="' + code + '" style="--tone:var(--' + def.tone + ');--tone-soft:var(--' + def.tone + '-soft)">' +
+      '<div class="rr-h"><span class="rr-ic">' + icon(def.icon) + '</span><div class="grow"><strong>' + def.name + '</strong><small>' + esc(def.does[0]) + '</small></div>' + right + '</div>' +
+      (on ? '<div class="rr-b">' + body + '</div>' : '') + '<p class="rr-why" role="status" hidden></p></div>';
+  }
+  function drawRows(openCode) {
+    var box = document.getElementById('rr-list'); if (!box) return;
+    box.innerHTML = ORDER.map(roleRow).join('');
+    if (openCode) { var b = box.querySelector('[data-rr="' + openCode + '"] .rr-b'); if (b) b.classList.add('rise'); }
+  }
+  function why(code, html) {
+    var row = document.querySelector('[data-rr="' + code + '"]'); if (!row) return;
+    var n = row.querySelector('.rr-why'); n.innerHTML = icon('alert') + '<span>' + html + '</span>'; n.hidden = false;
+    row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+  }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function isoOf(s) { var p = String(s).split(' '); return p[2] + '-' + ('0' + (MON.indexOf(p[1]) + 1)).slice(-2) + '-' + ('0' + p[0]).slice(-2); }
+  function fromIso(v) { var p = v.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
+  var DATA_ROLES = ['P', 'Ap', 'C'];
+  function has(code) { return !!cur.d[code] || lockedRole(code); }
+  /* One-Pagers rev 1 Dec (FR-050): Platform administrator and User access can hold C, P, Ap; Viewer access holds
+     Reviewer or External assurance only. Our proposal: assurance stays independent. */
+  function blockToggle(code) {
+    var PROP = ' <span class="prop-tag" title="Our proposal: not in Functional Flow v1.8">Proposal</span>';
+    if (code === 'R' && (DATA_ROLES.some(has) || has('Ad') || has('As'))) return 'Reviewer is Viewer access: read-only. Turn off the other roles first.';
+    if ((DATA_ROLES.indexOf(code) >= 0 || code === 'Ad' || code === 'As') && has('R')) return 'Reviewer is Viewer access: read-only. Turn off Reviewer first.';
+    if (code === 'Ad' && has('As')) return 'External assurance stays independent of the workspace.' + PROP;
+    if (DATA_ROLES.indexOf(code) >= 0) {
+      if (has('As')) return 'External assurance stays independent: no preparing, approving or contributing.' + PROP;
+    }
+    if (code === 'As' && (DATA_ROLES.some(has) || has('Ad'))) return 'External assurance stays independent: turn off the other roles first.' + PROP;
+    return '';
+  }
+  function validate() {
+    var d = cur.d, bad = false;
+    if (!ORDER.some(has)) { why('C', 'Give at least one role.'); return false; }
+    if (d.C && !d.C.on.length) { why('C', 'Pick at least one entity.'); bad = true; }
+    ['P', 'Ap'].forEach(function (c) { if (d[c] && !lockedRole(c) && !d[c].on.length) { why(c, 'Pick at least one standard.'); bad = true; } });
+    if (d.P && d.Ap) {
+      var both = d.P.on.filter(function (x) { return d.Ap.on.indexOf(x) >= 0; });
+      if (both.length) { why('Ap', 'Cannot prepare and approve ' + both.join(', ') + '. Nobody approves their own work.'); bad = true; }
+    }
+    if (d.P) cur.s1.filter(function (x) { return x.r === 'Ap'; }).forEach(function (x) {
+      var s = UI.section(x.key), hit = d.P.on.filter(function (c) { return (s.stds || []).indexOf(c) >= 0; });
+      if (hit.length) { why('P', 'Approves ' + SEC_NAME[x.key] + ' in Step 1, so cannot prepare ' + hit.join(', ') + '.'); bad = true; }
+    });
+    if (d.As) { var v = document.getElementById('as-until'); if (!v || !v.value) { why('As', 'Set the date access ends.'); bad = true; } else d.As.until = fromIso(v.value); }
+    return !bad;
+  }
+  function toStore(d) {
+    var out = [];
+    ORDER.forEach(function (c) {
+      if (!d[c]) return;
+      if ((c === 'P' || c === 'Ap') && !d[c].on.length) return;   // section-only: comes from Step 1
+      var e = { r: c, on: c === 'As' || c === 'Ad' || c === 'R' ? ['*'] : d[c].on.slice() };
+      if (c === 'As') e.until = d.As.until;
+      out.push(e);
+    });
+    return out;
+  }
+  function summary(list) { return list.map(function (r) { return roleText(r.r, r.on) + (r.until ? ' until ' + r.until : ''); }).join('; ') || 'none'; }
+
+  function openPerson(id) {
+    var p = UI.person(id), s1 = step1Of(p);
+    cur = { p: p, d: draftOf(p), s1: s1 };
+    var s1box = s1.length ? '<div class="step1-box"><div class="row">' + s1.map(function (x) { return '<span class="role-chip tone-' + D.ROLE_DEFS[x.r].tone + ' step1">' + icon('lock') + D.ROLE_DEFS[x.r].short + '<em> · ' + esc(SEC_NAME[x.key]) + '</em></span>'; }).join('') + '</div><p>' + icon('info', 'sm') + 'Section roles are set in Step 1 with the calendar. <a href="company.html#resp">Change in Step 1</a></p></div>' : '';
+    UI.openDrawer({
+      eyebrow: 'Users and roles · ' + (ADMIN ? 'edit' : 'read-only'), title: esc(p.name), sub: esc(p.title) + ' · ' + esc(p.email), wide: true,
+      body: s1box + '<div class="rr-list" id="rr-list"></div>' + (ADMIN ? '' : '<p class="ro-note">' + icon('lock', 'sm') + 'Only the platform administrator changes roles.</p>'),
+      foot: ADMIN ? '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="p-save">Save roles</button>' : '<button class="btn" type="button" data-close>Close</button>'
+    });
+    drawRows();
+  }
+  function savePerson() {
+    if (!validate()) return;
+    var p = cur.p, before = summary((overrides()[p.id] || p.roles).map(function (r) { return { r: r.r, on: (r.on || []).filter(function (o) { return !isSec(r.r, o); }), until: r.until }; }).filter(function (r) { return r.on.length || (r.r !== 'P' && r.r !== 'Ap'); }));
+    var list = toStore(cur.d), after = summary(list);
+    UI.closeLayer();
+    if (before === after) { UI.toast('No change.'); return; }
+    var all = overrides(); all[p.id] = list; Store.set('peopleRoles', all);
+    UI.log('Users and roles', 'Changed the roles of ' + p.name, 'Before: ' + before + '. After: ' + after + '.');
+    UI.notify(p.name, 'Your roles changed: ' + esc(after) + '.', 'workflow.html');
+    UI.toast(p.name + ' updated. ' + first(p.name) + ' is notified; what they see changes straight away.');
+    if (p.id === UI.me().id) UI.rebuild();
+    renderPeople(p.id); renderBk(); renderMatrix();
+  }
+
+  /* Invite: name, email, roles with the same role rows */
+  function openInvite() {
+    cur = { p: null, d: { C: { on: ['nl'] } }, s1: [], invite: true };
+    UI.openDrawer({
+      eyebrow: 'Users and roles', title: 'Invite a person', sub: 'They sign in with company sign-in, or work email, password and a two-step code.', wide: true,
+      body: '<div class="form-grid"><div class="field"><label for="iv-name">Name</label><input class="input" id="iv-name" value="Jan de Vries" data-autofocus></div><div class="field"><label for="iv-email">Work email</label><input class="input" id="iv-email" value="jan.devries@kestrel-benelux.nl"><span class="err" id="iv-err" hidden>Use a work email address.</span></div></div>' +
+        '<div class="rr-list" id="rr-list"></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="iv-send">' + icon('send', 'sm') + 'Send invite</button>'
+    });
+    drawRows();
+  }
+  function sendInvite() {
+    var name = document.getElementById('iv-name').value.trim(), email = document.getElementById('iv-email').value.trim();
+    if (!name || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { var f = document.getElementById(name ? 'iv-email' : 'iv-name'); document.getElementById('iv-err').hidden = !!name ? false : true; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); return; }
+    if (!validate()) return;
+    var v = { id: 'inv' + Date.now().toString(36), name: name, email: email, roles: toStore(cur.d), at: D.TENANT.today };
+    invites.push(v); Store.set('invites', invites);
+    UI.log('Users and roles', 'Invited ' + name + ' (' + email + ')', summary(v.roles));
+    UI.closeLayer(); UI.toast('Invite sent to ' + email + '. They see only what their roles cover.');
+    renderPeople(v.id);
+  }
+  function openInvited(id) {
+    var v = invites.filter(function (x) { return x.id === id; })[0]; if (!v) return;
+    UI.openDrawer({ eyebrow: 'Invitation', title: esc(v.name), sub: esc(v.email) + ' · invited ' + esc(v.at),
+      body: '<div class="p-chips">' + v.roles.map(function (r) { return UI.roleChip(r.r, r.on, false); }).join('') + '</div><p class="muted" style="font-size:12.5px">Roles apply when they first sign in. Until then nothing is visible to them.</p>',
+      foot: ADMIN ? '<button class="btn danger" type="button" data-inv-cancel="' + v.id + '">Cancel invite</button><button class="btn primary" type="button" data-inv-resend="' + v.id + '">Send a reminder</button>' : '<button class="btn" type="button" data-close>Close</button>' });
+  }
+
+  /* ---------- Who can do what (roles × actions, from D.FLOW) ---------- */
+  function fa(k) { return D.FLOW.actions.filter(function (a) { return a.k === k; })[0]; }
+  var MX = [
+    { t: 'Answer a datapoint', by: { C: 'Invited datapoints', P: 'Own disclosures' }, d: 'Values, narrative and evidence' },
+    { t: fa('send').name, by: { C: '' }, d: fa('send').what },
+    { t: 'Withdraw', by: { C: 'Until the preparer acts', P: 'Until the approver acts' }, d: fa('withdrawP').what, prop: true },
+    { t: fa('submit').name, by: { P: '' }, d: fa('submit').what },
+    { t: 'Send back', by: { P: 'To the contributor', Ap: 'To the preparer' }, d: 'With a comment' },
+    { t: fa('approve').name, by: { Ap: 'Never own work' }, d: fa('approve').what },
+    { t: 'Reopen after approval', by: { Ap: 'With a reason' }, d: fa('reopen').what, prop: true },
+    { t: fa('freeze').name, by: { Ap: 'Section approver' }, d: fa('freeze').what },
+    { t: fa('unfreeze').name, by: { Ad: 'With a reason' }, d: fa('unfreeze').what },
+    { t: 'Export', by: { P: '', Ap: '', Ad: '' }, d: 'Report, data and evidence' },
+    { t: 'Read every section', by: { R: 'At any stage', As: 'Frozen sections' }, d: 'Data, evidence, DMA and report, read-only' },
+    { t: 'Raise a query', by: { R: 'To the approver', As: 'To the approver' }, d: 'On data, evidence or calculations' },
+    { t: 'Manage users, roles and Step 1', by: { Ad: '' }, d: 'Invites, roles, section approvers, calendar' }
+  ];
+  var MX_COLS = ['C', 'P', 'Ap', 'R', 'As', 'Ad'];
+  function renderMatrix() {
+    var mine = UI.myRoles().map(function (r) { return r.r; });
+    var head = '<thead><tr><th>Action</th>' + MX_COLS.map(function (c) { return '<th class="' + (mine.indexOf(c) >= 0 ? 'col-me' : '') + '">' + UI.roleChip(c, null, true) + '</th>'; }).join('') + '</tr></thead>';
+    var body = '<tbody>' + MX.map(function (m, i) {
+      return '<tr class="rise" style="--i:' + i + '"><td><strong>' + esc(m.t) + '</strong>' + (m.prop ? ' <span class="prop-tag" title="Our proposal: not in Functional Flow v1.8">Proposal</span>' : '') + '<span class="sub detail">' + esc(m.d) + '</span></td>' + MX_COLS.map(function (c) {
+        var cls = mine.indexOf(c) >= 0 ? ' class="col-me"' : '';
+        if (!Object.prototype.hasOwnProperty.call(m.by, c)) return '<td' + cls + '><span class="mx-n">·</span></td>';
+        return '<td' + cls + '><span class="mx-y" style="--tone:var(--' + D.ROLE_DEFS[c].tone + ');--tone-soft:var(--' + D.ROLE_DEFS[c].tone + '-soft)" title="' + esc(D.ROLE_DEFS[c].name + ': ' + (m.by[c] || m.t)) + '">' + icon('check') + '</span>' + (m.by[c] ? '<span class="mx-q">' + esc(m.by[c]) + '</span>' : '') + '</td>';
+      }).join('') + '</tr>';
+    }).join('') + '</tbody>';
+    document.getElementById('mx').innerHTML = head + body;
+  }
+  function sepTest() {
+    var adminData = D.PEOPLE.filter(function (p) { var rc = roleCodes(p); return rc.indexOf('Ad') >= 0 && DATA_ROLES.some(function (c) { return rc.indexOf(c) >= 0; }); });
+    var asMixed = D.PEOPLE.filter(function (p) { var rc = roleCodes(p); return rc.indexOf('As') >= 0 && rc.length > 1; });
+    var secSelf = secs().filter(function (s) { return s.preparer && s.preparer === s.approver; });
+    var prepAppr = D.PEOPLE.filter(function (p) { var rs = UI.rolesOf(p), P = rs.filter(function (r) { return r.r === 'P'; })[0], A = rs.filter(function (r) { return r.r === 'Ap'; })[0]; return P && A && P.on.some(function (o) { return A.on.indexOf(o) >= 0; }); });
+    var R = [
+      ['An administrator approves only where named approver (FR-053)', true, ''],
+      ['Viewer access (Reviewer, assurance) holds no other role', !D.PEOPLE.some(function (p) { var rc = roleCodes(p); return rc.indexOf('R') >= 0 && rc.length > 1; }), ''],
+      ['Nobody prepares and approves the same section or standard', !secSelf.length && !prepAppr.length, secSelf.map(function (s) { return s.name; }).concat(prepAppr.map(function (p) { return p.name; })).join(', ')],
+      ['Every section has an approver', secs().every(function (s) { return s.approver; }), ''],
+      ['External assurance holds no other role', !asMixed.length, asMixed.map(function (p) { return p.name; }).join(', ')],
+      ['Assurance access has an end date', D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('As') >= 0; }).every(function (p) { return draftOf(p).As && draftOf(p).As.until; }), '']
+    ];
+    var pass = R.filter(function (r) { return r[1]; }).length;
+    document.getElementById('sep-out').innerHTML = '<div class="banner ' + (pass === R.length ? 'ok' : 'warn') + ' pop">' + icon(pass === R.length ? 'check' : 'alert') + '<div class="grow"><strong>' + pass + ' of ' + R.length + ' separation checks passed</strong><div class="sep-list">' +
+      R.map(function (r) { return '<div class="' + (r[1] ? 'ok' : 'bad') + '">' + icon(r[1] ? 'check' : 'x') + esc(r[0]) + (r[1] || !r[2] ? '' : ' (' + esc(r[2]) + ')') + '</div>'; }).join('') + '</div></div></div>';
+    UI.log('Users and roles', 'Tested the separation of duties', pass + ' of ' + R.length + ' passed');
+  }
+
+  /* ---------- Backups and delegation (FR-056) ---------- */
+  var BACKUP = { sarah: 'Aisha Khan', daniel: 'Sarah Collins, except items she prepared', hannah: 'Priya Shah, except items she prepared', tom: 'Niamh Byrne', priya: 'Grace Lee', leah: 'Owen Hughes' };
+  var DL0 = [{ who: 'Daniel Moore', to: 'Hannah Price', when: '20–24 Feb 2029' }];
+  function dels() { return DL0.concat(Store.get('adminDelegations', [])); }
+  function workers() { return D.PEOPLE.filter(function (p) { var rc = roleCodes(p); return rc.indexOf('P') >= 0 || rc.indexOf('Ap') >= 0; }); }
+  function renderBk() {
+    var d = dels();
+    document.getElementById('bk-body').innerHTML = workers().map(function (p) {
+      var mine = d.filter(function (x) { return x.who === p.name; }).pop();
+      return '<tr><td><span class="who-inline" style="display:inline-flex;gap:8px;align-items:center">' + UI.avatar(p, 'sm') + '<strong>' + esc(p.name) + '</strong></span></td><td>' + UI.rolesOf(p).filter(function (r) { return r.r === 'P' || r.r === 'Ap'; }).map(function (r) { return UI.roleChip(r.r, r.on, false); }).join(' ') + '</td><td>' + esc(BACKUP[p.id] || '—') + '</td><td>' +
+        (mine ? '<span class="badge info">Away ' + esc(mine.when) + '</span><span class="sub">Approvals delegated to ' + esc(mine.to) + '</span>' : '—') + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------- Periodic access review (FR-053) ---------- */
+  function reviewReport() {
+    var att = Store.get('accessAttest', {}), list = D.PEOPLE;
+    var flags = { james: 'Administrator account: confirm still needed', eva: 'External: access ends automatically' };
+    document.getElementById('rev-out').innerHTML = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Roles</th><th>Flag</th><th>Manager’s attestation</th></tr></thead><tbody>' +
+      list.map(function (p) {
+        var a = att[p.name];
+        return '<tr><td>' + esc(p.name) + '</td><td>' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join(' ') + '</td><td>' + (flags[p.id] ? '<span class="badge warn">' + flags[p.id] + '</span>' : '') + '</td>' +
+          '<td>' + (a ? '<span class="badge ' + (a === 'Keep' ? 'ok' : 'bad') + '">' + a + '</span>' : (ADMIN ? '<button class="btn sm" type="button" data-att="' + esc(p.name) + '|Keep">Keep</button> <button class="btn sm" type="button" data-att="' + esc(p.name) + '|Remove">Remove</button>' : '—')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn sm" type="button" data-toast="Access review report downloaded: Access_review_Q1_2029.xlsx (prototype)." data-icon="download">Download the report</button><button class="btn sm primary" type="button" id="rev-close"' + (Object.keys(att).length < list.length || !ADMIN ? ' disabled' : '') + '>Close the review</button><span class="muted" style="font-size:12.5px">' + Object.keys(att).length + ' of ' + list.length + ' attested</span></div>';
+    UI.hydrate(document.getElementById('rev-out'));
+  }
+
+  /* ---------- Privileged access and assurance ---------- */
+  function renderPriv() {
+    var admins = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('Ad') >= 0; });
+    document.getElementById('priv-body').innerHTML = admins.map(function (p) { return '<tr><td><span style="display:inline-flex;gap:8px;align-items:center">' + UI.avatar(p, 'sm') + esc(p.name) + '</span></td><td>Platform administrator; reopens frozen sections</td><td>Two-step verification; every action logged</td><td class="num">Today</td></tr>'; }).join('') +
+      '<tr><td>Break-glass account</td><td>Emergency only</td><td>Sealed credentials; use alerts every administrator</td><td class="num">Never</td></tr>' +
+      '<tr id="sup-row"><td>Circolis Super Admin</td><td>Views by default; edits only on your request</td><td>Time-limited; every action logged and shown to you (TR-030)</td><td class="num">' + (Store.get('supportGrant', false) ? 'Editing allowed, 4 hours' : 'View only') + '</td></tr>';
+    if (Store.get('supportGrant', false)) document.getElementById('sup').disabled = true;
+  }
+  function renderAs() {
+    var list = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('As') >= 0; });
+    document.getElementById('as-people').innerHTML = list.map(function (p) {
+      var until = draftOf(p).As.until;
+      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>' + esc(p.title) + ' · read-only · FY2028 · all entities in the report</p></div><span class="badge info">Until ' + esc(until) + '</span>' +
+        '<button class="btn sm" type="button" data-person-card="' + p.id + '">' + (ADMIN ? 'Change' : 'View') + '</button>' + (ADMIN ? '<button class="btn sm ghost" type="button" id="aud-expire" data-who="' + esc(p.name) + '" data-until="' + esc(until) + '">Simulate the end date</button>' : '') + '</div>';
+    }).join('');
+    document.getElementById('aud-state').innerHTML = '<div class="stack tight" style="margin-top:14px"><h3>What the assurance provider sees</h3><div class="list">' +
+      '<div class="list-item"><span class="ic-box">' + icon('lock') + '</span><div class="grow"><strong>Frozen data · E1-6 Scope 2, market-based: 418 t</strong><p>Frozen with the Environment section</p></div><a class="btn sm" href="datapoint.html?dp=E1-6">Open</a></div>' +
+      '<div class="list-item"><span class="ic-box">' + icon('flag') + '</span><div class="grow"><strong>Flagged variance · business travel +34%</strong><p>Explanation and evidence attached</p></div><button class="btn sm" type="button" id="aud-var">Open</button></div>' +
+      '<div class="list-item"><span class="ic-box">' + icon('shield') + '</span><div class="grow"><strong>Audit trail</strong><p>Every change with reason, evidence, approver and before/after values</p></div><a class="btn sm" href="audit.html">Open</a></div>' +
+      '<div class="list-item"><span class="ic-box">' + icon('calc') + '</span><div class="grow"><strong>Calculation outputs</strong><p>Run v12, with factors and methods</p></div><a class="btn sm" href="calculations.html">Open</a></div>' +
+      '</div></div>';
+  }
+
+  var GL = [
+    ['Environments: dev, test, staging, production', 'TR-025', 'Environment strategy v1', 'ok'],
+    ['Test strategy and requirement traceability', 'TR-026', '109 Howden lines traced to tests', 'ok'],
+    ['Performance and scale test', 'TR-019', 'Load test report, 50 users', 'ok'],
+    ['Backups and restore test', 'TR-020', 'Restore test 6 Feb 2029; RTO and RPO to agree with Howden', 'warn'],
+    ['Disaster recovery test', 'TR-024', 'Planned 3 Mar 2029', 'warn'],
+    ['Release and change management', 'TR-022', 'Change process and release notes; configuration changes in the audit log', 'ok'],
+    ['Incident management', 'TR-023', 'Runbook and on-call rota', 'ok'],
+    ['Security baseline and SSO', 'TR-021', 'Company sign-in built and tested with a test identity provider; connecting Howden\'s own is an open question', 'warn'],
+    ['Manual fallback for critical activities', 'TR-032', 'Fallback procedures v1 (Excel templates)', 'ok'],
+    ['Cutover and rollback plan', 'TR-027', 'Draft v0.3', 'warn'],
+    ['Go/no-go criteria agreed', 'TR-028', 'To agree at Gate 6', '']
+  ];
+  document.getElementById('gl-body').innerHTML = GL.map(function (g) { return '<tr><td><strong>' + g[0] + '</strong></td><td><a class="code" href="coverage.html#' + g[1] + '">' + g[1] + '</a></td><td>' + g[2] + '</td><td><span class="badge ' + (g[3] === 'warn' ? 'info' : g[3]) + '">' + (g[3] === 'ok' ? 'Done' : g[3] === 'warn' ? 'In progress' : 'Not started') + '</span></td></tr>'; }).join('');
+
+  renderNy(); renderStrip(); renderPeople(); renderMatrix(); renderBk(); renderPriv(); renderAs();
+  if (location.hash) window.addEventListener('load', function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); });
+
+  /* ---------- Events ---------- */
+  document.getElementById('p-q').addEventListener('input', function () { renderPeople(); });
+  document.addEventListener('change', function (e) {
+    var t = e.target.closest && e.target.closest('[data-rtoggle]');
+    if (!t || !cur) return;
+    var code = t.getAttribute('data-rtoggle');
+    if (t.checked) {
+      var b = blockToggle(code);
+      if (b) { t.checked = false; why(code, b); return; }
+      cur.d[code] = code === 'As' ? { on: ['*'], until: '30 Jun 2029' } : code === 'Ad' || code === 'R' ? { on: ['*'] } : { on: [] };
+      drawRows(code);
+    } else {
+      if (code === 'Ad' && cur.p && D.PEOPLE.filter(function (p) { return p.id !== cur.p.id && roleCodes(p).indexOf('Ad') >= 0; }).length === 0) { t.checked = true; why('Ad', 'The workspace needs at least one platform administrator. Give the role to someone else first.'); return; }
+      delete cur.d[code]; drawRows();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var pf = e.target.closest('[data-pf]');
+    if (pf) { filt = pf.getAttribute('data-pf'); renderPeople(); return; }
+    var pc = e.target.closest('[data-person-card]');
+    if (pc) { openPerson(pc.getAttribute('data-person-card')); return; }
+    var iv = e.target.closest('[data-invite]');
+    if (iv) { openInvited(iv.getAttribute('data-invite')); return; }
+    var cv = e.target.closest('[data-cov]');
+    if (cv && cur && !cv.disabled) {
+      var parts = cv.getAttribute('data-cov').split('|'), arr = cur.d[parts[0]].on, k = arr.indexOf(parts[1]);
+      if (k >= 0) arr.splice(k, 1); else arr.push(parts[1]);
+      cv.setAttribute('aria-pressed', k < 0 ? 'true' : 'false');
+      var w = cv.closest('.rr').querySelector('.rr-why'); if (w) w.hidden = true;
+      return;
+    }
+    if (e.target.closest('#p-save')) { savePerson(); return; }
+    if (e.target.closest('#invite')) { openInvite(); return; }
+    if (e.target.closest('#iv-send')) { sendInvite(); return; }
+    var ic = e.target.closest('[data-inv-cancel]');
+    if (ic) { var cid = ic.getAttribute('data-inv-cancel'), cv2 = invites.filter(function (x) { return x.id === cid; })[0]; invites = invites.filter(function (x) { return x.id !== cid; }); Store.set('invites', invites); UI.log('Users and roles', 'Cancelled the invitation of ' + cv2.name, cv2.email); UI.closeLayer(); UI.toast('Invitation cancelled. The link no longer works.'); renderPeople(); return; }
+    var ir = e.target.closest('[data-inv-resend]');
+    if (ir) { var rv = invites.filter(function (x) { return x.id === ir.getAttribute('data-inv-resend'); })[0]; rv.resent = true; Store.set('invites', invites); UI.log('Users and roles', 'Sent an invitation reminder to ' + rv.name, rv.email); UI.closeLayer(); UI.toast('Reminder sent to ' + rv.email + '.'); renderPeople(rv.id); return; }
+    if (e.target.closest('#ny-ok')) { Store.set('ny:people', true); UI.log('Reporting year', 'Confirmed people and roles for 2029, no changes', 'Carried over from 2028'); UI.toast('People and roles confirmed for 2029.'); UI.rebuild(); renderNy(); return; }
+    if (e.target.closest('#sep-test')) { sepTest(); return; }
+    if (e.target.closest('#bk-check')) {
+      var ws = workers(), named = ws.filter(function (p) { return BACKUP[p.id]; });
+      document.getElementById('bk-res').innerHTML = '<div class="banner ' + (named.length === ws.length ? 'ok' : 'warn') + ' pop" style="margin:12px 18px">' + icon(named.length === ws.length ? 'check' : 'alert') + '<div class="grow"><strong>' + named.length + ' of ' + ws.length + ' preparers and approvers have a named backup</strong><p>' + (named.length === ws.length ? 'The check also runs every Monday and when a role changes.' : 'Without a backup: ' + ws.filter(function (p) { return !BACKUP[p.id]; }).map(function (p) { return p.name; }).join(', ') + '.') + '</p></div></div>';
+      UI.log('Users and roles', 'Ran the backup check', named.length + ' of ' + ws.length + ' have a named backup'); return;
+    }
+    if (e.target.closest('#bk-delegate')) {
+      var appr = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('Ap') >= 0; }).map(function (p) { return p.name; });
+      UI.openModal({ eyebrow: 'Delegation', title: 'Delegate approvals', sub: 'Items the delegate prepared stay with the original approver.',
+        body: '<div class="form-grid"><div class="field"><label for="dl-who">Approver</label><select class="select" id="dl-who">' + appr.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-to">Delegate to</label><select class="select" id="dl-to">' + appr.map(function (n) { return '<option' + (n === 'Hannah Price' ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-w">Dates</label><input class="input" id="dl-w" value="2–6 Mar 2029"></div></div><p class="err" id="dl-err" role="alert" hidden>Choose someone other than the approver.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bk-dl-ok">Delegate</button>' });
+      return;
+    }
+    if (e.target.closest('#bk-dl-ok')) {
+      var dw = document.getElementById('dl-who').value, dt = document.getElementById('dl-to').value, dd = document.getElementById('dl-w').value.trim() || '2–6 Mar 2029';
+      if (dw === dt) { document.getElementById('dl-err').hidden = false; return; }
+      var dl = Store.get('adminDelegations', []); dl.push({ who: dw, to: dt, when: dd }); Store.set('adminDelegations', dl);
+      /* Also in the control register on Approvals (FR-052), where every delegation is listed */
+      var hm = new Date(), cr = Store.get('ctrlReg', []);
+      cr.unshift({ t: D.TENANT.today.replace(/ 20\d\d$/, '') + ' ' + ('0' + hm.getHours()).slice(-2) + ':' + ('0' + hm.getMinutes()).slice(-2), ev: 'Delegation', item: 'All approvals of ' + dw, by: ME, d: 'To ' + dt + ', ' + dd + ', except items they prepared' }); Store.set('ctrlReg', cr.slice(0, 200));
+      UI.log('Users and roles', 'Delegated the approvals of ' + dw, 'To ' + dt + ', ' + dd + '; items ' + first(dt) + ' prepared stay with ' + dw);
+      UI.notify([dw, dt], 'Approvals of ' + esc(dw) + ' go to ' + esc(dt) + ', ' + esc(dd) + '.', 'approvals.html');
+      UI.closeLayer(); renderBk(); UI.toast(dt + ' can approve for ' + dw + ', ' + dd + '. Both are notified.'); return;
+    }
+    if (e.target.closest('#rev-btn')) { reviewReport(); UI.log('Users and roles', 'Started the periodic access review', D.PEOPLE.length + ' users; frequency ' + document.getElementById('rev-freq').value.toLowerCase()); return; }
+    var at = e.target.closest('[data-att]');
+    if (at) { var pa = at.getAttribute('data-att').split('|'), att = Store.get('accessAttest', {}); att[pa[0]] = pa[1]; Store.set('accessAttest', att); UI.log('Users and roles', 'Access review: ' + pa[1].toLowerCase() + ' access for ' + pa[0], 'Manager attestation'); reviewReport(); return; }
+    if (e.target.closest('#rev-close')) { UI.log('Users and roles', 'Closed the periodic access review', 'All users attested'); document.getElementById('rev-out').innerHTML = '<div class="banner ok pop">' + icon('check') + '<div class="grow"><strong>Access review closed</strong><p>Every user attested. Removals take effect immediately. The report is kept with the audit log.</p></div></div>'; return; }
+    if (e.target.closest('#sup')) { Store.set('supportGrant', true); UI.log('Users and roles', 'Allowed Circolis Super Admin to edit for 4 hours', 'Requested by ' + ME); UI.toast('Circolis can edit for 4 hours. Every action is logged; it ends automatically.'); renderPriv(); return; }
+    var ex = e.target.closest('#aud-expire');
+    if (ex) { var who = ex.getAttribute('data-who'); ex.closest('.list-item').insertAdjacentHTML('afterend', '<div class="banner bad pop">' + icon('lock') + '<div class="grow"><strong>Access ended on ' + esc(ex.getAttribute('data-until')) + '</strong><p>' + esc(who) + ' can no longer sign in; their queries and views stay in the audit trail.</p></div></div>'); ex.remove(); UI.log('Users and roles', 'Assurance access ended for ' + who, 'End date reached; sign-in revoked automatically', 'System'); return; }
+    if (e.target.closest('#aud-var')) {
+      UI.openDrawer({ eyebrow: 'Flagged variance · E1-6 · read-only', title: 'Business travel is 34% higher than 2027', sub: 'Group · Scope 3 category 6 · accepted at data check',
+        body: '<div class="box"><div class="kv"><span>Explanation</span><span>In-person client renewals returned in Q2 and Q3, and 3 long-haul trips to the Singapore office account for 22% of the increase.</span></div><div class="kv"><span>Explained by</span><span>Aisha Khan, 14 Feb 2029</span></div><div class="kv"><span>Approved by</span><span>Sarah Collins, 16 Feb 2029</span></div></div>' +
+          '<h3>Evidence</h3><div class="list"><div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>NZC_export_FY2028_travel.csv</strong><p>Net Zero Cloud export, controlled upload</p></div><a class="btn sm" href="evidence.html">Open</a></div><div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>Travel_bookings_FY2028.xlsx</strong><p>2,311 trips</p></div><a class="btn sm" href="evidence.html">Open</a></div></div>',
+        foot: '<button class="btn" type="button" disabled title="Read-only access">Edit</button><button class="btn primary" type="button" data-close>Close</button>' });
+      return;
+    }
+  });
+})();
+</script>
+</body>
+</html>

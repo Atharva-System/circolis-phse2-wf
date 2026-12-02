@@ -155,9 +155,51 @@
   .hist .when { color: var(--muted); font-size: 11.5px; }
   .tpl { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
   .tpl .select { width: auto; max-width: 100%; }
-  @media (max-width: 1180px) {
+  /* Chapter rail left, one chapter in the middle, panel right (no long scroll) */
+  .ed { grid-template-columns: 220px minmax(0, 1fr) 300px; }
+  .ed-rail { position: sticky; top: 72px; display: grid; gap: 6px; align-content: start; }
+  .ed-rail .pick-item { display: grid; gap: 4px; }
+  .ed-rail .pick-item .row { gap: 6px; flex-wrap: nowrap; justify-content: space-between; }
+  .ed-rail .pick-item .yours { font-size: 10px; font-weight: 600; color: var(--amber); background: var(--amber-soft); border-radius: 999px; padding: 0 6px; justify-self: start; }
+  .ed-rail .rail-f { font-size: 11.5px; color: var(--muted); padding: 6px 4px; display: grid; gap: 4px; }
+  .ch-bar { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 10px; position: relative; }
+  .ch-bar h2 { font-size: 17px; }
+  .ch-bar .who-ap { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+  .ch-bar .acts { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .ch-bar .stamp { font-size: 10.5px; padding: 5px 9px; }
+  .ch-bar .note { flex-basis: 100%; font-size: 12.5px; background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 6px 10px; }
+  .ch-bar .ro { flex-basis: 100%; font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .style-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px 4px 5px; background: var(--surface); text-decoration: none; }
+  .style-chip:hover { border-color: var(--line-strong); text-decoration: none; }
+  .style-chip .dots { display: inline-flex; } .style-chip .dots i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+  .style-chip .dots i + i { margin-left: -5px; }
+  /* Statement style from Step 5 · Template */
+  .ed-page { --rs-a: #1f4a2f; --rs-hf: var(--font); }
+  .doc-title, .sec-h { border-bottom-color: var(--rs-a); }
+  .doc-title .kicker, .sec-h .kicker { color: var(--rs-a); }
+  .doc-title h1, .sec-h h2, .sec-body h3, .sec-body h4 { font-family: var(--rs-hf); }
+  .sec-body th { border-bottom-color: var(--rs-a); } .sec-body tr.tot td { border-top-color: var(--rs-a); }
+  /* Contributor text brought in by the preparer */
+  .ctb { border: 1px dashed color-mix(in srgb, var(--sky) 45%, transparent); box-shadow: inset 3px 0 0 var(--sky); border-radius: 8px; padding: 8px 12px 10px 14px; display: grid; gap: 6px; }
+  .ctb.flash { animation: flash 1.4s ease-out; }
+  .ctb-h { font-family: var(--font); font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; user-select: none; }
+  .pk { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 6px; font-size: 12.5px; transition: border-color .2s, background .2s, opacity .2s; }
+  .pk.in { border-color: color-mix(in srgb, var(--sky) 50%, transparent); background: color-mix(in srgb, var(--sky-soft) 50%, transparent); }
+  .pk.out { opacity: .62; }
+  .pk .k { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  .pk .t { font-family: var(--serif); font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pk .by { display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .pk .seg-t button { padding: 4px 10px; font-size: 12px; }
+  .pk-sum { font-size: 12px; color: var(--muted); }
+  .ed-side .tabs { flex-wrap: wrap; overflow: visible; width: auto; }
+  @media (max-width: 1700px) { .ribbon .rb.tb > span, .ribbon .rb-sel > span { display: none; } .ribbon .rb { min-width: 32px; } }
+  @media (max-width: 1280px) {
+    .ed { grid-template-columns: 200px minmax(0, 1fr); }
+    .ed-side { grid-column: 1 / -1; position: static; max-height: none; }
+  }
+  @media (max-width: 900px) {
     .ed { grid-template-columns: minmax(0, 1fr); }
-    .ed-side { position: static; max-height: none; }
+    .ed-rail { position: static; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); overflow-x: auto; }
   }
   @media (max-width: 960px) {
     .ed-chrome { position: static; }
@@ -185,14 +227,13 @@
           <h1>Statement editor</h1>
           <p class="sub">Write and edit the statement. Figures stay linked to approved data, and every change is recorded with a name and a time.</p>
           <div data-reqs="FR-016,FR-015,FR-017"></div>
-          <p class="muted detail" style="font-size:12.5px">The brand template sets the fonts, colours and styles from Kestrel’s brand guidelines. Several people can work in the statement at once; each chapter is locked to one editor at a time, and every edit autosaves.</p>
-          <p class="muted detail" style="font-size:12.5px" data-optional="EXT-08">AI first drafts are optional. The editor, linked figures, chapter locks, tracked changes, comments and approval are in the pilot.</p>
+          <p class="muted detail" style="font-size:12.5px">The text comes from approved data and the contributor text you include. Every edit autosaves. No AI-written text in the pilot.</p>
         </div>
         <div class="row" id="head-actions">
-          <a class="btn" href="report.html" id="ed-close" data-icon="back" title="Every edit is already saved">Close editor</a>
-          <label class="tpl detail">Template <select class="select" id="tpl" aria-label="Brand template"><option>Kestrel brand template 2028 · v2 · approved</option><option disabled>Kestrel brand template 2029 · v3 · not approved</option></select></label>
+          <a class="btn" href="report.html#board" id="ed-close" data-icon="back" title="Every edit is already saved">Chapters</a>
+          <a class="style-chip" id="style-chip" href="report.html#tpl" title="Statement style"></a>
           <a class="btn" href="report-preview.html" data-icon="eye">Preview</a>
-          <button class="btn primary" type="button" id="export" data-icon="download">Download .docx</button>
+          <button class="btn primary" type="button" id="export" data-icon="download" hidden>Export</button>
         </div>
       </div>
 
@@ -204,11 +245,13 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/report-flow.js"></script>
 <script>
 (function () {
-  var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
-  var ME = D.USER.name, APPROVER = 'Daniel Moore';
+  var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
+  var ME = D.USER.name;
   var root = document.getElementById('ed-root');
+  if (document.body.classList.contains('gated')) return;
 
   /* ---------- Empty states: new reporting year, or no draft yet ---------- */
   if (UI.isNew && UI.isNew()) {
@@ -252,12 +295,36 @@
     return '<span class="fld' + (f.st ? ' ' + f.st : '') + '" contenteditable="false" data-f="' + id + '" tabindex="0" role="button" title="' + esc(f.label + ' · ' + f.dr + ' · linked to approved data. Click to trace.') + '">' + f.v + '</span>';
   }
   function dp(code) { return '<span class="dp" contenteditable="false">' + code + '</span>'; }
-  function ai(code, html) {
-    return '<div class="ai-para" data-ai="' + code + '"><div class="ai-bar" contenteditable="false"><span class="ai-tag">' + icon('spark', 'sm') + 'AI draft · not reviewed</span><span class="grow"></span><button class="btn sm" type="button" data-ai-acc="' + code + '">Accept</button><button class="btn sm ghost" type="button" data-ai-drop="' + code + '">Discard</button></div>' + html + '</div>';
+  function ai(code, html) { return html; }   // no AI-written text in the pilot (phase 2)
+
+  /* ---------- Contributor text pulled in from data collection (FFD v1.8: never published unless the preparer includes it) ---------- */
+  var PICKS = {
+    'ESRS 2': [
+      { id: 'p-gov1', dr: 'GOV-1', kind: 'Narrative', by: 'Aisha Khan', text: 'The Risk Committee added a standing sustainability item to its agenda in 2028 and received four climate and conduct risk reports during the year.' },
+      { id: 'p-iro1', dr: 'IRO-1', kind: 'Methodology', by: 'Aisha Khan', text: 'Impacts were scored on scale, scope, how hard they are to undo and likelihood; financial effects on size and likelihood. A topic is material at 2.5 or more on either.' }
+    ],
+    E1: [
+      { id: 'p-e1m', dr: 'E1-6', kind: 'Methodology', by: 'Tom Reid', text: 'Scope 1 and 2 follow the GHG Protocol under financial control, with DESNZ factors and IPCC AR5 warming potentials. Scope 2 is shown on both methods.' },
+      { id: 'p-e1n', dr: 'E1-6', kind: 'Narrative', by: 'Aisha Khan', text: 'Three long-haul trips to Singapore for the reinsurance renewal explain 22% of the rise in business travel.' },
+      { id: 'p-e1i', dr: 'E1-6', kind: 'Methodology', by: 'Marta López', text: 'Iberia fleet fuel for Q4 is estimated from Q1 to Q3 because the fuel card data arrived after the close.' }
+    ],
+    S1: [
+      { id: 'p-s1n', dr: 'S1-6', kind: 'Narrative', by: 'Grace Lee', text: 'Headcount grew by 3% as the claims team in Dublin moved in-house; voluntary turnover fell to 11%.' },
+      { id: 'p-s1m', dr: 'S1-6', kind: 'Methodology', by: 'Grace Lee', text: 'Headcount is taken from Workday at 31 December and counts people, not full-time equivalents.' }
+    ],
+    S4: [{ id: 'p-s4n', dr: 'S4-5', kind: 'Narrative', by: 'Grace Lee', text: 'Complaints fell after the claims portal relaunch in May; median handling time dropped from 9 to 6 days.' }],
+    G1: [
+      { id: 'p-g1n', dr: 'G1-6', kind: 'Narrative', by: 'Owen Hughes', text: 'Supplier payment terms were cut to 30 days for small suppliers from April 2028.' },
+      { id: 'p-g1m', dr: 'G1-6', kind: 'Methodology', by: 'Niamh Byrne', text: 'Average payment days are calculated from NetSuite invoice and payment dates across all entities, weighted by invoice count.' }
+    ]
+  };
+  function picks() { return Store.get('reportPicks', {}); }
+  function ctbHtml(p) {
+    return '<div class="ctb" data-pick="' + p.id + '"><div class="ctb-h" contenteditable="false"><span class="role-chip tone-sky sm">Contributor</span>' + esc(p.by) + ' · ' + p.kind.toLowerCase() + ' · ' + p.dr + '</div><p>' + esc(p.text) + '</p></div>';
   }
 
   /* ---------- Sections: one per standard in scope, with a heading per disclosure requirement ---------- */
-  var BASE_AU = { 'ESRS 2': 'Sarah Collins', E1: 'Tom Reid', S1: 'Priya Shah', S4: 'Leah Grant', G1: 'Leah Grant' };   // last author of each section (demo)
+  var BASE_AU = { 'ESRS 2': 'Sarah Collins', E1: 'Sarah Collins', S1: 'Sarah Collins', S4: 'Sarah Collins', G1: 'Sarah Collins' };   // the report preparer writes every chapter
   var TITLE = { 'ESRS 2': 'General disclosures', E1: 'Climate change', S1: 'Own workforce', S4: 'Consumers and end-users', G1: 'Business conduct' };
   var DRAFT = {
     'ESRS 2': function (acc) {
@@ -287,111 +354,112 @@
       return '<h3>Targets and performance' + dp('S4-5') + '</h3>' + (acc ? p : ai('S4', p)) + '<p>Disclosures S4-1 to S4-4 are partly omitted this year under the transition reliefs.</p>';
     },
     G1: function (acc) {
-      var p = '<p>Kestrel paid its suppliers in ' + F('pay') + ' on average, three days faster than in 2027. Whistle-blowing reports rose to ' + F('wb') + '<del class="tc" data-by="Leah Grant" data-at="18 Feb 2029 09:40" title="Deleted by Leah Grant · 18 Feb 2029 09:40">, which shows that staff trust the channel</del>.</p>';
+      var p = '<p>Kestrel paid its suppliers in ' + F('pay') + ' on average, three days faster than in 2027. Whistle-blowing reports rose to ' + F('wb') + '<del class="tc" data-by="Sarah Collins" data-at="18 Feb 2029 09:40" title="Deleted by Sarah Collins · 18 Feb 2029 09:40">, which shows that staff trust the channel</del>.</p>';
       return '<h3>Payment practices and business conduct' + dp('G1-6') + '</h3>' + (acc ? p : ai('G1', p));
     }
   };
 
-  // Same sections as the report page: the standards in scope after the DMA.
-  function inScope() {
-    var list = [];
-    try {
-      var ratings = Store.get('dmaRatings', {});
-      list = D.STDS.filter(function (s) {
-        if (s.always) return true;
-        var t = D.TOPICS.filter(function (x) { return x.code === s.code; })[0];
-        var r = ratings[s.code] && !ratings[s.code].ai ? ratings[s.code] : t.p;
-        return D.score(r).mat;
-      }).map(function (s) { return s.code; });
-    } catch (e) { list = []; }
-    if (!list.length) list = ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
-    return list;
-  }
-  var CODES = inScope();
+  // Chapters are the sections ESRS 2, E, S, G; each holds the standards in scope after the DMA.
+  var CHAPS = RF.chapters();
+  var CODES = RF.inScope();
   function slug(c) { return c.replace(/\s+/g, ''); }
+  function chapOf(code) { return RF.chapterOf(code); }
 
   /* ---------- Demo state ---------- */
   var docs = Store.get('stmtDoc', {});
-  var status = Store.get('secStatus', {});          // code -> 'review' | 'approved'
+  // Older demo state may still hold AI draft blocks: keep the text, drop the AI wrapper (no AI text in the pilot).
+  Object.keys(docs).forEach(function (k) { docs[k] = String(docs[k]).replace(/<div class="ai-bar"[\s\S]*?<\/button><\/div>/g, '').replace(/<div class="ai-para"[^>]*>/g, '<div>'); });
   var comments = Store.get('stmtComments', [
-    { id: 'c1', sec: 'E1', by: 'Leah Grant', at: '18 Feb 2029 09:52', text: 'Please add that three long-haul trips to Singapore explain 22% of the rise, as recorded at the data check.', replies: [], res: false }
+    { id: 'c1', sec: 'E1', by: 'Daniel Moore', at: '18 Feb 2029 09:52', text: 'Please add that three long-haul trips to Singapore explain 22% of the rise, as recorded at the data check.', replies: [], res: false }
   ]);
   var history = Store.get('stmtHistory', [
-    { at: '18 Feb 2029 09:52', who: 'Leah Grant', what: 'Commented on E1' },
-    { at: '18 Feb 2029 09:40', who: 'Leah Grant', what: 'Edited G1: 1 tracked deletion' },
-    { at: '18 Feb 2029 09:10', who: 'Circolis', what: 'Draft ' + Store.get('reportVer', 1) + ' generated in the Kestrel brand template. AI text not yet reviewed' }
+    { at: '18 Feb 2029 09:52', who: 'Daniel Moore', what: 'Commented on E1' },
+    { at: '18 Feb 2029 09:40', who: 'Sarah Collins', what: 'Edited G1: 1 tracked deletion' },
+    { at: '18 Feb 2029 09:10', who: 'Circolis', what: 'Draft ' + Store.get('reportVer', 1) + ' generated from approved data' }
   ]);
-  var leahHolds = !Store.get('stmtS4Released', false);   // S4 is being edited by Leah Grant (chapter lock)
-  var cur = CODES[0], myLock = null, showMarks = true;
+  var h0 = decodeURIComponent((location.hash || '').slice(1));
+  var chap = chapOf(h0) || (CHAPS.filter(function (c) { return RF.mayDecide(c.key) || RF.mayEdit(c.key); })[0] || CHAPS[0]).key;
+  var cur = (RF.chapter(chap).stds.indexOf(h0) >= 0 ? h0 : RF.chapter(chap).stds[0]), showMarks = true, flashChap = false;
 
-  function now() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function now() { return RF.now(); }
   function addHistory(what) { history.unshift({ at: now(), who: ME, what: what }); Store.set('stmtHistory', history.slice(0, 60)); }
   function track() { return Store.get('stmtTrack', true); }
   function bodyOf(code) { return document.querySelector('.sec-body[data-body="' + code + '"]'); }
   function secOf(node) { var el = node && (node.nodeType === 1 ? node : node.parentElement); var b = el && el.closest('.sec-body'); return b ? b.getAttribute('data-body') : null; }
   function up(node, sel) { var el = node && (node.nodeType === 1 ? node : node.parentElement); var hit = el && el.closest(sel); return hit && hit.closest('.sec-body') ? hit : null; }
-  function editable(code) { return status[code] !== 'approved' && !(code === 'S4' && leahHolds); }
+  function editable(code) { return RF.mayEdit(chapOf(code)); }
+  function prep() { return UI.can('report.prepare'); }
 
   /* ---------- Render ---------- */
-  function badgeFor(code) {
-    if (status[code] === 'approved') return '<span class="badge ok">Approved · locked</span>';
-    if (status[code] === 'review') return '<span class="badge info">In review</span>';
-    return '<span class="badge">Draft</span>';
-  }
-  function lockbar(code) {
-    if (status[code] === 'approved') return '<div class="lockbar">' + icon('lock', 'sm') + '<span>Approved by ' + APPROVER + ' and locked. Editing is blocked.</span></div>';
-    if (code === 'S4' && leahHolds) return '<div class="lockbar">' + icon('lock', 'sm') + '<span>Leah Grant is editing this chapter. It is read-only for you until she releases it.</span><button class="btn sm" type="button" data-ask-release>Ask to release</button></div>';
+  function readOnlyWhy(key) {
+    var s = RF.st(key);
+    if (s === 'frozen') return 'The report is frozen. Only the administrator can reopen it.';
+    if (!prep()) return RF.mayDecide(key) ? 'You approve this chapter; ' + RF.preparer() + ' edits it.' : 'Read-only. ' + RF.preparer() + ' edits the report.';
+    if (s === 'submitted') return 'With ' + RF.approverOf(key) + ' for approval. Withdraw it to edit.';
+    if (s === 'approved') return 'Approved and locked.';
     return '';
-  }
-  // Your own editing lock sits in the header row, so taking it does not move the text you clicked.
-  function meta(code) {
-    return badgeFor(code) + (myLock === code && editable(code) ? '<span class="badge info" title="Others see this chapter read-only">' + icon('edit', 'sm') + 'You are editing</span><button class="btn sm ghost" type="button" data-release="' + code + '">Release</button>' : '');
   }
   function flagBanner(code) {
     if (code !== 'S1' || Store.get('stmtHcFixed', false)) return '';
-    return '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Flagged for review: a linked figure changed</strong><p>Employees at year end changed from 4,812 to 4,826 after the Workday load on 10 Feb.</p></div><button class="btn sm" type="button" data-open-links="S1">Review</button></div>';
-  }
-  function foot(code) {
-    if (status[code] === 'approved') return '<span class="muted">Reopening needs the approver.</span><button class="btn sm" type="button" data-toast="Only the approver can reopen a locked chapter. Reopening is recorded in the audit trail.">Request reopen</button>';
-    if (status[code] === 'review') return '<span class="muted">With ' + APPROVER + ' for approval.</span><button class="btn sm" type="button" data-back="' + code + '">Return to draft</button><button class="btn sm primary" type="button" data-approve="' + code + '">Approve and lock (demo as ' + APPROVER + ')</button>';
-    return '<button class="btn sm primary" type="button" data-submit="' + code + '">' + icon('send', 'sm') + 'Submit for review</button>';
+    return '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>A linked figure changed</strong><p>Employees at year end: 4,812 → 4,826 after the Workday load on 10 Feb.</p></div><button class="btn sm" type="button" data-open-links="S1">Review</button></div>';
   }
   function sectionHtml(code) {
-    var acc = !!Store.get('secAccepted', {})[code];
-    var body = docs[code] || (DRAFT[code] ? DRAFT[code](acc) : '<p>Draft text for this chapter, written from its checked datapoints.</p>');
-    return '<section class="sec' + (status[code] === 'approved' ? ' locked' : '') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
-      '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div><div class="meta" data-meta="' + code + '">' + meta(code) + '</div></div>' +
-      '<div data-lock="' + code + '">' + lockbar(code) + '</div>' + flagBanner(code) +
-      '<div class="sec-body" data-body="' + code + '" data-au="' + (BASE_AU[code] || '') + '" contenteditable="' + editable(code) + '" spellcheck="true" aria-label="' + esc((TITLE[code] || code) + ' text') + '">' + body + '</div>' +
-      '<div class="sec-f" data-foot="' + code + '">' + foot(code) + '</div></section>';
+    var body = docs[code] || (DRAFT[code] ? DRAFT[code](true) : '<p>Write the text for this disclosure, or include contributor text.</p>');
+    (PICKS[code] || []).forEach(function (p) { if (picks()[p.id] === 'in' && body.indexOf('data-pick="' + p.id + '"') < 0) body += ctbHtml(p); });
+    return '<section class="sec' + (editable(code) ? '' : ' locked') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
+      '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div></div>' +
+      flagBanner(code) +
+      '<div class="sec-body" data-body="' + code + '" data-au="' + (BASE_AU[code] || '') + '" contenteditable="' + editable(code) + '" spellcheck="true" aria-label="' + esc((TITLE[code] || code) + ' text') + '">' + body + '</div></section>';
   }
-  function outline() {
-    return '<div class="label" style="padding:4px 6px">Chapters</div><div class="outline">' + CODES.map(function (c) {
-      return '<button type="button" data-goto-sec="' + c + '" aria-current="' + (c === cur) + '"><span class="code">' + (c === 'ESRS 2' ? 'ESRS 2' : c) + '</span>' + badgeFor(c) + '</button>';
-    }).join('') + '</div>' +
-      '<div class="presence" title="People in this statement now" style="margin-left:auto"><span class="av">SC</span>You' + (leahHolds ? '<span class="av">LG</span>Leah Grant, editing S4' : '') + '<span class="av">TR</span>Tom Reid, viewing</div>';
+  function rail() {
+    return '<div class="label" style="padding:2px 4px">Chapters</div>' + CHAPS.map(function (c) {
+      var mine = RF.mayDecide(c.key);
+      return '<button type="button" class="pick-item" data-chap="' + c.key + '" aria-selected="' + (c.key === chap) + '"><span class="row"><span class="role-chip tone-' + c.tone + ' sm">' + esc(c.short) + '</span>' + RF.pill(c.key) + '</span>' +
+        '<strong>' + esc(c.name) + '</strong><small>' + c.stds.join(' · ') + ' · ' + esc(c.approver.split(' ')[0]) + ' approves</small>' + (mine ? '<span class="yours">Yours to approve</span>' : '') + '</button>';
+    }).join('') +
+      '<div class="rail-f">' + (RF.frozen() ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '<span>' + RF.counts().approved + ' of ' + RF.counts().total + ' approved · ' + esc(RF.finalApprover()) + ' freezes</span>') + '</div>';
+  }
+  function chapBar() {
+    var c = RF.chapter(chap), k = chap, r = RF.rec(k), s = RF.st(k), a = [];
+    if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
+    if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
+    if (RF.mayDecide(k)) a.push('<button class="btn sm primary" type="button" data-ch-approve>' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-ch-back>Send back</button>');
+    if (s === 'approved' || s === 'frozen') a.push('<span class="stamp' + (s === 'frozen' ? ' frozen' : '') + (flashChap ? '' : ' still') + '">' + icon(s === 'frozen' ? 'lock' : 'check') + (s === 'frozen' ? 'Frozen' : 'Approved') + '</span>');
+    var why = readOnlyWhy(k);
+    return '<div class="card ch-bar' + (flashChap ? ' flash' : '') + '" id="ch-bar"><span class="role-chip tone-' + c.tone + '">' + esc(c.short) + '</span><h2>' + esc(c.name) + '</h2>' + RF.pill(k) +
+      '<span class="who-ap">' + UI.avatar(c.approver, 'sm') + esc(c.approver) + ' approves' + (c.conflict ? ' ' + RF.PROP : '') + '</span>' +
+      '<span class="acts">' + a.join('') + '</span>' +
+      (r.st === 'returned' && r.note ? '<div class="note"><strong>Sent back:</strong> ' + esc(r.note) + '</div>' : '') +
+      (why ? '<div class="ro">' + icon('lock', 'sm') + esc(why) + '</div>' : '') + '</div>';
   }
   /* Word-like chrome: a menu bar above a ribbon of icon + label buttons (Flavia's Figma, 25 Nov 2026). */
   function rb(cmd, ic, label, title) { return '<button class="rb tb" type="button" data-cmd="' + cmd + '" title="' + (title || label) + '">' + ic + '<span>' + label + '</span></button>'; }
   var MENUS = {
-    File: [['milestone', 'Create milestone'], ['history', 'Version history'], ['export', 'Download .docx'], ['preview', 'Preview']],
+    File: [['milestone', 'Create milestone'], ['history', 'Version history'], ['preview', 'Preview']],
     Edit: [['cmd:undo', 'Undo'], ['cmd:redo', 'Redo']],
-    Data: [['cmd:field', 'Link a datapoint'], ['cmd:table', 'Insert table'], ['cell', 'Linked figures in this chapter']],
+    Data: [['cmd:field', 'Link a datapoint'], ['cmd:table', 'Insert table'], ['cell', 'Linked figures in this chapter'], ['picks', 'Contributor text']],
     View: [['tg:marks', 'Show changes'], ['tg:authorship', 'Authorship colours']],
-    Review: [['tg:track', 'Track changes'], ['cmd:comment', 'Comment'], ['acceptall', 'Accept all changes in this chapter'], ['submit', 'Submit this chapter for review']]
+    Review: [['tg:track', 'Track changes'], ['cmd:comment', 'Comment'], ['acceptall', 'Accept all changes in this chapter'], ['submit', 'Submit this chapter']]
   };
+  if (!prep()) { MENUS = { File: [['history', 'Version history'], ['preview', 'Preview']], View: MENUS.View, Data: [['cell', 'Linked figures in this chapter'], ['picks', 'Contributor text']] }; }
   function toggleOn(k) { return k === 'track' ? track() : k === 'marks' ? showMarks : authorship; }
   function menubar() {
     return '<div class="menubar" role="menubar" aria-label="Editor menu">' + Object.keys(MENUS).map(function (m) {
       return '<div><button class="mb" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu-open="' + m + '">' + m + '</button></div>';
-    }).join('') + '<span class="saved" id="saved" aria-live="polite">Saved</span></div>';
+    }).join('') + '<span class="saved" id="saved" aria-live="polite">' + (prep() ? 'Saved' : 'Read-only') + '</span></div>';
+  }
+  function styleChip() {
+    var s = RF.style(), p = RF.pickOf(RF.PALS, s.pal), el = document.getElementById('style-chip');
+    if (el) el.innerHTML = '<span class="dots"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i></span>' + RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.pickOf(RF.FONTS, s.font).name;
+    var ex = document.getElementById('export'); if (ex) ex.hidden = !RF.mayExport();
   }
   function render() {
+    var c = RF.chapter(chap);
     root.innerHTML = '<div class="ed" id="ed">' +
-      '<nav class="card ed-out" id="ed-out" aria-label="Statement chapters">' + outline() + '</nav>' +
-      '<div class="ed-doc">' +
+      '<nav class="ed-rail" id="ed-rail" aria-label="Statement chapters">' + rail() + '</nav>' +
+      '<div class="ed-doc">' + chapBar() +
         '<div class="ed-chrome">' + menubar() +
-          '<div class="ribbon" role="toolbar" aria-label="Formatting">' +
+          (prep() ? '<div class="ribbon" role="toolbar" aria-label="Formatting">' +
             '<div class="grp">' + rb('undo', icon('back', 'sm'), 'Undo') + rb('redo', icon('arrow', 'sm'), 'Redo') + '</div>' +
             '<div class="grp"><label class="rb rb-sel"><select class="select" id="tb-style" aria-label="Paragraph style"><option value="p">Body text</option><option value="h3">Heading</option><option value="h4">Subheading</option></select><span>Style</span></label>' +
               rb('bold', '<b class="gl">B</b>', 'Bold') + rb('italic', '<i class="gl">I</i>', 'Italic') + rb('insertUnorderedList', icon('list', 'sm'), 'Bullets', 'Bulleted list') + rb('insertOrderedList', '<b class="gl">1.</b>', 'Numbers', 'Numbered list') + '</div>' +
@@ -399,26 +467,59 @@
             '<div class="grp">' + rb('comment', icon('chat', 'sm'), 'Comment', 'Comment on the selected text') +
               '<label class="rb rb-sw" title="Record every insertion and deletion with name and time"><input type="checkbox" id="track"' + (track() ? ' checked' : '') + '><span>Track changes</span></label>' +
               '<input type="checkbox" id="marks" hidden' + (showMarks ? ' checked' : '') + '></div>' +
-          '</div>' +
+          '</div>' : '<input type="checkbox" id="marks" hidden' + (showMarks ? ' checked' : '') + '>') +
         '</div>' +
-        '<div class="ed-page" id="ed-page"><header class="doc-title"><div class="kicker">' + esc(D.TENANT.name) + ' · ' + esc(D.TENANT.report) + '</div><h1>Sustainability statement 2028</h1><p>Draft ' + Store.get('reportVer', 1) + ' · Kestrel brand template</p></header>' + CODES.map(sectionHtml).join('') + '</div>' +
+        '<div class="ed-page" id="ed-page" style="' + RF.vars() + '"><header class="doc-title"><div class="kicker">' + esc(D.TENANT.name) + ' · ' + esc(D.TENANT.report) + '</div><h1>' + esc(c.name) + '</h1><p>Draft ' + Store.get('reportVer', 1) + ' · ' + RF.pickOf(RF.TPLS, RF.style().tpl).name + ' style</p></header>' + c.stds.map(sectionHtml).join('') + '</div>' +
       '</div>' +
-      '<aside class="card pad-0 ed-side" aria-label="Document, cell, comments and changes">' +
+      '<aside class="card pad-0 ed-side" aria-label="Contributor text, cell, comments and changes">' +
         '<div class="tabs" role="tablist">' +
-          '<button role="tab" type="button" id="pt-doc" data-pan="doc" aria-selected="true">Document</button>' +
-          '<button role="tab" type="button" id="pt-cell" data-pan="cell" aria-selected="false">Cell</button>' +
-          '<button role="tab" type="button" id="pt-cmt" data-pan="cmt" aria-selected="false">Comments <span class="badge plain" id="n-cmt">0</span></button>' +
-          '<button role="tab" type="button" id="pt-chg" data-pan="chg" aria-selected="false">Changes <span class="badge plain" id="n-chg">0</span></button>' +
+          '<button role="tab" type="button" data-pan="pick" aria-selected="false">Contributors <span class="badge plain" id="n-pick">0</span></button>' +
+          '<button role="tab" type="button" data-pan="cell" aria-selected="false">Cell</button>' +
+          '<button role="tab" type="button" data-pan="cmt" aria-selected="false">Comments <span class="badge plain" id="n-cmt">0</span></button>' +
+          '<button role="tab" type="button" data-pan="chg" aria-selected="false">Changes <span class="badge plain" id="n-chg">0</span></button>' +
+          '<button role="tab" type="button" data-pan="doc" aria-selected="false">History</button>' +
         '</div><div class="pan" id="pan"></div></aside>' +
     '</div>';
     UI.hydrate(root);
     document.getElementById('ed').classList.toggle('no-marks', !showMarks);
     document.getElementById('ed').classList.toggle('authorship', authorship);
-    renderPanel();
+    flashChap = false;
+    styleChip(); renderPanel();
+  }
+  function chapPicks() { var c = RF.chapter(chap), out = []; c.stds.forEach(function (s) { (PICKS[s] || []).forEach(function (p) { out.push(Object.assign({ std: s }, p)); }); }); return out; }
+  function pickPanel() {
+    var list = chapPicks(), st = picks(), w = editable(cur) || (RF.mayEdit(chap)), und = list.filter(function (p) { return !st[p.id]; }).length;
+    if (!list.length) return '<p class="muted" style="font-size:12.5px">No contributor text for this chapter.</p>';
+    return '<p class="pk-sum">' + list.length + ' from data collection · ' + (und ? '<strong>' + und + ' to decide</strong>' : 'all decided') + '. Nothing is published unless you include it.</p>' + list.map(function (p) {
+      var v = st[p.id] || '';
+      return '<div class="pk ' + v + '" data-pk="' + p.id + '"><div class="row between"><span class="k">' + p.kind + ' · ' + p.dr + '</span>' +
+        '<span class="seg-t" role="group" aria-label="Include or leave out"><button type="button" data-pick-set="' + p.id + '|in" aria-pressed="' + (v === 'in') + '"' + (w ? '' : ' disabled') + '>Include</button><button type="button" data-pick-set="' + p.id + '|out" aria-pressed="' + (v === 'out') + '"' + (w ? '' : ' disabled') + '>Leave out</button></span></div>' +
+        '<div class="t">' + esc(p.text) + '</div><div class="by">' + UI.avatar(p.by, 'sm') + esc(p.by) + ' · contributor</div></div>';
+    }).join('');
+  }
+  function setPick(id, v) {
+    var p = chapPicks().filter(function (x) { return x.id === id; })[0]; if (!p || !RF.mayEdit(chap)) return;
+    var b = bodyOf(p.std); if (!b) return;
+    snapshot(p.std, true);
+    var st = picks(), had = b.querySelector('.ctb[data-pick="' + id + '"]');
+    if (v === 'in' && !had) {
+      var tmp = document.createElement('div'); tmp.innerHTML = ctbHtml(p); var blk = tmp.firstChild;
+      var hs = Array.prototype.filter.call(b.querySelectorAll('h3'), function (h) { var d = h.querySelector('.dp'); return d && d.textContent === p.dr; });
+      var anchor = null;
+      if (hs.length) { var n = hs[0].nextElementSibling; while (n && n.tagName !== 'H3') { anchor = n; n = n.nextElementSibling; } }
+      if (anchor && anchor.parentNode === b) b.insertBefore(blk, anchor.nextSibling); else b.appendChild(blk);
+      blk.classList.add('flash'); blk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    if (v === 'out' && had) had.remove();
+    st[id] = v; Store.set('reportPicks', st);
+    UI.log('Report', (v === 'in' ? 'Included' : 'Left out') + ' contributor text in ' + p.std, p.by + ' · ' + p.kind.toLowerCase() + ' · ' + p.dr);
+    addHistory((v === 'in' ? 'Included ' : 'Left out ') + p.by + '’s ' + p.kind.toLowerCase() + ' in ' + p.std);
+    if (v === 'in') UI.toast('Included. Rephrase it in the text.');
+    markEdited(p.std); saveNow(); renderPanel();
   }
 
   /* ---------- Side panel ---------- */
-  var pan = 'doc', draftCmt = null, cellSel = null, histAll = false, authorship = Store.get('stmtAuthorship', false);
+  var pan = 'pick', draftCmt = null, cellSel = null, histAll = false, authorship = Store.get('stmtAuthorship', false);
   function inSec(el) { return secOf(el) === cur; }
   function changes() { var b = bodyOf(cur); return b ? Array.prototype.slice.call(b.querySelectorAll('ins.tc, del.tc')) : []; }
   function fieldsIn(code) {
@@ -428,8 +529,8 @@
     return out;
   }
   function openComments(code) { return comments.filter(function (c) { return c.sec === code && !c.res; }); }
-  /* Authors and their colours (Authorship view). Circolis AI drafts keep the AI violet. */
-  var AUTH = { 'Sarah Collins': '#1f8a70', 'Tom Reid': '#b0479a', 'Priya Shah': '#3b6fc4', 'Leah Grant': '#d9822b', 'Daniel Moore': '#6b7280', 'Circolis': '#7c5cd6' };
+  /* Authors and their colours (Authorship view). Circolis = text generated from approved data. */
+  var AUTH = { 'Sarah Collins': '#1f8a70', 'Tom Reid': '#b0479a', 'Priya Shah': '#3b6fc4', 'Leah Grant': '#d9822b', 'Daniel Moore': '#6b7280', 'Circolis': '#8a9099' };
   function sw(name) { return '<span class="au"><span class="swatch" style="background:' + (AUTH[name] || '#8a9099') + '"></span>' + esc(name) + '</span>'; }
   function ownerOf(dr) { var code = /^(BP|GOV|SBM|IRO)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; var s = D.STDS.filter(function (x) { return x.code === code; })[0]; return s ? s.owner : ''; }
   function fstatus(f) { return f.st === 'chg' ? '<span class="badge warn">Source changed · review</span>' : f.st === 'pend' ? '<span class="badge warn">Not approved yet</span>' : '<span class="badge ok">Approved</span>'; }
@@ -440,16 +541,18 @@
     var chs = changes(), lks = fieldsIn(cur), cms = comments.filter(function (c) { return c.sec === cur; });
     document.getElementById('n-cmt').textContent = cms.filter(function (c) { return !c.res; }).length;
     document.getElementById('n-chg').textContent = chs.length;
+    var undP = chapPicks().filter(function (p) { return !picks()[p.id]; }).length; document.getElementById('n-pick').textContent = undP;
     var head = '<div class="scope">Chapter: <strong>' + (cur === 'ESRS 2' ? 'ESRS 2' : cur) + ' · ' + (TITLE[cur] || '') + '</strong></div>';
     var h = '';
-    if (pan === 'doc') {
+    if (pan === 'pick') { head = ''; h = pickPanel(); }
+    else if (pan === 'doc') {
       head = '';
       var months = {}, order = [];
       history.forEach(function (x, i) { var m = x.at.split(' ').slice(1, 3).join(' '); if (!months[m]) { months[m] = []; order.push(m); } months[m].push(i); });
       var shown = 0, LIMIT = histAll ? 1e9 : 6;
-      h = '<div class="row between"><h3 style="font-size:14px">History</h3><span class="row" style="gap:6px"><button class="btn sm" type="button" data-milestone>' + icon('flag', 'sm') + 'Create milestone</button><button class="btn sm ghost" type="button" title="Download the change log" aria-label="Download the change log" data-toast="Change log exported: every change with its author and time (prototype)." data-icon="download"></button></span></div>' +
+      h = '<div class="row between"><h3 style="font-size:14px">History</h3><span class="row" style="gap:6px">' + (prep() ? '<button class="btn sm" type="button" data-milestone>' + icon('flag', 'sm') + 'Milestone</button>' : '') + '<button class="btn sm ghost" type="button" title="Download the change log" aria-label="Download the change log" data-toast="Change log exported: every change with its author and time (prototype)." data-icon="download"></button></span></div>' +
         '<label class="switch" style="justify-self:end;font-size:12.5px">Authorship <input type="checkbox" id="authorship"' + (authorship ? ' checked' : '') + '></label>' +
-        (authorship ? '<div class="au-legend">' + Object.keys(AUTH).filter(function (n) { return n !== 'Daniel Moore'; }).map(function (n) { return sw(n === 'Circolis' ? 'Circolis' : n); }).join('') + '</div><p class="muted" style="font-size:12px">Text is underlined in the colour of the person who last wrote it; tracked changes are tinted in their author’s colour. Circolis marks AI drafts.</p>' : '') +
+        (authorship ? '<div class="au-legend">' + Object.keys(AUTH).filter(function (n) { return n !== 'Daniel Moore'; }).map(function (n) { return sw(n === 'Circolis' ? 'Circolis' : n); }).join('') + '</div><p class="muted" style="font-size:12px">Text is underlined in the colour of the person who last wrote it; tracked changes are tinted in their author’s colour. Circolis marks text generated from data.</p>' : '') +
         order.map(function (m) {
           var items = months[m].filter(function () { return shown++ < LIMIT; });
           if (!items.length) return '';
@@ -478,7 +581,7 @@
           var m = document.querySelector('mark.cmt[data-c="' + c.id + '"]');
           return '<div class="thr' + (c.res ? ' res' : '') + '" data-thr="' + c.id + '"><div class="q">' + esc(m ? m.textContent : 'Text removed') + '</div><div>' + sw(c.by) + ' <span class="when">' + c.at + '</span></div><div>' + esc(c.text) + '</div>' +
             c.replies.map(function (r) { return '<div class="rep">' + sw(r.by) + ' <span class="when">' + r.at + '</span><div>' + esc(r.text) + '</div></div>'; }).join('') +
-            (c.res ? '<span class="badge ok">Resolved</span>' : '<label class="sr" for="rep-' + c.id + '">Reply</label><input class="input" id="rep-' + c.id + '" placeholder="Reply"><div class="row"><button class="btn sm" type="button" data-cmt-reply="' + c.id + '">Reply</button><button class="btn sm" type="button" data-cmt-res="' + c.id + '">' + icon('check', 'sm') + 'Resolve</button></div>') + '</div>';
+            (c.res ? '<span class="badge ok">Resolved</span>' : (prep() || UI.hasRole('Ap') ? '<label class="sr" for="rep-' + c.id + '">Reply</label><input class="input" id="rep-' + c.id + '" placeholder="Reply"><div class="row"><button class="btn sm" type="button" data-cmt-reply="' + c.id + '">Reply</button>' + (prep() ? '<button class="btn sm" type="button" data-cmt-res="' + c.id + '">' + icon('check', 'sm') + 'Resolve</button>' : '') + '</div>' : '')) + '</div>';
         }).join('') : (draftCmt ? '' : '<p class="muted" style="font-size:12.5px">No comments in this chapter. Select text and choose Comment.</p>'));
     } else {
       h = chs.length ? '<div class="row"><button class="btn sm" type="button" data-ch-all="acc">Accept all</button><button class="btn sm" type="button" data-ch-all="rej">Reject all</button></div>' + chs.map(function (c, i) {
@@ -495,14 +598,11 @@
   }
   var panTimer;
   function refreshSoon() { clearTimeout(panTimer); panTimer = setTimeout(renderPanel, 250); }
-  function refreshChrome() {
-    document.querySelectorAll('[data-meta]').forEach(function (m) { m.innerHTML = meta(m.getAttribute('data-meta')); });
-    var o = document.getElementById('ed-out'); if (o) o.innerHTML = outline();
-  }
+  function refreshChrome() { var o = document.getElementById('ed-rail'); if (o) o.innerHTML = rail(); }
   function setCur(code, scroll) {
     if (!code) return;
     var changed = code !== cur; cur = code;
-    if (changed) { draftCmt = null; var o = document.getElementById('ed-out'); if (o) o.innerHTML = outline(); renderPanel(); }
+    if (changed) { draftCmt = null; renderPanel(); }
     if (scroll) { var s = document.getElementById('sec-' + slug(code)); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
@@ -632,21 +732,11 @@
     var blk = blockOf(s.anchorNode), st = document.getElementById('tb-style');
     if (blk && st) st.value = blk.tagName === 'H3' ? 'h3' : blk.tagName === 'H4' ? 'h4' : 'p';
   });
-  var mouseDown = false, lockLater = false;
-  document.addEventListener('mousedown', function () { mouseDown = true; }, true);
-  document.addEventListener('mouseup', function () { mouseDown = false; if (lockLater) { lockLater = false; setTimeout(refreshChrome, 0); } }, true);
-  document.addEventListener('focusin', function (e) {
-    var b = e.target.closest && e.target.closest('.sec-body'); if (!b || b.getAttribute('contenteditable') !== 'true') return;
-    var code = b.getAttribute('data-body');
-    if (myLock === code) return;
-    myLock = code; UI.log('Report', 'Took the editing lock on ' + code, 'Others see it read-only');
-    // Redraw the header after the click finishes, so the text under the pointer does not move mid-click.
-    if (mouseDown) lockLater = true; else refreshChrome();
-  });
+
   function useRange() {
     if (!saved) { UI.toast('Click into the text first.'); return null; }
     var code = secOf(saved.startContainer);
-    if (!code || !editable(code)) { UI.toast(code && status[code] === 'approved' ? 'This chapter is approved and locked. Editing is blocked.' : 'This chapter is read-only for you right now.'); return null; }
+    if (!code || !editable(code)) { UI.toast(readOnlyWhy(chapOf(code) || chap) || 'Read-only.'); return null; }
     var b = bodyOf(code); b.focus({ preventScroll: true });
     var s = getSelection(); s.removeAllRanges(); s.addRange(saved);
     return { code: code, range: saved };
@@ -700,57 +790,42 @@
     scheduleSave();
   }
 
-  /* ---------- Submit, approve, export ---------- */
-  function issues(code) {
-    var b = bodyOf(code), out = { block: [], warn: [] };
-    if (b.querySelector('.ai-para')) out.block.push('An AI draft has not been reviewed. Accept or edit it first.');
-    fieldsIn(code).forEach(function (id) {
-      var f = FIELDS[id];
-      if (f.st === 'pend') out.warn.push(f.label + ' (' + f.dr + ') is not approved yet. Owner: Daniel Moore.');
-      if (f.st === 'chg') out.warn.push(f.label + ' changed in the source (' + f.v + ' → ' + f.nv + ').');
+  /* ---------- Submit, withdraw, approve, send back (chapter level), export ---------- */
+  function issues(key) {
+    var out = { block: [], warn: [] }, c = RF.chapter(key);
+    c.stds.forEach(function (code) {
+      var b = bodyOf(code); if (!b) return;
+      fieldsIn(code).forEach(function (id) {
+        var f = FIELDS[id];
+        if (f.st === 'pend') out.warn.push(code + ': ' + f.label + ' is not approved yet.');
+        if (f.st === 'chg') out.warn.push(code + ': ' + f.label + ' changed in the source (' + f.v + ' → ' + f.nv + ').');
+      });
+      var oc = openComments(code).length; if (oc) out.warn.push(code + ': ' + oc + ' open comment' + (oc > 1 ? 's' : '') + '.');
+      var tc = b.querySelectorAll('ins.tc, del.tc').length; if (tc) out.warn.push(code + ': ' + tc + ' tracked change' + (tc > 1 ? 's' : '') + ' not accepted or rejected.');
     });
-    var oc = openComments(code).length; if (oc) out.warn.push(oc + ' open comment' + (oc > 1 ? 's' : '') + '.');
-    var tc = b.querySelectorAll('ins.tc, del.tc').length; if (tc) out.warn.push(tc + ' tracked change' + (tc > 1 ? 's' : '') + ' not yet accepted or rejected.');
+    var und = chapPicks().filter(function (p) { return !picks()[p.id]; }).length;
+    if (und) out.warn.push(und + ' contributor text' + (und > 1 ? 's' : '') + ' not decided; ' + (und > 1 ? 'they stay' : 'it stays') + ' out.');
     return out;
   }
-  function doSubmit(code) {
-    saveNow(); status[code] = 'review'; Store.set('secStatus', status);
-    if (myLock === code) myLock = null;
-    UI.log('Report', 'Submitted the ' + code + ' chapter for review', 'Approver: ' + APPROVER + ' (CFO)');
-    addHistory('Submitted ' + code + ' for review');
-    rerender(); UI.toast(code + ' sent to ' + APPROVER + ' for review.');
+  function doSubmit() {
+    saveNow(); RF.submit(chap);
+    addHistory('Submitted ' + RF.chapter(chap).name + ' to ' + RF.approverOf(chap));
+    flashChap = true; rerender(); UI.toast(RF.chapter(chap).name + ' sent to ' + RF.approverOf(chap) + '.');
   }
-  function submit(code) {
-    var is = issues(code);
-    if (!is.block.length && !is.warn.length) { doSubmit(code); return; }
+  function submit() {
+    if (!RF.maySubmit(chap)) return;
+    var is = issues(chap);
+    if (!is.warn.length) { doSubmit(); return; }
     UI.openModal({
-      eyebrow: 'Submit for review · ' + code, title: is.block.length ? 'This chapter cannot be submitted yet' : 'Submit with these open points?',
-      body: '<div class="list">' + is.block.map(function (x) { return '<div class="list-item"><span class="ic-box bad">' + icon('x') + '</span><div class="grow">' + esc(x) + '</div></div>'; }).join('') +
-        is.warn.map(function (x) { return '<div class="list-item"><span class="ic-box warn">' + icon('alert') + '</span><div class="grow">' + esc(x) + '</div></div>'; }).join('') + '</div>',
-      foot: '<button class="btn" type="button" data-close>Cancel</button>' + (is.block.length ? '' : '<button class="btn primary" type="button" data-submit-ok="' + code + '">Submit anyway</button>')
+      eyebrow: 'Submit · ' + RF.chapter(chap).name, title: 'Submit with these open points?', sub: RF.approverOf(chap) + ' is notified.',
+      body: '<div class="list">' + is.warn.map(function (x) { return '<div class="list-item"><span class="ic-box warn">' + icon('alert', 'sm') + '</span><div class="grow">' + esc(x) + '</div></div>'; }).join('') + '</div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-submit-ok>Submit anyway</button>'
     });
   }
   function rerender() { collect(); render(); }
   function exportDocx() {
-    collect();
-    var appr = CODES.filter(function (c) { return status[c] === 'approved'; }).length;
-    var pend = CODES.reduce(function (a, c) { return a + fieldsIn(c).filter(function (id) { return FIELDS[id].st; }).length; }, 0);
-    var tcs = document.querySelectorAll('.ed-page ins.tc, .ed-page del.tc').length;
-    var oc = comments.filter(function (c) { return !c.res; }).length;
-    var checks = [
-      [appr === CODES.length, 'Chapters approved and locked', appr + ' of ' + CODES.length],
-      [!pend, 'Every linked figure approved and current', pend ? pend + ' to resolve' : 'All current'],
-      [!tcs, 'Tracked changes resolved', tcs ? tcs + ' open' : 'None open'],
-      [!oc, 'Comments resolved', oc ? oc + ' open' : 'None open'],
-      [true, 'Approved brand template', 'Kestrel 2028 · v2']
-    ];
-    var ok = checks.every(function (c) { return c[0]; });
-    UI.openModal({
-      eyebrow: 'Download · sustainability statement FY2028', title: ok ? 'Ready to release' : 'Release is blocked until every check passes',
-      body: '<div class="list">' + checks.map(function (c) { return '<div class="list-item"><span class="ic-box ' + (c[0] ? 'ok' : 'warn') + '">' + icon(c[0] ? 'check' : 'alert') + '</span><div class="grow"><strong>' + c[1] + '</strong><p>' + c[2] + '</p></div></div>'; }).join('') + '</div>' +
-        '<p class="muted" style="font-size:12.5px">The .docx uses the approved brand template. The change history comes as a separate log.</p>',
-      foot: '<button class="btn" type="button" data-close>Close</button>' + (ok ? '<button class="btn primary" type="button" data-export="final">Download .docx</button>' : '<button class="btn" type="button" data-export="review">Download a review copy (marked Draft)</button>')
-    });
+    if (!RF.mayExport()) { UI.toast('Export opens after the final approver freezes the report.'); return; }
+    location.href = 'report.html#export';
   }
 
   /* ---------- Clicks ---------- */
@@ -794,25 +869,6 @@
     }
     if (e.target.closest('[data-hist-more]')) { histAll = !histAll; renderPanel(); return; }
     if ((t = e.target.closest('[data-open-links]'))) { setCur(t.getAttribute('data-open-links')); selectCell('hc'); document.querySelector('.ed-side').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
-    if ((t = e.target.closest('[data-ai-acc],[data-ai-drop]')) && !editable(t.getAttribute('data-ai-acc') || t.getAttribute('data-ai-drop'))) {
-      UI.toast('This chapter is read-only for you right now.'); return;
-    }
-    if ((t = e.target.closest('[data-ai-acc]'))) {
-      var code = t.getAttribute('data-ai-acc'), p = t.closest('.ai-para');
-      snapshot(code, true); p.querySelector('.ai-bar').remove(); unwrap(p);
-      var acc = Store.get('secAccepted', {}); acc[code] = true; Store.set('secAccepted', acc);
-      UI.log('Report', 'Reviewed and accepted the ' + code + ' text', 'Started from an AI draft');
-      addHistory('Accepted the AI draft in ' + code); saveNow(); renderPanel(); refreshChrome(code);
-      UI.toast('Accepted. Your name is recorded as the reviewer.');
-      return;
-    }
-    if ((t = e.target.closest('[data-ai-drop]'))) {
-      var dc = t.getAttribute('data-ai-drop'), dp2 = t.closest('.ai-para');
-      snapshot(dc, true); dp2.outerHTML = '<p>Write the text for this disclosure here.</p>';
-      var acc2 = Store.get('secAccepted', {}); acc2[dc] = true; Store.set('secAccepted', acc2);
-      UI.log('Report', 'Discarded the AI draft in ' + dc, 'To be written by hand'); addHistory('Discarded the AI draft in ' + dc); saveNow(); renderPanel();
-      return;
-    }
     if ((t = e.target.closest('[data-ch-acc],[data-ch-rej]'))) {
       var acc3 = t.hasAttribute('data-ch-acc'), el = document.querySelector('[data-chid="' + (t.getAttribute('data-ch-acc') || t.getAttribute('data-ch-rej')) + '"]');
       if (!el) return;
@@ -870,41 +926,44 @@
       rerender(); UI.toast('Figure updated. The review flag is cleared.');
       return;
     }
-    if ((t = e.target.closest('[data-submit]'))) { saveNow(); submit(t.getAttribute('data-submit')); return; }
-    if ((t = e.target.closest('[data-submit-ok]'))) { UI.closeLayer(); doSubmit(t.getAttribute('data-submit-ok')); return; }
-    if ((t = e.target.closest('[data-back]'))) { var bc = t.getAttribute('data-back'); delete status[bc]; Store.set('secStatus', status); UI.log('Report', 'Returned ' + bc + ' to draft', ''); addHistory('Returned ' + bc + ' to draft'); rerender(); return; }
-    if ((t = e.target.closest('[data-approve]'))) {
-      var ac = t.getAttribute('data-approve');
-      UI.openModal({
-        eyebrow: 'Approval · demo as ' + APPROVER + ', CFO', title: 'Approve and lock ' + ac + '?',
-        body: '<p>Approving locks the chapter. Nobody can edit it until the approver reopens it, and the approval is recorded with your name and the time.</p>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-approve-ok="' + ac + '">Approve and lock</button>'
-      });
+    if (e.target.closest('[data-ch-submit]')) { saveNow(); submit(); return; }
+    if (e.target.closest('[data-submit-ok]')) { UI.closeLayer(); doSubmit(); return; }
+    if (e.target.closest('[data-ch-withdraw]')) {
+      if (!RF.mayWithdraw(chap)) return;
+      RF.withdraw(chap); addHistory('Withdrew ' + RF.chapter(chap).name); flashChap = true; rerender(); UI.toast('Withdrawn. You can edit it again.'); return;
+    }
+    if (e.target.closest('[data-ch-approve]')) {
+      UI.openModal({ eyebrow: 'Approve chapter', title: 'Approve ' + RF.chapter(chap).name + '?', sub: 'The chapter locks. ' + RF.preparer() + ' is notified.',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ch-approve-ok>' + icon('check', 'sm') + 'Approve</button>' });
       return;
     }
-    if ((t = e.target.closest('[data-approve-ok]'))) {
-      var ao = t.getAttribute('data-approve-ok'); UI.closeLayer();
-      status[ao] = 'approved'; Store.set('secStatus', status);
-      UI.log('Report', 'Approved and locked the ' + ao + ' chapter', 'Statement editor', APPROVER + ' (CFO)');
-      history.unshift({ at: now(), who: APPROVER, what: 'Approved and locked ' + ao }); Store.set('stmtHistory', history);
-      rerender(); UI.toast(ao + ' approved and locked.');
+    if (e.target.closest('[data-ch-approve-ok]')) {
+      UI.closeLayer(); if (!RF.mayDecide(chap)) return;
+      RF.approve(chap); history.unshift({ at: now(), who: ME, what: 'Approved ' + RF.chapter(chap).name }); Store.set('stmtHistory', history.slice(0, 60));
+      flashChap = true; rerender(); UI.toast(RF.chapter(chap).name + ' approved.'); return;
+    }
+    if (e.target.closest('[data-ch-back]')) {
+      UI.openModal({ eyebrow: 'Send back · ' + RF.chapter(chap).name, title: 'What needs to change?',
+        body: '<label class="label" for="sb-text">Comment (required)</label><textarea class="input" id="sb-text" rows="3" data-autofocus placeholder="For ' + esc(RF.preparer()) + '"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ch-back-ok>Send back</button>' });
       return;
     }
-    if ((t = e.target.closest('[data-release]'))) { var rc = t.getAttribute('data-release'); myLock = null; var bb = bodyOf(rc); if (bb) bb.blur(); refreshChrome(rc); UI.toast('Lock released. Others can edit ' + rc + ' now.'); return; }
-    if (e.target.closest('[data-ask-release]')) {
-      UI.toast('Request sent to Leah Grant.');
-      setTimeout(function () { leahHolds = false; Store.set('stmtS4Released', true); UI.log('Report', 'Leah Grant released the S4 chapter', '', 'Leah Grant'); rerender(); UI.toast('Leah Grant released S4. You can edit it now.'); }, 1200);
-      return;
+    if (e.target.closest('[data-ch-back-ok]')) {
+      var sb = (document.getElementById('sb-text').value || '').trim(); if (!sb) { UI.toast('Add a comment first.'); return; }
+      UI.closeLayer(); if (!RF.mayDecide(chap)) return;
+      RF.sendBack(chap, sb); history.unshift({ at: now(), who: ME, what: 'Sent ' + RF.chapter(chap).name + ' back' }); Store.set('stmtHistory', history.slice(0, 60));
+      flashChap = true; rerender(); UI.toast('Sent back to ' + RF.preparer() + '.'); return;
     }
+    if ((t = e.target.closest('[data-chap]'))) {
+      var nk = t.getAttribute('data-chap'); if (nk === chap) return;
+      collect(); saveNow(); chap = nk; cur = RF.chapter(chap).stds[0]; cellSel = null; draftCmt = null;
+      if (history.replaceState) history.replaceState(null, '', '#' + encodeURIComponent(chap));
+      render(); var pg = document.getElementById('ed-page'); if (pg) { pg.classList.add('rise'); } window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    if ((t = e.target.closest('[data-pick-set]'))) { var pv = t.getAttribute('data-pick-set').split('|'); setPick(pv[0], pv[1]); return; }
     if (e.target.closest('#export')) { exportDocx(); return; }
-    if ((t = e.target.closest('[data-export]'))) {
-      var fin = t.getAttribute('data-export') === 'final'; UI.closeLayer();
-      UI.log('Report', fin ? 'Downloaded the statement (.docx) for release' : 'Downloaded a review copy (.docx, marked Draft)', 'Kestrel brand template 2028 v2 · change log attached');
-      UI.toast(fin ? 'Kestrel_Statement_FY2028.docx prepared with the change log (prototype).' : 'Review copy prepared, marked Draft (prototype).');
-      return;
-    }
     var lockedBody = e.target.closest('.sec-body[contenteditable="false"]');
-    if (lockedBody) { var lc = lockedBody.getAttribute('data-body'); setCur(lc); UI.toast(status[lc] === 'approved' ? 'This chapter is approved and locked. Editing is blocked.' : 'Leah Grant is editing this chapter. Ask her to release it.'); }
+    if (lockedBody) { var lc = lockedBody.getAttribute('data-body'); setCur(lc); if (prep()) UI.toast(readOnlyWhy(chap) || 'Read-only.'); }
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'track') { Store.set('stmtTrack', e.target.checked); UI.log('Report', 'Turned track changes ' + (e.target.checked ? 'on' : 'off'), 'Statement editor'); UI.toast('Track changes ' + (e.target.checked ? 'on: every insertion and deletion is recorded.' : 'off.')); renderPanel(); }
@@ -936,7 +995,8 @@
     else if (a === 'preview') location.href = 'report-preview.html';
     else if (a === 'cell') { pan = 'cell'; renderPanel(); }
     else if (a === 'acceptall') { pan = 'chg'; renderPanel(); var all = document.querySelector('[data-ch-all="acc"]'); if (all) all.click(); else UI.toast('No tracked changes in this chapter.'); }
-    else if (a === 'submit') { var s = document.querySelector('[data-submit="' + cur + '"]'); if (s) s.click(); else UI.toast('This chapter is already ' + (status[cur] === 'approved' ? 'approved' : 'in review') + '.'); }
+    else if (a === 'picks') { pan = 'pick'; renderPanel(); }
+    else if (a === 'submit') { if (RF.maySubmit(chap)) submit(); else UI.toast(readOnlyWhy(chap) || 'Nothing to submit.'); }
   }
   function selectCell(id) {
     cellSel = id; pan = 'cell';

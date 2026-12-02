@@ -10,12 +10,40 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/styles.css">
 <style>
+  /* One page at a time: page rail left, page right (no long scroll) */
+  .pv { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .pv-rail { display: grid; gap: 8px; position: sticky; top: 72px; }
+  .pv-th { display: grid; gap: 6px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; padding: 6px; border-radius: 12px; cursor: pointer; text-align: left; transition: background .15s; }
+  .pv-th:hover { background: var(--surface-2); }
+  .pv-th[aria-selected="true"] { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+  .pv-th .mini { height: 74px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 2px 6px rgba(40, 34, 20, .06); overflow: hidden; display: grid; align-content: start; gap: 4px; padding: 8px; }
+  .pv-th .mini i { display: block; height: 3px; border-radius: 2px; background: #dfe3e0; }
+  .pv-th .mini i.a { width: 50%; height: 5px; background: var(--rs-a); }
+  .pv-th .mini.cov { background: var(--rs-a); }
+  .pv-th .mini.cov i { background: rgba(255, 255, 255, .5); } .pv-th .mini.cov i.a { background: var(--rs-b); }
+  .pv-stage { display: grid; gap: 12px; justify-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); padding: 24px 16px; min-width: 0; }
+  .pv-nav { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 12.5px; color: var(--muted); }
+  .pv-page { width: 100%; max-width: 760px; }
+  .pv-page.turn { animation: rise .45s var(--ease) both; }
+  .pv-page .rcov { font-size: 14px; box-shadow: var(--shadow); max-width: 520px; margin: 0 auto; }
+  /* The statement style (Step 5 · Template) */
+  .paper.st h2, .paper.st h3 { font-family: var(--rs-hf); }
+  .paper.st .kicker { color: var(--rs-a); }
+  .paper.st th { border-bottom-color: var(--rs-a); }
+  .paper.st tr.tot td { border-top-color: var(--rs-a); }
+  .paper.st .pull div { border-top-color: var(--rs-a); }
+  .paper.st .chart .bar-b { fill: var(--rs-a); }
+  .paper.st .trace-link { color: #14201a; border-bottom-color: var(--rs-a); }
+  .paper.st .dp { color: var(--rs-a); }
   .paper h2 { font-size: 26px; line-height: 1.2; }
   .paper h3 { font-size: 17px; }
   .toc { display: grid; gap: 8px; font-family: var(--font); font-size: 14px; }
   .toc div { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9cfca; padding-bottom: 6px; }
-  .paper .trace-link { color: #14201a; border-bottom-color: #1f4a2f; }
-  .draft-mark { font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #9a5b00; text-transform: uppercase; }
+  .mark { font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .1em; color: #9a5b00; text-transform: uppercase; }
+  .mark.fz { color: var(--ice); }
+  .rcov .stamp { font-size: .6em; color: #fff; border-color: rgba(255, 255, 255, .85); }
+  .rcov:not(.c-solid) .stamp { color: var(--ice); border-color: currentColor; }
+  @media (max-width: 900px) { .pv { grid-template-columns: minmax(0, 1fr); } .pv-rail { position: static; grid-auto-flow: column; grid-auto-columns: 120px; overflow-x: auto; } .pv-page .rcov { font-size: 11px; } }
 </style>
 </head>
 <body data-page="report-preview">
@@ -28,122 +56,181 @@
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Step 5 of 5 · Draft output</div>
+          <div class="eyebrow">Step 5 of 5 · <span id="pv-state">Draft</span></div>
           <h1>Report preview</h1>
-          <p class="sub">The sustainability statement as it will be exported. Layout follows Kestrel’s approved brand template; every figure still links back to its source, and tagged datapoints are marked.</p>
+          <p class="sub">The statement as it will be exported, in the style chosen in Step 5. Figures link back to their source.</p>
           <div data-reqs="FR-017,FR-016,FR-015,FR-007"></div>
-          <p class="muted" style="font-size:12.5px" data-optional="EXT-08">The AI board summary is optional.</p>
         </div>
-        <div class="row">
-          <button class="btn ai" type="button" id="board-sum" data-icon="spark">Summarise for the board</button>
-          <a class="btn" href="report.html#exports" data-icon="download" title="Exports run the built-in checks first">Export .docx</a>
-          <a class="btn primary" href="report-editor.html#E1" id="edit-text" data-icon="edit">Edit text</a>
-        </div>
+        <div class="row" id="pv-acts"></div>
       </div>
 
-      <div class="paper-wrap">
-        <article class="paper cover">
-          <div class="kicker">Sustainability statement 2028</div>
-          <div class="stack">
-            <h2 data-t="name"></h2>
-            <p>Group sustainability report for the year ended 31 December 2028, prepared under Article 40a of the Corporate Sustainability Reporting Directive.</p>
-          </div>
-          <p>Draft for board review · version 0.4 · generated by Circolis on 18 Feb 2029</p>
-        </article>
-
-        <article class="paper">
-          <div class="row between"><div class="kicker">Contents</div><span class="draft-mark">Draft</span></div>
-          <div class="toc">
-            <div><span>1 About this report</span><span>3</span></div>
-            <div><span>2 Governance and strategy</span><span>4</span></div>
-            <div><span>3 Double materiality assessment</span><span>7</span></div>
-            <div><span>4 Climate change</span><span>10</span></div>
-            <div><span>5 Our people</span><span>16</span></div>
-            <div><span>6 Our customers</span><span>21</span></div>
-            <div><span>7 Business conduct</span><span>24</span></div>
-            <div><span>Annex: datapoint index and assurance statement</span><span>27</span></div>
-          </div>
-          <div class="kicker" style="margin-top:12px">2028 at a glance</div>
-          <div class="pull">
-            <div><strong>170,682</strong><span>tCO₂e total emissions, market-based (−5.7%)</span></div>
-            <div><strong>−30.6%</strong><span>Scope 2 emissions, market-based</span></div>
-            <div><strong>62%</strong><span>of energy from renewable sources</span></div>
-            <div><strong>4,812</strong><span>employees across the group</span></div>
-            <div><strong>24.1%</strong><span>mean gender pay gap (2027: 25.3%)</span></div>
-            <div><strong>41,300</strong><span>small businesses in protection-gap products</span></div>
-          </div>
-        </article>
-
-        <article class="paper">
-          <div class="row between"><div class="kicker">4 · Climate change · ESRS E1</div><span class="draft-mark">Draft</span></div>
-          <h2>Cutting our own footprint while the bigger impact sits in what we insure and invest in</h2>
-          <p>In 2028 our gross Scope 1 emissions fell 9.5% to 412 tCO₂e, because of lower gas use across the UK office estate and a smaller company car fleet. Market-based Scope 2 emissions fell 30.6% to 418 tCO₂e after our London headquarters moved to a renewable electricity tariff in March 2028. <span class="dp">E1-6</span></p>
-          <h3>Operational emissions since our 2026 base year</h3>
-          <svg class="chart" viewBox="0 0 520 230" role="img" aria-label="Operational emissions: 2026 26,480; 2027 24,157; 2028 22,382 tCO2e">
-            <line class="grid-line" x1="60" y1="180" x2="500" y2="180"/>
-            <line class="grid-line" x1="60" y1="126.7" x2="500" y2="126.7"/>
-            <line class="grid-line" x1="60" y1="73.3" x2="500" y2="73.3"/>
-            <line class="grid-line" x1="60" y1="20" x2="500" y2="20"/>
-            <text x="52" y="184" text-anchor="end">0</text>
-            <text x="52" y="130.7" text-anchor="end">10,000</text>
-            <text x="52" y="77.3" text-anchor="end">20,000</text>
-            <text x="52" y="24" text-anchor="end">30,000</text>
-            <rect class="bar-a" x="100" y="38.8" width="80" height="141.2"/>
-            <rect class="bar-a" x="240" y="51.2" width="80" height="128.8"/>
-            <rect class="bar-b" x="380" y="60.6" width="80" height="119.4"/>
-            <text class="val" x="140" y="32" text-anchor="middle">26,480</text>
-            <text class="val" x="280" y="44.4" text-anchor="middle">24,157</text>
-            <text class="val" x="420" y="53.8" text-anchor="middle">22,382</text>
-            <text x="140" y="200" text-anchor="middle">2026 (base)</text>
-            <text x="280" y="200" text-anchor="middle">2027</text>
-            <text x="420" y="200" text-anchor="middle">2028</text>
-            <text x="280" y="222" text-anchor="middle">tCO₂e · Scope 1, Scope 2 market-based and Scope 3 categories 1–7</text>
-          </svg>
-          <h3>Gross greenhouse gas emissions <span class="dp">E1-6</span></h3>
-          <table>
-            <thead><tr><th>tCO₂e</th><th class="r">2028</th><th class="r">2027</th><th class="r">Change</th></tr></thead>
-            <tbody>
-              <tr><td>Scope 1</td><td class="r"><button class="trace-link" type="button" data-trace="s1">412</button></td><td class="r">455</td><td class="r">−9.5%</td></tr>
-              <tr><td>Scope 2, location-based</td><td class="r"><button class="trace-link" type="button" data-trace="s2l">1,236</button></td><td class="r">1,301</td><td class="r">−5.0%</td></tr>
-              <tr><td>Scope 2, market-based</td><td class="r"><button class="trace-link" type="button" data-trace="s2m">418</button></td><td class="r">602</td><td class="r">−30.6%</td></tr>
-              <tr><td>Scope 3, categories 1–7</td><td class="r">21,552</td><td class="r">23,100</td><td class="r">−6.7%</td></tr>
-              <tr><td>Scope 3, category 15 investments (estimate)</td><td class="r">148,300</td><td class="r">156,900</td><td class="r">−5.5%</td></tr>
-              <tr class="tot"><td>Total, market-based</td><td class="r"><button class="trace-link" type="button" data-trace="total">170,682</button></td><td class="r">181,057</td><td class="r">−5.7%</td></tr>
-            </tbody>
-          </table>
-          <p class="note">Calculated with the GHG Protocol Corporate Standard under financial control. Factors: DESNZ conversion factors; IPCC AR5 global warming potentials; PCAF for investments (weighted data-quality score 3.6). Iberia fleet fuel for Q4 is estimated from Q1 to Q3. Figures in this prototype are dummy data.</p>
-        </article>
-
-        <article class="paper">
-          <div class="row between"><div class="kicker">About this report · Assurance</div><span class="draft-mark">Draft</span></div>
-          <p>This statement covers Kestrel Insurance Group Ltd and its five subsidiaries for the year ended 31 December 2028, consolidated on a financial control basis. It is published in the EU by Kestrel Europe DAC under Article 40a. Disclosures S1-10, S1-11, S1-12 and S1-14 are omitted this year, and S4-1 to S4-4 are partly omitted, under the transition reliefs available to non-EU groups.</p>
-          <p class="note">Limited assurance statement from the independent assurance provider will be inserted here after review (planned 31 May 2029).</p>
-        </article>
-      </div>
+      <div id="pv-root"></div>
 
       <nav id="page-foot" aria-label="Previous and next step"></nav>
     </main>
   </div>
 </div>
+
+<template id="pages">
+  <article class="paper st" data-pg="contents">
+    <div class="row between"><div class="kicker">Contents</div><span class="mark" data-mark></span></div>
+    <div class="toc">
+      <div><span>1 About this report</span><span>3</span></div>
+      <div><span>2 Governance and strategy</span><span>4</span></div>
+      <div><span>3 Double materiality assessment</span><span>7</span></div>
+      <div><span>4 Climate change</span><span>10</span></div>
+      <div><span>5 Our people</span><span>16</span></div>
+      <div><span>6 Our customers</span><span>21</span></div>
+      <div><span>7 Business conduct</span><span>24</span></div>
+      <div><span>Annex: datapoint index and assurance statement</span><span>27</span></div>
+    </div>
+    <div class="kicker" style="margin-top:12px">2028 at a glance</div>
+    <div class="pull">
+      <div><strong>170,682</strong><span>tCO₂e total emissions, market-based (−5.7%)</span></div>
+      <div><strong>−30.6%</strong><span>Scope 2 emissions, market-based</span></div>
+      <div><strong>62%</strong><span>of energy from renewable sources</span></div>
+      <div><strong>4,812</strong><span>employees across the group</span></div>
+      <div><strong>24.1%</strong><span>mean gender pay gap (2027: 25.3%)</span></div>
+      <div><strong>41,300</strong><span>small businesses in protection-gap products</span></div>
+    </div>
+  </article>
+
+  <article class="paper st" data-pg="climate">
+    <div class="row between"><div class="kicker">4 · Climate change · ESRS E1</div><span class="mark" data-mark></span></div>
+    <h2>Cutting our own footprint while the bigger impact sits in what we insure and invest in</h2>
+    <p>In 2028 our gross Scope 1 emissions fell 9.5% to 412 tCO₂e, because of lower gas use across the UK office estate and a smaller company car fleet. Market-based Scope 2 emissions fell 30.6% to 418 tCO₂e after our London headquarters moved to a renewable electricity tariff in March 2028. <span class="dp">E1-6</span></p>
+    <h3>Operational emissions since our 2026 base year</h3>
+    <svg class="chart" viewBox="0 0 520 230" role="img" aria-label="Operational emissions: 2026 26,480; 2027 24,157; 2028 22,382 tCO2e">
+      <line class="grid-line" x1="60" y1="180" x2="500" y2="180"/>
+      <line class="grid-line" x1="60" y1="126.7" x2="500" y2="126.7"/>
+      <line class="grid-line" x1="60" y1="73.3" x2="500" y2="73.3"/>
+      <line class="grid-line" x1="60" y1="20" x2="500" y2="20"/>
+      <text x="52" y="184" text-anchor="end">0</text>
+      <text x="52" y="130.7" text-anchor="end">10,000</text>
+      <text x="52" y="77.3" text-anchor="end">20,000</text>
+      <text x="52" y="24" text-anchor="end">30,000</text>
+      <rect class="bar-a" x="100" y="38.8" width="80" height="141.2"/>
+      <rect class="bar-a" x="240" y="51.2" width="80" height="128.8"/>
+      <rect class="bar-b" x="380" y="60.6" width="80" height="119.4"/>
+      <text class="val" x="140" y="32" text-anchor="middle">26,480</text>
+      <text class="val" x="280" y="44.4" text-anchor="middle">24,157</text>
+      <text class="val" x="420" y="53.8" text-anchor="middle">22,382</text>
+      <text x="140" y="200" text-anchor="middle">2026 (base)</text>
+      <text x="280" y="200" text-anchor="middle">2027</text>
+      <text x="420" y="200" text-anchor="middle">2028</text>
+      <text x="280" y="222" text-anchor="middle">tCO₂e · Scope 1, Scope 2 market-based and Scope 3 categories 1–7</text>
+    </svg>
+    <h3>Gross greenhouse gas emissions <span class="dp">E1-6</span></h3>
+    <table>
+      <thead><tr><th>tCO₂e</th><th class="r">2028</th><th class="r">2027</th><th class="r">Change</th></tr></thead>
+      <tbody>
+        <tr><td>Scope 1</td><td class="r"><button class="trace-link" type="button" data-trace="s1">412</button></td><td class="r">455</td><td class="r">−9.5%</td></tr>
+        <tr><td>Scope 2, location-based</td><td class="r"><button class="trace-link" type="button" data-trace="s2l">1,236</button></td><td class="r">1,301</td><td class="r">−5.0%</td></tr>
+        <tr><td>Scope 2, market-based</td><td class="r"><button class="trace-link" type="button" data-trace="s2m">418</button></td><td class="r">602</td><td class="r">−30.6%</td></tr>
+        <tr><td>Scope 3, categories 1–7</td><td class="r">21,552</td><td class="r">23,100</td><td class="r">−6.7%</td></tr>
+        <tr><td>Scope 3, category 15 investments (estimate)</td><td class="r">148,300</td><td class="r">156,900</td><td class="r">−5.5%</td></tr>
+        <tr class="tot"><td>Total, market-based</td><td class="r"><button class="trace-link" type="button" data-trace="total">170,682</button></td><td class="r">181,057</td><td class="r">−5.7%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Calculated with the GHG Protocol Corporate Standard under financial control. Factors: DESNZ conversion factors; IPCC AR5 global warming potentials; PCAF for investments (weighted data-quality score 3.6). Iberia fleet fuel for Q4 is estimated from Q1 to Q3. Figures in this prototype are dummy data.</p>
+  </article>
+
+  <article class="paper st" data-pg="about">
+    <div class="row between"><div class="kicker">About this report · Assurance</div><span class="mark" data-mark></span></div>
+    <p>This statement covers Kestrel Insurance Group Ltd and its five subsidiaries for the year ended 31 December 2028, consolidated on a financial control basis. It is published in the EU by Kestrel Europe DAC under Article 40a. Disclosures S1-10, S1-11, S1-12 and S1-14 are omitted this year, and S4-1 to S4-4 are partly omitted, under the transition reliefs available to non-EU groups.</p>
+    <p class="note">Limited assurance statement from the independent assurance provider will be inserted here after review (planned 31 May 2029).</p>
+  </article>
+</template>
+
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/report-flow.js"></script>
 <script>
 (function () {
-  var UI = window.UI;
+  var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
+  /* The administrator may open the frozen report read-only (needs 'report-preview' in the Ad page list in app.js). */
+  (function () {
+    var g = document.getElementById('role-gate');
+    if (g && UI.hasRole('Ad') && !document.getElementById('gate')) {
+      g.remove(); document.body.classList.remove('gated');
+      Array.prototype.forEach.call(document.querySelectorAll('main.page > .ny-hide'), function (c) { c.classList.remove('ny-hide'); });
+    }
+  })();
+  if (document.body.classList.contains('gated') || (UI.isNew && UI.isNew())) return;
+
+  var root = document.getElementById('pv-root'), acts = document.getElementById('pv-acts');
+  var PAGES = [['cover', 'Cover'], ['contents', 'Contents'], ['climate', '4 Climate change'], ['about', 'About this report']];
+  var tpl = document.getElementById('pages').content;
+  var cur = 'cover';
+
+  function onlyAfterFreeze() { return UI.hasRole('As') && !UI.can('report.prepare') && !UI.hasRole('Ap'); }
+  function renderActs() {
+    var f = RF.frozen(), a = [];
+    if (UI.can('report.prepare') && !f) a.push('<a class="btn" href="report.html#tpl">' + icon('edit', 'sm') + 'Style</a><a class="btn primary" href="report-editor.html">' + icon('edit', 'sm') + 'Edit text</a>');
+    if (RF.mayExport()) a.push('<a class="btn primary" href="report.html#export">' + icon('download', 'sm') + 'Export</a>');
+    if (RF.mayQuery()) a.push('<button class="btn" type="button" id="pv-query">' + icon('chat', 'sm') + 'Raise a query</button>');
+    if (!UI.can('report.prepare')) a.push('<a class="btn" href="report.html#board">Chapters</a>');
+    acts.innerHTML = a.join('');
+    document.getElementById('pv-state').textContent = f ? 'Frozen ' + f.at + ' · read-only' : 'Draft ' + Store.get('reportVer', 1) + ' · ' + RF.counts().approved + ' of ' + RF.counts().total + ' chapters approved';
+  }
+  function pageHtml(k) {
+    var f = RF.frozen(), s = RF.style();
+    if (k === 'cover') {
+      return RF.coverHtml(s, { co: D.TENANT.name, letter: 'K', title: D.TENANT.name, sub: 'Group sustainability statement for the year ended 31 December 2028, prepared under Article 40a of the CSRD.',
+        foot: f ? 'Frozen ' + f.at + ' · ' + f.by : 'Draft ' + Store.get('reportVer', 1) + ' · not approved',
+        stamp: f ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '' });
+    }
+    var n = tpl.querySelector('[data-pg="' + k + '"]').cloneNode(true);
+    n.setAttribute('style', RF.vars(s));
+    n.querySelectorAll('[data-mark]').forEach(function (m) { m.textContent = f ? 'Frozen' : 'Draft'; if (f) m.classList.add('fz'); });
+    var w = document.createElement('div'); w.appendChild(n); return w.innerHTML;
+  }
+  function render(turn) {
+    if (!RF.generated()) {
+      root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>The preview fills in once ' + esc(RF.preparer()) + ' generates the draft.</p>' + (UI.can('report.prepare') ? '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a></div>' : '') + '</section>';
+      renderActs(); return;
+    }
+    if (onlyAfterFreeze() && !RF.frozen()) {
+      root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('lock') + '</span><h2>Not frozen yet</h2><p>You can read the report once ' + esc(RF.finalApprover()) + ' freezes it.</p></section>';
+      renderActs(); return;
+    }
+    var i = PAGES.map(function (p) { return p[0]; }).indexOf(cur), s = RF.style();
+    root.innerHTML = '<div class="pv"><nav class="pv-rail" aria-label="Pages" style="' + RF.vars(s) + '">' + PAGES.map(function (p) {
+      return '<button type="button" class="pv-th" data-pg-go="' + p[0] + '" aria-selected="' + (p[0] === cur) + '"><span class="mini' + (p[0] === 'cover' && s.cover === 'solid' ? ' cov' : '') + '"><i class="a"></i><i></i><i></i><i style="width:70%"></i></span>' + p[1] + '</button>';
+    }).join('') + '</nav>' +
+      '<div class="pv-stage"><div class="pv-page' + (turn ? ' turn' : '') + '">' + pageHtml(cur) + '</div>' +
+      '<div class="pv-nav"><button class="btn sm" type="button" data-pg-step="-1"' + (i === 0 ? ' disabled' : '') + '>' + icon('back', 'sm') + '</button><span>' + (i + 1) + ' of ' + PAGES.length + '</span><button class="btn sm" type="button" data-pg-step="1"' + (i === PAGES.length - 1 ? ' disabled' : '') + '>' + icon('arrow', 'sm') + '</button></div></div></div>';
+    renderActs(); UI.hydrate(root);
+  }
+  function go(k) { cur = k; render(true); }
+
   document.addEventListener('click', function (e) {
-    if (!e.target.closest('#board-sum')) return;
-    UI.openModal({
-      eyebrow: 'AI summary · for the board pre-read', title: 'FY2028 sustainability statement in five points',
-      body: '<div class="ai-panel"><ul>' +
-        '<li><strong>Emissions down 5.7%</strong> to 170,682 tCO₂e, market-based. Own operations fell 7.3%.</li>' +
-        '<li><strong>Renewable electricity</strong> at London HQ drove a 30.6% fall in Scope 2.</li>' +
-        '<li><strong>Business travel up 34%</strong> as client visits returned; the narrative explains why.</li>' +
-        '<li><strong>87% of the total is an estimate</strong> of investment-linked emissions; data quality improves next year.</li>' +
-        '<li><strong>Gender pay gap narrowed</strong> to 24.1%; women hold 34% of senior roles.</li>' +
-        '</ul></div><p class="muted" style="font-size:12.5px">Written from the approved figures in the draft. Edit before sending; each point links to its source in the full build.</p>',
-      foot: '<button class="btn" type="button" data-close>Close</button><button class="btn primary" type="button" data-close data-toast="Summary added to the board pack.">Add to board pack</button>'
-    });
+    var x;
+    if ((x = e.target.closest('[data-pg-go]'))) { go(x.getAttribute('data-pg-go')); return; }
+    if ((x = e.target.closest('[data-pg-step]'))) { var ks = PAGES.map(function (p) { return p[0]; }), j = ks.indexOf(cur) + Number(x.getAttribute('data-pg-step')); if (ks[j]) go(ks[j]); return; }
+    if (e.target.closest('#pv-query')) {
+      var cs = RF.chapters();
+      UI.openModal({ eyebrow: 'Assurance query', title: 'Ask the approver', sub: 'Read-only access. The chapter approver answers.',
+        body: '<div class="label">Chapter</div><div class="seg-t" role="group">' + cs.map(function (c, n) { return '<button type="button" data-qk="' + c.key + '" aria-pressed="' + (n === 0) + '">' + esc(c.short) + '</button>'; }).join('') + '</div>' +
+          '<label class="label" for="q-text" style="margin-top:10px">Question</label><textarea class="input" id="q-text" rows="3" data-autofocus placeholder="What you need explained or evidenced"></textarea>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-q-send>' + icon('send', 'sm') + 'Send query</button>' });
+      return;
+    }
+    if ((x = e.target.closest('[data-qk]'))) { document.querySelectorAll('[data-qk]').forEach(function (b) { b.setAttribute('aria-pressed', b === x); }); return; }
+    if (e.target.closest('[data-q-send]')) {
+      var t = (document.getElementById('q-text').value || '').trim(), on = document.querySelector('[data-qk][aria-pressed="true"]');
+      if (!t) { UI.toast('Write the question first.'); return; }
+      if (!RF.mayQuery()) return;
+      RF.query(on.getAttribute('data-qk'), t); UI.closeLayer(); UI.toast('Query sent to ' + RF.approverOf(on.getAttribute('data-qk')) + '.');
+    }
   });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    var ks = PAGES.map(function (p) { return p[0]; }), j = ks.indexOf(cur);
+    if (e.key === 'ArrowRight' && ks[j + 1]) go(ks[j + 1]);
+    if (e.key === 'ArrowLeft' && ks[j - 1]) go(ks[j - 1]);
+  });
+  render(false);
 })();
 </script>
 </body>

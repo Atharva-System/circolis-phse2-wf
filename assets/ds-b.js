@@ -1,0 +1,306 @@
+/* Design B (A/B test): scroll, motion and theme helpers for company-b.html and dashboard-b.html.
+   - sticky section index with scrollspy, sliding underlines (Organisation)
+   - reveal on scroll, staggered rows, count-up numbers ([data-b-num]), chart entrances (CSS reads .in)
+   - reading-progress line under the top bar, A/B switch, light/dark switch (kept in localStorage)
+   Reduced motion: everything appears without animation. */
+(function () {
+  /* Apply the saved theme before first paint (this file loads in <head> on B pages as well) */
+  try { if (localStorage.getItem('b-theme') === 'dark') document.documentElement.classList.add('b-dark'); } catch (e) {}
+})();
+window.DSB = (function () {
+  'use strict';
+  var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Every page that has a design B version (<name>-b.html). Links and script navigations go to the B version. */
+  var B_PAGES = ['admin', 'approvals', 'audit', 'calculations', 'circolis-admin', 'circolis-scope', 'collect', 'company', 'coverage', 'csrd-journey', 'dashboard', 'datapoint', 'dma', 'evidence', 'extract', 'factors', 'index', 'notes', 'regulations', 'report-editor', 'report-preview', 'report', 'review', 'scope', 'signin', 'signup', 'sources', 'user-flow', 'workflow'];
+  function toB(u) { var m = /^([a-z][a-z-]*)\.html(.*)$/.exec(String(u || '')); if (!m || /-b$/.test(m[1]) || B_PAGES.indexOf(m[1]) < 0) return u; return m[1] + '-b.html' + m[2]; }
+  var STAGES = ['group', 'ent', 'cal', 'confirm'];
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function topH() { var t = $('.top'); return t ? t.offsetHeight : 0; }
+  function railH() { var r = $('#org-rail'); return r ? r.offsetHeight : 0; }
+  function setVars() { document.body.style.setProperty('--b-top', topH() + 'px'); }
+
+  /* ---------- Scroll to a part, below the sticky bars ---------- */
+  var lock = 0;
+  function scrollTo(id, instant) {
+    var el = document.getElementById(id); if (!el) return;
+    var y = el.getBoundingClientRect().top + window.scrollY - topH() - railH() + 24;
+    lock = Date.now() + (instant || RM ? 50 : 900);
+    window.scrollTo({ top: Math.max(0, y), behavior: instant || RM ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- Sliding indicators ---------- */
+  /* Step bars (Organisation parts, DMA steps): an ink mark under the current step */
+  function rail() {
+    $$('.main .stepper').forEach(function (r) {
+      var ind = $('.b-ind', r); if (!ind) { ind = document.createElement('span'); ind.className = 'b-ind'; ind.setAttribute('aria-hidden', 'true'); r.appendChild(ind); }
+      var cur = $('[aria-current="step"]', r); if (!cur || !r.offsetWidth) { ind.style.width = '0px'; return; }
+      var rb = r.getBoundingClientRect(), cb = cur.getBoundingClientRect();
+      ind.style.width = cb.width + 'px'; ind.style.transform = 'translateX(' + (cb.left - rb.left + r.scrollLeft) + 'px)';
+    });
+  }
+  /* Tab bars: a sliding underline under the chosen tab */
+  function tabs() {
+    $$('.main .sub-seg, .main #dash-tabs, .main .tabs, .main .seg-t[role="tablist"]').forEach(function (seg) {
+      var bar = $('.b-bar', seg); if (!bar) { bar = document.createElement('span'); bar.className = 'b-bar'; seg.appendChild(bar); }
+      var on = $('button[aria-pressed="true"], button[aria-selected="true"]', seg); if (!on || !seg.offsetWidth) { bar.style.width = '0px'; return; }
+      bar.style.width = on.offsetWidth + 'px'; bar.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+      var panel = document.getElementById(on.getAttribute('data-sub'));
+      if (panel) $$('[data-reveal]', panel).forEach(function (x) { x.classList.add('in'); });
+    });
+  }
+
+  /* ---------- Scrollspy (Organisation) and progress line ---------- */
+  function spy() {
+    if (Date.now() < lock || !$('#org-rail')) return;
+    var line = topH() + railH() + 80, cur = STAGES[0];
+    STAGES.forEach(function (k) { var el = document.getElementById('st-' + k); if (el && el.getBoundingClientRect().top <= line) cur = k; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = STAGES[STAGES.length - 1];
+    var b = $('[data-stage="' + cur + '"]');
+    if (b && b.getAttribute('aria-current') !== 'step') {
+      $$('[data-stage]').forEach(function (x) { if (x === b) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); });
+      rail();
+    }
+  }
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () {
+      var h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight), bar = $('.b-prog');
+      if (bar) bar.style.setProperty('--p', p.toFixed(4));
+      spy(); ticking = false;
+    });
+  }
+
+  /* ---------- Numbers ---------- */
+  function fmt(v, dec) { return Number(v).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+  function tweenEl(el, to, dec) {
+    dec = dec || 0;
+    var from = parseFloat(el.getAttribute('data-v') || '0'); el.setAttribute('data-v', to);
+    if (RM || from === to) { el.textContent = fmt(to, dec); return; }
+    var t0 = performance.now(), dur = 1100;
+    (function f(t) { var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e, dec); if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+  function count(key, to) { var el = $('[data-b-count="' + key + '"]'); if (el) tweenEl(el, to); }
+  /* Count up every [data-b-num] inside an element that has just come into view */
+  function nums(root) { $$('[data-b-num]', root).forEach(function (el) { if (el.getAttribute('data-done')) return; el.setAttribute('data-done', '1'); tweenEl(el, parseFloat(el.getAttribute('data-b-num')), +(el.getAttribute('data-dec') || 0)); }); }
+
+  /* ---------- Reveal and stagger ---------- */
+  var ROWS = 'tbody tr, .sec-card, .chk-row, .list-item, .kan-card, .hth, .fi, .bd-row, .bd-ring, .bd-leg > div, .bd-hb > div';
+  var io = null;
+  function stagger(el) { $$(ROWS, el).slice(0, 24).forEach(function (r, i) { r.style.setProperty('--si', i); r.classList.add('stag'); }); }
+  function show(el) { el.classList.add('in'); stagger(el); nums(el); }
+  function observe(el) { if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', ''); if (io) io.observe(el); else show(el); }
+  function reveal() {
+    var sel = '.page-head, #b-figs, #org-start, .b-sh, .sub-seg, #profile > .card, #entities > *, #history > *, #hier > *, #calendar > *, #remind > *, #pastyears > *, #resp, #confirm, #hero, .bd-h, [data-bd], #dash-body';
+    if ('IntersectionObserver' in window && !RM) io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }); }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
+    $$(sel).forEach(observe);
+  }
+
+  /* ---------- Top bar extras: A/B switch, theme switch, progress line ---------- */
+  var SUN = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z"/></svg>';
+  function isDark() { return document.documentElement.classList.contains('b-dark'); }
+  function themeBtn() {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'b-theme';
+    function paint() { var d = isDark(); b.innerHTML = d ? SUN : MOON; b.title = d ? 'Switch to light theme' : 'Switch to dark theme'; b.setAttribute('aria-label', b.title); }
+    paint();
+    b.addEventListener('click', function () {
+      var root = document.documentElement;
+      if (!RM) { root.classList.add('b-anim'); setTimeout(function () { root.classList.remove('b-anim'); }, 450); }
+      root.classList.toggle('b-dark');
+      try { localStorage.setItem('b-theme', isDark() ? 'dark' : 'light'); } catch (e) {}
+      paint();
+    });
+    return b;
+  }
+  function abSwitch() {
+    var a = document.createElement('nav');
+    a.className = 'b-ab'; a.setAttribute('aria-label', 'Design A or B');
+    var h = location.hash || '', file = location.pathname.split('/').pop() || 'company-b.html', aFile = file.replace(/-b\.html$/, '.html');
+    a.innerHTML = '<span>Design</span><a href="' + aFile + h + '" title="Current design">A</a><a href="' + file + h + '" aria-current="page" title="Design B">B</a>';
+    a.addEventListener('click', function (e) { var l = e.target.closest('a'); if (l) l.href = l.getAttribute('href').split('#')[0] + location.hash; });
+    return a;
+  }
+  function shellExtras() {
+    var top = $('#top.top');
+    if (!top) {
+      /* Pages with their own header (the landing) give a slot for the theme switch; no A/B there (B-only page) */
+      var slot = $('[data-b-controls]');
+      if (slot) { if (!$('.b-theme', slot)) slot.appendChild(themeBtn()); return; }
+      /* Pages without the app top bar (guide, notes, sign-in, flow documents): A/B and theme float top right */
+      if (!$('.b-float')) { var fl = document.createElement('div'); fl.className = 'b-float'; fl.appendChild(abSwitch()); fl.appendChild(themeBtn()); document.body.appendChild(fl); }
+      return;
+    }
+    /* Organisation lives in the breadcrumb (monogram + short name; full name, year and basis on hover), not in the sidebar */
+    var cr = $('.crumbs', top), org = cr && cr.firstElementChild, C = window.CIRCOLIS, T = C && C.TENANT;
+    if (org && !org.classList.contains('b-org')) {
+      org.classList.add('b-org');
+      var yr = $('.year-btn', cr), mk = document.createElement('i');
+      mk.className = 'b-mk'; mk.setAttribute('aria-hidden', 'true'); mk.textContent = T && T.name ? T.name.charAt(0).toUpperCase() : 'K';
+      org.insertBefore(mk, org.firstChild);
+      if (T) org.title = T.name + ' · ' + (yr ? yr.textContent.replace(/[^\w ]/g, '').trim() : '') + ' · CSRD Article 40a';
+    }
+    var at = $('.details-switch', top);
+    if (!$('.b-ab', top)) { var ab = abSwitch(); if (at) top.insertBefore(ab, at); else top.appendChild(ab); }
+    if (!$('.b-theme', top)) { var tb = themeBtn(); if (at) top.insertBefore(tb, at); else top.appendChild(tb); }
+    if (!$('.b-prog', top)) { var p = document.createElement('div'); p.className = 'b-prog'; top.appendChild(p); onScroll(); }
+  }
+
+  function init() {
+    var C = window.CIRCOLIS, tn = C && C.TENANT && C.TENANT.name ? C.TENANT.name.charAt(0).toUpperCase() : 'K';
+    document.body.style.setProperty('--b-tn', JSON.stringify(tn));
+    /* Stay in design B: links to a page that has a B version open that version */
+    document.addEventListener('click', function (e) {
+      var l = e.target.closest && e.target.closest('a[href]'); if (!l || l.closest('.b-ab') || l.target === '_blank') return;
+      var h0 = l.getAttribute('href'), h1 = toB(h0); if (h1 !== h0) l.setAttribute('href', h1);
+    }, true);
+    /* "See an example in progress" / blank start: same Store changes as app.js setDemo(), but land on the B dashboard */
+    document.addEventListener('click', function (e) {
+      var dm = e.target.closest && e.target.closest('[data-demo]'), S = window.UI && window.UI.Store;
+      if (!dm || !S || typeof S.reset !== 'function') return;
+      e.preventDefault(); e.stopPropagation();
+      S.reset();
+      if (dm.getAttribute('data-demo') === 'example') {
+        S.set('demoMode', 'example');
+        [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { S.set(kv[0], kv[1]); });
+      }
+      location.href = 'dashboard-b.html';
+    }, true);
+    setVars();
+    if ('MutationObserver' in window) {
+      var top0 = $('#top'); if (top0) new MutationObserver(shellExtras).observe(top0, { childList: true });
+      /* Content re-renders (DMA steps, dashboard tabs, sub-views): put the sliding marks back in place */
+      var mainEl = $('main.page'), queued = false;
+      if (mainEl) new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; rail(); tabs(); }); }).observe(mainEl, { childList: true, subtree: true });
+    }
+    shellExtras();
+    buildShell();
+    reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras();
+    if (window.DSB_ready) window.DSB_ready();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setVars(); rail(); tabs(); navMarks(); });
+    /* Sidebar rail: re-place the marks when app.js rebuilds the sidebar or a group opens */
+    var side = $('#side');
+    if (side) {
+      if ('MutationObserver' in window) new MutationObserver(function () { requestAnimationFrame(function () { buildShell(); sideExtras(); }); }).observe(side, { childList: true });
+      side.addEventListener('click', function (e) { var b = e.target.closest('[data-bx]'); if (!b) return; bxView = b.getAttribute('data-bx'); buildShell(); });
+      side.addEventListener('mouseover', function (e) { var a = e.target.closest && e.target.closest('.nav a, .nav .nav-toggle'); var h = $('.b-nhov', side); if (!h) return; if (a) { place(h, a); h.classList.add('on'); } });
+      side.addEventListener('mouseleave', function () { var h = $('.b-nhov', side); if (h) h.classList.remove('on'); });
+    }
+  }
+  /* Profile menu: the demo controls live here (switch person, example or blank state) */
+  function sideExtras() {
+    var menu = $('#side .sb-menu'); if (!menu || $('[data-demo]', menu)) return;
+    var blank = window.UI && UI.isBlank && UI.isBlank(), b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('data-demo', blank ? 'example' : 'blank'); b.textContent = blank ? 'See an example in progress' : 'Back to blank start';
+    var sw = $('[data-switch-person]', menu); if (sw) menu.insertBefore(b, sw.nextSibling); else menu.insertBefore(b, menu.firstChild);
+    if (!$('.b-menu-l', menu)) { var l = document.createElement('div'); l.className = 'b-menu-l'; l.textContent = 'Demo'; menu.insertBefore(l, menu.firstChild); }
+    /* Who is signed in, and what each of their roles covers (3 Dec 2026: the role was hard to see) */
+    if (window.UI && UI.me && !$('.b-me', menu)) {
+      var U = window.UI, C = window.CIRCOLIS, p = U.me(), esc = U.esc;
+      var scope = function (on) {
+        if (!on || !on.length || on.indexOf('*') >= 0) return 'Whole workspace';
+        return on.map(function (o) { var e = (C.ENTITIES || []).filter(function (x) { return x.id === o; })[0]; return e ? e.short : o; }).join(', ');
+      };
+      var rows = U.myRoles().map(function (r) { var d = C.ROLE_DEFS[r.r] || {}; return '<div class="b-me-r"><b>' + esc(d.name || r.r) + '</b><span>' + esc(scope(r.on)) + '</span></div>'; }).join('');
+      var box = document.createElement('div'); box.className = 'b-me';
+      box.innerHTML = '<div class="b-me-h">' + U.avatar(p) + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></div>' +
+        '<div class="b-me-l">Signed in as</div>' + rows +
+        '<p class="b-me-n">' + (U.accessOf && U.accessOf(p) === 'V' ? 'Read-only access' : 'Pages and actions follow these roles') + '</p>';
+      menu.insertBefore(box, menu.firstChild);
+      /* The rail avatar says who and which roles, on hover */
+      var ub = $('#side .sb-user'); if (ub) ub.setAttribute('title', p.name + ' · ' + U.myRoles().map(function (r) { return (C.ROLE_DEFS[r.r] || {}).name; }).join(', '));
+    }
+  }
+  /* ---------- Floating two-level shell (rev 8): icon rail + context panel + progress card ----------
+     Built from the sidebar app.js renders (same links, statuses and current page), so roles and blank start
+     still decide what shows. Rebuilt whenever app.js rebuilds the sidebar. */
+  var bxView = null;
+  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function readSide(side) {
+    var groups = $$('.nav > .nav-group', side), out = { links: [], steps: [], settings: [], cur: '' };
+    groups.forEach(function (g) {
+      if ($('.step-link', g)) {
+        $$('.step-link', g).forEach(function (a) {
+          var row = a.closest('.sb-row'), subsEl = row ? row.nextElementSibling : null;
+          var st = (/st-(\w+)/.exec(a.className) || [])[1] || 'none';
+          out.steps.push({ href: a.getAttribute('href'), label: txt(a.querySelector('span:last-child')), n: txt(a.querySelector('.sb-st')) || '', st: st, status: a.getAttribute('title') || '', on: a.getAttribute('aria-current') === 'page',
+            subs: subsEl && subsEl.classList.contains('sb-subs') ? $$('a', subsEl).map(function (s) { return { href: s.getAttribute('href'), label: txt(s), on: s.getAttribute('aria-current') === 'page' }; }) : [] });
+        });
+      } else if ($('.nav-toggle', g)) {
+        $$('.nav-items a', g).forEach(function (a) { out.settings.push({ href: a.getAttribute('href'), label: txt(a.querySelector('span') || a), on: a.getAttribute('aria-current') === 'page' }); });
+      } else {
+        $$('a', g).forEach(function (a) { var ic = a.querySelector('svg'); out.links.push({ href: a.getAttribute('href'), label: txt(a.querySelector('span') || a), on: a.getAttribute('aria-current') === 'page', icon: ic ? ic.outerHTML : '' }); });
+      }
+    });
+    return out;
+  }
+  function panelHtml(S, view) {
+    var I = window.UI && UI.icon ? UI.icon : function () { return ''; }, esc = window.UI && UI.esc ? UI.esc : function (s) { return s; };
+    var fy = window.UI && UI.cycleFy ? UI.cycleFy() : 'FY2028';
+    if (view === 'set') {
+      return '<section class="bx-card"><header class="bx-h"><button type="button" class="bx-back" data-bx="rep" aria-label="Back to reporting">' + I('back', 'sm') + '</button><div><strong>Settings</strong><small>Workspace</small></div></header>' +
+        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + esc(x.label) + '</a></li>'; }).join('') + '</ul></section>';
+    }
+    var done = S.steps.filter(function (s) { return s.st === 'done'; }).length, next = S.steps.filter(function (s) { return s.st !== 'done'; })[0];
+    var steps = S.steps.map(function (s) {
+      var curIn = s.on || s.subs.some(function (x) { return x.on; });
+      var mark = s.st === 'done' ? I('check', 'sm') : s.n;
+      return '<li class="bx-s st-' + s.st + (curIn ? ' on' : '') + '"><a href="' + s.href + '"' + (s.on ? ' aria-current="page"' : '') + '><span class="bx-c">' + mark + '</span><span class="bx-l"><b>' + esc(s.label) + '</b><small>' + esc(s.status) + '</small></span></a>' +
+        (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + esc(x.label) + '</a></li>'; }).join('') + '</ul>' : '') + '</li>';
+    }).join('');
+    var pct = S.steps.length ? Math.round(done / S.steps.length * 100) : 0;
+    var card = next
+      ? '<section class="bx-card bx-next"><div class="bx-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9155" class="t"/><circle cx="18" cy="18" r="15.9155" pathLength="100" class="v" style="--off:' + (100 - pct) + '"/></svg><span>' + done + '<small>/' + S.steps.length + '</small></span></div>' +
+        '<div class="bx-nt"><small>Next step</small><strong>' + esc(next.label) + '</strong><em>' + esc(next.status) + '</em></div><a class="bx-go" href="' + next.href + '" aria-label="Open ' + esc(next.label) + '">' + I('arrow', 'sm') + '</a></section>'
+      : '<section class="bx-card bx-next"><div class="bx-nt"><small>Reporting</small><strong>All steps done</strong></div></section>';
+    return '<section class="bx-card"><header class="bx-h"><span class="bx-mk">' + I('layers', 'sm') + '</span><div><strong>Reporting</strong><small>' + esc(fy) + '</small></div></header><ol class="bx-steps">' + steps + '</ol></section>' + card;
+  }
+  function buildShell() {
+    var side = $('#side'); if (!side || !$('.nav', side)) return;
+    var S = readSide(side), inSet = S.settings.some(function (x) { return x.on; });
+    var view = bxView || (inSet ? 'set' : 'rep');
+    var bx = $('.bx', side);
+    if (!bx) {
+      bx = document.createElement('div'); bx.className = 'bx';
+      var I = window.UI && UI.icon ? UI.icon : function () { return ''; };
+      var brand = $('.brand', side);
+      var rail = '<nav class="bx-rail" aria-label="Main">' + (brand ? '<a class="bx-logo" href="' + brand.getAttribute('href') + '" data-tip="Circolis">' + ($('.brand-mark', brand) ? $('.brand-mark', brand).outerHTML : '') + '</a>' : '') +
+        '<div class="bx-ic">' +
+        S.links.slice(0, 1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
+        (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep" data-tip="Reporting">' + I('layers') + '</button>' : '') +
+        S.links.slice(1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
+        (S.settings.length ? '<button type="button" class="bx-i" data-bx="set" data-tip="Settings">' + I('gear') + '</button>' : '') +
+        '</div><span class="bx-sp"></span><button type="button" class="bx-i ai" data-open-assistant data-tip="Ask Circolis AI">' + I('spark') + '</button><div class="bx-me"></div></nav>';
+      bx.innerHTML = rail + '<div class="bx-panel"></div>';
+      side.appendChild(bx);
+      var me = $('.sb-user-wrap', side); if (me) $('.bx-me', bx).appendChild(me);
+      side.classList.add('bx-on');
+    }
+    var inRep = S.steps.some(function (s) { return s.on || s.subs.some(function (x) { return x.on; }); });
+    $$('.bx-i[data-bx]', bx).forEach(function (b) { var k = b.getAttribute('data-bx'); b.classList.toggle('on', k === 'rep' ? inRep : inSet); b.classList.toggle('open', k === view); });
+    var panel = $('.bx-panel', bx), html = panelHtml(S, view);
+    if (panel.getAttribute('data-h') !== html) { panel.innerHTML = html; panel.setAttribute('data-h', html); }
+  }
+
+  /* Sidebar marks: ink for the current page, faint for the pointer */
+  function place(mark, target) {
+    var nav = mark.parentNode; if (!target || !target.offsetParent) { mark.style.height = '0px'; return; }
+    var nb = nav.getBoundingClientRect(), tb = target.getBoundingClientRect(), inset = 6;
+    mark.style.height = Math.max(0, tb.height - inset * 2) + 'px';
+    mark.style.transform = 'translateY(' + (tb.top - nb.top + nav.scrollTop + inset) + 'px)';
+  }
+  function navMarks() {
+    var nav = $('.side .nav'); if (!nav) return;
+    var cur = $('.b-nind', nav), hov = $('.b-nhov', nav);
+    if (!cur) { cur = document.createElement('span'); cur.className = 'b-nind'; nav.appendChild(cur); }
+    if (!hov) { hov = document.createElement('span'); hov.className = 'b-nhov'; nav.appendChild(hov); }
+    place(cur, $('a[aria-current="page"]', nav));
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+
+  return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB };
+})();

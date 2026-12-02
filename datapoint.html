@@ -53,6 +53,10 @@
   .p-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 -2px; }
   .p-tabs button { font: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 10px; cursor: pointer; }
   .p-tabs button[aria-selected="true"] { color: var(--ink-strong); border-bottom-color: var(--brand); font-weight: 600; }
+  .rolebar .chain { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-strong); padding: 6px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+  .rolebar .chain small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.1; }
+  .prop-tag { font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lilac); background: var(--lilac-soft); border-radius: 999px; padding: 1px 6px; }
+  @media (max-width: 900px) { .rolebar .chain { display: none; } }
   .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 12.5px; }
   .hist li { display: grid; gap: 1px; padding-left: 12px; border-left: 2px solid var(--line-strong); }
   .hist li .when { font-size: 11.5px; color: var(--muted); }
@@ -90,6 +94,7 @@
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/collection-model.js"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
@@ -238,6 +243,27 @@
   if (!drId || !drInfo(drId)) drId = drId && DRS[drId] ? drId : (drId && drInfo(drId) ? drId : 'E1-5');
   var DR = DRS[drId] || genericDr(drId);
   if (DR.generic && drId === 'G1-4') DR = DRS['G1-4'];
+  /* Every datapoint of the disclosure, from the shared catalogue (collection-model.js), so the workspace lists the
+     same datapoints as Data collection (Flavia, 30 Nov 2026). Detailed questions above keep their own content. */
+  if (window.CM && CM.dr(drId)) {
+    var catDr = CM.dr(drId);
+    if (!DRS[drId]) DR = { generic: 1, owner: null, backup: 'Aisha Khan', approver: 'Daniel Moore', bor: { ref: 'BoR-' + drId + '.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Basis of reporting for ' + drId + ' from the methodology register.' }, dps: [] };
+    var have = {}; DR.dps.forEach(function (d) { have[d.id] = 1; });
+    catDr.dps.forEach(function (c) {
+      if (have[c.id]) return;
+      var qual = !c.num, ans = function (s) { return ['submitted', 'reviewed', 'approved'].indexOf(s) >= 0; };
+      DR.dps.push({ id: c.id, q: c.label, kind: qual ? 'qual' : 'quant', level: c.level, unit: c.unit || 'value', dp1: c.unit === '%' ? 1 : 0, tol: 0.25, pct: c.unit === '%', calc: c.calc,
+        type: qual ? 'textarea' : undefined, min: qual ? 40 : undefined,
+        def: c.calc ? 'Calculated from the other datapoints of ' + drId + '.' : c.level === 'entity' ? 'One value per entity for the reporting year.' : 'One answer for the group.',
+        example: qual ? 'A short answer, with the supporting document attached.' : 'One value for the reporting year, with the document it comes from attached.',
+        rows: c.ents.map(function (e) {
+          var s = CM.status(c, e), who = CM.contributor(c, e) || CM.preparer(drId) || 'Aisha Khan', a = ans(s);
+          return { k: e, ent: e, who: who, st: a || s === 'returned' ? s : 'draft', v: a && !qual ? (c.unit === '%' ? CM.hash(c.id + e) % 100 : (CM.hash(c.id + e) % 900) + 100) : null, a: a && qual ? c.label + ': see the attached document.' : undefined,
+            by: a ? who : undefined, at: a ? '10 Feb 2029 10:00' : undefined, app: s === 'approved' ? CM.approver(drId) : undefined, m: a && !qual ? 'actual' : undefined, ev: [] };
+        }), hist: [] });
+    });
+    DR.approver = CM.approver(drId);
+  }
   DR.code = drId;
   var info = drInfo(drId), STDX = STD[stdOf(drId)] || {}, CFG = drCfg[drId] || {};
   DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || STDX.owner || '');
@@ -273,28 +299,36 @@
   function rows(q) { return q.rows.map(function (r) { return row(q, r.k); }); }
   function now() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function hist(q, who, what) { S.hist.unshift([now(), who, what, q.id]); save(); UI.log('Data collection', drId + ' · ' + q.q.slice(0, 60) + ': ' + what, '', who); }
-  function reviewerOf(r, q) { var o = q ? qOwner(q) : (DR.owner || DR.backup); return r.by === o ? DR.backup : o; }
+  /* No separate reviewer (FFD v1.8): the preparer accepts contributor work; the preparer's own answers go straight to the approver. */
+  function reviewerOf(r, q) { return q ? qOwner(q) : (DR.owner || DR.backup); }
+  function pillarKey() { return window.CM ? CM.pillarOf(drId) : ''; }
+  function tellWho(names, what) { UI.notify(names.filter(function (n, i, a) { return n && n !== view && a.indexOf(n) === i; }), what, 'datapoint.html?dr=' + encodeURIComponent(drId) + '&dp=' + encodeURIComponent(selId || '')); }
   function entLabel(r) { return r.ent === 'grp' ? 'Group' : ENT[r.ent].short; }
 
   /* ---------- Roles: each person sees and can do different things (segregation of duties) ---------- */
   function people() {
     var out = [], seen = {};
     DR.dps.forEach(function (q) { q.rows.forEach(function (r) { if (!seen[r.who]) { seen[r.who] = 1; out.push([r.who, 'contributor']); } }); });
-    DR.dps.forEach(function (q) { if (dpOwners[q.id] && !seen[dpOwners[q.id]]) { seen[dpOwners[q.id]] = 1; out.push([dpOwners[q.id], 'datapoint owner, reviews']); } });
-    [[DR.owner, 'owner, reviews'], [DR.backup, 'backup reviewer'], [DR.approver, 'approver']].filter(function (p) { return p[0]; }).forEach(function (p) {
+    DR.dps.forEach(function (q) { if (dpOwners[q.id] && !seen[dpOwners[q.id]]) { seen[dpOwners[q.id]] = 1; out.push([dpOwners[q.id], 'datapoint preparer, reviews']); } });
+    [[DR.owner, 'preparer, reviews'], [DR.backup, 'backup reviewer'], [DR.approver, 'approver']].filter(function (p) { return p[0]; }).forEach(function (p) {
       var hit = out.filter(function (o) { return o[0] === p[0]; })[0];
       if (hit) hit[1] += ', ' + p[1]; else { out.push([p[0], p[1]]); seen[p[0]] = 1; }
     });
     return out;
   }
-  var defaultView = (function () { for (var i = 0; i < DR.dps.length; i++) { var r = DR.dps[i].rows.filter(function (x) { return x.st === 'draft'; })[0]; if (r) return r.who; } return DR.owner; })();
-  var view = Store.get('dpView:' + drId, defaultView);
-  if (view !== 'assurer' && !people().some(function (p) { return p[0] === view; })) view = defaultView;
+  /* Role-wise (FFD v1.8): the workspace follows the signed-in person. Read-only for the assurance provider, when opened
+     from the audit trail (?ro=1) and when the section is frozen. */
+  var RO_LINK = /[?&]ro=1\b/.test(location.search);
+  var FROZEN = window.CM && CM.lock(CM.pillarOf(drId));
+  var ASSURER = UI.can('read.all') && !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C');
+  var view = RO_LINK || FROZEN || ASSURER ? 'assurer' : UI.me().name;
+  var CONLY = view !== 'assurer' && view !== DR.owner && view !== DR.approver;
   var drill = {}, errors = {}, ptab = 'overview', flt = Store.get('dpFlt', { st: '', mine: false });
 
   /* ---------- Status ---------- */
-  var ST = { draft: ['', 'Not submitted'], submitted: ['info', 'Submitted · to review'], reviewed: ['info', 'Reviewed · to approve'], approved: ['ok', 'Approved'], returned: ['warn', 'Returned for correction'] };
-  function badge(st) { var b = ST[st] || ST.draft; return '<span class="badge ' + b[0] + '">' + b[1] + '</span>'; }
+  /* FFD v1.8 statuses. Internally: submitted = sent to the preparer; reviewed = submitted to the approver. */
+  var ST = { draft: ['draft', 'In progress'], submitted: ['ready', 'With preparer'], reviewed: ['submitted', 'Submitted'], approved: ['approved', 'Approved'], returned: ['returned', 'Returned'] };
+  function badge(st) { var b = ST[st] || ST.draft; return '<span class="state k-' + b[0] + '">' + b[1] + '</span>'; }
   function draftOf(q, k) { return Object.assign({ v: '', u: q.unit, m: '', mref: '', src: '', why: '' }, (S.rows[rk(q, k)] || {}).d || {}); }
   function qState(q) {
     var rs = rows(q), n = rs.length;
@@ -302,7 +336,7 @@
     var sub = rs.filter(function (r) { return r.st === 'submitted' || r.st === 'reviewed' || r.st === 'approved'; }).length;
     var touched = rs.some(function (r) { var d = (S.rows[rk(q, r.k)] || {}); return r.st === 'draft' && ((d.d && d.d.v) || d.a || d.ev); });
     var key = app === n ? 'approved' : rs.some(function (r) { return r.st === 'returned'; }) ? 'returned' : sub === n ? (rs.every(function (r) { return r.st === 'reviewed' || r.st === 'approved'; }) ? 'reviewed' : 'submitted') : (sub || touched) ? 'progress' : 'notstarted';
-    var lab = { approved: ['ok', 'Approved'], returned: ['warn', 'Returned'], reviewed: ['info', 'Reviewed'], submitted: ['info', 'Submitted'], progress: ['info', 'In progress'], notstarted: ['', 'Not started'] }[key];
+    var lab = { approved: ['ok', 'Approved'], returned: ['warn', 'Returned'], reviewed: ['warn', 'Submitted'], submitted: ['info', 'With preparer'], progress: ['info', 'In progress'], notstarted: ['', 'Not started'] }[key];
     return { key: key, b: lab, n: n, sub: sub, app: app, answered: sub === n };
   }
   function conv(q, d) { var n = parseFloat(String(d.v).replace(/,/g, '')); if (isNaN(n)) return null; return q.units ? n * q.units[d.u] : n; }
@@ -408,23 +442,29 @@
       '<div class="field"><label for="a-' + e + '">Answer <span class="req">Required</span></label>' + ctl + (q.min ? '<span class="why">' + icon('info', 'sm') + 'At least ' + q.min + ' characters. See Guidance for what good looks like.</span>' : '') + aiNote(q, r) + err(id, 'a') + '</div>' +
       evBlock(q, r, true) + submitRow(q, r) + '</div>';
   }
+  var PROP = '<span class="prop-tag" title="Our proposal: not in Functional Flow v1.8">Proposal</span>';
   function actions(q, r) {
     if (view === 'assurer') return '';
     var e = esc(rk(q, r.k));
     if (r.st === 'submitted') {
       var rv = reviewerOf(r, q);
-      if (view === rv) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-review="' + e + '">Mark reviewed</button><button class="btn sm" type="button" data-return="' + e + '">Return</button></div>';
-      return '<span class="muted" style="font-size:12px">' + (view === r.by ? 'You submitted this. ' : '') + esc(rv) + ' reviews</span>';
+      if (view === rv && r.by !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-review="' + e + '">Accept and submit</button><button class="btn sm" type="button" data-return="' + e + '">Send back</button></div>';
+      if (view === r.by) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(rv) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
+      return '<span class="muted" style="font-size:12px">With ' + esc(rv) + '</span>';
     }
     if (r.st === 'reviewed') {
-      if (view === DR.approver && r.by !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Return</button></div>';
-      return '<span class="muted" style="font-size:12px">' + esc(DR.approver) + ' approves</span>';
+      if (view === DR.approver && r.by !== view && r.rev !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Send back</button></div>';
+      if (view === r.rev || (view === r.by && view === reviewerOf(r, q))) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
+      if (view === DR.approver) return '<span class="muted" style="font-size:12px" title="Nobody approves their own work">You entered this; another approver signs off</span>';
+      return '<span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span>';
     }
+    if (r.st === 'approved' && view === DR.approver) return '<div class="row" style="gap:6px"><span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span><button class="btn sm ghost" type="button" data-reopen="' + e + '">Reopen</button>' + PROP + '</div>';
+    if (r.st === 'approved') return '<span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span>';
     return '';
   }
   function attr(r) {
     if (r.st === 'draft') return '<span class="attr">' + esc(r.who) + ' · not submitted</span>';
-    return '<span class="attr">Submitted by ' + esc(r.by || r.who) + ', ' + esc(r.at || '') + ' · 100% complete' + (r.rev ? ' · reviewed by ' + esc(r.rev) : '') + (r.app ? ' · approved by ' + esc(r.app) : '') + '</span>';
+    return '<span class="attr">Submitted by ' + esc(r.by || r.who) + ', ' + esc(r.at || '') + ' · 100% complete' + (r.rev ? ' · accepted by ' + esc(r.rev) : '') + (r.app ? ' · approved by ' + esc(r.app) : '') + '</span>';
   }
   function answerText(q, r) {
     if (q.kind === 'quant') return fmtV(q, r.v) + (r.m ? ' · ' + r.m + (r.mref ? ' (' + r.mref + ')' : '') : '') + (q.src && r.src ? ' · ' + esc(r.src) : '');
@@ -439,7 +479,7 @@
       if (q.kind === 'quant') return 'Quantitative · ' + (q.unit === '£' ? 'monetary, £' : q.unit === '%' ? 'percentage' : (q.int ? 'whole number' : 'decimal') + (q.unit ? ', ' + q.unit : ''));
       return 'Qualitative · ' + ({ select: 'choice', textarea: 'text', date: 'date' }[q.type] || 'text');
     }
-    var s = qState(q), rs = rows(q), id = esc(q.id), cm = (C[q.id] || []).length;
+    var s = qState(q), rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }), id = esc(q.id), cm = (C[q.id] || []).length;
     var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num">' + (i + 1) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
       '<div class="q-meta"><span class="badge plain">' + fieldType(q) + '</span>' + chgTag(q) + (q.level === 'entity' ? '<span>Per entity, consolidated</span>' : '<span>Group</span>') + '<span>' + esc(rs.map(function (r) { return r.who; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ')) + '</span>' +
       '<button class="btn ghost sm" type="button" data-cmts="' + id + '">' + icon('chat', 'sm') + (cm ? cm + ' comment' + (cm > 1 ? 's' : '') : 'Comment') + '</button></div></div><span class="badge ' + s.b[0] + '" data-qst="' + id + '">' + s.b[1] + '</span></div>';
@@ -452,7 +492,7 @@
           if (editable(r)) t += '<tr class="sub-row"><td colspan="5">' + entryQuant(q, r) + '</td></tr>';
           return t;
         }).join('') +
-        '<tr class="total"><td>Group total (consolidated)</td><td class="n">' + FMT(rs.reduce(function (a, r) { return a + (r.v || 0); }, 0), q.dp1) + '</td><td colspan="3"><span class="muted" style="font-size:12px">' + (s.app === s.n ? 'All entity values approved.' : 'Provisional: ' + s.app + ' of ' + s.n + ' entities approved.') + '</span></td></tr></tbody></table></div>';
+        (CONLY ? '' : '<tr class="total"><td>Group total (consolidated)</td><td class="n">' + FMT(rs.reduce(function (a, r) { return a + (r.v || 0); }, 0), q.dp1) + '</td><td colspan="3"><span class="muted" style="font-size:12px">' + (s.app === s.n ? 'All entity values approved.' : 'Provisional: ' + s.app + ' of ' + s.n + ' entities approved.') + '</span></td></tr>') + '</tbody></table></div>';
     } else {
       var r = rs[0];
       h += '<div class="row between"><div>' + badge(r.st) + attr(r) + '</div>' + actions(q, r) + '</div>';
@@ -463,7 +503,7 @@
   }
 
   /* Right panel: the selected datapoint */
-  var PST = [['notstarted', 'Not started'], ['progress', 'In progress'], ['submitted', 'Submitted'], ['reviewed', 'Reviewed'], ['approved', 'Approved'], ['returned', 'Returned']];
+  var PST = [['notstarted', 'Not started'], ['progress', 'In progress'], ['submitted', 'With preparer'], ['reviewed', 'Submitted'], ['approved', 'Approved'], ['returned', 'Returned']];
   function canDo(q, act) {
     return rows(q).some(function (r) {
       if (act === 'submitted') return editable(r);
@@ -502,8 +542,8 @@
     /* All three tab bodies are rendered; a tab click only toggles them (no re-render). */
     var bodies = ['overview', 'guidance', 'activity'].map(function (which) { var body = '';
     if (which === 'overview') {
-      body = '<ol class="wf"><li><b>Contributors</b><span>' + esc(rs.map(function (r) { return r.who + (r.ent !== 'grp' ? ' (' + ENT[r.ent].short + ')' : ''); }).join(', ')) + '</span></li><li><b>Reviewer</b><span>' + esc(qOwner(q)) + (dpOwners[q.id] ? ', datapoint owner' : DR.owner ? ', owner' : ' (no owner assigned)') + '; ' + esc(DR.backup) + ' reviews values the owner submitted</span></li><li><b>Approver</b><span>' + esc(DR.approver) + '</span></li></ol>' +
-        '<p class="muted" style="font-size:12px">Nobody reviews or approves a value they submitted. A returned value goes back to its contributor with the reason.</p>' +
+      body = '<ol class="wf"><li><b>Contributors</b><span>' + esc(rs.map(function (r) { return r.who + (r.ent !== 'grp' ? ' (' + ENT[r.ent].short + ')' : ''); }).join(', ')) + '</span></li><li><b>Preparer</b><span>' + esc(qOwner(q) || 'Not assigned') + ': accepts or sends back, then submits</span></li><li><b>Approver</b><span>' + esc(DR.approver) + ': approves or sends back to the preparer</span></li></ol>' +
+        '<p class="muted" style="font-size:12px">Nobody approves their own work. The sender can withdraw until the next person acts (proposal).</p>' +
         '<div class="stack tight"><h3 style="font-size:13.5px">Evidence' + (q.level === 'entity' ? ' by entity' : '') + '</h3>' + rs.map(function (r) { return (q.level === 'entity' ? '<div class="label">' + esc(ENT[r.ent].short) + '</div>' : '') + evBlock(q, r, false).replace('<label>Evidence <span class="req">Required</span></label>', ''); }).join('') + '</div>' +
         '<div class="stack tight"><h3 style="font-size:13.5px">Basis of reporting</h3><div class="trace"><div class="box"><div class="kv"><span>Reference</span><span>' + DR.bor.ref + '</span></div><div class="kv"><span>Version</span><span>' + DR.bor.ver + '</span></div><div class="kv"><span>Effective</span><span>' + DR.bor.eff + '</span></div><div class="kv"><span>Approved by</span><span>' + DR.bor.by + '</span></div></div></div><a class="btn ghost sm" href="evidence.html" style="justify-self:start">Methodology register</a></div>';
     } else if (which === 'guidance') {
@@ -526,7 +566,7 @@
   function head() {
     var s = DR.dps.map(qState), ans = s.filter(function (x) { return x.answered; }).length, n = DR.dps.length;
     var std = STD[stdOf(drId)];
-    document.getElementById('dp-eyebrow').innerHTML = 'Step 4 of 5 · <a href="collect.html">Data collection</a> › ' + stdOf(drId) + ' ' + (std ? std.name : '') + ' · owner ' + (DR.owner ? esc(DR.owner) : '<span class="badge bad">Unassigned</span>');
+    document.getElementById('dp-eyebrow').innerHTML = 'Step 4 of 5 · <a href="collect.html">Data collection</a> › ' + stdOf(drId) + ' ' + (std ? std.name : '') + ' · preparer ' + (DR.owner ? esc(DR.owner) : '<span class="badge bad">Unassigned</span>');
     document.getElementById('dp-title').textContent = 'Disclosure requirement ' + drId.replace(/-/g, '‑') + ' · ' + (info ? info[1] : '');
     document.getElementById('dp-sub').textContent = 'FY2028 · due ' + DR.due + '. ' + (DR.generic && !n ? 'All ' + (info ? info[2] : '') + ' datapoints are in.' : 'Answer each datapoint below; select one to see its guidance, evidence and activity.');
     var r = document.getElementById('dp-reqs');
@@ -549,30 +589,38 @@
       '<div class="prog-l"><span style="font-size:12.5px"><strong id="answered">' + p.ans + '/' + p.n + '</strong> answered questions</span><div class="bar"><span style="width:' + pct + '%"></span></div></div>' +
       '<div class="field" style="min-width:150px"><label for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
       '<label class="switch" style="align-self:end;margin-bottom:8px"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>' +
-      '<div class="row" style="gap:6px;align-self:end"><button class="btn ai" type="button" id="ai-suggest">' + icon('spark', 'sm') + 'Suggest answers</button><a class="btn" href="report.html">' + icon('file', 'sm') + 'Generate report</a>' + toCalc() + '</div>' +
+      '<div class="row" style="gap:6px;align-self:end">' + (UI.hasRole('P') || UI.hasRole('Ap') ? '<a class="btn" href="report.html">' + icon('file', 'sm') + 'Report</a>' : '') + toCalc() + '</div>' +
       '</div></section>';
   }
+  /* Who I am here: my role on this disclosure, and the chain preparer → approver (no separate reviewer). */
   function roleBar() {
-    var me = view, ps = people();
-    var can = me === 'assurer' ? 'Read-only. You see each value, its evidence, the basis of reporting and the history. Nothing can be changed.' :
-      me === DR.approver ? 'You approve reviewed values, or return them for correction with a reason.' :
-      (me === DR.owner && me) ? 'You own ' + drId + '. You review other people’s values; anything you submit yourself is reviewed by ' + DR.backup + '.' :
-      me === DR.backup ? 'You review values the owner submitted.' : 'You answer your own datapoints. Someone else reviews and approves them.';
-    return '<section class="card" style="padding:12px 16px"><div class="row between" style="align-items:flex-end"><div class="field" style="min-width:240px;flex:1"><label for="view-as">Viewing as</label><select class="select" id="view-as">' +
-      ps.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === me ? ' selected' : '') + '>' + esc(o[0]) + ' · ' + o[1] + '</option>'; }).join('') + '<option value="assurer"' + (me === 'assurer' ? ' selected' : '') + '>Assurance provider · read-only</option></select></div>' +
-      '<p class="muted" style="font-size:12.5px;flex:2;min-width:220px">' + can + '</p></div></section>';
+    var me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me; }); });
+    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
+    var can = { As: 'Read-only: values, evidence, basis of reporting and history. Raise a query from the audit trail.', link: 'Read-only, opened from the audit trail.', frozen: 'The section is frozen: nothing here can change.',
+      Ap: 'You approve submitted values or send them back to the preparer. Never your own.', P: 'You prepare ' + drId + ': accept or send back what contributors send, answer the rest, and submit to ' + (DR.approver || 'the approver') + '.',
+      C: 'You answer only the datapoints you were invited to, then send them to ' + (DR.owner || 'the preparer') + '.', '': 'You have no role on ' + drId + '. You can read it.' }[role];
+    var chip = role === 'As' || role === 'R' || role === 'Ap' || role === 'P' || role === 'C' ? UI.roleChip(role, null) : '<span class="state k-' + (role === 'frozen' ? 'frozen">Frozen' : 'none">Read-only') + '</span>';
+    return '<section class="card rolebar" style="padding:12px 16px"><div class="row" style="gap:12px;align-items:center">' + UI.avatar(UI.me()) + '<div class="grow"><div class="row" style="gap:8px"><strong>' + esc(me) + '</strong>' + chip + '</div><p class="muted" style="font-size:12.5px">' + can + '</p></div>' +
+      '<div class="chain">' + [['P', DR.owner || 'Not assigned'], ['Ap', DR.approver]].map(function (x) { return '<span class="row" style="gap:6px">' + UI.avatar(x[1], 'sm') + '<span><small>' + D.ROLE_DEFS[x[0]].name + '</small>' + esc(x[1]) + '</span></span>'; }).join(icon('arrow', 'sm')) + '</div>' +
+      '<button class="btn sm ghost" type="button" data-switch-person>Switch person</button></div></section>';
   }
   function banners() {
     var h = '';
-    if (!DR.owner) h += '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>No owner for ' + drId + '</strong><p>Assign one on the Disclosures page. Until then ' + DR.backup + ' reviews submitted values.</p></div><a class="btn sm" href="scope.html">Assign an owner</a></div>';
+    if (!DR.owner) h += '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>No preparer for ' + drId + '</strong><p>Assign one on the Disclosures page. Until then ' + DR.backup + ' reviews submitted values.</p></div><a class="btn sm" href="scope.html">Assign a preparer</a></div>';
     if (!DR.inScope) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Out of scope for FY2028</strong><p>Set on the Disclosures page. Nothing is collected for ' + drId + ' this year.</p></div><a class="btn sm" href="scope.html">Disclosures</a></div>';
     if (DR.relief) h += '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Transition relief: ' + DR.relief + '</strong><p>' + drId + ' can be left out of the FY2028 statement. Collecting it now is optional and prepares the first year it is required.</p></div></div>';
     if (DR.restricted) h += '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Restricted access</strong><p>Visible to Compliance, the approver and the assurance provider only. Case records stay in ' + DR.restricted + '; only counts and references are held here.</p></div></div>';
-    if (view === 'assurer') h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Assurance view</strong><p>Read-only access to every datapoint: values, evidence per input, the basis of reporting and the history.</p></div></div>';
-    DR.dps.forEach(function (q) { rows(q).forEach(function (r) { if (r.st === 'returned' && r.who === view) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned to you: ' + esc(q.q) + '</strong><p>' + esc(r.retBy) + ': “' + esc(r.ret) + '”</p></div></div>'; }); });
+    if (FROZEN) h += '<div class="banner frozen-card">' + icon('lock') + '<div class="grow"><strong>' + esc((UI.section(pillarKey()) || {}).name || pillarKey()) + ' is frozen</strong><p>Approved and frozen by ' + esc(FROZEN.by) + ' on ' + esc(FROZEN.at) + '. Only the administrator can reopen it, with a reason.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
+    else if (RO_LINK) h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Read-only</strong><p>Opened from the audit trail. Values, evidence and history only.</p></div><a class="btn sm" href="audit.html">Back to the audit trail</a></div>';
+    else if (view === 'assurer') h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Assurance view</strong><p>Read-only access to every datapoint: values, evidence per input, the basis of reporting and the history.</p></div></div>';
+    DR.dps.forEach(function (q) { rows(q).forEach(function (r) {
+      if (r.st === 'returned' && r.who === view) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back to you: ' + esc(q.q) + '</strong><p>' + esc(r.retBy) + ': “' + esc(r.ret) + '”</p></div></div>';
+      if (r.st === 'submitted' && r.ret && view === reviewerOf(r, q)) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back by ' + esc(r.retBy) + ': ' + esc(q.q) + '</strong><p>“' + esc(r.ret) + '” Fix it and submit again, or send it back to ' + esc(r.who) + '.</p></div></div>';
+    }); });
     return h;
   }
   function visible(q) {
+    if (CONLY && !rows(q).some(function (r) { return r.who === view; })) return false;
     if (flt.st && qState(q).key !== flt.st) return false;
     if (flt.mine && !rows(q).some(function (r) { return r.who === view || (view === reviewerOf(r, q) && r.st === 'submitted') || (view === DR.approver && r.st === 'reviewed'); })) return false;
     return true;
@@ -600,19 +648,38 @@
     var p = parse(id), q = p.q, k = p.k, e = validate(q, k);
     errors[id] = e; selId = q.id;
     if (e.length) { render(); UI.toast('Not submitted: ' + e.length + ' thing' + (e.length > 1 ? 's' : '') + ' to fix.'); return false; }
-    var r = row(q, k), d = draftOf(q, k), patch = { st: 'submitted', by: view, at: now(), ret: null, retBy: null, rev: null, app: null };
+    var own = view === reviewerOf(row(q, k), q);   // the preparer's own answer goes straight to the approver
+    var r = row(q, k), d = draftOf(q, k), patch = { st: own ? 'reviewed' : 'submitted', by: view, at: now(), ret: null, retBy: null, rev: own ? view : null, app: null };
     if (q.kind === 'quant') { patch.v = conv(q, d); patch.m = d.m; patch.mref = d.mref; patch.src = d.src; patch.why = d.why; }
     put(q, k, patch);
     var ws = Store.get('wsSubmitted', {}); ws[drId] = (ws[drId] || 0) + 1; Store.set('wsSubmitted', ws);
     hist(q, view, 'Submitted ' + (r.ent === 'grp' ? '' : ENT[r.ent].short + ': ') + (q.kind === 'quant' ? FMT(conv(q, d), q.dp1) + ' ' + q.unit + ', ' + d.m + (d.mref ? ' (' + d.mref + ')' : '') + (q.units && d.u !== q.unit ? ', entered as ' + d.v + ' ' + d.u : '') : 'the answer'));
     if (q.gap) { var gs = Store.get('gapState', {}); gs[q.gap] = 'received'; Store.set('gapState', gs); UI.rebuild(); }
-    errors[id] = []; render();
-    UI.toast('Submitted for review. ' + reviewerOf(row(q, k), q) + ' is notified.');
+    errors[id] = []; render(); flashRow(id);
+    var to = own ? DR.approver : reviewerOf(row(q, k), q);
+    tellWho([to], (own ? 'To approve: ' : 'Sent to you: ') + drId + ' · ' + q.q.slice(0, 70));
+    UI.toast(own ? 'Submitted for approval. ' + to + ' is notified.' : 'Sent to ' + to + ' (preparer), who accepts it or sends it back.');
     return true;
   }
-  function review(id) { var p = parse(id), r = row(p.q, p.k); put(p.q, p.k, { st: 'reviewed', rev: view }); hist(p.q, view, 'Reviewed ' + entLabel(r)); render(); UI.toast('Reviewed. ' + DR.approver + ' is asked to approve.'); }
-  function approve(id) { var p = parse(id), r = row(p.q, p.k); put(p.q, p.k, { st: 'approved', app: view, excOk: r.exc ? 1 : 0 }); hist(p.q, view, 'Approved ' + entLabel(r) + (r.exc ? ' and accepted the evidence exception' : '')); render(); var s = qState(p.q); UI.toast(s.app === s.n ? 'Approved. This datapoint is fully approved.' : 'Approved.'); }
-  function askReturn(id) { var p = parse(id), r = row(p.q, p.k); UI.openModal({ title: 'Return for correction', sub: 'Goes back to ' + r.who + ' with your reason, by email and as a task in Circolis.', body: '<div class="field"><label for="ret-why">Reason</label><textarea class="input" id="ret-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ret-ok" data-k="' + esc(id) + '">Return</button>' }); }
+  function flashRow(id) { setTimeout(function () { var el = document.getElementById('entry-' + id) || document.querySelector('[data-row="' + id + '"]') || document.querySelector('[data-q="' + (id.split('|')[0]) + '"]'); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, 30); }
+  function review(id) { var p = parse(id), r = row(p.q, p.k); put(p.q, p.k, { st: 'reviewed', rev: view, ret: null, retBy: null }); hist(p.q, view, 'Accepted ' + entLabel(r) + ' and submitted it for approval'); tellWho([DR.approver], 'To approve: ' + drId + ' · ' + p.q.q.slice(0, 70)); tellWho([r.by], 'Accepted by ' + view + ': ' + p.q.q.slice(0, 70)); render(); flashRow(id); UI.toast('Submitted. ' + DR.approver + ' is asked to approve.'); }
+  function approve(id) { var p = parse(id), r = row(p.q, p.k); if (r.by === view || r.rev === view) { UI.toast('Nobody approves their own work.'); return; } put(p.q, p.k, { st: 'approved', app: view, excOk: r.exc ? 1 : 0 }); hist(p.q, view, 'Approved ' + entLabel(r) + (r.exc ? ' and accepted the evidence exception' : '')); tellWho([r.rev, r.by], 'Approved by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60)); render(); flashRow(id); var s = qState(p.q); UI.toast(s.app === s.n ? 'Approved. This datapoint is fully approved.' : 'Approved.'); }
+  function askReturn(id) {
+    var p = parse(id), r = row(p.q, p.k), toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who;
+    var to = r.st === 'reviewed' ? (r.rev || r.who) : r.who;
+    UI.openModal({ title: 'Send back', sub: 'Goes to ' + to + (toPrep ? ' (preparer), who fixes it or sends it on to ' + r.who : '') + ' with your comment, by email and as a task.', body: '<div class="field"><label for="ret-why">Comment</label><textarea class="input" id="ret-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ret-ok" data-k="' + esc(id) + '">Send back</button>' });
+  }
+  /* Withdraw (our proposal): only until the next person acts. Contributor: back from the preparer. Preparer: back from the approver. */
+  function withdraw(id) {
+    var p = parse(id), r = row(p.q, p.k), fromApprover = r.st === 'reviewed';
+    var back = fromApprover && r.rev && r.by !== r.rev ? 'submitted' : 'draft';
+    put(p.q, p.k, { st: back, rev: back === 'submitted' ? null : r.rev });
+    hist(p.q, view, 'Withdrew ' + entLabel(r) + (fromApprover ? ' from ' + DR.approver : ' from ' + reviewerOf(r, p.q)));
+    tellWho([fromApprover ? DR.approver : reviewerOf(r, p.q)], view + ' withdrew ' + drId + ' · ' + p.q.q.slice(0, 60) + '. No action needed until it is sent again.');
+    if (fromApprover && r.by !== view) tellWho([r.by], view + ' is reworking ' + p.q.q.slice(0, 60));
+    render(); flashRow(id); UI.toast('Withdrawn. It is back with you; ' + (fromApprover ? DR.approver : reviewerOf(r, p.q)) + ' is told.');
+  }
+  function askReopen(id) { UI.openModal({ title: 'Reopen an approved value', sub: 'It goes back to the preparer as Returned. Not possible once the section is frozen.', body: '<div class="field"><label for="ro-why">Reason</label><textarea class="input" id="ro-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ro-ok" data-k="' + esc(id) + '">Reopen</button>' }); }
 
   document.addEventListener('change', function (e) {
     var t = e.target, a;
@@ -663,9 +730,22 @@
     if ((t = e.target.closest('#ret-ok'))) {
       var reason = document.getElementById('ret-why').value.trim(); if (!reason) { UI.toast('Give a reason so the contributor knows what to fix.'); return; }
       var p = parse(t.getAttribute('data-k')), r = row(p.q, p.k);
-      put(p.q, p.k, { st: 'returned', ret: reason, retBy: view, rev: null });
-      hist(p.q, view, 'Returned ' + entLabel(r) + ' to ' + r.who + ': ' + reason);
-      UI.closeLayer(); render(); UI.toast(r.who + ' is notified with the reason.'); return;
+      // Approver → preparer (if a contributor's value, it waits with the preparer again); preparer → contributor.
+      var toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who, to = toPrep ? r.rev : r.who;
+      put(p.q, p.k, toPrep ? { st: 'submitted', ret: reason, retBy: view, rev: null } : { st: 'returned', ret: reason, retBy: view, rev: null });
+      hist(p.q, view, 'Sent back ' + entLabel(r) + ' to ' + to + ': ' + reason);
+      tellWho([to], 'Sent back by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60) + ' · “' + reason + '”');
+      UI.closeLayer(); render(); UI.toast(to + ' is notified with your comment.'); return;
+    }
+    if ((t = e.target.closest('[data-withdraw]'))) { withdraw(t.getAttribute('data-withdraw')); return; }
+    if ((t = e.target.closest('[data-reopen]'))) { askReopen(t.getAttribute('data-reopen')); return; }
+    if ((t = e.target.closest('#ro-ok'))) {
+      var why2 = document.getElementById('ro-why').value.trim(); if (!why2) { UI.toast('Give a reason for reopening.'); return; }
+      var po = parse(t.getAttribute('data-k')), ro = row(po.q, po.k), prep = reviewerOf(ro, po.q);
+      put(po.q, po.k, ro.who === prep ? { st: 'returned', ret: why2, retBy: view, app: null, rev: null } : { st: 'submitted', ret: why2, retBy: view, app: null, rev: null });
+      hist(po.q, view, 'Reopened ' + entLabel(ro) + ': ' + why2);
+      tellWho([prep, ro.who], 'Reopened by ' + view + ': ' + drId + ' · ' + po.q.q.slice(0, 60) + ' · “' + why2 + '”');
+      UI.closeLayer(); render(); UI.toast('Reopened. ' + prep + ' is notified.'); return;
     }
     if ((t = e.target.closest('[data-ev-sample]'))) {
       id = t.getAttribute('data-ev-sample'); var ps = parse(id), rr = row(ps.q, ps.k);

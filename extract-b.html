@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>AI extraction (B) · Circolis</title>
+<!-- Design B fork of extract.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  .doc-list { display: grid; gap: 4px; }
+  .doc-btn { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; width: 100%; text-align: left; font: inherit; color: var(--ink); background: none; border: 1px solid transparent; border-radius: 9px; padding: 9px 10px; cursor: pointer; }
+  .doc-btn:hover { background: var(--surface-2); }
+  .doc-btn[aria-current="true"] { background: var(--brand-soft); border-color: var(--brand); }
+  .doc-btn strong { display: block; font-size: 12.5px; font-weight: 600; word-break: break-all; color: var(--ink-strong); }
+  .doc-btn .ic-box { width: 30px; height: 30px; }
+  .doc-btn .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+  /* AI-read values: violet outline (one meaning per colour, 25 Nov 2026) */
+  .hl { outline-color: rgba(124, 92, 214, .85); background: rgba(124, 92, 214, .10); }
+  .hl::after { background: #7c5cd6; color: #fff; }
+  .hl.active { outline-width: 3px; box-shadow: 0 0 0 4px rgba(124, 92, 214, .25); }
+  .why-text { font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 8px 10px; }
+  .calc-preview { display: grid; gap: 6px; font-size: 12.5px; }
+  /* Titles inside their box, the same way in every pane (Flavia, 25 Nov 2026) */
+  .ex-pane { padding: 16px; display: grid; gap: 10px; align-content: start; }
+  .ex-pane h3, .ex-group h3 { font-size: 13.5px; font-weight: 600; color: var(--ink-strong); margin: 0; }
+  .ex-note { display: block; font-size: 12.5px; color: var(--muted); }
+  .ex-body { padding: 0 16px 16px; min-width: 0; }
+  .ex-group { display: grid; gap: 10px; }
+  .ex-group + .ex-group { padding-top: 6px; border-top: 1px solid var(--line); }
+  .ex-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-page-fix">
+/* Design B fixes for this page (2 Dec 2026). Every selector is scoped to this page; tokens only. */
+/* Rhythm: the page grid has no gap in design B, so space the blocks here */
+body.ds-b[data-page="extract"] main.page > .page-head + * { margin-top: 28px; }
+body.ds-b[data-page="extract"] main.page > .tabs + [role="tabpanel"], body.ds-b[data-page="extract"] main.page > [role="tabpanel"] { margin-top: 24px; }
+body.ds-b[data-page="extract"] main.page > .tabs { margin-top: 28px; }
+body.ds-b[data-page="extract"] main.page > [role="tabpanel"].stack, body.ds-b[data-page="extract"] main.page > .stack { gap: 20px; }
+/* Banners: a white panel with a coloured edge, no washes */
+body.ds-b[data-page="extract"] .banner { background: var(--b-panel) !important; border: 1px solid var(--b-bd); border-left: 3px solid var(--b-bd-2); border-radius: 12px; padding: 14px 18px; gap: 12px 14px; flex-wrap: wrap; color: var(--b-text); }
+body.ds-b[data-page="extract"] .banner > .grow { flex: 1 1 280px; min-width: 0; }
+body.ds-b[data-page="extract"] .banner .grow strong { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="extract"] .banner .grow p { color: var(--b-sub); }
+body.ds-b[data-page="extract"] .banner > .ic { color: var(--b-ink); flex: none; }
+body.ds-b[data-page="extract"] .banner.info { border-left-color: var(--b-ink); }
+body.ds-b[data-page="extract"] .banner.warn { border-left-color: var(--b-amber); }
+body.ds-b[data-page="extract"] .banner.warn > .ic { color: var(--b-amber); }
+body.ds-b[data-page="extract"] .banner.ok { border-left-color: var(--b-green); }
+body.ds-b[data-page="extract"] .banner.ok > .ic { color: var(--b-green); }
+body.ds-b[data-page="extract"] .banner.bad { border-left-color: var(--b-red); }
+body.ds-b[data-page="extract"] .banner.bad > .ic { color: var(--b-red); }
+/* Status pills: only ok, warn and error are tinted; info is neutral */
+body.ds-b[data-page="extract"] .badge.info, body.ds-b[data-page="extract"] .badge:not(.ok):not(.warn):not(.bad) { background: var(--b-track); color: var(--b-sub); border-color: transparent; }
+body.ds-b[data-page="extract"] .badge.bad { background: var(--b-red-soft); color: var(--b-red); }
+/* Tables: numbers right-aligned in tabular figures, codes and sub-lines quiet */
+body.ds-b[data-page="extract"] .tbl td.n, body.ds-b[data-page="extract"] .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.ds-b[data-page="extract"] .tbl td .sub { color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+body.ds-b[data-page="extract"] .tbl tr.total td { font-weight: 600; color: var(--b-ink); border-top: 1px solid var(--b-bd-2); border-bottom: 0; background: var(--b-head); }
+body.ds-b[data-page="extract"] .tbl tr.total td .sub { font-weight: 400; }
+/* AI marks are a violet outline, never a fill */
+body.ds-b[data-page="extract"] .ic-box.ai { background: transparent; border: 1px solid var(--b-violet-line); color: var(--b-violet); }
+body.ds-b[data-page="extract"] .ai-panel .ai-h, body.ds-b[data-page="extract"] .ai-panel .ai-h .ic { color: var(--b-violet); }
+body.ds-b[data-page="extract"] .ai-tag { color: var(--b-violet); border-color: var(--b-violet-line); }
+/* Switch: on is a neutral ink state, not green */
+body.ds-b[data-page="extract"] .switch input { background: var(--b-track); }
+body.ds-b[data-page="extract"] .switch input:checked { background: var(--b-ink); }
+body.ds-b[data-page="extract"] .switch input::after { background: var(--b-panel); }
+/* Drawers and modals: steps and summaries without boxes or green labels */
+body.ds-b[data-page="extract"] .trace .tn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--b-bd-2); color: var(--b-sub); font: 500 11.5px/1 var(--b-mono); }
+body.ds-b[data-page="extract"] .trace > li::before { background: var(--b-line); width: 1px; left: 13.5px; }
+body.ds-b[data-page="extract"] .trace .tb .label { color: var(--b-faint); font-size: 11.5px; letter-spacing: .02em; }
+body.ds-b[data-page="extract"] .trace .box { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 12px 14px; gap: 6px; }
+body.ds-b[data-page="extract"] .trace .kv span:first-child { color: var(--b-sub); }
+body.ds-b[data-page="extract"] .trace .kv span:last-child { color: var(--b-ink); font-weight: 500; }
+body.ds-b[data-page="extract"] .drawer-b > .box { background: transparent; border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+body.ds-b[data-page="extract"] .drawer-b > .box .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+body.ds-b[data-page="extract"] .drawer-b > .box .kv span:first-child { color: var(--b-sub); }
+body.ds-b[data-page="extract"] .drawer-b > .box .kv span:last-child { color: var(--b-ink); font-weight: 500; text-align: right; }
+body.ds-b[data-page="extract"] .drawer-b h3 { font-size: 14px; font-weight: 600; color: var(--b-ink); margin: 0; }
+body.ds-b[data-page="extract"] .drawer-b .tbl-wrap { border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
+body.ds-b[data-page="extract"] .drawer-b .tbl th { border-top: 0; }
+body.ds-b[data-page="extract"] .drawer-b .tbl td:first-child, body.ds-b[data-page="extract"] .drawer-b .tbl th:first-child { padding-left: 16px; }
+body.ds-b[data-page="extract"] .drawer-b .tbl td:last-child, body.ds-b[data-page="extract"] .drawer-b .tbl th:last-child { padding-right: 16px; }
+body.ds-b[data-page="extract"] .drawer-b .list-item:first-child { padding-top: 0; }
+
+/* Counts: one strip with hairline dividers, labels in sentence case */
+body.ds-b[data-page="extract"] main.page > section.g4 { gap: 0; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); overflow: hidden; }
+body.ds-b[data-page="extract"] main.page > section.g4 > .card { border: 0 !important; border-left: 1px solid var(--b-line) !important; border-radius: 0; background: transparent !important; padding: 18px 22px; }
+body.ds-b[data-page="extract"] main.page > section.g4 > .card:first-child { border-left: 0 !important; }
+body.ds-b[data-page="extract"] main.page > section.g4 .kpi { gap: 6px; }
+body.ds-b[data-page="extract"] main.page > section.g4 .kpi .label { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 400; color: var(--b-sub); }
+body.ds-b[data-page="extract"] main.page > section.g4 .kpi .v { font-size: 30px; font-weight: 600; letter-spacing: -.02em; color: var(--b-ink); line-height: 1.1; }
+body.ds-b[data-page="extract"] main.page > section.g4 .kpi .d { font-size: 12px; color: var(--b-faint); }
+/* Three panes: queue, document, values read */
+body.ds-b[data-page="extract"] .three-pane { margin-top: 20px; grid-template-columns: 240px minmax(0, 1fr) 350px; gap: 20px; }
+body.ds-b[data-page="extract"] .ex-pane { padding: 18px 16px; gap: 12px; }
+body.ds-b[data-page="extract"] .ex-pane h3 { font-size: 13px; font-weight: 600; color: var(--b-ink); padding: 0 6px; }
+body.ds-b[data-page="extract"] .ex-pane > .stack { padding: 0 6px; }
+body.ds-b[data-page="extract"] .ex-note { color: var(--b-sub); font-size: 12.5px; }
+body.ds-b[data-page="extract"] hr.sep { border-top-color: var(--b-line); margin: 6px 0; }
+body.ds-b[data-page="extract"] .doc-list { gap: 2px; }
+body.ds-b[data-page="extract"] .doc-btn { padding: 9px 8px; border: 0; border-radius: 10px; color: var(--b-text); gap: 10px; }
+body.ds-b[data-page="extract"] .doc-btn:hover { background: var(--b-hover); }
+body.ds-b[data-page="extract"] .doc-btn[aria-current="true"] { background: rgba(var(--b-a), .06); border: 0; }
+body.ds-b[data-page="extract"] .doc-btn strong { color: var(--b-ink); font-weight: 500; font-size: 12.5px; line-height: 1.35; word-break: break-word; overflow-wrap: anywhere; }
+body.ds-b[data-page="extract"] .doc-btn[aria-current="true"] strong { font-weight: 600; }
+body.ds-b[data-page="extract"] .doc-btn .meta { color: var(--b-faint); }
+body.ds-b[data-page="extract"] .doc-btn .ic-box { width: 28px; height: 28px; border-radius: 8px; }
+body.ds-b[data-page="extract"] #bulk-box .btn { width: 100%; justify-content: center; }
+body.ds-b[data-page="extract"] .ex-pane .row.between { padding: 2px 0; }
+body.ds-b[data-page="extract"] .ex-pane .row.between > span { color: var(--b-text); overflow-wrap: anywhere; }
+/* Document pane: the scanned page keeps its paper look, framed by a soft well */
+body.ds-b[data-page="extract"] .card.pad-0 > .card-h .t h2#doc-title { font-size: 14px; overflow-wrap: anywhere; }
+body.ds-b[data-page="extract"] .legend { color: var(--b-sub); }
+body.ds-b[data-page="extract"] .sw.ai { background: transparent; box-shadow: inset 0 0 0 2px var(--b-violet); }
+body.ds-b[data-page="extract"] .sw.warn { background: transparent; box-shadow: inset 0 0 0 2px var(--b-amber); }
+body.ds-b[data-page="extract"] .ex-body { padding: 0 16px 16px; }
+body.ds-b[data-page="extract"] .doc-frame { background: var(--b-head); border: 1px solid var(--b-line); border-radius: 12px; padding: 14px; }
+body.ds-b[data-page="extract"] .doc { min-width: 380px; padding: 24px 22px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 6px 18px rgba(0, 0, 0, .06); }
+body.ds-b[data-page="extract"] .hl { outline-color: color-mix(in srgb, var(--b-violet) 85%, transparent); background: color-mix(in srgb, var(--b-violet) 9%, transparent); }
+body.ds-b[data-page="extract"] .hl::after { background: var(--b-violet); color: var(--b-on-ink); }
+body.ds-b[data-page="extract"] .hl.low { outline-color: var(--b-amber); background: color-mix(in srgb, var(--b-amber) 12%, transparent); }
+body.ds-b[data-page="extract"] .hl.low::after { background: var(--b-amber); color: var(--b-on-ink); }
+body.ds-b[data-page="extract"] .hl.ok { outline-color: var(--b-green); background: color-mix(in srgb, var(--b-green) 10%, transparent); }
+body.ds-b[data-page="extract"] .hl.ok::after { background: var(--b-green); color: var(--b-on-ink); }
+body.ds-b[data-page="extract"] .hl.active { box-shadow: 0 0 0 4px color-mix(in srgb, var(--b-violet) 22%, transparent); }
+/* Values read: one list with hairlines. AI = violet number outline and confidence; people confirm with outlined buttons;
+   the one solid green action is "Approve all except flagged" */
+body.ds-b[data-page="extract"] #fields-pane { position: static; gap: 0; padding: 0 20px 18px; }
+body.ds-b[data-page="extract"] #fields-pane > .row.between:first-child { position: absolute; top: 20px; right: 22px; }
+body.ds-b[data-page="extract"] #fields-pane > .row.between:first-child h2 { display: none; }
+body.ds-b[data-page="extract"] #fields-pane > .row.between:first-child .muted { font-size: 12px !important; color: var(--b-faint); }
+body.ds-b[data-page="extract"] .three-pane > .card.pad-0:last-child { position: relative; }
+body.ds-b[data-page="extract"] .three-pane > .card.pad-0:last-child > .card-h { padding-bottom: 6px; }
+body.ds-b[data-page="extract"] .field-card, body.ds-b[data-page="extract"] .field-card.low, body.ds-b[data-page="extract"] .field-card.approved { border: 0; border-top: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 14px 0; gap: 7px; cursor: pointer; }
+body.ds-b[data-page="extract"] #fields-pane > .field-card:nth-child(2) { border-top: 0; padding-top: 6px; }
+body.ds-b[data-page="extract"] .field-card.low { box-shadow: inset 3px 0 0 var(--b-amber); padding-left: 14px; margin-left: -20px; padding-left: 20px; margin-right: -20px; padding-right: 20px; }
+body.ds-b[data-page="extract"] .field-card .fc-h .n { background: transparent; box-shadow: inset 0 0 0 1.5px var(--b-violet); color: var(--b-violet); font: 600 10.5px/1 var(--b-mono); width: 20px; height: 20px; }
+body.ds-b[data-page="extract"] .field-card .fc-h .label { text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; color: var(--b-sub); }
+body.ds-b[data-page="extract"] .field-card .fc-v { font-size: 15px; font-weight: 600; color: var(--b-ink); letter-spacing: -.01em; }
+body.ds-b[data-page="extract"] .field-card .fc-map { color: var(--b-sub); font-size: 12px; }
+body.ds-b[data-page="extract"] .field-card .fc-map .ic { color: var(--b-faint); }
+body.ds-b[data-page="extract"] .field-card .fc-map .btn.ghost { padding: 2px 6px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--b-bd-2); }
+body.ds-b[data-page="extract"] .conf { color: var(--b-faint); font-size: 11.5px; }
+body.ds-b[data-page="extract"] .conf .bar { width: 64px; height: 4px; background: var(--b-track); }
+body.ds-b[data-page="extract"] .conf .bar.ai > span { background: var(--b-violet); }
+body.ds-b[data-page="extract"] .conf .bar.warn > span { background: var(--b-amber); }
+body.ds-b[data-page="extract"] .why-text { background: transparent; padding: 0; border-radius: 0; color: var(--b-sub); font-size: 12.5px; line-height: 1.55; }
+body.ds-b[data-page="extract"] .why-text strong { color: var(--b-amber); font-weight: 600; }
+body.ds-b[data-page="extract"] .field-card details summary { color: var(--b-faint); }
+body.ds-b[data-page="extract"] .field-card .row { gap: 6px; margin-top: 2px; }
+body.ds-b[data-page="extract"] .field-card .btn.primary { background: transparent; border-color: var(--b-bd-2); color: var(--b-ink); font-weight: 500; }
+body.ds-b[data-page="extract"] .field-card .btn.primary::before { content: ""; width: 10px; height: 6px; border-left: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: translateY(-2px) rotate(-45deg); margin-right: 7px; color: var(--b-green); }
+body.ds-b[data-page="extract"] .field-card .btn.primary:hover { background: var(--b-hover); border-color: var(--b-ink); }
+body.ds-b[data-page="extract"] .field-card .btn.ghost.danger { color: var(--b-red); }
+body.ds-b[data-page="extract"] .field-card .badge.ok { justify-self: start; }
+/* What this adds: a closing section of the list, not a card inside the card */
+body.ds-b[data-page="extract"] #fields-pane > .card { border: 0 !important; border-top: 1px solid var(--b-bd) !important; border-radius: 0; background: transparent !important; padding: 16px 0 4px !important; gap: 10px !important; }
+body.ds-b[data-page="extract"] #fields-pane > .card h4 { font-size: 13px; font-weight: 600; color: var(--b-ink); margin: 0; }
+body.ds-b[data-page="extract"] #fields-pane .trace .box { border: 0; padding: 0; gap: 6px; background: transparent; }
+body.ds-b[data-page="extract"] #fields-pane .trace .kv { font-size: 12.5px; flex-wrap: wrap; }
+body.ds-b[data-page="extract"] #fields-pane .trace .kv span:last-child { font-family: var(--b-mono); font-size: 12px; font-weight: 500; color: var(--b-ink); }
+body.ds-b[data-page="extract"] #fields-pane > .card .btn.primary { width: 100%; justify-content: center; }
+body.ds-b[data-page="extract"] .ai-foot { color: var(--b-faint); padding-top: 12px; line-height: 1.5; align-items: flex-start; }
+body.ds-b[data-page="extract"] .ai-foot .ic { flex: none; margin-top: 2px; }
+@media (max-width: 1280px) {
+  body.ds-b[data-page="extract"] .three-pane { grid-template-columns: 230px minmax(0, 1fr); }
+  body.ds-b[data-page="extract"] .three-pane > .card.pad-0:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 1100px) {
+  body.ds-b[data-page="extract"] main.page > section.g4 { grid-template-columns: 1fr 1fr; }
+  body.ds-b[data-page="extract"] main.page > section.g4 > .card:nth-child(3) { border-left: 0 !important; }
+  body.ds-b[data-page="extract"] main.page > section.g4 > .card:nth-child(n+3) { border-top: 1px solid var(--b-line); }
+}
+@media (max-width: 900px) {
+  body.ds-b[data-page="extract"] .three-pane { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="extract"] .doc { min-width: 360px; }
+}
+@media (max-width: 760px) {
+  body.ds-b[data-page="extract"] main.page > section.g4 > .card { padding: 14px 16px; }
+  body.ds-b[data-page="extract"] main.page > section.g4 .kpi .v { font-size: 24px; }
+}
+</style><!-- /b-page-fix -->
+</head>
+<body data-page="extract" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Step 4 of 5 · Data collection · <span class="ai-tag" data-icon="spark">AI reads, people confirm</span></div>
+          <h1>AI extraction and mapping</h1>
+          <p class="sub">AI reads the documents contributors upload and extracts datapoint values. A person confirms each value before it is used.</p>
+          <div data-reqs="FR-030,TR-012,FR-036"></div>
+        </div>
+        <div class="row"><a class="btn" href="collect.html" data-icon="upload">Upload more</a></div>
+      </div>
+
+      <!-- What the items are (Flavia, 25 Nov 2026): datapoint values that AI extracted and a person still has to confirm or approve. -->
+      <section class="g4" aria-label="Datapoint values extracted by AI">
+        <div class="card"><div class="kpi"><span class="label">Datapoint values extracted</span><span class="v">163</span><span class="d">From 27 documents</span></div></div>
+        <div class="card"><div class="kpi"><span class="label">To confirm</span><span class="v" id="k-check">4</span><span class="d">Values below 80% confidence</span></div></div>
+        <div class="card"><div class="kpi"><span class="label">To approve</span><span class="v" id="k-appr">142</span><span class="d">Values at 90% or above</span></div></div>
+        <div class="card"><div class="kpi"><span class="label">Could not read</span><span class="v">2</span><span class="d">Documents, new copy requested</span></div></div>
+      </section>
+
+      <section class="three-pane">
+        <div class="card ex-pane">
+          <h3>To confirm</h3>
+          <div class="doc-list" id="doc-list"></div>
+          <hr class="sep">
+          <h3>To approve</h3>
+          <div class="stack tight">
+            <p class="ex-note">142 values in 21 bills, fuel card statements and REGO certificates, each read at 90% or above.</p>
+            <div id="bulk-box"><button class="btn sm" type="button" id="bulk" data-icon="check">Approve 142 values</button></div>
+          </div>
+          <hr class="sep">
+          <h3>Could not read</h3>
+          <div class="stack tight" style="font-size:12.5px">
+            <div class="row between"><span>Scan_0921.jpg</span><button class="btn ghost sm" type="button" data-toast="Asked Marta López for a clearer copy.">Request a new copy</button></div>
+            <div class="row between"><span>Receipt_bundle.zip</span><button class="btn ghost sm" type="button" data-toast="Asked Tom Reid to upload the files one by one.">Request a new copy</button></div>
+          </div>
+        </div>
+
+        <div class="card pad-0" style="min-width:0">
+          <div class="card-h"><div class="t"><h2 id="doc-title">Document</h2><span class="ex-note" id="doc-sub"></span></div><span class="legend"><span><span class="sw ai"></span>Read by AI</span><span><span class="sw warn"></span>Low confidence</span></span></div>
+          <div class="ex-body"><div class="doc-frame"><div class="doc" id="doc"></div></div></div>
+        </div>
+
+        <div class="card pad-0" style="min-width:0">
+          <div class="card-h"><div class="t"><h2>Values read</h2></div><span class="ex-note" id="fields-n"></span></div>
+          <div class="ex-body stack" id="fields-pane"></div>
+        </div>
+      </section>
+
+      <nav id="page-foot" aria-label="Previous and next step"></nav>
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script>
+(function () {
+  var UI = window.UI, Store = UI.Store, icon = UI.icon;
+  /* Blank start: nothing has been uploaded until contributors submit (or the demo simulation on Data collection runs). */
+  var SIMX = Store.get('collectSim', { all: false, owners: {} });
+  if (UI.isBlank && UI.isBlank() && !document.getElementById('gate') && !Store.get('dataIn', false) && !SIMX.all && !Object.keys(SIMX.owners || {}).length) {
+    var mainX = document.querySelector('main.page');
+    Array.prototype.forEach.call(mainX.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    mainX.querySelector('.page-head').insertAdjacentHTML('afterend', '<section class="card empty-state" id="ext-empty"><span class="ic-box ai">' + icon('spark') + '</span><h2>No documents read yet</h2><p>When contributors upload invoices, statements or exports, AI reads them here and a person confirms every value.</p><div class="row"><a class="btn primary" href="collect.html">Data collection' + icon('arrow', 'sm') + '</a></div></section>');
+    return;
+  }
+  function H(n, html, low) { return '<span class="hl' + (low ? ' low' : '') + '" data-hl="' + n + '" data-n="' + n + '">' + html + '</span>'; }
+
+  function invoice(o) {
+    return '<div class="doc-top"><div><div class="doc-logo">' + H(1, 'UK Power Co') + '</div><div class="fine">Business electricity · demo supplier</div></div><div style="text-align:right"><h5>Invoice ' + o.no + '</h5><div class="fine">Issued ' + o.issued + '</div></div></div>' +
+      '<div><strong>Kestrel UK Broking Ltd</strong><br>Supply address: ' + H(2, o.site + ', ' + o.addr) + '<br>Meter (MPAN): ' + H(3, o.mpan) + '</div>' +
+      '<div>Billing period: ' + H(4, o.period, o.lowPeriod) + '</div>' +
+      '<table><thead><tr><th>Charge</th><th class="r">Quantity</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>' +
+      '<tr><td>Day units</td><td class="r">' + o.day + ' kWh</td><td class="r">£' + o.dayRate + '</td><td class="r">£' + o.dayAmt + '</td></tr>' +
+      '<tr><td>Night units</td><td class="r">' + o.night + ' kWh</td><td class="r">£' + o.nightRate + '</td><td class="r">£' + o.nightAmt + '</td></tr>' +
+      '<tr><td><strong>Total electricity consumed</strong></td><td class="r"><strong>' + H(5, o.kwh + ' kWh') + '</strong></td><td></td><td></td></tr>' +
+      '<tr><td>Standing charge</td><td class="r">' + o.days + ' days</td><td class="r">£3.50</td><td class="r">£' + o.standing + '</td></tr>' +
+      '<tr><td>Climate Change Levy</td><td class="r">' + o.kwh + ' kWh</td><td></td><td class="r">£' + o.ccl + '</td></tr>' +
+      '<tr><td>VAT at 20%</td><td></td><td></td><td class="r">£' + o.vat + '</td></tr>' +
+      '<tr><td><strong>Total due</strong></td><td></td><td></td><td class="r"><strong>' + H(7, '£' + o.total) + '</strong></td></tr></tbody></table>' +
+      '<div class="fine">Fuel mix: ' + (o.rego ? 'renewable supply backed by REGO certificates this period: ' + H(6, o.rego + ' kWh', true) + '. Residual mix 0.41280 kgCO₂e/kWh.' : 'standard supply. Residual mix 0.41280 kgCO₂e/kWh.') + ' Page 2 of 2.</div>';
+  }
+  var DOCS = {
+    q3: {
+      name: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', kind: 'Electricity invoice', by: 'Tom Reid', when: '12 Jan 2029',
+      html: invoice({ no: 'INV-2028-Q3-55102', issued: '5 Oct 2028', site: 'London HQ', addr: '20 Example Street, London EC3', mpan: '12 3456 7890 123', period: '1 Jul 2028 to 30 Sep 2028', day: '186,000', dayRate: '0.2085', dayAmt: '38,781.00', night: '98,000', nightRate: '0.1720', nightAmt: '16,856.00', kwh: '284,000', days: '92', standing: '322.00', ccl: '3,444.75', vat: '11,880.75', total: '71,284.50', rego: '208,000' }),
+      fields: [
+        { n: 1, k: 'Supplier', v: 'UK Power Co', c: 99, map: 'Kept as evidence', why: 'Read from the logo and the footer.' },
+        { n: 2, k: 'Site', v: 'London HQ', c: 97, map: 'Kestrel UK Broking Ltd › London HQ', why: 'Supply address matches the site record for London HQ.' },
+        { n: 3, k: 'Meter (MPAN)', v: '12 3456 7890 123', c: 99, map: 'Matches the London HQ meter', why: 'Exact match with the meter on the site record.' },
+        { n: 4, k: 'Billing period', v: '1 Jul – 30 Sep 2028', c: 98, map: 'FY2028 · Q3', why: 'Falls fully inside the reporting year.' },
+        { n: 5, k: 'Electricity consumed', v: '284,000 kWh', c: 96, map: 'E1-5 electricity · Scope 2 activity', why: 'Total consumption line; equals day plus night units.' },
+        { n: 6, k: 'Renewable (REGO-backed)', v: '208,000 kWh', c: 71, low: 1, map: 'Scope 2 market-based · contractual instrument', why: 'Read from a footnote on page 2. Footnotes are often for the whole account, so check it against the REGO certificate for this site.' },
+        { n: 7, k: 'Invoice total', v: '£71,284.50', c: 95, map: 'Kept as evidence, not a datapoint', why: 'Spend is taken from the finance system instead.' }
+      ],
+      calc: '<div class="kv"><span>Location-based</span><span>284,000 × 0.20705 = 58.8 t</span></div><div class="kv"><span>Market-based</span><span>(284,000 − 208,000) × 0.41280 = 31.4 t</span></div>'
+    },
+    bham: {
+      name: 'Electricity_Invoice_Q4_2028_Birmingham.pdf', kind: 'Electricity invoice', by: 'Tom Reid', when: '19 Jan 2029',
+      html: invoice({ no: 'INV-2028-Q4-61877', issued: '6 Jan 2029', site: 'Birmingham office', addr: '8 Sample Row, Birmingham B3', mpan: '14 2200 3311 908', period: '1 Oct 2028 to 31 Dec 2028 (est. to 3 Jan 2029)', lowPeriod: 1, day: '6,850', dayRate: '0.2085', dayAmt: '1,428.23', night: '3,450', nightRate: '0.1720', nightAmt: '593.40', kwh: '10,300', days: '92', standing: '322.00', ccl: '124.93', vat: '493.71', total: '2,962.27', rego: '' }),
+      fields: [
+        { n: 1, k: 'Supplier', v: 'UK Power Co', c: 99, map: 'Kept as evidence', why: 'Read from the logo.' },
+        { n: 2, k: 'Site', v: 'Birmingham office', c: 98, map: 'Kestrel UK Broking Ltd › Birmingham office', why: 'Address matches the site record.' },
+        { n: 3, k: 'Meter (MPAN)', v: '14 2200 3311 908', c: 99, map: 'Matches the Birmingham meter', why: 'Exact match.' },
+        { n: 4, k: 'Billing period', v: '1 Oct – 31 Dec 2028', c: 76, low: 1, map: 'FY2028 · Q4', why: 'The bill shows two end dates (31 Dec and an estimate to 3 Jan). I used 31 Dec. Confirm so 3 days are not counted in 2029 as well.' },
+        { n: 5, k: 'Electricity consumed', v: '10,300 kWh', c: 95, map: 'E1-5 electricity · Scope 2 activity', why: 'Total consumption line.' },
+        { n: 7, k: 'Invoice total', v: '£2,962.27', c: 96, map: 'Kept as evidence, not a datapoint', why: 'Spend comes from finance.' }
+      ],
+      calc: '<div class="kv"><span>Location-based</span><span>10,300 × 0.20705 = 2.1 t</span></div><div class="kv"><span>Market-based</span><span>10,300 × 0.41280 = 4.3 t</span></div>'
+    },
+    gas: {
+      name: 'Gas_Bill_Q1_2028_Manchester.pdf', kind: 'Gas bill', by: 'Tom Reid', when: '9 Jan 2029',
+      html: '<div class="doc-top"><div><div class="doc-logo t3">' + H(1, 'Northern Gas Supply') + '</div><div class="fine">Business gas · demo supplier</div></div><div style="text-align:right"><h5>Bill NGS-448120</h5><div class="fine">Issued 4 Apr 2028</div></div></div>' +
+        '<div><strong>Kestrel UK Broking Ltd</strong><br>Supply address: ' + H(2, 'Manchester office, 3 Demo Square, M2') + '<br>Meter (MPRN): 7654321</div><div>Period: ' + H(3, '1 Jan 2028 to 31 Mar 2028') + '</div>' +
+        '<table><thead><tr><th>Reading</th><th class="r">Previous</th><th class="r">Current</th><th class="r">Type</th></tr></thead><tbody><tr><td>Meter (m³)</td><td class="r">41,880</td><td class="r">59,920</td><td class="r">' + H(5, 'E', true) + '</td></tr></tbody></table>' +
+        '<table><tbody><tr><td>Units used</td><td class="r">18,040 m³</td></tr><tr><td>Calorific value</td><td class="r">39.2 MJ/m³</td></tr><tr><td><strong>Energy used</strong></td><td class="r"><strong>' + H(4, '196,436 kWh') + '</strong></td></tr><tr><td><strong>Total due incl. VAT</strong></td><td class="r"><strong>' + H(6, '£17,912.40') + '</strong></td></tr></tbody></table>' +
+        '<div class="fine">Read types: A = actual, E = estimated, C = customer. Page 1 of 1.</div>',
+      fields: [
+        { n: 1, k: 'Supplier', v: 'Northern Gas Supply', c: 99, map: 'Kept as evidence', why: 'Read from the logo.' },
+        { n: 2, k: 'Site', v: 'Manchester office', c: 98, map: 'Kestrel UK Broking Ltd › Manchester office', why: 'Address matches the site record.' },
+        { n: 3, k: 'Period', v: '1 Jan – 31 Mar 2028', c: 98, map: 'FY2028 · Q1', why: 'Inside the reporting year.' },
+        { n: 4, k: 'Gas used', v: '196,436 kWh', c: 96, map: 'E1-5 gas · Scope 1 stationary combustion', why: 'Energy line; matches 18,040 m³ × 39.2 MJ/m³ ÷ 3.6.' },
+        { n: 5, k: 'Meter read type', v: 'Estimated', c: 78, low: 1, map: 'Data quality: estimate', why: 'The read is marked E (estimated). This probably explains the 62% rise flagged in review. Ask for an actual read or accept it as an estimate.' },
+        { n: 6, k: 'Bill total', v: '£17,912.40', c: 95, map: 'Kept as evidence, not a datapoint', why: 'Spend comes from finance.' }
+      ],
+      calc: '<div class="kv"><span>Scope 1</span><span>196,436 × 0.18296 = 35.9 t</span></div>'
+    },
+    travel: {
+      name: 'TravelCo_Statement_Aug_2028.pdf', kind: 'Travel statement', by: 'Aisha Khan', when: '14 Jan 2029',
+      html: '<div class="doc-top"><div><div class="doc-logo t2">' + H(1, 'TravelCo Business') + '</div><div class="fine">Monthly account statement · demo agency</div></div><div style="text-align:right"><h5>Statement 2028-08</h5><div class="fine">Account KES-001</div></div></div>' +
+        '<div>Period: ' + H(2, 'August 2028') + ' · Trips booked: ' + H(3, '214') + '</div>' +
+        '<table><thead><tr><th>Mode</th><th class="r">Segments</th><th class="r">Passenger-km</th></tr></thead><tbody>' +
+        '<tr><td>Air, long-haul</td><td class="r">38</td><td class="r">' + H(4, '1,102,000') + '</td></tr><tr><td>Air, short-haul</td><td class="r">94</td><td class="r">' + H(5, '384,000') + '</td></tr><tr><td>Rail</td><td class="r">96</td><td class="r">41,800</td></tr><tr><td>Hotel nights</td><td class="r">' + H(6, '412') + '</td><td class="r">—</td></tr></tbody></table>' +
+        '<div class="fine">Cabin class split (chart on page 3): ' + H(7, 'Business 38% · Economy 62%', true) + '</div>',
+      fields: [
+        { n: 1, k: 'Agency', v: 'TravelCo Business', c: 99, map: 'Kept as evidence', why: 'Read from the logo.' },
+        { n: 2, k: 'Period', v: 'August 2028', c: 99, map: 'FY2028 · August', why: 'Statement month.' },
+        { n: 3, k: 'Trips', v: '214', c: 97, map: 'Cross-check with booking feed', why: 'Feed shows 214 trips for August: match.' },
+        { n: 4, k: 'Air passenger-km, long-haul', v: '1,102,000', c: 93, map: 'Scope 3 cat. 6 · air', why: 'Table row “Air, long-haul”.' },
+        { n: 5, k: 'Air passenger-km, short-haul', v: '384,000', c: 91, map: 'Scope 3 cat. 6 · air', why: 'Table row “Air, short-haul”.' },
+        { n: 6, k: 'Hotel nights', v: '412', c: 95, map: 'Scope 3 cat. 6 · hotels', why: 'Table row “Hotel nights”.' },
+        { n: 7, k: 'Business-class share', v: '38%', c: 72, low: 1, map: 'Class factor for long-haul flights', why: 'Read from a chart, not a table, so the value is approximate. Business class roughly triples the per-km factor, so it matters.' }
+      ],
+      calc: '<div class="kv"><span>Scope 3 cat. 6, August</span><span>612.4 t</span></div>'
+    }
+  };
+  var ORDER = ['q3', 'bham', 'gas', 'travel'];
+  var cur = (location.hash || '').indexOf('q3') >= 0 ? 'q3' : 'q3';
+  var state = Store.get('ext', {});      // { docId: { n: 'ok' | 'rej' } }
+  var done = Store.get('extDone', {});
+
+  function fieldsLeft(id) {
+    var s = state[id] || {};
+    return DOCS[id].fields.filter(function (f) { return !s[f.n]; }).length;
+  }
+  function renderList() {
+    document.getElementById('doc-list').innerHTML = ORDER.map(function (id) {
+      var d = DOCS[id];
+      var lows = d.fields.filter(function (f) { return f.low; }).length;
+      var badge = done[id] ? '<span class="badge ok">Approved</span>' : '<span class="badge warn">' + lows + ' to check</span>';
+      return '<button class="doc-btn" type="button" data-doc="' + id + '" aria-current="' + (id === cur) + '"><span class="ic-box ai">' + icon('file', 'sm') + '</span><span><strong>' + d.name + '</strong><span class="meta">' + d.kind + ' · ' + badge + '</span></span></button>';
+    }).join('');
+    var left = ORDER.filter(function (id) { return !done[id]; }).length;
+    document.getElementById('k-check').textContent = left;
+  }
+  function renderDoc() {
+    var d = DOCS[cur];
+    document.getElementById('doc-title').textContent = d.name;
+    document.getElementById('doc-sub').textContent = d.kind + ' · uploaded by ' + d.by + ', ' + d.when;
+    document.getElementById('doc').innerHTML = d.html;
+    var s = state[cur] || {};
+    Object.keys(s).forEach(function (n) { var h = document.querySelector('[data-hl="' + n + '"]'); if (h && s[n] === 'ok') h.className = 'hl ok'; });
+  }
+  function renderFields() {
+    var d = DOCS[cur], s = state[cur] || {};
+    var html = '<div class="row between"><h2>Values found</h2><span class="muted" style="font-size:12.5px">' + d.fields.length + ' values</span></div>';
+    html += d.fields.map(function (f) {
+      var st = s[f.n];
+      var cls = st === 'ok' ? ' approved' : (f.low && !st ? ' low' : '');
+      var conf = '<div class="conf"><div class="bar ' + (f.c < 80 ? 'warn' : 'ai') + '"><span style="width:' + f.c + '%"></span></div>' + f.c + '% confidence</div>';
+      var actions = st === 'ok' ? '<span class="badge ok">Approved by you</span>' : (st === 'rej' ? '<span class="badge bad">Rejected</span>' : '<div class="row"><button class="btn sm primary" type="button" data-ok="' + f.n + '">' + (f.low ? 'Confirm' : 'Approve') + '</button><button class="btn sm" type="button" data-edit="' + f.n + '">Edit</button><button class="btn sm ghost danger" type="button" data-rej="' + f.n + '">Reject</button></div>');
+      return '<div class="field-card' + cls + '" data-field="' + f.n + '"><div class="fc-h"><span class="row" style="gap:8px"><span class="n">' + f.n + '</span><span class="label">' + f.k + '</span></span>' + (f.low && !st ? '<span class="badge warn">Check</span>' : '') + '</div>' +
+        '<div class="fc-v" data-val="' + f.n + '">' + f.v + '</div>' + conf +
+        '<div class="fc-map">' + icon('link', 'sm') + '<span>' + f.map + '</span>' + (/^E1-5 (electricity|gas)/.test(f.map) ? '<a class="btn ghost sm" href="datapoint.html?dr=E1-5&dp=' + (/gas/.test(f.map) ? 'E1-5_02' : 'E1-5_01') + '">Open the datapoint</a>' : '') + '</div>' +
+        (f.low && !st ? '<div class="why-text"><strong>Why check:</strong> ' + f.why + '</div>' : '<details><summary class="muted" style="font-size:12px;cursor:pointer">Why this mapping?</summary><div class="why-text" style="margin-top:6px">' + f.why + '</div></details>') +
+        actions + '</div>';
+    }).join('');
+    var allOk = fieldsLeft(cur) === 0;
+    html += '<div class="card" style="padding:14px;gap:8px"><h4>What this adds to the calculation</h4><div class="trace calc-preview"><div class="box">' + d.calc + '</div></div>' +
+      (done[cur] ? '<span class="badge ok">Sent to checks</span>' : '<div class="row"><button class="btn primary sm" type="button" id="approve-hi">' + icon('check', 'sm') + 'Approve all except flagged</button>' + (allOk ? '<button class="btn primary sm" type="button" id="send">Send to checks</button>' : '') + '</div>') + '</div>';
+    html += '<div class="ai-foot">' + icon('shield', 'sm') + 'Logged: model ext-2028.11, prompt v14, read at 12 Jan 2029 10:44. Your approval is recorded with your name.</div>';
+    var pane = document.getElementById('fields-pane');
+    pane.innerHTML = html;
+  }
+  function renderAll() { renderList(); renderDoc(); renderFields(); }
+  function save() { Store.set('ext', state); Store.set('extDone', done); }
+  function setField(n, v) { state[cur] = state[cur] || {}; state[cur][n] = v; save(); }
+  function maybeDone() {
+    if (fieldsLeft(cur) === 0 && !done[cur]) {
+      done[cur] = true; save();
+      UI.toast(DOCS[cur].name + ' approved and sent to checks.');
+      var next = ORDER.filter(function (id) { return !done[id]; })[0];
+      if (!next) UI.toast('All flagged documents checked. Next: review and calculate.');
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-doc]');
+    if (b) { cur = b.getAttribute('data-doc'); renderAll(); return; }
+    var ok = e.target.closest('[data-ok]');
+    if (ok) { setField(+ok.getAttribute('data-ok'), 'ok'); renderAll(); maybeDone(); return; }
+    var rj = e.target.closest('[data-rej]');
+    if (rj) { setField(+rj.getAttribute('data-rej'), 'rej'); renderAll(); UI.toast('Value rejected. The data owner is asked to correct it.'); maybeDone(); return; }
+    var ed = e.target.closest('[data-edit]');
+    if (ed) {
+      var n = +ed.getAttribute('data-edit');
+      var f = DOCS[cur].fields.filter(function (x) { return x.n === n; })[0];
+      UI.openModal({ title: 'Edit value · ' + f.k, sub: 'The original AI value is kept in the audit trail.',
+        body: '<div class="field"><label for="ed-v">Value</label><input class="input" id="ed-v" data-autofocus value="' + UI.esc(f.v) + '"></div><div class="field"><label for="ed-r">Reason</label><input class="input" id="ed-r" value="Checked against the REGO certificate"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ed-save" data-n="' + n + '">Save and approve</button>' });
+      return;
+    }
+    var sv = e.target.closest('#ed-save');
+    if (sv) {
+      var nn = +sv.getAttribute('data-n');
+      var val = document.getElementById('ed-v').value;
+      DOCS[cur].fields.forEach(function (x) { if (x.n === nn) x.v = val; });
+      UI.closeLayer(); setField(nn, 'ok'); renderAll(); UI.toast('Value edited and approved.'); maybeDone();
+      return;
+    }
+    if (e.target.closest('#approve-hi')) {
+      DOCS[cur].fields.forEach(function (x) { if (!x.low) { state[cur] = state[cur] || {}; if (!state[cur][x.n]) state[cur][x.n] = 'ok'; } });
+      save(); renderAll(); UI.toast('High-confidence values approved. Flagged values still need you.'); maybeDone();
+      return;
+    }
+    if (e.target.closest('#send')) { maybeDone(); renderAll(); return; }
+    if (e.target.closest('#bulk')) {
+      var bk = document.getElementById('bulk');
+      bk.outerHTML = '<span class="badge ok">21 documents approved</span>';
+      UI.toast('21 documents approved. 142 values sent to checks.');
+      return;
+    }
+    var fc = e.target.closest('[data-field]');
+    if (fc && !e.target.closest('button,details,summary')) {
+      var hl = document.querySelector('[data-hl="' + fc.getAttribute('data-field') + '"]');
+      document.querySelectorAll('.hl.active').forEach(function (h) { h.classList.remove('active'); });
+      if (hl) { hl.classList.add('active'); hl.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    }
+  });
+  renderAll();
+})();
+</script>
+</body>
+</html>
