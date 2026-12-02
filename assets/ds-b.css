@@ -947,3 +947,9 @@ body.ds-b .b-me-r b { font-weight: 600; color: var(--b-ink); white-space: nowrap
 body.ds-b .b-me-r span { color: var(--b-sub); text-align: right; font-size: 12px; }
 body.ds-b .b-me-n { margin: 2px 0 0; font-size: 11.5px; color: var(--b-faint); }
 .bx-me .sb-menu { width: 280px; }
+
+/* Rev 12 (3 Dec 2026): section readiness rings. The 6-unit stroke ran past the 36-unit viewBox, so rings were
+   clipped flat at the sides and read heavy; the % sat 12px below centre. Thinner stroke inside the box, % centred. */
+.bd-ring svg { width: 68px; height: 68px; }
+.r-track, .r-val { stroke-width: 2.6; }
+.bd-ring .pc { margin-top: -74px; height: 68px; font-size: 13.5px; letter-spacing: -.01em; }

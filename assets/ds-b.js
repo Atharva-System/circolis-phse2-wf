@@ -115,6 +115,8 @@ window.DSB = (function () {
     });
     return b;
   }
+  /* The A/B switch is hidden (3 Dec 2026): B is the working design; A pages stay reachable by URL. Set to true to show it again. */
+  var SHOW_AB = false;
   function abSwitch() {
     var a = document.createElement('nav');
     a.className = 'b-ab'; a.setAttribute('aria-label', 'Design A or B');
@@ -130,7 +132,7 @@ window.DSB = (function () {
       var slot = $('[data-b-controls]');
       if (slot) { if (!$('.b-theme', slot)) slot.appendChild(themeBtn()); return; }
       /* Pages without the app top bar (guide, notes, sign-in, flow documents): A/B and theme float top right */
-      if (!$('.b-float')) { var fl = document.createElement('div'); fl.className = 'b-float'; fl.appendChild(abSwitch()); fl.appendChild(themeBtn()); document.body.appendChild(fl); }
+      if (!$('.b-float')) { var fl = document.createElement('div'); fl.className = 'b-float'; if (SHOW_AB) fl.appendChild(abSwitch()); fl.appendChild(themeBtn()); document.body.appendChild(fl); }
       return;
     }
     /* Organisation lives in the breadcrumb (monogram + short name; full name, year and basis on hover), not in the sidebar */
@@ -143,7 +145,7 @@ window.DSB = (function () {
       if (T) org.title = T.name + ' · ' + (yr ? yr.textContent.replace(/[^\w ]/g, '').trim() : '') + ' · CSRD Article 40a';
     }
     var at = $('.details-switch', top);
-    if (!$('.b-ab', top)) { var ab = abSwitch(); if (at) top.insertBefore(ab, at); else top.appendChild(ab); }
+    if (SHOW_AB && !$('.b-ab', top)) { var ab = abSwitch(); if (at) top.insertBefore(ab, at); else top.appendChild(ab); }
     if (!$('.b-theme', top)) { var tb = themeBtn(); if (at) top.insertBefore(tb, at); else top.appendChild(tb); }
     if (!$('.b-prog', top)) { var p = document.createElement('div'); p.className = 'b-prog'; top.appendChild(p); onScroll(); }
   }
