@@ -145,6 +145,18 @@
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style id="b-org-split">
+/* Design B proposal (3 Dec 2026): Settings › Organisation (?view=org) holds the profile and entities;
+   Step 1 · Set up the year holds who counts this year, approvers, calendar and past years. */
+body.ds-b.org-view[data-page="company"] #st-cal, body.ds-b.org-view[data-page="company"] [data-stage-li="cal"],
+body.ds-b.org-view[data-page="company"] #b-figs, body.ds-b.org-view[data-page="company"] #org-start,
+body.ds-b.org-view[data-page="company"] #ny-note, body.ds-b.org-view[data-page="company"] #ent-year { display: none !important; }
+body.ds-b.year-view[data-page="company"] #st-group, body.ds-b.year-view[data-page="company"] [data-stage-li="group"],
+body.ds-b.year-view[data-page="company"] #st-ent > .sub-seg, body.ds-b.year-view[data-page="company"] #st-ent > .sub-panel { display: none !important; }
+body.ds-b[data-page="company"] #org-note { margin-top: 16px; }
+body.ds-b[data-page="company"] .page-head .eyebrow .prop-tag { display: inline-flex; align-items: center; color: var(--b-faint); border: 1px solid var(--b-bd); border-radius: 999px; padding: 0 7px; font: 500 10.5px/18px var(--font); }
+body.ds-b[data-page="company"] #ent-year .tbl td .sub { display: block; color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+</style>
 </head>
 <body data-page="company" class="ds-b">
 <div class="app">
@@ -354,6 +366,15 @@
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
   var NEW = UI.isNew();
+  /* Design B proposal (3 Dec 2026): Step 1 splits in two.
+     - Settings › Organisation (?view=org): the organisation profile, legal entities, change requests and hierarchies.
+       Set up once, carried into every year; changes go through change requests.
+     - Step 1 · Set up the year (default): which entities count this year, the section preparers and approvers,
+       the calendar and reminders, past years. Not in Functional Flow v1.8: shown as a Proposal. */
+  var ORGVIEW = /[?&]view=org\b/.test(location.search);
+  document.body.classList.add(ORGVIEW ? 'org-view' : 'year-view');
+  var STAGE_KEYS = ORGVIEW ? ['group', 'ent'] : ['ent', 'cal'];
+  var PROPOSAL = '<span class="prop-tag" title="Our proposal: Functional Flow v1.8 keeps the organisation set-up inside step 1">Proposal</span>';
   function stamp() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   var CUR_START = NEW ? '1 Jan 2029' : '1 Jan 2028';
 
@@ -877,7 +898,8 @@
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && k === 'cal');
       document.getElementById('rs-' + k).textContent = st[k][1];
       var bs = document.getElementById('bs-' + k); if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : k === 'cal' ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
-      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : String(['group', 'ent', 'cal'].indexOf(k) + 1);
+      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : String(STAGE_KEYS.indexOf(k) + 1);
+      var no = document.querySelector('#st-' + k + ' .b-no'); if (no && STAGE_KEYS.indexOf(k) >= 0) no.textContent = '0' + (STAGE_KEYS.indexOf(k) + 1);
     });
   }
   /* Status banner above the rail (blank start, and day zero of a new year) */
@@ -908,9 +930,48 @@
     document.getElementById('bf-due-l').textContent = nx ? 'Next due · ' + nx.name : 'Next due';
     if (window.DSB) { DSB.count('ents', ents); DSB.count('ap', nAp); DSB.count('ppl', D.PEOPLE.length); }
   }
-  function refresh() { railState(); renderCal(); renderFigs(); renderConfirm(); }
+  /* Step 1 (year view): which entities count in this reporting year, read from the structure kept in Settings › Organisation */
+  function renderYearEnts() {
+    var box = document.getElementById('ent-year'); if (!box) return;
+    var fyN = parseInt(String(FY).replace(/\D/g, ''), 10) || 2028;
+    var all = allEntities(true), pend = reqs.filter(function (r) { return r.status !== 'closed'; });
+    var yr = function (d) { var m = /(\d{4})/.exec(String(d || '')); return m ? +m[1] : 0; };
+    var rows = all.map(function (e) {
+      var from = yr(e.from), to = e.inactive ? yr(e.inactive) : 0;
+      var counts = to && to < fyN ? null : from > fyN ? null : (from === fyN ? 'From ' + e.from : '') + (to === fyN ? (from === fyN ? ' · ' : '') + 'up to ' + e.inactive : '');
+      if (counts === null) return '';
+      return '<tr><td>' + (e.parent ? '' : '<strong>') + esc(e.name) + (e.parent ? '' : '</strong>') + (pendingFor(e.code) ? ' <span class="badge info">Change pending</span>' : '') + '<span class="sub">' + esc(e.country) + ' · ' + e.code + '</span></td>' +
+        '<td>' + (counts ? esc(counts.charAt(0).toUpperCase() + counts.slice(1)) : 'Whole year') + '</td><td class="n">' + e.own + '</td></tr>';
+    }).filter(Boolean);
+    box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FY) + '</h2><p>Carried over from the structure in Settings. Changes are made there, as change requests.</p></div>' +
+      '<a class="btn sm" href="company.html?view=org#entities">' + icon('building', 'sm') + 'Organisation settings' + icon('arrow', 'sm') + '</a></div>' +
+      (pend.length ? '<div class="banner info" style="margin:0 22px 12px">' + icon('info') + '<div class="grow"><strong>' + pend.length + ' change request' + (pend.length > 1 ? 's' : '') + ' pending</strong><p>An approved request changes who counts this year from the quarter it names.</p></div><a class="btn sm" href="company.html?view=org#history">Review</a></div>' : '') +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Counts in ' + esc(FY) + '</th><th class="n">Ownership</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
+  }
+  /* Page head for the two views */
+  function renderHead() {
+    var eb = document.querySelector('.page-head .eyebrow'), h1 = document.querySelector('.page-head h1');
+    if (ORGVIEW) {
+      if (eb) eb.innerHTML = 'Settings · set up once, used every year ' + PROPOSAL;
+      if (h1) h1.textContent = 'Organisation';
+      var pf = document.getElementById('page-foot'); if (pf) pf.hidden = true;
+      var head = document.querySelector('.page-head');
+      if (head && !document.getElementById('org-note')) head.insertAdjacentHTML('afterend', '<div class="banner" id="org-note">' + icon('info') + '<div class="grow"><strong>The yearly part is in step 1</strong><p>Who counts this year, section approvers, the calendar and reminders are set in Step 1 · Set up the year.</p></div><a class="btn sm" href="company.html#resp">Set up ' + esc(FY) + icon('arrow', 'sm') + '</a></div>');
+    } else {
+      /* The four figures sit to the right of the title instead of a band of their own */
+      var ph = document.querySelector('.page-head'), fg = document.getElementById('b-figs');
+      if (ph && fg && fg.parentNode !== ph) { ph.appendChild(fg); ph.classList.add('has-figs'); }
+      if (eb) { var os0 = document.getElementById('org-status'); eb.innerHTML = 'Step 1 of 5 · ' + esc(FY) + ' '; if (os0) eb.appendChild(os0); eb.insertAdjacentHTML('beforeend', ' ' + PROPOSAL); }
+      if (h1) h1.textContent = 'Set up the year';
+      var eh = document.querySelector('#st-ent .b-sh h2'); if (eh) eh.textContent = 'Entities this year';
+      var rl = document.querySelector('[data-stage="ent"] > span:last-child'); if (rl && rl.firstChild) rl.firstChild.textContent = 'Entities this year';
+      var ent = document.getElementById('st-ent');
+      if (ent && !document.getElementById('ent-year')) ent.querySelector('.b-sh').insertAdjacentHTML('afterend', '<section id="ent-year" class="stack"></section>');
+    }
+  }
+  function refresh() { railState(); renderCal(); renderFigs(); renderConfirm(); renderYearEnts(); }
 
-  function renderAll() { renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
+  function renderAll() { renderHead(); renderYearEnts(); renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
   window.DSB_ready = function () { renderFigs(); };
   renderAll();
   /* Open the part named in the address (#calendar from the dashboard, #resp from notifications) and scroll to it;
@@ -918,7 +979,7 @@
   (function () {
     var h = HASH[(location.hash || '').slice(1)];
     if (h) { goStage(h[0], h[1], false); window.addEventListener('load', function () { setTimeout(function () { if (window.DSB) DSB.scrollTo('st-' + h[0], true); }, 60); }); }
-    else goStage('group', null, false);
+    else goStage(ORGVIEW ? 'group' : 'ent', null, false);
   })();
   if (!ADMIN) {
     document.getElementById('profile').classList.add('ro-form');

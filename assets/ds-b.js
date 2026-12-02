@@ -258,6 +258,12 @@ window.DSB = (function () {
         $$('a', g).forEach(function (a) { var ic = a.querySelector('svg'); out.links.push({ href: a.getAttribute('href'), label: txt(a.querySelector('span') || a), on: a.getAttribute('aria-current') === 'page', icon: ic ? ic.outerHTML : '' }); });
       }
     });
+    /* Proposal: Settings › Organisation (company page, ?view=org). On it, the Settings item is current, not step 1. */
+    if (out.settings.length) {
+      var orgView = document.body.getAttribute('data-page') === 'company' && /[?&]view=org\b/.test(location.search);
+      out.settings.unshift({ href: 'company-b.html?view=org', label: 'Organisation', on: orgView });
+      if (orgView) { out.settings.forEach(function (x, i) { if (i) x.on = false; }); out.steps.forEach(function (st) { st.on = false; st.subs.forEach(function (x) { x.on = false; }); }); }
+    }
     return out;
   }
   function panelHtml(S, view) {
@@ -284,7 +290,7 @@ window.DSB = (function () {
   /* Settings cog (B only). The shared "gear" icon is a circle with rays and reads as a sun. */
   var COG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
   /* Icons for the context panel's second level, by page */
-  var SUB_IC = { sources: 'plug', admin: 'key', regulations: 'globe', factors: 'db', evidence: 'book', review: 'flag', approvals: 'check', datapoint: 'edit', extract: 'spark' };
+  var SUB_IC = { company: 'building', sources: 'plug', admin: 'key', regulations: 'globe', factors: 'db', evidence: 'book', review: 'flag', approvals: 'check', datapoint: 'edit', extract: 'spark' };
   function subIcon(href) { var m = /([a-z-]+?)(?:-b)?\.html/.exec(href || ''), I = window.UI && UI.icon ? UI.icon : function () { return ''; }; return I((m && SUB_IC[m[1]]) || 'list'); }
   function buildShell() {
     var side = $('#side'); if (!side || !$('.nav', side)) return;

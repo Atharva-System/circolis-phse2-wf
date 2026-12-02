@@ -9,6 +9,11 @@
   function isB() { return !!(document.body && document.body.classList.contains('ds-b')); }
   /* Design B: the customer's administrator reads as Company administrator, so it is not confused with the Circolis platform (3 Dec 2026). */
   if (isB() && D.ROLE_DEFS.Ad) D.ROLE_DEFS.Ad.name = 'Company administrator';
+  /* Design B proposal (3 Dec 2026): step 1 is the yearly set-up; the organisation itself moves to Settings › Organisation. */
+  if (isB()) {
+    (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Set up the year'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
+    if (D.TITLES) D.TITLES.company = /[?&]view=org\b/.test(location.search) ? 'Organisation' : 'Set up the year';
+  }
 
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
   var mem = {};
