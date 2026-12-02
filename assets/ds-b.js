@@ -183,17 +183,17 @@ window.DSB = (function () {
       var top0 = $('#top'); if (top0) new MutationObserver(shellExtras).observe(top0, { childList: true });
       /* Content re-renders (DMA steps, dashboard tabs, sub-views): put the sliding marks back in place */
       var mainEl = $('main.page'), queued = false;
-      if (mainEl) new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; rail(); tabs(); }); }).observe(mainEl, { childList: true, subtree: true });
+      if (mainEl) new MutationObserver(function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; rail(); tabs(); tblDense(); }); }).observe(mainEl, { childList: true, subtree: true });
     }
     shellExtras();
     buildShell();
-    reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras();
+    reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
     if (window.DSB_ready) window.DSB_ready();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
     /* Pages that only show and hide tab panels (no re-render) still move the underline to the clicked tab */
     document.addEventListener('click', function (e) {
-      if (e.target.closest && e.target.closest('.main [role="tab"], .main .tabs button, .main .sub-seg button, .main .seg-t button, .main #dash-tabs button')) requestAnimationFrame(function () { tabs(); });
+      if (e.target.closest && e.target.closest('.main [role="tab"], .main .tabs button, .main .sub-seg button, .main .seg-t button, .main #dash-tabs button')) requestAnimationFrame(function () { tabs(); tblDense(); });
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
     /* Sidebar rail: re-place the marks when app.js rebuilds the sidebar or a group opens */
@@ -353,6 +353,27 @@ window.DSB = (function () {
     $$('.bx-panel .bx-hov').forEach(function (h) { if (!list || h.parentNode !== list) h.classList.remove('on'); });
     if (list) { var h = $(':scope > .bx-hov', list); if (h) { bxPlace(h, a, list); h.classList.add('on'); } }
   });
+
+  /* Dense tables: try each column whose lines are all short (24 characters or fewer) on one line, and keep that
+     only if the table gets shorter. Long text columns keep wrapping. Never makes a table taller. */
+  function tblDense(root) {
+    $$('table.tbl, table.bd-tbl', root || document).forEach(function (t) {
+      if (!t.offsetParent || t.getAttribute('data-dense') === String(t.rows.length)) return;
+      var rows = $$('tbody tr', t).filter(function (r) { return !r.querySelector('td[colspan]'); });
+      if (!rows.length) return;
+      t.setAttribute('data-dense', String(t.rows.length));
+      var n = Math.max.apply(null, rows.map(function (r) { return r.children.length; }));
+      var head = t.tHead && t.tHead.rows[0];
+      for (var i = 0; i < n; i++) {
+        var cells = rows.map(function (r) { return r.children[i]; }).filter(Boolean), max = 0;
+        cells.forEach(function (td) { td.classList.remove('nw'); String(td.innerText || td.textContent || '').split('\n').forEach(function (l) { max = Math.max(max, l.trim().length); }); });
+        if (!(max > 0 && max <= 24)) continue;
+        var th = head && head.children[i], before = t.offsetHeight, wide = t.offsetWidth;
+        cells.forEach(function (td) { td.classList.add('nw'); }); if (th) th.classList.add('nw');
+        if (t.offsetHeight >= before || t.offsetWidth > wide + 1) { cells.forEach(function (td) { td.classList.remove('nw'); }); if (th) th.classList.remove('nw'); }
+      }
+    });
+  }
 
   /* Sidebar marks: ink for the current page, faint for the pointer */
   function place(mark, target) {

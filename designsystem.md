@@ -256,6 +256,10 @@ Every component below already exists in `ds-b.css`. Reuse it rather than restyli
 - **Header:** a band in `--b-head` with a 1px top line and a stronger `--b-bd-2` bottom line. 12px, 600, `--b-sub`, sentence case.
 - **Rows:** 13px with `--b-line` separators and no line on the last row. Hover fills `--b-hover`.
 - First and last cells sit 22px in from the panel edge. Key cell text is `strong` (500, ink).
+- **Density:** cells have 9px top and bottom padding. A one-line row is about 38px, and a row with a grey second line is about 52px.
+- **Second lines:** add a grey second line (`.sub`) only when it carries real information, such as "formerly …" or a changed parent. Never use it to restate what the layout already shows.
+- **Short values stay on one line:** dates, codes, names and countries don't wrap. Give the main text column a minimum width and keep headers short ("Code", not "Company code"), so the table fits its card without sideways scrolling.
+- **Automatic help:** `ds-b.js` (tblDense) tries each short column on one line and keeps that only when the table gets shorter.
 - Sticky headers are opaque and keep their bottom line.
 - Numeric columns are right-aligned and tabular. A total row is 600 ink with no separator.
 
