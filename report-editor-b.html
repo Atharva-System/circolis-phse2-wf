@@ -290,6 +290,10 @@
     body.ds-b[data-page="report-editor"] .ed-rail > .label, body.ds-b[data-page="report-editor"] .ed-rail .rail-f { display: none; }
   }
 </style>
+<style id="b-fonts-editor">
+/* Design B fonts: the statement body text follows the chosen body font (--rs-bf) */
+body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-bf, inherit); }
+</style>
 </head>
 <body data-page="report-editor" class="ds-b">
 <div class="app">
@@ -325,6 +329,7 @@
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
 <script src="assets/report-flow.js"></script>
+<script src="assets/report-fonts-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
@@ -529,7 +534,7 @@
   }
   function styleChip() {
     var s = RF.style(), p = RF.pickOf(RF.PALS, s.pal), el = document.getElementById('style-chip');
-    if (el) el.innerHTML = '<span class="dots"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i></span>' + RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.pickOf(RF.FONTS, s.font).name;
+    if (el) el.innerHTML = '<span class="dots"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i></span>' + RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.fontLabel(s);
     var ex = document.getElementById('export'); if (ex) ex.hidden = !RF.mayExport();
   }
   function render() {

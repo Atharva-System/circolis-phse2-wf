@@ -245,6 +245,39 @@
     body.ds-b[data-page="report"] .tp-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
   }
 </style>
+<style id="b-fonts-report">
+/* Design B fonts (3 Dec 2026): suggested pairs, then a Headings and a Body text picker; every option in its own typeface.
+   The preview's body text and tables follow the body font (--rs-bf from report-fonts-b.js). */
+body.ds-b[data-page="report"] .rpage { font-family: var(--rs-bf, var(--font)); }
+body.ds-b[data-page="report"] .rp-body { font-family: var(--rs-bf, "Source Serif 4", Georgia, serif); }
+body.ds-b[data-page="report"] .fp-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin-bottom: 10px; }
+body.ds-b[data-page="report"] .fp-pair { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: baseline; column-gap: 5px; row-gap: 3px; padding: 8px 10px; border: 1px solid var(--b-bd-2); border-radius: 10px; transition: border-color .2s, background .2s; }
+body.ds-b[data-page="report"] .fp-pair .fh { font-size: 18px; font-weight: 600; line-height: 1; color: var(--b-ink); }
+body.ds-b[data-page="report"] .fp-pair .fb { font-size: 13px; line-height: 1; color: var(--b-sub); }
+body.ds-b[data-page="report"] .fp-pair .fn { grid-column: 1 / -1; font-size: 11.5px; color: var(--b-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="report"] .fp-pair:hover { background: var(--b-hover); }
+body.ds-b[data-page="report"] .fp-pair:focus-visible { outline: 2px solid var(--b-ink); outline-offset: 1px; }
+body.ds-b[data-page="report"] .fp-pair[aria-pressed="true"] { border-color: var(--b-ink); }
+body.ds-b[data-page="report"] .fp-pair[aria-pressed="true"] .fn { color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="report"] .fp { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 6px; }
+body.ds-b[data-page="report"] .fp-l { font-size: 12.5px; color: var(--b-sub); }
+body.ds-b[data-page="report"] .fp-btn { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 12px; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 8px; border: 1px solid var(--b-bd-2); border-radius: var(--b-rc); background: var(--b-panel); transition: border-color .2s; min-width: 0; }
+body.ds-b[data-page="report"] .fp-btn:hover { border-color: rgba(var(--b-a), .32); }
+body.ds-b[data-page="report"] .fp-btn[aria-expanded="true"], body.ds-b[data-page="report"] .fp-btn:focus-visible { border-color: var(--b-ink); }
+body.ds-b[data-page="report"] .fp-btn[disabled], body.ds-b[data-page="report"] .fp-pair[disabled] { cursor: default; opacity: .6; }
+body.ds-b[data-page="report"] .fp .aa { font-size: 18px; font-weight: 600; line-height: 1; color: var(--b-ink); text-align: center; margin: 0; }
+body.ds-b[data-page="report"] .fp-n { font-size: 14px; color: var(--b-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="report"] .fp small { font-size: 11px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="report"] .fp-c { font-size: 10px; color: var(--b-faint); }
+body.ds-b[data-page="report"] .fp-menu { position: absolute; z-index: 40; left: 82px; right: 0; top: calc(100% + 6px); max-height: 320px; overflow-y: auto; padding: 6px; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 12px; box-shadow: 0 1px 2px rgba(var(--b-a), .04), 0 16px 40px rgba(0, 0, 0, .14); display: grid; gap: 2px; }
+body.ds-b[data-page="report"] .fp-menu[hidden] { display: none; }
+body.ds-b[data-page="report"] .fp-menu.up { top: auto; bottom: calc(100% + 6px); }
+body.ds-b[data-page="report"] .fp-menu [role="option"] { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px 8px 8px; border-radius: 8px; }
+body.ds-b[data-page="report"] .fp-menu [role="option"]:hover, body.ds-b[data-page="report"] .fp-menu [role="option"]:focus-visible { background: var(--b-hover); }
+body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] { background: rgba(var(--b-a), .06); }
+body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weight: 600; }
+@media (max-width: 760px) { body.ds-b[data-page="report"] .fp { grid-template-columns: minmax(0, 1fr); } body.ds-b[data-page="report"] .fp-menu { left: 0; } }
+</style>
 </head>
 <body data-page="report" class="ds-b">
 <div class="app">
@@ -275,6 +308,7 @@
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
 <script src="assets/report-flow.js"></script>
+<script src="assets/report-fonts-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
@@ -364,7 +398,7 @@
       '<div class="card tp-ctl">' +
         '<div class="tp-g"><div class="label">Template</div><div class="tp-deck">' + RF.TPLS.map(function (t) { return '<button type="button" class="tp-card" data-tpl="' + t.k + '" aria-pressed="' + (t.k === s.tpl) + '"' + dis + '>' + thumb(t.k) + '<strong>' + t.name + '</strong><small>' + t.d + '</small></button>'; }).join('') + '</div></div>' +
         '<div class="tp-g"><div class="label">Cover</div>' + seg(RF.COVERS, s.cover, 'data-cover') + '</div>' +
-        '<div class="tp-g"><div class="label">Headings font</div>' + seg(RF.FONTS, s.font, 'data-font') + '</div>' +
+        fontsGroup(s, dis) +
         '<div class="tp-g"><div class="label">Colours</div><div class="sw-row">' + RF.PALS.map(function (p) { return '<button type="button" class="sw" data-pal="' + p.k + '" aria-pressed="' + (p.k === s.pal) + '" title="' + p.name + '" aria-label="' + p.name + '"' + dis + '><span style="background:' + p.a + '"></span><span style="background:' + p.b + '"></span></button>'; }).join('') + '</div></div>' +
         '<div class="tp-g"><div class="label">Logo</div><div class="logo-box"><span class="lp" style="' + RF.vars(s) + '">' + RF.logoHtml(s, 'K') + '</span><span class="nm">' + (s.logo ? esc(s.logo.name) : 'No logo yet') + '</span>' +
           (lk ? '' : '<label class="btn sm" for="logo-in">' + icon('upload', 'sm') + 'Upload</label><input type="file" id="logo-in" accept="image/png,image/svg+xml,image/jpeg" hidden>' + (s.logo ? '<button class="btn sm ghost" type="button" data-logo="none">Remove</button>' : '<button class="btn sm ghost" type="button" data-logo="sample">Sample</button>')) + '</div></div>' +
@@ -375,6 +409,44 @@
         '<div class="tp-pages"><div class="tp-pg" id="pv-cover">' + acmeCover(s) + '</div><div class="tp-pg" id="pv-page">' + samplePage(s) + '</div></div></div>' +
     '</section>';
   }
+  /* Design B: fonts for headings and body text, with suggested pairs; every option is shown in its own typeface */
+  function fontsGroup(s, dis) {
+    var bf = s.bfont || 'serif';
+    var q = function (css) { return css.replace(/"/g, '&quot;'); };
+    var pairs = '<div class="fp-pairs" role="group" aria-label="Suggested pairs">' + RF.FPAIRS.map(function (p) {
+      var h = RF.pickOf(RF.FONTS, p.h), b = RF.pickOf(RF.BFONTS, p.b), on = s.font === p.h && bf === p.b;
+      return '<button type="button" class="fp-pair" data-fpair="' + p.k + '" aria-pressed="' + on + '"' + dis + '><span class="fh" style="font-family:' + q(h.css) + '">Aa</span><span class="fb" style="font-family:' + q(b.css) + '">Aa</span><span class="fn">' + p.name + '</span></button>';
+    }).join('') + '</div>';
+    var picker = function (which, list, cur, attr, label) {
+      var c = RF.pickOf(list, cur);
+      return '<div class="fp" data-fp="' + which + '"><span class="fp-l">' + label + '</span>' +
+        '<button type="button" class="fp-btn" data-fp-open="' + which + '" aria-haspopup="listbox" aria-expanded="false"' + dis + '><span class="aa" style="font-family:' + q(c.css) + '">Aa</span><span class="fp-n" style="font-family:' + q(c.css) + '">' + c.name + '</span><small>' + (c.kind || '') + '</small><span class="fp-c" aria-hidden="true">▾</span></button>' +
+        '<div class="fp-menu" role="listbox" aria-label="' + label + '" hidden>' + list.map(function (f) {
+          return '<button type="button" role="option" ' + attr + '="' + f.k + '" aria-selected="' + (f.k === c.k) + '"><span class="aa" style="font-family:' + q(f.css) + '">Aa</span><span class="fp-n" style="font-family:' + q(f.css) + '">' + f.name + '</span><small>' + (f.kind || '') + '</small></button>';
+        }).join('') + '</div></div>';
+    };
+    return '<div class="tp-g"><div class="label">Fonts</div>' + pairs + picker('h', RF.FONTS, s.font, 'data-font', 'Headings') + picker('b', RF.BFONTS, bf, 'data-bfont', 'Body text') + '</div>';
+  }
+  function fpClose() { document.querySelectorAll('.fp-menu').forEach(function (m) { m.hidden = true; }); document.querySelectorAll('[data-fp-open]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); }
+  document.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-fp-open]');
+    if (o) {
+      var m = o.parentNode.querySelector('.fp-menu'), open = m.hidden;
+      fpClose(); m.hidden = !open; o.setAttribute('aria-expanded', String(open));
+      if (open) { m.classList.remove('up'); var r = m.getBoundingClientRect(); if (r.bottom > innerHeight - 8 && o.getBoundingClientRect().top > r.height + 16) m.classList.add('up'); }
+      if (open) { var sel = m.querySelector('[aria-selected="true"]'); if (sel) sel.focus(); }
+      return;
+    }
+    if (!e.target.closest('.fp-menu')) fpClose();
+  });
+  document.addEventListener('keydown', function (e) {
+    var m = document.querySelector('.fp-menu:not([hidden])'); if (!m) return;
+    if (e.key === 'Escape') { var b = m.parentNode.querySelector('[data-fp-open]'); fpClose(); if (b) b.focus(); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var opts = Array.prototype.slice.call(m.querySelectorAll('[role="option"]')), i = opts.indexOf(document.activeElement);
+      var nx = opts[Math.max(0, Math.min(opts.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (nx) { e.preventDefault(); nx.focus(); }
+    }
+  });
   function setStyle(patch, what) {
     var s = RF.setStyle(patch);
     if (!styleLogged) { styleLogged = true; UI.log('Report', 'Changed the statement style', what); }
@@ -558,7 +630,7 @@
       [true, 'Totals reconcile', 'Figures in the text match the approved data'],
       [tagsValid(), 'XBRL tags', tagsValid() ? 'Every tagged value maps to a valid element' : 'A tag fails validation']
     ];
-    if (out === 'stmt') list.push([!!s.ok, 'Statement style', RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.pickOf(RF.FONTS, s.font).name + ' · ' + RF.pickOf(RF.PALS, s.pal).name]);
+    if (out === 'stmt') list.push([!!s.ok, 'Statement style', RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.fontLabel(s) + ' · ' + RF.pickOf(RF.PALS, s.pal).name]);
     return list;
   }
   function openExport(k) {
@@ -705,12 +777,14 @@
     if (!tplLocked()) {
       if ((x = e.target.closest('[data-tpl]'))) { setStyle({ tpl: x.getAttribute('data-tpl') }, 'Template'); return; }
       if ((x = e.target.closest('[data-cover]'))) { setStyle({ cover: x.getAttribute('data-cover') }, 'Cover'); return; }
-      if ((x = e.target.closest('[data-font]'))) { setStyle({ font: x.getAttribute('data-font') }, 'Font'); return; }
+      if ((x = e.target.closest('[data-font]'))) { setStyle({ font: x.getAttribute('data-font') }, 'Headings font'); return; }
+      if ((x = e.target.closest('[data-bfont]'))) { setStyle({ bfont: x.getAttribute('data-bfont') }, 'Body font'); return; }
+      if ((x = e.target.closest('[data-fpair]'))) { var fp = RF.pickOf(RF.FPAIRS, x.getAttribute('data-fpair')); setStyle({ font: fp.h, bfont: fp.b }, 'Fonts: ' + fp.name); return; }
       if ((x = e.target.closest('[data-pal]'))) { setStyle({ pal: x.getAttribute('data-pal') }, 'Colours'); return; }
       if ((x = e.target.closest('[data-logo]'))) { setStyle({ logo: x.getAttribute('data-logo') === 'sample' ? { name: 'kestrel-logo.svg' } : null }, 'Logo'); return; }
       if (e.target.closest('#tp-ok')) {
         var s = RF.setStyle({ ok: true });
-        UI.log('Report', 'Chose the statement style', RF.pickOf(RF.TPLS, s.tpl).name + ' template · ' + RF.pickOf(RF.COVERS, s.cover).name + ' cover · ' + RF.pickOf(RF.FONTS, s.font).name + ' · ' + RF.pickOf(RF.PALS, s.pal).name + (s.logo ? ' · logo ' + s.logo.name : ''));
+        UI.log('Report', 'Chose the statement style', RF.pickOf(RF.TPLS, s.tpl).name + ' template · ' + RF.pickOf(RF.COVERS, s.cover).name + ' cover · ' + RF.fontLabel(s) + ' · ' + RF.pickOf(RF.PALS, s.pal).name + (s.logo ? ' · logo ' + s.logo.name : ''));
         UI.toast('Style saved. It applies to the preview and the Word export.'); go(RF.generated() ? 'board' : 'gen'); return;
       }
     }

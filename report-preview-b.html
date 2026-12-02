@@ -65,6 +65,10 @@
   body.ds-b[data-page="report-preview"] .prop { color: var(--b-sub) !important; background: transparent !important; box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500 !important; }
   @media (max-width: 900px) { body.ds-b[data-page="report-preview"] .pv-rail { scrollbar-width: none; } body.ds-b[data-page="report-preview"] .pv-stage { padding: 16px 12px; } }
 </style>
+<style id="b-fonts-preview">
+/* Design B fonts: the statement body text and tables follow the chosen body font (--rs-bf) */
+body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inherit); }
+</style>
 </head>
 <body data-page="report-preview" class="ds-b">
 <div class="app">
@@ -166,6 +170,7 @@
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
 <script src="assets/report-flow.js"></script>
+<script src="assets/report-fonts-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
@@ -202,7 +207,7 @@
         stamp: f ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '' });
     }
     var n = tpl.querySelector('[data-pg="' + k + '"]').cloneNode(true);
-    n.setAttribute('style', RF.vars(s));
+    n.setAttribute('style', RF.vars(s).replace(/&quot;/g, '"'));   // setAttribute takes plain text: unescape the quotes RF.vars writes for HTML strings
     n.querySelectorAll('[data-mark]').forEach(function (m) { m.textContent = f ? 'Frozen' : 'Draft'; if (f) m.classList.add('fz'); });
     var w = document.createElement('div'); w.appendChild(n); return w.innerHTML;
   }
