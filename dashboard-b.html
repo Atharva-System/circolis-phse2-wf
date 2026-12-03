@@ -232,6 +232,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
         </div>
         <aside class="card feed" id="feed" aria-label="Notifications"></aside>
       </section>
+      <div id="bd-root2"></div>
       <div data-reqs="FR-018,FR-046,FR-047,FR-057" class="detail"></div>
       <nav id="page-foot" aria-label="Previous and next step"></nav>
     </main>
@@ -473,7 +474,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       { ic: 'eye', t: 'Double materiality', s: 'Read-only', href: 'dma.html', btn: 'Read', tone: 'sage' }
     ];
     if (ADMIN) {
-      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'cal', t: 'Set up the year', s: 'Step 1 · the team, section preparers and approvers, and dates. Entities are in Settings › Organisation', href: 'company.html', btn: 'Start', tone: 'slate' });
+      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'cal', t: 'Set up', s: 'Reporting step 1 · the team, section preparers and approvers, and dates. Entities are in Settings › Organisation', href: 'company.html', btn: 'Start', tone: 'slate' });
       health().forEach(function (h) { if (h.bad && h.act) A.push({ n: h.v, t: h.act(h.v).replace(/^\d+ /, ''), full: h.act(h.v), s: h.p, href: h.href, btn: 'Open', tone: 'slate', ic: h.ic }); });
       return A;
     }
@@ -702,7 +703,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     /* ---- 01 Progress ---- */
     var bars = P.filter(function (x, i) { return DMA_OK || i === 0; }).map(function (x, i) {
       var s = x.s, t = Math.max(0, s.n - s.app - s.sub - s.ret);
-      return '<div class="bd-row" style="--r:' + i + '"><span class="nm">' + esc(x.p.name) + '</span>' +
+      return '<div class="bd-row" style="--r:' + i + '"><span class="nm">' + esc(x.p.name) + (x.p.key !== 'ESRS 2' ? '<small>' + x.p.stds.map(function (c) { return 'ESRS ' + c; }).join(', ') + '</small>' : '') + '</span>' +
         '<div class="bd-bar" title="' + s.app + ' approved, ' + s.sub + ' submitted, ' + s.ret + ' returned, ' + t + ' to do"><i class="c-app" style="--w:' + w(s.app, s.n) + ';--r:' + i + '"></i><i class="c-sub" style="--w:' + w(s.sub, s.n) + ';--r:' + i + '"></i><i class="c-ret" style="--w:' + w(s.ret, s.n) + ';--r:' + i + '"></i></div>' +
         '<span class="ct">' + s.inN + ' <small>/ ' + s.n + '</small></span></div>';
     }).join('');
@@ -714,8 +715,9 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
         '<strong>' + esc(s.short) + '</strong><small>' + (s.approver ? UI.avatar(s.approver, 'sm') : '') + STATE_LBL[st.k] + '</small></a>';
     }).join('');
     var READY = '<div class="bd-p" data-bd><header><h3>Section readiness</h3><small>Approver and state</small></header><div class="bd-rings">' + rings + '</div></div>';
-    var prog = '<section class="bd-sec">' + head('', 'Where the report stands', 'Datapoints by status, from the same records as Data collection.') +
-      '<div class="bd-grid bd-two" style="grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)">' + READY +
+    var prog = '<section class="bd-sec">' + head('', 'Where the report stands', 'Each section, its approver and its state.') + READY.replace('class="bd-rings"', 'class="bd-rings wide"') + '</section>';
+    var dps = '<section class="bd-sec">' + head('', 'Datapoints', 'By status, from the same records as Data collection.') + (DMA_OK ? kpi : kpiPre) +
+      '<div style="margin-top:20px">' +
         '<div class="bd-p" data-bd><header><h3>Datapoints by section</h3>' + link('collect.html', 'Data collection') + '</header>' +
           '<div class="bd-legend"><span><i class="c-app"></i>Approved</span><span><i class="c-sub"></i>Submitted</span><span><i class="c-ret"></i>Returned</span><span><i class="c-todo"></i>To do</span></div>' +
           '<div class="bd-stack">' + bars + '</div>' +
@@ -772,7 +774,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
 
     /* ---- 03 Calendar ---- */
     function mineDates() {
-      var who = ADMIN ? 'You set these dates and name the people in Step 1. Reminders go out automatically.' : '';
+      var who = ADMIN ? 'You set these dates and name the people in Reporting › Set up. Reminders go out automatically.' : '';
       if (!MINE.length) return '<p class="bd-mine-n">' + (who || 'No dates name you. Your datapoint requests show their own due dates.') + '</p>';
       return '<div class="bd-mine"><span class="l">Your dates</span>' + MINE.map(function (r) {
         var n = daysTo(r.d), what = r.sec ? (r.approver === NAME ? 'Approve' : 'Prepare') + ' · ' + r.name.replace(/ approved( and frozen)?$/, '') : r.name;
@@ -789,7 +791,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var months = '', MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     for (var m = 0; m <= 12; m += 2) { var t = Date.UTC(2029, m, 1); if (t <= end) months += '<span class="mo" style="left:' + pos(t).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>'; }
     var today = pos(TODAY);
-    var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Step 1. Reminders follow these dates.', link('company.html#resp', 'People and dates')) +
+    var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Reporting › Set up. Reminders follow these dates.', link('company.html#resp', 'People and dates')) +
       '<div class="bd-p" data-bd style="padding:26px 30px 18px"><div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months +
         '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>' + mineDates() + '</div></section>';
 
@@ -806,7 +808,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="bd-ai-r">' + qs.map(function (a) { return '<button type="button" class="bd-q" data-ask="' + esc(a.q) + '">' + esc(a.q) + icon('arrow', 'sm') + '</button>'; }).join('') +
       '<button type="button" class="bd-askbox" data-open-assistant>' + icon('spark', 'sm') + '<span>Ask about your figures…</span></button></div></section>';
 
-    root.innerHTML = cal + (DMA_OK ? kpi : kpiPre) + prog + em + work;   // Figma 3 Dec 2026: calendar first   // AI summary removed: not in the one-pagers
+    root.innerHTML = cal + prog + work;   // Figma 3 Dec 2026 (Flavia): calendar, readiness, then setup and notifications (below)
+    var root2 = document.getElementById('bd-root2'); if (root2) root2.innerHTML = dps + em;   // Figma 3 Dec 2026: calendar first   // AI summary removed: not in the one-pagers
 
     /* Monthly chart tooltip */
     var mc = root.querySelector('.bd-month .mc'), tip = mc && mc.querySelector('.mtip'), MD = window.__bdMonths;

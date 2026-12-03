@@ -690,6 +690,12 @@ body.ds-b .app > .side.bx-on > :not(.bx) { display: none !important; }
 .bx-i.on { background: var(--b-panel); border-color: var(--b-bd); color: var(--b-ink); }
 .bx-i.ai { color: var(--b-violet); }
 .bx-i { width: 62px; height: auto; min-height: 52px; padding: 7px 2px 6px; grid-template-rows: auto auto; gap: 4px; align-content: center; }
+.bx-col { margin-left: auto; width: 30px; height: 30px; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--b-faint); display: grid; place-items: center; cursor: pointer; flex: none; }
+.bx-col:hover { background: var(--b-hover); color: var(--b-ink); }
+.bx-col svg { width: 17px; height: 17px; }
+.bd-rings.wide { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .bd-rings.wide { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.bd-row .nm small { display: block; font-size: 11px; color: var(--b-faint); font-weight: 400; margin-top: 2px; }
 .bx-lb { font: 500 10.5px/1.15 var(--font); text-align: center; color: inherit; max-width: 58px; }
 .bx-i::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translate(-4px, -50%); background: var(--b-ink); color: var(--b-on-ink); font: 500 12px/1 var(--font); padding: 7px 10px; border-radius: 8px; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 90; transition: opacity .15s, transform .2s var(--b-ease); }
 .bx-i:hover::after { opacity: 1; transform: translate(0, -50%); }

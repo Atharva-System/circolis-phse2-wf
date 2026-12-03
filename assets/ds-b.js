@@ -210,6 +210,8 @@ window.DSB = (function () {
     if (side) {
       if ('MutationObserver' in window) new MutationObserver(function () { requestAnimationFrame(function () { buildShell(); sideExtras(); }); }).observe(side, { childList: true });
       side.addEventListener('click', function (e) {
+        var cb = e.target.closest('[data-bx-col]');
+        if (cb) { localStorage.setItem('circolis-demo:bxCol', JSON.stringify(!bxCollapsed())); bxFly = false; buildShell(); window.dispatchEvent(new Event('resize')); return; }
         var b = e.target.closest('[data-bx]'); if (!b) return;
         var k = b.getAttribute('data-bx');
         /* On pages outside reporting and settings the panel is a flyout: the icon opens it, the same icon closes it */
@@ -251,6 +253,7 @@ window.DSB = (function () {
      Built from the sidebar app.js renders (same links, statuses and current page), so roles and blank start
      still decide what shows. Rebuilt whenever app.js rebuilds the sidebar. */
   var bxView = null, bxFly = false;
+  function bxCollapsed() { try { return JSON.parse(localStorage.getItem('circolis-demo:bxCol') || 'false'); } catch (e) { return false; } }
   function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function readSide(side) {
     var groups = $$('.nav > .nav-group', side), out = { links: [], steps: [], settings: [], cur: '' };
@@ -279,8 +282,10 @@ window.DSB = (function () {
   function panelHtml(S, view) {
     var I = window.UI && UI.icon ? UI.icon : function () { return ''; }, esc = window.UI && UI.esc ? UI.esc : function (s) { return s; };
     var fy = window.UI && UI.cycleFy ? UI.cycleFy() : 'FY2028';
+    var colp = bxCollapsed();
+    var COL = '<button type="button" class="bx-col" data-bx-col aria-label="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '" title="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="' + (colp ? 'M14 10l2 2-2 2' : 'M16 10l-2 2 2 2') + '"/></svg></button>';
     if (view === 'set') {
-      return '<section class="bx-card"><header class="bx-h"><button type="button" class="bx-back" data-bx="rep" aria-label="Back to reporting">' + I('back', 'sm') + '</button><div><strong>Settings</strong><small>Workspace</small></div></header>' +
+      return '<section class="bx-card"><header class="bx-h"><button type="button" class="bx-back" data-bx="rep" aria-label="Back to reporting">' + I('back', 'sm') + '</button><div><strong>Settings</strong><small>Workspace</small></div>' + COL + '</header>' +
         '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul></section>';
     }
     var done = S.steps.filter(function (s) { return s.st === 'done'; }).length, next = S.steps.filter(function (s) { return s.st !== 'done'; })[0];
@@ -295,7 +300,7 @@ window.DSB = (function () {
       ? '<section class="bx-card bx-next"><div class="bx-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9155" class="t"/><circle cx="18" cy="18" r="15.9155" pathLength="100" class="v" style="--off:' + (100 - pct) + '"/></svg><span>' + done + '<small>/' + S.steps.length + '</small></span></div>' +
         '<div class="bx-nt"><small>Next step</small><strong>' + esc(next.label) + '</strong><em>' + esc(next.status) + '</em></div><a class="bx-go" href="' + next.href + '" aria-label="Open ' + esc(next.label) + '">' + I('arrow', 'sm') + '</a></section>'
       : '<section class="bx-card bx-next"><div class="bx-nt"><small>Reporting</small><strong>All steps done</strong></div></section>';
-    return '<section class="bx-card"><header class="bx-h"><span class="bx-mk">' + I('layers', 'sm') + '</span><div><strong>Reporting</strong><small>' + esc(fy) + '</small></div></header><ol class="bx-steps">' + steps + '</ol></section>' + card;
+    return '<section class="bx-card"><header class="bx-h"><span class="bx-mk">' + I('layers', 'sm') + '</span><div><strong>Reporting</strong><small>' + esc(fy) + '</small></div>' + COL + '</header><ol class="bx-steps">' + steps + '</ol></section>';   // Figma 3 Dec 2026 (Flavia): the "Next step" card repeated the list above
   }
   /* Settings cog (B only). The shared "gear" icon is a circle with rays and reads as a sun. */
   var COG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -308,7 +313,7 @@ window.DSB = (function () {
     /* The panel belongs to the reporting steps and to settings. Elsewhere (dashboard, audit trail, who does what,
        metrics) only the icon rail shows, the content gets the full width, and the panel opens as a flyout. */
     var inRepPage = S.steps.some(function (s) { return s.on || s.subs.some(function (x) { return x.on; }); });
-    var slim = !inRepPage && !inSet;
+    var slim = bxCollapsed() || (!inRepPage && !inSet);
     document.body.classList.toggle('bx-slim', slim);
     if (!slim) bxFly = false;
     document.body.classList.toggle('bx-fly', slim && bxFly);

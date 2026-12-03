@@ -31,6 +31,7 @@
 
   /* Step 1 in four parts (30 Nov 2026) */
   .org-rail li.warn .n { border-color: var(--amber); color: var(--amber); }
+  body.ds-b .b-sh { grid-template-columns: minmax(0, 1fr); } body.ds-b .b-sh .b-no { display: none; }
   .org-rail .n .ic { width: 13px; height: 13px; }
   .org-rail li.done [aria-current="step"] .n { color: #fff; }
   .chk-row .who .avatar + .avatar { margin-left: -4px; }
@@ -215,9 +216,9 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       <!-- Design B: the four parts as one long scroll; this list is the sticky section index (scrollspy) -->
       <ol class="stepper org-rail" id="org-rail" aria-label="Parts of step 1">
         <span class="b-ind" aria-hidden="true"></span>
-        <li data-stage-li="group"><button type="button" data-stage="group"><span class="n">1</span><span>Group<small id="rs-group"></small></span></button></li>
-        <li data-stage-li="ent"><button type="button" data-stage="ent"><span class="n">2</span><span>Entities<small id="rs-ent"></small></span></button></li>
-        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n">3</span><span>People and dates<small id="rs-cal"></small></span></button></li>
+        <li data-stage-li="group"><button type="button" data-stage="group"><span class="n"></span><span>Group<small id="rs-group"></small></span></button></li>
+        <li data-stage-li="ent"><button type="button" data-stage="ent"><span class="n"></span><span>Entities<small id="rs-ent"></small></span></button></li>
+        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n"></span><span>People and dates<small id="rs-cal"></small></span></button></li>
       </ol>
 
       <div class="stage" id="st-group">
@@ -764,7 +765,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       ? (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '') + (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '')
       : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name the people and set the dates.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
     var lead = ADMIN
-      ? (invitedN <= 1 ? '<a class="chip warn-chip" href="admin-b.html">' + icon('users', 'sm') + 'Invite your team first</a>' : gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'Everyone named</span>') +
+      ? (invitedN <= 1 ? '<a class="chip warn-chip" href="admin-b.html">' + icon('users', 'sm') + 'Invite your team first</a>' : gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' section roles to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'Everyone named</span>') +
         '<button class="btn sm" type="button" id="cal-change">' + icon('edit', 'sm') + 'Change a date</button>'
       : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
     document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + you + '</div><div class="resp-lead">' + lead + '</div>';
@@ -773,7 +774,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
     respDrawn = true;
     if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
-    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' to name' : ''; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain'); rc.hidden = !gaps.length;
+    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' section roles to name' : ''; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain'); rc.hidden = !gaps.length;
   }
   function cardEl(k) { return document.querySelector('.sec-card[data-card="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); }
   function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -912,21 +913,21 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   }
   function railState() {
     var gaps = gapList(), ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length, done = orgDone();
-    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' to name' : 'Everyone named'] };
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [!pend, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' section roles to name' : 'Everyone named'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
-      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && k === 'cal');
+      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && (k === 'cal' || k === 'ent'));
       document.getElementById('rs-' + k).textContent = st[k][1];
-      var bs = document.getElementById('bs-' + k); if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : k === 'cal' ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
-      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : String(STAGE_KEYS.indexOf(k) + 1);
-      var no = document.querySelector('#st-' + k + ' .b-no'); if (no && STAGE_KEYS.indexOf(k) >= 0) no.textContent = '0' + (STAGE_KEYS.indexOf(k) + 1);
+      var bs = document.getElementById('bs-' + k); if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : (k === 'cal' || k === 'ent') ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
+      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : '';
+      var no = document.querySelector('#st-' + k + ' .b-no'); if (no && STAGE_KEYS.indexOf(k) >= 0) no.textContent = '';
     });
   }
   /* Status banner above the rail (blank start, and day zero of a new year) */
   function renderStart() {
     var box = document.getElementById('org-start'), done = orgDone(), os = document.getElementById('org-status');
     var gaps = gapList();
-    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Set up') : (NEW ? 'Carried over from 2028' : gaps.length ? gaps.length + ' to name' : 'To do'); }
+    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Set up') : (NEW ? 'Carried over from 2028' : gaps.length ? gaps.length + ' section roles to name' : 'To do'); }
     if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
@@ -985,7 +986,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       var ph = document.querySelector('.page-head'), fg = document.getElementById('b-figs');
       if (ph && fg && fg.parentNode !== ph) { ph.appendChild(fg); ph.classList.add('has-figs'); }
       if (eb) { var os0 = document.getElementById('org-status'); eb.innerHTML = 'Step 1 of 5 · ' + esc(FY) + ' '; if (os0) eb.appendChild(os0); eb.insertAdjacentHTML('beforeend', ' ' + PROPOSAL); }
-      if (h1) h1.textContent = 'Set up the year';
+      if (h1) h1.textContent = 'Set up';
       var eh = document.querySelector('#st-ent .b-sh h2'); if (eh) eh.textContent = 'Entities this year';
       var rl = document.querySelector('[data-stage="ent"] > span:last-child'); if (rl && rl.firstChild) rl.firstChild.textContent = 'Entities this year';
       var ent = document.getElementById('st-ent');

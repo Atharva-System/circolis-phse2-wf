@@ -11,8 +11,8 @@
   if (isB() && D.ROLE_DEFS.Ad) D.ROLE_DEFS.Ad.name = 'Company administrator';
   /* Design B proposal (3 Dec 2026): step 1 is the yearly set-up; the organisation itself moves to Settings › Organisation. */
   if (isB()) {
-    (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Set up the year'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
-    if (D.TITLES) D.TITLES.company = /[?&]view=org\b/.test(location.search) ? 'Organisation' : 'Set up the year';
+    (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Set up'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
+    if (D.TITLES) D.TITLES.company = /[?&]view=org\b/.test(location.search) ? 'Organisation' : 'Set up';
   }
 
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
