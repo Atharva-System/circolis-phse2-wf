@@ -247,15 +247,35 @@
       var tip = p.textContent.replace(/\s+/g, ' ').trim();
       h.insertAdjacentHTML('beforeend', '<span class="info-tip" tabindex="0" role="note" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '">i</span>');
     });
-    /* data-reqs="FR-005,FR-010": the Howden requirements a screen covers, linked to the coverage page. */
+    /* data-reqs="FR-005,FR-010": the Howden requirements a screen covers, linked to the coverage page (internal build only). */
     root.querySelectorAll('[data-reqs]').forEach(function (el) {
       if (el.getAttribute('data-done')) return;
+      if (!FULL) { el.setAttribute('data-done', '1'); el.hidden = true; return; }
       el.setAttribute('data-done', '1');
       el.classList.add('reqs');
       el.innerHTML = '<span>Howden requirements</span>' + el.getAttribute('data-reqs').split(',').map(function (r) {
         r = r.trim(); return '<a class="code" href="coverage.html#' + r + '">' + r + '</a>';
       }).join('');
     });
+  }
+
+  /* ---------- Client demo build (3 Dec 2026) ----------
+     Hosted with the client access code: no internal pages (estimate, coverage, notes, AI extraction) and no links to them.
+     Full view: running locally, or signed in with the internal code (the gate sets circolis_view=full). */
+  var FULL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /(^|;\s*)circolis_view=full(;|$)/.test(document.cookie);
+  var INTERNAL_LINK = /(^|\/)(notes|coverage|circolis-scope|extract|user-flow|csrd-journey)(-b)?\.html/;
+  function stripInternal(root) {
+    if (FULL || !root || !root.querySelectorAll) return;
+    root.querySelectorAll('a[href]').forEach(function (a) {
+      if (!INTERNAL_LINK.test(a.getAttribute('href'))) return;
+      if (a.classList.contains('tile') || a.closest('nav') || a.closest('.ai-grid')) { a.remove(); return; }
+      var sp = document.createElement('span'); sp.className = a.className; sp.innerHTML = a.innerHTML; a.replaceWith(sp);
+    });
+  }
+  if (!FULL) {
+    document.documentElement.classList.add('client-build');
+    var mo = new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { stripInternal(n.parentNode || n); } }); }); });
+    document.addEventListener('DOMContentLoaded', function () { stripInternal(document); mo.observe(document.body, { childList: true, subtree: true }); });
   }
 
   /* ---------- Shell ---------- */

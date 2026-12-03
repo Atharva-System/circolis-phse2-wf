@@ -8,6 +8,11 @@
    - If ACCESS_CODE is not set, nothing is served (fails closed). */
 
 const COOKIE = 'circolis_pass';
+const VIEW = 'circolis_view';   // readable by the page: "full" shows the internal links; the gate itself decides what is served
+
+/* Internal pages and files: never served with the client code. Design A pages go to their Design B version. */
+const INTERNAL = /^\/(notes|coverage|circolis-scope|extract|user-flow|csrd-journey|dma-review-concept)(-b)?(\.html)?\/?$|^\/(README|designsystem)\.md$|^\/assets\/(estimate-summary|circolis-reqs|howden-reqs)\.js$|^\/netlify\//i;
+const B_PAGES = ['admin', 'approvals', 'audit', 'calculations', 'circolis-admin', 'collect', 'company', 'dashboard', 'datapoint', 'dma', 'evidence', 'factors', 'index', 'regulations', 'report-editor', 'report-preview', 'report', 'review', 'scope', 'signin', 'signup', 'sources', 'workflow', 'guide'];
 const DAYS = 7;
 
 function env(name) {
@@ -50,6 +55,7 @@ export default async function gate(req, context) {
   const path = url.pathname;
   const isCode = path === '/code' || path === '/code.html' || path === '/code/';
   const secret = env('ACCESS_CODE');
+  const inner = env('INTERNAL_ACCESS_CODE');
 
   if (!secret) {
     return new Response('This prototype is not open yet: the access code is not configured.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -60,9 +66,17 @@ export default async function gate(req, context) {
       const form = await req.formData().catch(() => null);
       const code = form ? String(form.get('code') || '').trim() : '';
       const next = safeNext(form ? String(form.get('next') || '') : '');
+      if (code && inner && same(code, inner)) {
+        const pass = await passFor(inner);
+        const r = go(next, `${COOKIE}=${pass}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`);
+        r.headers.append('Set-Cookie', `${VIEW}=full; Path=/; Max-Age=${DAYS * 86400}; Secure; SameSite=Lax`);
+        return r;
+      }
       if (code && same(code, secret)) {
         const pass = await passFor(secret);
-        return go(next, `${COOKIE}=${pass}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`);
+        const r = go(next, `${COOKIE}=${pass}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax`);
+        r.headers.append('Set-Cookie', `${VIEW}=; Path=/; Max-Age=0; Secure; SameSite=Lax`);
+        return r;
       }
       await new Promise((r) => setTimeout(r, 700)); // slow down guessing
       return go('/code?e=1' + (next !== '/' ? '&next=' + encodeURIComponent(next) : ''));
@@ -71,11 +85,18 @@ export default async function gate(req, context) {
     return context.next(); // the access page itself (code.html, self-contained)
   }
 
-  const ok = same(cookieOf(req, COOKIE), await passFor(secret));
+  const have = cookieOf(req, COOKIE);
+  const full = !!inner && same(have, await passFor(inner));
+  const ok = full || same(have, await passFor(secret));
   if (!ok) {
     const next = path === '/' ? '' : '?next=' + encodeURIComponent(path + url.search);
     return go('/code' + next);
   }
   if (path === '/' || path === '/index-b') return new URL('/index-b.html', req.url); // the landing page is the front door
+  if (!full) {
+    if (INTERNAL.test(path)) return path.indexOf('/assets/') === 0 ? new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } }) : go('/index-b.html');
+    const a = /^\/([a-z-]+?)(\.html)?$/.exec(path);   // a Design A page: open its Design B version
+    if (a && B_PAGES.indexOf(a[1]) >= 0) return go('/' + a[1] + '-b.html' + url.search);
+  }
   return context.next();
 }

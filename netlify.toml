@@ -1,5 +1,6 @@
 # Hosting on Netlify: static files, no build step. Every request passes the access-code gate first
 # (netlify/edge-functions/gate.js). Set the code in Netlify: Site configuration > Environment variables > ACCESS_CODE.
+# ACCESS_CODE opens the client demo (no internal pages). INTERNAL_ACCESS_CODE (optional) opens the full version.
 [build]
   publish = "."
   command = ""

@@ -282,11 +282,10 @@ body.ds-b[data-page="index"] .faq details ul { padding-left: 40px; }
 <script src="assets/ds-b.js"></script>
 <script src="assets/howden-reqs.js"></script>
 <script src="assets/circolis-reqs.js"></script>
-<script src="assets/estimate-summary.js"></script>
 <script>
 (function () {
   if (/[?&]internal\b/.test(location.search)) document.body.classList.add('show-internal');
-  var H = window.HOWDEN_REQS || [], C = window.CIRCOLIS_REQS || [], E = window.ESTIMATE || {};
+  var H = window.HOWDEN_REQS || [], C = window.CIRCOLIS_REQS || [], E = {};
   var n = function (s) { return C.filter(function (r) { return r[3] === s; }).length; };
   var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };   // tiles may be absent in the published build
   set('k-h', H.length + ' of 109');

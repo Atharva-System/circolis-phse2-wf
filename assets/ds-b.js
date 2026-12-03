@@ -599,7 +599,7 @@ window.DSB = (function () {
         run: function () { S.set('reportFrozen', { by: ra, at: now }); },
         sub: [{ p: 'report-b.html#board', sel: '.fz', t: 'Ready to freeze', d: 'Every chapter approved and no open comments.' },
           { p: 'report-b.html#board', sel: '[data-act="freeze"]', t: 'Freeze', d: 'The report is final. Only the administrator can reopen it, with a reason.' }] },
-      { ph: 'Report', k: 'export', who: rp, role: 'Report preparer', what: 'Export the statement and its XBRL tagging', href: 'report-b.html#export',
+      { ph: 'Report', k: 'export', who: rp, role: 'Report preparer', what: 'Export the statement (XBRL tagging is optional, after the pilot)', href: 'report-b.html#export',
         done: function () { return (S.get('exRecent', []) || []).length > 0; },
         run: function () { var r = S.get('exRecent', []) || []; r.unshift({ f: 'Kestrel_Sustainability_Statement_2028.docx', who: rp, at: now, tpl: 'Frozen report' }); S.set('exRecent', r); },
         sub: [{ p: 'report-b.html#export', sel: '#out-body', t: 'Files', d: 'The statement, the ESRS index and the data tables.' },
