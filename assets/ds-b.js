@@ -272,7 +272,7 @@ window.DSB = (function () {
       }
     });
     /* Proposal: Settings › Organisation (company page, ?view=org). On it, the Settings item is current, not step 1. */
-    if (out.settings.length) {
+    if (out.settings.length && (!window.UI || !UI.pageOk || UI.pageOk('company'))) {   /* only for roles that may open the company page (contributors and assurance may not) */
       var orgView = document.body.getAttribute('data-page') === 'company' && /[?&]view=org\b/.test(location.search);
       out.settings.unshift({ href: 'company-b.html?view=org', label: 'Organisation', on: orgView });
       if (orgView) { out.settings.forEach(function (x, i) { if (i) x.on = false; }); out.steps.forEach(function (st) { st.on = false; st.subs.forEach(function (x) { x.on = false; }); }); }
@@ -323,11 +323,12 @@ window.DSB = (function () {
       bx = document.createElement('div'); bx.className = 'bx';
       var I = window.UI && UI.icon ? UI.icon : function () { return ''; };
       var brand = $('.brand', side);
-      var rail = '<nav class="bx-rail" aria-label="Main">' + (brand ? '<a class="bx-logo" href="' + brand.getAttribute('href') + '" data-tip="Circolis">' + ($('.brand-mark', brand) ? $('.brand-mark', brand).outerHTML : '') + '</a>' : '') +
+      var nHome = S.links.length && /dashboard/.test(S.links[0].href) ? 1 : 0;   /* Reporting sits right after Dashboard; roles without a dashboard get it first */
+      var rail = '<nav class="bx-rail" aria-label="Main">' + (brand ? '<a class="bx-logo" href="' + brand.getAttribute('href') + '" aria-label="Circolis home" title="Circolis">' + ($('.brand-mark', brand) ? $('.brand-mark', brand).outerHTML : '') + '</a>' : '') +
         '<div class="bx-ic">' +
-        S.links.slice(0, 1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
+        S.links.slice(0, nHome).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
         (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep">' + I('layers') + '<span class="bx-lb">Reporting</span></button>' : '') +
-        S.links.slice(1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
+        S.links.slice(nHome).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
         (S.settings.length ? '<button type="button" class="bx-i" data-bx="set">' + COG + '<span class="bx-lb">Settings</span></button>' : '') +
         '</div><span class="bx-sp"></span><div class="bx-me"></div></nav>';
       bx.innerHTML = rail + '<div class="bx-panel"></div>';
@@ -512,6 +513,7 @@ window.DSB = (function () {
         },
         sub: [{ p: 'dma-b.html#assess', sel: '.drop', t: 'Upload the completed template', d: 'Drop the file. Every row is recalculated and checked; nothing is saved until all pass.' },
           { p: 'dma-b.html#assess', sel: '#xls-sample', t: 'Or use the sample file', d: 'A sample with five mistakes, to see the checks and the error report.' },
+          { p: 'dma-b.html#assess', sel: '#xls-fixed', t: 'Upload the corrected file', d: 'The error report lists each mistake by row. Fix them and upload again; nothing is saved until every row passes.' },
           { p: 'dma-b.html#assess', sel: '#ev-card', t: 'Evidence and rationale', d: 'Files are matched to IROs by name. Each rationale says the fact, its source and how it compares with the threshold.' },
           { p: 'dma-b.html#assess', sel: '#gross-ok', t: 'Confirm gross scores', d: 'Scores are before mitigation.' },
           { p: 'dma-b.html#assess', sel: '#xls-import', t: 'Import', d: 'Saves the DMA with the file’s fingerprint.' }] },
@@ -748,7 +750,18 @@ window.DSB = (function () {
     if (!el && sb.p.indexOf('#') > 0 && location.hash !== sb.p.slice(sb.p.indexOf('#')) && !st.hop) { st.hop = 1; U.Store.set('coach', st); go(sb.p); return; }
     if (st.hop) { delete st.hop; U.Store.set('coach', st); }
     pop.innerHTML = head + '<strong class="b-tour-t">' + esc(sb.t) + '</strong><p>' + esc(sb.d) + '</p>' + (el ? '' : '<p class="muted" style="font-size:12.5px">Not on screen right now: it appears once the step before it is done.</p>') + foot;
-    if (!el) { pop.className += ' center'; document.body.appendChild(pop); return; }
+    clearInterval(coachWait);
+    if (!el) {
+      pop.className += ' center'; document.body.appendChild(pop);
+      /* The target may appear a moment later (e.g. after the file checks run): look again for ~10 s, then point at it */
+      var key = st.k + ':' + st.i, tries = 0;
+      coachWait = setInterval(function () {
+        var c = coachState();
+        if (!c || c.k + ':' + c.i !== key || !$('#b-coach-pop') || ++tries > 40) { clearInterval(coachWait); return; }
+        if (sb.sel.split(',').some(function (q) { return visible($(q.trim())); })) { clearInterval(coachWait); coachShow(); }
+      }, 250);
+      return;
+    }
     var spot = document.createElement('div'); spot.id = 'b-coach-spot'; spot.className = 'b-coach-spot demo-only';
     document.body.appendChild(spot); document.body.appendChild(pop);
     function place() {
@@ -767,7 +780,7 @@ window.DSB = (function () {
     window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
     coachEl = el;
   }
-  var coachEl = null;
+  var coachEl = null, coachWait = null;
   /* The plan: every phase, step and part; who does each; where it stands */
   function openPlan() {
     var U = window.UI, esc = U.esc, L = FLOWSTEPS(), nx = nextStep(), cur = nx && nx.s ? nx.s.k : null, ph = '', h = '';
@@ -829,7 +842,7 @@ window.DSB = (function () {
       { p: 'report-b.html', sel: '#rsteps,#pane', t: 'Sign off the report', d: 'Section approvers approve their chapters; the report approver freezes the final version.' }
     ] },
     C: { as: 'aisha', name: 'Contributor', steps: [
-      { p: 'dashboard-b.html', t: 'You are Aisha, a contributor', d: 'A preparer invited you to specific datapoints. You see only those.' },
+      { p: 'collect-b.html', t: 'You are Aisha, a contributor', d: 'A preparer invited you to specific datapoints. You see only those.' },
       { p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Your datapoints', d: 'Everything you were invited to, with its due date.' },
       { p: 'datapoint-b.html', sel: '#ws', t: 'Enter and send', d: 'Add the value and the evidence, then send it to the preparer. You can withdraw until they act.' },
       { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Files you attach are kept with the datapoint and the audit trail.' }
@@ -841,7 +854,7 @@ window.DSB = (function () {
       { p: 'audit-b.html', sel: '#tb-q', t: 'Raise a query', d: 'Questions go to the approver of that section and stay on the record.' }
     ] },
     As: { as: 'eva', name: 'External assurance', steps: [
-      { p: 'dashboard-b.html', t: 'You are Eva, the external assurance provider', d: 'Read-only access to frozen sections, for one engagement. It ends on a set date.' },
+      { p: 'audit-b.html', t: 'You are Eva, the external assurance provider', d: 'Read-only access to frozen sections, for one engagement. It ends on a set date.' },
       { p: 'audit-b.html', sel: '#trail', t: 'The audit trail', d: 'Who changed what, when and why, for every datapoint.' },
       { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Each document, with the datapoints it supports.' },
       { p: 'audit-b.html', sel: '#tb-q', t: 'Queries', d: 'Raise a query to the approver. The answer is kept with the item.' }
