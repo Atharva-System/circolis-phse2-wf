@@ -670,7 +670,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     function w(v, n) { return n ? (v / n * 100).toFixed(2) + '%' : '0%'; }
 
     /* Emissions (E1-6 trace, demo values) */
-    var showEm = UI.pageOk('calculations') || UI.pageOk('report');
+    var showEm = false;   // Figma #13, #17, #19, #20 (Flavia, 25 Nov): emissions live on Metrics (FR-019), not on the progress dashboard (FR-018)
     var rows = (T.total && T.total.steps[1].rows) || [], S1 = num((rows[0] || [])[1]), S2 = num((rows[1] || [])[1]), S3 = num((rows[2] || [])[1]), C15 = num((rows[3] || [])[1]);
     var TOT = T.total ? num(T.total.value) : 0, TOT0 = prior('total'), OPS = S1 + S2 + S3;
 
