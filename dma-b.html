@@ -338,6 +338,12 @@
   .why-f { display: grid; gap: 8px; margin-top: 18px; }
   .why-f h3 { font-size: 14px; margin-top: 6px; }
   .why-f p { font-size: 13px; line-height: 1.6; }
+  .run li.bad .dot { background: var(--bad, #b42318); border-color: var(--bad, #b42318); color: #fff; }
+  .xls-w { margin-top: 10px; font-size: 13px; }
+  .xls-w summary { cursor: pointer; color: var(--b-sub, var(--muted)); padding: 6px 0; }
+  .gross { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; }
+  .gross input { accent-color: var(--b-ink, var(--ink-strong)); }
+  .evb-tip { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--b-sub, var(--muted)); margin: 0; padding: 8px 20px 0; }
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
@@ -375,6 +381,7 @@
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
 <script src="assets/dma-data.js"></script>
+<script src="assets/xlsx-read.js"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D, DMA = window.DMA;
@@ -401,6 +408,7 @@
   })();
 
   /* ---------- State (per reporting year) ---------- */
+  DMA.applyUpload();                                  // an imported workbook replaces the example IROs for this year
   var source = Store.get(K('Source'), null);          // 'upload' | 'reuse' | 'score' (legacy)
   var settings = Object.assign({}, DMA.DEFAULTS, { method: 'upload' }, Store.get(K('Settings'), {}) || {});
   settings.excluded = Object.assign({}, settings.excluded || {});
@@ -428,7 +436,8 @@
   var asTab = 'E';              // Assess tab: E | S | G
   var rk = { by: 'final', dir: -1, t: '', mat: false };
   var sel = null, mxAnim = true, justApproved = false, reup = false;
-  var run = null;               // upload check in progress: { file: 1 | 2, step: n }
+  var run = null;               // upload check in progress: { file: 1 | 2, step: n, real: parsed workbook }
+  var grossOk = false;          // the preparer confirms the scores are gross before importing
 
   function O() { return Object.assign({}, settings, { edits: edits }); }
   function save() {
@@ -461,8 +470,10 @@
     if (!NEW) return BLANK ? 'FY2028 v1' : source ? 'FY2028 v3' : 'FY2028 v2';
     return source === 'reuse' ? 'FY2028 v3, reused' : 'FY2029 v1';
   }
+  function upl() { return run && run.real && !run.real.errors.length ? run.real : DMA.upload(); }
   function rat(code) {
     if (rationale[code]) return rationale[code];
+    var u = upl(); if (u) return (u.topicWhy || {})[code] || '';
     if (DMA.RATIONALE[code]) return DMA.RATIONALE[code];
     if (source === 'reuse' && DMA.CARRIED_RATIONALE[code]) return DMA.CARRIED_RATIONALE[code];
     return '';
@@ -737,6 +748,7 @@
 
   /* ---------- Stage 2: Assess: upload, then evidence and rationale per IRO (30 Nov call) ---------- */
   function steps() {
+    if (run && run.real) return run.real.checks.map(function (c) { return [c[0], c[2], c[1]]; });
     return [
       ['Reading the file', 'Sheet “DMA Structure”: ' + DMA.IROS.length + ' IROs in 18 subtopics'],
       ['Checking mandatory fields and ' + (settings.stake ? 'company and stakeholder scores' : 'company scores'), ''],
@@ -746,9 +758,30 @@
   }
   function fileName(n) { return 'Kestrel_DMA_' + FY + (n === 2 ? '_corrected' : '') + '.xlsx'; }
   function tplLine() { return 'thresholds ' + thrText() + ' · (a + b + c) × l and x × y · ' + calLine().toLowerCase(); }
-  function passed() { return !!run && run.file === 2 && run.step >= steps().length; }
+  function passed() { return !!run && (run.real ? !run.real.errors.length : run.file === 2) && run.step >= steps().length; }
+  function issueRows(list) { return list.slice(0, 60).map(function (e) { return '<tr><td class="n">' + esc(String(e.row)) + '</td><td>' + esc(e.col) + '</td><td>' + esc(e.msg) + '</td></tr>'; }).join('') + (list.length > 60 ? '<tr><td colspan="3" class="muted">' + (list.length - 60) + ' more in the error report.</td></tr>' : ''); }
+  function realHtml() {
+    var r = run.real, S = steps();
+    var h = '<div class="card" style="background:var(--surface-2);box-shadow:none"><div class="label">' + esc(run.name) + (r.sha256 ? ' · SHA-256 ' + r.sha256.slice(0, 12) + '…' : '') + '</div><ol class="run">' + S.map(function (st, k) {
+      var cls = k < run.step ? (st[2] ? 'done' : 'done bad') : (k === run.step ? 'doing' : '');
+      return '<li class="' + cls + '"><span class="dot">' + (k < run.step ? icon(st[2] ? 'check' : 'alert', 'sm') : '') + '</span><div><strong>' + esc(st[0]) + '</strong>' + (k < run.step && st[1] ? '<p>' + esc(st[1]) + '</p>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+    if (run.step < S.length) return h + '</div>';
+    if (r.errors.length) {
+      h += '<div class="banner bad shake" id="xls-errors">' + icon('alert') + '<div class="grow"><strong>' + r.errors.length + ' problem' + (r.errors.length > 1 ? 's' : '') + ' in ' + uniq(r.errors.map(function (e) { return e.row; })).length + ' rows. Nothing was saved.</strong><p>Correct them in the file and upload it again.</p></div><button class="btn sm" type="button" id="xls-report" data-icon="download">Error report</button></div>' +
+        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">Row</th><th>Column</th><th>Problem</th></tr></thead><tbody>' + issueRows(r.errors) + '</tbody></table></div>' +
+        '<div class="row"><label class="btn primary" for="xls-file">' + icon('upload', 'sm') + 'Upload the corrected file</label>' + (run.sample ? '<button class="btn" type="button" id="xls-fixed">Use the corrected sample</button>' : '') + '</div>';
+    } else {
+      var cc = DMA.counts(O());
+      h += '<div class="banner ok pop">' + icon('check') + '<div class="grow"><strong>All checks passed</strong><p>' + cc.iros + ' IROs in ' + cc.subtopicsWithIros + ' subtopics, scored with ' + (settings.mode === 'avg' ? 'average(a, b, c) × l' : '(a + b + c) × l') + ' and x × y. Next: evidence and rationale below. Nothing is saved until you import.</p></div></div>';
+    }
+    if (r.warns.length) h += '<details class="xls-w"><summary>' + r.warns.length + ' note' + (r.warns.length > 1 ? 's' : '') + ' to read (not blocking)</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">Row</th><th>Column</th><th>Note</th></tr></thead><tbody>' + issueRows(r.warns) + '</tbody></table></div></details>';
+    return h + '</div>';
+  }
+  function uniq(a) { return a.filter(function (x, k) { return a.indexOf(x) === k; }); }
   function runHtml() {
     if (!run) return '';
+    if (run.real) return realHtml();
     var errs = run.file === 1, S = steps();
     var h = '<div class="card" style="background:var(--surface-2);box-shadow:none"><div class="label">' + esc(run.name) + '</div><ol class="run">' + S.map(function (s, k) {
       var cls = k < run.step ? 'done' : (k === run.step ? 'doing' : '');
@@ -775,14 +808,14 @@
   function uploadCard() {
     return '<section class="card rise"><div class="card-h"><div class="t"><h2>Upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
         '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button><a class="btn sm" href="assets/templates/Circolis_DMA_Template.xlsx" download="Circolis_DMA_Template.xlsx" data-tpl>' + icon('download', 'sm') + 'Template and example</a></div></div>' +
-      '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Drop the completed template (.xlsx)</strong><span>' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.xls" class="sr"></label>' +
+      '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Drop the completed template (.xlsx or .csv)</strong><span>' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.csv" class="sr"></label>' +
       '<div class="row between"><button class="btn sm" type="button" id="xls-sample">Use the sample file</button>' + (reup ? '<button class="btn ghost sm" type="button" id="reup-cancel">Cancel</button>' : '') + '</div>' +
       '<div id="xls-run">' + runHtml() + '</div></section>';
   }
   function importedBar(ro) {
     var fm = DMA.fileMeta(FY), cc = DMA.counts(O());
-    var what = source === 'reuse' ? 'Reused DMA FY2028 v3' : fileName(2);
-    return '<section class="card imp-bar rise"><div class="row between"><div class="row" style="flex-wrap:nowrap"><span class="ic-b">' + icon(source === 'reuse' ? 'history' : 'file') + '</span><span><strong>' + what + '</strong><small>DMA ' + version() + ' · ' + cc.iros + ' IROs · all checks passed' + (source === 'reuse' ? '' : ' · SHA-256 ' + fm.hash + '…') + '</small></span></div>' +
+    var u = DMA.upload(), what = source === 'reuse' ? 'Reused DMA FY2028 v3' : u ? u.name : fileName(2), hash = u ? (u.sha256 || '').slice(0, 12) : fm.hash;
+    return '<section class="card imp-bar rise"><div class="row between"><div class="row" style="flex-wrap:nowrap"><span class="ic-b">' + icon(source === 'reuse' ? 'history' : 'file') + '</span><span><strong>' + esc(what) + '</strong><small>DMA ' + version() + ' · ' + cc.iros + ' IROs · all checks passed' + (u ? ' · uploaded ' + esc(u.at) + ' by ' + esc(u.by) : '') + (source === 'reuse' || !hash ? '' : ' · SHA-256 ' + hash + '…') + '</small></span></div>' +
       '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button>' + (ro ? '' : '<button class="btn sm" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a corrected file</button>') + '</div></div></section>';
   }
   function evIros() { return DMA.applicableIros(O()); }
@@ -808,18 +841,19 @@
       var ev = f ? '<span class="evb-file" title="' + esc(f) + '">' + icon('file', 'sm') + '<span>' + esc(f) + '</span>' + (ro ? '' : '<button type="button" data-ev-del="' + i.id + '" aria-label="Remove the file">' + icon('x', 'sm') + '</button>') + '</span>'
         : (ro ? '<span class="evb-none">No file</span>' : '<button type="button" class="evb-drop" data-ev-att="' + i.id + '">' + icon('upload', 'sm') + '<span>Drop a file or <u>browse</u></span></button>');
       var why = ro ? '<p class="evb-ro">' + (w ? esc(w) : '<span class="evb-none">No rationale</span>') + '</p>'
-        : '<textarea class="evb-why" rows="2" data-why-inline="' + i.id + '" placeholder="Why this score? Feeds ESRS 2 IRO-1" aria-label="Rationale for ' + i.id + '">' + esc(w) + '</textarea><span class="evb-saved" aria-live="polite"></span>';
+        : '<textarea class="evb-why" rows="2" data-why-inline="' + i.id + '" placeholder="Fact and source · value chain and horizon · score against the threshold" aria-label="Rationale for ' + i.id + '">' + esc(w) + '</textarea><span class="evb-saved" aria-live="polite"></span>';
       return '<tr data-ev-row="' + i.id + '" class="evb-r st-' + st + '" style="--i:' + k + '">' +
         '<td class="evb-st"><span class="evb-c" title="' + (st === 'ok' ? 'Complete' : st === 'part' ? (f ? 'Rationale missing' : 'Evidence missing') : 'Evidence and rationale missing') + '">' + (st === 'ok' ? icon('check', 'sm') : '') + '</span></td>' +
         '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span></td>' +
         '<td class="evb-ev" data-ev-target="' + (ro ? '' : i.id) + '">' + ev + '</td><td class="evb-wy">' + why + '</td></tr>';
     }).join('');
     var foot;
-    if (!source) foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn primary" type="button" id="xls-import">Import as ' + (NEW ? 'FY2029 v1' : BLANK ? 'FY2028 v1' : 'FY2028 v3') + icon('arrow', 'sm') + '</button>';
+    if (!source) foot = '<label class="gross"><input type="checkbox" id="gross-ok"' + (grossOk ? ' checked' : '') + '> <span>The scores are <b>gross</b>: assessed before mitigation and remediation actions.</span> <button class="btn ghost sm" type="button" id="gross-why">Why</button></label><button class="btn primary" type="button" id="xls-import"' + (grossOk ? '' : ' disabled') + '>Import as ' + (NEW ? 'FY2029 v1' : BLANK ? 'FY2028 v1' : 'FY2028 v3') + icon('arrow', 'sm') + '</button>';
     else foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn' + (IS_P && !locked() ? ' primary' : '') + '" type="button" data-stage="3">Review results' + icon('arrow', 'sm') + '</button>';
     return '<section class="card pad-0 rise" id="ev-card"><div class="evb-h"><h2>Evidence and rationale</h2>' +
         '<div class="evb-prog"><span><b id="evb-done">' + doneN + '</b> of ' + all.length + ' IROs complete</span><span class="evb-seg" id="evb-seg">' + seg + '</span></div>' +
         (ro ? '' : '<div class="evb-act"><label class="btn sm" for="ev-files" id="ev-drop">' + icon('upload', 'sm') + 'Add several files<input id="ev-files" type="file" multiple class="sr"></label><button class="btn ghost sm" type="button" id="ev-sample">Use sample files</button></div>') + '</div>' +
+      (ro ? '' : '<p class="evb-tip">' + icon('info', 'sm') + 'Files are matched to IROs by the name in the EVIDENCE FILE NAME column. A rationale states the fact and its source, the value chain stage and time horizon, and how the score compares with the threshold.</p>') +
       '<div class="tabs as-tabs" role="tablist" aria-label="ESRS pillar">' + tabs + '</div>' + strip +
       '<table class="tbl evb"><thead><tr><th class="evb-st"><span class="sr">Status</span></th><th>IRO</th><th>Evidence</th><th>Rationale</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="muted">No IROs in this pillar.</td></tr>') + '</tbody></table>' +
       '<div class="row between as-foot">' + foot + '</div></section>';
@@ -898,10 +932,55 @@
     if (flashId) { var r = document.querySelector('[data-ev-row="' + flashId + '"]'); if (r) r.classList.add('flash'); }
   }
   function saveEv(id) { Store.set(K('Evidence'), evid); drawEv(id); }
-  function matchEv() {
-    var n = 0; evIros().forEach(function (i) { if (i.ev && !evid[i.id]) { evid[i.id] = i.ev; n++; } });
-    saveEv(); UI.toast(n ? n + ' files matched to IROs by file name.' : 'No new file matched.');
+  function matchEv(files) {
+    var n = 0, names = files ? Array.prototype.map.call(files, function (x) { return x.name; }) : null, used = {};
+    var lc = function (v) { return String(v || '').trim().toLowerCase(); };
+    evIros().forEach(function (i) {
+      if (!i.ev || evid[i.id]) return;
+      if (!names) { evid[i.id] = i.ev; n++; return; }
+      var hit = names.filter(function (nm) { return lc(nm) === lc(i.ev); })[0];
+      if (hit) { evid[i.id] = hit; used[hit] = 1; n++; }
+    });
+    var left = names ? names.filter(function (nm) { return !used[nm]; }) : [];
+    saveEv();
     if (n) UI.log('Materiality', 'Matched ' + n + ' evidence files to IROs by file name', 'DMA ' + version());
+    if (left.length) UI.toast((n ? n + ' matched. ' : '') + left.length + ' not named in the workbook: ' + left.slice(0, 3).join(', ') + (left.length > 3 ? '…' : '') + '. Drop each on its IRO row.');
+    else UI.toast(n ? n + ' files matched to IROs by file name.' : 'No new file matched.');
+  }
+  /* Read a real workbook: parse, recalculate and check it (nothing is saved until the import) */
+  function readBook(p, name, sample) {
+    clearInterval(timer);
+    run = { file: 1, step: 0, name: name, real: null, sample: sample };
+    var b = document.getElementById('xls-run'); if (b) b.innerHTML = '<div class="card" style="background:var(--surface-2);box-shadow:none"><div class="label">' + esc(name) + '</div><p class="muted">Reading…</p></div>';
+    p.then(function (book) {
+      var r = DMA.parseBook(book, O()); r.sha256 = book.sha256;
+      run = { file: r.errors.length ? 1 : 2, step: 0, name: name, real: r, sample: sample };
+      if (!r.errors.length) { DMA.useIros(r.iros); evid = {}; iroWhy = {}; } else DMA.applyUpload();
+      UI.log('Materiality', 'Checked the DMA workbook ' + name, (r.errors.length ? r.errors.length + ' problems; not saved' : r.iros.length + ' IROs; all checks passed') + (book.sha256 ? '; SHA-256 ' + book.sha256.slice(0, 12) + '…' : ''));
+      timer = setInterval(function () { run.step++; drawRun(); if (run.step >= steps().length) clearInterval(timer); }, 260);
+      drawRun();
+    }).catch(function (err) {
+      if (err === 'sim') return;
+      run = null; var b2 = document.getElementById('xls-run');
+      if (b2) b2.innerHTML = '<div class="banner bad shake">' + icon('alert') + '<div class="grow"><strong>The file could not be read.</strong><p>' + esc(err && err.message || String(err)) + '</p></div></div>';
+    });
+  }
+  function readSample(n) {
+    var url = 'assets/templates/' + (n === 2 ? 'Circolis_DMA_Template.xlsx' : 'Kestrel_DMA_sample_with_errors.xlsx');
+    readBook(fetch(url).then(function (r) { if (!r.ok) throw new Error('Sample not found'); return r.arrayBuffer(); }).then(function (buf) { return XlsxRead.readBuffer(buf, url); })
+      .catch(function () { return null; }).then(function (b) { if (!b) { run = null; startRun(n); throw 'sim'; } return b; }), n === 2 ? 'Circolis_DMA_Template.xlsx (example sheet)' : 'Kestrel_DMA_sample_with_errors.xlsx', true);
+  }
+  function openGrossWhy() {
+    UI.openDrawer({ eyebrow: 'Import', title: 'Why the scores must be gross',
+      body: '<div class="why-f"><p>Score each impact and risk as it is <b>before</b> the actions that reduce it. If mitigation were taken into account first, a serious impact could fall below the threshold and disappear from the report, together with the actions that manage it.</p>' +
+        '<p>The CSRD DMA guide we follow (CSRD_DMA_End_to_End_Guide, sections 3 and 6) asks for gross scores and lists netting as an error. EFRAG IG 1 makes the same point for severity: it is assessed before the effect of remediation.</p>' +
+        '<p class="muted" style="font-size:12px">Under the simplified ESRS (adopted 3 July 2026) a company may say how prevention and mitigation actions were considered. If Howden chooses that, this check changes to a statement of the basis used.</p></div>' });
+  }
+  function errorReport() {
+    var r = run && run.real; if (!r) return;
+    var q = function (v) { v = String(v == null ? '' : v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var csv = ['Row,Column,Problem,Blocking'].concat(r.errors.map(function (e) { return [e.row, e.col, e.msg, 'Yes'].map(q).join(','); }), r.warns.map(function (e) { return [e.row, e.col, e.msg, 'No'].map(q).join(','); })).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = run.name.replace(/\.(xlsx|csv)$/i, '').replace(/[^A-Za-z0-9_.-]+/g, '_') + '_errors.csv'; document.body.appendChild(a); a.click(); a.remove();
   }
   var timer = null;
   function startRun(n, name) {
@@ -911,9 +990,12 @@
   }
   function drawRun() { var b = document.getElementById('xls-run'); if (b) { b.innerHTML = runHtml(); UI.hydrate(b); } if (passed()) drawEv(); }
   function doImport() {
-    source = 'upload'; phase = 'review'; run = null; reup = false; save();
+    var r = run && run.real && !run.real.errors.length ? run.real : null, nm = r ? run.name : fileName(2), hash = r ? (r.sha256 || '').slice(0, 12) : DMA.fileMeta(FY).hash;
+    if (r) { Store.set(K('Upload'), { name: run.name, sha256: r.sha256, at: TODAY, by: ME, sheet: r.sheet, iros: r.iros, topicWhy: r.topicWhy, warns: r.warns.length, gross: true }); Store.set(K('Added'), []); Store.set(K('IroWhy'), iroWhy); }
+    else Store.set(K('Upload'), null);
+    source = 'upload'; phase = 'review'; run = null; reup = false; grossOk = false; save();
     Store.set(K('Evidence'), evid); Store.set(K('Returned'), null);
-    UI.log('Materiality', 'Imported the DMA for reporting year ' + YR + ' as ' + version(), fileName(2) + ', SHA-256 ' + DMA.fileMeta(FY).hash + '…; ' + DMA.IROS.length + ' IROs; all checks passed; evidence ' + (evIros().length - evMissing()) + ' of ' + evIros().length + (NEW || BLANK ? '' : '; FY2028 v2 kept read-only'));
+    UI.log('Materiality', 'Imported the DMA for reporting year ' + YR + ' as ' + version(), nm + ', SHA-256 ' + hash + '…; ' + DMA.IROS.length + ' IROs; all checks passed; scores confirmed gross; evidence ' + (evIros().length - evMissing()) + ' of ' + evIros().length + (NEW || BLANK ? '' : '; FY2028 v2 kept read-only'));
     view = 3; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); UI.rebuild();
     UI.toast('Imported as ' + version() + '. Review the results.');
   }
@@ -1220,11 +1302,14 @@
       '<h3 class="dr-h3">Result</h3><div class="trace"><div class="box">' +
         (s.stake != null ? '<div class="kv"><span>' + dn + ' – stakeholders</span><span>' + s.stake.toFixed(1) + '</span></div><div class="kv"><span>' + dn + ' – combined</span><span>' + s.company.toFixed(1) + ' × ' + settings.calib + '% + ' + s.stake.toFixed(1) + ' × ' + (100 - settings.calib) + '% = ' + s.final.toFixed(1) + '</span></div>' : '') +
         '<div class="kv"><span>Threshold</span><span>' + thr + '</span></div>' +
-        '<div class="kv"><span>Result</span><span>' + (s.mat ? 'Material' : 'Not material, monitored') + '</span></div></div></div>' +
+        '<div class="kv"><span>Result</span><span>' + (s.mat ? 'Material' : 'Not material, monitored') + '</span></div>' + srcRow(i) + '</div></div>' +
       (fromResults ? '' : '<h3 class="dr-h3">Rationale and evidence</h3><p style="font-size:13px">' + esc(whyOf(i) || '—') + '</p>' + (ev ? '<div style="margin-top:8px"><button class="chip" type="button" data-toast="' + esc(ev) + ' opened (prototype)." data-icon="file">' + esc(ev) + '</button></div>' : '')) +
       '<h3 class="dr-h3">Used in data collection</h3><ul style="margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px">' + DMA.copiedTo(i, s.mat).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
     UI.openDrawer({ eyebrow: 'IRO ' + i.id + ' · ' + t.code + ' ' + t.name, title: DMA.sub(i.sub).name, sub: tyName(i) + ' · ' + i.h + ' · ' + i.vc, body: body, wide: true });
   }
+
+  /* Where the IRO came from: the uploaded file and its row (traceable back to the source, like a line to its invoice) */
+  function srcRow(i) { var u = upl(); return u && i.row ? '<div class="kv"><span>Source</span><span>' + esc((u.name || (run && run.name) || 'Uploaded file')) + ', sheet “' + esc(u.sheet || '') + '”, row ' + i.row + '</span></div>' : ''; }
 
   /* ---------- Render ---------- */
   function render() {
@@ -1344,10 +1429,12 @@
     }
 
     /* Assess */
-    if (tg('#xls-sample')) { startRun(1); return; }
-    if (tg('#xls-fixed')) { startRun(2); return; }
+    if (tg('#xls-sample')) { readSample(1); return; }
+    if (tg('#xls-fixed')) { readSample(2); return; }
+    if (tg('#xls-report')) { errorReport(); return; }
+    if (tg('#gross-why')) { e.preventDefault(); openGrossWhy(); return; }
     if (tg('#reup')) { reup = true; run = null; render(); return; }
-    if (tg('#reup-cancel')) { reup = false; run = null; render(); return; }
+    if (tg('#reup-cancel')) { reup = false; run = null; DMA.applyUpload(); evid = Store.get(K('Evidence'), {}) || {}; iroWhy = Store.get(K('IroWhy'), {}); render(); return; }
     var ea = tg('[data-ev-att]'); if (ea && canEdit() || ea && !source) { var ei = DMA.IROS.filter(function (x) { return x.id === ea.getAttribute('data-ev-att'); })[0]; if (ei) { evid[ei.id] = evName(ei); saveEv(ei.id); UI.log('Materiality', 'Attached evidence to IRO ' + ei.id, evid[ei.id]); } return; }
     var ed = tg('[data-ev-del]'); if (ed) { var di = ed.getAttribute('data-ev-del'); delete evid[di]; saveEv(di); UI.log('Materiality', 'Removed the evidence of IRO ' + di, ''); return; }
     if (tg('#ev-sample')) { matchEv(); return; }
@@ -1443,8 +1530,9 @@
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'xls-file' && t.files.length) { startRun(1, t.files[0].name); return; }
-    if (t.id === 'ev-files' && t.files.length) { matchEv(); return; }
+    if (t.id === 'xls-file' && t.files.length) { var xf = t.files[0]; t.value = ''; readBook(XlsxRead.read(xf), xf.name, false); return; }
+    if (t.id === 'ev-files' && t.files.length) { matchEv(t.files); t.value = ''; return; }
+    if (t.id === 'gross-ok') { grossOk = t.checked; var ib = document.getElementById('xls-import'); if (ib) ib.disabled = !grossOk; if (grossOk) UI.log('Materiality', 'Confirmed the DMA scores are gross (before mitigation)', run && run.name || ''); return; }
     if (t.id === 'rk-mat') { rk.mat = t.checked; drawRes(); return; }
     var k = t.getAttribute && t.getAttribute('data-thr-r'); if (k && canEdit()) { UI.log('Materiality', 'Set the ' + (THRS().filter(function (x) { return x[0] === k; })[0] || [0, 'a'])[1].toLowerCase() + ' threshold to ' + settings[k], 'Highest ' + thrMax(k)); return; }
     if (t.hasAttribute && t.hasAttribute('data-app') && canEdit()) {

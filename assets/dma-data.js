@@ -87,7 +87,7 @@ window.DMA = (function () {
   var SPREAD = { emp: 0.3, cli: -0.2, inv: 0.1, car: -0.2 };
 
   /* IRO register (DUMMY). t: I impact, R risk, O opportunity. pn: + / -. ap: A actual / P potential.
-     sc scale, sp scope, rm remediability, lk likelihood, mag magnitude (1 to 5; likelihood 0.2 to 1.0).
+     sc scale, sp scope, rm remediability (0 to 5), lk likelihood (1 to 5; actual impacts count 5), mag magnitude (0 to 5).
      st: stakeholder score (average of the groups, 0 to 5). */
   var IROS = [
     { id: 'E1.1-01', sub: 'E1.1', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 3, rm: 4, st: 3.6,
@@ -380,10 +380,110 @@ window.DMA = (function () {
     return { drs: drs, dps: drs.reduce(function (a, c) { return a + (dp[c] || 0); }, 0), bySub: bySub, standards: Object.keys(stds), name: function (c) { return name[c] || ''; } };
   }
 
+  /* ---------- Upload of a completed DMA workbook (3 Dec 2026) ----------
+     Reads Howden's workbook layout (and the Circolis template, which adds stakeholder scores, evidence and rationale).
+     Every row is recalculated with the assessment's formula; the checks follow the import rules in
+     docs/03_Reference/CSRD_DMA_End_to_End_Guide.pdf §5-6 (completeness, formula integrity, no netting, value chain and horizon). */
+  var BUILTIN = IROS.slice();
+  function norm(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function num(v) { if (v === '' || v == null) return null; var n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.')); return isNaN(n) ? NaN : n; }
+  function parseBook(book, o) {
+    o = opts(o);
+    var cand = (book.sheets || []).map(function (sh) {
+      var rows = sh.rows || [], h = -1;
+      for (var r = 0; r < Math.min(rows.length, 30); r++) { var up = (rows[r] || []).map(function (c) { return norm(c).toUpperCase(); }); if (up.indexOf('SUBTOPIC CODE') >= 0 && up.indexOf('IRO DESCRIPTION') >= 0) { h = r; break; } }
+      if (h < 0) return null;
+      var head = rows[h].map(function (c) { return norm(c).toUpperCase(); }), col = {};
+      head.forEach(function (c, i) { if (!c) return; if (c === 'LIKELIHOOD') { if (col.l == null) col.l = i; else col.y = i; } else if (col[c] == null) col[c] = i; });
+      var n = 0; for (var k = h + 1; k < rows.length; k++) if (norm((rows[k] || [])[col['IRO DESCRIPTION']])) n++;
+      return { sh: sh, h: h, col: col, n: n };
+    }).filter(Boolean).sort(function (a, b) { return b.n - a.n; });
+    var out = { sheet: '', iros: [], topicWhy: {}, errors: [], warns: [], checks: [], rows: 0 };
+    if (!cand.length) { out.errors.push({ row: '', col: 'Sheet', msg: 'No sheet with the DMA columns (SUBTOPIC CODE, IRO DESCRIPTION). Use the Circolis template or the DMA workbook.' }); out.checks.push(['Reading the file', false, 'DMA columns not found']); return out; }
+    var c = cand[0], rows = c.sh.rows, C = c.col, at = function (row, name) { var i = name === 'l' || name === 'y' ? C[name] : C[name]; return i == null ? '' : row[i]; };
+    out.sheet = c.sh.name;
+    var noSt = [], seq = {}, seen = {}, diffs = 0, netted = 0, matchedByName = 0;
+    var E = function (r, col, msg) { out.errors.push({ row: r, col: col, msg: msg }); }, W = function (r, col, msg) { out.warns.push({ row: r, col: col, msg: msg }); };
+    for (var k = c.h + 1; k < rows.length; k++) {
+      var row = rows[k] || [], rn = k + 1, ty = norm(at(row, 'IRO')), d = norm(at(row, 'IRO DESCRIPTION')), why = norm(at(row, 'RATIONALE'));
+      var code = norm(at(row, 'SUBTOPIC CODE')).replace(/\s+/g, '').toUpperCase(), tcode = norm(at(row, 'TOPIC CODE')).toUpperCase();
+      if (/^notes$/i.test(norm(row[1])) || /^notes$/i.test(norm(row[0])) || /^the scoring/i.test(ty)) continue;
+      if (!ty && !d) { if (why) { var tc = (code || tcode).slice(0, 2); if (tc) out.topicWhy[tc] = (out.topicWhy[tc] ? out.topicWhy[tc] + ' ' : '') + why; } continue; }
+      out.rows++;
+      var sb = sub(code);
+      if (!sb) { var nm = norm(at(row, 'SUBTOPIC')).toLowerCase(), hit = SUBS.filter(function (x) { return nm && (x.full.toLowerCase() === nm || x.name.toLowerCase() === nm); })[0]; if (hit) { sb = hit; matchedByName++; W(rn, 'Subtopic code', '“' + code + '” matched by name to ' + hit.code + ' ' + hit.name + '.'); } else { E(rn, 'Subtopic code', '“' + (code || 'empty') + '” is not in the ESRS list.'); continue; } }
+      var t = /^imp/i.test(ty) ? 'I' : /^risk/i.test(ty) ? 'R' : /^opp/i.test(ty) ? 'O' : '';
+      if (!t) { E(rn, 'IRO', '“' + (ty || 'empty') + '”: use Impact, Risk or Opportunity.'); continue; }
+      if (!d) E(rn, 'IRO description', 'Missing.');
+      var hz = norm(at(row, 'TIME HORIZON')), h = /short/i.test(hz) ? 'Short-term' : /medium/i.test(hz) ? 'Medium-term' : /long/i.test(hz) ? 'Long-term' : '';
+      if (!h) E(rn, 'Time horizon', hz ? '“' + hz + '”: use Short-term, Medium-term or Long-term.' : 'Missing.');
+      var vcs = norm(at(row, 'VALUE CHAIN STAGE')), vc = /up/i.test(vcs) ? 'Upstream' : /own/i.test(vcs) ? 'Own operations' : /down/i.test(vcs) ? 'Downstream' : '';
+      if (!vc) E(rn, 'Value chain stage', vcs ? '“' + vcs + '”: use Upstream, Own operations or Downstream.' : 'Missing.');
+      var i = { sub: sb.code, t: t, h: h, vc: vc, d: d, why: why, ev: norm(at(row, 'EVIDENCE FILE NAME')), row: rn };
+      var rng = function (name, label, lo, hi, need) {
+        var v = num(at(row, name));
+        if (v === null) { if (need) E(rn, label, 'Missing.'); return null; }
+        if (isNaN(v) || v < lo || v > hi) { E(rn, label, '“' + at(row, name) + '” is outside ' + lo + ' to ' + hi + (lo === 1 && v > 0 && v < 1 ? ' (the old 0.2 to 1.0 scale: use levels 1 to 5)' : '') + '.'); return null; }
+        return v;
+      };
+      if (t === 'I') {
+        var pns = norm(at(row, 'POSITIVE/NEGATIVE')), aps = norm(at(row, 'ACTUAL/POTENTIAL'));
+        i.pn = /^pos/i.test(pns) ? '+' : /^neg/i.test(pns) ? '-' : ''; i.ap = /^act/i.test(aps) ? 'A' : /^pot/i.test(aps) ? 'P' : '';
+        if (!i.pn) E(rn, 'Positive/negative', 'Missing for an impact.');
+        if (!i.ap) E(rn, 'Actual/potential', 'Missing for an impact.');
+        i.sc = rng('SCALE', 'Scale', 0, 5, true); i.sp = rng('SCOPE', 'Scope', 0, 5, true);
+        if (i.pn === '-') i.rm = rng('REMEDIABILITY', 'Remediability', 0, 5, true);
+        else if (num(at(row, 'REMEDIABILITY')) !== null) W(rn, 'Remediability', 'Ignored: remediability counts for negative impacts only.');
+        if (i.ap === 'P') i.lk = rng('l', 'Likelihood', 1, 5, true);
+        else if (i.ap === 'A' && num(at(row, 'l')) !== null && num(at(row, 'l')) !== 5) W(rn, 'Likelihood', 'Actual impacts score 5; ' + at(row, 'l') + ' replaced by 5.');
+        if (num(at(row, 'MAGNITUDE')) !== null || num(at(row, 'RISK/OPPORTUNITY SCORE')) !== null) { netted++; W(rn, 'Magnitude', 'An impact row also carries a risk or opportunity score. Put each on its own row; the financial part is ignored.'); }
+        var stI = num(at(row, 'STAKEHOLDER IMPACT SCORE')); if (stI !== null) { if (isNaN(stI) || stI < 0 || stI > 5) E(rn, 'Stakeholder impact score', 'Outside 0 to 5.'); else i.st = stI; }
+      } else {
+        i.mag = rng('MAGNITUDE', 'Magnitude', 0, 5, true); i.lk = rng('y', 'Likelihood', 1, 5, true);
+        if (num(at(row, 'SCALE')) !== null || num(at(row, 'IMPACT SCORE')) !== null) { netted++; W(rn, 'Scale', 'A ' + (t === 'R' ? 'risk' : 'opportunity') + ' row also carries impact scores. Put each on its own row; the impact part is ignored.'); }
+        var stF = num(at(row, 'STAKEHOLDER RISK/OPPORTUNITY SCORE')); if (stF !== null) { if (isNaN(stF) || stF < 0 || stF > 5) E(rn, 'Stakeholder risk/opportunity score', 'Outside 0 to 5.'); else i.st = stF; }
+      }
+      if (o.stake && i.st == null) noSt.push(rn);
+      var key = i.sub + '|' + d.toLowerCase(); if (d && seen[key]) E(rn, 'IRO', 'Repeats row ' + seen[key] + '.'); else seen[key] = rn;
+      seq[i.sub] = (seq[i.sub] || 0) + 1; i.id = norm(at(row, 'IRO ID')) || (i.sub + '-' + ('0' + seq[i.sub]).slice(-2));
+      var bad = out.errors.some(function (e) { return e.row === rn; });
+      if (!bad) {
+        var calc = companyScore(i, o), given = num(at(row, t === 'I' ? 'IMPACT SCORE' : 'RISK/OPPORTUNITY SCORE'));
+        if (given !== null && !isNaN(given) && Math.abs(given - calc) > 0.05) { diffs++; W(rn, t === 'I' ? 'Impact score' : 'Risk/opportunity score', 'The file says ' + given + '; ' + formula(i, o) + ' = ' + calc + '. Circolis uses ' + calc + '.'); }
+        if (o.excluded && Object.prototype.hasOwnProperty.call(o.excluded, i.sub)) W(rn, 'Subtopic code', i.sub + ' is marked not applicable in Prepare; this IRO is not counted.');
+        out.iros.push(i);
+      }
+    }
+    if (noSt.length) W(noSt.length > 3 ? noSt[0] + '–' + noSt[noSt.length - 1] : noSt.join(', '), 'Stakeholder score', noSt.length + ' IROs have no stakeholder score: the company score is used alone for them.');
+    var subsN = {}; out.iros.forEach(function (i) { subsN[i.sub] = 1; });
+    var none = TOPICS.filter(function (t) { return !out.iros.some(function (i) { return i.sub.slice(0, 2) === t.code; }); }).map(function (t) { return t.code; });
+    var e1 = out.iros.filter(function (i) { return i.sub.slice(0, 2) === 'E1'; }).some(function (i) { return score(i, o).mat; });
+    var cnt = function (col) { return out.errors.filter(function (e) { return col.test(e.col) && !/^Repeats/.test(e.msg); }).length; };
+    var probs = function (n) { return n === 1 ? '1 problem' : n ? n + ' problems' : 'None missing or invalid'; };
+    out.checks = [
+      ['Reading the file', true, 'Sheet “' + out.sheet + '”: ' + out.rows + ' IRO rows in ' + Object.keys(subsN).length + ' subtopics'],
+      ['Subtopic codes match the ESRS list', !cnt(/^Subtopic/), cnt(/^Subtopic/) ? cnt(/^Subtopic/) + ' not recognised' : matchedByName ? 'All matched; ' + matchedByName + ' by name' : 'All matched'],
+      ['Type, description, time horizon and value chain on every row', !cnt(/^(IRO|IRO description|Time horizon|Value chain stage|Positive\/negative|Actual\/potential)$/), probs(cnt(/^(IRO|IRO description|Time horizon|Value chain stage|Positive\/negative|Actual\/potential)$/))],
+      ['Scores complete and in range (0–5; likelihood 1–5)', !cnt(/^(Scale|Scope|Remediability|Likelihood|Magnitude|Stakeholder)/), probs(cnt(/^(Scale|Scope|Remediability|Likelihood|Magnitude|Stakeholder)/))],
+      ['Recalculated with ' + (o.mode === 'avg' ? 'average(a, b, c) × l' : '(a + b + c) × l') + ' and x × y', true, diffs ? diffs + ' scores in the file differ; Circolis values used' : 'Every score in the file matches'],
+      ['One dimension per row (no netting of impacts against risks)', !netted, netted ? netted + ' rows carry both' : 'Impacts, risks and opportunities on separate rows'],
+      ['Topics assessed', true, none.length ? none.join(', ') + ' without IROs: each needs a rationale before submitting' : 'All ten topics have IROs'],
+      ['Climate change (E1)', e1, e1 ? 'Material' : 'Not material: ESRS expects a detailed explanation']
+    ];
+    var dup = out.errors.filter(function (e) { return /^Repeats/.test(e.msg); }).length;
+    out.checks.splice(4, 0, ['No duplicate IROs', !dup, dup === 1 ? '1 duplicate' : dup ? dup + ' duplicates' : 'None']);
+    return out;
+  }
+  /* Uploaded IROs replace the built-in example for the year in view (kept in the Store until a new upload) */
+  function useIros(list) { IROS.splice.apply(IROS, [0, IROS.length].concat(list && list.length ? list : BUILTIN)); }
+  function upload() { return get('Upload', null); }
+  function applyUpload() { var u = upload(); useIros(u && u.iros); return u; }
+
   /* The settings of the reporting year in view (reads the demo Store when the page shell is loaded). */
   function key(k) { var UI = window.UI; return (UI && UI.isNew && UI.isNew() ? 'ny:dma' : 'dma') + k; }
   function get(k, d) { var UI = window.UI; return UI ? UI.Store.get(key(k), d) : d; }
   function current() {
+    applyUpload();
     get('Added', []).forEach(function (i) { if (!IROS.some(function (x) { return x.id === i.id; })) IROS.push(i); });
     IROS.forEach(function (i) { if (i.lk != null) i.lk = l5(i.lk); });
     return opts(Object.assign({}, get('Settings', null) || {}, { edits: get('Edits', {}) }));
@@ -396,14 +496,15 @@ window.DMA = (function () {
   }
   /* Non-materiality rationale of a topic for the year in view ('' when missing). */
   function rationaleFor(code) {
-    var r = get('Rationale', {});
+    var r = get('Rationale', {}), u = upload();
+    if (u) return r[code] || (u.topicWhy || {})[code] || '';
     return r[code] || RATIONALE[code] || (get('Source', null) === 'reuse' && CARRIED_RATIONALE[code]) || '';
   }
 
   return {
     TOPICS: TOPICS, SUBS: SUBS, GROUPS: GROUPS, MORE_GROUPS: MORE_GROUPS, IROS: IROS, RATIONALE: RATIONALE, CARRIED_RATIONALE: CARRIED_RATIONALE,
     GUIDE: GUIDE, HORIZONS: HORIZONS, HORIZON_DEF: HORIZON_DEF, STAGES: STAGES, DEFAULTS: DEFAULTS,
-    topic: topic, sub: sub, typeLabel: typeLabel, companyScore: companyScore, formula: formula, likelihood: likelihood, thrOf: thrOf, kindOf: kindOf, MAXES: MAXES, maxes: maxes, scaleThr: scaleThr, score: score, groupScores: groupScores, activeGroups: activeGroups, level: level, LEVELS: LEVELS, MEDIUM_BAND: MEDIUM_BAND,
+    topic: topic, sub: sub, typeLabel: typeLabel, companyScore: companyScore, formula: formula, likelihood: likelihood, thrOf: thrOf, kindOf: kindOf, MAXES: MAXES, maxes: maxes, scaleThr: scaleThr, parseBook: parseBook, useIros: useIros, applyUpload: applyUpload, upload: upload, BUILTIN: BUILTIN, score: score, groupScores: groupScores, activeGroups: activeGroups, level: level, LEVELS: LEVELS, MEDIUM_BAND: MEDIUM_BAND,
     subtopics: subtopics, topics: topics, isExcluded: isExcluded, applicableIros: applicableIros, SUB_DRS: SUB_DRS, drsFor: drsFor, unlocked: unlocked, PREV: PREV, copiedTo: copiedTo, fileMeta: fileMeta, compare: compare, materialTopics: materialTopics, counts: counts, current: current, status: status, rationaleFor: rationaleFor, r1: r1
   };
 })();
