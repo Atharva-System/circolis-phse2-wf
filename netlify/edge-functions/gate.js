@@ -55,7 +55,8 @@ export default async function gate(req, context) {
   const path = url.pathname;
   const isCode = path === '/code' || path === '/code.html' || path === '/code/';
   const secret = env('ACCESS_CODE');
-  const inner = env('INTERNAL_ACCESS_CODE');
+  const innerRaw = env('INTERNAL_ACCESS_CODE');
+  const inner = innerRaw && innerRaw.trim() !== String(secret || '').trim() ? innerRaw : '';   // the same value as ACCESS_CODE would open the internal pages to every client: ignore it
 
   if (!secret) {
     return new Response('This prototype is not open yet: the access code is not configured.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
