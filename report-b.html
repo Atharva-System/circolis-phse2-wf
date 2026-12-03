@@ -677,11 +677,11 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
   /* Impact report claims (FR-020): every claim linked to governed data and reviewed. */
   var DPS = [['s1', 'E1-6 · Gross Scope 1 emissions (412 tCO₂e)'], ['s2m', 'E1-6 · Scope 2, market-based (418 tCO₂e)'], ['total', 'E1-6 · Total, market-based (170,682 tCO₂e)'], ['hc', 'S1-6 · Employees at year end']];
   var CLAIMS = [
-    { id: 'k1', text: 'We cut our own heating and fleet emissions by 9.5%', dp: 's1', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'Matches Scope 1: 412 against 455 tCO₂e.' } },
-    { id: 'k2', text: 'Our London HQ runs on renewable electricity', dp: 's2m', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'REGO RG-2028-55183 covers the HQ tariff from March 2028.' } },
-    { id: 'k3', text: '4,812 colleagues across the group', dp: 'hc', rev: { by: 'Leah Grant', at: '9 Feb 2029', out: 'Substantiated', c: 'Matches S1-6.' }, changed: 'Source changed after the review: 4,812 → 4,826' },
-    { id: 'k4', text: 'Total emissions down 5.7% on 2027', dp: 'total', rev: null },
-    { id: 'k5', text: 'A greener insurer', dp: null, rev: null }
+    { id: 'k1', ai: ['Substantiated', '9.5% matches Scope 1 (412 against 455 tCO₂e), and the claim names its scope.'], text: 'We cut our own heating and fleet emissions by 9.5%', dp: 's1', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'Matches Scope 1: 412 against 455 tCO₂e.' } },
+    { id: 'k2', ai: ['Substantiated', 'The REGO certificate covers the HQ tariff, and the claim is limited to London HQ.'], text: 'Our London HQ runs on renewable electricity', dp: 's2m', rev: { by: 'Leah Grant', at: '16 Feb 2029', out: 'Substantiated', c: 'REGO RG-2028-55183 covers the HQ tariff from March 2028.' } },
+    { id: 'k3', ai: ['Needs rewording', 'The source changed after the review: S1-6 is now 4,826. Update the number.'], text: '4,812 colleagues across the group', dp: 'hc', rev: { by: 'Leah Grant', at: '9 Feb 2029', out: 'Substantiated', c: 'Matches S1-6.' }, changed: 'Source changed after the review: 4,812 → 4,826' },
+    { id: 'k4', ai: ['Needs rewording', 'The figure matches the market-based total, but the claim does not say so. A fair comparison names the method and the base year.'], text: 'Total emissions down 5.7% on 2027', dp: 'total', rev: null },
+    { id: 'k5', ai: ['Not substantiated', 'A general claim with no measured fact behind it. No governed datapoint matches. Reword it with a specific fact, or remove it.'], text: 'A greener insurer', dp: null, rev: null }
   ];
   function claimList() { var st = Store.get('claimState', {}); return CLAIMS.map(function (c) { var s = st[c.id] || {}; return Object.assign({}, c, { dp: s.dp || c.dp, rev: s.rev || c.rev, changed: s.rev ? null : c.changed }); }); }
   function claimStatus(c) {
@@ -696,15 +696,15 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
   function renderClaims() {
     var el = document.getElementById('claims'), list = claimList(), flagged = list.filter(function (c) { return claimStatus(c)[0] !== 'ok'; }), checked = Store.get('claimsChecked', null), w = canClaims();
     el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>Impact report claims</h2><p>Kestrel_Impact_Report_2028_draft.pdf. Each claim links to a governed datapoint and has a Green Claims Code review.</p></div>' +
-      (w ? '<div class="row"><button class="btn" type="button" id="claims-check">' + icon('flag', 'sm') + 'Check the report</button></div>' : '') + '</div>' +
-      (checked ? '<div class="card-b"><div class="banner ' + (flagged.length ? 'warn' : 'ok') + '">' + icon(flagged.length ? 'alert' : 'check') + '<div class="grow"><strong>' + (flagged.length ? flagged.length + ' of ' + list.length + ' claims flagged' : 'Every claim is linked and reviewed') + '</strong><p>Checked by ' + esc(checked.by) + ' · ' + esc(checked.at) + '</p></div></div></div>' : '') +
+      (w ? '<div class="row"><button class="btn ai" type="button" id="claims-check">' + icon('spark', 'sm') + 'Check claims with AI</button></div>' : '') + '</div>' +
+      (checked ? '<div class="card-b"><div class="banner ' + (flagged.length ? 'warn' : 'ok') + '">' + icon(flagged.length ? 'alert' : 'check') + '<div class="grow"><strong>' + (flagged.length ? flagged.length + ' of ' + list.length + ' claims flagged' : 'Every claim is linked and reviewed') + '</strong><p>' + (checked.ai ? 'Checked by Circolis AI for ' : 'Checked by ') + esc(checked.by) + ' · ' + esc(checked.at) + (checked.ai ? ' · advisory: a person reviews each claim (FR-020)' : '') + '</p></div></div></div>' : '') +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Claim</th><th>Source datapoint</th><th>Review</th><th>Status</th><th></th></tr></thead><tbody>' +
         list.map(function (c) {
           var s = claimStatus(c), tr = c.dp && c.dp !== 'hc' ? c.dp : null;
           return '<tr><td class="wrap"><span class="claim-q">“' + c.text + '”</span></td>' +
             '<td class="wrap">' + (c.dp ? dpName(c.dp) : '<span class="muted">None</span>') + (c.changed ? '<span class="sub">' + c.changed + '</span>' : '') + '</td>' +
             '<td class="wrap">' + (c.rev ? c.rev.out + '<span class="sub">' + esc(c.rev.by) + ' · ' + esc(c.rev.at) + (c.rev.c ? ' · ' + esc(c.rev.c) : '') + '</span>' : '<span class="muted">None</span>') + '</td>' +
-            '<td><span class="badge ' + s[0] + '">' + s[1] + '</span></td>' +
+            '<td class="wrap"><span class="badge ' + s[0] + '">' + s[1] + '</span>' + (checked && checked.ai && s[0] !== 'ok' && c.ai ? '<span class="sub"><span class="ai-tag">' + icon('spark', 'sm') + 'AI</span> ' + esc(c.ai[1]) + '</span>' : '') + '</td>' +
             '<td class="n"><span class="row" style="justify-content:flex-end;flex-wrap:nowrap">' + (tr ? '<button class="btn sm" type="button" data-trace="' + tr + '">Trace</button>' : '') +
               (!w ? '' : !c.dp ? '<button class="btn sm" type="button" data-claim-link="' + c.id + '">Link</button>' : s[0] !== 'ok' ? '<button class="btn sm primary" type="button" data-claim-rev="' + c.id + '">Review</button>' : '') + '</span></td></tr>';
         }).join('') + '</tbody></table></div>';
@@ -841,8 +841,9 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     }
     if (e.target.closest('#claims-check')) {
       var fl = claimList().filter(function (c) { return claimStatus(c)[0] !== 'ok'; });
-      Store.set('claimsChecked', { by: ME, at: RF.now() });
-      UI.log('Report', 'Checked the impact report claims', fl.length + ' flagged'); renderClaims(); return;
+      Store.set('claimsChecked', { by: ME, at: RF.now(), ai: true });
+      UI.log('Report', 'AI checked the impact report claims', fl.length + ' of ' + claimList().length + ' flagged (no source link, no review, or source changed). Advisory; requested by ' + ME, 'Circolis AI');
+      renderClaims(); UI.toast('AI flagged ' + fl.length + ' claims. Review each one.'); return;
     }
     if ((x = e.target.closest('[data-claim-link]'))) {
       var cid = x.getAttribute('data-claim-link');
@@ -857,9 +858,11 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     }
     if ((x = e.target.closest('[data-claim-rev]'))) {
       var c2 = claimList().filter(function (c) { return c.id === x.getAttribute('data-claim-rev'); })[0];
-      UI.openModal({ eyebrow: 'Green Claims Code review', title: '“' + c2.text + '”', sub: 'Source: ' + dpName(c2.dp),
-        body: '<div class="label">Outcome</div><div class="seg-t" role="group" id="rev-out">' + ['Substantiated', 'Needs rewording', 'Not substantiated'].map(function (o, i) { return '<button type="button" data-rev-o="' + o + '" aria-pressed="' + (i === 0) + '">' + o + '</button>'; }).join('') + '</div>' +
-          '<label class="label" for="rev-c" style="margin-top:10px">Comment</label><textarea class="input" id="rev-c" rows="3" placeholder="What you checked"></textarea>',
+      var pro = c2.ai || ['Substantiated', ''];
+      UI.openModal({ eyebrow: 'Green Claims Code review', title: '“' + c2.text + '”', sub: 'Source: ' + dpName(c2.dp) + ' · Reviewer: ' + esc(ME) + ' · ' + esc(D.TENANT.today),
+        body: '<div class="ai-panel" style="padding:12px 14px"><div class="ai-h">' + icon('spark', 'sm') + 'AI proposal: ' + esc(pro[0]) + ' <span class="ai-tag" style="margin-left:auto">Advisory · you decide</span></div><p style="font-size:12.5px">' + esc(pro[1]) + '</p></div>' +
+          '<div class="label">Outcome</div><div class="seg-t" role="group" id="rev-out">' + ['Substantiated', 'Needs rewording', 'Not substantiated'].map(function (o) { return '<button type="button" data-rev-o="' + o + '" aria-pressed="' + (o === pro[0]) + '">' + o + '</button>'; }).join('') + '</div>' +
+          '<label class="label" for="rev-c" style="margin-top:10px">Comment</label><textarea class="input" id="rev-c" rows="3" placeholder="What you checked">' + esc(pro[1]) + '</textarea><input type="hidden" id="rev-pro" value="' + esc(pro[0]) + '">',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-rev-save="' + c2.id + '">Record review</button>' });
       return;
     }
@@ -867,7 +870,8 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     if ((x = e.target.closest('[data-rev-save]'))) {
       var rid = x.getAttribute('data-rev-save'), on = document.querySelector('[data-rev-o][aria-pressed="true"]'), outc = on ? on.getAttribute('data-rev-o') : 'Substantiated', cm = document.getElementById('rev-c').value.trim();
       setClaim(rid, { rev: { by: ME, at: D.TENANT.today, out: outc, c: cm } });
-      UI.log('Report', 'Recorded a Green Claims Code review', '“' + CLAIMS.filter(function (c) { return c.id === rid; })[0].text + '”: ' + outc); UI.closeLayer(); renderClaims(); UI.toast('Review recorded.');
+      var prv = (document.getElementById('rev-pro') || {}).value;
+      UI.log('Report', 'Recorded a Green Claims Code review', '“' + CLAIMS.filter(function (c) { return c.id === rid; })[0].text + '”: ' + outc + (prv ? (prv === outc ? ' (AI proposal accepted)' : ' (AI proposed ' + prv + ')') : '') + (cm ? '. ' + cm : '')); UI.closeLayer(); renderClaims(); UI.toast('Review recorded.');
     }
   });
   document.addEventListener('change', function (e) {
