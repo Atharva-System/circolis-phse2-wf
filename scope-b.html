@@ -351,8 +351,9 @@
           <section class="card" id="thr-card">
             <div class="card-h"><div class="t"><h2>Preview a threshold change</h2><p>See which disclosures lock or unlock before the change applies. Applied changes are logged.</p></div></div>
             <div class="thr-row">
-              <div class="field"><label for="thr-imp">Impact threshold</label><input class="input" id="thr-imp" type="number" min="0" max="5" step="0.1" value="3.2"></div>
-              <div class="field"><label for="thr-fin">Financial threshold</label><input class="input" id="thr-fin" type="number" min="0" max="5" step="0.1" value="3.2"></div>
+              <div class="field"><label for="thr-pos">Positive impact <small class="muted">/50</small></label><input class="input" id="thr-pos" type="number" min="0" max="50" step="1" value="40"></div>
+              <div class="field"><label for="thr-neg">Negative impact <small class="muted">/75</small></label><input class="input" id="thr-neg" type="number" min="0" max="75" step="1" value="55"></div>
+              <div class="field"><label for="thr-ro">Risk or opportunity <small class="muted">/25</small></label><input class="input" id="thr-ro" type="number" min="0" max="25" step="1" value="17"></div>
               <button class="btn" type="button" id="thr-preview" data-icon="eye">Preview</button>
             </div>
             <div id="thr-delta"></div>
@@ -540,11 +541,12 @@
 
   /* ---------- DMA result → unlocking (TR-001) ---------- */
   function thrOverride() { return Store.get(THR_KEY, null); }
-  function dmaThr() { if (window.DMA && window.DMA.current) { var o = window.DMA.current(); return [o.thrImp, o.thrFin]; } return [D.THRESHOLD, D.THRESHOLD]; }
+  function dmaThr() { if (window.DMA && window.DMA.current) { var o = window.DMA.current(); return [o.thrPos, o.thrNeg, o.thrRO]; } return [35, 50, 15]; }
+  function thrStr(t) { return 'positive impact ' + t[0] + ', negative impact ' + t[1] + ', risk or opportunity ' + t[2]; }
   function topicResults(thr) {
     var res = {};
     if (window.DMA && window.DMA.topics) {
-      var o = Object.assign({}, window.DMA.current ? window.DMA.current() : {}, thr ? { thrImp: thr[0], thrFin: thr[1] } : {});
+      var o = Object.assign({}, window.DMA.current ? window.DMA.current() : {}, thr && thr.length === 3 ? { thr: thr } : {});
       window.DMA.topics(o).forEach(function (t) {
         res[t.code] = { imp: t.imp || 0, fin: t.fin || 0, mat: !!t.mat, subs: (t.subs || []).filter(function (s) { return s.mat; }).map(function (s) { return s.code + ' ' + s.name; }) };
       });
@@ -557,7 +559,7 @@
     });
     return res;
   }
-  function currentThr() { var o = thrOverride(); return o ? [o.imp, o.fin] : null; }
+  function currentThr() { var o = thrOverride(); return o && o.pos != null ? [o.pos, o.neg, o.ro] : null; }
   function compute(thr) {
     var res = topicResults(thr || currentThr()), on = [], off = [], drs = 0, dps = 0, relief = 0, outScope = [], coll = [], reliefList = [];
     D.STDS.forEach(function (s) {
@@ -593,8 +595,8 @@
     document.getElementById('sc-main').hidden = NEW && !approved;
     document.getElementById('dma-note').innerHTML = NEW && !approved ?
       '<section class="card empty-state"><span class="ic-box">' + icon('target') + '</span><h2>Waiting for the 2029 DMA</h2><p>The disclosures for reporting year 2029 appear here once its double materiality assessment is approved. Preparers, approvers and catalogue settings carry over from 2028.</p><div class="row"><a class="btn primary" href="dma.html">Open the 2029 DMA' + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">2029 checklist</a></div></section>' : '';
-    var o = thrOverride();
-    document.getElementById('thr-note').innerHTML = o ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Thresholds changed to ' + o.imp.toFixed(1) + ' (impact) and ' + o.fin.toFixed(1) + ' (financial)</strong><p>Applied ' + o.at + ' by ' + o.by + '. Locked: ' + (o.locked.length ? o.locked.join(', ') : 'none') + '. Logged in the audit trail.</p></div>' + (EDIT ? '<button class="btn sm" type="button" id="thr-restore">Restore the DMA thresholds</button>' : '') + '</div>' : '';
+    var o = thrOverride(); if (o && o.pos == null) o = null;
+    document.getElementById('thr-note').innerHTML = o ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Thresholds changed to ' + thrStr([o.pos, o.neg, o.ro]) + '</strong><p>Applied ' + o.at + ' by ' + o.by + '. Locked: ' + (o.locked.length ? o.locked.join(', ') : 'none') + '. Logged in the audit trail.</p></div>' + (EDIT ? '<button class="btn sm" type="button" id="thr-restore">Restore the DMA thresholds</button>' : '') + '</div>' : '';
 
     renderSummary(c, rd, approved, sent);
     renderBoard(c);
@@ -956,7 +958,7 @@
   /* ---------- Unlocking tab ---------- */
   function renderUnlock(c) {
     var thr = currentThr() || dmaThr(), ver = NEW ? 'FY2029' : 'FY2028 v3';
-    document.getElementById('unlock-sub').textContent = 'From DMA ' + ver + '. Thresholds: impact ' + (+thr[0]).toFixed(1) + ', financial ' + (+thr[1]).toFixed(1) + '. ESRS 2 is mandatory and always unlocked.';
+    document.getElementById('unlock-sub').textContent = 'From DMA ' + ver + '. Thresholds: ' + thrStr(thr) + '. ESRS 2 is mandatory and always unlocked.';
     document.getElementById('unlock-body').innerHTML = '<tr><td><span class="code">ESRS 2</span> General disclosures</td><td class="muted">Mandatory</td><td class="n">—</td><td class="n">—</td><td><span class="badge ok">Always unlocked</span></td><td class="n">12</td></tr>' +
       D.STDS.filter(function (s) { return !s.always; }).map(function (s) {
         var r = c.res[s.code] || { imp: 0, fin: 0, mat: false, subs: [] };
@@ -993,17 +995,17 @@
   /* ---------- Threshold preview (TR-001) ---------- */
   var pending = null;
   function previewThr() {
-    var imp = parseFloat(document.getElementById('thr-imp').value), fin = parseFloat(document.getElementById('thr-fin').value);
-    if (isNaN(imp) || isNaN(fin)) { UI.toast('Enter both thresholds.'); return; }
-    var now = compute(), next = compute([imp, fin]);
+    var tv = ['thr-pos', 'thr-neg', 'thr-ro'].map(function (id) { return parseFloat(document.getElementById(id).value); });
+    if (tv.some(isNaN)) { UI.toast('Enter all three thresholds.'); return; }
+    var now = compute(), next = compute(tv);
     var nowOn = now.on.map(function (x) { return x.s.code; }), nextOn = next.on.map(function (x) { return x.s.code; });
     var lock = nowOn.filter(function (k) { return nextOn.indexOf(k) < 0; }), unlock = nextOn.filter(function (k) { return nowOn.indexOf(k) < 0; });
     var nDr = function (codes) { return codes.reduce(function (a, k) { return a + stdByCode(k).drs.length; }, 0); };
     var nDp = function (codes) { return codes.reduce(function (a, k) { return a + stdByCode(k).drs.reduce(function (b, d) { return b + d[2]; }, 0); }, 0); };
-    pending = { imp: imp, fin: fin, locked: lock, unlocked: unlock };
+    pending = { pos: tv[0], neg: tv[1], ro: tv[2], locked: lock, unlocked: unlock };
     document.getElementById('thr-delta').innerHTML = '<div class="banner' + (lock.length || unlock.length ? ' warn' : '') + '" style="margin-top:12px">' + icon(lock.length || unlock.length ? 'alert' : 'check') + '<div class="grow"><strong>' +
       (lock.length ? 'Would lock ' + lock.join(' and ') + ': ' + nDr(lock) + ' disclosures, ' + nDp(lock) + ' datapoints' : 'Nothing would lock') + (unlock.length ? '. Would unlock ' + unlock.join(', ') + ': ' + nDr(unlock) + ' disclosures' : '') + '</strong>' +
-      '<p>With impact ' + imp.toFixed(1) + ' and financial ' + fin.toFixed(1) + ' you would report ' + next.drs + ' disclosures (now ' + now.drs + '). ESRS 2 stays unlocked.</p></div>' +
+      '<p>With thresholds ' + thrStr(tv) + ' you would report ' + next.drs + ' disclosures (now ' + now.drs + '). ESRS 2 stays unlocked.</p></div>' +
       (lock.length || unlock.length ? '<div class="row"><button class="btn sm" type="button" id="thr-cancel">Cancel</button><button class="btn primary sm" type="button" id="thr-apply">Apply the change</button></div>' : '') + '</div>';
   }
 
@@ -1046,8 +1048,8 @@
     if (t.closest('#thr-preview')) { previewThr(); return; }
     if (t.closest('#thr-cancel')) { pending = null; document.getElementById('thr-delta').innerHTML = ''; return; }
     if (t.closest('#thr-apply') && pending && EDIT) {
-      Store.set(THR_KEY, { imp: pending.imp, fin: pending.fin, locked: pending.locked, at: stamp(), by: D.USER.name });
-      UI.log('Disclosures', 'Changed the materiality thresholds to ' + pending.imp.toFixed(1) + ' / ' + pending.fin.toFixed(1), 'Delta: locked ' + (pending.locked.join(', ') || 'none') + (pending.unlocked.length ? '; unlocked ' + pending.unlocked.join(', ') : ''));
+      Store.set(THR_KEY, { pos: pending.pos, neg: pending.neg, ro: pending.ro, locked: pending.locked, at: stamp(), by: D.USER.name });
+      UI.log('Disclosures', 'Changed the materiality thresholds to ' + pending.pos + ' / ' + pending.neg + ' / ' + pending.ro, 'Delta: locked ' + (pending.locked.join(', ') || 'none') + (pending.unlocked.length ? '; unlocked ' + pending.unlocked.join(', ') : ''));
       UI.toast('Thresholds applied. ' + (pending.locked.length ? pending.locked.join(' and ') + ' locked.' : '')); pending = null; document.getElementById('thr-delta').innerHTML = ''; render(); return;
     }
     if (t.closest('#thr-restore')) { var was = thrOverride(); Store.set(THR_KEY, null); UI.log('Disclosures', 'Restored the DMA thresholds', 'Unlocked again: ' + ((was && was.locked.join(', ')) || 'none')); UI.toast('DMA thresholds restored.'); render(); return; }

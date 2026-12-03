@@ -331,6 +331,13 @@
     .sd-h, .sd-r { grid-template-columns: minmax(0, 1fr); gap: 6px; }
     .res-h, .res-flags, .res-bar, .res-foot, .mx-wrap, .sd, .as-h, .as-tabs, .nm-strip, .as-foot { padding-left: 14px; padding-right: 14px; }
   }
+  /* 3 Dec 2026: scoring formula card and the why note */
+  .fx { display: grid; gap: 6px; }
+  .fx-r { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13px; color: var(--muted); }
+  .fx-r code { font-family: var(--mono); font-size: 13.5px; color: var(--ink-strong); }
+  .why-f { display: grid; gap: 8px; margin-top: 18px; }
+  .why-f h3 { font-size: 14px; margin-top: 6px; }
+  .why-f p { font-size: 13px; line-height: 1.6; }
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
@@ -489,7 +496,22 @@
   function tyCell(i, mat) { return '<div class="ty">' + shape(i, mat) + '<span><b>' + tyName(i) + '</b>' + (i.t === 'I' ? '<small>' + tySub(i) + '</small>' : '') + '</span></div>'; }
   function dimName(s) { return s.dim === 'imp' ? 'Impact' : 'Financial'; }
   function n1(v) { return v == null ? '<span class="muted">—</span>' : v.toFixed(1); }
-  function lkName(v) { return v < 0.3 ? 'Remote' : v < 0.5 ? 'Unlikely' : v < 0.7 ? 'Possible' : v < 0.9 ? 'Likely' : 'Virtually certain'; }
+  function lkName(v) { var l = DMA.GUIDE.lk.levels[Math.max(1, Math.min(5, Math.round(v))) - 1]; return l ? l[0] : ''; }
+  /* 3 Dec 2026: Howden's workbook formula (27 Nov): three thresholds, one per IRO type, because the highest scores differ */
+  function THRS() { var m = DMA.maxes(settings); return [['thrPos', 'Positive impact', m.pos], ['thrNeg', 'Negative impact', m.neg], ['thrRO', 'Risk or opportunity', m.ro]]; }
+  function fxText() { return settings.mode === 'avg' ? ['average(a, b, c) × l', 'x × y'] : ['(a + b + c) × l', 'x × y']; }
+  function thrText(o) { o = o || settings; return o.thrPos + ' / ' + o.thrNeg + ' / ' + o.thrRO; }
+  function thrMax(k) { return (THRS().filter(function (t) { return t[0] === k; })[0] || [0, 0, 75])[2]; }
+  function whyHtml() {
+    return '<div class="why-f"><h3>Why this formula</h3>' +
+      '<p>ESRS 1 names what to assess: for impacts, scale, scope, how far a negative impact can be remediated, and the likelihood of a potential impact. For risks and opportunities, the size of the financial effect and its likelihood. It does not prescribe the arithmetic: each company sets its own method and describes it in ESRS 2 IRO-1.</p>' +
+      '<p>So Circolis uses the customer’s own method. For Howden that is the DMA workbook revised on 27 Nov 2026: <b>I = (a + b + c) × l</b> and <b>R/O = x × y</b>, with a, b, c and x scored 0 to 5 and l and y scored 1 to 5 (actual impacts score 5).</p>' +
+      '<h3>Why three thresholds</h3><p>Adding the criteria gives each IRO type a different highest score: 50 for a positive impact (no remediability), 75 for a negative impact and 25 for a risk or opportunity. One threshold cannot serve all three, so each type has its own: <b>35, 50 and 15</b> (Flavia, 30 Nov; to be confirmed with Howden).</p>' +
+      '<h3>Why there is no scale picker</h3><p>Howden’s scales are fixed by its workbook, so the screen does not offer a choice. The formula mode (sum or average) and the scales are still settings of each year’s assessment, kept with it for audit, so other customers can use their own.</p>' +
+      '<h3>If Howden changes the method</h3><p>If Howden moves from the sum to an average, only the formula mode and the thresholds change: each threshold keeps the same share of its highest score. The screens and the workflow stay the same.</p>' +
+      '<p class="muted" style="font-size:12px">Sources: Howden DMA workbook (Flavia, 27 Nov 2026); call with Flavia, 30 Nov 2026; data model v0.2 (iro_score, dma_assessment thresholds); EFRAG IG 1 on materiality assessment.</p></div>';
+  }
+  function openWhy() { UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'Why this scoring', sub: 'The method Circolis applies, and where it comes from.', body: whyHtml(), wide: true }); }
   function calLine() { return !settings.stakeSet ? 'Not set' : !settings.stake ? 'Company only (no stakeholders)' : settings.calib == null ? 'Not set' : 'Company ' + settings.calib + '% · stakeholders ' + (100 - settings.calib) + '%'; }
   /* Disclosure requirement counts split by ESRS 2, Environment, Social and Governance (never one big total). */
   function drSplit(u) {
@@ -543,7 +565,7 @@
   /* ---------- Version register ---------- */
   function renderVersions() {
     var st = approved() ? '<span class="state k-frozen">Approved · frozen</span>' : submitted() ? '<span class="state k-submitted">Submitted</span>' : '<span class="state k-draft">In progress</span>';
-    var thr = settings.thrImp + ' / ' + settings.thrFin, appr = approved() ? esc(APPR) + ', ' + TODAY : '—';
+    var thr = thrText(), appr = approved() ? esc(APPR) + ', ' + TODAY : '—';
     var file = function (n) { return '<button class="btn ghost sm" type="button" data-toast="' + n + ' downloaded: the original file, kept as evidence (prototype)." style="padding:0 4px">File</button>'; };
     var locked2 = '<span class="state k-frozen">Frozen</span>', repl = '<span class="badge plain">Replaced, read-only</span>';
     var cur = [], prev = [];
@@ -598,17 +620,17 @@
   var pendingDelta = '';
   function openThr() {
     UI.openModal({
-      eyebrow: 'Reporting year ' + YR + ' · scale 1 to ' + settings.scaleMax, title: 'Change the thresholds',
-      body: '<div class="form-grid"><div class="field"><label for="ch-ti">Impact materiality</label><input class="input" id="ch-ti" type="number" min="0" max="' + settings.scaleMax + '" step="0.1" value="' + settings.thrImp + '"></div><div class="field"><label for="ch-tf">Financial materiality</label><input class="input" id="ch-tf" type="number" min="0" max="' + settings.scaleMax + '" step="0.1" value="' + settings.thrFin + '"></div></div><div id="thr-delta" style="margin-top:12px"></div>',
+      eyebrow: 'Reporting year ' + YR, title: 'Change the thresholds',
+      body: '<div class="form-grid">' + THRS().map(function (t) { return '<div class="field"><label for="ch-' + t[0] + '">' + t[1] + ' <small class="muted">highest ' + t[2] + '</small></label><input class="input" id="ch-' + t[0] + '" data-ch-thr type="number" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '"></div>'; }).join('') + '</div><div id="thr-delta" style="margin-top:12px"></div>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="thr-ok">Apply</button>'
     });
     thrDelta();
   }
   function thrDelta() {
     var box = document.getElementById('thr-delta'); if (!box) return;
-    var ti = parseFloat(document.getElementById('ch-ti').value), tf = parseFloat(document.getElementById('ch-tf').value);
-    if (isNaN(ti) || isNaN(tf)) { box.innerHTML = ''; return; }
-    var o1 = O(), o2 = Object.assign({}, O(), { thrImp: ti, thrFin: tf });
+    var nv = {}, bad = false; THRS().forEach(function (t) { var v = parseFloat(document.getElementById('ch-' + t[0]).value); if (isNaN(v)) bad = true; nv[t[0]] = Math.min(v, t[2]); });
+    if (bad) { box.innerHTML = ''; return; }
+    var o1 = O(), o2 = Object.assign({}, O(), nv);
     var s1 = DMA.subtopics(o1), s2 = DMA.subtopics(o2), u1 = DMA.unlocked(o1), u2 = DMA.unlocked(o2);
     var subs = s2.filter(function (x, k) { return x.mat !== s1[k].mat; });
     var iros = DMA.applicableIros(o1).filter(function (i) { return DMA.score(i, o1).mat !== DMA.score(i, o2).mat; }).length;
@@ -659,16 +681,14 @@
     UI.openDrawer({ eyebrow: 'Prepare · reporting year ' + YR, title: 'Applicable subtopics', wide: true, sub: 'A subtopic marked not applicable carries no IROs and needs a reason. Optional evidence follows in a later phase.', body: '<div id="app-drawer">' + appList(ro) + '</div>', foot: '<button class="btn primary" type="button" data-close>Done</button>' });
   }
   function prepCards(ro) {
-    var dis = ro ? ' disabled' : '', mx = settings.scaleMax, c = DMA.counts(O());
+    var dis = ro ? ' disabled' : '', c = DMA.counts(O());
     var k = function (n, done) { return '<span class="k">' + (done ? icon('check', 'sm') : n) + '</span>'; };
-    var scales = [3, 4, 5, 10];
-    var scale = '<div class="dk" id="dk-scale"><div class="dk-h">' + k(1, true) + 'Scoring scale</div>' +
-      '<div class="thermo" style="--n:4" role="group" aria-label="Scoring scale">' + scales.map(function (s, i) { var on = s <= mx; return '<button type="button" data-scale="' + s + '" class="' + (on ? 'fill' : '') + '" style="--k:' + (0.35 + i * 0.22) + '" aria-pressed="' + (s === mx) + '"' + dis + '>1–' + s + '</button>'; }).join('') + '</div>' +
-      '<div class="thermo-l"><span>Fewer levels</span><span>More levels</span></div>' +
-      '<div class="row" style="gap:8px"><span class="dk-n">Impact severity</span><div class="seg-t" role="group" aria-label="Impact severity">' + [['avg', 'Average'], ['max', 'Highest']].map(function (x) { return '<button type="button" data-sev="' + x[0] + '" aria-pressed="' + (settings.sevRule === x[0]) + '"' + dis + '>' + x[1] + '</button>'; }).join('') + '</div></div></div>';
-    var thrRow = function (key, label) { return '<div class="thr-r"><span>' + label + '</span><input type="range" min="0" max="' + mx + '" step="0.1" value="' + settings[key] + '" data-thr-r="' + key + '" aria-label="' + label + ' threshold"' + dis + '><span class="thr-v" id="v-' + key + '">' + settings[key].toFixed(1) + '<small> /' + mx + '</small></span></div>'; };
-    var thr = '<div class="dk" id="dk-thr"><div class="dk-h">' + k(2, true) + 'Thresholds<span class="grow"><span class="tag tbc" title="The scoring formula and its thresholds are settled with Howden on Wednesday 2 December">To confirm 2 Dec</span></span></div>' +
-      thrRow('thrImp', 'Impact') + thrRow('thrFin', 'Financial') + '<span class="dk-n">On the 1–' + mx + ' scale. An IRO at or above its threshold is material.</span></div>';
+    var scale = '<div class="dk" id="dk-scale"><div class="dk-h">' + k(1, true) + 'Scoring formula<span class="grow"><button class="btn ghost sm mini" type="button" data-why>Why</button></span></div>' +
+      '<div class="fx"><div class="fx-r"><span>Impact</span><code>' + fxText()[0] + '</code></div><div class="fx-r"><span>Risk or opportunity</span><code>' + fxText()[1] + '</code></div></div>' +
+      '<span class="dk-n">a scale, b scope, c remediability (negative impacts), x magnitude: 0 to 5. l and y likelihood: 1 to 5; actual impacts score 5. From Howden’s DMA workbook.</span></div>';
+    var thrRow = function (t) { return '<div class="thr-r"><span>' + t[1] + '</span><input type="range" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '" data-thr-r="' + t[0] + '" aria-label="' + t[1] + ' threshold"' + dis + '><span class="thr-v" id="v-' + t[0] + '">' + settings[t[0]] + '<small> /' + t[2] + '</small></span></div>'; };
+    var thr = '<div class="dk" id="dk-thr"><div class="dk-h">' + k(2, true) + 'Thresholds<span class="grow"><span class="tag tbc" title="Thresholds given by Flavia on 30 Nov, to be confirmed with Howden">To confirm</span></span></div>' +
+      THRS().map(thrRow).join('') + '<span class="dk-n">One per IRO type, because their highest scores differ. An IRO at or above its threshold is material.</span></div>';
     var app = '<div class="dk" id="dk-app"><div class="dk-h">' + k(3, !appMissing().length) + 'Applicable subtopics<span class="grow"><button class="btn ghost sm mini" type="button" data-app-open>' + (ro ? 'View' : 'Select') + '</button></span></div>' +
       '<div class="big-n">' + c.subtopics + '<small>of ' + DMA.SUBS.length + '</small></div><div class="app-chips">' + appChips() + '</div></div>';
     var stk = '<div class="dk' + (settings.stakeSet ? '' : ' todo') + '" id="dk-stk"><div class="dk-h">' + k(4, settings.stakeSet) + 'Stakeholders involved</div>' +
@@ -713,7 +733,7 @@
     if (g) { g.innerHTML = prepCards(ro); UI.hydrate(g); }
     if (f) { f.innerHTML = prepFoot(ro); UI.hydrate(f); }
   }
-  function syncScale() { var mx = settings.scaleMax; ['thrImp', 'thrFin', 'thrAll'].forEach(function (k) { if (settings[k] > mx) settings[k] = mx; }); save(); }
+  function syncScale() { save(); }
 
   /* ---------- Stage 2: Assess: upload, then evidence and rationale per IRO (30 Nov call) ---------- */
   function steps() {
@@ -725,7 +745,7 @@
     ];
   }
   function fileName(n) { return 'Kestrel_DMA_' + FY + (n === 2 ? '_corrected' : '') + '.xlsx'; }
-  function tplLine() { return 'thresholds ' + settings.thrImp + ' / ' + settings.thrFin + ' · scale 1 to ' + settings.scaleMax + ' · ' + calLine().toLowerCase(); }
+  function tplLine() { return 'thresholds ' + thrText() + ' · (a + b + c) × l and x × y · ' + calLine().toLowerCase(); }
   function passed() { return !!run && run.file === 2 && run.step >= steps().length; }
   function runHtml() {
     if (!run) return '';
@@ -916,7 +936,7 @@
   }
   function rankHtml() {
     var o = O(), rows = rankRows(), st = o.stake;
-    var thr = function (s) { return s.dim === 'imp' ? o.thrImp : o.thrFin; };
+    var thr = function (s) { return s.thr; };
     var body = rows.map(function (s, k) {
       var i = s.iro;
       return '<tr class="clickable rise" style="--i:' + Math.min(k, 14) + '" data-iro="' + i.id + '" tabindex="0"><td class="n">' + (k + 1) + '</td><td class="d"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span></td><td>' + tyCell(i, s.mat) + '</td><td class="nowrap">' + i.vc + '</td>' +
@@ -930,25 +950,28 @@
     var subs = {}; DMA.subtopics(o).forEach(function (x) { subs[x.code] = x; });
     return DMA.applicableIros(o).map(function (i) {
       var sc = DMA.score(i, o), sb = subs[i.sub];
-      return { id: i.id, t: i.t, s: sc, fx: sc.dim === 'fin' ? sc.final : (sb && sb.fin ? sb.fin.final : 0), iy: sc.dim === 'imp' ? sc.final : (sb && sb.imp ? sb.imp.final : 0) };
+      return { id: i.id, t: i.t, s: sc, fx: sc.dim === 'fin' ? sc.rel : (sb && sb.fin ? sb.fin.rel : 0), iy: sc.dim === 'imp' ? sc.rel : (sb && sb.imp ? sb.imp.rel : 0) };
     });
   }
   function matrix(pts, anim, noSel) {
     var o = O();
     var X0 = 48, X1 = 444, Y0 = 16, Y1 = 316;
-    function x(v) { return X0 + (Math.max(0, Math.min(5, v)) / 5) * (X1 - X0); }
-    function y(v) { return Y1 - (Math.max(0, Math.min(5, v)) / 5) * (Y1 - Y0); }
+    /* 3 Dec 2026: positive impacts, negative impacts and risks/opportunities have different highest scores and thresholds,
+       so each point is placed by its score as a share of its own threshold: the threshold lines sit at 100% for every type */
+    var RM = 1.7;
+    function x(v) { return X0 + (Math.max(0, Math.min(RM, v)) / RM) * (X1 - X0); }
+    function y(v) { return Y1 - (Math.max(0, Math.min(RM, v)) / RM) * (Y1 - Y0); }
     var s = '<rect class="reg-m" x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '"/>';
-    s += '<rect class="reg-n" x="' + X0 + '" y="' + y(o.thrImp) + '" width="' + (x(o.thrFin) - X0) + '" height="' + (Y1 - y(o.thrImp)) + '"/>';
-    for (var t = 0; t <= 5; t++) {
+    s += '<rect class="reg-n" x="' + X0 + '" y="' + y(1) + '" width="' + (x(1) - X0) + '" height="' + (Y1 - y(1)) + '"/>';
+    [0, 0.5, 1, 1.5].forEach(function (t) {
       s += '<line class="grid-line" x1="' + x(t) + '" y1="' + Y0 + '" x2="' + x(t) + '" y2="' + Y1 + '" opacity=".6"/><line class="grid-line" x1="' + X0 + '" y1="' + y(t) + '" x2="' + X1 + '" y2="' + y(t) + '" opacity=".6"/>';
-      s += '<text x="' + x(t) + '" y="' + (Y1 + 15) + '" text-anchor="middle">' + t + '</text><text x="' + (X0 - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + t + '</text>';
-    }
-    s += '<line class="thr" x1="' + x(o.thrFin) + '" y1="' + Y0 + '" x2="' + x(o.thrFin) + '" y2="' + Y1 + '"/><line class="thr" x1="' + X0 + '" y1="' + y(o.thrImp) + '" x2="' + X1 + '" y2="' + y(o.thrImp) + '"/>';
+      s += '<text x="' + x(t) + '" y="' + (Y1 + 15) + '" text-anchor="middle">' + Math.round(t * 100) + '%</text><text x="' + (X0 - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + Math.round(t * 100) + '%</text>';
+    });
+    s += '<line class="thr" x1="' + x(1) + '" y1="' + Y0 + '" x2="' + x(1) + '" y2="' + Y1 + '"/><line class="thr" x1="' + X0 + '" y1="' + y(1) + '" x2="' + X1 + '" y2="' + y(1) + '"/>';
     s += '<text class="reg-t m" x="' + (X1 - 8) + '" y="' + (Y0 + 16) + '" text-anchor="end">Material</text>';
-    if (x(o.thrFin) - X0 > 90 && Y1 - y(o.thrImp) > 30) s += '<text class="reg-t n" x="' + (x(o.thrFin) - 8) + '" y="' + (y(o.thrImp) + 16) + '" text-anchor="end">Not material</text>';
-    s += '<text class="ax-title" x="' + ((X0 + X1) / 2) + '" y="352" text-anchor="middle">Financial materiality →</text>';
-    s += '<text class="ax-title" x="14" y="' + ((Y0 + Y1) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + ((Y0 + Y1) / 2) + ')">Impact materiality →</text>';
+    s += '<text class="reg-t n" x="' + (x(1) - 8) + '" y="' + (y(1) + 16) + '" text-anchor="end">Not material</text>';
+    s += '<text class="ax-title" x="' + ((X0 + X1) / 2) + '" y="352" text-anchor="middle">Financial materiality · % of its threshold →</text>';
+    s += '<text class="ax-title" x="14" y="' + ((Y0 + Y1) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + ((Y0 + Y1) / 2) + ')">Impact materiality · % of its threshold →</text>';
     var placed = [], OFF = [0, 11, -11, 22, -22, 33, -33, 44, -44, 55];
     pts.slice().sort(function (a, b) { return b.s.final - a.s.final; }).forEach(function (p) {
       var bx = x(p.fx), by = y(p.iy), cx = bx, cy = by, own = p.t === 'I' ? 'y' : 'x';
@@ -966,18 +989,18 @@
       var st = anim ? ' class="in" style="--i:' + n + ';--dx:' + Math.round(X0 - p.cx) + 'px;--dy:' + Math.round(Y1 - p.cy) + 'px"' : '';
       s += '<g data-pt="' + i.id + '" tabindex="0" role="button"' + st + ' aria-label="' + i.id + ', ' + tyName(i) + ', score ' + p.s.final.toFixed(1) + ', ' + (m ? 'material' : 'not material') + '">' +
         (!noSel && sel === i.id ? '<circle class="sel-ring" cx="' + p.cx + '" cy="' + p.cy + '" r="10"/>' : '') + '<circle class="hit" cx="' + p.cx + '" cy="' + p.cy + '" r="9"/>' + sh +
-        '<title>' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '\n' + tyName(i) + (i.t === 'I' ? ' (' + tySub(i).toLowerCase() + ')' : '') + ': ' + p.s.final.toFixed(1) + (m ? ', material' : ', not material') + '</title></g>';
+        '<title>' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '\n' + tyName(i) + (i.t === 'I' ? ' (' + tySub(i).toLowerCase() + ')' : '') + ': ' + p.s.final.toFixed(1) + ' of threshold ' + p.s.thr + (m ? ', material' : ', not material') + '</title></g>';
     });
     return s;
   }
   function legendHtml() {
     var o = O();
-    return '<div class="legend mx-leg"><span>' + shape({ t: 'I', pn: '-' }) + 'Negative impact</span><span>' + shape({ t: 'I', pn: '+' }) + 'Positive impact</span><span>' + shape({ t: 'R' }) + 'Risk</span><span>' + shape({ t: 'O' }) + 'Opportunity</span><span>' + shape({ t: 'I', pn: '-' }, false) + 'Hollow: not material</span><span><svg class="lg" viewBox="0 0 14 12" aria-hidden="true"><line class="thr-l" x1="0" y1="6" x2="14" y2="6"/></svg>Thresholds ' + o.thrImp + ' / ' + o.thrFin + '</span></div>';
+    return '<div class="legend mx-leg"><span>' + shape({ t: 'I', pn: '-' }) + 'Negative impact</span><span>' + shape({ t: 'I', pn: '+' }) + 'Positive impact</span><span>' + shape({ t: 'R' }) + 'Risk</span><span>' + shape({ t: 'O' }) + 'Opportunity</span><span>' + shape({ t: 'I', pn: '-' }, false) + 'Hollow: not material</span><span><svg class="lg" viewBox="0 0 14 12" aria-hidden="true"><line class="thr-l" x1="0" y1="6" x2="14" y2="6"/></svg>Thresholds at 100%: ' + thrText(o) + '</span></div>';
   }
   function selHtml(pts) {
     var p = sel && pts.filter(function (q) { return q.id === sel; })[0];
     if (!p) return '<p class="mx-hint">Select a point to see its scores.</p>';
-    var i = p.s.iro, o = O(), thr = p.s.dim === 'imp' ? o.thrImp : o.thrFin, dn = dimName(p.s);
+    var i = p.s.iro, o = O(), thr = p.s.thr, dn = dimName(p.s);
     return '<div class="mx-sel pop" id="mx-sel-box"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><div class="label">' + i.sub + ' ' + esc(DMA.sub(i.sub).name) + '</div><h3>' + shape(i, p.s.mat) + i.id + ' · ' + tyName(i) + '</h3></div><button class="icon-btn" style="width:28px;height:28px" type="button" data-unsel aria-label="Clear the selection">' + icon('x', 'sm') + '</button></div>' +
       '<p class="iro-d" style="font-size:12.5px">' + esc(i.d) + '</p><dl class="mx-kv">' + (p.s.stake != null ? '<dt>' + dn + ' – company</dt><dd>' + p.s.company.toFixed(1) + '</dd><dt>' + dn + ' – stakeholders</dt><dd>' + p.s.stake.toFixed(1) + '</dd><dt>' + dn + ' – combined</dt><dd>' + p.s.final.toFixed(1) + '</dd>' : '<dt>' + dn + ' – company</dt><dd>' + p.s.final.toFixed(1) + '</dd>') +
       '<dt class="sep">Threshold</dt><dd class="sep">' + thr + '</dd><dt>Result</dt><dd>' + (p.s.mat ? 'Material' : 'Not material') + '</dd></dl>' +
@@ -1020,7 +1043,7 @@
   function renderResults() {
     var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), f = flags(), ro = !canEdit();
     var h = '<section class="card pad-0 rise" id="res-card"><div class="res-h"><div><div class="label">Results · DMA ' + version() + (ro ? ' · read-only' : '') + '</div>' +
-        '<div class="res-stats"><div><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div><div><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div><div><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div><div><b style="font-size:15px;line-height:1.9">' + o.thrImp + ' / ' + o.thrFin + '</b><span>Thresholds</span></div><div><b style="font-size:15px;line-height:1.9">' + (settings.stake ? (settings.calib != null ? settings.calib + ' / ' + (100 - settings.calib) : '—') : 'Company only') + '</b><span>Calibration</span></div></div></div>' +
+        '<div class="res-stats"><div><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div><div><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div><div><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div><div><b style="font-size:15px;line-height:1.9">' + thrText(o) + '</b><span>Thresholds</span></div><div><b style="font-size:15px;line-height:1.9">' + (settings.stake ? (settings.calib != null ? settings.calib + ' / ' + (100 - settings.calib) : '—') : 'Company only') + '</b><span>Calibration</span></div></div></div>' +
         '<div class="row"><button class="btn" type="button" data-dmenu="exp-menu" aria-haspopup="true" aria-expanded="false">' + icon('download', 'sm') + 'Export</button><button class="btn" type="button" data-dmenu="more-menu" aria-haspopup="true" aria-expanded="false">More<span aria-hidden="true">▾</span></button></div></div>';
     var fl = '';
     if (IS_P && !locked()) {
@@ -1072,7 +1095,7 @@
         if (l[1] === 'c') g.arc(x0 + 7, 852, 7, 0, Math.PI * 2); else if (l[1] === 't') { g.moveTo(x0 + 7, 844); g.lineTo(x0 + 14, 858); g.lineTo(x0, 858); g.closePath(); } else g.rect(x0, 845, 14, 14);
         g.fill(); g.fillStyle = '#44525c'; g.fillText(l[2], x0 + 22, 857); x0 += g.measureText(l[2]).width + 56;
       });
-      g.fillText('Hollow: not material · thresholds ' + settings.thrImp + ' / ' + settings.thrFin, x0, 857);
+      g.fillText('Hollow: not material · thresholds ' + thrText() + ' (positive / negative / risk or opportunity)', x0, 857);
       done(cv, W, H);
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
@@ -1095,7 +1118,7 @@
     var c = function (v) { return '<td>' + esc(v == null ? '' : v) + '</td>'; };
     var head = ['Rank', 'IRO ID', 'Topic', 'Subtopic', 'IRO description', 'IRO type', 'Effect', 'Time horizon', 'Value chain stage', 'Company score', 'Stakeholder score', 'Combined score', 'Threshold', 'Result'];
     var html = '<html><head><meta charset="utf-8"><style>td,th{border:1px solid #999;padding:3px 6px;font-family:Arial;font-size:11pt}th{background:#e8f3ea}</style></head><body><table><tr>' + head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' +
-      rows.map(function (s, k) { var i = s.iro; return '<tr>' + c(k + 1) + c(i.id) + c(i.sub.slice(0, 2) + ' ' + DMA.topic(i.sub.slice(0, 2)).name) + c(i.sub + ' ' + DMA.sub(i.sub).name) + c(i.d) + c(tyName(i)) + c(tySub(i)) + c(i.h) + c(i.vc) + c(s.company) + c(s.stake) + c(s.final) + c(s.dim === 'imp' ? o.thrImp : o.thrFin) + c(s.mat ? 'Material' : 'Not material') + '</tr>'; }).join('') + '</table></body></html>';
+      rows.map(function (s, k) { var i = s.iro; return '<tr>' + c(k + 1) + c(i.id) + c(i.sub.slice(0, 2) + ' ' + DMA.topic(i.sub.slice(0, 2)).name) + c(i.sub + ' ' + DMA.sub(i.sub).name) + c(i.d) + c(tyName(i)) + c(tySub(i)) + c(i.h) + c(i.vc) + c(s.company) + c(s.stake) + c(s.final) + c(s.thr) + c(s.mat ? 'Material' : 'Not material') + '</tr>'; }).join('') + '</table></body></html>';
     download(new Blob([html], { type: 'application/vnd.ms-excel' }), 'Kestrel_DMA_IROs_' + FY + '.xls');
   }
   function doExport(fmt) {
@@ -1117,7 +1140,7 @@
       '<div class="ap-tile"><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div>' +
       '<div class="ap-tile"><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div>' +
       '<div class="ap-tile"><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div>' +
-      '<div class="ap-tile sm"><b>' + o.thrImp + ' / ' + o.thrFin + '</b><span>Thresholds</span></div>' +
+      '<div class="ap-tile sm"><b>' + thrText(o) + '</b><span>Thresholds</span></div>' +
       '<div class="ap-tile sm"><b>' + calLine().replace(' · ', '<br>') + '</b><span>Calibration</span></div>' +
       '<div class="ap-tile sm"><b>DMA ' + version() + '</b><span>' + (source === 'upload' ? fileName(2) : source === 'reuse' ? 'Reused' : 'Draft') + '</span></div></div>';
     var left = '<section class="card rise' + (ok ? ' frozen-card' : '') + '" id="ap-sum">' + (ok ? '<div class="frz-rib">' + icon('lock') + 'Frozen ' + esc(lk ? lk.at : TODAY) + ' by ' + esc(lk ? lk.by : APPR) + ' · only an administrator can reopen it</div>' : '') +
@@ -1159,21 +1182,21 @@
     return '<div class="method" role="group" aria-label="Assessment method">' +
       '<div class="m-top"><b>ESRS topics and subtopics</b><small>' + c.subtopics + ' of ' + DMA.SUBS.length + ' applicable, selected by the preparer</small></div>' +
       '<div class="m-arr" aria-hidden="true"><span></span><span></span></div>' +
-      '<div class="m-cols"><div class="m-col imp"><h4>Impact materiality (inside-out)</h4>' + box(1, 'Company: impacts', 'Severity × likelihood') + a + box(2, 'Stakeholders: impacts', settings.stake ? 'One stakeholder score per impact' : 'Not involved') + '</div>' +
+      '<div class="m-cols"><div class="m-col imp"><h4>Impact materiality (inside-out)</h4>' + box(1, 'Company: impacts', '(scale + scope + remediability) × likelihood') + a + box(2, 'Stakeholders: impacts', settings.stake ? 'One stakeholder score per impact' : 'Not involved') + '</div>' +
         '<div class="m-col fin"><h4>Financial materiality (outside-in)</h4>' + box(3, 'Company: risks and opportunities', 'Magnitude × likelihood') + a + box(4, 'Stakeholders: risks and opportunities', settings.stake ? 'One stakeholder score per IRO' : 'Not involved') + '</div></div>' +
       '<div class="m-arr" aria-hidden="true"><span></span><span></span></div>' +
-      '<div class="m-thr"><b>5. Threshold</b><small>Each IRO tested on its own score · impact ' + settings.thrImp + ' · financial ' + settings.thrFin + '</small></div></div>';
+      '<div class="m-thr"><b>5. Threshold</b><small>Each IRO tested on its own score · positive impact ' + settings.thrPos + ' · negative impact ' + settings.thrNeg + ' · risk or opportunity ' + settings.thrRO + '</small></div></div>';
   }
-  function openHow() { UI.openDrawer({ eyebrow: 'Double materiality', title: 'How it works', wide: true, sub: 'From the applicable subtopics to the disclosure requirements.', body: methodHtml() }); }
+  function openHow() { UI.openDrawer({ eyebrow: 'Double materiality', title: 'How it works', wide: true, sub: 'From the applicable subtopics to the disclosure requirements.', body: methodHtml() + whyHtml() }); }
   function openGuide() {
     var G = DMA.GUIDE, o = O();
     var body = ['sc', 'sp', 'rm', 'mag', 'lk'].map(function (k) {
       return '<div class="guide-t"><h3>' + G[k].name + '</h3><p>' + G[k].q + '</p><table class="tbl"><tbody>' + G[k].levels.map(function (l, n) { return '<tr><td>' + (k === 'lk' ? l[0] : (n + 1) + ' · ' + l[0]) + '</td><td>' + l[1] + '</td></tr>'; }).join('') + '</tbody></table></div>';
     }).join('') +
       '<div class="guide-t"><h3>Time horizons</h3><table class="tbl"><tbody>' + DMA.HORIZONS.map(function (h) { return '<tr><td>' + h + '</td><td>' + DMA.HORIZON_DEF[h] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-      '<div class="guide-t"><h3>How scores are calculated <span class="tag tbc">To confirm 2 Dec</span></h3><div class="formula" style="white-space:normal">Actual positive impact = average(scale, scope)<br>Actual negative impact = average(scale, scope, remediability)<br>Potential impact = severity × likelihood<br>Risk or opportunity = magnitude × likelihood<br>' +
-        (o.stake && settings.calib != null ? 'Combined = company × ' + settings.calib + '% + stakeholder × ' + (100 - settings.calib) + '%' : o.stake ? 'Combined = company and stakeholder score, weighted as set in Prepare' : 'No stakeholders: the company score decides') + '<br>Material when the score reaches the threshold (impact ' + o.thrImp + ', financial ' + o.thrFin + ')</div></div>';
-    UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'Scoring guide', sub: 'Circolis default scales.', body: body, wide: true });
+      '<div class="guide-t"><h3>How scores are calculated</h3><div class="formula" style="white-space:normal">Positive impact = (scale + scope) × likelihood · highest 50<br>Negative impact = (scale + scope + remediability) × likelihood · highest 75<br>Actual impacts: likelihood 5<br>Risk or opportunity = magnitude × likelihood · highest 25<br>' +
+        (o.stake && settings.calib != null ? 'Combined = company × ' + settings.calib + '% + stakeholder × ' + (100 - settings.calib) + '%' : o.stake ? 'Combined = company and stakeholder score, weighted as set in Prepare' : 'No stakeholders: the company score decides') + '<br>Material when the score reaches the threshold of its type (' + thrText(o) + ')</div></div>' + whyHtml();
+    UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'Scoring guide', sub: 'Scales and formula from Howden’s DMA workbook.', body: body, wide: true });
   }
   function openIro(id, fromResults) {
     var base = DMA.IROS.filter(function (x) { return x.id === id; })[0]; if (!base) return;
@@ -1182,9 +1205,9 @@
     if (i.t === 'I') {
       crit.push(['Scale', i.sc + ' · ' + G.sc.levels[i.sc - 1][0]], ['Scope', i.sp + ' · ' + G.sp.levels[i.sp - 1][0]]);
       if (i.pn === '-') crit.push(['Remediability', i.rm + ' · ' + G.rm.levels[i.rm - 1][0]]);
-      if (i.ap === 'P') crit.push(['Likelihood', i.lk + ' · ' + lkName(i.lk)]);
-    } else crit.push(['Magnitude', i.mag + ' · ' + G.mag.levels[i.mag - 1][0]], ['Likelihood', i.lk + ' · ' + lkName(i.lk)]);
-    var thr = s.dim === 'imp' ? o.thrImp : o.thrFin, ev = evid[i.id] || '';
+      crit.push(['Likelihood', i.ap === 'A' ? '5 · actual impact' : i.lk + ' · ' + lkName(i.lk)]);
+    } else crit.push(['Magnitude', i.mag + (G.mag.levels[i.mag - 1] ? ' · ' + G.mag.levels[i.mag - 1][0] : '')], ['Likelihood', i.lk + ' · ' + lkName(i.lk)]);
+    var thr = s.thr + ' (' + (s.kind === 'pos' ? 'positive impact' : s.kind === 'neg' ? 'negative impact' : 'risk or opportunity') + ', highest ' + s.max + ')', ev = evid[i.id] || '';
     var body = '<p class="iro-full">' + esc(i.d) + '</p>' +
       '<div class="trace" style="margin-top:12px"><div class="box">' +
         '<div class="kv"><span>IRO type</span><span>' + tyName(i) + (i.t === 'I' ? ' · ' + tySub(i).toLowerCase() : '') + '</span></div>' +
@@ -1193,7 +1216,7 @@
         (i.ss ? '<div class="kv"><span>Sub-subtopic</span><span>' + esc(i.ss) + '</span></div>' : '') +
         '<div class="kv"><span>Stable ID</span><span class="mono">' + i.id + '</span></div></div></div>' +
       '<h3 class="dr-h3">Company score</h3><div class="tbl-wrap"><table class="tbl"><tbody>' + crit.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="sc">' + r[1] + '</td></tr>'; }).join('') +
-        '<tr class="total"><td>' + dn + ' – company</td><td class="sc">' + s.company.toFixed(1) + '</td></tr></tbody></table></div><div class="formula" style="margin-top:8px">' + DMA.formula(i, o.sevRule) + ' = ' + s.company.toFixed(1) + '</div>' +
+        '<tr class="total"><td>' + dn + ' – company</td><td class="sc">' + s.company.toFixed(1) + '</td></tr></tbody></table></div><div class="formula" style="margin-top:8px">' + DMA.formula(i, o) + ' = ' + s.company.toFixed(1) + '</div>' +
       '<h3 class="dr-h3">Result</h3><div class="trace"><div class="box">' +
         (s.stake != null ? '<div class="kv"><span>' + dn + ' – stakeholders</span><span>' + s.stake.toFixed(1) + '</span></div><div class="kv"><span>' + dn + ' – combined</span><span>' + s.company.toFixed(1) + ' × ' + settings.calib + '% + ' + s.stake.toFixed(1) + ' × ' + (100 - settings.calib) + '% = ' + s.final.toFixed(1) + '</span></div>' : '') +
         '<div class="kv"><span>Threshold</span><span>' + thr + '</span></div>' +
@@ -1254,14 +1277,15 @@
     if (tg('[data-history]')) { openVersions(); return; }
     if (tg('[data-ver]')) { openHistory(); return; }
     if (tg('[data-thr]')) { openThr(); return; }
+    if (tg('[data-why]')) { openWhy(); return; }
     if (tg('[data-ai]')) { openAi(); return; }
     var ex = tg('[data-export]'); if (ex) { doExport(ex.getAttribute('data-export')); return; }
     var as = tg('[data-as]'); if (as) { var pp = UI.person(as.getAttribute('data-as')); if (pp) UI.switchTo(pp.id); return; }
     if (tg('#thr-ok')) {
-      var ti = parseFloat(document.getElementById('ch-ti').value), tf = parseFloat(document.getElementById('ch-tf').value);
-      if (isNaN(ti) || isNaN(tf)) return;
-      var from = settings.thrImp + ' / ' + settings.thrFin; thrDelta(); settings.thrImp = Math.min(ti, settings.scaleMax); settings.thrFin = Math.min(tf, settings.scaleMax); save(); UI.closeLayer();
-      UI.log('Materiality', 'Changed the thresholds from ' + from + ' to ' + settings.thrImp + ' / ' + settings.thrFin, pendingDelta); mxAnim = true; render(); UI.toast('Thresholds changed. ' + pendingDelta + '.'); return;
+      var nv = {}, bad = false; THRS().forEach(function (t) { var v = parseFloat(document.getElementById('ch-' + t[0]).value); if (isNaN(v)) bad = true; nv[t[0]] = Math.min(v, t[2]); });
+      if (bad) return;
+      var from = thrText(); thrDelta(); Object.assign(settings, nv); save(); UI.closeLayer();
+      UI.log('Materiality', 'Changed the thresholds from ' + from + ' to ' + thrText(), pendingDelta); mxAnim = true; render(); UI.toast('Thresholds changed. ' + pendingDelta + '.'); return;
     }
     if (tg('#ai-draft')) { Store.set(K('Ai'), 'draft'); UI.log('Materiality', 'AI drafted the IRO-1 description', 'Awaiting the approver', 'Circolis AI'); redrawAi(); return; }
     if (tg('#ai-discard')) { Store.set(K('Ai'), null); redrawAi(); return; }
@@ -1314,7 +1338,7 @@
     if (tg('[data-tpl]')) { UI.toast('Circolis_DMA_Template.xlsx downloaded: DMA Structure to fill in and a filled example; ' + tplLine() + '.'); return; }
     if (tg('#to-load')) {
       if (appMissing().length || !calibOk()) return;
-      UI.log('Materiality', 'Saved the DMA set-up for reporting year ' + YR, DMA.counts(O()).subtopics + ' of 37 subtopics applicable; scale 1 to ' + settings.scaleMax + '; thresholds ' + settings.thrImp + ' / ' + settings.thrFin + '; stakeholders ' + (settings.stake ? 'involved' : 'none') + '; calibration ' + calLine().toLowerCase());
+      UI.log('Materiality', 'Saved the DMA set-up for reporting year ' + YR, DMA.counts(O()).subtopics + ' of 37 subtopics applicable; thresholds ' + thrText() + '; stakeholders ' + (settings.stake ? 'involved' : 'none') + '; calibration ' + calLine().toLowerCase());
       if (source) go('review', 3); else go('load', 2);
       return;
     }
@@ -1411,9 +1435,9 @@
   });
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.id === 'ch-ti' || t.id === 'ch-tf') thrDelta();
+    if (t.hasAttribute && t.hasAttribute('data-ch-thr')) thrDelta();
     var k = t.getAttribute && t.getAttribute('data-thr-r');
-    if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value) * 10) / 10; var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k].toFixed(1) + '<small> /' + settings.scaleMax + '</small>'; save(); }
+    if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value)); var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k] + '<small> /' + thrMax(k) + '</small>'; save(); }
     var w = t.getAttribute && t.getAttribute('data-app-why');
     if (w) { settings.excluded[w] = t.value.trim(); t.classList.toggle('miss', !settings.excluded[w]); save(); var f = document.getElementById('prep-foot'); if (f) { f.innerHTML = prepFoot(!canEdit()); UI.hydrate(f); } }
   });
@@ -1422,7 +1446,7 @@
     if (t.id === 'xls-file' && t.files.length) { startRun(1, t.files[0].name); return; }
     if (t.id === 'ev-files' && t.files.length) { matchEv(); return; }
     if (t.id === 'rk-mat') { rk.mat = t.checked; drawRes(); return; }
-    var k = t.getAttribute && t.getAttribute('data-thr-r'); if (k && canEdit()) { UI.log('Materiality', 'Set the ' + (k === 'thrImp' ? 'impact' : 'financial') + ' threshold to ' + settings[k], 'Scale 1 to ' + settings.scaleMax); return; }
+    var k = t.getAttribute && t.getAttribute('data-thr-r'); if (k && canEdit()) { UI.log('Materiality', 'Set the ' + (THRS().filter(function (x) { return x[0] === k; })[0] || [0, 'a'])[1].toLowerCase() + ' threshold to ' + settings[k], 'Highest ' + thrMax(k)); return; }
     if (t.hasAttribute && t.hasAttribute('data-app') && canEdit()) {
       var ac = t.getAttribute('data-app');
       if (t.checked) delete settings.excluded[ac]; else settings.excluded[ac] = '';

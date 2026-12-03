@@ -37,6 +37,9 @@
     }
   };
 
+  /* Role names chosen by the customer (Users and roles > Rename roles); what each role may do stays fixed */
+  (function () { var L = Store.get('roleLabels', null); if (!L || !D || !D.ROLE_DEFS) return; Object.keys(L).forEach(function (k) { var d = D.ROLE_DEFS[k]; if (d && L[k]) { if (!d.base) d.base = d.name; d.name = L[k]; } }); })();
+
   /* ---------- Icons ---------- */
   var ICONS = {
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',

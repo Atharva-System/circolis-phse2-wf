@@ -1,10 +1,12 @@
 /* Double materiality: IRO register and scoring, shared by dma.html (and, later, the Disclosures and Report pages).
    Structure and formulas follow Circolis's "DMA Structure" workbook (Flavia, Nov 2026):
      topic > subtopic (fixed list from Circolis) > IROs (impacts, risks, opportunities; varies by company).
-     Impact, actual, positive  : severity = average(scale, scope)
-     Impact, actual, negative  : severity = average(scale, scope, remediability)
-     Impact, potential         : severity x likelihood (likelihood is a probability weight, 0.2 to 1.0)
-     Risk or opportunity       : magnitude x likelihood
+     REVISED 27 Nov 2026 ("DMA_Structure_formulas_revised", applied 3 Dec 2026):
+     Impact          : I = (a + b + c) x l   a scale 0-5, b scope 0-5, c remediability 0-5 (negative impacts only),
+                                            l likelihood 1-5 (actual impacts are 5)
+     Risk/opportunity: R/O = x x y          x magnitude 0-5, y likelihood 1-5
+     Thresholds (Flavia, call 30 Nov): positive impact 35 (max 50), negative impact 50 (max 75), risk or opportunity 15 (max 25).
+     Matches data model v0.2: iro_score a, b, c, l, x, y; dma_assessment threshold_positive, threshold_negative, threshold_ro.
    The IROs, descriptions, scores and stakeholder scores below are DUMMY data for the invented tenant
    Kestrel Insurance Group (an insurance broker and underwriter). They are not Howden's.
    Flavia's DMA workflow (26 Nov 2026) sets the method:
@@ -14,7 +16,8 @@
      5. Each IRO is tested on its own score against the threshold of its dimension. Material IROs stay linked to their subtopic;
         a subtopic (and its topic) is material when any of its IROs is. Disclosure requirements are reported per material subtopic.
    Still ASSUMPTIONS (not in the workbook, the specs or the workflow):
-     a. Combined score = company score x (1 - stakeholder weight) + stakeholder score x weight.
+     a. Combined score = company score x (1 - stakeholder weight) + stakeholder score x weight. The stakeholder score
+        (0 to 5) is put on the company score's range first: score / 5 x the highest score of that IRO type (50, 75 or 25).
      b. A score equal to the threshold counts as material (>=).
      c. SUB_DRS below: which disclosure requirements each subtopic unlocks is DEMO mapping; the catalogue holds the real one. */
 window.DMA = (function () {
@@ -90,70 +93,72 @@ window.DMA = (function () {
     { id: 'E1.1-01', sub: 'E1.1', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 3, rm: 4, st: 3.6,
       d: 'Greenhouse gas emissions from Kestrel’s offices, business travel and purchased services contribute to climate change.',
       why: 'Scope 1, 2 and 3 inventory for 2027; travel is the largest controllable source.', ev: 'GHG_inventory_FY2027.pdf' },
-    { id: 'E1.1-02', sub: 'E1.1', t: 'I', pn: '-', ap: 'P', h: 'Long-term', vc: 'Downstream', sc: 4, sp: 4, rm: 4, lk: 0.6, st: 3.0,
+    { id: 'E1.1-02', sub: 'E1.1', t: 'I', pn: '-', ap: 'P', h: 'Long-term', vc: 'Downstream', sc: 5, sp: 5, rm: 4, lk: 4, st: 3.0,
       d: 'Insurance placed and underwritten for carbon-intensive clients may support the continuation of high-emission activities (insurance-associated emissions).',
       why: 'Share of premium from energy, mining and heavy industry clients; peer disclosures.', ev: 'Portfolio_sector_split_2028.xlsx' },
-    { id: 'E1.1-03', sub: 'E1.1', t: 'O', h: 'Medium-term', vc: 'Downstream', mag: 3, lk: 0.8, st: 2.8,
+    { id: 'E1.1-03', sub: 'E1.1', t: 'O', h: 'Medium-term', vc: 'Downstream', mag: 4, lk: 4, st: 2.8,
       d: 'Growing demand for cover of renewable energy projects and transition technologies creates new broking and underwriting income.',
       why: 'Pipeline from the specialty energy team; market studies.', ev: 'Energy_transition_pipeline.pptx' },
-    { id: 'E1.2-01', sub: 'E1.2', t: 'R', h: 'Medium-term', vc: 'Downstream', mag: 4, lk: 0.8, st: 3.4,
+    { id: 'E1.2-01', sub: 'E1.2', t: 'R', h: 'Medium-term', vc: 'Downstream', mag: 4, lk: 4, st: 3.4,
       d: 'More frequent and severe weather events increase claims on underwritten property portfolios and reduce insurability in exposed regions, affecting underwriting income and capital requirements.',
       why: 'Catastrophe model outputs and 2025 to 2028 claims experience.', ev: 'Cat_model_summary_2028.pdf' },
     { id: 'E1.3-01', sub: 'E1.3', t: 'I', pn: '+', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 2, sp: 2, st: 2.2,
       d: 'Moving four of six entities’ offices to renewable electricity tariffs reduces demand for fossil-fuel generation.',
       why: 'Energy contracts renewed in 2028.', ev: 'Energy_contracts_2028.pdf' },
-    { id: 'E2.1-01', sub: 'E2.1', t: 'I', pn: '-', ap: 'P', h: 'Medium-term', vc: 'Upstream', sc: 2, sp: 2, rm: 2, lk: 0.4, st: 1.0,
+    { id: 'E2.1-01', sub: 'E2.1', t: 'I', pn: '-', ap: 'P', h: 'Medium-term', vc: 'Upstream', sc: 2, sp: 2, rm: 2, lk: 2, st: 1.0,
       d: 'Air emissions from vehicle repair workshops contracted through motor claims handling.',
       why: 'Volume of motor claims is small within the group.', ev: '' },
     { id: 'E3-01', sub: 'E3', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 1, sp: 1, rm: 1, st: 1.0,
       d: 'Water withdrawn for drinking, sanitation and cooling at group offices.',
       why: 'Office-only use; no water-intensive operations.', ev: '' },
-    { id: 'E4.1-01', sub: 'E4.1', t: 'I', pn: '-', ap: 'P', h: 'Long-term', vc: 'Downstream', sc: 3, sp: 2, rm: 4, lk: 0.5, st: 2.0,
+    { id: 'E4.1-01', sub: 'E4.1', t: 'I', pn: '-', ap: 'P', h: 'Long-term', vc: 'Downstream', sc: 3, sp: 2, rm: 4, lk: 3, st: 2.0,
       d: 'Placing or underwriting cover for projects in or near biodiversity-sensitive areas may enable habitat change.',
       why: 'Few such risks in the 2028 book; reviewed annually.', ev: '' },
     { id: 'E5.3-01', sub: 'E5.3', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 1, sp: 2, rm: 2, st: 1.5,
       d: 'Office waste and end-of-life IT equipment from group offices.',
       why: 'Waste contracts in place; IT equipment is refurbished or recycled.', ev: '' },
-    { id: 'S1.1-01', sub: 'S1.1', ss: 'Working time; work-life balance', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 3, rm: 2, st: 3.4,
+    { id: 'S1.1-01', sub: 'S1.1', ss: 'Working time; work-life balance', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 3, rm: 4, st: 3.4,
       d: 'High workload and long hours in claims and broking teams during peak renewal periods affect employee wellbeing.',
       why: 'Engagement survey 2028 and overtime records.', ev: 'Engagement_survey_2028.pdf' },
-    { id: 'S1.3-01', sub: 'S1.3', t: 'I', pn: '-', ap: 'P', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 2, rm: 2, lk: 0.6, st: 2.0,
+    { id: 'S1.3-01', sub: 'S1.3', t: 'I', pn: '-', ap: 'P', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 2, rm: 2, lk: 3, st: 2.0,
       d: 'Work-related stress and mental-health conditions among employees.',
       why: 'Absence data and employee assistance programme usage.', ev: '' },
-    { id: 'S1.4-01', sub: 'S1.4', t: 'I', pn: '+', ap: 'A', h: 'Medium-term', vc: 'Own operations', sc: 3, sp: 3, st: 3.2,
+    { id: 'S1.4-01', sub: 'S1.4', t: 'I', pn: '+', ap: 'A', h: 'Medium-term', vc: 'Own operations', sc: 4, sp: 4, st: 3.2,
       d: 'Professional qualification programmes improve employees’ long-term employability inside and outside the group.',
       why: 'Training hours and qualifications completed in 2028.', ev: 'Learning_report_2028.xlsx' },
-    { id: 'S1.5-01', sub: 'S1.5', ss: 'Gender equality and equal pay for work of equal value', t: 'R', h: 'Medium-term', vc: 'Own operations', mag: 3, lk: 0.7, st: 2.6,
+    { id: 'S1.5-01', sub: 'S1.5', ss: 'Gender equality and equal pay for work of equal value', t: 'R', h: 'Medium-term', vc: 'Own operations', mag: 3, lk: 4, st: 2.6,
       d: 'A persistent gender pay gap in senior broking roles may lead to regulatory scrutiny, reputational damage and loss of talent.',
       why: 'Gender pay gap report 2028.', ev: 'Gender_pay_gap_2028.pdf' },
-    { id: 'S2.1-01', sub: 'S2.1', t: 'I', pn: '-', ap: 'P', h: 'Medium-term', vc: 'Upstream', sc: 3, sp: 2, rm: 2, lk: 0.4, st: 1.4,
+    { id: 'S2.1-01', sub: 'S2.1', t: 'I', pn: '-', ap: 'P', h: 'Medium-term', vc: 'Upstream', sc: 3, sp: 2, rm: 2, lk: 2, st: 1.4,
       d: 'Working conditions at outsourced claims-handling and IT service providers.',
       why: 'Providers are mainly UK and EU professional services firms.', ev: '' },
-    { id: 'S3.1-01', sub: 'S3.1', t: 'I', pn: '+', ap: 'P', h: 'Long-term', vc: 'Downstream', sc: 2, sp: 2, lk: 0.6, st: 1.6,
+    { id: 'S3.1-01', sub: 'S3.1', t: 'I', pn: '+', ap: 'P', h: 'Long-term', vc: 'Downstream', sc: 2, sp: 2, lk: 3, st: 1.6,
       d: 'Access to affordable insurance for small businesses and households in under-served communities.',
       why: 'Small commercial book is limited in size.', ev: '' },
-    { id: 'S4.1-01', sub: 'S4.1', ss: 'Privacy', t: 'I', pn: '-', ap: 'P', h: 'Short-term', vc: 'Downstream', sc: 4, sp: 4, rm: 3, lk: 0.8, st: 3.4,
+    { id: 'S4.1-01', sub: 'S4.1', ss: 'Privacy', t: 'I', pn: '-', ap: 'P', h: 'Short-term', vc: 'Downstream', sc: 5, sp: 4, rm: 4, lk: 4, st: 3.4,
       d: 'A breach of personal and health data held on policyholders and claimants could harm their privacy and expose them to fraud.',
       why: 'Volume of personal data held; 2028 cyber risk assessment.', ev: 'Cyber_risk_assessment_2028.pdf' },
-    { id: 'S4.1-02', sub: 'S4.1', ss: 'Privacy', t: 'R', h: 'Short-term', vc: 'Downstream', mag: 4, lk: 0.7, st: 3.2,
+    { id: 'S4.1-02', sub: 'S4.1', ss: 'Privacy', t: 'R', h: 'Short-term', vc: 'Downstream', mag: 4, lk: 4, st: 3.2,
       d: 'A data protection breach could lead to regulatory fines and loss of client trust.',
       why: 'Fines regime under UK GDPR; client retention analysis.', ev: '' },
-    { id: 'S4.3-01', sub: 'S4.3', ss: 'Access to products and services', t: 'I', pn: '-', ap: 'A', h: 'Medium-term', vc: 'Downstream', sc: 3, sp: 3, rm: 2, st: 3.0,
+    { id: 'S4.3-01', sub: 'S4.3', ss: 'Access to products and services', t: 'I', pn: '-', ap: 'A', h: 'Medium-term', vc: 'Downstream', sc: 4, sp: 3, rm: 4, st: 3.0,
       d: 'Pricing and underwriting criteria may exclude some customer groups from affordable cover.',
       why: 'Fair value assessments under consumer duty rules.', ev: 'Fair_value_assessment_2028.pdf' },
-    { id: 'G1.1-01', sub: 'G1.1', ss: 'Corruption and bribery', t: 'R', h: 'Short-term', vc: 'Own operations', mag: 5, lk: 0.5, st: 2.8,
+    { id: 'G1.1-01', sub: 'G1.1', ss: 'Corruption and bribery', t: 'R', h: 'Short-term', vc: 'Own operations', mag: 5, lk: 4, st: 2.8,
       d: 'Bribery or improper inducements when placing business through intermediaries in higher-risk markets could lead to prosecution and fines.',
       why: 'Business placed through overseas intermediaries; anti-bribery risk assessment.', ev: 'ABC_risk_assessment_2028.pdf' },
-    { id: 'G1.1-02', sub: 'G1.1', ss: 'Protection of whistle-blowers', t: 'I', pn: '+', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 3, sp: 4, st: 3.0,
+    { id: 'G1.1-02', sub: 'G1.1', ss: 'Protection of whistle-blowers', t: 'I', pn: '+', ap: 'A', h: 'Short-term', vc: 'Own operations', sc: 4, sp: 4, st: 3.0,
       d: 'A confidential whistle-blowing channel open to all employees and contractors helps detect misconduct early.',
       why: 'Channel use and case outcomes in 2028.', ev: 'Speak_up_report_2028.pdf' },
-    { id: 'G1.2-01', sub: 'G1.2', t: 'I', pn: '-', ap: 'P', h: 'Medium-term', vc: 'Downstream', sc: 2, sp: 3, rm: 3, lk: 0.4, st: 1.4,
+    { id: 'G1.2-01', sub: 'G1.2', t: 'I', pn: '-', ap: 'P', h: 'Medium-term', vc: 'Downstream', sc: 2, sp: 3, rm: 3, lk: 2, st: 1.4,
       d: 'Industry lobbying on climate-related insurance regulation could delay public-interest rules.',
       why: 'Kestrel lobbies only through trade associations.', ev: '' },
     { id: 'G1.3-01', sub: 'G1.3', ss: 'Payment practices', t: 'I', pn: '-', ap: 'A', h: 'Short-term', vc: 'Upstream', sc: 2, sp: 2, rm: 2, st: 2.4,
       d: 'Late payment to small suppliers, such as claims repairers, affects their cash flow.',
       why: 'Payment practices report 2028.', ev: '' }
   ];
+
+  IROS.forEach(function (i) { if (i.lk != null) i.lk = l5(i.lk); });
 
   /* Non-materiality rationale for topics below the threshold (FR-001 AC-4). E2 and S3 arrive without one in the demo file. */
   var RATIONALE = {
@@ -194,18 +199,34 @@ window.DMA = (function () {
       ['Moderate', '£2m to £10m a year.'],
       ['Significant', '£10m to £50m a year.'],
       ['Critical', 'More than £50m a year, or a threat to the licence to operate.']] },
-    lk: { name: 'Likelihood', q: 'Probability weight for potential impacts, risks and opportunities. Not applied to actual impacts.', levels: [
-      ['0.2 · Remote', 'Could occur only in exceptional circumstances.'],
-      ['0.4 · Unlikely', 'Not expected, but possible within the time horizon.'],
-      ['0.6 · Possible', 'Could occur within the time horizon.'],
-      ['0.8 · Likely', 'Expected to occur within the time horizon.'],
-      ['1.0 · Virtually certain', 'Will occur unless circumstances change.']] }
+    lk: { name: 'Likelihood', q: 'How likely a potential impact, risk or opportunity is, from 1 to 5. Actual impacts are scored 5.', levels: [
+      ['Remote', 'Could occur only in exceptional circumstances.'],
+      ['Unlikely', 'Not expected, but possible within the time horizon.'],
+      ['Possible', 'Could occur within the time horizon.'],
+      ['Likely', 'Expected to occur within the time horizon.'],
+      ['Virtually certain', 'Will occur unless circumstances change; actual impacts.']] }
   };
   var HORIZONS = ['Short-term', 'Medium-term', 'Long-term'];
   var HORIZON_DEF = { 'Short-term': 'The reporting period (one year)', 'Medium-term': 'One to five years', 'Long-term': 'More than five years' };
   var STAGES = ['Upstream', 'Own operations', 'Downstream'];
 
-  var DEFAULTS = { excluded: {}, thrImp: 2.5, thrFin: 2.5, thrAll: 2.5, stake: true, weight: 0.3, groups: ['emp', 'cli', 'inv', 'car'], approver: 'Daniel Moore (CFO)', reviewer: 'Sarah Collins (Head of Sustainability)', scaleMax: 5, sevRule: 'avg' };
+  var DEFAULTS = { excluded: {}, mode: 'sum', scales: { crit: [0, 5], lk: [1, 5] }, thrPos: 35, thrNeg: 50, thrRO: 15, stake: true, weight: 0.3, groups: ['emp', 'cli', 'inv', 'car'], approver: 'Daniel Moore (CFO)', reviewer: 'Sarah Collins (Head of Sustainability)' };
+  /* Highest possible score of each IRO type under the formula mode: sum (Howden) or average */
+  var MAXES = { pos: 50, neg: 75, ro: 25 };
+  function maxes(o) {
+    var c = ((o && o.scales) || DEFAULTS.scales).crit[1], l = ((o && o.scales) || DEFAULTS.scales).lk[1];
+    return o && o.mode === 'avg' ? { pos: c * l, neg: c * l, ro: c * l } : { pos: 2 * c * l, neg: 3 * c * l, ro: c * l };
+  }
+  /* Changing the mode keeps each threshold at the same share of its highest score */
+  function scaleThr(o, toMode) {
+    var a = maxes(o), b = maxes(Object.assign({}, o, { mode: toMode })), r = function (v, k) { return Math.round(v / a[k] * b[k]); };
+    return { mode: toMode, thrPos: r(o.thrPos, 'pos'), thrNeg: r(o.thrNeg, 'neg'), thrRO: r(o.thrRO, 'ro') };
+  }
+  function kindOf(i) { return i.t !== 'I' ? 'ro' : i.pn === '+' ? 'pos' : 'neg'; }
+  function thrOf(i, o) { var k = kindOf(i); return k === 'ro' ? o.thrRO : k === 'pos' ? o.thrPos : o.thrNeg; }
+  /* Likelihood on 1 to 5. Earlier demo data used a 0.2 to 1.0 weight: read it as 1 to 5. */
+  function l5(v) { return v == null ? null : v <= 1 ? Math.round(v * 5) : v; }
+  function likelihood(i) { return i.t === 'I' && i.ap === 'A' ? 5 : l5(i.lk); }
 
   function r1(x) { return Math.round(x * 10 + 1e-9) / 10; }
   function avg(a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; }
@@ -218,27 +239,32 @@ window.DMA = (function () {
     return (i.pn === '+' ? 'Positive' : 'Negative') + ', ' + (i.ap === 'A' ? 'actual' : 'potential');
   }
 
-  /* Company score of one IRO, exactly as the workbook. */
-  function companyScore(i, rule) {
-    if (i.t !== 'I') return r1(i.mag * i.lk);
-    var crit = i.pn === '-' ? [i.sc, i.sp, i.rm] : [i.sc, i.sp];
-    var sev = rule === 'max' ? Math.max.apply(null, crit) : avg(crit);
-    return r1(i.ap === 'P' ? sev * i.lk : sev);
+  /* Company score of one IRO, exactly as the workbook: I = (a + b + c) x l; R/O = x x y. */
+  function companyScore(i, o) {
+    if (i.t !== 'I') return r1((+i.mag || 0) * (likelihood(i) || 0));
+    var crit = [+i.sc || 0, +i.sp || 0].concat(i.pn === '-' ? [+i.rm || 0] : []);
+    var sev = o && o.mode === 'avg' ? avg(crit) : crit.reduce(function (a, x) { return a + x; }, 0);
+    return r1(sev * (likelihood(i) || 0));
   }
-  function formula(i, rule) {
-    if (i.t !== 'I') return 'Magnitude ' + i.mag + ' × likelihood ' + i.lk;
-    var parts = 'scale ' + i.sc + ', scope ' + i.sp + (i.pn === '-' ? ', remediability ' + i.rm : '');
-    return (rule === 'max' ? 'Highest(' : 'Average(') + parts + ')' + (i.ap === 'P' ? ' × likelihood ' + i.lk : '');
+  function formula(i, o) {
+    if (i.t !== 'I') return 'Magnitude ' + i.mag + ' × likelihood ' + likelihood(i);
+    var a = o && o.mode === 'avg';
+    var parts = 'scale ' + i.sc + (a ? ', ' : ' + ') + 'scope ' + i.sp + (i.pn === '-' ? (a ? ', ' : ' + ') + 'remediability ' + i.rm : '');
+    return (a ? 'Average(' : '(') + parts + ') × likelihood ' + likelihood(i) + (i.ap === 'A' ? ' (actual)' : '');
   }
-  function opts(o) { return Object.assign({}, DEFAULTS, o || {}); }
+  function opts(o) {
+    var r = Object.assign({}, DEFAULTS, o || {});
+    if (r.thr && r.thr.length === 3) { r.thrPos = r.thr[0]; r.thrNeg = r.thr[1]; r.thrRO = r.thr[2]; }
+    return r;
+  }
   /* Company, stakeholder and combined score of one IRO. edits: per-IRO overrides from scoring in Circolis. */
   function score(i, o) {
     o = opts(o);
     var x = o.edits && o.edits[i.id] ? Object.assign({}, i, o.edits[i.id]) : i;
-    var c = companyScore(x, o.sevRule), s = stakeScore(x, o);
+    var c = companyScore(x, o), s = stakeScore(x, o);
     var f = s != null ? r1(c * (1 - o.weight) + s * o.weight) : c;
-    var thr = dim(x) === 'imp' ? o.thrImp : o.thrFin;
-    return { company: c, stake: s, final: f, dim: dim(x), mat: f >= thr, iro: x };
+    var thr = thrOf(x, o);
+    return { company: c, stake: s, final: f, dim: dim(x), kind: kindOf(x), thr: thr, max: maxes(o)[kindOf(x)], rel: thr ? f / thr : 0, mat: f >= thr, iro: x };
   }
   /* Stakeholder groups are optional: only the groups switched on in the set-up are averaged (all four by default). */
   function activeGroups(o) { var on = (o && o.groups) || DEFAULTS.groups; return GROUPS.filter(function (g) { return on.indexOf(g.id) >= 0; }); }
@@ -250,17 +276,17 @@ window.DMA = (function () {
     if (!o.stake || x.st == null) return null;
     var gs = activeGroups(o);
     if (!gs.length) return null;
-    if (gs.length === GROUPS.length) return x.st;
-    return r1(avg(groupScores(x, o).map(function (g) { return g.v; })));
+    var v = gs.length === GROUPS.length ? x.st : avg(groupScores(x, o).map(function (g) { return g.v; }));
+    return r1(v / 5 * maxes(o)[kindOf(x)]);
   }
   /* Result levels shown on the Review page, per dimension, from the highest combined IRO score (presentation only;
      materiality itself is decided by the threshold). 0 not assessed, 1 low, 2 medium, 3 high. */
   var LEVELS = ['Not assessed', 'Low', 'Medium', 'High'];
   var MEDIUM_BAND = 1.0;
-  function level(v, thr) { if (v == null) return 0; return v >= thr ? 3 : v >= thr - MEDIUM_BAND ? 2 : 1; }
+  function level(v, thr) { if (v == null) return 0; return v >= thr ? 3 : v >= thr * 0.8 ? 2 : 1; }
   function best(list, key) {
     var b = null;
-    list.forEach(function (x) { if (!b || x.final > b.final) b = x; });
+    list.forEach(function (x) { if (!b || x.rel > b.rel) b = x; });
     return b;
   }
   /* Subtopic results (only subtopics with at least one IRO). */
@@ -273,7 +299,7 @@ window.DMA = (function () {
       var rows = IROS.filter(function (i) { return i.sub === s.code && (!keep || keep(i)); }).map(function (i) { return score(i, o); });
       if (!rows.length) return null;
       var imp = best(rows.filter(function (r) { return r.dim === 'imp'; })), fin = best(rows.filter(function (r) { return r.dim === 'fin'; }));
-      var matImp = !!imp && imp.final >= o.thrImp, matFin = !!fin && fin.final >= o.thrFin;
+      var matImp = !!imp && imp.mat, matFin = !!fin && fin.mat;
       return { code: s.code, topic: s.topic, name: s.name, full: s.full, imp: imp, fin: fin, rows: rows, mat: matImp || matFin, matImp: matImp, matFin: matFin };
     }).filter(Boolean);
   }
@@ -359,6 +385,7 @@ window.DMA = (function () {
   function get(k, d) { var UI = window.UI; return UI ? UI.Store.get(key(k), d) : d; }
   function current() {
     get('Added', []).forEach(function (i) { if (!IROS.some(function (x) { return x.id === i.id; })) IROS.push(i); });
+    IROS.forEach(function (i) { if (i.lk != null) i.lk = l5(i.lk); });
     return opts(Object.assign({}, get('Settings', null) || {}, { edits: get('Edits', {}) }));
   }
   /* Where the DMA of the year in view stands. source: 'upload' | 'reuse' | 'score' | null (nothing loaded this year). */
@@ -376,7 +403,7 @@ window.DMA = (function () {
   return {
     TOPICS: TOPICS, SUBS: SUBS, GROUPS: GROUPS, MORE_GROUPS: MORE_GROUPS, IROS: IROS, RATIONALE: RATIONALE, CARRIED_RATIONALE: CARRIED_RATIONALE,
     GUIDE: GUIDE, HORIZONS: HORIZONS, HORIZON_DEF: HORIZON_DEF, STAGES: STAGES, DEFAULTS: DEFAULTS,
-    topic: topic, sub: sub, typeLabel: typeLabel, companyScore: companyScore, formula: formula, score: score, groupScores: groupScores, activeGroups: activeGroups, level: level, LEVELS: LEVELS, MEDIUM_BAND: MEDIUM_BAND,
+    topic: topic, sub: sub, typeLabel: typeLabel, companyScore: companyScore, formula: formula, likelihood: likelihood, thrOf: thrOf, kindOf: kindOf, MAXES: MAXES, maxes: maxes, scaleThr: scaleThr, score: score, groupScores: groupScores, activeGroups: activeGroups, level: level, LEVELS: LEVELS, MEDIUM_BAND: MEDIUM_BAND,
     subtopics: subtopics, topics: topics, isExcluded: isExcluded, applicableIros: applicableIros, SUB_DRS: SUB_DRS, drsFor: drsFor, unlocked: unlocked, PREV: PREV, copiedTo: copiedTo, fileMeta: fileMeta, compare: compare, materialTopics: materialTopics, counts: counts, current: current, status: status, rationaleFor: rationaleFor, r1: r1
   };
 })();

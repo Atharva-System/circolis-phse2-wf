@@ -92,6 +92,9 @@
   .sep-list .ic { width: 14px; height: 14px; }
   .sep-list .ok .ic { color: var(--ok); } .sep-list .bad .ic { color: var(--bad); }
   @media (max-width: 640px) { .p-tools .input { width: 100%; } .rr-b { padding-left: 0; } }
+  .why-r { display: grid; gap: 8px; margin-top: 18px; }
+  .why-r h3 { font-size: 14px; }
+  .why-r p { font-size: 13px; line-height: 1.6; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/ds-b.css">
@@ -331,7 +334,7 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
       <!-- Who can do what: roles × actions, from the flow (D.FLOW) -->
       <section id="who" role="tabpanel" aria-labelledby="tb-who" class="stack" hidden>
         <div class="card pad-0" id="role-card">
-          <div class="card-h"><div class="t"><h2>Roles</h2><p>The system comes with five roles and the administrator. Add your own and choose what each may do. <span class="prop-tag" title="Our proposal. Data model v0.2 keeps permissions fixed per role and lets the customer rename roles; own roles with chosen permissions need a role definition table (v0.3).">Proposal</span></p></div><div class="row"><button class="btn sm primary" type="button" id="role-new" data-icon="plus" data-can="edit.users" data-can-mode="hide">New role</button></div></div>
+          <div class="card-h"><div class="t"><h2>Roles</h2><p>Five workflow roles and the administrator. Rename a role to match your own terms; what each role may do stays fixed.</p></div><div class="row"><button class="btn sm ghost" type="button" id="role-why">Why</button><button class="btn sm" type="button" id="role-new" data-icon="edit" data-can="edit.users" data-can-mode="hide">Rename roles</button></div></div>
           <div class="role-list" id="role-list"></div>
         </div>
         <div class="card pad-0">
@@ -736,14 +739,38 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
     { t: 'Manage users, roles and Step 1', by: { Ad: '' }, d: 'Invites, roles, section approvers, calendar' }
   ];
   var MX_COLS = ['C', 'P', 'Ap', 'R', 'As', 'Ad'];
-  function customRoles() { return Store.get('customRoles', []); }
+  function customRoles() { return []; } /* own roles with chosen permissions: dropped 3 Dec 2026 (rename only) */
   function assigned() { return Store.get('customAssign', {}); }
   function customBox(p) {
     var cr = customRoles(); if (!cr.length) return '';
     var mine = assigned()[p.id] || [];
     return '<div class="pc-box"><span class="label">Custom roles</span>' + cr.map(function (r) { return '<label class="switch"><input type="checkbox" data-pc="' + esc(r.name) + '"' + (mine.indexOf(r.name) >= 0 ? ' checked' : '') + (ADMIN ? '' : ' disabled') + '> ' + esc(r.name) + ' <small>' + (r.acc === 'V' ? 'Viewer' : 'User') + '</small></label>'; }).join('') + '</div>';
   }
+  var ROLE_CODES = ['Ad', 'P', 'Ap', 'C', 'R', 'As'];
+  function baseName(c) { return D.ROLE_DEFS[c].base || D.ROLE_DEFS[c].name; }
   function openRoleNew() {
+    var L = Store.get('roleLabels', {}) || {};
+    UI.openDrawer({ eyebrow: 'Users and roles', title: 'Rename roles', sub: 'The new name shows everywhere in this workspace: menus, tasks, emails and the audit trail. What each role may do does not change.',
+      body: '<div class="stack">' + ROLE_CODES.map(function (c) { return '<div class="field"><label for="rl-' + c + '">' + esc(baseName(c)) + '</label><input class="input" id="rl-' + c + '" data-rl="' + c + '" value="' + esc(L[c] || '') + '" placeholder="' + esc(baseName(c)) + '"><span class="muted" style="font-size:12px">' + esc(c === 'Ad' ? 'Adds people, gives roles, sets sections and dates.' : RDESC[c]) + '</span></div>'; }).join('') + '</div>' + rolesWhy(),
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="role-save">Save names</button>' });
+  }
+  function rolesWhy() {
+    return '<div class="why-r"><h3>Why roles are fixed</h3>' +
+      '<p><b>Assurance needs a clear control trail.</b> Each figure must show who prepared it and who approved it, and that they were different people. Fixed roles keep that rule built in: nobody approves their own work, and the administrator does not enter or approve data.</p>' +
+      '<p><b>The pilot specification asks for it.</b> The five workflow roles and four access levels are set in the requirements (FR-046, FR-050), with role names that the customer can change. The data model stores the role and its scope (entity, section, disclosure), not a list of permissions.</p>' +
+      '<p><b>Scope does the tailoring.</b> The same role can cover one entity, one section or a single disclosure, and one person can hold several roles. That covers most needs that would otherwise call for a new role.</p>' +
+      '<p class="muted" style="font-size:12px">Roles with chosen permissions can come in a later phase if customers need them.</p></div>';
+  }
+  function openRoleWhy() { UI.openDrawer({ eyebrow: 'Users and roles', title: 'Why the roles are fixed', body: rolesWhy() }); }
+  function saveRoleNames() {
+    var L = {}, changed = [];
+    document.querySelectorAll('[data-rl]').forEach(function (i) { var c = i.getAttribute('data-rl'), v = i.value.trim(); if (v && v !== baseName(c)) L[c] = v; if ((L[c] || '') !== ((Store.get('roleLabels', {}) || {})[c] || '')) changed.push(baseName(c) + ' → ' + (L[c] || baseName(c))); });
+    Store.set('roleLabels', L);
+    ROLE_CODES.forEach(function (c) { var d = D.ROLE_DEFS[c]; if (!d.base) d.base = d.name; d.name = L[c] || d.base; });
+    if (changed.length) UI.log('Users and roles', 'Renamed roles', changed.join('; '));
+    UI.closeLayer(); renderMatrix(); renderPeople(); UI.toast(changed.length ? 'Role names saved.' : 'No change.');
+  }
+  function openRoleNewOld() {
     UI.openDrawer({ eyebrow: 'Users and roles', title: 'New role', sub: 'Name it, choose its access level, then tick what it may do. Every role keeps the same rule: nobody approves their own work.',
       body: '<div class="field"><label for="rn-name">Role name</label><input class="input" id="rn-name" placeholder="For example: Data steward"><span class="err" id="rn-err" hidden>Give the role a name.</span></div>' +
         '<div class="field"><label for="rn-acc">Access level</label><select class="select" id="rn-acc"><option value="U">User: can act in the workflow</option><option value="V">Viewer: reads only, raises queries</option></select></div>' +
@@ -923,7 +950,8 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
     }
     if (e.target.closest('#invite')) { openInvite(); return; }
     if (e.target.closest('#role-new')) { openRoleNew(); return; }
-    if (e.target.closest('#role-save')) { saveRoleNew(); return; }
+    if (e.target.closest('#role-save')) { saveRoleNames(); return; }
+    if (e.target.closest('#role-why')) { openRoleWhy(); return; }
     if (e.target.closest('#iv-send')) { sendInvite(); return; }
     var aa = e.target.closest('[data-am-acc]');
     if (aa && AM) { AM.acc = aa.getAttribute('data-am-acc'); if (AM.acc === 'V' && !AM.roles.length) AM.roles = ['R']; if (AM.acc !== 'V' && AM.roles.every(function (c) { return c === 'R' || c === 'As'; })) AM.roles = AM.acc === 'Ad' ? [] : ['C']; amDraw(); return; }
