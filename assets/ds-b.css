@@ -1128,3 +1128,4 @@ body.b-touring #b-dock { display: none; }
 .b-imp .btn.sm { background: var(--b-on-ink); color: var(--b-ink); border-color: transparent; }
 body.b-imp-on main.page { padding-bottom: 96px; }
 body.b-imp-ro main .btn:not([role="tab"]), body.b-imp-ro main button[type="submit"] { opacity: .5; }
+body.has-dock .toasts, body.b-imp-on .toasts { bottom: 88px; }

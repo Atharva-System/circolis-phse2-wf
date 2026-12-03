@@ -767,12 +767,13 @@
       el.querySelectorAll('.sw-group').forEach(function (g) { g.hidden = !g.querySelector('[data-pick]:not([hidden])'); });
     });
   }
-  function switchTo(id) {
+  function switchTo(id, to, msg) {
     var p = PBYID[id]; if (!p) return;
     /* Design B, blank start: only invited people can sign in. Switching to someone not yet invited simulates the administrator's invitations first. */
     if (isB() && window.DSB && DSB.invited && !DSB.invited(id)) { DSB.runStep(DSB.flow()[0]); toast(me().name.split(' ')[0] === 'James' ? 'Team invited (demo).' : 'James invited the team first (demo).'); }
     Store.set('me', id);
     log('Platform', 'Signed in as ' + p.name, rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(', '), p.name);
+    if (to && isB()) { Store.set('flash', 'Signed in as ' + p.name + '.' + (msg ? ' ' + msg : '')); setTimeout(function () { if (window.DSB && DSB.go) DSB.go(to); else location.href = to; }, navigator.webdriver ? 0 : 200); return; }
     toast('Signed in as ' + p.name + '.');
     var stay = (function () { var rs = rolesOf(p); return APP_PAGES.indexOf(page) < 0 || rs.some(function (r) { return ROLE_PAGES[r.r].indexOf(page) >= 0; }); })();
     setTimeout(function () { location.href = stay ? (location.pathname.split('/').pop() || 'dashboard.html') + location.hash : nav(landing(p)); }, navigator.webdriver ? 0 : 350);

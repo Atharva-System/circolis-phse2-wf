@@ -195,6 +195,7 @@ window.DSB = (function () {
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
     if (window.DSB_ready) window.DSB_ready();
     if (tourState()) setTimeout(tourShow, navigator.webdriver ? 300 : 450);
+    var fl = window.UI && UI.Store.get('flash', null); if (fl) { UI.Store.set('flash', null); setTimeout(function () { UI.toast(fl); }, 350); }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
     /* Pages that only show and hide tab panels (no re-render) still move the underline to the clicked tab */
@@ -536,7 +537,12 @@ window.DSB = (function () {
       e.preventDefault(); e.stopPropagation();
       if (t.hasAttribute('data-dock-min')) { U.Store.set('dockMin', !U.Store.get('dockMin', false)); dock(); return; }
       if (t.hasAttribute('data-reset-b')) { U.Store.reset(); U.Store.set('me', 'james'); location.href = 'dashboard-b.html'; return; }
-      if (t.hasAttribute('data-sim-as')) { var id = t.getAttribute('data-sim-as'); if (!invited(id)) runStep(FLOWSTEPS()[0]); U.switchTo(id); return; }
+      if (t.hasAttribute('data-sim-as')) {
+        var id = t.getAttribute('data-sim-as'), nx0 = nextStep(), st = nx0 && nx0.s;
+        if (!invited(id)) runStep(FLOWSTEPS()[0]);
+        U.switchTo(id, st ? st.href : 'dashboard-b.html', st ? 'Your step: ' + st.what.charAt(0).toLowerCase() + st.what.slice(1) + '.' : '');
+        return;
+      }
       if (t.hasAttribute('data-sim-to')) {
         var k = t.getAttribute('data-sim-to'), n = simulateUntil(function () { return k === 'calculations' ? U.stepDone('collect') : U.stepOpen(k); });
         U.toast(n + ' step' + (n === 1 ? '' : 's') + ' simulated. The page opens now.'); setTimeout(function () { location.reload(); }, navigator.webdriver ? 0 : 500); return;
@@ -544,11 +550,17 @@ window.DSB = (function () {
       var nx = nextStep(); if (!nx || !nx.s) return;
       runStep(nx.s); if (U.rebuild) U.rebuild();
       if (nx.s.k === 'invite' || nx.s.k === 'setup') U.notify(nx.s.k === 'invite' ? (CIRCOLIS.PEOPLE || []).map(function (p) { return p.name; }) : [sec('DMA').preparer], nx.s.k === 'invite' ? 'You are invited to the Kestrel workspace.' : 'The organisation is set up. You prepare the <strong>double materiality</strong>.', nx.s.k === 'invite' ? 'dashboard.html' : 'dma.html', nx.s.who);
-      U.toast(esc0(nx.s.what) + ': done for ' + first(nx.s.who) + ' (demo).');
-      setTimeout(function () { location.reload(); }, navigator.webdriver ? 0 : 450);
+      var after = nextStep(), nn = after && after.s;
+      U.Store.set('flash', (nx.s.who === U.me().name ? 'Done (demo): ' : 'Simulated for ' + first(nx.s.who) + ': ') + nx.s.what.charAt(0).toLowerCase() + nx.s.what.slice(1) + '.' + (nn ? ' Next: ' + (nn.who === U.me().name ? 'you' : first(nn.who)) + ' (' + nn.role + ').' : ' The flow is complete.'));
+      setTimeout(function () { go(nx.s.href); }, navigator.webdriver ? 0 : 300);
     }, true);
   }
   function esc0(s) { return String(s); }
+  /* Open a page; when it is the page already open, reload it (a changed #hash alone would not) */
+  function go(to) {
+    var i = to.indexOf("#"), path = i < 0 ? to : to.slice(0, i), hash = i < 0 ? "" : to.slice(i);
+    if (path === (location.pathname.split("/").pop() || "index-b.html")) { if (hash) history.replaceState(null, "", hash); location.reload(); } else location.href = to;
+  }
 
   /* ---------- Guided tour (3 Dec 2026): one tour per role, on the real pages, like a product tour.
      It runs on the example workspace and puts the visitor's own demo back when it ends. ---------- */
@@ -727,5 +739,5 @@ window.DSB = (function () {
   return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB,
     plan: plan, planPeople: planPeople, remText: remText, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
     flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock,
-    tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
+    go: go, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
 })();
