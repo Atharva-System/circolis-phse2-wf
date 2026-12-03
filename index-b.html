@@ -71,8 +71,6 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
 .lp-row a { color: var(--b-sub); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
 .lp-row a:hover { color: var(--b-ink); }
-.lp-who { border-top: 1px solid var(--b-line); padding-top: 16px; display: grid; gap: 10px; }
-.lp-who .l { display: flex; justify-content: space-between; font: 500 11px/1 var(--b-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--b-faint); }
 .lp-people { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .lp-p { display: flex; align-items: center; gap: 9px; min-width: 0; text-align: left; font: inherit; background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 8px 9px; cursor: pointer; transition: border-color .2s, background .2s; }
 .lp-p:hover { background: var(--b-hover); border-color: var(--b-bd-2); }
@@ -92,6 +90,23 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-dest b { color: var(--b-ink); font-weight: 500; }
 .lp-dest::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--b-bd-2); flex: none; }
 .lp-dest.ok::before { background: var(--b-green); }
+/* 4 Dec 2026: demo accounts in a dropdown on the email field */
+.lp-lab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lp-demo { display: inline-flex; align-items: center; gap: 4px; font: 500 12px/1 var(--font); color: var(--b-sub); background: none; border: 0; padding: 4px 0; cursor: pointer; transition: color .2s; }
+.lp-demo:hover, .lp-demo[aria-expanded="true"] { color: var(--b-ink); }
+.lp-demo svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--b-ease); }
+.lp-demo[aria-expanded="true"] svg { transform: rotate(180deg); }
+.lp-combo { position: relative; display: grid; }
+.lp-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 12px; box-shadow: 0 22px 48px -18px rgba(0, 0, 0, .28); padding: 6px; max-height: min(470px, 62vh); overflow: auto; transform-origin: top; animation: lp-menu .22s var(--b-ease); }
+.lp-menu[hidden], .lp-mh[hidden], .lp-menu .lp-ws[hidden] { display: none; }
+@keyframes lp-menu { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.lp-mh { display: flex; justify-content: space-between; padding: 8px 8px 4px; font: 500 10.5px/1 var(--b-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--b-faint); }
+.lp-menu .lp-a { width: 100%; border-top: 0; border-radius: 8px; padding: 7px 8px; }
+.lp-menu .lp-a[hidden] { display: none; }
+.lp-menu .lp-a.act { background: var(--b-hover); }
+.lp-mk { background: var(--b-ink) !important; color: var(--b-on-ink) !important; border-radius: 7px !important; font: 600 10px var(--b-mono); display: grid; place-items: center; }
+.lp-none { margin: 0; padding: 10px 8px; font-size: 12.5px; color: var(--b-faint); }
+.lp-menu .lp-ws { margin-top: 6px; padding: 10px 8px 4px; border-top: 1px solid var(--b-line); }
 .lp-acc { display: grid; border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
 .lp-a { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; font: inherit; background: transparent; border: 0; border-top: 1px solid var(--b-line); padding: 8px 12px; cursor: pointer; transition: background .2s; color: var(--b-text); }
 .lp-a:first-child { border-top: 0; }
@@ -105,11 +120,6 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-a .s.on { color: var(--b-ink); }
 .lp-a.out .t strong { color: var(--b-sub); }
 .lp-a.out .avatar { opacity: .5; }
-.lp-staff { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; font: inherit; font-size: 12.5px; color: var(--b-sub); text-align: left; background: none; border: 1px dashed var(--b-bd-2); border-radius: 12px; padding: 8px 12px; cursor: pointer; transition: background .2s; }
-.lp-staff:hover, .lp-staff[aria-pressed="true"] { background: var(--b-hover); }
-.lp-staff .mk { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--b-ink); color: var(--b-on-ink); font: 600 11px var(--b-mono); }
-.lp-staff strong { color: var(--b-ink); font-weight: 500; }
-.lp-staff em { font: normal 400 11px var(--b-mono); color: var(--b-faint); }
 .lp-p small { font-size: 11px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-plat { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--b-bd); border-radius: 10px; font-size: 12.5px; color: var(--b-sub); line-height: 1.5; }
 .lp-plat .mk { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--b-ink); color: var(--b-on-ink); display: grid; place-items: center; font: 600 12px/1 var(--b-mono); }
@@ -240,17 +250,25 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
         <p class="hint" id="lp-hint">One sign-in for everyone. Your email decides where you land.</p>
       </div>
       <form class="lp-form" id="f-tenant" autocomplete="off">
-        <div class="lp-f"><label for="t-em">Work email</label><input id="t-em" type="email" value="james.okafor@kestrel-demo.co.uk"><span class="lp-dest" id="lp-dest" aria-live="polite"></span></div>
+        <div class="lp-f">
+          <div class="lp-lab"><label for="t-em">Work email</label><button type="button" class="lp-demo" id="lp-demo" aria-haspopup="listbox" aria-expanded="false" aria-controls="lp-menu">Demo accounts<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+          <div class="lp-combo">
+            <input id="t-em" type="email" value="james.okafor@kestrel-demo.co.uk" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lp-menu" autocomplete="off">
+            <div class="lp-menu" id="lp-menu" role="listbox" aria-label="Demo accounts" hidden>
+              <div class="lp-mh"><span id="lp-org"></span><span>By role</span></div>
+              <div id="lp-people"></div>
+              <div class="lp-mh"><span>Circolis</span></div>
+              <button type="button" role="option" class="lp-a" id="lp-staff" data-who="alex"><span class="avatar sm lp-mk">C</span><span class="t"><strong>Super Admin</strong><small>Alex Morgan · Platform console</small></span><span class="s on">Staff</span></button>
+              <p class="lp-none" id="lp-none" hidden>No demo account matches.</p>
+              <div class="lp-ws" id="lp-ws"></div>
+            </div>
+          </div>
+          <span class="lp-dest" id="lp-dest" aria-live="polite"></span>
+        </div>
         <div class="lp-f"><label for="t-pw">Password</label><input id="t-pw" type="password" value="demo-password"></div>
+        <div class="lp-note" id="lp-note" hidden></div>
         <button class="lp-go" type="submit"><span>Sign in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <div class="lp-row"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="signin.html">Company sign-in (SSO)</a></div>
-        <div class="lp-who">
-          <div class="l"><span>Demo accounts · by role</span><span id="lp-org"></span></div>
-          <div class="lp-acc" id="lp-people" role="list"></div>
-          <div class="lp-note" id="lp-note" hidden></div>
-          <div class="lp-ws" id="lp-ws"></div>
-          <button type="button" class="lp-staff" id="lp-staff" data-who="alex"><span class="mk">C</span><span><strong>Circolis staff</strong> · Alex Morgan</span><em>Platform console</em></button>
-        </div>
       </form>
     </div>
   </div>
@@ -337,7 +355,7 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     var cur = em.value.trim().toLowerCase();
     document.getElementById('lp-people').innerHTML = PICK.map(function (pr, i) {
       var p = UI.person(pr[0]), inv = DSB.invited(p.id);
-      return '<button type="button" role="listitem" class="lp-a' + (inv ? '' : ' out') + '" style="--i:' + i + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(LABEL[pr[1]]) + '</strong><small>' + esc(p.name) + ' · ' + esc(p.title) + '</small></span><span class="s' + (inv ? ' on' : '') + '">' + (inv ? 'Invited' : 'Not invited yet') + '</span></button>';
+      return '<button type="button" role="option" data-q="' + esc((LABEL[pr[1]] + ' ' + p.name + ' ' + p.email + ' ' + p.title).toLowerCase()) + '" class="lp-a' + (inv ? '' : ' out') + '" style="--i:' + i + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(LABEL[pr[1]]) + '</strong><small>' + esc(p.name) + ' · ' + esc(p.title) + '</small></span><span class="s' + (inv ? ' on' : '') + '">' + (inv ? 'Invited' : 'Not invited yet') + '</span></button>';
     }).join('');
     document.getElementById('lp-staff').setAttribute('aria-pressed', String(cur === STAFF));
     var dest = document.getElementById('lp-dest'), who = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === cur; })[0];
@@ -361,11 +379,33 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     DSB.runStep(DSB.flow()[0]); document.getElementById('lp-note').hidden = true; paintPeople();
     document.getElementById('f-tenant').requestSubmit ? document.getElementById('f-tenant').requestSubmit() : document.getElementById('f-tenant').dispatchEvent(new Event('submit', { cancelable: true }));
   });
-  document.getElementById('signin').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-who]'); if (!b) return;
-    var id = b.getAttribute('data-who'); em.value = id === 'alex' ? STAFF : UI.person(id).email; document.getElementById('lp-note').hidden = true; paintPeople();
+  /* The dropdown: opens on focus, on the "Demo accounts" link or with the arrow keys; typing filters it */
+  var menu = document.getElementById('lp-menu'), demo = document.getElementById('lp-demo'), act = -1;
+  function opts() { return Array.prototype.filter.call(menu.querySelectorAll('.lp-a'), function (o) { return !o.hidden; }); }
+  function mark(i) { var o = opts(); act = o.length ? (i + o.length) % o.length : -1; o.forEach(function (x, k) { x.classList.toggle('act', k === act); }); if (o[act]) o[act].scrollIntoView({ block: 'nearest' }); }
+  function filter(q) {
+    q = (q || '').trim().toLowerCase();
+    var any = false;
+    menu.querySelectorAll('.lp-a').forEach(function (o) { var t = o.getAttribute('data-q') || 'super admin alex morgan ' + STAFF + ' circolis platform console'; o.hidden = !!q && t.indexOf(q) < 0; any = any || !o.hidden; });
+    document.getElementById('lp-none').hidden = any;
+    var h = menu.querySelectorAll('.lp-mh'); h[0].hidden = !Array.prototype.some.call(document.querySelectorAll('#lp-people .lp-a'), function (o) { return !o.hidden; }); h[1].hidden = document.getElementById('lp-staff').hidden;
+    document.getElementById('lp-ws').hidden = !!q;
+  }
+  function openMenu(q) { filter(q); menu.hidden = false; em.setAttribute('aria-expanded', 'true'); demo.setAttribute('aria-expanded', 'true'); act = -1; opts().forEach(function (x) { x.classList.remove('act'); }); menu.scrollTop = 0; }
+  function closeMenu() { menu.hidden = true; em.setAttribute('aria-expanded', 'false'); demo.setAttribute('aria-expanded', 'false'); }
+  function pick(o) { var id = o.getAttribute('data-who'); em.value = id === 'alex' ? STAFF : UI.person(id).email; document.getElementById('t-pw').value = 'demo-password'; document.getElementById('lp-note').hidden = true; closeMenu(); paintPeople(); }
+  menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  menu.addEventListener('click', function (e) { var o = e.target.closest('.lp-a'); if (o) pick(o); });
+  demo.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  demo.addEventListener('click', function () { if (menu.hidden) { openMenu(''); em.focus(); } else closeMenu(); });
+  em.addEventListener('focus', function () { openMenu(''); });
+  em.addEventListener('blur', function () { setTimeout(closeMenu, 120); });
+  em.addEventListener('input', function () { paintPeople(); openMenu(em.value); });
+  em.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (menu.hidden) openMenu(''); mark(act + (e.key === 'ArrowDown' ? 1 : -1)); }
+    else if (e.key === 'Enter' && !menu.hidden && act >= 0) { e.preventDefault(); pick(opts()[act]); }
+    else if (e.key === 'Escape') closeMenu();
   });
-  em.addEventListener('input', paintPeople);
 
   function busy(form) { var b = form.querySelector('.lp-go'); b.classList.add('busy'); b.querySelector('span').textContent = 'Signing in…'; b.querySelector('svg').innerHTML = '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>'; }
   var WAIT = navigator.webdriver ? 30 : 650;
