@@ -1150,3 +1150,25 @@ body.b-live .b-wait { grid-template-columns: auto minmax(0, 1fr); border-style: 
 
 /* 3 Dec 2026: evidence with personal data under Circolis support access */
 .ev-lock { cursor: not-allowed; opacity: .7; }
+
+/* ---------- Demo: Show me and the plan (3 Dec 2026). The highlight lets clicks through; nothing is dimmed. ---------- */
+.b-coach-spot { position: fixed; z-index: 991; pointer-events: none; border: 2px solid var(--b-ink); border-radius: 10px; animation: bCoach 1.6s ease-in-out infinite; transition: left .3s var(--b-ease), top .3s var(--b-ease), width .3s var(--b-ease), height .3s var(--b-ease); }
+@keyframes bCoach { 0%, 100% { box-shadow: 0 0 0 0 rgba(14, 16, 19, .18); } 50% { box-shadow: 0 0 0 6px rgba(14, 16, 19, .06); } }
+.b-coach.b-tour-pop { z-index: 992; }
+.b-dock-ph { display: block; font: 400 10.5px/1.3 var(--b-mono); color: var(--b-faint); letter-spacing: .02em; }
+.pl { display: grid; gap: 6px; }
+.pl-ph { font: 500 11px var(--b-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--b-faint); margin: 14px 0 2px; }
+.pl-ph:first-child { margin-top: 0; }
+.pl-st { border: 1px solid var(--b-bd); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
+.pl-st.on { border-color: var(--b-ink); }
+.pl-st.dn { color: var(--b-sub); }
+.pl-h { display: flex; align-items: center; gap: 10px; }
+.pl-h small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--b-sub); margin-top: 2px; }
+.pl-n { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--b-bd); font: 500 11px var(--b-mono); }
+.pl-st.dn .pl-n { background: var(--b-green); border-color: var(--b-green); color: #fff; }
+.pl-n .ic { width: 12px; height: 12px; }
+.pl-sub { margin: 0 0 0 32px; padding: 0; list-style: decimal; font-size: 12.5px; display: grid; gap: 2px; color: var(--b-sub); }
+.pl-sub li { padding-left: 2px; }
+.pl-sub button { background: none; border: 0; padding: 0; font: inherit; color: var(--b-text); cursor: pointer; text-decoration: underline; text-decoration-color: var(--b-bd); text-underline-offset: 3px; }
+.pl-sub button:hover { text-decoration-color: currentColor; }
+.pl-sub span { margin-left: 8px; font: 400 11px var(--b-mono); color: var(--b-faint); }

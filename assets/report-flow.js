@@ -70,7 +70,8 @@ window.RF = (function () {
   function mayWithdraw(key) { return UI.can('report.prepare') && !frozen() && rec(key).st === 'submitted'; }
   function mayDecide(key) { return !frozen() && rec(key).st === 'submitted' && approverOf(key) === me() && me() !== preparer() && UI.hasRole('Ap'); }
   function mayReopenChapter(key) { return !frozen() && rec(key).st === 'approved' && approverOf(key) === me() && me() !== preparer(); }
-  function mayFreeze() { return UI.can('report.freeze') && me() !== preparer() && !frozen() && allApproved(); }
+  function openComments() { return (Store.get('stmtComments', []) || []).filter(function (c) { return !c.res; }).length; }
+  function mayFreeze() { return UI.can('report.freeze') && me() !== preparer() && !frozen() && allApproved() && !openComments(); }
   function isFinal() { return UI.can('report.freeze'); }
   function mayUnfreeze() { return UI.can('section.unfreeze') && !!frozen(); }
   function mayQuery() { return UI.can('query') && (!!frozen() || UI.hasRole('R')); }   // Reviewer queries at any stage; assurance after freeze
@@ -197,7 +198,7 @@ window.RF = (function () {
     '.rlogo.img{background:#fff}.rlogo.img img{max-width:100%;max-height:100%;object-fit:contain}';
   document.head.appendChild(css);
 
-  return { KEYS: KEYS, PROP: PROP, now: now, inScope: inScope, stdName: stdName, preparer: preparer, finalApprover: finalApprover, approverOf: approverOf, conflict: conflict,
+  return { openComments: openComments, KEYS: KEYS, PROP: PROP, now: now, inScope: inScope, stdName: stdName, preparer: preparer, finalApprover: finalApprover, approverOf: approverOf, conflict: conflict,
     chapters: chapters, chapter: chapter, chapterOf: chapterOf, cname: cname, rec: rec, st: st, stateName: stateName, pill: pill, frozen: frozen, counts: counts, allApproved: allApproved,
     generated: generated, mayEdit: mayEdit, maySubmit: maySubmit, mayWithdraw: mayWithdraw, mayDecide: mayDecide, mayReopenChapter: mayReopenChapter, mayFreeze: mayFreeze, isFinal: isFinal,
     mayUnfreeze: mayUnfreeze, mayQuery: mayQuery, mayExport: mayExport, peopleWith: peopleWith,

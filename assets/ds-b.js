@@ -196,6 +196,7 @@ window.DSB = (function () {
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
     if (window.DSB_ready) window.DSB_ready();
     if (tourState()) setTimeout(tourShow, navigator.webdriver ? 300 : 450);
+    else if (coachState()) setTimeout(coachShow, navigator.webdriver ? 300 : 500);
     var fl = window.UI && UI.Store.get('flash', null); if (fl) { UI.Store.set('flash', null); setTimeout(function () { UI.toast(fl); }, 350); }
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', function () { setVars(); rail(); tabs(); navMarks(); bxMarks(); });
@@ -460,22 +461,41 @@ window.DSB = (function () {
   function FLOWSTEPS() {
     var S = UI.Store, now = CIRCOLIS.TENANT.today;
     var contribs = ['Marta López', 'Niamh Byrne', 'Tom Reid', 'Aisha Khan', 'Grace Lee', 'Owen Hughes'];
+    var KEYS4 = ['ESRS 2', 'E', 'S', 'G'], chs = function () { return S.get('reportChapters', {}) || {}; };
+    var cmts = function () { return S.get('stmtComments', []) || []; };
+    var rp = sec('Report').preparer || 'Sarah Collins', ra = sec('Report').approver || 'Daniel Moore';
+    var rv = function (k) { var a = sec(k).approver; return a && a !== rp ? a : ra; };   /* nobody approves their own work: a chapter the report preparer would approve goes to the final approver */
+    var asr = (CIRCOLIS.PEOPLE || []).filter(function (p) { return (p.roles || []).some(function (r) { return r.r === 'As'; }); })[0];
+    /* Each step: who acts, where, and the sub-steps on the real pages. "Show me" points at each one so the visitor clicks it;
+       "Fill it in for me" does the whole step. Phases group the steps in the plan. (3 Dec 2026) */
     return [
-      { k: 'invite', who: adminName(), role: 'Company administrator', what: 'Invite the team, with their roles', href: 'admin-b.html',
+      { ph: 'Set up', k: 'invite', who: adminName(), role: 'Company administrator', what: 'Invite the team, with their roles', href: 'admin-b.html',
         done: function () { return team().length >= (CIRCOLIS.PEOPLE || []).length; },
-        run: function () { S.set('team', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; })); } },
-      { k: 'setup', who: adminName(), role: 'Company administrator', what: 'Name who prepares and approves each section, with dates', href: 'company-b.html#resp',
+        run: function () { S.set('team', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; })); },
+        sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles.' },
+          { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose the roles. Click to try it.' },
+          { p: 'admin-b.html', tab: '#tb-who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
+      { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Name who prepares and approves each section, with dates', href: 'company-b.html#resp',
         done: function () { return !!S.get('setupDone', false); },
         run: function () {
           var a = {}, p = {}; CIRCOLIS.SECTIONS.forEach(function (s) { a[s.key] = s.approver; if (s.preparer) p[s.key] = s.preparer; });
           S.set('secApprovers', Object.assign(a, S.get('secApprovers', {}))); S.set('secPreparers', Object.assign(p, S.get('secPreparers', {})));
           S.set('secOpen', []); S.set('setupDone', true);
-        } },
+        },
+        sub: [{ p: 'company-b.html', sel: '#org-rail,#profile', t: 'The organisation', d: 'Group, entities and the reporting calendar.' },
+          { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Who prepares and approves', d: 'A preparer and an approver for each section. Nobody approves their own work.' },
+          { p: 'company-b.html#resp', sel: '#plan-rules,#resp-top', t: 'Dates and reminders', d: 'Deadlines per section; reminders go out from them.' }] },
       /* 4 Dec 2026: the DMA in its own stages (Prepare, Assess, Review results, Approval), one demo step each */
-      { k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: scale, thresholds and weighting', href: 'dma-b.html#prepare',
+      { ph: 'Double materiality', k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: formula, thresholds and weighting', href: 'dma-b.html#prepare',
         done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false) || ['load', 'review'].indexOf(S.get('dmaPhase', '')) >= 0); },
-        run: function () { S.set('dmaSettings', Object.assign({}, S.get('dmaSettings', {}) || {}, { stakeSet: true, stake: true, calib: 30, thrOk: { by: 'Sarah Collins', at: (window.CIRCOLIS && CIRCOLIS.TENANT && CIRCOLIS.TENANT.today) || '', v: [35, 50, 15] } })); S.set('dmaPhase', 'load'); } },
-      { k: 'dmaAssess', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Assess: upload the DMA file with evidence and rationale', href: 'dma-b.html#assess',
+        run: function () { S.set('dmaSettings', Object.assign({}, S.get('dmaSettings', {}) || {}, { stakeSet: true, stake: true, calib: 30, thrOk: { by: sec('DMA').preparer || 'Sarah Collins', at: now, v: [35, 50, 15] } })); S.set('dmaPhase', 'load'); },
+        sub: [{ p: 'dma-b.html#prepare', sel: '#dk-scale', t: 'Scoring formula', d: 'How each score is calculated. Configure changes it for this year.' },
+          { p: 'dma-b.html#prepare', sel: '#dk-thr', t: 'Confirm the thresholds', d: 'One per IRO type. The confirmation goes in the audit trail.' },
+          { p: 'dma-b.html#prepare', sel: '#dk-app', t: 'Applicable subtopics', d: 'Mark any subtopic that does not apply, with a reason.' },
+          { p: 'dma-b.html#prepare', sel: '#dk-stk', t: 'Stakeholders and weighting', d: 'Whether stakeholders score, and how much their score counts.' },
+          { p: 'dma-b.html#prepare', sel: '.tpl-strip', t: 'Download the template', d: 'Built from these settings, for the people who fill it in.' },
+          { p: 'dma-b.html#prepare', sel: '#to-load', t: 'Continue to Assess', d: 'Saves the set-up.' }] },
+      { ph: 'Double materiality', k: 'dmaAssess', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Assess: upload the DMA file with evidence and rationale', href: 'dma-b.html#assess',
         done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false)); },
         run: function () {
           S.set('dmaSource', 'upload'); S.set('dmaPhase', 'review');
@@ -484,34 +504,115 @@ window.DSB = (function () {
           R.E2 = R.E2 || 'Kestrel has no manufacturing or industrial sites. Pollution from contracted repair workshops is small within the group.';
           R.S3 = R.S3 || 'Kestrel has no operations that affect local communities directly. Access to insurance is covered under consumers (S4).';
           S.set('dmaRationale', R);
-        } },
-      { k: 'dmaSubmit', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Review the results and submit them for approval', href: 'dma-b.html#results',
+        },
+        sub: [{ p: 'dma-b.html#assess', sel: '.drop', t: 'Upload the completed template', d: 'Drop the file. Every row is recalculated and checked; nothing is saved until all pass.' },
+          { p: 'dma-b.html#assess', sel: '#xls-sample', t: 'Or use the sample file', d: 'A sample with five mistakes, to see the checks and the error report.' },
+          { p: 'dma-b.html#assess', sel: '#ev-card', t: 'Evidence and rationale', d: 'Files are matched to IROs by name. Each rationale says the fact, its source and how it compares with the threshold.' },
+          { p: 'dma-b.html#assess', sel: '#gross-ok', t: 'Confirm gross scores', d: 'Scores are before mitigation.' },
+          { p: 'dma-b.html#assess', sel: '#xls-import', t: 'Import', d: 'Saves the DMA with the file’s fingerprint.' }] },
+      { ph: 'Double materiality', k: 'dmaSubmit', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Review the results and submit them for approval', href: 'dma-b.html#results',
         done: function () { return !!(S.get('dmaSubmitted', false) || S.get('dmaApproved', false)); },
-        run: function () { S.set('dmaSource', S.get('dmaSource', null) || 'upload'); S.set('dmaPhase', 'review'); S.set('dmaSubmitted', true); } },
-      { k: 'dmaApprove', who: sec('DMA').approver, role: 'DMA approver', what: 'Approve and freeze the DMA', href: 'dma-b.html#approval',
+        run: function () { S.set('dmaSource', S.get('dmaSource', null) || 'upload'); S.set('dmaPhase', 'review'); S.set('dmaSubmitted', true); },
+        sub: [{ p: 'dma-b.html#results', sel: '.res-stats,#res-card', t: 'The results', d: 'Material subtopics and IROs, ranked by score.' },
+          { p: 'dma-b.html#results', sel: '[data-resview="mx"]', t: 'The matrix', d: 'Impact against financial materiality.' },
+          { p: 'dma-b.html#results', sel: '#submit,[data-stage="4"]', t: 'Submit for approval', d: 'Goes to the DMA approver. You can withdraw until they act.' }] },
+      { ph: 'Double materiality', k: 'dmaApprove', who: sec('DMA').approver, role: 'DMA approver', what: 'Approve and freeze the DMA', href: 'dma-b.html#approval',
         done: function () { return !!S.get('dmaApproved', false); },
-        run: function () { S.set('dmaApproved', true); var L = S.get('secLock', {}); L.DMA = { by: sec('DMA').approver, at: now }; S.set('secLock', L); } },
-      { k: 'scope', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Confirm the disclosures and their preparers and approvers', href: 'scope-b.html',
+        run: function () { S.set('dmaApproved', true); var L = S.get('secLock', {}); L.DMA = { by: sec('DMA').approver, at: now }; S.set('secLock', L); },
+        sub: [{ p: 'dma-b.html#approval', sel: '#ap-sum,#stage', t: 'What you approve', d: 'The material topics and how they were reached.' },
+          { p: 'dma-b.html#approval', sel: '#approve,#sendback', t: 'Approve, or send back', d: 'Approving freezes the DMA. Sending back needs a comment.' }] },
+      { ph: 'Disclosures and data', k: 'scope', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Confirm the disclosures and their preparers and approvers', href: 'scope-b.html',
         done: function () { return !!S.get('scopeSent', false); },
-        run: function () { S.set('scopeSent', true); } },
-      { k: 'dataAnswer', who: contribs[0], many: contribs.length, role: 'Contributors', what: 'Answer their datapoints and send them to the preparer', href: 'collect-b.html',
+        run: function () { S.set('scopeSent', true); },
+        sub: [{ p: 'scope-b.html', sel: '#board', t: 'Disclosures from the material topics', d: 'Each has a preparer and an approver.' },
+          { p: 'scope-b.html', tab: '#tb-unlock', sel: '#t-unlock', t: 'What the thresholds unlock', d: 'Which disclosure requirements follow from each material topic.' },
+          { p: 'scope-b.html', tab: '#tb-req', sel: '#t-req', t: 'Extra requests', d: 'Ask for data beyond the ESRS list.' },
+          { p: 'scope-b.html', sel: '#send', t: 'Send the requests', d: 'Each preparer gets their disclosures.' }] },
+      { ph: 'Disclosures and data', k: 'dataAnswer', who: contribs[0], many: contribs.length, role: 'Contributors', what: 'Answer their datapoints and send them to the preparer', href: 'collect-b.html',
         done: function () { return !!((S.get('collectSim', {}) || {}).all || S.get('dataIn', false)); },
-        run: function () { S.set('collectSim', { all: true, owners: {} }); } },
-      { k: 'dataSubmit', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Check the answers and submit each disclosure to its approver', href: 'collect-b.html',
+        run: function () { S.set('collectSim', { all: true, owners: {} }); },
+        sub: [{ p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Your datapoints', d: 'Everything you were invited to, with its due date.' },
+          { p: 'datapoint-b.html', sel: '#ws', t: 'Enter a value', d: 'The value, how it was measured, and the evidence. Then send it to the preparer.' },
+          { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Files stay with the datapoint and the audit trail.' }] },
+      { ph: 'Disclosures and data', k: 'dataValidate', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Validate the data: run the checks and fix or explain each issue', href: 'review-b.html',
+        done: function () { return !!(S.get('dataValidated', false) || S.get('dataSubmitted', false) || S.get('dataIn', false)); },
+        run: function () { S.set('dataValidated', true); },
+        sub: [{ p: 'review-b.html', sel: '#tiles', t: 'Checks across the data', d: 'Completeness, validation rules, change against last year and evidence.' },
+          { p: 'review-b.html', tab: '#tb-issues', sel: '#iss-body,#t-issues', t: 'Issues', d: 'Fix each one, or explain it. The owner is told.' },
+          { p: 'review-b.html', tab: '#tb-rules', sel: '#t-rules', t: 'Validation rules', d: 'Ranges, tolerances and required evidence per datapoint.' },
+          { p: 'review-b.html', tab: '#tb-quality', sel: '#t-quality', t: 'Data quality', d: 'Measured, estimated or proxy, and how much of each.' }] },
+      { ph: 'Disclosures and data', k: 'dataSubmit', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Submit each validated disclosure to its approver', href: 'collect-b.html',
         done: function () { return !!(S.get('dataSubmitted', false) || S.get('dataIn', false)); },
-        run: function () { S.set('dataSubmitted', true); } },
-      { k: 'dataFreeze', who: sec('E').approver, many: 3, role: 'Section approvers', what: 'Approve the data and freeze each section', href: 'collect-b.html',
+        run: function () { S.set('dataSubmitted', true); },
+        sub: [{ p: 'collect-b.html', sel: '#pillars,#by-topic', t: 'Disclosures ready', d: 'Answered and validated.' },
+          { p: 'collect-b.html', sel: '#go-approvals,#by-owner', t: 'Submit to the approver', d: 'You can withdraw until the approver acts.' }] },
+      { ph: 'Disclosures and data', k: 'dataFreeze', who: sec('E').approver, many: 3, role: 'Section approvers', what: 'Approve the data and freeze each section', href: 'approvals-b.html',
         done: function () { return !!S.get('dataIn', false); },
-        run: function () { var L = S.get('secLock', {}); ['ESRS 2', 'E', 'S', 'G'].forEach(function (k) { if (!L[k]) L[k] = { by: sec(k).approver, at: now }; }); S.set('secLock', L); S.set('dataIn', true); } },
-      { k: 'draft', who: sec('Report').preparer, role: 'Report preparer', what: 'Generate the report draft', href: 'report-b.html',
+        run: function () { var L = S.get('secLock', {}); KEYS4.forEach(function (k) { if (!L[k]) L[k] = { by: sec(k).approver, at: now }; }); S.set('secLock', L); S.set('dataIn', true); },
+        sub: [{ p: 'approvals-b.html', tab: '#tb-q', sel: '#q-body,#t-q', t: 'Waiting for you', d: 'Approve item by item or in bulk; send back with a comment.' },
+          { p: 'approvals-b.html', tab: '#tb-lock', sel: '#t-lock', t: 'Freeze the section', d: 'When it is complete. Only the administrator reopens it, with a reason.' }] },
+      { ph: 'Report', k: 'reportTpl', who: rp, role: 'Report preparer', what: 'Choose the report template, colours and fonts', href: 'report-b.html#tpl',
+        done: function () { return !!((S.get('reportStyle', {}) || {}).ok || S.get('reportGenerated', false)); },
+        run: function () { S.set('reportStyle', Object.assign({}, S.get('reportStyle', {}) || {}, { ok: true, by: rp, at: now })); },
+        sub: [{ p: 'report-b.html#tpl', sel: '.tp-deck', t: 'Template', d: 'Standard, editorial or compact.' },
+          { p: 'report-b.html#tpl', sel: '.sw-row', t: 'Colours and fonts', d: 'Your brand colours and type.' },
+          { p: 'report-b.html#tpl', sel: '#tp-ok', t: 'Use this style', d: 'Every chapter and the export follow it.' }] },
+      { ph: 'Report', k: 'draft', who: rp, role: 'Report preparer', what: 'Generate the report draft from approved data', href: 'report-b.html#gen',
         done: function () { return !!S.get('reportGenerated', false); },
-        run: function () { S.set('reportGenerated', true); S.set('reportVer', 1); S.set('reportGaps', 0); } },
-      { k: 'chapters', who: sec('E').approver, many: 3, role: 'Section approvers', what: 'Approve the report chapters', href: 'report-b.html#board',
-        done: function () { var c = S.get('reportChapters', {}); return ['ESRS 2', 'E', 'S', 'G'].every(function (k) { return c[k] && c[k].st === 'approved'; }); },
-        run: function () { var c = S.get('reportChapters', {}); ['ESRS 2', 'E', 'S', 'G'].forEach(function (k) { var by = sec(k).approver; c[k] = { st: 'approved', by: by, at: now, note: '', hist: [{ st: 'approved', by: by, at: now, note: 'Demo simulation' }] }; }); S.set('reportChapters', c); } },
-      { k: 'freeze', who: sec('Report').approver, role: 'Report approver', what: 'Freeze the sustainability statement', href: 'report-b.html#board',
+        run: function () { S.set('reportGenerated', true); S.set('reportVer', 1); S.set('reportGaps', 0); },
+        sub: [{ p: 'report-b.html#gen', sel: '#pane', t: 'Ready to generate', d: 'Only approved, frozen data goes in.' },
+          { p: 'report-b.html#gen', sel: '#generate', t: 'Generate the draft', d: 'One chapter per section.' }] },
+      { ph: 'Report', k: 'reportEdit', who: rp, role: 'Report preparer', what: 'Edit the chapters and submit each to its approver', href: 'report-editor-b.html',
+        done: function () { var c = chs(); return !!S.get('reportFrozen', null) || KEYS4.every(function (k) { return c[k] && ['submitted', 'approved', 'returned'].indexOf(c[k].st) >= 0; }); },
+        run: function () { var c = chs(); KEYS4.forEach(function (k) { var r = c[k] || { hist: [] }; if (['approved'].indexOf(r.st) < 0) { r.st = 'submitted'; r.by = rp; r.at = now; r.hist = (r.hist || []).concat([{ st: 'submitted', by: rp, at: now, note: 'Demo simulation' }]); } c[k] = r; }); S.set('reportChapters', c); },
+        sub: [{ p: 'report-editor-b.html', sel: '#ed-rail', t: 'The chapters', d: 'One per section, with its status.' },
+          { p: 'report-editor-b.html', sel: '#ed-page', t: 'Edit the text', d: 'Figures stay linked to approved data. Track changes records who changed what.' },
+          { p: 'report-editor-b.html', sel: '[data-pan="pick"]', t: 'Contributor text', d: 'Take in or leave out what contributors wrote.' },
+          { p: 'report-editor-b.html', sel: '[data-ch-submit]', t: 'Submit the chapter', d: 'Goes to the section approver.' }] },
+      { ph: 'Report', k: 'reportReview', who: rv('E'), many: 3, role: 'Section approvers', what: 'Review the chapters: comment, and ask for corrections', href: 'report-editor-b.html',
+        done: function () { var c = chs(); return !!S.get('reportFrozen', null) || cmts().some(function (x) { return x.to; }) || KEYS4.every(function (k) { return c[k] && c[k].st === 'approved'; }); },
+        run: function () {
+          var L = cmts(); L.push({ id: 'cdemo', sec: 'E1', by: rv('E'), at: now, quote: 'Business travel rose 34%', text: 'Please add why business travel rose, and the share from long-haul trips.', replies: [], res: false, to: rp });
+          S.set('stmtComments', L);
+          var c = chs(); if (c.E) { c.E.st = 'returned'; c.E.note = 'One correction asked in the comments.'; c.E.hist = (c.E.hist || []).concat([{ st: 'returned', by: rv('E'), at: now, note: 'Correction asked' }]); S.set('reportChapters', c); }
+        },
+        sub: [{ p: 'report-editor-b.html', sel: '#ed-page', t: 'Read the chapter', d: 'With the figures and their sources.' },
+          { p: 'report-editor-b.html', sel: '.rv-bar [data-cmd="comment"],[data-cmd="comment"]', t: 'Comment and ask for a correction', d: 'Select text, choose Comment, then pick who should correct it. They are notified.' },
+          { p: 'report-editor-b.html', sel: '[data-ch-back],[data-ch-approve]', t: 'Send back or approve', d: 'Approve waits until the corrections are made.' }] },
+      { ph: 'Report', k: 'reportFix', who: rp, role: 'Report preparer', what: 'Make the corrections, resolve the comments and submit again', href: 'report-editor-b.html#E1',
+        done: function () { var c = chs(); return !cmts().some(function (x) { return !x.res; }) && !KEYS4.some(function (k) { return c[k] && c[k].st === 'returned'; }); },
+        run: function () {
+          var L = cmts(); L.forEach(function (x) { if (!x.res) { if (x.to && !x.done) x.done = { by: x.to, at: now }; x.res = true; } }); S.set('stmtComments', L);
+          var c = chs(); KEYS4.forEach(function (k) { if (c[k] && c[k].st === 'returned') { c[k].st = 'submitted'; c[k].hist = (c[k].hist || []).concat([{ st: 'submitted', by: rp, at: now, note: 'Corrected' }]); } }); S.set('reportChapters', c);
+        },
+        sub: [{ p: 'report-editor-b.html#E1', sel: '[data-pan="cmt"]', t: 'Open comments', d: 'Corrections asked of you are marked with your name.' },
+          { p: 'report-editor-b.html#E1', sel: '#ed-page', t: 'Make the correction', d: 'Edit the text where the comment points.' },
+          { p: 'report-editor-b.html#E1', sel: '[data-cmt-done],[data-cmt-res],[data-pan="cmt"]', t: 'Mark corrected and resolve', d: 'The person who asked is told.' },
+          { p: 'report-editor-b.html#E1', sel: '[data-ch-submit]', t: 'Submit again', d: 'Back to the approver.' }] },
+      { ph: 'Report', k: 'chapters', who: rv('E'), many: 3, role: 'Section approvers', what: 'Approve the report chapters', href: 'report-b.html#board',
+        done: function () { var c = chs(); return KEYS4.every(function (k) { return c[k] && c[k].st === 'approved'; }); },
+        run: function () { var c = chs(); KEYS4.forEach(function (k) { var by = rv(k); c[k] = { st: 'approved', by: by, at: now, note: '', hist: ((c[k] || {}).hist || []).concat([{ st: 'approved', by: by, at: now, note: 'Demo simulation' }]) }; }); S.set('reportChapters', c); },
+        sub: [{ p: 'report-b.html#board', sel: '.kanban', t: 'Chapters by status', d: 'In progress, submitted, returned, approved.' },
+          { p: 'report-b.html#board', sel: '[data-act="approve"],.kan-card', t: 'Approve your chapters', d: 'Or open one in the editor to review it.' }] },
+      { ph: 'Report', k: 'freeze', who: ra, role: 'Report approver', what: 'Freeze the sustainability statement', href: 'report-b.html#board',
         done: function () { return !!S.get('reportFrozen', null); },
-        run: function () { S.set('reportFrozen', { by: sec('Report').approver, at: now }); } }
+        run: function () { S.set('reportFrozen', { by: ra, at: now }); },
+        sub: [{ p: 'report-b.html#board', sel: '.fz', t: 'Ready to freeze', d: 'Every chapter approved and no open comments.' },
+          { p: 'report-b.html#board', sel: '[data-act="freeze"]', t: 'Freeze', d: 'The report is final. Only the administrator can reopen it, with a reason.' }] },
+      { ph: 'Report', k: 'export', who: rp, role: 'Report preparer', what: 'Export the statement and its XBRL tagging', href: 'report-b.html#export',
+        done: function () { return (S.get('exRecent', []) || []).length > 0; },
+        run: function () { var r = S.get('exRecent', []) || []; r.unshift({ f: 'Kestrel_Sustainability_Statement_2028.docx', who: rp, at: now, tpl: 'Frozen report' }); S.set('exRecent', r); },
+        sub: [{ p: 'report-b.html#export', sel: '#out-body', t: 'Files', d: 'The statement, the ESRS index and the data tables.' },
+          { p: 'report-b.html#export', sel: '[data-out-tab="tags"]', t: 'XBRL tagging', d: 'Each figure tagged to the ESRS taxonomy.' },
+          { p: 'report-b.html#export', sel: '[data-out-tab="claims"]', t: 'Impact claims', d: 'Claims checked against their datapoints.' },
+          { p: 'report-preview-b.html', sel: '#pv-root', t: 'Read the frozen report', d: 'Page by page, as it will be published.' }] },
+      { ph: 'Assurance', k: 'assure', who: asr ? asr.name : 'Eva Lindqvist', role: 'External assurance', what: 'Check the trail and the evidence, and raise any query', href: 'audit-b.html',
+        done: function () { return !!S.get('assureDone', false); },
+        run: function () { S.set('assureDone', true); },
+        sub: [{ p: 'audit-b.html', sel: '#trail', t: 'Audit trail', d: 'Who changed what, when and why.' },
+          { p: 'audit-b.html', tab: '#tb-trace', sel: '#trace', t: 'Trace a figure', d: 'From the report back to the datapoint and its evidence.' },
+          { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Each document, with what it supports.' },
+          { p: 'audit-b.html', tab: '#tb-q', sel: '#queries', t: 'Raise a query', d: 'It goes to the approver and stays on the record.' }] }
     ];
   }
   function nextStep() { if (!window.UI || !UI.isBlank || !UI.isBlank()) return null; var L = FLOWSTEPS(); for (var i = 0; i < L.length; i++) if (!L[i].done()) return { s: L[i], i: i, n: L.length }; return { s: null, i: L.length, n: L.length }; }
@@ -553,24 +654,35 @@ window.DSB = (function () {
     var el = document.createElement('div'); el.id = 'b-dock'; el.className = 'b-dock' + (min ? ' min' : ''); el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Demo: next step in the flow');
     var bar = '<span class="b-dock-bar" style="--p:' + (nx.i / nx.n * 100).toFixed(1) + '%"></span>';
     if (!s) {
-      el.innerHTML = bar + '<span class="b-dock-l">Demo</span><span class="b-dock-t"><strong>The whole flow is done.</strong> Every step has been completed.</span>' +
+      el.innerHTML = bar + '<span class="b-dock-l">Demo</span><span class="b-dock-t"><strong>The whole flow is done.</strong> Every step has been completed.</span><button type="button" class="btn sm ghost" data-plan>Plan</button>' +
         '<button type="button" class="btn sm" data-reset-b>Start over</button><button type="button" class="b-dock-x" data-dock-min aria-label="Hide">' + U.icon('x', 'sm') + '</button>';
     } else {
       var mine = s.who === me;
       var who = U.avatar(s.who, 'sm') + '<span><strong>' + (mine ? 'Your turn' : esc(s.who) + (s.many ? ' and ' + (s.many - 1) + ' others' : '')) + '</strong><small>' + esc(s.role) + '</small></span>';
       var here = location.pathname.split('/').pop().split('#')[0] === s.href.split('#')[0];
       var acts = mine
-        ? (here ? '' : '<a class="btn sm" href="' + s.href + '">Go there</a>') + '<button type="button" class="btn sm primary" data-sim-next>Fill it in for me</button>'
+        ? '<button type="button" class="btn sm" data-coach-start="' + s.k + '">Show me</button><button type="button" class="btn sm primary" data-sim-next>Fill it in for me</button>'
         : '<button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(s.who)) + '</button>' + (U.person(s.who) ? '<button type="button" class="btn sm" data-sim-as="' + U.person(s.who).id + '">Sign in as ' + esc(first(s.who)) + '</button>' : '');
       el.innerHTML = bar + '<button type="button" class="b-dock-l" data-dock-min title="' + (min ? 'Show' : 'Hide') + ' the demo bar">Demo · ' + (nx.i + 1) + '/' + nx.n + '</button>' +
-        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t">' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '</span>';
+        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t"><small class="b-dock-ph">' + esc(s.ph || '') + ' · ' + (s.sub ? s.sub.length + ' parts' : '') + '</small>' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '<button type="button" class="btn sm ghost" data-plan title="Every step, who does it, and its parts">Plan</button></span>';
     }
     document.body.appendChild(el); document.body.classList.add('has-dock');
   }
   function wireDemo() {
     document.addEventListener('click', function (e) {
-      var t = e.target.closest && e.target.closest('[data-sim-next],[data-sim-as],[data-dock-min],[data-sim-to],[data-reset-b]'); if (!t) return;
       var U = window.UI; if (!U) return;
+      /* Clicking the highlighted control counts as doing that part */
+      if (coachEl && coachState() && !(e.target.closest && e.target.closest('#b-coach-pop')) && coachEl.contains(e.target)) { var cs0 = coachState(); cs0.i++; var cst = coachStep(cs0); coachEl = null; if (cst && cs0.i >= cst.sub.length) U.Store.set('coach', null); else U.Store.set('coach', cs0); setTimeout(function () { if (coachState()) coachShow(); else { coachEnd(); dock(); } }, 500); }
+      var c = e.target.closest && e.target.closest('[data-coach],[data-coach-start],[data-plan]');
+      if (c) {
+        e.preventDefault(); e.stopPropagation();
+        if (c.hasAttribute('data-plan')) { openPlan(); return; }
+        if (c.hasAttribute('data-coach-start')) { if (U.closeLayer) U.closeLayer(); U.Store.set('coach', { k: c.getAttribute('data-coach-start'), i: +(c.getAttribute('data-coach-i') || 0) }); setTimeout(coachShow, 50); return; }
+        var a = c.getAttribute('data-coach'), cs = coachState(), cstep = coachStep(cs);
+        if (a === 'end') coachEnd(); else if (a === 'go' && cstep) go(cstep.sub[cs.i].p); else coachGo(a === 'back' ? -1 : 1);
+        return;
+      }
+      var t = e.target.closest && e.target.closest('[data-sim-next],[data-sim-as],[data-dock-min],[data-sim-to],[data-reset-b]'); if (!t) return;
       e.preventDefault(); e.stopPropagation();
       if (t.hasAttribute('data-dock-min')) { U.Store.set('dockMin', !U.Store.get('dockMin', false)); dock(); return; }
       if (t.hasAttribute('data-reset-b')) { U.Store.reset(); U.Store.set('me', 'james'); location.href = 'dashboard-b.html'; return; }
@@ -594,6 +706,75 @@ window.DSB = (function () {
     }, true);
   }
   function esc0(s) { return String(s); }
+
+  /* ---------- Show me (3 Dec 2026): points at each part of a step on the real page; the visitor clicks it.
+     Nothing is blocked: the highlight lets clicks through, and clicking the highlighted control moves to the next part. ---------- */
+  function coachState() { return window.UI && UI.Store.get('coach', null); }
+  function coachStep(st) { return st && FLOWSTEPS().filter(function (x) { return x.k === st.k; })[0]; }
+  function coachEnd() { var U = window.UI; U.Store.set('coach', null); ['#b-coach-pop', '#b-coach-spot'].forEach(function (q) { var o = $(q); if (o) o.remove(); }); }
+  function coachGo(d) {
+    var st = coachState(), s = coachStep(st); if (!s) return coachEnd();
+    var n = st.i + d; if (n < 0) return;
+    if (n >= s.sub.length) { coachEnd(); window.UI.toast(s.done() ? 'Step done. The demo bar shows what comes next.' : 'That is every part of this step. Finish it on the page, or choose Fill it in for me.'); dock(); return; }
+    st.i = n; window.UI.Store.set('coach', st); coachShow();
+  }
+  function samePage(p) { return p.split('#')[0] === (location.pathname.split('/').pop() || 'index-b.html'); }
+  function coachShow() {
+    ['#b-coach-pop', '#b-coach-spot'].forEach(function (q) { var o = $(q); if (o) o.remove(); });
+    var U = window.UI, st = coachState(), s = coachStep(st); if (!U || !s || isLive()) return;
+    var sb = s.sub[st.i]; if (!sb) return coachEnd();
+    var esc = U.esc, mine = s.who === U.me().name;
+    var pop = document.createElement('div'); pop.id = 'b-coach-pop'; pop.className = 'b-tour-pop b-coach demo-only'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Show me');
+    var head = '<button type="button" class="b-tour-x" data-coach="end" aria-label="Stop showing">' + U.icon('x', 'sm') + '</button><span class="b-tour-eye">' + esc(s.ph) + ' · ' + esc(s.what) + '</span>';
+    var foot = '<div class="b-tour-f"><button type="button" class="btn sm" data-coach="back"' + (st.i ? '' : ' disabled') + '>Back</button><span class="b-tour-n">' + (st.i + 1) + ' of ' + s.sub.length + '</span><button type="button" class="btn sm primary" data-coach="next">' + (st.i === s.sub.length - 1 ? 'Done' : 'Next') + '</button></div>';
+    if (!mine) {
+      pop.className += ' center'; pop.innerHTML = head + '<strong class="b-tour-t">' + esc(first(s.who)) + '’s part</strong><p>' + esc(s.role) + ': ' + esc(s.what.charAt(0).toLowerCase() + s.what.slice(1)) + '. Sign in as ' + esc(first(s.who)) + ' to do it yourself.</p>' +
+        '<div class="b-tour-f">' + (U.person(s.who) ? '<button type="button" class="btn sm primary" data-sim-as="' + U.person(s.who).id + '">Sign in as ' + esc(first(s.who)) + '</button>' : '') + '<button type="button" class="btn sm" data-coach="end">Close</button></div>';
+      document.body.appendChild(pop); return;
+    }
+    if (!samePage(sb.p)) {
+      pop.className += ' center'; pop.innerHTML = head + '<strong class="b-tour-t">' + esc(sb.t) + '</strong><p>' + esc(sb.d) + '</p><div class="b-tour-f"><button type="button" class="btn sm primary" data-coach="go">Go to the page</button><span class="b-tour-n">' + (st.i + 1) + ' of ' + s.sub.length + '</span><button type="button" class="btn sm" data-coach="next">Skip</button></div>';
+      document.body.appendChild(pop); return;
+    }
+    if (sb.tab) { var tb = $(sb.tab); if (tb && tb.getAttribute('aria-selected') !== 'true') tb.click(); }
+    var el = null;
+    sb.sel.split(',').some(function (q) { var c = $(q.trim()); if (visible(c)) { el = c; return true; } return false; });
+    if (!el && sb.p.indexOf('#') > 0 && location.hash !== sb.p.slice(sb.p.indexOf('#')) && !st.hop) { st.hop = 1; U.Store.set('coach', st); go(sb.p); return; }
+    if (st.hop) { delete st.hop; U.Store.set('coach', st); }
+    pop.innerHTML = head + '<strong class="b-tour-t">' + esc(sb.t) + '</strong><p>' + esc(sb.d) + '</p>' + (el ? '' : '<p class="muted" style="font-size:12.5px">Not on screen right now: it appears once the step before it is done.</p>') + foot;
+    if (!el) { pop.className += ' center'; document.body.appendChild(pop); return; }
+    var spot = document.createElement('div'); spot.id = 'b-coach-spot'; spot.className = 'b-coach-spot demo-only';
+    document.body.appendChild(spot); document.body.appendChild(pop);
+    function place() {
+      if (!el.isConnected) return;
+      var r = el.getBoundingClientRect(), pad = 6, vw = innerWidth, vh = innerHeight;
+      spot.style.left = (r.left - pad) + 'px'; spot.style.top = (r.top - pad) + 'px'; spot.style.width = (r.width + pad * 2) + 'px'; spot.style.height = (r.height + pad * 2) + 'px';
+      var pw = pop.offsetWidth, ph = pop.offsetHeight, x, y;
+      if (r.right + 16 + pw < vw - 8) { x = r.right + 16; y = r.top; }
+      else if (r.left - 16 - pw > 8) { x = r.left - 16 - pw; y = r.top; }
+      else { x = Math.min(Math.max(r.left, 16), vw - pw - 16); y = r.bottom + 14 + ph < vh - 90 ? r.bottom + 14 : Math.max(16, r.top - 14 - ph); }
+      pop.style.left = x + 'px'; pop.style.top = Math.min(Math.max(y, 16), vh - ph - 90) + 'px';
+    }
+    var big = el.getBoundingClientRect().height > innerHeight * .6;
+    el.scrollIntoView({ block: big ? 'start' : 'center' }); if (big) window.scrollBy(0, -90);
+    place(); requestAnimationFrame(place); setTimeout(place, 300);
+    window.addEventListener('scroll', place, { passive: true }); window.addEventListener('resize', place);
+    coachEl = el;
+  }
+  var coachEl = null;
+  /* The plan: every phase, step and part; who does each; where it stands */
+  function openPlan() {
+    var U = window.UI, esc = U.esc, L = FLOWSTEPS(), nx = nextStep(), cur = nx && nx.s ? nx.s.k : null, ph = '', h = '';
+    L.forEach(function (s, i) {
+      if (s.ph !== ph) { ph = s.ph; h += '<div class="pl-ph">' + esc(ph) + '</div>'; }
+      var dn = s.done(), on = s.k === cur;
+      h += '<div class="pl-st' + (dn ? ' dn' : '') + (on ? ' on' : '') + '"><div class="pl-h"><span class="pl-n">' + (dn ? U.icon('check', 'sm') : i + 1) + '</span><span class="grow"><strong>' + esc(s.what) + '</strong><small>' + U.avatar(s.who, 'sm') + esc(s.who) + (s.many ? ' and ' + (s.many - 1) + ' others' : '') + ' · ' + esc(s.role) + '</small></span>' +
+        '<button type="button" class="btn sm' + (on ? ' primary' : ' ghost') + '" data-coach-start="' + s.k + '">Show me</button></div>' +
+        '<ol class="pl-sub">' + (s.sub || []).map(function (x, j) { return '<li><button type="button" data-coach-start="' + s.k + '" data-coach-i="' + j + '">' + esc(x.t) + '</button><span>' + esc(pageName(x.p)) + '</span></li>'; }).join('') + '</ol></div>';
+    });
+    U.openDrawer({ eyebrow: 'Demo', title: 'The plan', sub: L.length + ' steps in ' + L.map(function (s) { return s.ph; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length + ' phases. Show me points at each part so you click it yourself; Fill it in for me does a whole step.', body: '<div class="pl">' + h + '</div>', wide: true });
+  }
+  function pageName(p) { var k = p.split('#')[0].replace('-b.html', '').replace('.html', ''); var T = (CIRCOLIS.TITLES || {}); return T[k] || k.replace(/-/g, ' '); }
   function waitBanner() {
     var old = $('#b-wait'); if (old) old.remove();
     var U = window.UI; if (!U || !U.isBlank || !U.isBlank() || !$('#side') || tourState() || impState()) return;
@@ -621,7 +802,7 @@ window.DSB = (function () {
       { p: 'dashboard-b.html', t: 'You are James, the company administrator', d: 'Circolis created the workspace and invited you. You bring in the team and set up the year. You do not enter or approve data.' },
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
-      { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Predefined roles, and your own', d: 'Five roles come with the system. Create a new role and tick what it may do.' },
+      { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
       { p: 'company-b.html#resp', sel: '#resp-grid', t: 'People and dates', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
       { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
     ] },
