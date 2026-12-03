@@ -247,6 +247,13 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
             <div class="field"><label for="f-own">Ownership</label><select class="select" id="f-own"><option>Private company</option><option>Listed company</option></select></div>
           </div>
         </div>
+        <div class="card" id="yr-card">
+          <div class="card-h"><div class="t"><h2>Reporting year</h2><p>Each year reports against one version of the standard. It is fixed once the double materiality assessment starts.</p></div></div>
+          <div class="form-grid">
+            <div class="field"><label for="yr-std">Standard</label><select class="select" id="yr-std" data-can="edit.org" data-can-mode="disable"></select><span class="muted" id="yr-std-n" style="font-size:12px"></span></div>
+            <div class="field"><label for="yr-prev">Comparative year</label><select class="select" id="yr-prev" data-can="edit.org" data-can-mode="disable"></select></div>
+          </div>
+        </div>
       </section>
       </div>
 
@@ -1264,6 +1271,31 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-req]')) openReq(e.target.getAttribute('data-req')); });
   function tidy() { var box = document.getElementById('ent-suggest'); if (box && !box.querySelector('.ai-row')) box.remove(); }
+})();
+</script>
+<script>
+(function () {
+  /* Reporting year: standard version and comparative year */
+  var U = window.UI; if (!U) return;
+  /* It belongs to Step 1 (the year), at the top of Entities; Settings > Organisation does not show it */
+  var card = document.getElementById('yr-card'), host = document.querySelector('#st-ent .b-sh');
+  if (!document.body.classList.contains('year-view') || !host) { card.remove(); return; }
+  host.insertAdjacentElement('afterend', card);
+  var fy = (U.cycleFy && U.cycleFy()) || 'FY2028', y = parseInt(fy.replace(/\D/g, ''), 10) || 2028, S = U.Store;
+  var started = !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false) || ['load', 'review'].indexOf(S.get('dmaPhase', '')) >= 0);
+  var V = [['esrs2026', 'ESRS (2026), simplified', 'Required for years starting on or after 1 Jan 2027; allowed for 2026'], ['esrs2023', 'ESRS (2023), first set', 'Years starting before 1 Jan 2027']];
+  var ok = function (v) { return v[0] === 'esrs2026' ? y >= 2026 : y <= 2026; };
+  var cur = S.get('yrStd', null) || (y >= 2027 ? 'esrs2026' : 'esrs2023');
+  var sel = document.getElementById('yr-std');
+  sel.innerHTML = V.map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === cur ? ' selected' : '') + (ok(v) ? '' : ' disabled') + '>' + v[1] + (ok(v) ? '' : ' · not for ' + fy) + '</option>'; }).join('');
+  var note = function () { var v = V.filter(function (x) { return x[0] === sel.value; })[0]; document.getElementById('yr-std-n').textContent = started ? 'Fixed: the ' + fy + ' assessment has started.' : v[2] + '.'; };
+  if (started) sel.disabled = true;
+  sel.addEventListener('change', function () { S.set('yrStd', sel.value); U.log('Set up the year', 'Standard for ' + fy + ': ' + sel.options[sel.selectedIndex].text, ''); note(); });
+  note();
+  var prev = document.getElementById('yr-prev');
+  prev.innerHTML = '<option>FY' + (y - 1) + '</option><option>None (first report)</option>';
+  prev.value = S.get('yrPrev', 'FY' + (y - 1));
+  prev.addEventListener('change', function () { S.set('yrPrev', prev.value); });
 })();
 </script>
 </body>
