@@ -344,6 +344,8 @@ body.ds-b .also { background: transparent; border-color: var(--b-bd); border-rad
 .bd-p > header a:hover .ic { transform: translateX(2px); }
 
 /* KPI band: one panel, four cells */
+.bd-kpi.k3 { grid-template-columns: 1.3fr 1fr 1fr; }
+body.ds-b #bd-root > .bd-sec + .bd-kpi { margin-top: 20px; }
 .bd-kpi { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); margin-top: 28px; }
 .bd-k { padding: 20px 22px; border-left: 1px solid var(--b-line); min-width: 0; display: grid; align-content: start; gap: 6px; }
 .bd-k:first-child { border-left: 0; }
@@ -675,7 +677,7 @@ body.ds-b #top.top { border-bottom: 0; background: color-mix(in srgb, var(--b-pa
   body.ds-b .app > .side { background: transparent; border-right: 0; padding: 12px 0 12px 12px; overflow: visible; }
 }
 body.ds-b .app > .side.bx-on > :not(.bx) { display: none !important; }
-.bx { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; height: 100%; min-height: 0; }
+.bx { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; height: 100%; min-height: 0; }
 .bx-rail { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0 2px; min-height: 0; }
 .bx-logo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; text-decoration: none; }
 .bx-logo .brand-mark { width: 34px; height: 34px; }
@@ -687,6 +689,8 @@ body.ds-b .app > .side.bx-on > :not(.bx) { display: none !important; }
 .bx-i:active { transform: scale(.94); }
 .bx-i.on { background: var(--b-panel); border-color: var(--b-bd); color: var(--b-ink); }
 .bx-i.ai { color: var(--b-violet); }
+.bx-i { width: 62px; height: auto; min-height: 52px; padding: 7px 2px 6px; grid-template-rows: auto auto; gap: 4px; align-content: center; }
+.bx-lb { font: 500 10.5px/1.15 var(--font); text-align: center; color: inherit; max-width: 58px; }
 .bx-i::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translate(-4px, -50%); background: var(--b-ink); color: var(--b-on-ink); font: 500 12px/1 var(--font); padding: 7px 10px; border-radius: 8px; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 90; transition: opacity .15s, transform .2s var(--b-ease); }
 .bx-i:hover::after { opacity: 1; transform: translate(0, -50%); }
 .bx-me .sb-user-wrap { position: relative; }
@@ -1009,9 +1013,9 @@ body.ds-b .info-tip:hover::after, body.ds-b .info-tip:focus::after { background:
    (dashboard, audit trail, who does what, metrics) only the icon rail shows and the content takes the width;
    the Reporting or Settings icon opens the panel as a flyout over the page (outside click or Escape closes it). */
 @media (min-width: 961px) {
-  body.ds-b.bx-slim .app { grid-template-columns: 76px minmax(0, 1fr); }
-  body.ds-b.bx-slim .bx { grid-template-columns: 52px; }
-  body.ds-b.bx-slim .bx-panel { position: fixed; left: 76px; top: 12px; bottom: 12px; width: 268px; z-index: 85; height: auto; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-10px); transition: opacity .18s ease, transform .3s var(--b-ease), visibility 0s linear .3s; }
+  body.ds-b.bx-slim .app { grid-template-columns: 88px minmax(0, 1fr); }
+  body.ds-b.bx-slim .bx { grid-template-columns: 64px; }
+  body.ds-b.bx-slim .bx-panel { position: fixed; left: 88px; top: 12px; bottom: 12px; width: 268px; z-index: 85; height: auto; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-10px); transition: opacity .18s ease, transform .3s var(--b-ease), visibility 0s linear .3s; }
   body.ds-b.bx-slim.bx-fly .bx-panel { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: opacity .18s ease, transform .3s var(--b-ease); }
   body.ds-b.bx-slim .bx-panel > .bx-card, body.ds-b.bx-slim .bx-panel > .bx-next { box-shadow: 0 1px 2px rgba(var(--b-a), .05), 0 24px 60px rgba(0, 0, 0, .14); }
   html.b-dark body.ds-b.bx-slim .bx-panel > .bx-card, html.b-dark body.ds-b.bx-slim .bx-panel > .bx-next { box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
@@ -1089,6 +1093,9 @@ body.ds-b .b-dock-t strong { color: var(--b-ink); font-weight: 600; }
 body.ds-b .b-dock-a { display: flex; gap: 6px; flex: none; }
 body.ds-b .b-dock-x { border: 0; background: none; color: var(--b-faint); cursor: pointer; padding: 4px; }
 body.ds-b .b-dock.min { padding: 8px 12px; gap: 0; }
+body.ds-b .b-dock-x { flex: none; margin-left: -4px; }
+body.ds-b .b-dock-t { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+body.ds-b .year-btn .yr-l { font-size: 11px; color: var(--b-faint); font-weight: 500; margin-right: 6px; }
 body.ds-b .b-dock.min > :not(.b-dock-l):not(.b-dock-bar) { display: none; }
 @media (max-width: 760px) { body.ds-b .b-dock { flex-wrap: wrap; bottom: 10px; } body.ds-b .b-dock-t { flex-basis: 100%; order: 3; } }
 @media (prefers-reduced-motion: reduce) { body.ds-b .b-dock { animation: none; } }

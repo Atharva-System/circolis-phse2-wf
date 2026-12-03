@@ -502,7 +502,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
 
   /* Insights (proposal, dummy figures) */
   function drawInsights() {
-    hbars('in-steps', [['Set up the year', 6], ['Double materiality', 21], ['Disclosures and owners', 9], ['Data collection', 48], ['Report', 17]], ' days');
+    hbars('in-steps', [['Set up the year', 6], ['Double materiality', 21], ['Disclosures and roles', 9], ['Data collection', 48], ['Report', 17]], ' days');
     document.getElementById('in-ai').innerHTML = [['61%', 'Accepted as suggested'], ['27%', 'Edited, then accepted'], ['12%', 'Rejected']].map(function (t) { return '<div class="cn-tile"><strong>' + t[0] + '</strong><span>' + t[1] + '</span></div>'; }).join('') + '<p class="cn-note">Every decision is in the audit log.</p>';
     var R = [['E1-6', 'Gross Scope 3 emissions, category 1', 14, 2], ['S1-6', 'Employees by contract type', 9, 2], ['E1-5', 'Energy consumption and mix', 7, 2], ['S1-16', 'Gender pay gap', 6, 1], ['G1-4', 'Confirmed incidents of corruption', 3, 1]];
     document.getElementById('in-ret').innerHTML = R.map(function (r, i) { return '<tr class="cn-row" style="--i:' + i + '"><td class="mono">' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="n mono">' + r[2] + '</td><td>' + r[3] + ' of 2</td></tr>'; }).join('');

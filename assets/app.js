@@ -515,7 +515,7 @@
       top.className = 'top';
       top.innerHTML =
         '<button class="icon-btn menu-btn" type="button" data-menu aria-label="Open menu">' + icon('menu') + '</button>' +
-        '<div class="crumbs"><span>' + esc(D.TENANT.short) + '</span><span>/</span><button class="year-btn" type="button" data-years title="Change reporting year">' + cycleFy() + '<span class="chev">▾</span></button><span>/</span><strong>' + (D.TITLES[page] || '') + '</strong></div>' +
+        '<div class="crumbs"><span>' + esc(D.TENANT.short) + '</span><span>/</span><button class="year-btn" type="button" data-years title="The year you are reporting on. Today\'s date is on the dashboard."><small class="yr-l">Reporting on</small>' + cycleFy() + '<span class="chev">▾</span></button><span>/</span><strong>' + (D.TITLES[page] || '') + '</strong></div>' +
         '<span class="top-gap"></span>' +
         '<label class="switch details-switch" title="Show explanations and requirement codes"><input type="checkbox" id="details-toggle"' + (Store.get('showDetails', false) ? ' checked' : '') + '> Details</label>' +
         '<a class="icon-btn mkt-link" href="' + D.MARKETPLACE.url + '" target="_blank" rel="noopener" data-marketplace title="Open the Circolis Marketplace in a new tab" aria-label="Open the Circolis Marketplace">' + icon('cart') + '</a>' +

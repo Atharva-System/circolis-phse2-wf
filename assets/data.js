@@ -35,7 +35,7 @@ window.CIRCOLIS = (function () {
   var STEPS = [
     { n: 1, key: 'org', label: 'Organisation', icon: 'building', href: 'company.html', pages: ['company'], does: 'Check the organisation Circolis set up for you, add anything missing, confirm' },
     { n: 2, key: 'dma', label: 'Double materiality', icon: 'target', href: 'dma.html', pages: ['dma'], does: 'Prepare, assess and approve the DMA for the year' },
-    { n: 3, key: 'scope', label: 'Disclosures and owners', icon: 'list', href: 'scope.html', pages: ['scope'], does: 'Confirm the disclosures the DMA switches on, name an owner for each, send the data requests' },
+    { n: 3, key: 'scope', label: 'Disclosures and roles', icon: 'list', href: 'scope.html', pages: ['scope'], does: 'Confirm the disclosures the DMA switches on, name an owner for each, send the data requests' },
     { n: 4, key: 'collect', label: 'Data collection', icon: 'upload', href: 'collect.html', pages: ['collect', 'extract', 'datapoint', 'review', 'approvals'], does: 'Owners and contributors answer each datapoint with evidence; checks and approval happen datapoint by datapoint',
       subs: [{ p: 'review', label: 'Checks', href: 'review.html' }, { p: 'approvals', label: 'Approvals', href: 'approvals.html' }] },
     { n: 5, key: 'report', label: 'Report', icon: 'file', href: 'report.html', pages: ['report', 'report-preview', 'report-editor'], does: 'Draft the statement chapter by chapter, review, approve and export' }
@@ -66,7 +66,7 @@ window.CIRCOLIS = (function () {
   var PARENT = { extract: 'collect', datapoint: 'collect', review: 'collect', approvals: 'collect', calculations: 'dashboard', sources: 'dashboard', regulations: 'dashboard', factors: 'dashboard', 'report-preview': 'report', 'report-editor': 'report', evidence: 'dashboard', admin: 'dashboard', workflow: 'dashboard', coverage: 'dashboard', 'circolis-scope': 'dashboard' };
   var TITLES = {
     dashboard: 'Dashboard', company: 'Organisation and entities', regulations: 'Regulation hub', dma: 'Double materiality',
-    scope: 'Disclosures and owners', collect: 'Data collection', extract: 'What AI read', datapoint: 'Datapoint', sources: 'Data sources',
+    scope: 'Disclosures and roles', collect: 'Data collection', extract: 'What AI read', datapoint: 'Datapoint', sources: 'Data sources',
     calculations: 'Metrics', factors: 'Emission factors', review: 'Checks', approvals: 'Approvals',
     report: 'Report', 'report-preview': 'Report preview', 'report-editor': 'Statement editor', audit: 'Audit trail', evidence: 'Evidence library',
     admin: 'Users and roles', workflow: 'Who does what', coverage: 'Howden requirements covered', 'circolis-scope': 'Circolis scope: now and later'

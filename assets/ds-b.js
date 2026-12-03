@@ -320,10 +320,10 @@ window.DSB = (function () {
       var brand = $('.brand', side);
       var rail = '<nav class="bx-rail" aria-label="Main">' + (brand ? '<a class="bx-logo" href="' + brand.getAttribute('href') + '" data-tip="Circolis">' + ($('.brand-mark', brand) ? $('.brand-mark', brand).outerHTML : '') + '</a>' : '') +
         '<div class="bx-ic">' +
-        S.links.slice(0, 1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
-        (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep" data-tip="Reporting">' + I('layers') + '</button>' : '') +
-        S.links.slice(1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
-        (S.settings.length ? '<button type="button" class="bx-i" data-bx="set" data-tip="Settings">' + COG + '</button>' : '') +
+        S.links.slice(0, 1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
+        (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep">' + I('layers') + '<span class="bx-lb">Reporting</span></button>' : '') +
+        S.links.slice(1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
+        (S.settings.length ? '<button type="button" class="bx-i" data-bx="set">' + COG + '<span class="bx-lb">Settings</span></button>' : '') +
         '</div><span class="bx-sp"></span><div class="bx-me"></div></nav>';
       bx.innerHTML = rail + '<div class="bx-panel"></div>';
       side.appendChild(bx);
@@ -663,8 +663,9 @@ window.DSB = (function () {
       var acts = mine
         ? '<button type="button" class="btn sm" data-coach-start="' + s.k + '">Show me</button><button type="button" class="btn sm primary" data-sim-next>Fill it in for me</button>'
         : '<button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(s.who)) + '</button>' + (U.person(s.who) ? '<button type="button" class="btn sm" data-sim-as="' + U.person(s.who).id + '">Sign in as ' + esc(first(s.who)) + '</button>' : '');
-      el.innerHTML = bar + '<button type="button" class="b-dock-l" data-dock-min title="' + (min ? 'Show' : 'Hide') + ' the demo bar">Demo · ' + (nx.i + 1) + '/' + nx.n + '</button>' +
-        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t"><small class="b-dock-ph">' + esc(s.ph || '') + ' · ' + (s.sub ? s.sub.length + ' parts' : '') + '</small>' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '<button type="button" class="btn sm ghost" data-plan title="Every step, who does it, and its parts">Plan</button></span>';
+      el.innerHTML = bar + '<button type="button" class="b-dock-l" data-dock-min title="' + (min ? 'Show' : 'Hide') + ' the demo bar">Demo · ' + (nx.i + 1) + '/' + nx.n + (min ? ' · show' : '') + '</button>' +
+        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t"><small class="b-dock-ph">' + esc(s.ph || '') + ' · ' + (s.sub ? s.sub.length + ' parts' : '') + '</small>' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '<button type="button" class="btn sm ghost" data-plan title="Every step, who does it, and its parts">Plan</button></span>' +
+        '<button type="button" class="b-dock-x" data-dock-min aria-label="Hide the demo bar" title="Hide the demo bar">' + U.icon('x', 'sm') + '</button>';
     }
     document.body.appendChild(el); document.body.classList.add('has-dock');
   }
@@ -810,7 +811,7 @@ window.DSB = (function () {
       { p: 'dashboard-b.html', t: 'You are Sarah, a preparer', d: 'You prepare the double materiality and your disclosures, then submit them to the approver.' },
       { p: 'dashboard-b.html', sel: '#dash-body', t: 'Your work and your dates', d: 'What is waiting for you, and when it is due.' },
       { p: 'dma-b.html', sel: '#stage', t: 'Double materiality', d: 'Upload or assess the topics, score impact and financial materiality, then submit.' },
-      { p: 'scope-b.html', sel: '#board', t: 'Disclosures and owners', d: 'Material topics become the disclosures to report. Each has a preparer and an approver.' },
+      { p: 'scope-b.html', sel: '#board', t: 'Disclosures and roles', d: 'Material topics become the disclosures to report. Each has a preparer and an approver.' },
       { p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Collect the data', d: 'Invite contributors to the datapoints and entities they know.' },
       { p: 'datapoint-b.html', sel: '#ws', t: 'Answer each datapoint', d: 'A value, the narrative and the evidence. Every requirement links to its ESRS source.' },
       { p: 'report-b.html', sel: '#rsteps,#pane', t: 'The report', d: 'Chapters are drafted from approved data, then go to the approvers.' }
