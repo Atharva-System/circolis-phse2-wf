@@ -784,7 +784,8 @@
     if (to && isB()) { Store.set('flash', 'Signed in as ' + p.name + '.' + (msg ? ' ' + msg : '')); setTimeout(function () { if (window.DSB && DSB.go) DSB.go(to); else location.href = to; }, navigator.webdriver ? 0 : 200); return; }
     toast('Signed in as ' + p.name + '.');
     var stay = (function () { var rs = rolesOf(p); return APP_PAGES.indexOf(page) < 0 || rs.some(function (r) { return ROLE_PAGES[r.r].indexOf(page) >= 0; }); })();
-    setTimeout(function () { location.href = stay ? (location.pathname.split('/').pop() || 'dashboard.html') + location.hash : nav(landing(p)); }, navigator.webdriver ? 0 : 350);
+    /* Same page: reload. Setting href to the same URL with a #hash only scrolls and the old person stayed on screen (3 Dec 2026). */
+    setTimeout(function () { if (stay) location.reload(); else location.href = nav(landing(p)); }, navigator.webdriver ? 0 : 350);
   }
   /* A page outside the signed-in person's roles shows why, and where to go instead. */
   function applyRoleGate() {

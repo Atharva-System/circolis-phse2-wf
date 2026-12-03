@@ -749,7 +749,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   }
   document.addEventListener('click', function (e) {
     var t;
-    if ((t = e.target.closest('[data-pick]'))) { var sec = t.closest('[data-dim]'); cxSel[cxKey(sec.getAttribute('data-dim'), role())] = t.getAttribute('data-pick'); Store.set('collectSel', cxSel); renderAll(); var n = sec.querySelector('.cx-row[aria-current="true"]'); if (n) n.focus({ preventScroll: true }); return; }
+    if ((t = e.target.closest('[data-dim] [data-pick]'))) { var sec = t.closest('[data-dim]'); cxSel[cxKey(sec.getAttribute('data-dim'), role())] = t.getAttribute('data-pick'); Store.set('collectSel', cxSel); renderAll(); var n = sec.querySelector('.cx-row[aria-current="true"]'); if (n) n.focus({ preventScroll: true }); return; }
     if ((t = e.target.closest('[data-ltab]'))) { cxTab[role()] = t.getAttribute('data-ltab'); Store.set('collectListTab', cxTab); renderAll(); }
   });
   document.addEventListener('keydown', function (e) {
