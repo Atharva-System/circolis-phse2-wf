@@ -421,7 +421,7 @@
 
   /* ---------- Kinds of action: pill label and tone ---------- */
   var KIND = {
-    request: ['Requested', 'plain'], invite: ['Invited', 'plain'], value: ['Entered', 'draft'], evidence: ['Evidence', 'draft'], ai: ['AI read', 'ai'],
+    request: ['Requested', 'plain'], invite: ['Invited', 'plain'], value: ['Entered', 'draft'], evidence: ['Evidence', 'draft'], ai: ['AI suggestion', 'ai'],
     comment: ['Comment', 'plain'], send: ['Sent to preparer', 'ready'], sendback: ['Sent back', 'returned'], submit: ['Submitted', 'submitted'],
     withdraw: ['Withdrawn', 'none'], 'return': ['Sent back', 'returned'], reopen: ['Reopened', 'returned'], approve: ['Approved', 'approved'], freeze: ['Frozen', 'frozen'],
     change: ['Changed', 'returned'], query: ['Query', 'query'], answer: ['Answered', 'answer'], access: ['Viewed', 'plain'], denied: ['Denied', 'returned'],
@@ -444,8 +444,8 @@
   seed('E1-5_01', 'ukb', [
     ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
     ['12 Jan 2029 10:42', 'Tom Reid', 'C', 'evidence', 'Uploaded the Q3 London HQ invoice', { doc: INV }],
-    ['12 Jan 2029 10:44', 'Circolis AI', null, 'ai', 'Read 284,000 kWh from page 1', { note: 'Night units read as 3,150 kWh. Confidence 96%.' }],
-    ['12 Jan 2029 10:46', 'Tom Reid', 'C', 'value', 'Corrected the night units', { before: '3,150 kWh', after: '3,450 kWh', note: 'AI read the estimated figure. Page 2 shows an actual read.' }],
+    ['12 Jan 2029 10:44', 'Tom Reid', 'C', 'value', 'Entered 284,000 kWh from page 1', { note: 'Night units entered as 3,150 kWh.' }],
+    ['12 Jan 2029 10:46', 'Tom Reid', 'C', 'value', 'Corrected the night units', { before: '3,150 kWh', after: '3,450 kWh', note: 'The first figure was the estimated read. Page 2 shows an actual read.' }],
     ['12 Feb 2029 02:14', 'System', null, 'import', 'Loaded Q1, Q2 and Q4 from the meter-read file', { doc: MRF }],
     ['13 Feb 2029 09:30', 'Tom Reid', 'C', 'value', 'Entered 2,140.6 MWh', { val: '2,140.6 MWh' }],
     ['13 Feb 2029 09:31', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
@@ -542,7 +542,7 @@
     { t: '12 Feb 2029 10:00', who: 'System', k: 'system', what: 'Weekly reminder sent to 6 contributors', detail: 'Every Monday until the requests are done' },
     { t: '12 Feb 2029 02:00', who: 'System', k: 'import', what: 'Imported the Facilities meter-read file (run R-2029-0212-01)', detail: '4,826 records; totals reconcile to the file', dr: 'E1-5', doc: MRF },
     { t: '9 Jan 2029 11:30', who: 'Sarah Collins', k: 'change', what: 'Approved Scope 2 market-based method M-02 v3', detail: 'Supplier-specific residual mix factors; FY2027 restated for comparability', dr: 'E1-6', before: 'FY2027: 655 t (v2)', after: 'FY2027: 602 t (v3)' },
-    { t: '3 Jan 2029 09:40', who: 'Sarah Collins', k: 'system', what: 'Confirmed which regulations apply', detail: 'AI proposed 5; all confirmed' },
+    { t: '3 Jan 2029 09:40', who: 'Sarah Collins', k: 'system', what: 'Confirmed which regulations apply', detail: 'Applicability rules proposed 5; all confirmed' },
     { t: '4 Nov 2028 10:00', who: 'Sarah Collins', k: 'system', what: 'Set the materiality threshold', detail: 'Agreed by the sustainability committee' }
   ];
 
@@ -825,7 +825,7 @@
   var TR_DOCS = ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'REGO_Certificate_2028_LondonHQ.pdf', 'People_policy_Board_pack_2028.pptx', 'Whistleblowing_register_2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'];
   var LIN = {
     'E1-5_01': { val: '3,327.7 MWh', calc: ['Sum of 5 entities', '2,140.6 + 412.8 + 401.9 + 118.4 + 254.0 = 3,327.7 MWh'],
-      src: [['UK Broking · 2,140.6 MWh', 'Meter-read file and the Q3 invoice read by AI'], ['Underwriting · 412.8 MWh', 'Meter-read file'], ['Europe DAC · 401.9 MWh', 'Annual statement, entered by Niamh Byrne'], ['Iberia · 118.4 MWh', 'Invoices, entered by Marta López'], ['Benelux · 254.0 MWh', 'Meter statement, entered by Niamh Byrne']],
+      src: [['UK Broking · 2,140.6 MWh', 'Meter-read file and the Q3 invoice'], ['Underwriting · 412.8 MWh', 'Meter-read file'], ['Europe DAC · 401.9 MWh', 'Annual statement, entered by Niamh Byrne'], ['Iberia · 118.4 MWh', 'Invoices, entered by Marta López'], ['Benelux · 254.0 MWh', 'Meter statement, entered by Niamh Byrne']],
       docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'ESB_Networks_statement_2028.pdf', 'Iberdrola_Factura_Q4_2028.pdf', 'Eneco_Meter_Statement_Q4_2028.pdf'] },
     'E1-6_01': { val: '412 tCO2e', calc: ['Fuel × factor, by source', '1,563,000 kWh gas × 0.18296 = 286.0 t|47,000 l diesel × 2.51 = 118.0 t|3.8 kg R-410A × 2,088 = 7.9 t'],
       src: [['Gas meter reads, 18 sites', 'Meter-read file'], ['Fleet fuel cards', 'Statements; Iberia Q4 by proxy M-07'], ['Refrigerant service logs', 'Entered by Facilities']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Fuel_cards_Q3_2028_Iberia.pdf'], full: 's1' },

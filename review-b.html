@@ -260,7 +260,7 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
     c1: { rule: 'Variance', what: 'Year on year +62% (threshold ±25%)', level: 'Manchester office, and E1-6 Scope 1 for UK Broking', conf: 84 },
     c2: { rule: 'Variance', what: 'Year on year +34% (threshold ±25%)', level: 'Group travel, and E1-6 Scope 3 category 6', conf: 78 },
     c3: { rule: 'Units', what: 'Reported in m³, converted to kWh', level: 'Benelux gas, and E1-5 energy consumption', conf: 95 },
-    c4: { rule: 'Read confidence', what: 'AI read the invoice with 71% confidence (minimum 85%)', level: 'Birmingham electricity, and E1-5', conf: 71 }
+    c4: { rule: 'Evidence check (AI)', what: 'The invoice supports the value with 71% confidence (minimum 85%)', level: 'Birmingham electricity, and E1-5', conf: 71 }
   };
   var GRPS = [['ESRS 2', 'ESRS 2', 'General disclosures'], ['E', 'E', 'Environment'], ['S', 'S', 'Social'], ['G', 'G', 'Governance']];
   var grp = '';
@@ -681,7 +681,7 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
           var ents = by[o].map(function (g) { return ent(g.ent).short; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
           return '<tr><td>' + o + '</td><td>' + ents.join(', ') + '</td><td class="n">' + by[o].reduce(function (a, g) { return a + g.n; }, 0) + '</td></tr>';
         }).join('') + '</tbody></table></div>' +
-        '<div class="field"><label for="nt-msg">Message <span class="ai-tag">' + icon('spark', 'sm') + 'Drafted by AI · edit as you like</span></label><textarea class="input" id="nt-msg" rows="9">' + esc(msg) + '</textarea>' + (one ? '' : '<span class="why">' + icon('info', 'sm') + 'The parts in braces are filled in for each person.</span>') + '</div>' +
+        '<div class="field"><label for="nt-msg">Message</label><textarea class="input" id="nt-msg" rows="9">' + esc(msg) + '</textarea>' + (one ? '' : '<span class="why">' + icon('info', 'sm') + 'The parts in braces are filled in for each person.</span>') + '</div>' +
         '<div class="row" style="font-size:13px"><label class="switch"><input type="checkbox" checked id="nt-e"> Email</label><label class="switch"><input type="checkbox" checked id="nt-t"> Task in Circolis</label><label class="switch"><input type="checkbox" id="nt-w"> Weekly reminder until done</label></div>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="nt-send">' + icon('send', 'sm') + 'Send</button>', wide: true
     });
@@ -690,7 +690,7 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
     var gs = Store.get('gapState', {}), by = {};
     pending.forEach(function (g) { gs[g.id] = 'notified'; by[g.owner] = (by[g.owner] || 0) + g.n; });
     Store.set('gapState', gs);
-    Object.keys(by).forEach(function (o) { UI.log('Notifications', 'Notified ' + o + ' about ' + by[o] + ' missing datapoints', 'Email and task, due 28 Feb 2029. Message drafted by AI, sent by Sarah Collins'); mail(o, 'Request for evidence or a comment', by[o] + ' missing datapoints, due 28 Feb'); });
+    Object.keys(by).forEach(function (o) { UI.log('Notifications', 'Notified ' + o + ' about ' + by[o] + ' missing datapoints', 'Email and task, due 28 Feb 2029. Sent by Sarah Collins'); mail(o, 'Request for evidence or a comment', by[o] + ' missing datapoints, due 28 Feb'); });
     UI.closeLayer(); UI.rebuild(); render();
     UI.toast('Sent to ' + Object.keys(by).length + ' contributor' + (Object.keys(by).length > 1 ? 's' : '') + '.');
   }

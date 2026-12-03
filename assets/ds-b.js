@@ -324,7 +324,7 @@ window.DSB = (function () {
         (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep" data-tip="Reporting">' + I('layers') + '</button>' : '') +
         S.links.slice(1).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '" data-tip="' + x.label + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '</a>'; }).join('') +
         (S.settings.length ? '<button type="button" class="bx-i" data-bx="set" data-tip="Settings">' + COG + '</button>' : '') +
-        '</div><span class="bx-sp"></span><button type="button" class="bx-i ai" data-open-assistant data-tip="Ask Circolis AI">' + I('spark') + '</button><div class="bx-me"></div></nav>';
+        '</div><span class="bx-sp"></span><div class="bx-me"></div></nav>';
       bx.innerHTML = rail + '<div class="bx-panel"></div>';
       side.appendChild(bx);
       var me = $('.sb-user-wrap', side); if (me) $('.bx-me', bx).appendChild(me);

@@ -175,6 +175,7 @@ body.ds-b[data-page="notes"] .ai-grid strong { color: var(--b-ink); font-size: 1
 body.ds-b[data-page="notes"] .ai-grid span { font-size: 12.5px; line-height: 1.5; color: var(--b-sub); }
 body.ds-b[data-page="notes"] .ai-grid em { font-size: 11px; font-weight: 500; padding: 0 8px; line-height: 18px; margin-bottom: 2px; }
 body.ds-b[data-page="notes"] .ai-grid em.p { background: var(--b-green-soft); color: var(--b-green); }
+body.ds-b[data-page="notes"] .ai-grid em.r { background: transparent; color: var(--b-sub); box-shadow: inset 0 0 0 1px var(--b-bd); }
 body.ds-b[data-page="notes"] .ai-grid em.o { background: transparent; color: var(--b-violet); box-shadow: inset 0 0 0 1px var(--b-violet-line); }
 
 /* Questions: one panel, hairline rows */
@@ -258,19 +259,16 @@ body.ds-b[data-page="notes"] .faq details ul { padding-left: 40px; }
           <li>Approval workflow, segregation of duties, period lock, controlled changes</li>
           <li>Statement editor, template output, XBRL tag-ready data, management dashboards</li>
           <li>Audit log, trace both ways, auditor access, retention, go-live readiness</li>
-          <li>AI document reading, bulk file with AI mapping, and smaller AI helpers (added 25 Nov 2026)</li>
+          <li>The AI features in Howden’s one-pagers: suggestions and checks a person accepts (listed below)</li>
         </ul></div>
       <div class="card opt"><h3>Optional, shown in the prototype</h3>
         <ul>
           <li>Company self sign-up: dropped on 26 Nov. Circolis creates each workspace and invites the administrator.</li>
           <li>Marketplace sign-in hand-off (the plain link is in the pilot)</li>
-          <li>Applicability with AI explanation</li>
           <li>Frameworks library, country and industry matrices</li>
           <li>Rating the DMA in the app</li>
-          <li>AI report drafting and board summary</li>
-          <li>Ask Circolis AI assistant</li>
         </ul>
-        <p class="muted" style="font-size:12.5px">About <span class="k-opth"></span> h if all are added. Any of them can move into the pilot.</p></div>
+        <p class="muted" style="font-size:12.5px">Any of them can move into the pilot.</p></div>
       <div class="card later"><h3>Circolis requirements for a later stage</h3>
         <ul id="later-list"></ul>
         <a class="btn sm" href="circolis-scope.html" style="justify-self:start">See every line</a></div>
@@ -297,20 +295,17 @@ body.ds-b[data-page="notes"] .faq details ul { padding-left: 40px; }
 
   <!-- AI -->
   <section class="sec" aria-labelledby="h-ai">
-    <div class="sec-head"><h2 id="h-ai">Where AI helps</h2><p>Marked with a violet outline throughout. AI suggests and explains; a person always approves. Green tags are in the pilot (Howden’s one-pagers flag 10 requirements for AI); purple tags are optional.</p></div>
+    <div class="sec-head"><h2 id="h-ai">Where AI helps</h2><p>Only the AI features in Howden’s one-pagers. Marked with a violet outline. AI suggests; a person always approves, and every AI action is logged.</p></div>
     <div class="ai-grid">
-      <a href="calculations.html#t-rules"><em class="p">In the pilot</em><strong>Suggests a proxy when data is missing</strong><span>From the approved methodology; never applied without approval.</span></a>
-      <a href="review.html"><em class="p">In the pilot</em><strong>Spots unusual values and explains them</strong><span>Anomaly detection with a likely reason; a person accepts or sends back.</span></a>
-      <a href="review.html#t-quality"><em class="p">In the pilot</em><strong>Scores data quality</strong><span>Flags outliers and weak evidence by entity and site.</span></a>
-      <a href="scope.html"><em class="p">In the pilot</em><strong>Drafts requests to data owners</strong><span>Evidence and commentary requests during review.</span></a>
-      <a href="report.html"><em class="p">In the pilot</em><strong>Checks impact-report claims</strong><span>Against governed data and the Green Claims Code.</span></a>
-      <a href="audit.html"><em class="p">In the pilot</em><strong>Logs every AI action</strong><span>Model, prompt version and the person’s decision, ready for assurance.</span></a>
-      <a href="extract.html"><em class="p">In the pilot</em><strong>Reads invoices and statements</strong><span>Values, confidence and page reference for each one.</span></a>
-      <a href="report.html"><em class="o">Optional</em><strong>Drafts report text with citations</strong><span>Every figure links to its source; a person accepts each section.</span></a>
-      <a href="regulations.html"><em class="o">Optional</em><strong>Explains which rules apply</strong><span>From country, industry and size, with the rule in plain English.</span></a>
-      <a href="dma.html"><em class="o">Optional</em><strong>Suggests DMA ratings</strong><span>From the sector and profile; a person saves each rating.</span></a>
-      <a href="company.html"><em class="p">In the pilot</em><strong>Pre-fills the company profile</strong><span>From the annual report, with the page each value came from.</span></a>
-      <a href="dashboard.html" data-open-assistant><em class="o">Optional</em><strong>Ask Circolis AI, on every page</strong><span>Questions about gaps, figures and requirements, answered with sources.</span></a>
+      <a href="company.html"><em class="r">FR-005</em><strong>Suggests entity changes</strong><span>Parent for a new entity, possible duplicates, a draft note for the statement.</span></a>
+      <a href="calculations.html#t-rules"><em class="r">FR-009 · TR-007</em><strong>Suggests mappings and proxies</strong><span>Source field to datapoint, a proxy from the methodology register, a rule in plain language.</span></a>
+      <a href="calculations.html"><em class="r">FR-025</em><strong>Helps with re-baselining</strong><span>Estimates missing history and drafts the restatement note. Figures stay rule-based.</span></a>
+      <a href="review.html"><em class="r">FR-029</em><strong>Spots unusual values</strong><span>Advisory flags with a likely reason; the contributor or preparer edits it.</span></a>
+      <a href="review.html"><em class="r">FR-033 · FR-035</em><strong>Checks evidence and data quality</strong><span>Whether evidence supports the value; likely gaps and who should fill them.</span></a>
+      <a href="collect.html"><em class="r">FR-044</em><strong>Drafts S4 policy text</strong><span>From the uploaded policy document, with the source named.</span></a>
+      <a href="collect.html"><em class="r">FR-045</em><strong>Counts G1 cases</strong><span>Totals only, no personal data.</span></a>
+      <a href="sources.html"><em class="r">TR-016</em><strong>Watches the data feeds</strong><span>Volume drops and schema changes; suggests mappings when a source changes.</span></a>
+      <a href="dma.html"><em class="o">FR-002 · Phase 2</em><strong>Drafts the IRO-1 description</strong><span>Cites the IROs and scores; the approver accepts it.</span></a>
     </div>
   </section>
 
@@ -340,7 +335,6 @@ body.ds-b[data-page="notes"] .faq details ul { padding-left: 40px; }
       <details><summary>Is this the real product?</summary><p>No. It is a clickable prototype with invented data, built to agree the flow and screens before Gate 3. The real product is built in React and Ruby on Rails, with a Python AI service, as in Phase 1.</p></details>
       <details><summary>Why does it say Kestrel and not Howden?</summary><p>So that nobody mistakes dummy figures for Howden’s real ones. The company has the same shape as Howden. The name can be switched in one place if needed.</p></details>
       <details><summary>Does AI make decisions?</summary><p>No. AI suggests, drafts and explains. A named person accepts or rejects every suggestion, and every AI action is in the audit log.</p></details>
-      <details><summary>Where do the hours come from?</summary><ul><li>Each task starts from a traditional estimate, then AI-assisted coding reduces it: by 40% for screens and set-up, by 20% for rules, data, workflow and security. That gives the development hours.</li><li>On top of every task’s development hours: QA 15%, BA 2%, PM 5% and DevOps 2%. Requirements are already collected: the BA has spent two months with Circolis, and the Howden one-pagers hold user stories and acceptance criteria.</li></ul></details>
       <details><summary>Why is the pilot bigger than Howden’s requirements alone?</summary><p>Howden cannot go live without foundations that are written as Circolis platform requirements: workspace isolation, the design system, sign-in, the security baseline, retention and integration patterns. They are built once and reused by every later customer.</p></details>
       <details><summary>What happens to the Circolis requirements not in the pilot?</summary><p>They are listed by module on <a href="circolis-scope.html">Circolis scope: now and later</a>, with the reason each one waits. They are planned and quoted after go-live, or earlier if Circolis chooses.</p></details>
       <details><summary>Is the marketplace part of this?</summary><p>The marketplace stays a separate app for buyers and vendors. The header link opens it; passing the sign-in across with a secure token is optional. Marketplace and website changes have their own estimate.</p></details>
@@ -362,7 +356,7 @@ body.ds-b[data-page="notes"] .faq details ul { padding-left: 40px; }
 (function () {
   var H = window.HOWDEN_REQS || [], C = window.CIRCOLIS_REQS || [], E = window.ESTIMATE || {};
   var fm = function (x) { return Number(x || 0).toLocaleString('en-GB'); };
-  document.querySelectorAll('.k-opth').forEach(function (el) { el.textContent = fm(E.optAllIn); });
+
   document.querySelectorAll('.k-optn').forEach(function (el) { el.textContent = E.optCount; });
   document.querySelectorAll('.k-tasks').forEach(function (el) { el.textContent = E.tasks; });
   var n = function (s) { return C.filter(function (r) { return r[3] === s; }).length; };

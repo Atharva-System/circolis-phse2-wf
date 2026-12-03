@@ -278,7 +278,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     </div>
     <section class="card pad-0">
       <div class="card-h"><div class="t"><h2>By company</h2><p>Last 30 days</p></div><button class="btn sm" type="button" data-toast="Usage_by_company_2029-02-18.csv downloaded (prototype)." data-icon="download">Export</button></div>
-      <div class="tbl-wrap"><table class="tbl cn-tbl"><thead><tr><th>Company</th><th class="n">Seats</th><th class="n">Active</th><th class="n">Sign-ins</th><th class="n">Ask AI questions</th><th class="n">Evidence files</th><th>Last activity</th></tr></thead><tbody id="us-co"></tbody></table></div>
+      <div class="tbl-wrap"><table class="tbl cn-tbl"><thead><tr><th>Company</th><th class="n">Seats</th><th class="n">Active</th><th class="n">Sign-ins</th><th class="n">Datapoints submitted</th><th class="n">Evidence files</th><th>Last activity</th></tr></thead><tbody id="us-co"></tbody></table></div>
     </section>
   </section>
 
@@ -287,7 +287,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     <div class="page-head" style="margin:0"><div class="titles"><div class="eyebrow">Circolis platform · <span class="prop-tag" title="Our proposal: not in the One-Pagers v1.8">Proposal</span></div><h1>Insights</h1><p class="sub">From workflow events only: steps, returns and suggestions. Circolis does not read reported values here.</p></div></div>
     <div class="cn-two">
       <section class="card"><div class="card-h"><div class="t"><h2>Days spent in each step</h2><p>Median across companies</p></div></div><div class="cn-hbars" id="in-steps"></div></section>
-      <section class="card"><div class="card-h"><div class="t"><h2>AI suggestions</h2><p>1,240 suggested answers, last 90 days</p></div></div><div class="cn-tiles" id="in-ai"></div></section>
+      <section class="card"><div class="card-h"><div class="t"><h2>AI suggestions</h2><p>1,240 suggestions from the AI checks, last 90 days</p></div></div><div class="cn-tiles" id="in-ai"></div></section>
     </div>
     <section class="card pad-0">
       <div class="card-h"><div class="t"><h2>Datapoints sent back most often</h2><p>Where guidance or templates could help</p></div></div>
@@ -490,7 +490,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
   /* Usage (proposal, dummy figures) */
   var WEEKS = [['26 Nov', 9], ['3 Dec', 14], ['10 Dec', 18], ['17 Dec', 21], ['24 Dec', 8], ['31 Dec', 6], ['7 Jan', 22], ['14 Jan', 27], ['21 Jan', 31], ['28 Jan', 34], ['4 Feb', 36], ['11 Feb', 38]];
   function drawUsage() {
-    figs('us-figs', [['38', 'People active this week'], ['593', 'Sign-ins, 30 days'], ['293', 'Ask AI questions, 30 days'], ['21 min', 'Median session']]);
+    figs('us-figs', [['38', 'People active this week'], ['593', 'Sign-ins, 30 days'], ['1,180', 'Datapoints submitted, 30 days'], ['21 min', 'Median session']]);
     var max = 40;
     document.getElementById('us-week').innerHTML = '<div class="vb-plot">' + [40, 20, 0].map(function (g) { return '<span class="vb-g" style="--y:' + (g / max * 100) + '%"><em>' + g + '</em></span>'; }).join('') +
       WEEKS.map(function (w, i) { return '<span class="vb" style="--i:' + i + '" data-tip="Week of <strong>' + w[0] + '</strong> · ' + w[1] + ' people"><i style="--h:' + (w[1] / max * 100).toFixed(1) + '%"></i></span>'; }).join('') + '</div>' +
@@ -503,7 +503,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
   /* Insights (proposal, dummy figures) */
   function drawInsights() {
     hbars('in-steps', [['Set up the year', 6], ['Double materiality', 21], ['Disclosures and owners', 9], ['Data collection', 48], ['Report', 17]], ' days');
-    document.getElementById('in-ai').innerHTML = [['61%', 'Accepted as suggested'], ['27%', 'Edited, then accepted'], ['12%', 'Rejected']].map(function (t) { return '<div class="cn-tile"><strong>' + t[0] + '</strong><span>' + t[1] + '</span></div>'; }).join('') + '<p class="cn-note">Accepted answers carry their source documents as evidence.</p>';
+    document.getElementById('in-ai').innerHTML = [['61%', 'Accepted as suggested'], ['27%', 'Edited, then accepted'], ['12%', 'Rejected']].map(function (t) { return '<div class="cn-tile"><strong>' + t[0] + '</strong><span>' + t[1] + '</span></div>'; }).join('') + '<p class="cn-note">Every decision is in the audit log.</p>';
     var R = [['E1-6', 'Gross Scope 3 emissions, category 1', 14, 2], ['S1-6', 'Employees by contract type', 9, 2], ['E1-5', 'Energy consumption and mix', 7, 2], ['S1-16', 'Gender pay gap', 6, 1], ['G1-4', 'Confirmed incidents of corruption', 3, 1]];
     document.getElementById('in-ret').innerHTML = R.map(function (r, i) { return '<tr class="cn-row" style="--i:' + i + '"><td class="mono">' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="n mono">' + r[2] + '</td><td>' + r[3] + ' of 2</td></tr>'; }).join('');
   }

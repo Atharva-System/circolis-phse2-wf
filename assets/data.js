@@ -152,8 +152,8 @@ window.CIRCOLIS = (function () {
       ai: 'In-person client renewals returned in Q2 and Q3, and 3 long-haul trips to the Singapore office account for 22% of the increase.', trace: 's3c6' },
     { id: 'c3', dr: 'E1-5', title: 'Benelux gas was reported in cubic metres', ent: 'nl', owner: 'Niamh Byrne',
       ai: 'Converted 9,800 m³ to 103,608 kWh with the Dutch average calorific value (demo value). In line with 2027 (98,900 kWh).' },
-    { id: 'c4', dr: 'E1-5', title: 'Birmingham electricity invoice was read with 71% confidence', ent: 'ukb', owner: 'Tom Reid',
-      ai: 'AI read 10,300 kWh (day 6,850 + night 3,450). The night figure is faint on the scan, so a person should confirm it.', doc: 'extract.html' }
+    { id: 'c4', dr: 'E1-5', title: 'Birmingham electricity: the invoice may not support the value', ent: 'ukb', owner: 'Tom Reid',
+      ai: 'The entered 10,300 kWh matches the invoice for the day units (6,850 kWh). The night figure (3,450 kWh) is faint on the scan, so the evidence check is 71% sure. A person should confirm it.' }
   ];
   var TOTAL_DP = 386;
 
@@ -174,9 +174,9 @@ window.CIRCOLIS = (function () {
         { label: 'Calculation', title: 'London HQ electricity, market-based method v3 (approved 9 Jan 2029)',
           html: '<div class="formula">(1,284,000 kWh − 940,000 kWh REGO-backed) × 0.41280 kgCO₂e/kWh = 142.0 t</div><p class="muted">Residual-mix factor from the supplier fuel-mix disclosure (demo value). REGO-backed electricity counts as zero under the GHG Protocol Scope 2 market-based method.</p>' },
         { label: 'Source records', title: '4 quarterly invoices, London HQ (meter 12 3456 7890 123)',
-          rows: [['Q1 2028 · 352,000 kWh', 'Meter-read file, template upload'], ['Q2 2028 · 298,000 kWh', 'Meter-read file, template upload'], ['Q3 2028 · 284,000 kWh', 'AI extracted, approved', 1], ['Q4 2028 · 350,000 kWh', 'Meter-read file, template upload']] },
+          rows: [['Q1 2028 · 352,000 kWh', 'Meter-read file, template upload'], ['Q2 2028 · 298,000 kWh', 'Meter-read file, template upload'], ['Q3 2028 · 284,000 kWh', 'Invoice, entered and approved', 1], ['Q4 2028 · 350,000 kWh', 'Meter-read file, template upload']] },
         { label: 'Evidence', title: 'Source documents',
-          html: '<div class="list"><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>UKPower_Invoice_Q3_2028_LondonHQ.pdf</strong><p>Page 1, line “Electricity consumed”. Uploaded by Tom Reid, 12 Jan 2029.</p></div><a class="btn sm" href="extract.html#q3-invoice">Open</a></div><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>REGO_Certificate_2028_LondonHQ.pdf</strong><p>940,000 kWh renewable, certificate RG-2028-55183 (demo).</p></div><button class="btn sm" data-toast="Opens the certificate in the document viewer.">Open</button></div></div>' },
+          html: '<div class="list"><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>UKPower_Invoice_Q3_2028_LondonHQ.pdf</strong><p>Page 1, line “Electricity consumed”. Uploaded by Tom Reid, 12 Jan 2029.</p></div></div><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>REGO_Certificate_2028_LondonHQ.pdf</strong><p>940,000 kWh renewable, certificate RG-2028-55183 (demo).</p></div><button class="btn sm" data-toast="Opens the certificate in the document viewer.">Open</button></div></div>' },
         { label: 'Approvals', title: 'Maker, checker, approver',
           rows: [['Submitted · Tom Reid (Facilities)', '12 Jan 2029 10:42'], ['Reviewed · Aisha Khan (Sustainability)', '14 Jan 2029 16:05'], ['Approved · Sarah Collins', '16 Feb 2029 09:18']] }
       ]
@@ -189,7 +189,7 @@ window.CIRCOLIS = (function () {
         { label: 'Reported in', title: 'Sustainability statement › E1-6 table', rows: [['Row', 'Scope 2, location-based'], ['Change vs 2027', '−5.0% (1,301 → 1,236)']] },
         { label: 'Calculation', title: 'All electricity × grid factor',
           html: '<div class="formula">5,970,000 kWh × 0.20705 kgCO₂e/kWh = 1,236.1 t</div><p class="muted">UK grid average factor, DESNZ conversion factors (demo value). EU sites use their national grid factor in the full build.</p>' },
-        { label: 'Source records', title: '18 sites, 72 quarterly meter records', rows: [['Meter-read file, template upload', '64 records'], ['AI extracted from invoices', '8 records']] },
+        { label: 'Source records', title: '18 sites, 72 quarterly meter records', rows: [['Meter-read file, template upload', '64 records'], ['Invoices, entered by the owners', '8 records']] },
         { label: 'Approvals', title: 'Maker, checker, approver', rows: [['Approved · Sarah Collins', '16 Feb 2029 09:18']] }
       ]
     },

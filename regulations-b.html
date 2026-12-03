@@ -129,7 +129,6 @@
           <div data-reqs="FR-004,FR-021,FR-006,TR-005,TR-010"></div>
         </div>
         <div class="row">
-          <button class="btn ai" type="button" data-open-assistant="What does Article 40a require from us?" data-icon="spark">Explain Article 40a</button>
           <button class="btn" type="button" id="recheck" data-icon="refresh">Re-check applicability</button>
         </div>
       </div>
@@ -145,16 +144,16 @@
 
       <!-- Applies to you -->
       <section id="t-you" role="tabpanel" aria-labelledby="tb-you" class="stack">
-        <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-03">For the Circolis platform. Howden’s framework is fixed (Article 40a), so AI applicability is not needed for the pilot.</p>
+        <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-03">For the Circolis platform. Howden’s framework is fixed (Article 40a).</p>
         <section class="g4" aria-label="Summary">
           <div class="card"><div class="kpi"><span class="label">Regulations that apply</span><span class="v">5</span><span class="d">Must report or comply</span></div></div>
           <div class="card"><div class="kpi"><span class="label">Voluntary standards</span><span class="v">2</span><span class="d">Same datapoints, nothing extra to collect</span></div></div>
           <div class="card"><div class="kpi"><span class="label">Watch list</span><span class="v">2</span><span class="d">Regulations and standards not in scope yet</span></div></div>
           <div class="card"><div class="kpi"><span class="label">Regulations not required</span><span class="v">1</span><span class="d">Reason in the register</span></div></div>
         </section>
-        <div class="ai-panel detail">
-          <div class="ai-h" data-icon="spark">How this list was made</div>
-          <p style="font-size:13px">Applicability rules check each entity’s country, the group’s industry (insurance and broking), employees, turnover and EU presence against the <a href="#t-country" data-tab-go="t-country">country</a> and <a href="#t-industry" data-tab-go="t-industry">industry</a> matrices. AI explains each result in plain English. <strong>Sarah Collins confirmed the list on 3 Jan 2029.</strong> Rules decide; AI never changes your scope on its own.</p>
+        <div class="ai-panel rule detail">
+          <div class="ai-h" data-icon="info">How this list was made</div>
+          <p style="font-size:13px">Applicability rules check each entity’s country, the group’s industry (insurance and broking), employees, turnover and EU presence against the <a href="#t-country" data-tab-go="t-country">country</a> and <a href="#t-industry" data-tab-go="t-industry">industry</a> matrices. <strong>Sarah Collins confirmed the list on 3 Jan 2029.</strong> Rules decide; nothing changes your scope without approval.</p>
         </div>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Regulations and standards</h2><p>Open one to see why it applies.</p></div>
@@ -211,8 +210,8 @@
 
       <!-- Changes and versions -->
       <section id="t-chg" role="tabpanel" aria-labelledby="tb-chg" class="stack" hidden>
-        <div class="ai-panel" id="reg-update">
-          <div class="ai-h" data-icon="spark">Regulatory change detected · 6 Feb 2029 <span class="badge plain" style="margin-left:auto">Example</span></div>
+        <div class="ai-panel rule" id="reg-update">
+          <div class="ai-h" data-icon="info">Regulatory change detected · 6 Feb 2029 <span class="badge plain" style="margin-left:auto">Example</span></div>
           <p>The standard for non-EU groups was updated. Circolis compared the old and new text with your disclosure scope: <strong>3 of your 49 disclosures are affected</strong> (E1-6, S1-6, G1-4).</p>
           <div class="row"><button class="btn primary sm" type="button" id="impact-btn">See impact</button></div>
         </div>
@@ -283,7 +282,7 @@
     UI.openDrawer({
       eyebrow: 'Applicability', title: r.name, sub: r.what,
       body: '<div class="row">' + BADGE[r.st] + '<span class="muted">Next due: ' + r.due + '</span></div>' +
-        '<div class="ai-panel"><div class="ai-h">' + icon('spark', 'sm') + 'Why this applies to Kestrel</div><p>' + r.why + '</p><div class="ai-foot">Checked against: headquarters country, entity countries, industry, EU turnover, employees, public contracts. Confirmed by Sarah Collins, 3 Jan 2029.</div></div>' +
+        '<div class="ai-panel rule"><div class="ai-h">' + icon('info', 'sm') + 'Why this applies to Kestrel</div><p>' + r.why + '</p><div class="ai-foot">Checked against: headquarters country, entity countries, industry, EU turnover, employees, public contracts. Confirmed by Sarah Collins, 3 Jan 2029.</div></div>' +
         '<div class="stack tight"><h3>What it asks for</h3><div class="stack tight" style="font-size:13.5px">' + r.detail + '</div></div>',
       foot: '<a class="btn" href="scope.html">See linked disclosures</a><button class="btn primary" type="button" data-close>Done</button>'
     });
@@ -667,7 +666,7 @@
     if (cell) {
       var p = cell.getAttribute('data-cell').split('|');
       UI.openDrawer({ eyebrow: p[0] + ' · ' + LBL[p[2]], title: FWM[p[1]][1], sub: FWM[p[1]][2],
-        body: '<div class="ai-panel"><div class="ai-h">' + icon('spark', 'sm') + 'The rule in plain English</div><p>' + cellNote(p[0], p[1], p[2]) + '</p></div><div class="box"><div class="kv"><span>Jurisdiction</span><span>' + FWM[p[1]][3] + '</span></div><div class="kv"><span>Applies to</span><span>' + FWM[p[1]][4] + '</span></div><div class="kv"><span>Status in this matrix</span><span>' + LBL[p[2]] + '</span></div></div><p class="muted" style="font-size:12px">Illustrative content. Each rule is stored as data with its source and version, so a change needs no new release.</p>',
+        body: '<div class="ai-panel rule"><div class="ai-h">' + icon('info', 'sm') + 'The rule in plain English</div><p>' + cellNote(p[0], p[1], p[2]) + '</p></div><div class="box"><div class="kv"><span>Jurisdiction</span><span>' + FWM[p[1]][3] + '</span></div><div class="kv"><span>Applies to</span><span>' + FWM[p[1]][4] + '</span></div><div class="kv"><span>Status in this matrix</span><span>' + LBL[p[2]] + '</span></div></div><p class="muted" style="font-size:12px">Illustrative content. Each rule is stored as data with its source and version, so a change needs no new release.</p>',
         foot: '<button class="btn primary" type="button" data-close>Done</button>' });
       return;
     }
@@ -678,7 +677,7 @@
     if (e.target.closest('#recheck')) { UI.log('Organisation', 'Re-checked applicability', 'No change: 5 apply, 2 voluntary, 2 watch'); UI.toast('Applicability re-checked against 6 entities: no change.'); return; }
     if (e.target.closest('#impact-btn') || e.target.closest('#approve-ver')) {
       UI.openModal({
-        eyebrow: 'Catalogue version 2028.2', title: '3 disclosures affected', sub: 'Compared by Circolis AI. Nothing changes in your scope until you approve.', wide: true,
+        eyebrow: 'Catalogue version 2028.2', title: '3 disclosures affected', sub: 'Compared by Circolis. Nothing changes in your scope until you approve.', wide: true,
         body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Disclosure</th><th>What changed</th><th>Effect on you</th><th>Effort</th></tr></thead><tbody>' +
           '<tr><td><span class="code">E1-6</span></td><td>GHG intensity must also be shown per employee</td><td>New datapoint. Headcount already in Workday.</td><td><span class="badge ok">Low</span></td></tr>' +
           '<tr><td><span class="code">S1-6</span></td><td>Employees by contract type now by country</td><td>Workday export needs one more field.</td><td><span class="badge warn">Medium</span></td></tr>' +

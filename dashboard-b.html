@@ -797,7 +797,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="bd-ai-r">' + qs.map(function (a) { return '<button type="button" class="bd-q" data-ask="' + esc(a.q) + '">' + esc(a.q) + icon('arrow', 'sm') + '</button>'; }).join('') +
       '<button type="button" class="bd-askbox" data-open-assistant>' + icon('spark', 'sm') + '<span>Ask about your figures…</span></button></div></section>';
 
-    root.innerHTML = kpi + ai + prog + em + cal + work;
+    root.innerHTML = kpi + prog + em + cal + work;   // AI summary removed: not in the one-pagers
 
     /* Monthly chart tooltip */
     var mc = root.querySelector('.bd-month .mc'), tip = mc && mc.querySelector('.mtip'), MD = window.__bdMonths;

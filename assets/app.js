@@ -485,7 +485,6 @@
         '<div class="tenant"><strong>' + esc(D.TENANT.name) + '</strong><span>' + cycleFy() + ' · CSRD Article 40a</span><span class="tenant-proto">Prototype · dummy data</span></div>' +
         '<nav class="nav" aria-label="Main">' + nav + '</nav>' +
         '<div class="side-foot">' +
-          '<button class="side-ai" type="button" data-open-assistant>' + icon('spark') + '<span>Ask Circolis AI</span></button>' +
           '<div class="sb-roles">' + myRoles().map(function (r) { return roleChip(r.r, r.on, true); }).join('') + '</div>' +
           '<div class="sb-user-wrap"><button class="sb-user" type="button" data-usermenu aria-expanded="false" aria-haspopup="true">' + avatar(me()) + '<span class="grow"><strong>' + D.USER.name + '</strong><small>' + esc(D.USER.role) + '</small></span><span class="chev">▴</span></button>' +
           '<div class="sb-menu" hidden><button type="button" data-switch-person>Switch person (demo)</button><button type="button" data-guide-on>Show who acts here</button><a href="workflow.html">Who does what</a><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
@@ -500,7 +499,6 @@
         '<span class="top-gap"></span>' +
         '<label class="switch details-switch" title="Show explanations and requirement codes"><input type="checkbox" id="details-toggle"' + (Store.get('showDetails', false) ? ' checked' : '') + '> Details</label>' +
         '<a class="icon-btn mkt-link" href="' + D.MARKETPLACE.url + '" target="_blank" rel="noopener" data-marketplace title="Open the Circolis Marketplace in a new tab" aria-label="Open the Circolis Marketplace">' + icon('cart') + '</a>' +
-        '<button class="btn ai sm" type="button" data-open-assistant data-ai-instant>' + icon('spark', 'sm') + '<span>Ask AI</span></button>' +
         '<button class="icon-btn" type="button" data-notifications aria-label="Notifications">' + icon('bell') + (inbox().filter(function (m) { return m.unread; }).length ? '<span class="dot-n">' + inbox().filter(function (m) { return m.unread; }).length + '</span>' : '<span class="dot"></span>') + '</button>' +
         '<button class="as-chip" type="button" data-switch-person title="Signed in as ' + esc(D.USER.name) + '. Switch person (demo)">' + avatar(me(), 'sm') + '<span class="as-roles">' + myRoles().map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></button>';
     }
@@ -589,14 +587,14 @@
       eyebrow: 'Trace to source · ' + t.dr + ' · ' + t.period,
       title: t.title,
       sub: '<span class="strong num" style="font-size:20px">' + t.value + '</span> ' + t.unit + ' · ' + t.status,
-      body: '<div class="ai-panel" style="padding:12px 14px"><div class="ai-h">' + icon('spark', 'sm') + 'In one line</div><p style="font-size:13px">' + traceSummary(id) + '</p></div><ol class="trace">' + steps + '</ol>',
+      body: '<div class="ai-panel rule" style="padding:12px 14px"><div class="ai-h">' + icon('info', 'sm') + 'In one line</div><p style="font-size:13px">' + traceSummary(id) + '</p></div><ol class="trace">' + steps + '</ol>',
       foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Open audit trail</a><button class="btn primary" type="button" data-toast="Added to the assurance evidence pack." data-close>' + icon('download', 'sm') + 'Add to assurance pack</button>',
       wide: true
     });
   }
   function traceSummary(id) {
     return {
-      s2m: '418 t is the sum of 5 entities. The largest single input, London HQ (142 t), comes from 4 invoices; the Q3 invoice was read by AI and confirmed by Tom Reid.',
+      s2m: '418 t is the sum of 5 entities. The largest single input, London HQ (142 t), comes from 4 invoices; the Q3 invoice was entered by Tom Reid and approved by Aisha Khan.',
       s2l: 'All 5,970 MWh of electricity across 18 sites multiplied by the grid factor.',
       s1: 'Mostly office heating: gas is 69% of Scope 1. One validation flag (Manchester) was reviewed and accepted.',
       s3c6: 'Built from 2,311 trips in the travel booking feed. The +34% rise was explained and accepted at review.',

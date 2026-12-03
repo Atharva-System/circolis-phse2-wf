@@ -1172,3 +1172,9 @@ body.b-live .b-wait { grid-template-columns: auto minmax(0, 1fr); border-style: 
 .pl-sub button { background: none; border: 0; padding: 0; font: inherit; color: var(--b-text); cursor: pointer; text-decoration: underline; text-decoration-color: var(--b-bd); text-underline-offset: 3px; }
 .pl-sub button:hover { text-decoration-color: currentColor; }
 .pl-sub span { margin-left: 8px; font: 400 11px var(--b-mono); color: var(--b-faint); }
+
+/* 3 Dec 2026: rule-based explanations use a neutral panel; violet is kept for the AI features in the one-pagers */
+body.ds-b .ai-panel.rule { border-color: var(--b-bd); border-left: 3px solid var(--b-line, var(--b-bd)); }
+body.ds-b .ai-panel.rule .ai-h, body.ds-b .ai-panel.rule .ai-h .ic { color: var(--b-ink); }
+/* The AI assistant is not in the specs: hide any leftover entry point */
+body.ds-b [data-open-assistant], body.ds-b .bd-ai { display: none !important; }
