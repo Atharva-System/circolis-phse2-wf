@@ -600,13 +600,13 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
   /* =================== 4 Export =================== */
   var OUTS = [
     { k: 'stmt', name: 'Sustainability statement', fmt: 'Word (.docx), in your style', ic: 'file', ext: 'docx' },
-    { k: 'xbrl', opt: 1, name: 'XBRL tag-ready data', fmt: 'ESRS taxonomy, for the filing tool', ic: 'grid', ext: 'xml' },
+    { k: 'xbrl', name: 'XBRL tag-ready data', fmt: 'ESRS taxonomy, for the filing tool', ic: 'grid', ext: 'xml' },
     { k: 'index', name: 'ESRS content index', fmt: 'Word (.docx)', ic: 'list', ext: 'docx' },
     { k: 'tables', name: 'Data tables', fmt: 'Word (.docx), with prior year', ic: 'db', ext: 'docx' }
   ];
   var outTab = 'files';
   function renderExport() {
-    var tabs = [['files', 'Files'], ['tags', 'XBRL tagging <span class="opt-badge">Optional · after pilot</span>'], ['claims', 'Impact claims']];
+    var tabs = [['files', 'Files'], ['tags', 'XBRL tagging'], ['claims', 'Impact claims']];
     paneEl.innerHTML = '<div class="row between"><div class="seg-t" role="group">' + tabs.map(function (t) { return '<button type="button" data-out-tab="' + t[0] + '" aria-pressed="' + (outTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div></div><div id="out-body"></div>';
     var el = document.getElementById('out-body');
     if (outTab === 'tags') { el.innerHTML = '<section class="card pad-0" id="tagging"></section>'; renderTags(); return; }
@@ -619,7 +619,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     }
     var recent = Store.get('exRecent', []);
     el.innerHTML = '<div class="out-deck">' + OUTS.map(function (o, i) {
-      return '<section class="card out rise" style="--i:' + i + '"><span class="ic-box info">' + icon(o.ic) + '</span><div><strong>' + o.name + (o.opt ? ' <span class="opt-badge">Optional · after pilot</span>' : '') + '</strong><small>' + o.fmt + '</small></div>' +
+      return '<section class="card out rise" style="--i:' + i + '"><span class="ic-box info">' + icon(o.ic) + '</span><div><strong>' + o.name + '</strong><small>' + o.fmt + '</small></div>' +
         '<button class="btn sm primary" type="button" data-out="' + o.k + '" data-can="export" data-can-mode="disable">' + icon('download', 'sm') + 'Export</button></section>';
     }).join('') + '</div>' +
       (recent.length ? '<section class="card"><div class="label">Recent exports</div><ul class="hist-l">' + recent.map(function (r) { return '<li><strong>' + esc(r.f) + '</strong><span class="m">' + esc(r.who) + ' · ' + esc(r.at) + ' · ' + esc(r.tpl) + '</span></li>'; }).join('') + '</ul></section>' : '');
@@ -663,7 +663,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
   function tagsValid() { return TAGS.every(function (t) { return t.alt.indexOf(curEl(t)) >= 0; }); }
   function renderTags() {
     var el = document.getElementById('tagging'), st = tagState(), canProp = UI.can('report.prepare') && !RF.frozen(), canOk = RF.isFinal() && !RF.frozen();
-    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>XBRL tagging <span class="opt-badge">Optional · after pilot</span></h2><p>Tag-ready output; final tagging happens in the filing tool. ' + TAXO + ' · sample shown.</p></div>' +
+    el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>XBRL tagging</h2><p>Tag-ready output; final tagging happens in the filing tool. ' + TAXO + ' · sample shown.</p></div>' +
       '<div class="row"><button class="btn" type="button" id="tag-hist">' + icon('history', 'sm') + 'History</button><button class="btn" type="button" id="tag-val">' + icon('check', 'sm') + 'Validate</button></div></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Value</th><th>Taxonomy element</th><th>Decision</th><th></th></tr></thead><tbody>' +
         TAGS.map(function (t) {
