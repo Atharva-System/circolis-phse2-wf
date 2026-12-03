@@ -402,6 +402,7 @@ window.DMA = (function () {
     if (!cand.length) { out.errors.push({ row: '', col: 'Sheet', msg: 'No sheet with the DMA columns (SUBTOPIC CODE, IRO DESCRIPTION). Use the Circolis template or the DMA workbook.' }); out.checks.push(['Reading the file', false, 'DMA columns not found']); return out; }
     var c = cand[0], rows = c.sh.rows, C = c.col, at = function (row, name) { var i = name === 'l' || name === 'y' ? C[name] : C[name]; return i == null ? '' : row[i]; };
     out.sheet = c.sh.name;
+    var CR = (o.scales || DEFAULTS.scales).crit, LK = (o.scales || DEFAULTS.scales).lk;
     var noSt = [], seq = {}, seen = {}, diffs = 0, netted = 0, matchedByName = 0;
     var E = function (r, col, msg) { out.errors.push({ row: r, col: col, msg: msg }); }, W = function (r, col, msg) { out.warns.push({ row: r, col: col, msg: msg }); };
     for (var k = c.h + 1; k < rows.length; k++) {
@@ -431,15 +432,15 @@ window.DMA = (function () {
         i.pn = /^pos/i.test(pns) ? '+' : /^neg/i.test(pns) ? '-' : ''; i.ap = /^act/i.test(aps) ? 'A' : /^pot/i.test(aps) ? 'P' : '';
         if (!i.pn) E(rn, 'Positive/negative', 'Missing for an impact.');
         if (!i.ap) E(rn, 'Actual/potential', 'Missing for an impact.');
-        i.sc = rng('SCALE', 'Scale', 0, 5, true); i.sp = rng('SCOPE', 'Scope', 0, 5, true);
-        if (i.pn === '-') i.rm = rng('REMEDIABILITY', 'Remediability', 0, 5, true);
+        i.sc = rng('SCALE', 'Scale', CR[0], CR[1], true); i.sp = rng('SCOPE', 'Scope', CR[0], CR[1], true);
+        if (i.pn === '-') i.rm = rng('REMEDIABILITY', 'Remediability', CR[0], CR[1], true);
         else if (num(at(row, 'REMEDIABILITY')) !== null) W(rn, 'Remediability', 'Ignored: remediability counts for negative impacts only.');
-        if (i.ap === 'P') i.lk = rng('l', 'Likelihood', 1, 5, true);
+        if (i.ap === 'P') i.lk = rng('l', 'Likelihood', LK[0], LK[1], true);
         else if (i.ap === 'A' && num(at(row, 'l')) !== null && num(at(row, 'l')) !== 5) W(rn, 'Likelihood', 'Actual impacts score 5; ' + at(row, 'l') + ' replaced by 5.');
         if (num(at(row, 'MAGNITUDE')) !== null || num(at(row, 'RISK/OPPORTUNITY SCORE')) !== null) { netted++; W(rn, 'Magnitude', 'An impact row also carries a risk or opportunity score. Put each on its own row; the financial part is ignored.'); }
         var stI = num(at(row, 'STAKEHOLDER IMPACT SCORE')); if (stI !== null) { if (isNaN(stI) || stI < 0 || stI > 5) E(rn, 'Stakeholder impact score', 'Outside 0 to 5.'); else i.st = stI; }
       } else {
-        i.mag = rng('MAGNITUDE', 'Magnitude', 0, 5, true); i.lk = rng('y', 'Likelihood', 1, 5, true);
+        i.mag = rng('MAGNITUDE', 'Magnitude', CR[0], CR[1], true); i.lk = rng('y', 'Likelihood', LK[0], LK[1], true);
         if (num(at(row, 'SCALE')) !== null || num(at(row, 'IMPACT SCORE')) !== null) { netted++; W(rn, 'Scale', 'A ' + (t === 'R' ? 'risk' : 'opportunity') + ' row also carries impact scores. Put each on its own row; the impact part is ignored.'); }
         var stF = num(at(row, 'STAKEHOLDER RISK/OPPORTUNITY SCORE')); if (stF !== null) { if (isNaN(stF) || stF < 0 || stF > 5) E(rn, 'Stakeholder risk/opportunity score', 'Outside 0 to 5.'); else i.st = stF; }
       }
@@ -464,8 +465,8 @@ window.DMA = (function () {
       ['Reading the file', true, 'Sheet “' + out.sheet + '”: ' + out.rows + ' IRO rows in ' + Object.keys(subsN).length + ' subtopics'],
       ['Subtopic codes match the ESRS list', !cnt(/^Subtopic/), cnt(/^Subtopic/) ? cnt(/^Subtopic/) + ' not recognised' : matchedByName ? 'All matched; ' + matchedByName + ' by name' : 'All matched'],
       ['Type, description, time horizon and value chain on every row', !cnt(/^(IRO|IRO description|Time horizon|Value chain stage|Positive\/negative|Actual\/potential)$/), probs(cnt(/^(IRO|IRO description|Time horizon|Value chain stage|Positive\/negative|Actual\/potential)$/))],
-      ['Scores complete and in range (0–5; likelihood 1–5)', !cnt(/^(Scale|Scope|Remediability|Likelihood|Magnitude|Stakeholder)/), probs(cnt(/^(Scale|Scope|Remediability|Likelihood|Magnitude|Stakeholder)/))],
-      ['Recalculated with ' + (o.mode === 'avg' ? 'average(a, b, c) × l' : '(a + b + c) × l') + ' and x × y', true, diffs ? diffs + ' scores in the file differ; Circolis values used' : 'Every score in the file matches'],
+      ['Scores complete and in range (' + CR[0] + '–' + CR[1] + '; likelihood ' + LK[0] + '–' + LK[1] + ')', !cnt(/^(Scale|Scope|Remediability|Likelihood|Magnitude|Stakeholder)/), probs(cnt(/^(Scale|Scope|Remediability|Likelihood|Magnitude|Stakeholder)/))],
+      ['Recalculated with ' + fxOf(o)[0] + ' and ' + fxOf(o)[1], true, diffs ? diffs + ' scores in the file differ; Circolis values used' : 'Every score in the file matches'],
       ['One dimension per row (no netting of impacts against risks)', !netted, netted ? netted + ' rows carry both' : 'Impacts, risks and opportunities on separate rows'],
       ['Topics assessed', true, none.length ? none.join(', ') + ' without IROs: each needs a rationale before submitting' : 'All ten topics have IROs'],
       ['Climate change (E1)', e1, e1 ? 'Material' : 'Not material: ESRS expects a detailed explanation']
@@ -474,6 +475,67 @@ window.DMA = (function () {
     out.checks.splice(4, 0, ['No duplicate IROs', !dup, dup === 1 ? '1 duplicate' : dup ? dup + ' duplicates' : 'None']);
     return out;
   }
+  function fxOf(o) { return o && o.mode === 'avg' ? ['average(a, b, c) × l', 'x × y'] : ['(a + b + c) × l', 'x × y']; }
+  var TPL_COLS = ['ESG', 'TOPIC CODE', 'TOPIC', 'SUBTOPIC CODE', 'SUBTOPIC', 'IRO', 'IRO DESCRIPTION', 'TIME HORIZON', 'VALUE CHAIN STAGE', 'POSITIVE/NEGATIVE', 'ACTUAL/POTENTIAL',
+    'SCALE', 'SCOPE', 'REMEDIABILITY', 'LIKELIHOOD', 'IMPACT SCORE', 'MAGNITUDE', 'LIKELIHOOD', 'RISK/OPPORTUNITY SCORE',
+    'STAKEHOLDER IMPACT SCORE', 'STAKEHOLDER RISK/OPPORTUNITY SCORE', 'EVIDENCE FILE NAME', 'RATIONALE', 'IRO ID'];
+  function tplNotes(o) {
+    var sc = (o.scales || DEFAULTS.scales), c = sc.crit[0] + ' to ' + sc.crit[1], l = sc.lk[0] + ' to ' + sc.lk[1];
+    return ['Notes', '', '', 'ESRS code', '', 'Impact, Risk or Opportunity', 'One impact, risk or opportunity per row', 'Short-term, Medium-term or Long-term', 'Upstream, Own operations or Downstream', 'Impacts only', 'Impacts only',
+      'a: ' + c, 'b: ' + c, 'c: ' + c + ', negative impacts only', 'l: ' + l + '; actual impacts count ' + sc.lk[1], fxOf(o)[0], 'x: ' + c, 'y: ' + l, fxOf(o)[1],
+      'Average of the stakeholder groups, 0 to 5', 'Average of the stakeholder groups, 0 to 5', 'Name of the file that backs the company score', 'Fact and source · value chain and horizon · score against the threshold', 'Optional; Circolis numbers rows when empty'];
+  }
+  function tplFormulas(o, r) {
+    var lk = 'IF($K' + r + '="Actual",' + (o.scales || DEFAULTS.scales).lk[1] + ',$O' + r + ')';
+    var sev = o.mode === 'avg' ? 'IF($J' + r + '="Negative",($L' + r + '+$M' + r + '+$N' + r + ')/3,($L' + r + '+$M' + r + ')/2)' : '($L' + r + '+$M' + r + '+IF($J' + r + '="Negative",$N' + r + ',0))';
+    return { imp: 'IF($F' + r + '="Impact",' + sev + '*' + lk + ',"")', ro: 'IF(OR($F' + r + '="Risk",$F' + r + '="Opportunity"),$Q' + r + '*$R' + r + ',"")' };
+  }
+  function tplSheet(o, title, rows, extra) {
+    var out = [[title], TPL_COLS.slice(), tplNotes(o)], last = 3 + rows.length + (extra || 0), sc = (o.scales || DEFAULTS.scales);
+    for (var r = 4; r <= last; r++) { var row = (rows[r - 4] || []).slice(); while (row.length < TPL_COLS.length) row.push(''); var fx = tplFormulas(o, r); row[15] = { f: fx.imp }; row[18] = { f: fx.ro }; out.push(row); }
+    var rg = function (c) { return c + '4:' + c + last; }, crit = 'Whole number from ' + sc.crit[0] + ' to ' + sc.crit[1] + '.', lk = 'Likelihood is a level from ' + sc.lk[0] + ' to ' + sc.lk[1] + '. Actual impacts count ' + sc.lk[1] + '.';
+    return { rows: out, freeze: 3, title: [1], head: [2], note: [3], calc: [16, 19], wrap: [7, 23],
+      widths: [13, 8, 22, 10, 26, 13, 60, 13, 17, 11, 11, 8, 8, 10, 10, 10, 10, 10, 12, 12, 14, 30, 60, 10],
+      validations: [{ sqref: rg('F'), list: ['Impact', 'Risk', 'Opportunity'] }, { sqref: rg('H'), list: ['Short-term', 'Medium-term', 'Long-term'] }, { sqref: rg('I'), list: ['Upstream', 'Own operations', 'Downstream'] },
+        { sqref: rg('J'), list: ['Positive', 'Negative'] }, { sqref: rg('K'), list: ['Actual', 'Potential'] },
+        { sqref: rg('L') + ' ' + rg('M') + ' ' + rg('N') + ' ' + rg('Q'), type: 'whole', min: sc.crit[0], max: sc.crit[1], msg: crit },
+        { sqref: rg('O') + ' ' + rg('R'), type: 'whole', min: sc.lk[0], max: sc.lk[1], msg: lk },
+        { sqref: rg('T') + ' ' + rg('U'), type: 'decimal', min: 0, max: 5, msg: 'Number from 0 to 5.' }] };
+  }
+  function tplReadMe(o, info) {
+    var sc = (o.scales || DEFAULTS.scales), m = maxes(o), t = thrOf;
+    var rows = [['Circolis DMA template' + (info && info.year ? ', reporting year ' + info.year : ''), ''],
+      ['What it is', 'One row per impact, risk or opportunity (IRO). Circolis reads the sheet, recalculates every score and checks the rows before anything is saved.'],
+      ['Built from', info && info.subs != null ? info.subs + ' applicable subtopics and the scoring set in Prepare' + (info.at ? ' on ' + info.at : '') + '. Download it again if the settings change.' : 'The default settings.'],
+      ['Impact score', fxOf(o)[0] + '. a = scale, b = scope, c = remediability (negative impacts only' + (o.mode === 'avg' ? '' : '; 0 for positive impacts') + '), l = likelihood (actual impacts count ' + sc.lk[1] + ').'],
+      ['Risk or opportunity score', fxOf(o)[1] + '. x = magnitude of the financial effect, y = likelihood.'],
+      ['Highest scores', 'Positive impact ' + m.pos + ', negative impact ' + m.neg + ', risk or opportunity ' + m.ro + '.'],
+      ['Thresholds', 'Positive impact ' + o.thrPos + ', negative impact ' + o.thrNeg + ', risk or opportunity ' + o.thrRO + '. A score at or above its threshold is material.'],
+      ['Scales', 'Scale, scope, remediability and magnitude: ' + sc.crit[0] + ' to ' + sc.crit[1] + '. Likelihood: levels ' + sc.lk[0] + ' to ' + sc.lk[1] + ' (see below).'],
+      ['Gross basis', 'Score each IRO before mitigation and remediation actions. You confirm this when importing.'],
+      ['One dimension per row', 'Put an impact and the risk or opportunity it causes on separate rows. Do not net a positive against a negative.'],
+      ['Value chain and horizon', 'Every row needs a time horizon and a value chain stage.'],
+      ['Stakeholder scores', o.stake === false ? 'Not used in this assessment (company scores only).' : 'Average of the stakeholder groups, 0 to 5. Circolis weights them against the company score as set in Prepare.'],
+      ['Evidence file name', 'The name of the file that backs the company score. Upload the files in Circolis; they are matched to the rows by this name.'],
+      ['Rationale', 'Why this score: the fact and its source, the value chain stage and time horizon, and how the score compares with the threshold. Feeds ESRS 2 IRO-1.'],
+      ['Topics without IROs', 'Add a row with the topic code and a RATIONALE only, to explain why the topic is not material.'],
+      ['IRO ID', 'Optional. Circolis numbers the rows (E1.1-01, E1.1-02 ...) when it is empty.'],
+      ['', ''], ['Scoring levels', '']];
+    var h = rows.length + 1; rows.push(['Criterion', 'Level', 'Name', 'Meaning']);
+    ['sc', 'sp', 'rm', 'lk', 'mag'].forEach(function (k) { var g = GUIDE[k]; if (g) g.levels.forEach(function (l, n) { rows.push([g.name, n + 1, l[0], l[1]]); }); });
+    return { rows: rows, title: [1], head: [h], widths: [26, 100, 26, 80], wrap: [2, 4] };
+  }
+  /* The blank template for the assessment in view: applicable subtopics only, its formula and scales */
+  function templateBook(o, info) {
+    o = opts(o);
+    var esg = function (c) { return c.charAt(0) === 'E' ? 'Environment' : c.charAt(0) === 'S' ? 'Social' : 'Governance'; };
+    var subs = SUBS.filter(function (x) { return !isExcluded(x.code, o); });
+    var rows = subs.map(function (x) { return [esg(x.code), x.topic, topic(x.topic).name, x.code, x.name]; });
+    var rm = tplReadMe(o, Object.assign({ subs: subs.length }, info || {})); rm.name = 'Read me';
+    var st = tplSheet(o, 'DMA Structure: one row per IRO. Add rows under each subtopic as needed.', rows, 200); st.name = 'DMA Structure';
+    return { sheets: [rm, st] };
+  }
+
   /* Uploaded IROs replace the built-in example for the year in view (kept in the Store until a new upload) */
   function useIros(list) { IROS.splice.apply(IROS, [0, IROS.length].concat(list && list.length ? list : BUILTIN)); }
   function upload() { return get('Upload', null); }
@@ -504,7 +566,7 @@ window.DMA = (function () {
   return {
     TOPICS: TOPICS, SUBS: SUBS, GROUPS: GROUPS, MORE_GROUPS: MORE_GROUPS, IROS: IROS, RATIONALE: RATIONALE, CARRIED_RATIONALE: CARRIED_RATIONALE,
     GUIDE: GUIDE, HORIZONS: HORIZONS, HORIZON_DEF: HORIZON_DEF, STAGES: STAGES, DEFAULTS: DEFAULTS,
-    topic: topic, sub: sub, typeLabel: typeLabel, companyScore: companyScore, formula: formula, likelihood: likelihood, thrOf: thrOf, kindOf: kindOf, MAXES: MAXES, maxes: maxes, scaleThr: scaleThr, parseBook: parseBook, useIros: useIros, applyUpload: applyUpload, upload: upload, BUILTIN: BUILTIN, score: score, groupScores: groupScores, activeGroups: activeGroups, level: level, LEVELS: LEVELS, MEDIUM_BAND: MEDIUM_BAND,
+    topic: topic, sub: sub, typeLabel: typeLabel, companyScore: companyScore, formula: formula, likelihood: likelihood, thrOf: thrOf, kindOf: kindOf, MAXES: MAXES, maxes: maxes, scaleThr: scaleThr, parseBook: parseBook, templateBook: templateBook, TPL_COLS: TPL_COLS, tplNotes: tplNotes, fxOf: fxOf, useIros: useIros, applyUpload: applyUpload, upload: upload, BUILTIN: BUILTIN, score: score, groupScores: groupScores, activeGroups: activeGroups, level: level, LEVELS: LEVELS, MEDIUM_BAND: MEDIUM_BAND,
     subtopics: subtopics, topics: topics, isExcluded: isExcluded, applicableIros: applicableIros, SUB_DRS: SUB_DRS, drsFor: drsFor, unlocked: unlocked, PREV: PREV, copiedTo: copiedTo, fileMeta: fileMeta, compare: compare, materialTopics: materialTopics, counts: counts, current: current, status: status, rationaleFor: rationaleFor, r1: r1
   };
 })();

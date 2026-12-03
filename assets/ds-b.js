@@ -474,7 +474,7 @@ window.DSB = (function () {
       /* 4 Dec 2026: the DMA in its own stages (Prepare, Assess, Review results, Approval), one demo step each */
       { k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: scale, thresholds and weighting', href: 'dma-b.html#prepare',
         done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false) || ['load', 'review'].indexOf(S.get('dmaPhase', '')) >= 0); },
-        run: function () { S.set('dmaSettings', Object.assign({}, S.get('dmaSettings', {}) || {}, { stakeSet: true, stake: true, calib: 30 })); S.set('dmaPhase', 'load'); } },
+        run: function () { S.set('dmaSettings', Object.assign({}, S.get('dmaSettings', {}) || {}, { stakeSet: true, stake: true, calib: 30, thrOk: { by: 'Sarah Collins', at: (window.CIRCOLIS && CIRCOLIS.TENANT && CIRCOLIS.TENANT.today) || '', v: [35, 50, 15] } })); S.set('dmaPhase', 'load'); } },
       { k: 'dmaAssess', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Assess: upload the DMA file with evidence and rationale', href: 'dma-b.html#assess',
         done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false)); },
         run: function () {

@@ -4,12 +4,7 @@ global.window = global;
 eval(fs.readFileSync('d:/Projects/Circolis/prototype/assets/dma-data.js', 'utf8'));
 const TOP = {}; DMA.TOPICS.forEach(t => TOP[t.code] = t);
 const esg = c => c[0] === 'E' ? 'Environment' : c[0] === 'S' ? 'Social' : 'Governance';
-const H = ['ESG', 'TOPIC CODE', 'TOPIC', 'SUBTOPIC CODE', 'SUBTOPIC', 'IRO', 'IRO DESCRIPTION', 'TIME HORIZON', 'VALUE CHAIN STAGE', 'POSITIVE/NEGATIVE', 'ACTUAL/POTENTIAL',
-  'SCALE', 'SCOPE', 'REMEDIABILITY', 'LIKELIHOOD', 'IMPACT SCORE', 'MAGNITUDE', 'LIKELIHOOD', 'RISK/OPPORTUNITY SCORE',
-  'STAKEHOLDER IMPACT SCORE', 'STAKEHOLDER RISK/OPPORTUNITY SCORE', 'EVIDENCE FILE NAME', 'RATIONALE', 'IRO ID'];
-const NOTES = ['Notes', '', '', 'ESRS code', '', 'Impact, Risk or Opportunity', 'One impact, risk or opportunity per row', 'Short-term, Medium-term or Long-term', 'Upstream, Own operations or Downstream', 'Impacts only', 'Impacts only',
-  'a: 0 to 5', 'b: 0 to 5', 'c: 0 to 5, negative impacts only', 'l: 1 to 5; actual impacts count 5', '(a + b + c) × l', 'x: 0 to 5', 'y: 1 to 5', 'x × y',
-  'Average of the stakeholder groups, 0 to 5', 'Average of the stakeholder groups, 0 to 5', 'Name of the file that backs the company score', 'Fact and source · value chain and horizon · score against the threshold', 'Optional; Circolis numbers rows when empty'];
+const H = DMA.TPL_COLS, NOTES = DMA.tplNotes(DMA.DEFAULTS);   // one definition, shared with the template built in the browser
 const row = i => {
   const s = DMA.sub(i.sub), imp = i.t === 'I';
   return [esg(i.sub), s.topic, TOP[s.topic].name, i.sub, s.name, imp ? 'Impact' : i.t === 'R' ? 'Risk' : 'Opportunity', i.d, i.h, i.vc,
