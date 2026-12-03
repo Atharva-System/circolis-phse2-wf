@@ -191,7 +191,7 @@ window.DSB = (function () {
     shellExtras();
     buildShell();
     wireDemo(); wireTour(); wireImp(); impBar();
-    if (!tourState() && !impState()) dock();
+    if (!tourState() && !impState()) { dock(); waitBanner(); }
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
     if (window.DSB_ready) window.DSB_ready();
     if (tourState()) setTimeout(tourShow, navigator.webdriver ? 300 : 450);
@@ -469,18 +469,38 @@ window.DSB = (function () {
           S.set('secApprovers', Object.assign(a, S.get('secApprovers', {}))); S.set('secPreparers', Object.assign(p, S.get('secPreparers', {})));
           S.set('secOpen', []); S.set('setupDone', true);
         } },
-      { k: 'dmaSubmit', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Upload the DMA, assess it and submit it', href: 'dma-b.html',
+      /* 4 Dec 2026: the DMA in its own stages (Prepare, Assess, Review results, Approval), one demo step each */
+      { k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: scale, thresholds and weighting', href: 'dma-b.html#prepare',
+        done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false) || ['load', 'review'].indexOf(S.get('dmaPhase', '')) >= 0); },
+        run: function () { S.set('dmaSettings', Object.assign({}, S.get('dmaSettings', {}) || {}, { stakeSet: true, stake: true, calib: 30 })); S.set('dmaPhase', 'load'); } },
+      { k: 'dmaAssess', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Assess: upload the DMA file with evidence and rationale', href: 'dma-b.html#assess',
+        done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false)); },
+        run: function () {
+          S.set('dmaSource', 'upload'); S.set('dmaPhase', 'review');
+          /* The demo file leaves two non-material topics without a rationale; the preparer adds them in Assess */
+          var R = S.get('dmaRationale', {}) || {};
+          R.E2 = R.E2 || 'Kestrel has no manufacturing or industrial sites. Pollution from contracted repair workshops is small within the group.';
+          R.S3 = R.S3 || 'Kestrel has no operations that affect local communities directly. Access to insurance is covered under consumers (S4).';
+          S.set('dmaRationale', R);
+        } },
+      { k: 'dmaSubmit', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Review the results and submit them for approval', href: 'dma-b.html#results',
         done: function () { return !!(S.get('dmaSubmitted', false) || S.get('dmaApproved', false)); },
-        run: function () { S.set('dmaSource', 'upload'); S.set('dmaPhase', 'review'); S.set('dmaSubmitted', true); } },
+        run: function () { S.set('dmaSource', S.get('dmaSource', null) || 'upload'); S.set('dmaPhase', 'review'); S.set('dmaSubmitted', true); } },
       { k: 'dmaApprove', who: sec('DMA').approver, role: 'DMA approver', what: 'Approve and freeze the DMA', href: 'dma-b.html#approval',
         done: function () { return !!S.get('dmaApproved', false); },
         run: function () { S.set('dmaApproved', true); var L = S.get('secLock', {}); L.DMA = { by: sec('DMA').approver, at: now }; S.set('secLock', L); } },
       { k: 'scope', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Confirm the disclosures and their preparers and approvers', href: 'scope-b.html',
         done: function () { return !!S.get('scopeSent', false); },
         run: function () { S.set('scopeSent', true); } },
-      { k: 'data', who: contribs[0], many: contribs.length, role: 'Contributors and preparers', what: 'Answer their datapoints and submit them', href: 'collect-b.html',
+      { k: 'dataAnswer', who: contribs[0], many: contribs.length, role: 'Contributors', what: 'Answer their datapoints and send them to the preparer', href: 'collect-b.html',
+        done: function () { return !!((S.get('collectSim', {}) || {}).all || S.get('dataIn', false)); },
+        run: function () { S.set('collectSim', { all: true, owners: {} }); } },
+      { k: 'dataSubmit', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Check the answers and submit each disclosure to its approver', href: 'collect-b.html',
+        done: function () { return !!(S.get('dataSubmitted', false) || S.get('dataIn', false)); },
+        run: function () { S.set('dataSubmitted', true); } },
+      { k: 'dataFreeze', who: sec('E').approver, many: 3, role: 'Section approvers', what: 'Approve the data and freeze each section', href: 'collect-b.html',
         done: function () { return !!S.get('dataIn', false); },
-        run: function () { S.set('collectSim', { all: true, owners: {} }); S.set('dataIn', true); } },
+        run: function () { var L = S.get('secLock', {}); ['ESRS 2', 'E', 'S', 'G'].forEach(function (k) { if (!L[k]) L[k] = { by: sec(k).approver, at: now }; }); S.set('secLock', L); S.set('dataIn', true); } },
       { k: 'draft', who: sec('Report').preparer, role: 'Report preparer', what: 'Generate the report draft', href: 'report-b.html',
         done: function () { return !!S.get('reportGenerated', false); },
         run: function () { S.set('reportGenerated', true); S.set('reportVer', 1); S.set('reportGaps', 0); } },
@@ -552,10 +572,24 @@ window.DSB = (function () {
       if (nx.s.k === 'invite' || nx.s.k === 'setup') U.notify(nx.s.k === 'invite' ? (CIRCOLIS.PEOPLE || []).map(function (p) { return p.name; }) : [sec('DMA').preparer], nx.s.k === 'invite' ? 'You are invited to the Kestrel workspace.' : 'The organisation is set up. You prepare the <strong>double materiality</strong>.', nx.s.k === 'invite' ? 'dashboard.html' : 'dma.html', nx.s.who);
       var after = nextStep(), nn = after && after.s;
       U.Store.set('flash', (nx.s.who === U.me().name ? 'Done (demo): ' : 'Simulated for ' + first(nx.s.who) + ': ') + nx.s.what.charAt(0).toLowerCase() + nx.s.what.slice(1) + '.' + (nn ? ' Next: ' + (nn.who === U.me().name ? 'you' : first(nn.who)) + ' (' + nn.role + ').' : ' The flow is complete.'));
-      setTimeout(function () { go(nx.s.href); }, navigator.webdriver ? 0 : 300);
+      /* Your next sub-step follows straight on; otherwise stay on the result, where the page says whose turn it is */
+      setTimeout(function () { go(nn && nn.who === U.me().name ? nn.href : nx.s.href); }, navigator.webdriver ? 0 : 300);
     }, true);
   }
   function esc0(s) { return String(s); }
+  function waitBanner() {
+    var old = $('#b-wait'); if (old) old.remove();
+    var U = window.UI; if (!U || !U.isBlank || !U.isBlank() || !$('#side') || tourState() || impState()) return;
+    var nx = nextStep(), st = nx && nx.s; if (!st) return;
+    var here = location.pathname.split('/').pop(), path = st.href.split('#')[0];
+    if (here !== path || st.who === U.me().name) return;
+    var head = $('main.page .page-head'); if (!head) return;
+    var p = U.person(st.who), esc = U.esc;
+    var el = document.createElement('div'); el.id = 'b-wait'; el.className = 'b-wait';
+    el.innerHTML = U.avatar(st.who, 'sm') + '<span class="b-wait-t"><strong>Waiting for ' + esc(st.who) + (st.many ? ' and ' + (st.many - 1) + ' others' : '') + ' · ' + esc(st.role) + '</strong><small>' + esc(st.what) + '. Until then you see this page as it stands.</small></span>' +
+      '<span class="b-wait-a"><button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(st.who)) + '</button>' + (p ? '<button type="button" class="btn sm" data-sim-as="' + p.id + '">Sign in as ' + esc(first(st.who)) + '</button>' : '') + '</span>';
+    head.parentNode.insertBefore(el, head.nextSibling);
+  }
   /* Open a page; when it is the page already open, reload it (a changed #hash alone would not) */
   function go(to) {
     var i = to.indexOf("#"), path = i < 0 ? to : to.slice(0, i), hash = i < 0 ? "" : to.slice(i);

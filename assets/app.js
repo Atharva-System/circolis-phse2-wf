@@ -395,6 +395,11 @@
       if (stepDone(s.key)) return { status: 'done', st: { org: isB() ? 'Set up' : 'Confirmed', dma: 'Approved', scope: 'Requests sent', collect: 'Data in', report: 'Draft ready' }[s.key] };
       if (!stepOpen(s.key)) { var pn = stepByKey(PRE[s.key]).n; return { status: 'locked', st: pn === s.n - 1 ? 'After step ' + pn : 'Opens with step ' + (s.n - 1) }; }
       if (s.key === 'dma' && Store.get('dmaSubmitted', false)) return { status: 'review', st: 'Awaiting approval' };
+      /* Where the work stands inside the step (4 Dec 2026) */
+      if (s.key === 'dma' && Store.get('dmaSource', null)) return { status: 'progress', st: 'Results to review' };
+      if (s.key === 'dma' && Store.get('dmaPhase', '') === 'load') return { status: 'progress', st: 'Assessing' };
+      if (s.key === 'collect' && Store.get('dataSubmitted', false)) return { status: 'review', st: 'With approvers' };
+      if (s.key === 'collect' && (Store.get('collectSim', {}) || {}).all) return { status: 'progress', st: 'Answers in' };
       return { status: 'progress', st: 'To do' };
     }
     var ds = dataState();

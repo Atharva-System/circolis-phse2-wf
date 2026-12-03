@@ -1129,3 +1129,11 @@ body.b-touring #b-dock { display: none; }
 body.b-imp-on main.page { padding-bottom: 96px; }
 body.b-imp-ro main .btn:not([role="tab"]), body.b-imp-ro main button[type="submit"] { opacity: .5; }
 body.has-dock .toasts, body.b-imp-on .toasts { bottom: 88px; }
+
+/* 4 Dec 2026: on a step's page, whose turn it is when it is not yours */
+.b-wait { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 0 0 18px; padding: 12px 16px; border: 1px dashed var(--b-bd-2); border-radius: 12px; background: var(--b-panel); animation: rise .4s var(--b-ease) both; }
+.b-wait-t { display: grid; gap: 2px; min-width: 0; }
+.b-wait-t strong { font-size: 13.5px; font-weight: 600; color: var(--b-ink); }
+.b-wait-t small { font-size: 12.5px; color: var(--b-sub); }
+.b-wait-a { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 760px) { .b-wait { grid-template-columns: auto minmax(0, 1fr); } .b-wait-a { grid-column: 1 / -1; justify-content: flex-start; } }
