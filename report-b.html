@@ -521,6 +521,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     var rv = RF.mayDecide(k), ed = '<a class="btn sm' + (RF.mayEdit(k) || rv ? ' primary' : '') + '" href="report-editor.html#' + encodeURIComponent(k) + '">' + icon(RF.mayEdit(k) ? 'edit' : rv ? 'chat' : 'eye', 'sm') + (RF.mayEdit(k) ? 'Edit' : rv ? 'Review and comment' : 'Read') + '</a>';
     if (UI.can('report.prepare') || UI.hasRole('Ap')) b.push(ed);
     else if (UI.can('read.all') || UI.hasRole('Ad')) b.push('<a class="btn sm" href="report-preview.html">' + icon('eye', 'sm') + 'Read</a>');
+    if ((RF.maySubmit(k) || RF.mayDecide(k)) && RF.generated()) b.push('<a class="btn sm" href="report-preview.html#' + (k === 'E' || /^E\d/.test(k) ? 'climate' : 'contents') + '">' + icon('eye', 'sm') + 'Preview</a>');
     if (RF.maySubmit(k)) b.push('<button class="btn sm" type="button" data-act="submit" data-key="' + k + '">' + icon('send', 'sm') + 'Submit</button>');
     if (RF.mayWithdraw(k)) b.push('<button class="btn sm ghost" type="button" data-act="withdraw" data-key="' + k + '">Withdraw</button>' + RF.PROP);
     if (RF.mayDecide(k)) b.push('<button class="btn sm" type="button" data-act="approve" data-key="' + k + '">' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-act="sendback" data-key="' + k + '">Send back</button>');

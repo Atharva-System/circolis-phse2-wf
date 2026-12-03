@@ -187,7 +187,7 @@ body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inhe
   var root = document.getElementById('pv-root'), acts = document.getElementById('pv-acts');
   var PAGES = [['cover', 'Cover'], ['contents', 'Contents'], ['climate', '4 Climate change'], ['about', 'About this report']];
   var tpl = document.getElementById('pages').content;
-  var cur = 'cover';
+  var cur = (function () { var h = (location.hash || '').slice(1); return PAGES.some(function (p) { return p[0] === h; }) ? h : 'cover'; })();   // #climate from the editor's Preview link
 
   function onlyAfterFreeze() { return UI.hasRole('As') && !UI.can('report.prepare') && !UI.hasRole('Ap'); }
   function renderActs() {

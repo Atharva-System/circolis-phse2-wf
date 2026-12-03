@@ -520,6 +520,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   }
   function chapBar() {
     var c = RF.chapter(chap), k = chap, r = RF.rec(k), s = RF.st(k), a = [];
+    if (RF.maySubmit(k) || RF.mayDecide(k)) a.push('<a class="btn sm" href="report-preview.html#' + (k === 'E' || /^E\d/.test(k) ? 'climate' : 'contents') + '" title="See the chapter as it will be printed, before you ' + (RF.maySubmit(k) ? 'submit' : 'approve') + '">' + icon('eye', 'sm') + 'Preview</a>');   // preview before submit or approve (Tejas, 3 Dec)
     if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
     if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
     var nf = openFix(k);
