@@ -190,6 +190,7 @@ window.DSB = (function () {
     }
     shellExtras();
     buildShell();
+    liveApply();
     wireDemo(); wireTour(); wireImp(); impBar();
     if (!tourState() && !impState()) { dock(); waitBanner(); }
     reveal(); rail(); tabs(); onScroll(); navMarks(); sideExtras(); tblDense();
@@ -227,6 +228,7 @@ window.DSB = (function () {
     b.type = 'button'; b.setAttribute('data-demo', blank ? 'example' : 'blank'); b.textContent = blank ? 'See an example in progress' : 'Back to blank start';
     var sw = $('[data-switch-person]', menu); if (sw) menu.insertBefore(b, sw.nextSibling); else menu.insertBefore(b, menu.firstChild);
     if (!$('.b-menu-l', menu)) { var l = document.createElement('div'); l.className = 'b-menu-l'; l.textContent = 'Demo'; menu.insertBefore(l, menu.firstChild); }
+    if (!$('[data-live]', menu)) { var lv = document.createElement('button'); lv.type = 'button'; lv.setAttribute('data-live', ''); lv.className = 'b-live-t'; lv.setAttribute('aria-pressed', String(isLive())); lv.innerHTML = '<span>Live view</span><small>' + (isLive() ? 'On: demo controls hidden' : 'Hide the demo controls') + '</small>'; var lb = $('.b-menu-l', menu); menu.insertBefore(lv, lb ? lb.nextSibling : menu.firstChild); }
     /* Who is signed in, and what each of their roles covers (3 Dec 2026: the role was hard to see) */
     if (window.UI && UI.me && !$('.b-me', menu)) {
       var U = window.UI, C = window.CIRCOLIS, p = U.me(), esc = U.esc;
@@ -527,9 +529,24 @@ window.DSB = (function () {
   }
 
   /* ---------- Demo bar: what happens next in the flow, who does it, and a button to do it (nobody gets blocked) ---------- */
+  var LIVE_KEY = 'circolis-live-view';
+  function isLive() { try { return localStorage.getItem(LIVE_KEY) === '1'; } catch (e) { return false; } }
+  function setLive(on) { try { if (on) localStorage.setItem(LIVE_KEY, '1'); else localStorage.removeItem(LIVE_KEY); } catch (e) {} }
+  function liveApply() {
+    var m = /[?&]live=([01])/.exec(location.search); if (m) setLive(m[1] === '1');
+    document.body.classList.toggle('b-live', isLive());
+    if (document.body.dataset.liveWired) return; document.body.dataset.liveWired = '1';
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-live]'); if (!t) return;
+      e.preventDefault(); setLive(!isLive());
+      if (window.UI) UI.Store.set('flash', isLive() ? 'Live view: demo controls are hidden. The page is what the developed app shows. Turn it off from your profile menu.' : 'Demo controls are back.');
+      location.reload();
+    }, true);
+  }
   function dock() {
     var old = $('#b-dock'); if (old) old.remove();
     document.body.classList.remove('has-dock');
+    if (isLive()) return;
     if (!window.UI || !UI.isBlank || !UI.isBlank() || !$('#side')) return;
     var nx = nextStep(); if (!nx) return;
     var U = window.UI, esc = U.esc, me = U.me().name, s = nx.s, min = U.Store.get('dockMin', false);
@@ -586,8 +603,8 @@ window.DSB = (function () {
     var head = $('main.page .page-head'); if (!head) return;
     var p = U.person(st.who), esc = U.esc;
     var el = document.createElement('div'); el.id = 'b-wait'; el.className = 'b-wait';
-    el.innerHTML = U.avatar(st.who, 'sm') + '<span class="b-wait-t"><strong>Waiting for ' + esc(st.who) + (st.many ? ' and ' + (st.many - 1) + ' others' : '') + ' · ' + esc(st.role) + '</strong><small>' + esc(st.what) + '. Until then you see this page as it stands.</small></span>' +
-      '<span class="b-wait-a"><button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(st.who)) + '</button>' + (p ? '<button type="button" class="btn sm" data-sim-as="' + p.id + '">Sign in as ' + esc(first(st.who)) + '</button>' : '') + '</span>';
+    el.innerHTML = U.avatar(st.who, 'sm') + '<span class="b-wait-t"><strong>Waiting for ' + esc(st.who) + (st.many ? ' and ' + (st.many - 1) + ' others' : '') + ' · ' + esc(st.role) + '</strong><small>' + esc(st.what) + '. ' + (isLive() ? 'You are notified when it reaches you.' : 'Until then you see this page as it stands.') + '</small></span>' +
+      '<span class="b-wait-a"><span class="b-demo-l">Demo</span><button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(st.who)) + '</button>' + (p ? '<button type="button" class="btn sm" data-sim-as="' + p.id + '">Sign in as ' + esc(first(st.who)) + '</button>' : '') + '</span>';
     head.parentNode.insertBefore(el, head.nextSibling);
   }
   /* Open a page; when it is the page already open, reload it (a changed #hash alone would not) */
@@ -773,5 +790,5 @@ window.DSB = (function () {
   return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB,
     plan: plan, planPeople: planPeople, remText: remText, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
     flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock,
-    go: go, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
+    go: go, isLive: isLive, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
 })();

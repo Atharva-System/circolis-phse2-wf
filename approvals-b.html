@@ -286,7 +286,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
     document.getElementById('q-body').innerHTML = Q.filter(shown).map(function (r) {
       var s = st[r[0]];
       var chk = r[7] === 'flag' ? '<span class="badge info">1 flag explained</span>' : excOpen(r) ? '<a class="badge bad" href="review.html#t-issues">1 open exception</a>' : '<span class="badge ok">Passed</span>';
-      var action = s === 'ok' ? '' : s === 'back' ? '<button class="btn ghost sm" type="button" data-resub="' + r[0] + '">Contributor resubmitted (demo)</button>' : '<button class="btn sm" type="button" data-open="' + r[0] + '">Open</button>';
+      var action = s === 'ok' ? '' : s === 'back' ? '<button class="btn ghost sm demo-only" type="button" data-resub="' + r[0] + '">Contributor resubmitted (demo)</button>' : '<button class="btn sm" type="button" data-open="' + r[0] + '">Open</button>';
       var box = s === 'ok' || r[7] === 'sod' ? '<input type="checkbox" disabled aria-label="Not selectable">' : '<input type="checkbox" data-sel="' + r[0] + '"' + (sel[r[0]] ? ' checked' : '') + ' aria-label="Select ' + r[1] + ' ' + r[2] + '">';
       return '<tr' + (s === 'ok' ? ' class="dim"' : '') + '><td>' + box + '</td><td><a href="' + dpHref(r[1], r[10]) + '"><strong>' + r[2] + '</strong></a><span class="sub"><span class="code">' + r[1] + '</span> ' + (NAMES[r[1]] || '') + (r[8] ? ' · ' + r[8] : '') + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + chk + '<span class="sub">Quality ' + r[9] + '</span></td><td>' + (r[7] === 'sod' ? 'Another approver' : 'You') + '</td><td>' + statusCell(r) + '</td><td class="act">' + action + '</td></tr>';
     }).join('') || '<tr><td colspan="9" class="muted">No items match these filters.</td></tr>';
@@ -307,7 +307,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
       var signer = sod ? 'Another approver' : 'You';
       var stx, act = '';
       if (so[dr]) { signed++; stx = '<span class="badge ok">Signed off</span><span class="sub">' + so[dr].by + ', ' + so[dr].at + '</span>'; }
-      else if (all) { stx = '<span class="badge info">Ready to sign off</span>'; act = '<button class="btn sm primary" type="button" data-sign="' + dr + '">' + (sod ? 'Another approver signs off (demo)' : 'Sign off') + '</button>'; }
+      else if (all) { stx = '<span class="badge info">Ready to sign off</span>'; act = '<button class="btn sm primary' + (sod ? ' demo-only' : '') + '" type="button" data-sign="' + dr + '">' + (sod ? 'Another approver signs off (demo)' : 'Sign off') + '</button>'; }
       else { stx = back ? '<span class="badge warn">Rework</span>' : '<span class="badge plain">Waiting for approvals</span>'; act = '<button class="btn sm" type="button" disabled title="All datapoints must be approved first">Sign off</button>'; }
       return '<tr><td><span class="code">' + dr + '</span> ' + (NAMES[dr] || '') + '</td><td class="n">' + ok + ' of ' + items.length + '</td><td>' + signer + '</td><td>' + stx + '</td><td class="act">' + act + '</td></tr>';
     }).join('');
@@ -421,7 +421,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
           '<li><span class="date">Now</span><span class="rail"></span><div class="what"><strong>Approval</strong><p>Approve to confirm the value is correct, or return it with a comment</p></div></li></ol>' +
           '<div class="field"><label for="cm">Comment (required to return; optional when approving)</label><textarea class="input" id="cm" rows="3" placeholder="What needs fixing, or a note for the record"></textarea></div>' +
           '<a class="btn sm ghost" href="' + dpHref(r[1], r[10]) + '" style="justify-self:start">' + icon('eye', 'sm') + 'Open the datapoint</a>',
-        foot: (r[7] === 'sod' ? '<button class="btn ghost" type="button" data-sodok="' + r[0] + '">Another approver approved (demo)</button>' : '') + '<button class="btn" type="button" data-back="' + r[0] + '">Return for correction</button><button class="btn primary" type="button" data-one="' + r[0] + '">Approve</button>' });
+        foot: (r[7] === 'sod' ? '<button class="btn ghost demo-only" type="button" data-sodok="' + r[0] + '">Another approver approved (demo)</button>' : '') + '<button class="btn" type="button" data-back="' + r[0] + '">Return for correction</button><button class="btn primary" type="button" data-one="' + r[0] + '">Approve</button>' });
       return;
     }
     if ((t = e.target.closest('[data-one]'))) {

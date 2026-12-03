@@ -299,11 +299,11 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
     var open = '<a class="btn sm ghost" href="' + r.href + '">Open</a>', a = '';
     if (r.type === 'gap') {
       if (!r.s) a = '<button class="btn sm" type="button" data-notify="' + r.id + '">' + icon('send', 'sm') + 'Notify</button>';
-      else if (r.s === 'notified') a = '<button class="btn ghost sm" type="button" data-recv="' + r.id + '" title="Demo shortcut: pretend the contributor replied">Contributor replied (demo)</button>';
+      else if (r.s === 'notified') a = '<button class="btn ghost sm demo-only" type="button" data-recv="' + r.id + '" title="Demo shortcut: pretend the contributor replied">Contributor replied (demo)</button>';
     } else {
       var person = r.who.indexOf(' ') > 0 && r.who.indexOf('feed') < 0;
       if (!r.s) a = '<button class="btn sm primary" type="button" data-explain="' + r.id + '">Explain</button>' + (person ? '<button class="btn sm" type="button" data-sendback="' + r.id + '">Send back</button>' : '');
-      else if (r.s === 'asked') a = '<button class="btn ghost sm" type="button" data-fixed="' + r.id + '">Contributor corrected it (demo)</button>';
+      else if (r.s === 'asked') a = '<button class="btn ghost sm demo-only" type="button" data-fixed="' + r.id + '">Contributor corrected it (demo)</button>';
     }
     return '<div class="row">' + a + open + '</div>';
   }

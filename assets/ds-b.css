@@ -1137,3 +1137,16 @@ body.has-dock .toasts, body.b-imp-on .toasts { bottom: 88px; }
 .b-wait-t small { font-size: 12.5px; color: var(--b-sub); }
 .b-wait-a { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 760px) { .b-wait { grid-template-columns: auto minmax(0, 1fr); } .b-wait-a { grid-column: 1 / -1; justify-content: flex-start; } }
+
+/* 3 Dec 2026: Live view. Everything that exists only for the demo is hidden; what is left is the developed app */
+body.b-live #b-dock, body.b-live .b-wait-a, body.b-live [data-sim-next], body.b-live [data-sim-as], body.b-live [data-sim-to],
+body.b-live .demo-only, body.b-live .tenant-proto, body.b-live [data-switch-person], body.b-live [data-demo], body.b-live [data-guide-on], body.b-live .sb-menu [data-reset] { display: none !important; }
+body.b-live .b-wait { grid-template-columns: auto minmax(0, 1fr); border-style: solid; }
+.b-demo-l { align-self: center; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--b-sub); padding: 2px 7px; border: 1px dashed var(--b-bd-2); border-radius: 999px; }
+.b-live-t { display: grid !important; gap: 1px; text-align: left; }
+.b-live-t span { font-weight: 600; }
+.b-live-t small { font-size: 11.5px; color: var(--b-sub); }
+.b-live-t[aria-pressed="true"] span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--b-ink); vertical-align: 1px; }
+
+/* 3 Dec 2026: evidence with personal data under Circolis support access */
+.ev-lock { cursor: not-allowed; opacity: .7; }

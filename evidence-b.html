@@ -214,20 +214,22 @@
         (!v('f-per') || e.per === v('f-per')) && (!v('f-type') || e.type === v('f-type')) && (!v('f-who') || e.by === v('f-who'));
     });
     document.getElementById('ev-body').innerHTML = list.length ? list.map(function (e) {
-      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong><span class="sub">' + e.type + '</span></div>' + (e.type === 'Reference link' ? '' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + topics(e.dps) + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
+      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong><span class="sub">' + e.type + '</span></div>' + (e.type === 'Reference link' ? '' : supMask(e) ? '<span class="ev-view ev-lock" title="' + MASK_NOTE + '">' + icon('lock', 'sm') + '</span>' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + topics(e.dps) + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
     }).join('') : '<tr><td colspan="7" class="muted">No evidence matches these filters.</td></tr>';
     document.getElementById('ev-count').textContent = list.length + ' of ' + EV.length + ' documents shown (sample of the library)';
     document.getElementById('k-docs').textContent = 214 + (EV.length - BASE.length);
   }
+  function supMask(e) { return !!UI.Store.get('imp', null) && /personal/i.test(e.cls || ''); }
+  var MASK_NOTE = 'Personal data. Circolis support access shows that this file exists, not its content (TR-029, TR-030).';
   function openEv(i) {
     var e = EV[i];
     var hist = e.hist || [[e.on, 'Uploaded by ' + e.by + '; virus scan passed; hash recorded'], [e.on, 'Linked to ' + e.dps.join(', ')], ['', 'Approved by ' + e.appr]];
     if (links[e.f]) hist = hist.concat([['Today', 'Reused for ' + links[e.f].join(', ') + ' (same file, no second upload)']]);
     UI.openDrawer({ eyebrow: 'Evidence · ' + e.type + ' · ' + e.per, title: e.f, sub: e.ent + ' · uploaded by ' + e.by + ', ' + e.on, wide: true,
-      body: '<div class="box"><div class="kv"><span>Type</span><span>' + e.type + '</span></div><div class="kv"><span>Date</span><span>' + e.on + '</span></div><div class="kv"><span>Uploaded by</span><span>' + e.by + '</span></div><div class="kv"><span>Approved by</span><span>' + e.appr + '</span></div><div class="kv"><span>Classification</span><span>' + e.cls + '</span></div><div class="kv"><span>Retention</span><span>10 years from the end of ' + e.per + ', then deleted unless on legal hold</span></div><div class="kv"><span>File hash</span><span class="mono">sha256: ' + e.hash + '</span></div></div>' +
+      body: (supMask(e) ? '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Content hidden in support access</strong><p>' + MASK_NOTE + '</p></div></div>' : '') + '<div class="box"><div class="kv"><span>Type</span><span>' + e.type + '</span></div><div class="kv"><span>Date</span><span>' + e.on + '</span></div><div class="kv"><span>Uploaded by</span><span>' + e.by + '</span></div><div class="kv"><span>Approved by</span><span>' + e.appr + '</span></div><div class="kv"><span>Classification</span><span>' + e.cls + '</span></div><div class="kv"><span>Retention</span><span>10 years from the end of ' + e.per + ', then deleted unless on legal hold</span></div><div class="kv"><span>File hash</span><span class="mono">sha256: ' + e.hash + '</span></div></div>' +
         '<h3>Supports these datapoints</h3><div class="list">' + e.dps.map(function (s) { return '<div class="list-item"><span class="ic-box">' + icon('list') + '</span><div class="grow"><strong>' + s + ' ' + drName(s) + '</strong><p>' + topicOf(s) + ' · ' + e.per + ' · ' + e.ent + '</p></div><a class="btn sm" href="datapoint.html?dr=' + s + (RO ? '&ro=1' : '') + '">Open datapoint' + (RO ? ' (read-only)' : '') + '</a></div>'; }).join('') + '</div>' +
         '<h3>History</h3><ol class="timeline">' + hist.map(function (h) { return '<li><span class="date">' + h[0] + '</span><span class="rail"></span><div class="what"><strong>' + h[1] + '</strong></div></li>'; }).join('') + '</ol>',
-      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Audit trail</a>' + (e.type === 'Reference link' ? '' : '<button class="btn" type="button" data-view="' + i + '">' + icon('eye', 'sm') + 'View</button>') + (i === 0 ? '<a class="btn" href="extract.html#q3-invoice">See what AI read</a>' : '') + '<button class="btn primary" type="button" data-close>Done</button>' });
+      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Audit trail</a>' + (e.type === 'Reference link' || supMask(e) ? '' : '<button class="btn" type="button" data-view="' + i + '">' + icon('eye', 'sm') + 'View</button>') + (i === 0 ? '<a class="btn" href="extract.html#q3-invoice">See what AI read</a>' : '') + '<button class="btn primary" type="button" data-close>Done</button>' });
   }
 
   /* ---------- Upload at datapoint level, with reuse and duplicate check (FR-030 AC-1, FR-031 AC-1, US-2) ---------- */
@@ -395,7 +397,7 @@
 
   /* ---------- Events ---------- */
   document.addEventListener('click', function (ev) {
-    var vw = ev.target.closest('[data-view]'); if (vw) { ev.preventDefault(); viewEv(+vw.getAttribute('data-view')); return; }
+    var vw = ev.target.closest('[data-view]'); if (vw) { ev.preventDefault(); if (supMask(EV[+vw.getAttribute('data-view')])) { UI.toast(MASK_NOTE); return; } viewEv(+vw.getAttribute('data-view')); return; }
     var t = ev.target.closest('[data-ev]'); if (t) { openEv(+t.getAttribute('data-ev')); return; }
     var eo = ev.target.closest('[data-ev-open]'); if (eo) { ev.preventDefault(); openEv(+eo.getAttribute('data-ev-open')); return; }
     var m = ev.target.closest('[data-m]'); if (m) { ev.preventDefault(); document.getElementById('tb-meth').click(); document.getElementById('m-per').value = 'FY2028'; renderM(); var row = document.getElementById(m.getAttribute('data-m')); if (row) { row.classList.add('hl'); row.scrollIntoView({ block: 'center' }); } return; }

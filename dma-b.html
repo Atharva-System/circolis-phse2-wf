@@ -1135,7 +1135,7 @@
       if (IS_A && ME !== PREP && !SELF) act += '<div class="ap-btns"><button class="btn primary" type="button" id="approve">' + icon('lock', 'sm') + 'Approve and freeze</button><button class="btn" type="button" id="sendback">' + icon('back', 'sm') + 'Send back with a comment</button></div>';
       else if (IS_A) act += '<div class="blk"><b>You cannot approve this DMA</b><span>Nobody approves their own work.</span></div>';
       if (IS_P) act += '<div class="ap-btns"><button class="btn" type="button" id="withdraw">' + icon('back', 'sm') + 'Withdraw <span class="tag prop" title="Our proposal, not in the Functional Flow v1.8">Proposal</span></button><span class="ap-note">Possible until ' + esc(first(APPR)) + ' acts. Back to Assess; ' + esc(first(APPR)) + ' is notified.</span>' +
-        (IS_A ? '' : '<button class="btn ghost sm" type="button" data-as="' + esc(APPR) + '">See it as ' + esc(APPR) + ' (demo)</button>') + '</div>';
+        (IS_A ? '' : '<button class="btn ghost sm demo-only" type="button" data-as="' + esc(APPR) + '">See it as ' + esc(APPR) + ' (demo)</button>') + '</div>';
       if (!IS_A && !IS_P) act += '<p class="ap-note">' + esc(APPR) + ' approves or sends it back.</p>';
     } else {
       var bl = blockers(), r = returned();

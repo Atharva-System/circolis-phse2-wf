@@ -68,6 +68,13 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-go.busy { pointer-events: none; }
 .lp-go.busy svg { animation: lp-spin .8s linear infinite; }
 @keyframes lp-spin { to { transform: rotate(360deg); } }
+.lp-mfa { display: grid; gap: 14px; animation: rise .35s var(--b-ease) both; }
+.lp-mfa[hidden], .lp-cred[hidden], .lp-cred-row[hidden] { display: none; }
+.lp-cred { display: grid; gap: 14px; }
+.lp-mfa-h { display: grid; gap: 4px; }
+.lp-mfa-h strong { font-size: 14px; font-weight: 600; color: var(--b-ink); }
+.lp-mfa-h small { font-size: 12.5px; color: var(--b-sub); line-height: 1.45; }
+.lp-mfa input { letter-spacing: .32em; font-variant-numeric: tabular-nums; font-size: 18px; }
 .lp-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
 .lp-row a { color: var(--b-sub); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
 .lp-row a:hover { color: var(--b-ink); }
@@ -250,6 +257,12 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
         <p class="hint" id="lp-hint">One sign-in for everyone. Your email decides where you land.</p>
       </div>
       <form class="lp-form" id="f-tenant" autocomplete="off">
+        <div class="lp-mfa" id="lp-mfa" hidden>
+          <div class="lp-mfa-h"><strong>Two-step verification</strong><small>Enter the 6-digit code from your authenticator app. Signing in as <b id="lp-mfa-who"></b>.</small></div>
+          <div class="lp-f"><label for="t-code">Code</label><input id="t-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" value="482913"></div>
+          <div class="lp-row"><a href="#" data-toast="Recovery codes are given when two-step verification is set up. Your company administrator can reset it.">Use a recovery code</a><a href="#" id="lp-back">Use a different email</a></div>
+        </div>
+        <div class="lp-cred" id="lp-cred">
         <div class="lp-f">
           <div class="lp-lab"><label for="t-em">Work email</label><button type="button" class="lp-demo" id="lp-demo" aria-haspopup="listbox" aria-expanded="false" aria-controls="lp-menu">Demo accounts<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
           <div class="lp-combo">
@@ -266,9 +279,10 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
           <span class="lp-dest" id="lp-dest" aria-live="polite"></span>
         </div>
         <div class="lp-f"><label for="t-pw">Password</label><input id="t-pw" type="password" value="demo-password"></div>
+        </div>
         <div class="lp-note" id="lp-note" hidden></div>
         <button class="lp-go" type="submit"><span>Sign in</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <div class="lp-row"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="signin.html">Company sign-in (SSO)</a></div>
+        <div class="lp-row lp-cred-row"><a href="#" data-toast="A reset link has been sent to your work email.">Forgot password?</a><a href="#" data-toast="When your company turns on company sign-in, your work email takes you to your company's sign-in page instead of the password and code.">Company sign-in (SSO)</a></div>
       </form>
     </div>
   </div>
@@ -393,7 +407,7 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
   }
   function openMenu(q) { filter(q); menu.hidden = false; em.setAttribute('aria-expanded', 'true'); demo.setAttribute('aria-expanded', 'true'); act = -1; opts().forEach(function (x) { x.classList.remove('act'); }); menu.scrollTop = 0; }
   function closeMenu() { menu.hidden = true; em.setAttribute('aria-expanded', 'false'); demo.setAttribute('aria-expanded', 'false'); }
-  function pick(o) { var id = o.getAttribute('data-who'); em.value = id === 'alex' ? STAFF : UI.person(id).email; document.getElementById('t-pw').value = 'demo-password'; document.getElementById('lp-note').hidden = true; closeMenu(); paintPeople(); }
+  function pick(o) { if (pending) credStep(); var id = o.getAttribute('data-who'); em.value = id === 'alex' ? STAFF : UI.person(id).email; document.getElementById('t-pw').value = 'demo-password'; document.getElementById('lp-note').hidden = true; closeMenu(); paintPeople(); }
   menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
   menu.addEventListener('click', function (e) { var o = e.target.closest('.lp-a'); if (o) pick(o); });
   demo.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -412,11 +426,30 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 
   /* Company sign-in (3 Dec 2026): one shared demo workspace. It starts on day one (only the administrator is in) and keeps
      everyone's work across sign-ins, so each person sees what the people before them did. Each person lands where their roles start. */
+  /* Two-step verification (TR-021): after the password, every user enters a code. Company sign-in (SSO) skips both here. */
+  var pending = null, form0 = document.getElementById('f-tenant');
+  function goBtn(t) { form0.querySelector('.lp-go span').textContent = t; }
+  function codeStep(who, then) {
+    pending = then;
+    document.getElementById('lp-mfa-who').textContent = who;
+    document.getElementById('lp-cred').hidden = true; form0.querySelector('.lp-cred-row').hidden = true; document.getElementById('lp-note').hidden = true;
+    document.getElementById('lp-mfa').hidden = false; goBtn('Verify and sign in');
+    var c = document.getElementById('t-code'); setTimeout(function () { c.focus(); c.select(); }, 50);
+  }
+  function credStep() {
+    pending = null; document.getElementById('lp-mfa').hidden = true;
+    document.getElementById('lp-cred').hidden = false; form0.querySelector('.lp-cred-row').hidden = false; goBtn('Sign in');
+  }
+  document.getElementById('lp-back').addEventListener('click', function (e) { e.preventDefault(); credStep(); em.focus(); });
   document.getElementById('f-tenant').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (pending) {
+      if (!/^\d{6}$/.test(document.getElementById('t-code').value.trim())) { UI.toast('Enter the 6-digit code.'); return; }
+      busy(this); var go = pending; pending = null; setTimeout(go, WAIT); return;
+    }
     var v = em.value.trim().toLowerCase(), p = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === v; })[0];
     /* Circolis staff: the platform console. The demo workspace is kept; support access opens it as one of its people. */
-    if (isStaff(v)) { busy(this); setTimeout(function () { location.href = 'circolis-admin-b.html'; }, WAIT); return; }
+    if (isStaff(v)) { codeStep('Alex Morgan · Circolis Super Admin', function () { location.href = 'circolis-admin-b.html'; }); return; }
     if (!p) { UI.toast('No account for that email. Pick a demo account below.'); return; }
     var note = document.getElementById('lp-note');
     if (!DSB.invited(p.id)) {
@@ -424,10 +457,11 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
       note.hidden = false; return;
     }
     note.hidden = true;
-    busy(this);
-    S.set('me', p.id);
-    UI.log('Platform', 'Signed in', 'Work email and password · ' + roleText(p), p.name);
-    setTimeout(function () { location.href = DSB.toB(UI.landing(p)); }, WAIT);
+    codeStep(p.name + ' · ' + roleText(p), function () {
+      S.set('me', p.id);
+      UI.log('Platform', 'Signed in', 'Password and two-step code · ' + roleText(p), p.name);
+      location.href = DSB.toB(UI.landing(p));
+    });
   });
 
 

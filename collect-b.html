@@ -850,7 +850,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   function renderSim() {
     var box = document.getElementById('sim');
     if (!CM.blankNow()) { box.innerHTML = ''; return; }
-    box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace. For the demo, you can simulate their answers.</p></div><button class="btn primary" type="button" id="sim-all">Simulate contributors answering</button></div>';
+    box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace.<span class="demo-only"> For the demo, you can simulate their answers.</span></p></div><button class="btn primary demo-only" type="button" id="sim-all">Simulate contributors answering</button></div>';
   }
   function renderAll() {
     cxSave();
