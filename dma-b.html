@@ -675,6 +675,23 @@
     return h + '<div><span class="ai-tag">' + icon('spark', 'sm') + 'AI-generated · cites ' + mat.length + ' IROs</span></div><p style="font-size:13px">' + txt + '</p>' +
       (st === 'accepted' ? '<div><span class="badge ok" style="white-space:normal">Accepted by ' + esc(APPR) + ' for IRO-1</span></div>' : '<div class="row"><button class="btn sm" type="button" id="ai-discard" data-can="dma.prepare">Discard</button><button class="btn primary sm" type="button" id="ai-accept" data-can="dma.approve">Accept for IRO-1</button></div>') + end;
   }
+  /* Phase 2 (Flavia, 3 Dec 2026): the DMA done fully in the platform. Shown so the option is visible; the pilot route is the template upload. */
+  function openOnScreen() {
+    var sel = function (v) { return '<select class="select" disabled style="min-width:' + (v.length > 3 ? 120 : 70) + 'px"><option>' + v + '</option></select>'; };
+    UI.openModal({ eyebrow: 'Double materiality · <span class="badge">Phase 2</span>', title: 'Do the DMA on screen', wide: true,
+      sub: 'The same steps, scores and thresholds as the template, done in Circolis instead of Excel. In the pilot, the DMA is filled in the template and uploaded.',
+      body: '<ol class="stack tight" style="padding-left:18px;font-size:13.5px;margin:0">' +
+          '<li>Pick the applicable topics and subtopics, and write why for the rest.</li>' +
+          '<li>Add the impacts, risks and opportunities (IROs) for each subtopic.</li>' +
+          '<li>Score each IRO on screen with the same formula: impact = (scale + scope + irremediability) × likelihood; risk or opportunity = magnitude × likelihood.</li>' +
+          '<li>Stakeholders score the same IROs in their own view, if used.</li>' +
+          '<li>Results, matrix and approval work as they do after an upload.</li>' +
+          '<li>AI drafts the ESRS 2 IRO-1 description from the results (FR-002); the approver accepts it.</li></ol>' +
+        '<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Example IRO</th><th>Scale</th><th>Scope</th><th>Irremediability</th><th>Likelihood</th><th class="n">Impact score</th></tr></thead><tbody>' +
+          '<tr><td><strong>E1 · GHG emissions from business travel</strong><small class="muted" style="display:block">Negative impact, actual</small></td><td>' + sel('3') + '</td><td>' + sel('3') + '</td><td>' + sel('2') + '</td><td>' + sel('Actual (5)') + '</td><td class="n mono">40</td></tr>' +
+        '</tbody></table></div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Preview only. Nothing here is saved.</p>',
+      foot: '<button class="btn primary" type="button" data-close>Close</button>' });
+  }
   function openAi() { UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'IRO-1 description', sub: 'AI-generated text is labelled, cites its IROs and needs the approver’s acceptance.', body: aiSummary(), wide: true }); }
   function redrawAi() { var b = document.getElementById('ai-sum'); if (b) { b.outerHTML = aiSummary(); UI.hydrate(document.querySelector('.drawer') || document); } }
 
@@ -790,7 +807,7 @@
     return '<section class="card rise" id="prep"><div class="card-h"><div class="t"><h2>Prepare</h2><p>Written into the DMA template and its formulas.</p></div><button class="btn ghost sm" type="button" data-how>How it works</button></div>' +
       '<div class="routes" role="group" aria-label="Route">' +
         '<button class="route" type="button" aria-pressed="true"' + (ro ? ' disabled style="cursor:default;opacity:1;border-style:solid"' : '') + '><span class="ic-b">' + icon('upload') + '</span><span><strong>Upload the DMA template</strong><small>Fill in the Circolis template, then upload it in Assess.</small></span></button>' +
-        '<button class="route" type="button" disabled aria-pressed="false" title="Coming soon"><span class="ic-b">' + icon('grid') + '</span><span><strong>Do the DMA on screen <span class="tag soon">Coming soon</span></strong><small>Score each IRO in Circolis, stage by stage.</small></span></button>' +
+        '<button class="route" type="button" aria-pressed="false" data-onscreen title="Phase 2: see how it will work"><span class="ic-b">' + icon('grid') + '</span><span><strong>Do the DMA on screen <span class="badge">Phase 2</span></strong><small>Score each IRO in Circolis, stage by stage. See how it will work.</small></span></button>' +
       '</div>' + tplStrip() +
       '<div class="prep-grid" id="prep-grid">' + prepCards(ro) + '</div>' +
       '<div class="row between stage-foot" id="prep-foot">' + prepFoot(ro) + '</div></section>';
@@ -1421,6 +1438,7 @@
     if (tg('[data-thr]')) { openThr(); return; }
     if (tg('[data-why]')) { openWhy(); return; }
     if (tg('[data-ai]')) { openAi(); return; }
+    if (tg('[data-onscreen]')) { openOnScreen(); return; }
     var ex = tg('[data-export]'); if (ex) { doExport(ex.getAttribute('data-export')); return; }
     var as = tg('[data-as]'); if (as) { var pp = UI.person(as.getAttribute('data-as')); if (pp) UI.switchTo(pp.id); return; }
     if (tg('#fx-conf')) { openFx(); return; }
