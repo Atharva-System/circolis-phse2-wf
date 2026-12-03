@@ -691,7 +691,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="bd-k"><div class="l">Data collected</div><div class="bd-gauge"><svg viewBox="0 0 120 66" role="img" aria-label="' + pct + '% of datapoints in">' +
         '<path class="g-track" d="M10 60 A50 50 0 0 1 110 60" pathLength="100"/><path class="g-val" d="M10 60 A50 50 0 0 1 110 60" pathLength="100" style="--off:' + (100 - pct) + '"/>' +
         '<text class="g-num" x="60" y="54" text-anchor="middle"><tspan data-b-num="' + pct + '">0</tspan>%</text></svg>' +
-        '<div class="s" style="display:grid;gap:2px"><span><b style="color:var(--b-ink);font-weight:600" data-b-num="' + tot.inN + '">0</b> of ' + f0(tot.n) + ' datapoints in</span><span>' + f0(todo) + ' still to start</span></div></div></div>' +
+        '<div class="s" style="display:grid;gap:2px"><span><b style="color:var(--b-ink);font-weight:600" data-b-num="' + tot.inN + '">0</b> of ' + f0(tot.n) + ' datapoints in</span><span>' + f0(tot.n - tot.app) + ' to complete</span></div></div></div>' +
       '<div class="bd-k"><div class="l">Approved</div><div class="v"><span data-b-num="' + tot.app + '">0</span><small>/ ' + f0(tot.n) + '</small></div>' +
         '<div class="bd-mini" title="Approved, submitted, returned, to do"><i class="c-app" style="--w:' + w(tot.app, tot.n) + '"></i><i class="c-sub" style="--w:' + w(tot.sub, tot.n) + '"></i><i class="c-ret" style="--w:' + w(tot.ret, tot.n) + '"></i></div>' +
         '<div class="s">' + f0(tot.sub) + ' submitted · ' + f0(tot.ret) + ' returned</div></div>' +
@@ -712,10 +712,12 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       return '<a class="bd-ring" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' : '') + ' title="' + esc(s.name + (st.tip ? ' · ' + st.tip : '')) + '">' +
         '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r-track" cx="18" cy="18" r="15.9155"/><circle class="r-val' + (done ? ' ok' : '') + (st.pct ? '' : ' zero') + '" cx="18" cy="18" r="15.9155" pathLength="100" style="--off:' + (100 - st.pct) + ';--r:' + i + '"/></svg>' +
         '<span class="pc"><span><span data-b-num="' + st.pct + '">0</span>%</span></span>' +
-        '<strong>' + esc(s.short) + '</strong><small>' + (s.approver ? UI.avatar(s.approver, 'sm') : '') + STATE_LBL[st.k] + '</small></a>';
+        '<strong>' + esc(ringName(s)) + '</strong><small>' + (s.approver ? UI.avatar(s.approver, 'sm') : '') + STATE_LBL[st.k] + '</small></a>';
     }).join('');
-    var READY = '<div class="bd-p" data-bd><header><h3>Section readiness</h3><small>Approver and state</small></header><div class="bd-rings">' + rings + '</div></div>';
-    var prog = '<section class="bd-sec">' + head('', 'Where the report stands', 'Each section, its approver and its state.') + READY.replace('class="bd-rings"', 'class="bd-rings wide"') + '</section>';
+    /* Zsuzsanna, 3 Dec 2026: name the precise ESRS standards once the DMA has set them; before that, the section name */
+    function ringName(s) { var p = CM.PILLARS.filter(function (x) { return x.key === s.key; })[0]; return p && s.key !== 'ESRS 2' ? (DMA_OK ? p.stds.map(function (c) { return 'ESRS ' + c; }).join(', ') : p.name) : s.short; }
+    var READY = '<div class="bd-p" data-bd><header><h3>Section readiness</h3><small>Approver and status</small></header><div class="bd-rings">' + rings + '</div></div>';
+    var prog = '<section class="bd-sec">' + head('', 'Report status', 'Each section, its approver and its status.') + READY.replace('class="bd-rings"', 'class="bd-rings wide"') + '</section>';
     var dps = '<section class="bd-sec">' + head('', 'Datapoints', 'By status, from the same records as Data collection.') + (DMA_OK ? kpi : kpiPre) +
       '<div style="margin-top:20px">' +
         '<div class="bd-p" data-bd><header><h3>Datapoints by section</h3>' + link('collect.html', 'Data collection') + '</header>' +
