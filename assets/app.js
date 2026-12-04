@@ -320,6 +320,9 @@
   function cycleFy() { var fy = Store.get('cycle', 'FY2028'); return fy === 'FY2029' ? fy : 'FY2028'; }
   function cycle() { var fy = cycleFy(); return D.YEARS.filter(function (y) { return y.fy === fy; })[0]; }
   function isNew() { return cycleFy() === 'FY2029'; }
+  /* The administrator chooses the reporting year in Set up (Parul, 4 Dec 2026). Until then a blank workspace has none. */
+  function yearSet() { return !isBlank() || !!Store.get('yrSet', null); }
+  function fyLabel() { return yearSet() ? cycleFy() : 'Year not set'; }
   function setCycle(fy, toDash) {
     if (fy === 'FY2027') { toast('FY2027 is published and locked. In the full build it opens read-only.'); return; }
     Store.set('cycle', fy);
@@ -502,7 +505,7 @@
       side.className = 'side';
       side.innerHTML =
         '<a class="brand" href="index.html" aria-label="Circolis demo guide"><span class="brand-mark"><span></span></span><span class="brand-name">circolis</span></a>' +
-        '<div class="tenant"><strong>' + esc(D.TENANT.name) + '</strong><span>' + cycleFy() + ' · CSRD Article 40a</span><span class="tenant-proto">Prototype · dummy data</span></div>' +
+        '<div class="tenant"><strong>' + esc(D.TENANT.name) + '</strong><span>' + cycleFy() + ' · CSRD Article 40a</span><span class="tenant-proto">Example company</span></div>' +
         '<nav class="nav" aria-label="Main">' + nav + '</nav>' +
         '<div class="side-foot">' +
           '<div class="sb-roles">' + myRoles().map(function (r) { return roleChip(r.r, r.on, true); }).join('') + '</div>' +
@@ -515,7 +518,7 @@
       top.className = 'top';
       top.innerHTML =
         '<button class="icon-btn menu-btn" type="button" data-menu aria-label="Open menu">' + icon('menu') + '</button>' +
-        '<div class="crumbs"><span>' + esc(D.TENANT.short) + '</span><span>/</span><button class="year-btn" type="button" data-years title="The year you are reporting on. Today\'s date is on the dashboard."><small class="yr-l">Reporting on</small>' + cycleFy() + '<span class="chev">▾</span></button><span>/</span><strong>' + (D.TITLES[page] || '') + '</strong></div>' +
+        '<div class="crumbs"><span>' + esc(D.TENANT.short) + '</span><span>/</span><button class="year-btn" type="button" data-years title="The year you are reporting on. Today\'s date is on the dashboard."><small class="yr-l">Reporting on</small>' + fyLabel() + '<span class="chev">▾</span></button><span>/</span><strong>' + (D.TITLES[page] || '') + '</strong></div>' +
         '<span class="top-gap"></span>' +
         '<label class="switch details-switch" title="Show explanations and requirement codes"><input type="checkbox" id="details-toggle"' + (Store.get('showDetails', false) ? ' checked' : '') + '> Details</label>' +
         '<a class="icon-btn mkt-link" href="' + D.MARKETPLACE.url + '" target="_blank" rel="noopener" data-marketplace title="Open the Circolis Marketplace in a new tab" aria-label="Open the Circolis Marketplace">' + icon('cart') + '</a>' +
@@ -1002,7 +1005,7 @@
   (function () { var m = /(?:^#|&)switch(?:=([a-z]+))?/.exec(location.hash || ''); if (m) setTimeout(function () { openSwitcher(m[1]); }, 60); })();
 
   window.UI = { me: me, myRoles: myRoles, rolesOf: rolesOf, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
-    Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
+    Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, yearSet: yearSet, fyLabel: fyLabel, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
 })();
 
 /* ---------- AI at work (26 Nov 2026) ----------

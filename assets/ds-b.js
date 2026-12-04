@@ -281,7 +281,7 @@ window.DSB = (function () {
   }
   function panelHtml(S, view) {
     var I = window.UI && UI.icon ? UI.icon : function () { return ''; }, esc = window.UI && UI.esc ? UI.esc : function (s) { return s; };
-    var fy = window.UI && UI.cycleFy ? UI.cycleFy() : 'FY2028';
+    var fy = window.UI && UI.fyLabel ? UI.fyLabel() : 'FY2028';
     var colp = bxCollapsed();
     var COL = '<button type="button" class="bx-col" data-bx-col aria-label="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '" title="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="' + (colp ? 'M14 10l2 2-2 2' : 'M16 10l-2 2 2 2') + '"/></svg></button>';
     if (view === 'set') {
@@ -474,7 +474,15 @@ window.DSB = (function () {
     var asr = (CIRCOLIS.PEOPLE || []).filter(function (p) { return (p.roles || []).some(function (r) { return r.r === 'As'; }); })[0];
     /* Each step: who acts, where, and the sub-steps on the real pages. "Show me" points at each one so the visitor clicks it;
        "Fill it in for me" does the whole step. Phases group the steps in the plan. (3 Dec 2026) */
+    /* Order (Parul, 4 Dec 2026): organisation and entities, user roles, DMA, disclosures, datapoint identification,
+       data collection end to end, the report, its production, and the audit trail. */
     return [
+      { ph: 'Set up', k: 'org', who: adminName(), role: 'Company administrator', what: 'Set up the organisation: profile, entities and the reporting year', href: 'company-b.html?view=org',
+        done: function () { return !!S.get('yrSet', null); },
+        run: function () { S.set('yrSet', { fy: UI.cycleFy(), by: adminName(), at: now }); },
+        sub: [{ p: 'company-b.html?view=org', sel: '#profile', t: 'The group', d: 'Name, industry (NACE) and how the group reports. It applies to every year.' },
+          { p: 'company-b.html?view=org', sel: '#st-ent', t: 'Entities', d: 'The legal entities in the boundary. Changes go through a dated request, so past years keep their references.' },
+          { p: 'company-b.html', sel: '#yr-card', t: 'Choose the reporting year', d: 'The year this report covers and the version of the standard it uses.' }] },
       { ph: 'Set up', k: 'invite', who: adminName(), role: 'Company administrator', what: 'Invite the team, with their roles', href: 'admin-b.html',
         done: function () { return team().length >= (CIRCOLIS.PEOPLE || []).length; },
         run: function () {
@@ -493,8 +501,7 @@ window.DSB = (function () {
           S.set('secApprovers', Object.assign(a, S.get('secApprovers', {}))); S.set('secPreparers', Object.assign(p, S.get('secPreparers', {})));
           S.set('secOpen', []); S.set('setupDone', true);
         },
-        sub: [{ p: 'company-b.html', sel: '#org-rail,#profile', t: 'The organisation', d: 'Group, entities and the reporting calendar.' },
-          { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Who prepares and approves', d: 'A preparer and an approver for each section. Nobody approves their own work.' },
+        sub: [{ p: 'company-b.html#resp', sel: '#resp-grid', t: 'Who prepares and approves', d: 'A preparer and an approver for each section. Nobody approves their own work.' },
           { p: 'company-b.html#resp', sel: '#plan-rules,#resp-top', t: 'Dates and reminders', d: 'Deadlines per section; reminders go out from them.' }] },
       /* 4 Dec 2026: the DMA in its own stages (Prepare, Assess, Review results, Approval), one demo step each */
       { ph: 'Double materiality', k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: formula, thresholds and weighting', href: 'dma-b.html#prepare',
@@ -545,6 +552,12 @@ window.DSB = (function () {
           { p: 'scope-b.html', tab: '#tb-unlock', sel: '#t-unlock', t: 'What the thresholds unlock', d: 'Which disclosure requirements follow from each material topic.' },
           { p: 'scope-b.html', tab: '#tb-req', sel: '#t-req', t: 'Extra requests', d: 'Ask for data beyond the ESRS list.' },
           { p: 'scope-b.html', sel: '#send', t: 'Send the requests', d: 'Each preparer gets their disclosures.' }] },
+      { ph: 'Disclosures and data', k: 'dpIdent', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Identify the datapoints of each disclosure and who answers them', href: 'collect-b.html',
+        done: function () { return !!(S.get('dpIdent', false) || (S.get('collectSim', {}) || {}).all || S.get('dataIn', false)); },
+        run: function () { S.set('dpIdent', true); },
+        sub: [{ p: 'scope-b.html', tab: '#tb-unlock', sel: '#cat-body', t: 'The datapoints of each disclosure', d: 'From the catalogue: standard, topic, disclosure requirement, datapoint. Each is a number or a narrative.' },
+          { p: 'collect-b.html', sel: '#pillars,#by-topic', t: 'Datapoints by section', d: 'What each disclosure asks for, per entity or for the group.' },
+          { p: 'collect-b.html', sel: '[data-invite]', t: 'Invite contributors', d: 'Name who answers each datapoint. They see only their own.' }] },
       { ph: 'Disclosures and data', k: 'dataAnswer', who: contribs[0], many: contribs.length, role: 'Contributors', what: 'Answer their datapoints and send them to the preparer', href: 'collect-b.html',
         done: function () { return !!((S.get('collectSim', {}) || {}).all || S.get('dataIn', false)); },
         run: function () { S.set('collectSim', { all: true, owners: {} }); },

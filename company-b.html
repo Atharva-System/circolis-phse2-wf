@@ -249,11 +249,13 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
           </div>
         </div>
         <div class="card" id="yr-card">
-          <div class="card-h"><div class="t"><h2>Reporting year</h2><p>Each year reports against one version of the standard. It is fixed once the double materiality assessment starts.</p></div></div>
+          <div class="card-h"><div class="t"><h2>Reporting year</h2><p>The administrator chooses the year this report covers. Each year reports against one version of the standard; both are fixed once the double materiality assessment starts.</p></div><span id="yr-by" class="muted" style="font-size:12px"></span></div>
           <div class="form-grid">
+            <div class="field"><label for="yr-fy">Year</label><select class="select" id="yr-fy" data-can="edit.org" data-can-mode="disable"></select><span class="muted" id="yr-fy-n" style="font-size:12px"></span></div>
             <div class="field"><label for="yr-std">Standard</label><select class="select" id="yr-std" data-can="edit.org" data-can-mode="disable"></select><span class="muted" id="yr-std-n" style="font-size:12px"></span></div>
             <div class="field"><label for="yr-prev">Comparative year</label><select class="select" id="yr-prev" data-can="edit.org" data-can-mode="disable"></select></div>
           </div>
+          <div class="row" id="yr-act" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="button" id="yr-ok" data-can="edit.org">Set the reporting year</button></div>
         </div>
       </section>
       </div>
@@ -931,8 +933,10 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
+      : ADMIN && !UI.yearSet()
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your company</strong><p>First, check the organisation and set the reporting year. Then invite your team with their roles, name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="#yr-card" data-yr-go>Set the reporting year' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN && DSB.team().length <= 1
-        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your company</strong><p>First, invite your team with their roles. Then name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Reporting year set</strong><p>Next, invite your team with their roles. Then name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN
         ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Your team is invited</strong><p>Name the ' + gaps.length + ' missing ' + (gaps.length === 1 ? 'person' : 'people') + '. Double materiality opens once every section has its people.</p></div><button class="btn primary" type="button" data-goto="cal:resp">Name missing people' + icon('arrow', 'sm') + '</button></div>'
         : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>' + esc(adminName()) + ' is setting up the organisation</strong><p>Double materiality opens once every section has its people.</p></div></div>';
@@ -1297,6 +1301,25 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   prev.innerHTML = '<option>FY' + (y - 1) + '</option><option>None (first report)</option>';
   prev.value = S.get('yrPrev', 'FY' + (y - 1));
   prev.addEventListener('change', function () { S.set('yrPrev', prev.value); });
+  /* The year itself (Parul, 4 Dec 2026: the administrator chooses it). One open year at a time; the next opens when this one is locked (FR-058). */
+  var fySel = document.getElementById('yr-fy'), set = S.get('yrSet', null), okBtn = document.getElementById('yr-ok'), byEl = document.getElementById('yr-by');
+  fySel.innerHTML = '<option value="' + fy + '">' + fy + ' · 1 Jan to 31 Dec ' + y + '</option><option disabled>FY' + (y + 1) + ' · opens when ' + fy + ' is locked</option>';
+  var yearShow = function () {
+    set = S.get('yrSet', null);
+    var need = U.isBlank() && !set;
+    document.getElementById('yr-act').hidden = !need;
+    document.getElementById('yr-fy-n').textContent = need ? 'Choose the year to start. You can change it until the assessment starts.' : started ? 'Fixed: the assessment has started.' : '';
+    byEl.textContent = set ? 'Set by ' + set.by + ', ' + set.at : '';
+    if (started) fySel.disabled = true;
+  };
+  okBtn.addEventListener('click', function () {
+    S.set('yrSet', { fy: fySel.value, by: U.me().name, at: U.D.TENANT.today });
+    U.log('Set up the year', 'Reporting year set: ' + fySel.value, sel.options[sel.selectedIndex].text);
+    U.toast('Reporting year set: ' + fySel.value + '.');
+    if (U.rebuild) U.rebuild(); yearShow();
+  });
+  yearShow();
+  document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-yr-go]'); if (!g) return; e.preventDefault(); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); fySel.focus({ preventScroll: true }); });
 })();
 </script>
 </body>

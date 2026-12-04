@@ -12,7 +12,7 @@ window.DocView = (function () {
       pages: [
         { org: 'UK Power Retail Ltd', title: 'Electricity invoice', meta: [['Invoice', 'UKP-2028-118842'], ['Period', '1 Jul to 30 Sep 2028'], ['Site', 'Kestrel UK Broking · London HQ'], ['Meter', '12 3456 7890 123']],
           lines: [['Day units', '280,550 kWh'], ['Night units (actual read)', '3,450 kWh'], ['Electricity consumed', '284,000 kWh'], ['Unit rate', '£0.241 per kWh'], ['Standing charge, 92 days', '£165.60'], ['Climate Change Levy', '£2,201.00'], ['Total due', '£70,810.60']],
-          fine: 'Dummy invoice for the Circolis prototype. Payment due 30 days from issue.' },
+          fine: 'Example invoice (illustrative). Payment due 30 days from issue.' },
         { org: 'UK Power Retail Ltd', title: 'Meter reads', meta: [['Meter', '12 3456 7890 123'], ['Read type', 'Actual, both registers']],
           lines: [['Day register, 30 Jun 2028', '1,204,118'], ['Day register, 30 Sep 2028', '1,484,668'], ['Night register, 30 Jun 2028', '88,212'], ['Night register, 30 Sep 2028', '91,662'], ['Night units', '3,450 kWh']],
           fine: 'Page 2 of 2.' }
@@ -21,7 +21,7 @@ window.DocView = (function () {
       links: [['E1-5_01', 'ukb', 'Q3 London HQ: 284,000 kWh'], ['E1-6_04', 'ukb', 'Feeds London HQ Scope 2: 142.0 t']] },
     'REGO_Certificate_2028_LondonHQ.pdf': { type: 'Certificate', by: 'Tom Reid', on: '12 Jan 2029', hash: '41aa…07c2', acc: '#2f7a52',
       pages: [{ org: 'Renewable Energy Guarantees of Origin', title: 'Certificate of retirement', meta: [['Certificate', 'RG-2028-55183'], ['Holder', 'Kestrel UK Broking Ltd'], ['Site', 'London HQ']],
-        lines: [['Technology', 'Onshore wind, Scotland'], ['Generation period', 'Jan to Dec 2028'], ['Volume retired', '940,000 kWh'], ['Retired on', '9 Jan 2029']], fine: 'Dummy certificate for the Circolis prototype.' }],
+        lines: [['Technology', 'Onshore wind, Scotland'], ['Generation period', 'Jan to Dec 2028'], ['Volume retired', '940,000 kWh'], ['Retired on', '9 Jan 2029']], fine: 'Example certificate (illustrative).' }],
       cites: [{ dp: 'E1-5_03', ent: 'grp', p: 0, l: 2 }, { dp: 'E1-6_04', ent: 'ukb', p: 0, l: 2 }],
       links: [['E1-5_03', 'grp', 'Renewable-backed: 940,000 kWh'], ['E1-6_04', 'ukb', 'Counts as zero in Scope 2 market-based']] },
     'Facilities_meter_reads_FY2028.xlsx': { type: 'Template upload', by: 'Tom Reid', on: '12 Feb 2029', hash: 'c3d0…5b19', acc: '#2f7a52',
@@ -42,7 +42,7 @@ window.DocView = (function () {
       links: [['E1-5_01', 'ukb', 'UK Broking total: 2,140,600 kWh'], ['E1-5_01', 'ukw', 'Underwriting total: 412,800 kWh'], ['E1-6_01', 'ukb', 'Gas reads behind Scope 1'], ['E1-6_04', 'ukb', 'London HQ Q1, Q2, Q4']] },
     'ESB_Networks_statement_2028.pdf': { type: 'Statement', by: 'Niamh Byrne', on: '9 Feb 2029', hash: '2b81…c04d', acc: '#2f7f9a',
       pages: [{ org: 'ESB Networks', title: 'Annual electricity statement 2028', meta: [['Customer', 'Kestrel Europe DAC'], ['Period', '1 Jan to 31 Dec 2028']],
-        lines: [['Harcourt Street (Jan to Mar, previous office)', '96,300 kWh'], ['Grand Canal Dock (Apr to Dec)', '305,600 kWh'], ['Total consumed', '401,900 kWh']], fine: 'Dummy statement for the Circolis prototype.' }],
+        lines: [['Harcourt Street (Jan to Mar, previous office)', '96,300 kWh'], ['Grand Canal Dock (Apr to Dec)', '305,600 kWh'], ['Total consumed', '401,900 kWh']], fine: 'Example statement (illustrative).' }],
       cites: [{ dp: 'E1-5_01', ent: 'ie', p: 0, l: 2 }], links: [['E1-5_01', 'ie', 'Europe DAC: 401,900 kWh']] },
     'Iberdrola_Factura_Q4_2028.pdf': { type: 'Invoice', by: 'Marta López', on: '10 Feb 2029', hash: '7c55…e9a0', acc: '#b2512f',
       pages: [{ org: 'Iberdrola Clientes', title: 'Factura de electricidad', meta: [['Cliente', 'Kestrel Iberia SL'], ['Periodo', '1 oct a 31 dic 2028'], ['CUPS', 'ES0021 0000 1188 4421 KD']],
@@ -58,7 +58,7 @@ window.DocView = (function () {
       cites: [{ dp: 'E1-5_02', ent: 'nl', p: 0, l: 0 }], links: [['E1-5_02', 'nl', 'Benelux gas: 5,410 m³ = 57,600 kWh']] },
     'Fuel_cards_Q3_2028_Iberia.pdf': { type: 'Statement', by: 'Marta López', on: '15 Jan 2029', hash: 'e2f8…3c61', acc: '#9a6200',
       pages: [{ org: 'Solred fuel cards', title: 'Statement, Q1 to Q3 2028', meta: [['Account', 'Kestrel Iberia SL · 6 cards']],
-        lines: [['Diesel, Q1', '4,310 litres'], ['Diesel, Q2', '4,120 litres'], ['Diesel, Q3', '4,190 litres'], ['Diesel, Q1 to Q3', '12,620 litres']], fine: 'Dummy statement for the Circolis prototype.' }],
+        lines: [['Diesel, Q1', '4,310 litres'], ['Diesel, Q2', '4,120 litres'], ['Diesel, Q3', '4,190 litres'], ['Diesel, Q1 to Q3', '12,620 litres']], fine: 'Example statement (illustrative).' }],
       cites: [{ dp: 'E1-6_01', ent: 'es', p: 0, l: 3 }], links: [['E1-6_01', 'es', 'Iberia fleet fuel, Q1 to Q3']] },
     'People_policy_Board_pack_2028.pptx': { type: 'Board pack', by: 'Grace Lee', on: '20 Jan 2029', hash: '58ad…7f31', acc: '#b2512f',
       slides: [
@@ -80,7 +80,7 @@ window.DocView = (function () {
       cites: [{ dp: 'S1-6_11', ent: 'grp', p: 0, r: 6, c: 4 }], links: [['S1-6_11', 'grp', 'Total headcount: 5,412'], ['S1-6_01', 'grp', 'Employees by gender']] },
     'Board_minutes_Sustainability_Nov2028.pdf': { type: 'Minutes', by: 'Leah Grant', on: '4 Jan 2029', hash: '5d31…a9be', acc: '#8a6a2c',
       pages: [{ org: 'Kestrel Insurance Group Ltd', title: 'Board minutes, 21 Nov 2028 (extract)', meta: [['Item', '7. Sustainability']],
-        lines: [['7.1', 'Received the FY2028 double materiality results'], ['7.2', 'Sustainability committee to meet quarterly'], ['7.3', 'CFO accountable for CSRD reporting'], ['7.4', 'Approved the people policy framework']], fine: 'Dummy minutes for the Circolis prototype.' }],
+        lines: [['7.1', 'Received the FY2028 double materiality results'], ['7.2', 'Sustainability committee to meet quarterly'], ['7.3', 'CFO accountable for CSRD reporting'], ['7.4', 'Approved the people policy framework']], fine: 'Example minutes (illustrative).' }],
       cites: [{ dp: 'GOV-1_06', ent: 'grp', p: 0, l: 2 }], links: [['GOV-1_06', 'grp', 'Roles overseeing IROs'], ['S1-1_04', 'grp', 'Policy approval date']] }
   };
 

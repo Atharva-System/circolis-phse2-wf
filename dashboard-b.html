@@ -482,7 +482,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       { ic: 'eye', t: 'Double materiality', s: 'Read-only', href: 'dma.html', btn: 'Read', tone: 'sage' }
     ];
     if (ADMIN) {
-      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'cal', t: 'Set up', s: 'Reporting step 1 · the team, section preparers and approvers, and dates. Entities are in Settings › Organisation', href: 'company.html', btn: 'Start', tone: 'slate' });
+      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'cal', t: 'Set up', s: 'Reporting step 1 · the reporting year, the team, section preparers and approvers, and dates. Entities are in Settings › Organisation', href: 'company.html', btn: 'Start', tone: 'slate' });
       health().forEach(function (h) { if (h.bad && h.act) A.push({ n: h.v, t: h.act(h.v).replace(/^\d+ /, ''), full: h.act(h.v), s: h.p, href: h.href, btn: 'Open', tone: 'slate', ic: h.ic }); });
       return A;
     }
@@ -516,7 +516,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var lbl = ADMIN ? 'Workspace setup' : READER ? 'Your view' : 'Next for you';
     document.getElementById('hero').innerHTML =
       '<div class="hero-l">' +
-        '<div class="eyebrow"><span>Today · ' + date + '</span><i></i><span>Reporting on ' + UI.cycleFy() + '</span>' + (BLANK ? '<i></i><span>Blank start</span>' : '') + '</div>' +
+        '<div class="eyebrow"><span>Today · ' + date + '</span><i></i><span>' + (UI.yearSet() ? 'Reporting on ' + UI.cycleFy() : 'Reporting year not chosen yet') + '</span></div>' +
         '<h1>' + greeting() + ', ' + esc(FIRST) + '</h1>' +
         '<div class="hero-roles">' + UI.myRoles().map(function (r) { return UI.roleChip(r.r, r.on); }).join('') +
           (up ? '<span class="tick" title="' + esc(up[0]) + '">' + icon('cal') + esc(up[1]) + ' in <b>' + daysTo(up[0]) + '</b> days</span>' : '') + '</div>' +

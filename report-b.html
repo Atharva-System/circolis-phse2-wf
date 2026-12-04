@@ -405,7 +405,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
         (lk ? '<p class="lock-note">' + icon('lock', 'sm') + (RF.frozen() ? 'Locked: the report is frozen.' : 'Set by the report preparer, ' + esc(RF.preparer()) + '.') + '</p>'
           : '<div class="row"><button class="btn primary" type="button" id="tp-ok">' + icon('check', 'sm') + (s.ok ? 'Style saved · next' : 'Use this style') + '</button><span class="muted" style="font-size:12px" id="tp-saved">' + (s.at ? 'Saved ' + esc(s.at.split(' ').pop()) : '') + '</span></div>') +
       '</div>' +
-      '<div class="tp-prev"><div class="row between"><span class="label">Preview · ACME dummy</span><span class="muted" style="font-size:12px">Your statement uses the same style</span></div>' +
+      '<div class="tp-prev"><div class="row between"><span class="label">Preview · example company</span><span class="muted" style="font-size:12px">Your statement uses the same style</span></div>' +
         '<div class="tp-pages"><div class="tp-pg" id="pv-cover">' + acmeCover(s) + '</div><div class="tp-pg" id="pv-page">' + samplePage(s) + '</div></div></div>' +
     '</section>';
   }
