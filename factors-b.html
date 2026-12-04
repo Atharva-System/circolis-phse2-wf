@@ -79,7 +79,8 @@ body.ds-b[data-page="factors"] .drawer-b .list-item:first-child { padding-top: 0
 body.ds-b[data-page="factors"] main.page > .card + .card, body.ds-b[data-page="factors"] main.page > .banner + .card { margin-top: 20px; }
 body.ds-b[data-page="factors"] main.page > .banner:not([hidden]) { margin-bottom: 0; }
 /* Factor table: short columns on one line, codes quiet in mono */
-body.ds-b[data-page="factors"] #f-body td:nth-child(2), body.ds-b[data-page="factors"] #f-body td:nth-child(7), body.ds-b[data-page="factors"] #f-body td:nth-child(8), body.ds-b[data-page="factors"] #set-body td:nth-child(3), body.ds-b[data-page="factors"] #set-body td:nth-child(4) { white-space: nowrap; }
+body.ds-b[data-page="factors"] #f-body td:nth-child(2), body.ds-b[data-page="factors"] #f-body td:nth-child(7), body.ds-b[data-page="factors"] #f-body td:nth-child(8), body.ds-b[data-page="factors"] #set-body td:nth-child(3), body.ds-b[data-page="factors"] #set-body td:nth-child(4), body.ds-b[data-page="factors"] #set-body td:nth-child(5), body.ds-b[data-page="factors"] #set-body td:nth-child(6) { white-space: nowrap; }
+body.ds-b[data-page="factors"] #set-body td .sub { display: block; font-size: 12px; color: var(--b-sub); }
 body.ds-b[data-page="factors"] #f-body td:first-child { min-width: 220px; }
 body.ds-b[data-page="factors"] #f-body td .sub.mono { font-family: var(--b-mono); font-size: 11.5px; color: var(--b-faint); }
 body.ds-b[data-page="factors"] #f-body td.mono { font-family: var(--b-mono); font-size: 12.5px; color: var(--b-ink); }
@@ -122,13 +123,13 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
 
       <div class="card pad-0">
         <div class="card-h"><div class="t"><h2>Factor sets</h2><p>Open a set for the full record of how it was loaded and checked</p></div></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Set</th><th>Publisher</th><th>Published</th><th>Applies to</th><th>Approved by</th><th class="n">Factors</th></tr></thead><tbody id="set-body"></tbody></table></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Set</th><th>Publisher</th><th>Published</th><th>Applies to</th><th>Loaded on</th><th>Last reviewed</th><th>Review cycle</th><th class="n">Factors</th></tr></thead><tbody id="set-body"></tbody></table></div>
       </div>
 
       <div class="card pad-0">
         <div class="card-h"><div class="t"><h2>Factors</h2><p>Open a factor for where it sits in the source document and every figure that uses it</p></div>
           <label class="top-search fsearch"><span data-icon="search" data-icon-cls="sm"></span><input id="f-q" type="search" placeholder="Search factors" aria-label="Search factors"></label></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>Scope</th><th>Region</th><th class="n">Value</th><th>Unit</th><th>Set</th><th>Published</th><th>Applies to</th><th class="n">Used by</th></tr></thead><tbody id="f-body"></tbody></table></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>GHG scope</th><th>Region</th><th class="n">Value</th><th>Unit</th><th>Set</th><th>Published</th><th>Applies to</th><th class="n" title="How many datapoints use this factor">Datapoints</th></tr></thead><tbody id="f-body"></tbody></table></div>
         <p class="muted" style="font-size:12px;padding:10px 18px">Demo values. Real values are loaded from the publishers’ files.</p>
       </div>
 
@@ -151,6 +152,8 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
     ['supplier', 'Supplier fuel-mix disclosures 2028', 'Kestrel’s energy suppliers', 'Fuel-mix disclosure letters, one per supplier and site', 'Uploaded by Facilities as evidence', ['Tom Reid', '9 Jan 2029', '3 supplier letters (see Evidence)', 'linked to evidence'], 'Checked against the contract and the REGO certificate', 'Sarah Collins, 9 Jan 2029', 'FY2028', 7, 'Supplier documents', 'Jan 2029'],
     ['ipcc', 'Global warming potentials (AR4)', 'Intergovernmental Panel on Climate Change (IPCC)', 'Fourth Assessment Report, Working Group I, table 2.14 (100-year values), as used by the EU and UK F-gas rules', 'ipcc.ch', ['Circolis content team', '4 Jan 2028', 'ipcc-ar4-gwp100.csv', 'sha256 0f6e…88a3'], 'Matches the DESNZ refrigerant table', 'Sarah Collins, 4 Jan 2028', 'All years until changed', 24, 'Open', '2007']
   ];
+  /* Review cycle per set (Parul and Flavia, Figma 3 Dec: show when a set was loaded, last reviewed and how often). Demo values. */
+  var CYCLE = { desnz: 'Yearly, after the June release', aib: 'Yearly, after the AIB release', seai: 'Yearly', supplier: 'Yearly, with new supplier letters', ipcc: 'When the GWP rules change' };
   var SM = {}; SETS.forEach(function (s) { SM[s[0]] = s; });
   /* Factors: [id, activity, scope, region, value, unit, set, location in the source, period, used-by count, used-by list, change vs last year] */
   var F = [
@@ -166,7 +169,7 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
   ];
   function renderSets() {
     document.getElementById('set-body').innerHTML = SETS.map(function (s) {
-      return '<tr class="clickable" data-set="' + s[0] + '" tabindex="0"><td><strong>' + s[1] + '</strong></td><td>' + s[2] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td>' + s[7].split(', ')[0] + '</td><td class="n">' + s[9] + '</td></tr>';
+      return '<tr class="clickable" data-set="' + s[0] + '" tabindex="0"><td><strong>' + s[1] + '</strong></td><td>' + s[2] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td>' + s[5][1] + '</td><td>' + s[7].split(', ').slice(1).join(', ') + '<span class="sub">' + s[7].split(', ')[0] + '</span></td><td>' + (CYCLE[s[0]] || '') + '</td><td class="n">' + s[9] + '</td></tr>';
     }).join('');
   }
   /* One search box instead of scope filters (Flavia, 25 Nov): matches factor, ID, scope, region and set. */

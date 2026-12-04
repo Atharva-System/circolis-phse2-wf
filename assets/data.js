@@ -34,7 +34,7 @@ window.CIRCOLIS = (function () {
   /* The nine steps of the Howden reporting flow, in the order the user works through them. */
   var STEPS = [
     { n: 1, key: 'org', label: 'Organisation', icon: 'building', href: 'company.html', pages: ['company'], does: 'Check the organisation Circolis set up for you, add anything missing, confirm' },
-    { n: 2, key: 'dma', label: 'Double materiality', icon: 'target', href: 'dma.html', pages: ['dma'], does: 'Prepare, assess and approve the DMA for the year' },
+    { n: 2, key: 'dma', label: 'Double materiality', icon: 'target', href: 'dma.html', pages: ['dma'], does: 'Complete, review and approve the DMA for the year' },
     { n: 3, key: 'scope', label: 'Disclosures and roles', icon: 'list', href: 'scope.html', pages: ['scope'], does: 'Confirm the disclosures the DMA switches on, name an owner for each, send the data requests' },
     { n: 4, key: 'collect', label: 'Data collection', icon: 'upload', href: 'collect.html', pages: ['collect', 'extract', 'datapoint', 'review', 'approvals'], does: 'Owners and contributors answer each datapoint with evidence; checks and approval happen datapoint by datapoint',
       subs: [{ p: 'review', label: 'Checks', href: 'review.html' }, { p: 'approvals', label: 'Approvals', href: 'approvals.html' }] },
@@ -50,7 +50,7 @@ window.CIRCOLIS = (function () {
     { steps: true },
     { group: null, items: [
       { p: 'audit', label: 'Audit trail', icon: 'shield', href: 'audit.html' },
-      { p: 'workflow', label: 'Who does what', icon: 'users', href: 'workflow.html' }
+      { p: 'workflow', label: 'User roles', icon: 'users', href: 'workflow.html' }
     ] },
     { group: 'Settings', key: 'settings', items: [
       { p: 'sources', label: 'Data sources', icon: 'plug', href: 'sources.html' },
@@ -69,7 +69,7 @@ window.CIRCOLIS = (function () {
     scope: 'Disclosures and roles', collect: 'Data collection', extract: 'What AI read', datapoint: 'Datapoint', sources: 'Data sources',
     calculations: 'Metrics', factors: 'Emission factors', review: 'Checks', approvals: 'Approvals',
     report: 'Report', 'report-preview': 'Report preview', 'report-editor': 'Statement editor', audit: 'Audit trail', evidence: 'Evidence library',
-    admin: 'Users and roles', workflow: 'Who does what', coverage: 'Howden requirements covered', 'circolis-scope': 'Circolis scope: now and later'
+    admin: 'Users and roles', workflow: 'User roles', coverage: 'Howden requirements covered', 'circolis-scope': 'Circolis scope: now and later'
   };
 
   /* ---------- Double materiality ----------

@@ -344,7 +344,7 @@
         <section id="t-unlock" role="tabpanel" aria-labelledby="tb-unlock" class="stack loose" hidden>
           <section class="card pad-0">
             <div class="card-h"><div class="t"><h2>How disclosures unlock</h2><p id="unlock-sub"></p></div></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>Material subtopics</th><th class="n">Impact</th><th class="n">Financial</th><th>Result</th><th class="n">Disclosures unlocked</th></tr></thead><tbody id="unlock-body"></tbody></table></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>Material subtopics</th><th>Result</th><th class="n">Disclosures unlocked</th></tr></thead><tbody id="unlock-body"></tbody></table></div>
             <p class="detail muted" style="font-size:12px;padding:10px 18px">Mapping in the catalogue: a material subtopic unlocks its topic’s disclosure requirements and their datapoints. A requirement can also be mapped to one subtopic only. Nothing is hard-coded: the rules read the DMA scores and thresholds.</p>
           </section>
 
@@ -648,13 +648,13 @@
     var p = topicPrep(s), a = topicAppr(s), inh = apprInherited(s);
     var mine = codes.some(function (k) { return drPrep(k) === ME || drAppr(k) === ME; });
     var why = s.always ? 'Mandatory, always reported' : 'Material in the DMA';
-    var whyT = s.always ? '' : ' title="Impact ' + (+x.r.imp).toFixed(1) + ', financial ' + (+x.r.fin).toFixed(1) + '"';
+    var whyT = '';   /* Flavia, Figma 3 Dec: no score per topic; materiality is decided per IRO */
     return '<article class="tcard' + (mine ? ' mine' : '') + (sel[s.code] ? ' on' : '') + (!painted ? ' rise' : '') + (flashStd[s.code] ? ' flash' : '') + '" data-std="' + s.code + '" style="--i:' + i + '">' +
       '<header>' + (can ? '<label class="tsel" title="Select for bulk assignment"><input type="checkbox" data-sel="' + s.code + '"' + (sel[s.code] ? ' checked' : '') + '><span class="sr">Select ' + s.code + '</span></label>' : '') +
         '<span class="code">' + s.code + '</span><strong class="tname" title="' + esc(s.name) + '">' + s.name + '</strong><span class="tn" title="Disclosure requirements in scope">' + codes.length + ' DRs</span></header>' +
       '<div class="why"' + whyT + '>' + icon(s.always ? 'lock' : 'target', 'sm') + why + (rel ? ' · ' + rel + ' under relief' : '') + '</div>' +
       '<div class="slots">' + slot('P', p, false, can, 'data-std="' + s.code + '"', p && p === a) + slot('Ap', a, inh, can, 'data-std="' + s.code + '"', p && p === a) + '</div>' +
-      '<footer><button class="ex-btn' + (ex ? ' has' : '') + '" type="button" data-topic="' + s.code + '" title="Disclosure requirements with their own preparer or approver">Exceptions <b>' + ex + '</b></button>' +
+      '<footer><button class="ex-btn' + (ex ? ' has' : '') + '" type="button" data-topic="' + s.code + '" title="Set a preparer and approver for a single disclosure requirement">Roles per disclosure' + (ex ? ' <b>' + ex + ' changed</b>' : '') + '</button>' +
         (gaps ? '<span class="tstate gap">' + icon('alert', 'sm') + gaps + ' to fix</span>' : '<span class="tstate ok">' + icon('check', 'sm') + 'Ready</span>') +
       '</footer></article>';
   }
@@ -959,10 +959,10 @@
   function renderUnlock(c) {
     var thr = currentThr() || dmaThr(), ver = NEW ? 'FY2029' : 'FY2028 v3';
     document.getElementById('unlock-sub').textContent = 'From DMA ' + ver + '. Thresholds: ' + thrStr(thr) + '. ESRS 2 is mandatory and always unlocked.';
-    document.getElementById('unlock-body').innerHTML = '<tr><td><span class="code">ESRS 2</span> General disclosures</td><td class="muted">Mandatory</td><td class="n">—</td><td class="n">—</td><td><span class="badge ok">Always unlocked</span></td><td class="n">12</td></tr>' +
+    document.getElementById('unlock-body').innerHTML = '<tr><td><span class="code">ESRS 2</span> General disclosures</td><td class="muted">Mandatory</td><td><span class="badge ok">Always unlocked</span></td><td class="n">12</td></tr>' +
       D.STDS.filter(function (s) { return !s.always; }).map(function (s) {
         var r = c.res[s.code] || { imp: 0, fin: 0, mat: false, subs: [] };
-        return '<tr' + (r.mat ? '' : ' class="dim"') + '><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td style="font-size:12.5px">' + (r.mat ? esc(r.subs.join('; ')) : '—') + '</td><td class="n">' + (+r.imp).toFixed(1) + '</td><td class="n">' + (+r.fin).toFixed(1) + '</td><td>' + (r.mat ? '<span class="badge ok">Material</span>' : '<span class="badge">Not material</span>') + '</td><td class="n">' + (r.mat ? s.drs.length : 0) + '</td></tr>';
+        return '<tr' + (r.mat ? '' : ' class="dim"') + '><td><span class="code">' + s.code + '</span> ' + s.name + '</td><td style="font-size:12.5px">' + (r.mat ? esc(r.subs.join('; ')) : '—') + '</td><td>' + (r.mat ? '<span class="badge ok">Material</span>' : '<span class="badge">Not material</span>') + '</td><td class="n">' + (r.mat ? s.drs.length : 0) + '</td></tr>';
       }).join('');
     var cats = Store.get('catTest', false);
     document.getElementById('cat-body').innerHTML =

@@ -167,7 +167,7 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Settings · Feeds step 4, Data collection</div>
+          <div class="eyebrow">Settings · Used in Data collection</div>
           <h1>Data sources</h1>
           <p class="sub">One golden source per datapoint, with a named owner and an agreed route. Every load follows the same steps and keeps its lineage.</p>
           <div data-reqs="FR-027,TR-011,FR-023,TR-016,TR-018,TR-017,TR-013,FR-036,FR-071,FR-072,FR-073,FR-039,FR-040,FR-041,TR-014,TR-012,FR-063,TR-008,TR-015,FR-068"></div>
@@ -176,10 +176,10 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
 
       <div class="tabs" role="tablist" data-tabs>
         <button role="tab" aria-controls="t-sys" id="tb-sys" type="button">Golden sources</button>
-        <button role="tab" aria-controls="t-runs" id="tb-runs" type="button">Pipeline runs</button>
+        <button role="tab" aria-controls="t-runs" id="tb-runs" type="button">Data loads</button>
         <button role="tab" aria-controls="t-rec" id="tb-rec" type="button">Reconciliation <span class="badge warn" id="rec-count">2</span></button>
-        <button role="tab" aria-controls="t-model" id="tb-model" type="button">Data model and glossary</button>
-        <button role="tab" aria-controls="t-hist" id="tb-hist" type="button">Historical data</button>
+        <button role="tab" aria-controls="t-model" id="tb-model" type="button">Glossary and data model</button>
+        <button role="tab" aria-controls="t-hist" id="tb-hist" type="button">Opening baseline and prior years</button>
         <button role="tab" aria-controls="t-nzc" id="tb-nzc" type="button">Net Zero Cloud export</button>
       </div>
 
@@ -205,7 +205,7 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
       <section id="t-runs" role="tabpanel" aria-labelledby="tb-runs" class="stack" hidden>
         <div id="gs-conflict"></div>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Pipeline runs</h2><p>Every upload follows the same six steps, each logged. A failed step stops the run with an error report. Click a run for its lineage.</p></div></div>
+          <div class="card-h"><div class="t"><h2>Data loads</h2><p>Every upload follows the same six steps, each logged. A failed step stops the run with an error report. Click a run for its lineage.</p></div></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Run</th><th>Source</th><th>Steps</th><th class="n">Records</th><th>Result</th></tr></thead><tbody id="run-body"></tbody></table></div>
         </div>
       </section>
@@ -220,6 +220,13 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
 
       <!-- Data model: FR-039, FR-040, FR-041, TR-014, TR-012, FR-063 -->
       <section id="t-model" role="tabpanel" aria-labelledby="tb-model" class="stack" hidden>
+        <!-- Order (Parul and Flavia, Figma 3 Dec): glossary first, then the data dictionary; the technical data model last -->
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Glossary</h2><p>One definition per term across HR, Finance, Risk and Sustainability. Not tied to a year or an upload.</p></div>
+            <label class="top-search" style="margin:0;width:min(260px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="gl-q" type="search" placeholder="Search terms" aria-label="Search the glossary"></label></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Term</th><th>Definition</th><th>Used in</th><th>Version</th></tr></thead><tbody id="gl-body"></tbody></table></div>
+          <div id="gl-conflict" style="padding:12px 18px"></div>
+        </div>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Data dictionary</h2><p>Look up a datapoint: its domain, key, agreed definition, golden source and lineage</p></div></div>
           <div class="lookup">
@@ -227,16 +234,9 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
             <div class="res" id="dp-res"></div>
           </div>
         </div>
-        <div class="g2">
-          <div class="card pad-0">
-            <div class="card-h"><div class="t"><h2>Data model</h2><p>Key domains and the keys that stay the same across periods</p></div><div class="row"><button class="btn sm" type="button" data-erd data-icon="tree">Model diagram</button><button class="btn sm" type="button" data-keys data-icon="check">Check keys</button><button class="btn sm" type="button" data-dom data-icon="plus">Add domain</button></div></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Domain</th><th>Key</th><th>Key check</th></tr></thead><tbody id="dom-body"></tbody></table></div>
-          </div>
-          <div class="card pad-0">
-            <div class="card-h"><div class="t"><h2>Glossary</h2><p>One definition across HR, Finance, Risk and Sustainability, linked to the data model</p></div></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Term</th><th>Definition</th><th>Used in</th><th>Version</th></tr></thead><tbody id="gl-body"></tbody></table></div>
-            <div id="gl-conflict" style="padding:12px 18px"></div>
-          </div>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Data model</h2><p>Key domains and the keys that stay the same across periods</p></div><div class="row"><button class="btn sm" type="button" data-erd data-icon="tree">Model diagram</button><button class="btn sm" type="button" data-keys data-icon="check">Check keys</button><button class="btn sm" type="button" data-dom data-icon="plus">Add domain</button></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Domain</th><th>Key</th><th>Key check</th></tr></thead><tbody id="dom-body"></tbody></table></div>
         </div>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Reference data</h2><p>Governed tables used across reporting and GHG calculations. Each has an owner, versions and effective dates; changes need approval.</p></div><a class="btn sm" href="factors.html" data-icon="db">Emission factor library</a></div>
@@ -253,7 +253,7 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
       <section id="t-hist" role="tabpanel" aria-labelledby="tb-hist" class="stack" hidden>
         <div id="hist-note"></div>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Historical data and opening baseline</h2><p>Agreed scope: base year 2025, comparatives for 2026 and 2027, 2027 disclosures and evidence, entity mappings 2025 to 2028. Migrated records carry a “Migrated” flag and a source reference.</p></div><button class="btn sm" type="button" data-toast="Migration template downloaded (prototype)." data-icon="download">Migration template</button></div>
+          <div class="card-h"><div class="t"><h2>Opening baseline and prior years</h2><p>Agreed scope: base year 2025, comparatives for 2026 and 2027, 2027 disclosures and evidence, entity mappings 2025 to 2028. Migrated records carry a “Migrated” flag and a source reference.</p></div><button class="btn sm" type="button" data-toast="Migration template downloaded (prototype)." data-icon="download">Migration template</button></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What</th><th>Periods</th><th>Source</th><th>Reference</th><th class="n">Records</th><th>Status</th><th></th></tr></thead><tbody id="mig-body"></tbody></table></div>
           <div class="foot-note row between" id="mig-sign"></div>
         </div>
@@ -329,7 +329,7 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
     if (s[6] === 'fail') return '<span class="badge bad">' + s[5] + ' · 14 rows failed</span>';
     return '<span class="badge ok">' + s[5] + '</span>';
   }
-  /* Settings that hold across reporting periods: no last-load column here (loads are on Pipeline runs). */
+  /* Settings that hold across reporting periods: no last-load column here (loads are on Data loads). */
   function renderSys() {
     document.getElementById('sys-body').innerHTML = SYS.map(function (s, i) {
       var named = s[6] !== 'none';
@@ -439,7 +439,7 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
   ];
   function renderDict() {
     var sel = document.getElementById('dp-pick');
-    if (!sel.options.length) sel.innerHTML = DICT.map(function (d, i) { return '<option value="' + i + '">' + d.dr + ' · ' + d.name + '</option>'; }).join('');
+    if (!sel.options.length) sel.innerHTML = DICT.map(function (d, i) { return '<option value="' + i + '">' + d.dr + ' · ' + d.name.replace(/ · FY\d{4} \(comparative\)$/, ', prior years (migrated)').replace(/ · FY\d{4}$/, '') + '</option>'; }).join('');
     var d = DICT[+sel.value || 0], g = glossDef(d.term), s = SYS[d.gs];
     var h = '<dl class="kv"><dt>Domain</dt><dd>Datapoints</dd><dt>Key</dt><dd class="mono">' + d.key + '</dd><dt>Definition</dt><dd><strong>' + d.term + '</strong>: ' + g.def + (g.ver ? ' <span class="muted">(' + g.ver + ')</span>' : ' <span class="badge warn">Conflicting definitions</span>') + '</dd><dt>Unit</dt><dd>' + d.unit + '</dd>' +
       '<dt>Golden source</dt><dd>' + s[1] + ' (' + s[0] + ') <span class="badge ok">Maps to the golden source</span></dd></dl>';
@@ -482,7 +482,9 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
   /* ---------- Glossary (FR-041) ---------- */
   function renderGloss() {
     var agreed = Store.get('nrAgreed', '');
-    document.getElementById('gl-body').innerHTML = GLOSS.map(function (g) {
+    var q = ((document.getElementById('gl-q') || {}).value || '').trim().toLowerCase();
+    var list = GLOSS.filter(function (g) { return !q || (g.term + ' ' + glossDef(g.term).def + ' ' + g.used).toLowerCase().indexOf(q) >= 0; });
+    document.getElementById('gl-body').innerHTML = !list.length ? '<tr><td colspan="4" class="muted">No term matches “' + esc(q) + '”.</td></tr>' : list.map(function (g) {
       var d = glossDef(g.term);
       return '<tr><td><strong>' + g.term + '</strong></td><td>' + (g.conflict && !agreed ? '<span class="muted">Finance and Risk differ</span>' : d.def) + '</td><td class="mono">' + g.used + '</td><td>' + (g.conflict && !agreed ? '<span class="badge warn">2 definitions</span>' : d.ver) + '</td></tr>';
     }).join('');
@@ -660,7 +662,7 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
     if (e.target.id === 'cv-pair') renderTry();
     if (e.target.id === 'nzc-file' && e.target.files.length) { UI.toast(esc(e.target.files[0].name) + ' read.'); UI.log('Data sources', 'Uploaded a Net Zero Cloud export', e.target.files[0].name); nzStep(1); renderNzc(); }
   });
-  document.addEventListener('input', function (e) { if (e.target.id === 'cv-val') renderTry(); });
+  document.addEventListener('input', function (e) { if (e.target.id === 'cv-val') renderTry(); if (e.target.id === 'gl-q') renderGloss(); });
 
   document.addEventListener('click', function (e) {
     var t;

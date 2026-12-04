@@ -196,6 +196,8 @@
   body.ds-b[data-page="audit"] .trail td.whatc { min-width: 250px; }
   body.ds-b[data-page="audit"] .trail .whatc span:last-child { max-width: none; color: var(--b-text); }
   body.ds-b[data-page="audit"] .trail .whoc > div { color: var(--b-text); }
+  body.ds-b[data-page="audit"] .trail .whoc .who-role { display: block; font-size: 11.5px; color: var(--b-sub); }
+  body.ds-b[data-page="audit"] .trail td.actc { white-space: nowrap; }
   body.ds-b[data-page="audit"] .trail td.act { vertical-align: middle; }
   body.ds-b[data-page="audit"] .trail tr.you td { background: var(--b-hover); }
   body.ds-b[data-page="audit"] .ib { color: var(--b-faint); border-radius: var(--b-rc); }
@@ -352,7 +354,7 @@
             <button class="btn sm ghost" type="button" id="f-clear" hidden>Clear</button>
           </div>
           <div class="ctx" id="ctx" hidden></div>
-          <div class="tbl-wrap"><table class="tbl trail"><thead><tr><th>When</th><th>Topic</th><th>Subtopic</th><th>Disclosure</th><th>Datapoint</th><th>Who</th><th>What</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="tr-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl trail"><thead><tr><th>When</th><th>Topic</th><th>Subtopic</th><th>Disclosure</th><th>Datapoint</th><th>Who</th><th>Action</th><th>Detail</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="tr-body"></tbody></table></div>
           <div class="pager" id="pager"></div>
         </section>
       </section>
@@ -430,6 +432,7 @@
   function pill(k) { var x = KIND[k] || KIND.system; return '<span class="state k-' + x[1] + '">' + x[0] + '</span>'; }
   var PREF = { approve: 'Ap', 'return': 'Ap', reopen: 'Ap', answer: 'Ap', freeze: 'Ap', submit: 'P', sendback: 'P', invite: 'P', comment: 'P', send: 'C', withdraw: 'C', value: 'C', evidence: 'C', change: 'C', query: 'As' };
   function roleFor(k, who) { var rs = UI.rolesOf(who).map(function (r) { return r.r; }); if (!rs.length) return null; return rs.indexOf(PREF[k]) >= 0 ? PREF[k] : rs[0]; }
+  function roleLine(r) { var ro = r.role || (UI.person(r.who) ? roleFor(r.k, r.who) : null), d = ro && D.ROLE_DEFS[ro]; return d ? '<small class="who-role">' + esc(d.name) + '</small>' : ''; }
   function toneOf(r) { if (r.who === 'Circolis AI') return 'ai'; if (r.who === 'System') return 'slate'; var ro = r.role || roleFor(r.k, r.who); return ro ? D.ROLE_DEFS[ro].tone : 'slate'; }
   function av(who, cls) {
     if (who === 'Circolis AI') return '<span class="avatar sys ai ' + (cls || 'xs') + '" title="Circolis AI">' + icon('spark') + '</span>';
@@ -644,8 +647,10 @@
       '<td class="subt"' + (r.dr ? ' title="' + esc(subOf(r.dr)) + '"' : '') + '>' + (r.dr ? esc(subOf(r.dr)) : '—') + '</td>' +
       '<td>' + (r.dr ? '<span class="code" title="' + esc(drName(r.dr)) + '">' + esc(r.dr) + '</span>' : '—') + '</td>' +
       '<td class="dpc">' + (dp ? '<span class="code">' + dp.id + '</span> <span class="lbl" title="' + esc(dp.label) + '">' + esc(dp.label) + '</span>' + (r.ent ? '<span class="sub">' + esc(entName(r.ent)) + '</span>' : '') : r.dr ? '<span class="muted">Whole disclosure</span>' : '—') + '</td>' +
-      '<td class="whoc"><div>' + av(r.who) + '<span>' + esc(r.who) + '</span></div></td>' +
-      '<td class="whatc"><div>' + pill(r.k) + '<span title="' + esc(r.what) + '">' + esc(r.what) + '</span></div></td>' +
+      '<td class="whoc"><div>' + av(r.who) + '<span>' + esc(r.who) + roleLine(r) + '</span></div></td>' +
+      /* Flavia, Figma 3 Dec: one fact per column (Action, Detail), and the role under the name. */
+      '<td class="actc">' + pill(r.k) + '</td>' +
+      '<td class="whatc"><div><span title="' + esc(r.what) + '">' + esc(r.what) + '</span></div></td>' +
       '<td class="act">' + (r.doc ? '<button class="ib" type="button" data-view="' + esc(r.doc) + '"' + (r.dp ? ' data-dp="' + r.dp + '" data-ent="' + (r.ent || '') + '"' : '') + ' title="View ' + esc(r.doc) + '">' + icon('file', 'sm') + '</button>' : '') +
         (dp ? '<a class="ib" href="' + roLink(dp.id) + '" title="Open datapoint (read-only)">' + icon('eye', 'sm') + '</a>' : '') +
         (canQ ? '<button class="ib q" type="button" data-q-row="' + i + '" title="Raise a query to ' + esc(CM.approver(r.dr) || 'the approver') + '">' + icon('chat', 'sm') + '</button>' : '') + '</td></tr>';
@@ -663,7 +668,7 @@
       ctx.innerHTML = '<span class="code">' + p.id + '</span><strong class="grow" style="flex:1;min-width:0">' + esc(p.label) + '</strong><button class="btn sm" type="button" data-tl="' + p.id + '">' + icon('history', 'sm') + 'Timeline</button><a class="btn sm ghost" href="' + roLink(p.id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a>';
     } else ctx.hidden = true;
     document.getElementById('tr-body').innerHTML = slice.length ? slice.map(function (r, k) { return rowHtml(r, from + k); }).join('') :
-      '<tr class="empty-row"><td colspan="8">' + (F.dp ? 'No activity on ' + F.dp + ' yet.' : 'Nothing recorded for this selection yet.') + '</td></tr>';
+      '<tr class="empty-row"><td colspan="9">' + (F.dp ? 'No activity on ' + F.dp + ' yet.' : 'Nothing recorded for this selection yet.') + '</td></tr>';
     var pg = '';
     if (pages > 1) {
       var a = Math.max(0, Math.min(PAGE - 2, pages - 5)), b = Math.min(pages, a + 5);
@@ -794,7 +799,7 @@
       return '<div class="q-item rise' + (mine ? ' mine' : '') + (FRESH === q.id ? ' flash' : '') + '" style="--i:' + i + '">' + '<span class="state k-' + (q.st === 'open' ? 'open' : 'approved') + '">' + (q.st === 'open' ? 'Open' : 'Answered') + '</span>' +
         '<div class="body"><div class="meta"><span class="q-id">' + q.id + '</span><span class="code">' + esc(q.dp || q.dr) + '</span>' + (p ? '<span>' + esc(short(p.label, 60)) + '</span>' : '') + (q.ent ? '<span>· ' + esc(entName(q.ent)) + '</span>' : '') + '</div>' +
         '<blockquote class="quote">' + esc(q.q) + '</blockquote>' +
-        '<div class="meta">' + av(q.from) + esc(q.from) + icon('arrow') + av(q.to) + esc(q.to) + '<span>· ' + fmtT(q.t).d + ' ' + fmtT(q.t).h + '</span>' + (mine ? '<span class="role-chip tone-amber sm">To you</span>' : '') + '</div>' +
+        '<div class="meta">' + av(q.from) + esc(q.from) + '<span>to</span>' + av(q.to) + esc(q.to) + ' · approver<span>· ' + fmtT(q.t).d + ' ' + fmtT(q.t).h + '</span>' + (mine ? '<span class="role-chip tone-amber sm">To you</span>' : '') + '</div>' +
         (q.st === 'answered' ? '<div class="ans">' + av(q.by || q.to) + '<div><p>' + esc(q.a) + '</p><small>' + esc(q.by || q.to) + ' · ' + fmtT(q.at).d + ' ' + fmtT(q.at).h + '</small></div></div>' : '') + '</div>' +
         '<div class="acts">' + (q.dp ? '<button class="btn sm ghost" type="button" data-tl="' + q.dp + '" data-ent="' + (q.ent || '') + '">' + icon('history', 'sm') + 'Timeline</button>' : '') + (mine ? '<button class="btn sm primary" type="button" data-answer="' + q.id + '">Answer</button>' : '') + '</div></div>';
     }).join('') : '<div class="empty-mini">' + icon('chat') + '<p>No queries here.</p></div>';

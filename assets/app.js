@@ -510,7 +510,7 @@
         '<div class="side-foot">' +
           '<div class="sb-roles">' + myRoles().map(function (r) { return roleChip(r.r, r.on, true); }).join('') + '</div>' +
           '<div class="sb-user-wrap"><button class="sb-user" type="button" data-usermenu aria-expanded="false" aria-haspopup="true">' + avatar(me()) + '<span class="grow"><strong>' + D.USER.name + '</strong><small>' + esc(D.USER.role) + '</small></span><span class="chev">▴</span></button>' +
-          '<div class="sb-menu" hidden><button type="button" data-switch-person>Switch person (demo)</button><button type="button" data-guide-on>Show who acts here</button><a href="workflow.html">Who does what</a><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
+          '<div class="sb-menu" hidden><button type="button" data-switch-person>Switch person (demo)</button><button type="button" data-guide-on>Show who acts here</button><a href="workflow.html">User roles</a><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
         '</div>';
     }
 
@@ -723,7 +723,7 @@
     });
     return { to: to, from: from };
   }
-  /* Short, scannable role summaries for the person picker (full text stays on "Who does what") */
+  /* Short, scannable role summaries for the person picker (full text stays on "User roles") */
   var ROLE_SUM = {
     Ad: { does: 'Users and roles; names section approvers; reopens a frozen section, with a reason', not: 'Approve data, unless also named approver for that scope' },
     P: { does: 'Drafts answers; invites contributors; accepts or sends back their work; submits to the approver (can withdraw until they act)', not: 'Approve own work; freeze a section' },

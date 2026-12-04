@@ -218,7 +218,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
         <span class="b-ind" aria-hidden="true"></span>
         <li data-stage-li="group"><button type="button" data-stage="group"><span class="n"></span><span>Group<small id="rs-group"></small></span></button></li>
         <li data-stage-li="ent"><button type="button" data-stage="ent"><span class="n"></span><span>Entities<small id="rs-ent"></small></span></button></li>
-        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n"></span><span>People and dates<small id="rs-cal"></small></span></button></li>
+        <li data-stage-li="cal"><button type="button" data-stage="cal"><span class="n"></span><span>Names, roles and dates<small id="rs-cal"></small></span></button></li>
       </ol>
 
       <div class="stage" id="st-group">
@@ -349,10 +349,10 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       </div>
 
       <div class="stage" id="st-cal">
-        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>People and dates</h2><span class="b-st" id="bs-cal"></span></div><p>Who prepares and approves each part of the report, and by when.</p></div></header>
-        <div class="seg-t sub-seg" role="group" aria-label="People and dates views">
+        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Names, roles and dates</h2><span class="b-st" id="bs-cal"></span></div><p>The year's plan: each deadline, who prepares and who approves it, and when reminders go out.</p></div></header>
+        <div class="seg-t sub-seg" role="group" aria-label="Names, roles and dates views">
           <button type="button" id="tab-resp" data-sub="resp">Plan <span class="badge plain" id="resp-count"></span></button>
-          <button type="button" id="tab-past" data-sub="pastyears">Past years</button>
+          <button type="button" id="tab-past" data-sub="pastyears">Previous reports</button>
         </div>
 
         <!-- People and dates (3 Dec 2026; FFD v1.8 R1, FR-008, FR-046): one plan for the year. Each row is a date, who acts on it,
@@ -721,7 +721,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   function rel(d) { var n = Math.round((pd(d) - TODAY) / 864e5); return n > 1 ? 'in ' + n + ' days' : n === 1 ? 'tomorrow' : n === 0 ? 'today' : 'passed'; }
 
   function slot(kind, s) {
-    var name = kind === 'ap' ? s.approver : s.preparer, p = name ? UI.person(name) : null, lbl = kind === 'ap' ? 'Approves' : 'Prepares';
+    var name = kind === 'ap' ? s.approver : s.preparer, p = name ? UI.person(name) : null, lbl = kind === 'ap' ? 'Approver' : 'Preparer';
     var inner = p ? UI.avatar(p) + '<span class="who-n"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span>'
       : '<span class="av-empty">' + icon('plus', 'sm') + '</span><span class="who-n"><strong>To name</strong><small>Needed before step 2</small></span>';
     var el = ADMIN ? '<button type="button" class="av-pick" data-pick="' + kind + '" data-sec="' + esc(s.key) + '" aria-haspopup="listbox" aria-label="' + lbl + ' ' + esc(s.name) + ': ' + esc(name || 'not named') + '. Change">' + inner + '<span class="chev">▾</span></button>'
@@ -743,7 +743,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       return '<article class="sec-card' + (a || p ? ' mine' : '') + (gapOf(s) ? ' has-gap' : '') + '" style="--i:' + i + ';--tone:var(--' + s.tone + ');--tone-soft:var(--' + s.tone + '-soft)" data-card="' + esc(s.key) + '">' +
         dateCell(r) +
         '<header><span class="sec-mark">' + SEC_MARK[s.key] + '</span><div class="grow"><strong>' + esc(r.name) + '</strong><small>' + SEC_SUB[s.key] + '</small></div>' + you + '</header>' +
-        (s.hasPrep ? slot('pr', s) : '<div class="slot"><span class="slot-l">Prepares</span><span class="slot-note">Per disclosure, set in step 3</span></div>') + slot('ap', s) +
+        (s.hasPrep ? slot('pr', s) : '<div class="slot"><span class="slot-l">Preparer</span><span class="slot-note">Per disclosure, set in step 3</span></div>') + slot('ap', s) +
         '<div class="c-rem">' + rem + '</div><p class="sec-note" role="status" hidden></p></article>';
     }
     var mineM = r.owner === me;
@@ -767,12 +767,12 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       ? (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '') + (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '')
       : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name the people and set the dates.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
     var lead = ADMIN
-      ? (invitedN <= 1 ? '<a class="chip warn-chip" href="admin-b.html">' + icon('users', 'sm') + 'Invite your team first</a>' : gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' section roles to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'Everyone named</span>') +
+      ? (invitedN <= 1 ? '<a class="chip warn-chip" href="admin-b.html">' + icon('users', 'sm') + 'Invite your team first</a>' : gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' section roles to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'All roles named</span>') +
         '<button class="btn sm" type="button" id="cal-change">' + icon('edit', 'sm') + 'Change a date</button>'
       : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
     document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + you + '</div><div class="resp-lead">' + lead + '</div>';
     var grid = document.getElementById('resp-grid');
-    grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Date</span><span>What</span><span>Prepares</span><span>Approves</span><span>Reminders</span></div>' + rows.map(planRow).join('');
+    grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Date</span><span>What</span><span>Preparer</span><span>Approver</span><span>Reminders</span></div>' + rows.map(planRow).join('');
     if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
     respDrawn = true;
     if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
@@ -915,13 +915,15 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   }
   function railState() {
     var gaps = gapList(), ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length, done = orgDone();
-    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [!pend, ents + ' entities' + (pend ? ' · ' + pend + ' pending' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' section roles to name' : 'Everyone named'] };
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [!pend, ents + ' entities' + (pend ? ' · ' + pend + (pend > 1 ? ' changes' : ' change') + ' waiting for approval' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' section roles to name' : 'All roles named'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && (k === 'cal' || k === 'ent'));
       document.getElementById('rs-' + k).textContent = st[k][1];
       var bs = document.getElementById('bs-' + k); if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : (k === 'cal' || k === 'ent') ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
-      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.innerHTML = st[k][0] ? icon('check', 'sm') : '';
+      /* Parul, Figma 3 Dec: number the parts (1 Group, 2 Entities); the colour says done */
+      var cls = document.body.classList, seq = cls.contains('org-view') ? ['group', 'ent'] : cls.contains('year-view') ? ['ent', 'cal'] : ['group', 'ent', 'cal'];
+      var n = document.querySelector('[data-stage="' + k + '"] .n'); n.textContent = seq.indexOf(k) >= 0 ? seq.indexOf(k) + 1 : '';
       var no = document.querySelector('#st-' + k + ' .b-no'); if (no && STAGE_KEYS.indexOf(k) >= 0) no.textContent = '';
     });
   }
@@ -951,7 +953,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       '<div class="b-fig"><div class="v"><span data-b-count="ap">0</span><small>/' + list.length + '</small></div><div class="l">Section approvers named</div></div>' +
       '<div class="b-fig"><div class="v"><span data-b-count="ppl">0</span></div><div class="l">People with a role</div></div>' +
       '<div class="b-fig"><div class="v sm" id="bf-due"></div><div class="l" id="bf-due-l"></div></div>';
-    document.getElementById('bf-ents').textContent = 'Entities in scope' + (pend ? ' · ' + pend + ' pending' : '');
+    document.getElementById('bf-ents').textContent = 'Entities in scope';
     document.getElementById('bf-due').textContent = due || '—';
     var nx = list.filter(function (s) { return s.due === due; })[0];
     document.getElementById('bf-due-l').textContent = nx ? 'Next due · ' + nx.name : 'Next due';
@@ -973,7 +975,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     }).filter(Boolean);
     box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FY) + '</h2><p>Carried over from the structure in Settings. Changes are made there, as change requests.</p></div>' +
       '<a class="btn sm" href="company.html?view=org#entities">' + icon('building', 'sm') + 'Organisation settings' + icon('arrow', 'sm') + '</a></div>' +
-      (pend.length ? '<div class="banner info" style="margin:0 22px 12px">' + icon('info') + '<div class="grow"><strong>' + pend.length + ' change request' + (pend.length > 1 ? 's' : '') + ' pending</strong><p>An approved request changes who counts this year from the quarter it names.</p></div><a class="btn sm" href="company.html?view=org#history">Review</a></div>' : '') +
+      (pend.length ? '<div class="banner info" style="margin:0 22px 12px">' + icon('info') + '<div class="grow"><strong>' + pend.length + ' change request' + (pend.length > 1 ? 's' : '') + ' waiting for approval</strong><p>Once approved, the change applies from the start of the quarter given in the request.</p></div><a class="btn sm" href="company.html?view=org#history">Review</a></div>' : '') +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Country</th><th>Code</th><th>Counts in ' + esc(FY) + '</th><th class="n">Ownership</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
   }
   /* Page head for the two views */
@@ -984,7 +986,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       if (h1) h1.textContent = 'Organisation';
       var pf = document.getElementById('page-foot'); if (pf) pf.hidden = true;
       var head = document.querySelector('.page-head');
-      if (head && !document.getElementById('org-note')) head.insertAdjacentHTML('afterend', '<div class="banner" id="org-note">' + icon('info') + '<div class="grow"><strong>The yearly part is in step 1</strong><p>Who counts this year, section approvers, the calendar and reminders are set in Step 1 · Set up the year.</p></div><a class="btn sm" href="company.html#resp">Set up ' + esc(FY) + icon('arrow', 'sm') + '</a></div>');
+      if (head && !document.getElementById('org-note')) head.insertAdjacentHTML('afterend', '<div class="banner" id="org-note">' + icon('info') + '<div class="grow"><strong>Step 1 · Set up</strong><p>Set up the organisation, the entities in scope and the reporting year, then the names, roles and dates.</p></div><a class="btn sm" href="company.html#resp">Set up ' + esc(FY) + icon('arrow', 'sm') + '</a></div>');
     } else {
       /* The four figures sit to the right of the title instead of a band of their own */
       var ph = document.querySelector('.page-head'), fg = document.getElementById('b-figs');

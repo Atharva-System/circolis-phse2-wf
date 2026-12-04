@@ -18,7 +18,7 @@
       oidc: { issuer: '', clientId: '', secretSet: false },
       domains: [{ d: 'kestrel-demo.co.uk', ok: true, m: 'Optional' }, { d: 'kestrel-europe.ie', ok: true, m: 'Optional' }, { d: 'kestrel-iberia.es', ok: false, m: 'Optional' }, { d: 'kestrel-benelux.nl', ok: false, m: 'Optional' }],
       emergency: 'aisha.khan@kestrel-demo.co.uk', jit: true, role: 'Contributor',
-      groups: [['ESG-Approvers', 'Approver'], ['ESG-Data-Owners', 'Owner']], session: '8 hours', tested: ''
+      groups: [['ESG-Approvers', 'Approver'], ['ESG-Data-Preparers', 'Preparer']], session: '8 hours', tested: ''
     },
     demo: {
       on: false, method: 'SAML 2.0',

@@ -465,7 +465,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var frozen = SECS.filter(function (s) { return s.st.k === 'frozen'; });
     return [
       { k: 'sec', bad: noAp.length + noPrep.length, v: noAp.length + noPrep.length, ic: 'layers', t: 'Sections without responsibilities', p: noAp.length + noPrep.length ? noAp.concat(noPrep).map(function (s) { return s.short; }).join(', ') + ' need a ' + (noAp.length ? 'section approver' : 'preparer') : 'Every section has its approver', href: 'company.html#calendar', btn: 'Calendar', act: function (n) { return n + ' section' + (n > 1 ? 's' : '') + ' waiting for responsibilities'; } },
-      { k: 'users', bad: noRole.length, v: noRole.length, ic: 'users', t: 'People without a role', p: noRole.length ? noRole.map(function (p) { return p.name; }).join(', ') : D.PEOPLE.length + ' people, each with at least one role', href: 'admin.html#users', btn: 'Users', act: function (n) { return n + ' ' + (n > 1 ? 'people' : 'person') + ' without a role'; } },
+      { k: 'users', bad: noRole.length, v: noRole.length, ic: 'users', t: 'Users without a role', p: noRole.length ? noRole.map(function (p) { return p.name; }).join(', ') : D.PEOPLE.length + ' people, each with at least one role', href: 'admin.html#users', btn: 'Users', act: function (n) { return n + ' ' + (n > 1 ? 'people' : 'person') + ' without a role'; } },
       { k: 'drs', bad: drNo.length, v: drNo.length, ic: 'list', t: 'Disclosures without a preparer', p: drNo.length ? drNo.map(function (d) { return d.code; }).slice(0, 4).join(', ') + (drNo.length > 4 ? ' and ' + (drNo.length - 4) + ' more' : '') : 'Every disclosure in scope has a preparer', href: 'scope.html', btn: 'Disclosures', act: function (n) { return n + ' disclosure' + (n > 1 ? 's' : '') + ' without a preparer'; } },
       { k: 'sso', bad: sso && sso.on && !sso.tested ? 1 : 0, txt: sso ? (sso.on ? sso.method + (sso.tested ? ', tested ' + String(sso.tested).replace(/ 20\d\d$/, '') : ', not tested') : 'Off') : 'Not set up', ic: 'key', t: 'Company sign-in (SSO)', p: sso ? (dom ? dom + ' email domain' + (dom > 1 ? 's' : '') + ' not verified yet' : 'All email domains verified') : '', href: 'admin.html#signin', btn: 'Sign-in', act: function () { return 'Test company sign-in'; } },
       { k: 'as', bad: 0, txt: ext ? ext.name.split(' ')[0] + ', until ' + String(ext.expires || '').replace(/ 20\d\d$/, '') : 'Not invited', ic: 'shield', t: 'Assurance access', p: ext ? 'Read-only; ends automatically' : '', href: 'admin.html#auditor', btn: 'Access' },
@@ -699,7 +699,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="bd-k"><div class="l">Data collected</div><div class="bd-gauge"><svg viewBox="0 0 120 66" role="img" aria-label="' + pct + '% of datapoints in">' +
         '<path class="g-track" d="M10 60 A50 50 0 0 1 110 60" pathLength="100"/><path class="g-val" d="M10 60 A50 50 0 0 1 110 60" pathLength="100" style="--off:' + (100 - pct) + '"/>' +
         '<text class="g-num" x="60" y="54" text-anchor="middle"><tspan data-b-num="' + pct + '">0</tspan>%</text></svg>' +
-        '<div class="s" style="display:grid;gap:2px"><span><b style="color:var(--b-ink);font-weight:600" data-b-num="' + tot.inN + '">0</b> of ' + f0(tot.n) + ' datapoints in</span><span>' + f0(tot.n - tot.app) + ' to complete</span></div></div></div>' +
+        '<div class="s" style="display:grid;gap:2px"><span><b style="color:var(--b-ink);font-weight:600" data-b-num="' + tot.inN + '">0</b> of ' + f0(tot.n) + ' entered</span><span>' + f0(tot.app) + ' approved · ' + f0(tot.n - tot.app) + ' not yet approved</span></div></div></div>' +
       '<div class="bd-k"><div class="l">Approved</div><div class="v"><span data-b-num="' + tot.app + '">0</span><small>/ ' + f0(tot.n) + '</small></div>' +
         '<div class="bd-mini" title="Approved, submitted, returned, to do"><i class="c-app" style="--w:' + w(tot.app, tot.n) + '"></i><i class="c-sub" style="--w:' + w(tot.sub, tot.n) + '"></i><i class="c-ret" style="--w:' + w(tot.ret, tot.n) + '"></i></div>' +
         '<div class="s">' + f0(tot.sub) + ' submitted · ' + f0(tot.ret) + ' returned</div></div>' +
@@ -784,7 +784,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
 
     /* ---- 03 Calendar ---- */
     function mineDates() {
-      var who = ADMIN ? 'You set these dates and name the people in Reporting › Set up. Reminders go out automatically.' : '';
+      var who = ADMIN ? 'You set these dates and name the preparers and approvers in Set up. Reminders go out automatically.' : '';
       if (!MINE.length) return '<p class="bd-mine-n">' + (who || 'No dates name you. Your datapoint requests show their own due dates.') + '</p>';
       return '<div class="bd-mine"><span class="l">Your dates</span>' + MINE.map(function (r) {
         var n = daysTo(r.d), what = r.sec ? (r.approver === NAME ? 'Approve' : 'Prepare') + ' · ' + r.name.replace(/ approved( and frozen)?$/, '') : r.name;
@@ -802,7 +802,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var months = '', MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     for (var m = 0; m <= 12; m += 2) { var t = Date.UTC(2029, m, 1); if (t <= end) months += '<span class="mo" style="left:' + pos(t).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>'; }
     var today = pos(TODAY);
-    var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Reporting › Set up. Reminders follow these dates.', link('company.html#resp', 'People and dates')) +
+    var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Reporting › Set up. Reminders follow these dates.', link('company.html#resp', 'Names, roles and dates')) +
       '<div class="bd-p" data-bd style="padding:26px 30px 18px"><div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months +
         '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>' + mineDates() + '</div></section>';
 

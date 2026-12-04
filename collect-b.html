@@ -586,7 +586,9 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         var r = roll(g.items), ppl = uniq(g.items.map(whoOf));
         return '<tr><td>' + esc(stdName(g.key)) + '</td><td>' + ppl.map(esc).join(', ') + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td><td class="n">' + (r.open ? '<button class="btn sm ghost" type="button" data-remind-people="' + esc(ppl.join(';')) + '">Remind</button>' : '') + '</td></tr>';
       }).join('');
-      return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + ' by topic</h2><p>Progress of the people ' + (R === 'approver' ? 'whose work you approve' : 'you invited') + '.</p></div>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>' + lower + '</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + ' by topic</h2><p>Progress of the people ' + (R === 'approver' ? 'whose work you approve' : 'you invited') + '.</p></div>' +
+        /* Flavia, Figma 3 Dec: from By topic, reach your own actions and bulk approval (FR-014) */
+        '<div class="row" style="gap:6px"><a class="btn sm ghost" href="dashboard-b.html">My work</a>' + (R === 'approver' ? '<a class="btn sm" href="approvals-b.html">' + icon('check', 'sm') + 'Approve in bulk</a>' : '') + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>' + lower + '</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
     }
     rows = groupBy(mine, whoOf).map(function (g) {
       var r = roll(g.items), nd = uniq(g.items.map(function (x) { return x.dp.dr; })).length, reminded = Store.get('remindedPeople', {})[g.key];
@@ -698,6 +700,8 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       '<div class="cx-lh"><div class="cx-ltabs" role="tablist" aria-label="List">' +
         '<button type="button" role="tab" data-ltab="dr" aria-selected="' + (tab === 'dr') + '">Disclosures <span>' + drG.length + '</span></button>' +
         (R !== 'contributor' ? '<button type="button" role="tab" data-ltab="team" aria-selected="' + (tab === 'team') + '">' + lower + ' <span>' + pplG.length + '</span></button>' : '') + '</div>' +
+        /* Flavia, Figma 3 Dec: from By topic, reach your own actions and bulk approval (FR-014) */
+        (dim === 'topic' ? '<a class="btn sm ghost" href="dashboard-b.html" title="Your open tasks across all topics">My work</a>' + (R === 'approver' ? '<a class="btn sm ghost" href="approvals-b.html" title="Approve several datapoints at once">Bulk approve</a>' : '') : '') +
         (R === 'preparer' ? '<button class="btn sm ghost" type="button" data-invite title="Invite contributors">' + icon('plus', 'sm') + 'Invite</button>' : '') + '</div>' +
       (tab === 'dr' ? '<div class="cx-f">' +
         '<label class="cx-q">' + icon('search', 'sm') + '<span class="sr">Search</span><input type="search" class="cx-qi" data-cx-q placeholder="Search code, disclosure or datapoint" value="' + esc(flt.q || '') + '" autocomplete="off"></label>' +

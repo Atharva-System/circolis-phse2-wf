@@ -262,7 +262,7 @@ window.DSB = (function () {
         $$('.step-link', g).forEach(function (a) {
           var row = a.closest('.sb-row'), subsEl = row ? row.nextElementSibling : null;
           var st = (/st-(\w+)/.exec(a.className) || [])[1] || 'none';
-          out.steps.push({ href: a.getAttribute('href'), label: txt(a.querySelector('span:last-child')), n: txt(a.querySelector('.sb-st')) || '', st: st, status: a.getAttribute('title') || '', on: a.getAttribute('aria-current') === 'page',
+          out.steps.push({ href: a.getAttribute('href'), label: txt(a.querySelector('span:last-child')), n: txt(a.querySelector('.sb-st')) || String(out.steps.length + 1), st: st, status: a.getAttribute('title') || '', on: a.getAttribute('aria-current') === 'page',
             subs: subsEl && subsEl.classList.contains('sb-subs') ? $$('a', subsEl).map(function (s) { return { href: s.getAttribute('href'), label: txt(s), on: s.getAttribute('aria-current') === 'page' }; }) : [] });
         });
       } else if ($('.nav-toggle', g)) {
@@ -291,7 +291,7 @@ window.DSB = (function () {
     var done = S.steps.filter(function (s) { return s.st === 'done'; }).length, next = S.steps.filter(function (s) { return s.st !== 'done'; })[0];
     var steps = S.steps.map(function (s) {
       var curIn = s.on || s.subs.some(function (x) { return x.on; });
-      var mark = s.st === 'done' ? I('check', 'sm') : s.n;
+      var mark = s.n;   /* Parul, Figma 3 Dec: keep the step number when done; the colour says done */
       return '<li class="bx-s st-' + s.st + (curIn ? ' on' : '') + '"><a href="' + s.href + '"' + (s.on ? ' aria-current="page"' : '') + '><span class="bx-c">' + mark + '</span><span class="bx-l"><b>' + esc(s.label) + '</b><small>' + esc(s.status) + '</small></span></a>' +
         (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</li>';
     }).join('');
@@ -327,7 +327,7 @@ window.DSB = (function () {
       var rail = '<nav class="bx-rail" aria-label="Main">' + (brand ? '<a class="bx-logo" href="' + brand.getAttribute('href') + '" aria-label="Circolis home" title="Circolis">' + ($('.brand-mark', brand) ? $('.brand-mark', brand).outerHTML : '') + '</a>' : '') +
         '<div class="bx-ic">' +
         S.links.slice(0, nHome).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
-        (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep">' + I('layers') + '<span class="bx-lb">Reporting</span></button>' : '') +
+        (S.steps.length ? '<button type="button" class="bx-i" data-bx="rep">' + I('layers') + '<span class="bx-lb">Data &amp; reports</span></button>' : '') +
         S.links.slice(nHome).map(function (x) { return '<a class="bx-i' + (x.on ? ' on' : '') + '" href="' + x.href + '"' + (x.on ? ' aria-current="page"' : '') + '>' + x.icon + '<span class="bx-lb">' + x.label + '</span></a>'; }).join('') +
         (S.settings.length ? '<button type="button" class="bx-i" data-bx="set">' + COG + '<span class="bx-lb">Settings</span></button>' : '') +
         '</div><span class="bx-sp"></span><div class="bx-me"></div></nav>';
@@ -631,7 +631,7 @@ window.DSB = (function () {
         run: function () { S.set('reportFrozen', { by: ra, at: now }); },
         sub: [{ p: 'report-b.html#board', sel: '.fz', t: 'Ready to freeze', d: 'Every chapter approved and no open comments.' },
           { p: 'report-b.html#board', sel: '[data-act="freeze"]', t: 'Freeze', d: 'The report is final. Only the administrator can reopen it, with a reason.' }] },
-      { ph: 'Report', k: 'export', who: rp, role: 'Report preparer', what: 'Export the statement (XBRL tagging: optional, after the pilot)', href: 'report-b.html#export',
+      { ph: 'Report', k: 'export', who: rp, role: 'Report preparer', what: 'Export the statement', href: 'report-b.html#export',
         done: function () { return (S.get('exRecent', []) || []).length > 0; },
         run: function () { var r = S.get('exRecent', []) || []; r.unshift({ f: 'Kestrel_Sustainability_Statement_2028.docx', who: rp, at: now, tpl: 'Frozen report' }); S.set('exRecent', r); },
         sub: [{ p: 'report-b.html#export', sel: '#out-body', t: 'Files', d: 'The statement, the ESRS index and the data tables.' },
@@ -870,7 +870,7 @@ window.DSB = (function () {
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
       { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
-      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'People and dates', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
+      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Names, roles and dates', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
       { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
     ] },
     P: { as: 'sarah', name: 'Preparer', steps: [

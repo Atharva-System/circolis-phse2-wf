@@ -897,7 +897,18 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
     ['Cutover and rollback plan', 'TR-027', 'Draft v0.3', 'warn'],
     ['Go/no-go criteria agreed', 'TR-028', 'To agree at Gate 6', '']
   ];
-  document.getElementById('gl-body').innerHTML = GL.map(function (g) { return '<tr><td><strong>' + g[0] + '</strong></td><td><a class="code" href="coverage.html#' + g[1] + '">' + g[1] + '</a></td><td>' + g[2] + '</td><td><span class="badge ' + (g[3] === 'warn' ? 'info' : g[3]) + '">' + (g[3] === 'ok' ? 'Done' : g[3] === 'warn' ? 'In progress' : 'Not started') + '</span></td></tr>'; }).join('');
+  /* Parul, Figma 3 Dec: each go-live row opens its details and evidence (TR-027, TR-028) */
+  function glState(g) { return g[3] === 'ok' ? 'Done' : g[3] === 'warn' ? 'In progress' : 'Not started'; }
+  function openGl(i) {
+    var g = GL[i];
+    UI.openDrawer({ eyebrow: 'Go-live readiness · ' + g[1], title: g[0], sub: 'Every item needs evidence before the go/no-go decision at Gate 6.',
+      body: '<div class="trace"><div class="box"><div class="kv"><span>Requirement</span><span><a class="code" href="coverage.html#' + g[1] + '">' + g[1] + '</a></span></div>' +
+        '<div class="kv"><span>Evidence</span><span>' + g[2] + '</span></div><div class="kv"><span>Status</span><span>' + glState(g) + '</span></div></div></div>' +
+        (g[3] === 'ok' ? '' : '<p class="muted" style="font-size:13px">Open until the evidence is complete. Example data.</p>') });
+  }
+  document.getElementById('gl-body').addEventListener('click', function (e) { if (e.target.closest('a')) return; var tr = e.target.closest('tr[data-gl]'); if (tr) openGl(+tr.getAttribute('data-gl')); });
+  document.getElementById('gl-body').addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-gl]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openGl(+tr.getAttribute('data-gl')); } });
+  document.getElementById('gl-body').innerHTML = GL.map(function (g, i) { return '<tr class="clickable" data-gl="' + i + '" tabindex="0"><td><strong>' + g[0] + '</strong></td><td><a class="code" href="coverage.html#' + g[1] + '">' + g[1] + '</a></td><td>' + g[2] + '</td><td><span class="badge ' + (g[3] === 'warn' ? 'info' : g[3]) + '">' + (g[3] === 'ok' ? 'Done' : g[3] === 'warn' ? 'In progress' : 'Not started') + '</span></td></tr>'; }).join('');
 
   renderNy(); renderStrip(); renderPeople(); renderMatrix(); renderBk(); renderPriv(); renderAs();
   if (location.hash) window.addEventListener('load', function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); });

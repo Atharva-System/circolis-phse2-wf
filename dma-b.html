@@ -174,7 +174,10 @@
   .res-flags .banner { padding: 10px 14px; }
   .res-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface-2); }
   .res-foot { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); gap: 6px 12px; }
-  .rk-wrap { max-height: 54vh; overflow: auto; }
+  .rk-wrap { overflow-x: auto; }   /* every IRO shows; no inner scroll (Flavia, Figma 3 Dec) */
+  .res-stats.flow { align-items: center; gap: 14px; }
+  .res-stats .fl-ar { color: var(--muted); display: inline-grid; }
+  .mx-note { font-size: 12px; color: var(--muted); margin: 4px 0 0; max-width: 560px; }
   .rk thead th { position: sticky; top: 0; z-index: 1; }
   .rk td { vertical-align: top; }
   .rk td.d { white-space: normal; min-width: 340px; width: 40%; }
@@ -563,7 +566,7 @@
     if (me) document.getElementById('dma-step').textContent = 'Step ' + me.n + ' of ' + D.STEPS.length;
     var st = document.getElementById('dma-status'), k = stateKey();
     st.className = 'state k-' + k; st.textContent = STATE[k];
-    document.getElementById('dma-who').innerHTML = '<span>' + UI.avatar(PREP || '?', 'sm') + 'Prepares <b>' + esc(PREP || 'not set') + '</b></span><span>' + UI.avatar(APPR || '?', 'sm') + 'Approves <b>' + esc(APPR || 'not set') + '</b></span>';
+    document.getElementById('dma-who').innerHTML = '<span>' + UI.avatar(PREP || '?', 'sm') + 'Preparer <b>' + esc(PREP || 'not set') + '</b></span><span>' + UI.avatar(APPR || '?', 'sm') + 'Approver <b>' + esc(APPR || 'not set') + '</b></span>';
     var use = (NEW || BLANK) && !source ? 'no DMA yet' : 'DMA ' + version() + (approved() ? ', approved' : !NEW && !source ? ', draft' : '');
     document.getElementById('year-use').innerHTML = icon('cal', 'sm') + 'Reporting year ' + YR + ' uses <strong>' + use + '</strong>';
     var cur = workStage(), mx = maxStage();
@@ -1151,7 +1154,8 @@
   }
   function legendHtml() {
     var o = O();
-    return '<div class="legend mx-leg"><span>' + shape({ t: 'I', pn: '-' }) + 'Negative impact</span><span>' + shape({ t: 'I', pn: '+' }) + 'Positive impact</span><span>' + shape({ t: 'R' }) + 'Risk</span><span>' + shape({ t: 'O' }) + 'Opportunity</span><span>' + shape({ t: 'I', pn: '-' }, false) + 'Hollow: not material</span><span><svg class="lg" viewBox="0 0 14 12" aria-hidden="true"><line class="thr-l" x1="0" y1="6" x2="14" y2="6"/></svg>Thresholds at 100%: ' + thrText(o) + '</span></div>';
+    return '<div class="legend mx-leg"><span>' + shape({ t: 'I', pn: '-' }) + 'Negative impact</span><span>' + shape({ t: 'I', pn: '+' }) + 'Positive impact</span><span>' + shape({ t: 'R' }) + 'Risk</span><span>' + shape({ t: 'O' }) + 'Opportunity</span><span>' + shape({ t: 'I', pn: '-' }, false) + 'Hollow: not material</span><span><svg class="lg" viewBox="0 0 14 12" aria-hidden="true"><line class="thr-l" x1="0" y1="6" x2="14" y2="6"/></svg>Thresholds at 100%: ' + thrText(o) + '</span></div>' +
+      '<p class="mx-note">Each axis shows a score as a % of its threshold: 100% is the threshold, so a point at 150% scores half as much again. Green is a positive impact.</p>';
   }
   function selHtml(pts) {
     var p = sel && pts.filter(function (q) { return q.id === sel; })[0];
@@ -1199,7 +1203,8 @@
   function renderResults() {
     var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), f = flags(), ro = !canEdit();
     var h = '<section class="card pad-0 rise" id="res-card"><div class="res-h"><div><div class="label">Results · DMA ' + version() + (ro ? ' · read-only' : '') + '</div>' +
-        '<div class="res-stats"><div><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div><div><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div><div><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div><div><b style="font-size:15px;line-height:1.9">' + thrText(o) + '</b><span>Thresholds</span></div><div><b style="font-size:15px;line-height:1.9">' + (settings.stake ? (settings.calib != null ? settings.calib + ' / ' + (100 - settings.calib) : '—') : 'Company only') + '</b><span>Calibration</span></div></div></div>' +
+        /* Flavia and Parul, Figma 3 Dec: read in order, IROs to subtopics to disclosure requirements; thresholds and calibration stay in Prepare. */
+        '<div class="res-stats flow"><div><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div><i class="fl-ar" aria-hidden="true">' + icon('arrow', 'sm') + '</i><div><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div><i class="fl-ar" aria-hidden="true">' + icon('arrow', 'sm') + '</i><div><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div></div></div>' +
         '<div class="row"><button class="btn" type="button" data-dmenu="exp-menu" aria-haspopup="true" aria-expanded="false">' + icon('download', 'sm') + 'Export</button><button class="btn" type="button" data-dmenu="more-menu" aria-haspopup="true" aria-expanded="false">More<span aria-hidden="true">▾</span></button></div></div>';
     var fl = '';
     if (IS_P && !locked()) {
@@ -1293,8 +1298,8 @@
   function renderApproval() {
     var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), ok = approved(), sub = submitted(), fm = DMA.fileMeta(FY), lk = Store.get('secLock', {}).DMA;
     var tiles = '<div class="ap-tiles">' +
-      '<div class="ap-tile"><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div>' +
       '<div class="ap-tile"><b><span data-count="' + c.materialIros + '">' + c.materialIros + '</span><small> / ' + c.iros + '</small></b><span>Material IROs</span></div>' +
+      '<div class="ap-tile"><b><span data-count="' + c.materialSubtopics + '">' + c.materialSubtopics + '</span><small> / ' + c.subtopicsWithIros + '</small></b><span>Material subtopics</span></div>' +
       '<div class="ap-tile"><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div>' +
       '<div class="ap-tile sm"><b>' + thrText(o) + '</b><span>Thresholds</span></div>' +
       '<div class="ap-tile sm"><b>' + calLine().replace(' · ', '<br>') + '</b><span>Calibration</span></div>' +
@@ -1580,7 +1585,7 @@
     if (tg('#approve')) {
       var cc = DMA.counts(O()), u = DMA.unlocked(O());
       UI.openModal({ eyebrow: 'Approval · ' + ME, title: 'Approve and freeze DMA ' + version() + '?',
-        body: '<div class="trace"><div class="box"><div class="kv"><span>Material subtopics</span><span>' + cc.materialSubtopics + ' of ' + cc.subtopicsWithIros + '</span></div><div class="kv"><span>Material IROs</span><span>' + cc.materialIros + ' of ' + cc.iros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u.drs.length + ' (' + UI.fmt(u.dps) + ' datapoints)</span></div><div class="kv"><span>Calibration</span><span>' + calLine() + '</span></div></div></div><p class="muted" style="font-size:13px">Nothing in the DMA can change after this. Only an administrator can reopen it.</p>',
+        body: '<div class="trace"><div class="box"><div class="kv"><span>Material IROs</span><span>' + cc.materialIros + ' of ' + cc.iros + '</span></div><div class="kv"><span>Material subtopics</span><span>' + cc.materialSubtopics + ' of ' + cc.subtopicsWithIros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u.drs.length + ' (' + UI.fmt(u.dps) + ' datapoints)</span></div><div class="kv"><span>Calibration</span><span>' + calLine() + '</span></div></div></div><p class="muted" style="font-size:13px">Nothing in the DMA can change after this. Only an administrator can reopen it.</p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="confirm-approve">' + icon('lock', 'sm') + 'Approve and freeze</button>' });
       return;
     }

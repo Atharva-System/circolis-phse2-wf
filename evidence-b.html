@@ -19,6 +19,7 @@
   .ev-view { margin-left: auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--muted); cursor: pointer; flex: none; }
   .ev-view:hover { border-color: var(--line-strong); color: var(--brand); background: var(--surface); }
   #blk .list-item, #blk .row { flex-wrap: wrap; }
+body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; color: var(--b-ink); min-width: 230px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/ds-b.css">
@@ -126,7 +127,7 @@
             <label class="sr" for="f-type">Type</label><select class="select" id="f-type"></select>
             <label class="sr" for="f-who">Contributor</label><select class="select" id="f-who"></select>
           </div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Topic</th><th>Uploaded for</th><th>Entity</th><th>Period</th><th>Uploaded by</th><th>Approved by</th></tr></thead><tbody id="ev-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Type</th><th>Uploaded for</th><th>Entity</th><th>Period</th><th>Uploaded by</th><th>Approved by</th></tr></thead><tbody id="ev-body"></tbody></table></div>
           <p class="muted" id="ev-count" style="font-size:12px;padding:10px 18px"></p>
         </div>
 
@@ -149,7 +150,7 @@
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Methodology and assumptions register</h2><p>Calculation methods, estimation methods and proxies, each versioned with an effective date, an approver and the outputs it affects. Open one for its history.</p></div>
             <div class="row"><label class="sr" for="m-per">Methods in force for</label><select class="select" id="m-per" style="width:auto"><option value="FY2029">In force for FY2029</option><option value="FY2028" selected>In force for FY2028</option><option value="FY2027">In force for FY2027</option></select><button class="btn sm" type="button" id="m-new" data-icon="plus">New method</button></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Type</th><th>Key assumptions</th><th>Method version</th><th>Effective from</th><th>Approved by</th><th>Approved on</th></tr></thead><tbody id="m-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Type</th><th>Formula</th><th>Key assumptions</th><th>Method version</th><th>Effective from</th><th>Approved by</th><th>Approved on</th></tr></thead><tbody id="m-body"></tbody></table></div>
         </div>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Restatements</h2><p>Recorded in the same register, each with a version, effective date and approver.</p></div><button class="btn sm" type="button" id="rs-new" data-icon="plus">Record a restatement</button></div>
@@ -180,7 +181,7 @@
       hist: [['12 Jan 10:42', 'Uploaded by Tom Reid; virus scan passed; hash recorded'], ['12 Jan 10:46', 'Linked to E1-5 and E1-6, London HQ'], ['14 Jan 16:05', 'Reviewed and approved by Aisha Khan']] },
     { f: 'REGO_Certificate_2028_LondonHQ.pdf', type: 'Certificate', ent: 'UK Broking', per: 'FY2028', dps: ['E1-6'], by: 'Tom Reid', on: '12 Jan 2029', appr: 'Aisha Khan', cls: 'Internal', hash: '41aa…07c2' },
     { f: 'Facilities_meter_reads_FY2028.xlsx', type: 'Template upload', ent: 'Group', per: 'FY2028', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '12 Feb 2029', appr: 'Sarah Collins', cls: 'Confidential', hash: 'c3d0…5b19' },
-    { f: 'Workday_headcount_31Dec2028.xlsx', type: 'System extract', ent: 'Group', per: 'FY2028', dps: ['S1-6', 'S1-9', 'S1-16'], by: 'Priya Shah', on: '8 Jan 2029', appr: 'Priya Shah (owner), Sarah Collins', cls: 'Confidential, personal data', hash: '7e19…d2f4' },
+    { f: 'Workday_headcount_31Dec2028.xlsx', type: 'System extract', ent: 'Group', per: 'FY2028', dps: ['S1-6', 'S1-9', 'S1-16'], by: 'Priya Shah', on: '8 Jan 2029', appr: 'Priya Shah, Sarah Collins', cls: 'Confidential, personal data', hash: '7e19…d2f4' },
     { f: 'Anti-bribery_training_UK_2028.xlsx', type: 'Report', ent: 'UK Broking', per: 'FY2028', dps: ['G1-3'], by: 'Tom Reid', on: '20 Jan 2029', appr: 'Leah Grant', cls: 'Internal', hash: '0b77…e810' },
     { f: 'Board_minutes_Sustainability_Nov2028.pdf', type: 'Minutes', ent: 'Group', per: 'FY2028', dps: ['GOV-1', 'GOV-2'], by: 'Leah Grant', on: '4 Jan 2029', appr: 'Sarah Collins', cls: 'Confidential', hash: '5d31…a9be' },
     { f: 'Fuel_cards_Q3_2028_Iberia.pdf', type: 'Statement', ent: 'Iberia', per: 'FY2028', dps: ['E1-6'], by: 'Marta López', on: '15 Jan 2029', appr: 'Sarah Collins', cls: 'Internal', hash: 'e2f8…3c61' },
@@ -214,7 +215,7 @@
         (!v('f-per') || e.per === v('f-per')) && (!v('f-type') || e.type === v('f-type')) && (!v('f-who') || e.by === v('f-who'));
     });
     document.getElementById('ev-body').innerHTML = list.length ? list.map(function (e) {
-      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong><span class="sub">' + e.type + '</span></div>' + (e.type === 'Reference link' ? '' : supMask(e) ? '<span class="ev-view ev-lock" title="' + MASK_NOTE + '">' + icon('lock', 'sm') + '</span>' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + topics(e.dps) + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
+      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong></div>' + (e.type === 'Reference link' ? '' : supMask(e) ? '<span class="ev-view ev-lock" title="' + MASK_NOTE + '">' + icon('lock', 'sm') + '</span>' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + e.type + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
     }).join('') : '<tr><td colspan="7" class="muted">No evidence matches these filters.</td></tr>';
     document.getElementById('ev-count').textContent = list.length + ' of ' + EV.length + ' documents shown (sample of the library)';
     document.getElementById('k-docs').textContent = 214 + (EV.length - BASE.length);
@@ -277,7 +278,7 @@
       if (s !== 'submitted') open++;
       var badge = s === 'submitted' ? '<span class="badge ok">Submitted</span>' : ok ? '<span class="badge info">' + (s === 'evidence' ? 'Evidence attached' : 'Exception approved') + '</span>' : s === 'exception' ? '<span class="badge info">Exception waiting for approval</span>' : '<span class="badge bad">Submission blocked</span>';
       var acts = s === 'submitted' || RO ? '' : '<button class="btn sm primary" type="button" data-blk="' + b.id + '|submit"' + (ok ? '' : ' disabled title="Needs evidence or an approved exception"') + '>Submit</button>' +
-        (ok ? '' : s === 'exception' ? '<button class="btn sm" type="button" data-blk="' + b.id + '|approve">Approve exception (as Sarah Collins)</button>' : '<button class="btn sm" type="button" data-blk="' + b.id + '|evidence">Attach evidence</button><button class="btn sm" type="button" data-blk="' + b.id + '|exception">Request an exception</button>');
+        (ok ? '' : s === 'exception' ? '<button class="btn sm" type="button" data-blk="' + b.id + '|approve">Approve exception (as Sarah Collins)</button>' : '<button class="btn sm" type="button" data-blk="' + b.id + '|remind">Remind ' + b.who.split(' ')[0] + '</button><button class="btn sm" type="button" data-blk="' + b.id + '|evidence">Attach evidence</button><button class="btn sm" type="button" data-blk="' + b.id + '|exception">Request an exception</button>');
       return '<div class="list-item"><span class="code">' + b.dp + '</span><div class="grow"><strong>' + b.what + '</strong><p>' + b.who + (ok || s === 'submitted' ? '' : ' · no evidence attached') + '</p></div>' + badge + '<div class="row">' + acts + '</div></div>';
     }).join('');
     document.getElementById('k-block').textContent = open;
@@ -352,14 +353,26 @@
     return vs[vs.length - 1];
   }
   /* 'Name, date' → two columns (Flavia #96) */
+  /* Parul and Flavia, Figma 3 Dec: the register shows how each figure is calculated. Demo formulas. */
+  var FORMULA = {
+    'M-01': 't CO₂e = (Σ fuel kWh × factor + Σ refrigerant kg × GWP) ÷ 1,000',
+    'M-02': 't CO₂e = (kWh − certified kWh) × residual-mix or supplier factor ÷ 1,000',
+    'M-03': 't CO₂e = Σ great-circle km × 1.08 × class factor × 1.7 ÷ 1,000',
+    'M-04': 't CO₂e = Σ (exposure ÷ enterprise value) × company emissions',
+    'M-05': 'Headcount = people on payroll on 31 Dec',
+    'M-06': 'Gap % = (mean hourly pay, men − women) ÷ mean hourly pay, men',
+    'M-07': 'Estimate = prior quarter × days in quarter ÷ days in prior quarter',
+    'M-08': 'Effect = Σ insured value × exposure × damage ratio, per scenario',
+    'M-09': 'Days = Σ (payment date − invoice date) ÷ invoices paid'
+  };
   function who(x) { return String(x).split(', ')[0]; }
   function when(x) { var p = String(x).split(', '); return p.length > 1 ? p.slice(1).join(', ') : '—'; }
   function renderM() {
     var fy = document.getElementById('m-per').value;
     document.getElementById('m-body').innerHTML = M.map(function (m) {
       var v = inForce(m, fy);
-      if (!v) return '<tr class="dim"><td><span class="code">' + m[0] + '</span> <strong>' + m[1] + '</strong></td><td>' + m[2] + '</td><td colspan="5" class="muted">Not in force for ' + fy + '</td></tr>';
-      return '<tr id="' + m[0] + '" class="clickable" data-meth="' + m[0] + '" tabindex="0"><td><span class="code">' + m[0] + '</span> <strong>' + m[1] + '</strong></td><td>' + m[2] + '</td><td style="min-width:240px">' + m[3] + '</td><td>' + v[0] + (m[4].length > 1 ? '<span class="sub">' + m[4].length + ' versions kept</span>' : '') + '</td><td>' + v[1] + '</td><td>' + who(v[2]) + '</td><td class="num">' + when(v[2]) + '</td></tr>';
+      if (!v) return '<tr class="dim"><td><span class="code">' + m[0] + '</span> <strong>' + m[1] + '</strong></td><td>' + m[2] + '</td><td colspan="6" class="muted">Not in force for ' + fy + '</td></tr>';
+      return '<tr id="' + m[0] + '" class="clickable" data-meth="' + m[0] + '" tabindex="0"><td><span class="code">' + m[0] + '</span> <strong>' + m[1] + '</strong></td><td>' + m[2] + '</td><td class="m-formula">' + (FORMULA[m[0]] || '') + '</td><td style="min-width:220px">' + m[3] + '</td><td>' + v[0] + (m[4].length > 1 ? '<span class="sub">' + m[4].length + ' versions kept</span>' : '') + '</td><td>' + v[1] + '</td><td>' + who(v[2]) + '</td><td class="num">' + when(v[2]) + '</td></tr>';
     }).join('');
   }
   function openMeth(id) {
@@ -410,6 +423,8 @@
     if (bk) {
       var p = bk.getAttribute('data-blk').split('|'), st = Store.get('evBlk', {}), b = BLK.filter(function (x) { return x.id === p[0]; })[0];
       if (p[1] === 'submit') { st[p[0]] = 'submitted'; UI.log('Data collection', 'Submitted ' + b.dp + ': ' + b.what, 'With evidence or an approved exception', b.who); UI.toast(b.dp + ' submitted.'); }
+      /* Flavia, Figma 3 Dec: a blocked value needs a clear next action: remind the preparer, or attach the evidence. */
+      if (p[1] === 'remind') { UI.log('Evidence', 'Reminded ' + b.who + ' to attach evidence for ' + b.dp, b.what, 'Sarah Collins'); UI.toast('Reminder sent to ' + b.who + '.'); return; }
       if (p[1] === 'evidence') { st[p[0]] = 'evidence'; UI.log('Evidence', 'Attached evidence to ' + b.dp + ': ' + b.what, 'Virus scan passed', b.who); }
       if (p[1] === 'exception') { st[p[0]] = 'exception'; UI.log('Evidence', 'Requested an evidence exception for ' + b.dp, b.what + '; sent to Sarah Collins', b.who); }
       if (p[1] === 'approve') { st[p[0]] = 'exception-ok'; UI.log('Evidence', 'Approved an evidence exception for ' + b.dp, b.what, 'Sarah Collins'); }
