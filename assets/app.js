@@ -171,14 +171,14 @@
   }
   /* Pages each role works on. Pages outside the app (guide, sign-in, notes) are always open. */
   var ROLE_PAGES = {
-    Ad: ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'report-preview', 'audit', 'sources', 'admin', 'regulations', 'factors', 'evidence', 'workflow'],
-    P: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'factors', 'regulations', 'workflow'],
-    Ap: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'regulations', 'workflow'],
+    Ad: ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'report-preview', 'audit', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'evidence', 'workflow'],
+    P: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'factors', 'regulations', 'carbon', 'workflow'],
+    Ap: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'regulations', 'carbon', 'workflow'],
     C: ['collect', 'datapoint', 'extract', 'evidence', 'workflow'],
     As: ['calculations', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
-    R: ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
+    R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
   };
-  var APP_PAGES = ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'admin', 'regulations', 'factors', 'workflow'];
+  var APP_PAGES = ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'workflow'];
   function pageOk(p) {
     if (APP_PAGES.indexOf(p) < 0) return true;
     return myRoles().some(function (r) { return ROLE_PAGES[r.r].indexOf(p) >= 0; });

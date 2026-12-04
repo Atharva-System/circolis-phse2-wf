@@ -187,6 +187,67 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 .lp-foot a:hover { color: var(--b-ink); }
 .lp-foot nav { display: flex; gap: 20px; }
 
+
+/* ---- Platform, check and carbon sections (4 Dec 2026, Howden demo) ---- */
+.pm { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.pm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pm-m { --a: var(--b-ink); position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; padding: 16px; border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; text-align: left; font: inherit; color: inherit; }
+.pm-m:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(0,0,0,.35); }
+.pm-m .ic { grid-row: span 2; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--a) 13%, transparent); color: var(--a); }
+.pm-m .ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pm-m strong { font-size: 15px; color: var(--b-ink); letter-spacing: -.01em; }
+.pm-m p { grid-column: 2 / 4; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--b-sub); }
+.pm-m .tg { width: 34px; height: 20px; border-radius: 999px; background: var(--b-track); position: relative; transition: background .2s; flex: none; }
+.pm-m .tg::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.pm-m[aria-pressed="true"] { border-color: color-mix(in srgb, var(--a) 55%, var(--b-bd)); }
+.pm-m[aria-pressed="true"] .tg { background: var(--a); }
+.pm-m[aria-pressed="true"] .tg::after { transform: translateX(14px); }
+.pm-m[aria-pressed="false"] .ic { filter: grayscale(1); opacity: .55; }
+.ws { position: sticky; top: 90px; border: 1px solid var(--b-bd); border-radius: 16px; background: var(--b-panel); overflow: hidden; box-shadow: 0 24px 48px -32px rgba(0,0,0,.35); }
+.ws-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--b-bd); background: var(--ws, #2e7d55); color: #fff; transition: background .3s; }
+.ws-top .lg { width: 26px; height: 26px; border-radius: 7px; background: rgba(255,255,255,.22); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.ws-top strong { font-size: 13.5px; color: #fff; } .ws-top small { margin-left: auto; font: 500 11px/1 var(--b-mono); color: rgba(255,255,255,.85); }
+.ws-b { display: grid; grid-template-columns: 150px minmax(0, 1fr); min-height: 270px; }
+.ws-nav { border-right: 1px solid var(--b-bd); padding: 10px; display: grid; gap: 4px; align-content: start; }
+.ws-nav span { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--b-text); padding: 6px 8px; border-radius: 7px; animation: wsIn .3s ease both; }
+.ws-nav span i { width: 8px; height: 8px; border-radius: 3px; background: var(--a); flex: none; }
+.ws-nav span.on { background: color-mix(in srgb, var(--ws, #2e7d55) 12%, transparent); font-weight: 600; }
+.ws-main { padding: 16px; display: grid; gap: 12px; align-content: start; }
+.ws-main h4 { margin: 0; font-size: 15px; color: var(--b-ink); } .ws-main p { margin: 0; font-size: 12px; color: var(--b-sub); }
+.ws-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ws-tiles div { border: 1px solid var(--b-bd); border-radius: 10px; padding: 10px; display: grid; gap: 3px; animation: wsIn .3s ease both; }
+.ws-tiles b { font-size: 18px; color: var(--b-ink); font-variant-numeric: tabular-nums; } .ws-tiles small { font-size: 11px; color: var(--b-faint); }
+.ws-tiles div { border-top: 3px solid var(--a); }
+.ws-pers { border-top: 1px solid var(--b-bd); padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--b-sub); }
+.ws-pers button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--b-panel); box-shadow: 0 0 0 1px var(--b-bd-2); cursor: pointer; }
+.ws-pers button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--b-ink); }
+.ws-pers select { margin-left: auto; font: inherit; font-size: 12px; padding: 4px 8px; border: 1px solid var(--b-bd); border-radius: 7px; background: var(--b-panel); color: var(--b-text); }
+@keyframes wsIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.qc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: stretch; }
+.qc-f { display: grid; gap: 14px; border: 1px solid var(--b-bd); border-radius: 16px; background: var(--b-panel); padding: 24px; }
+.qc-f label { display: grid; gap: 6px; font-size: 12.5px; color: var(--b-sub); font-weight: 500; }
+.qc-f select, .qc-f input { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--b-bd-2); border-radius: 9px; background: var(--b-panel); color: var(--b-ink); width: 100%; }
+.qc-f input[type=range] { padding: 0; border: 0; accent-color: var(--b-green); }
+.qc-f .val { font: 600 13px/1 var(--b-mono); color: var(--b-ink); float: right; }
+.qc-r { --k: var(--b-faint); border-radius: 16px; padding: 28px; display: grid; gap: 14px; align-content: start; background: color-mix(in srgb, var(--k) 9%, var(--b-panel)); border: 1px solid color-mix(in srgb, var(--k) 35%, var(--b-bd)); transition: background .3s, border-color .3s; }
+.qc-r .pill { justify-self: start; font: 600 11.5px/1 var(--b-mono); letter-spacing: .03em; text-transform: uppercase; color: #fff; background: var(--k); padding: 7px 11px; border-radius: 999px; transition: background .3s; }
+.qc-r h3 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; letter-spacing: -.025em; color: var(--b-ink); }
+.qc-r p { margin: 0; font-size: 14px; color: var(--b-sub); line-height: 1.55; }
+.qc-r ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.qc-r li { font-size: 12px; padding: 5px 9px; border-radius: 999px; background: var(--b-panel); border: 1px solid var(--b-bd); color: var(--b-text); }
+.qc-r .lp-go { justify-self: start; padding: 12px 18px; margin-top: 6px; }
+.cbx { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--b-bd); border-radius: 16px; background: var(--b-panel); overflow: hidden; }
+.cbx > div { padding: 22px 24px; display: grid; gap: 6px; } .cbx > div + div { border-left: 1px solid var(--b-bd); }
+.cbx b { font-size: 34px; font-weight: 600; letter-spacing: -.03em; color: var(--b-ink); font-variant-numeric: tabular-nums; } .cbx b small { font-size: 13px; color: var(--b-faint); font-weight: 500; margin-left: 4px; }
+.cbx span { font-size: 13px; color: var(--b-sub); }
+.cbx .dn { color: var(--b-green); font-weight: 600; } .cbx .up { color: var(--b-red); font-weight: 600; }
+.cbar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin-top: 18px; }
+.cbar i { display: block; height: 100%; transition: flex-grow 1s var(--b-ease); }
+.cbleg { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: var(--b-sub); align-items: center; }
+.cbleg span { display: inline-flex; gap: 7px; align-items: center; } .cbleg i { width: 10px; height: 10px; border-radius: 3px; }
+.cbleg a { margin-left: auto; color: var(--b-ink); font-weight: 600; }
+@media (max-width: 1100px) { .pm, .qc { grid-template-columns: minmax(0, 1fr); } .ws { position: static; } }
+@media (max-width: 700px) { .pm-grid, .cbx { grid-template-columns: minmax(0, 1fr); } .cbx > div + div { border-left: 0; border-top: 1px solid var(--b-bd); } }
 [data-lp-reveal] { opacity: 0; transform: translateY(14px); transition: opacity .8s var(--b-ease), transform .8s var(--b-ease); }
 [data-lp-reveal].in { opacity: 1; transform: none; }
 
@@ -229,9 +290,11 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
   <div class="lp-wrap">
     <a class="brand" href="index.html"><span class="brand-mark"><span></span></span><span class="brand-name">circolis</span></a>
     <nav class="lp-links" aria-label="Page">
+      <a href="#platform">Platform</a>
+      <a href="#check">Does CSRD apply?</a>
+      <a href="#carbon">Carbon</a>
       <a href="#trace">Traceability</a>
       <a href="#steps">Workflow</a>
-      <a href="#roles">Roles</a>
     </nav>
     <div class="lp-right" data-b-controls>
       <span class="lp-proto">Prototype</span>
@@ -289,9 +352,61 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
   </div>
 </section>
 
+<section class="lp-sec" id="platform">
+  <div class="lp-wrap">
+    <div class="lp-sh" data-lp-reveal><span class="no">01 · Platform</span><h2>One platform. Switch on what each company needs.</h2></div>
+    <div class="pm">
+      <div class="pm-grid" id="pm-grid">
+        <button type="button" class="pm-m" style="--a:#b4532a" data-pm="reg" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><strong>Regulation hub</strong><span class="tg" aria-hidden="true"></span><p>Which rules apply, by country and industry, with every deadline in one calendar.</p></button>
+        <button type="button" class="pm-m" style="--a:#2c6aa8" data-pm="dma" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span><strong>Double materiality</strong><span class="tg" aria-hidden="true"></span><p>Impacts, risks and opportunities scored and approved, driving what you report.</p></button>
+        <button type="button" class="pm-m" style="--a:#2e7d55" data-pm="rep" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><strong>CSRD reporting</strong><span class="tg" aria-hidden="true"></span><p>Datapoints collected once with evidence, approved, and drafted into the statement.</p></button>
+        <button type="button" class="pm-m" style="--a:#13837a" data-pm="car" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg></span><strong>Carbon accounting</strong><span class="tg" aria-hidden="true"></span><p>Scope 1, 2 and 3 from the same data, a reduction pathway and credits kept apart.</p></button>
+        <button type="button" class="pm-m" style="--a:#c27c0e" data-pm="gap" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span><strong>Gap analysis</strong><span class="tg" aria-hidden="true"></span><p>Every gap-assessment action tracked to closure, with owner and evidence.</p></button>
+        <button type="button" class="pm-m" style="--a:#5b6b7f" data-pm="sup" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8"/></svg></span><strong>Suppliers and marketplace</strong><span class="tg" aria-hidden="true"></span><p>Supplier data requests and verified sustainable products to buy.</p></button>
+      </div>
+      <div class="ws" aria-label="Workspace preview">
+        <div class="ws-top"><span class="lg" id="ws-lg">K</span><strong id="ws-name">Kestrel Insurance Group</strong><small id="ws-n">6 modules</small></div>
+        <div class="ws-b"><div class="ws-nav" id="ws-nav"></div><div class="ws-main"><div><h4 id="ws-hi">Good morning, Sarah</h4><p id="ws-sub">Your workspace, set up for your company.</p></div><div class="ws-tiles" id="ws-tiles"></div></div></div>
+        <div class="ws-pers"><span>Your brand</span><button type="button" style="background:#2e7d55" data-ws="#2e7d55" aria-pressed="true" aria-label="Green"></button><button type="button" style="background:#1f3a68" data-ws="#1f3a68" aria-pressed="false" aria-label="Navy"></button><button type="button" style="background:#7a2e4a" data-ws="#7a2e4a" aria-pressed="false" aria-label="Plum"></button><button type="button" style="background:#14201a" data-ws="#14201a" aria-pressed="false" aria-label="Ink"></button>
+          <select id="ws-co" aria-label="Company"><option value="Kestrel Insurance Group|K|ent">Kestrel Insurance Group · enterprise</option><option value="Harbour Logistics Ltd|H|sme">Harbour Logistics · SME</option></select></div>
+      </div>
+    </div>
+    <p class="lp-cap">Each customer gets its own workspace: modules, roles, brand and reporting standard are set per company.</p>
+  </div>
+</section>
+
+<section class="lp-sec" id="check">
+  <div class="lp-wrap">
+    <div class="lp-sh" data-lp-reveal><span class="no">02 · Regulation check</span><h2>Does CSRD apply to you? Find out in a minute.</h2></div>
+    <div class="qc">
+      <form class="qc-f" id="qc-f" onsubmit="return false">
+        <label>Where is your headquarters?<select id="qc-hq"><option value="uk">United Kingdom</option><option value="eu">In the EU</option><option value="other">Elsewhere, outside the EU</option></select></label>
+        <label>Employees <span class="val" id="qc-ev"></span><input type="range" id="qc-emp" min="10" max="10000" step="10" value="4200"></label>
+        <label>Group turnover (€m) <span class="val" id="qc-tv"></span><input type="range" id="qc-to" min="1" max="3000" step="1" value="1650"></label>
+        <label>Turnover in the EU (€m) <span class="val" id="qc-uv"></span><input type="range" id="qc-eu" min="0" max="2000" step="5" value="715"></label>
+      </form>
+      <div class="qc-r" id="qc-r" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="carbon">
+  <div class="lp-wrap">
+    <div class="lp-sh" data-lp-reveal><span class="no">03 · Carbon</span><h2>Your footprint, from the same approved data.</h2></div>
+    <div class="cbx">
+      <div><b>22,382<small>tCO₂e</small></b><span>Gross Scopes 1–3, FY2028</span></div>
+      <div><b>830<small>tCO₂e</small></b><span>Scope 1 and 2, <span class="dn">−21.5%</span> on last year</span></div>
+      <div><b>61<small>t ahead</small></b><span>of the path to −42% by 2030</span></div>
+    </div>
+    <div class="cbar" aria-hidden="true"><i style="flex-grow:412;background:#16856a"></i><i style="flex-grow:418;background:#4f7fd8"></i><i style="flex-grow:21552;background:#c0841a"></i></div>
+    <div class="cbleg"><span><i style="background:#16856a"></i>Scope 1 · 412</span><span><i style="background:#4f7fd8"></i>Scope 2 · 418</span><span><i style="background:#c0841a"></i>Scope 3 · 21,552</span><a href="carbon-b.html">Open the footprint →</a></div>
+    <p class="lp-cap">Example · Kestrel Insurance Group (illustrative), reporting year 2028</p>
+  </div>
+</section>
+
 <section class="lp-sec" id="trace">
   <div class="lp-wrap">
-    <div class="lp-sh" data-lp-reveal><span class="no">01 · Traceability</span><h2>Any figure in the report opens back to the invoice it came from.</h2></div>
+    <div class="lp-sh" data-lp-reveal><span class="no">04 · Traceability</span><h2>Any figure in the report opens back to the invoice it came from.</h2></div>
     <div class="lp-trace" id="lp-trace">
       <div class="lp-node" style="--i:0"><span class="k">Source</span><div class="v">284,000<small>kWh</small></div><p>Q3 2028 electricity invoice, London HQ. Entered by the preparer, signed off by the approver.</p><span class="dot"></span></div>
       <div class="lp-node" style="--i:1"><span class="k">Calculation</span><div class="v">142.0<small>t</small></div><p>London HQ, market-based method, residual-mix factor.</p><span class="dot"></span></div>
@@ -306,7 +421,7 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 
 <section class="lp-sec" id="steps">
   <div class="lp-wrap">
-    <div class="lp-sh" data-lp-reveal><span class="no">02 · Workflow</span><h2>Five steps, each building on the one before.</h2></div>
+    <div class="lp-sh" data-lp-reveal><span class="no">05 · Workflow</span><h2>Five steps, each building on the one before.</h2></div>
     <ol class="lp-steps" id="lp-steps">
       <li style="--i:0"><span class="n">01</span><h3>Organisation</h3><p>Entities, golden sources, preparers and approvers, and the reporting calendar.</p></li>
       <li style="--i:1"><span class="n">02</span><h3>Double materiality</h3><p>Impacts, risks and opportunities, approved for the year.</p></li>
@@ -319,7 +434,7 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
 
 <section class="lp-sec" id="roles">
   <div class="lp-wrap">
-    <div class="lp-sh" data-lp-reveal><span class="no">03 · Roles</span><h2>Everyone sees their own part, and nothing more.</h2></div>
+    <div class="lp-sh" data-lp-reveal><span class="no">06 · Roles</span><h2>Everyone sees their own part, and nothing more.</h2></div>
     <div class="lp-roles" id="lp-roles" data-lp-reveal></div>
   </div>
 </section>
@@ -484,6 +599,52 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     targets.forEach(function (t) { io.observe(t); });
   }
   document.querySelector('.lp-end a[href="#signin"]').addEventListener('click', function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' }); setTimeout(function () { em.focus({ preventScroll: true }); }, 500); });
+})();
+</script>
+<script>
+/* Platform modules, workspace preview and the quick CSRD check (4 Dec 2026) */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var MODS = [["reg","#b4532a","Regulation hub","regulations-b.html"],["dma","#2c6aa8","Double materiality","dma-b.html"],["rep","#2e7d55","CSRD reporting","collect-b.html"],["car","#13837a","Carbon accounting","carbon-b.html"],["gap","#c27c0e","Gap analysis","dashboard-b.html"],["sup","#5b6b7f","Suppliers and marketplace","https://circolis.co.uk"]];
+  var TILE = { reg: ['5', 'regulations apply'], dma: ['22', 'material IROs'], rep: ['279 / 339', 'datapoints in'], car: ['22,382', 'tCO₂e, FY2028'], gap: ['14', 'open actions'], sup: ['38', 'suppliers asked'] };
+  var SME = { reg: ['2', 'regulations apply'], dma: ['—', 'not needed yet'], rep: ['VSME', 'report, 31 datapoints'], car: ['412', 'tCO₂e, FY2028'], gap: ['3', 'open actions'], sup: ['4', 'customer requests'] };
+  var on = { reg: 1, dma: 1, rep: 1, car: 1, gap: 1, sup: 1 }, sme = false;
+  function ws() {
+    var act = MODS.filter(function (m) { return on[m[0]]; }), T = sme ? SME : TILE;
+    $('ws-n').textContent = act.length + ' module' + (act.length === 1 ? '' : 's');
+    $('ws-nav').innerHTML = '<span class="on" style="--a:var(--b-ink)"><i></i>Home</span>' + act.map(function (m, i) { return '<span style="--a:' + m[1] + ';animation-delay:' + i * 40 + 'ms"><i></i>' + m[2] + '</span>'; }).join('');
+    $('ws-tiles').innerHTML = act.slice(0, 4).map(function (m, i) { return '<div style="--a:' + m[1] + ';animation-delay:' + i * 50 + 'ms"><small>' + m[2] + '</small><b>' + T[m[0]][0] + '</b><small>' + T[m[0]][1] + '</small></div>'; }).join('') || '<p>Switch on a module to start.</p>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pm]');
+    if (b) { var k = b.getAttribute('data-pm'); on[k] = on[k] ? 0 : 1; b.setAttribute('aria-pressed', String(!!on[k])); ws(); return; }
+    var c = e.target.closest('[data-ws]');
+    if (c) { document.querySelector('.ws').style.setProperty('--ws', c.getAttribute('data-ws')); document.querySelectorAll('[data-ws]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); }
+  });
+  $('ws-co').addEventListener('change', function () {
+    var v = this.value.split('|'); sme = v[2] === 'sme';
+    $('ws-name').textContent = v[0]; $('ws-lg').textContent = v[1];
+    on = sme ? { reg: 1, dma: 0, rep: 1, car: 1, gap: 0, sup: 1 } : { reg: 1, dma: 1, rep: 1, car: 1, gap: 1, sup: 1 };
+    document.querySelectorAll('[data-pm]').forEach(function (x) { x.setAttribute('aria-pressed', String(!!on[x.getAttribute('data-pm')])); });
+    $('ws-hi').textContent = sme ? 'Good morning, Priya' : 'Good morning, Sarah';
+    $('ws-sub').textContent = sme ? 'Self-service set-up: the modules a smaller company needs.' : 'Your workspace, set up for your company.';
+    ws();
+  });
+  ws();
+  /* Quick check: illustrative thresholds after the 2026 simplification */
+  var fmt = function (n) { return (+n).toLocaleString('en-GB'); };
+  function qc() {
+    var hq = $('qc-hq').value, emp = +$('qc-emp').value, to = +$('qc-to').value, eu = +$('qc-eu').value, r;
+    $('qc-ev').textContent = fmt(emp); $('qc-tv').textContent = '€' + fmt(to) + 'm'; $('qc-uv').textContent = '€' + fmt(eu) + 'm';
+    if (hq === 'eu') r = emp > 1000 && to > 450 ? ['#b4532a', 'In scope', 'CSRD applies to you.', 'Over 1,000 employees and €450m turnover: a full ESRS report after a double materiality assessment.', ['CSRD with ESRS', 'EU Taxonomy', 'Double materiality']] :
+      emp > 500 ? ['#c27c0e', 'Close', 'Not yet, but close.', 'You are under the 1,000-employee and €450m thresholds. Customers and banks may still ask for your data.', ['VSME', 'Watch: CSRD']] : ['#13837a', 'Voluntary', 'CSRD does not apply.', 'A short VSME report answers the questions customers and banks send you.', ['VSME']];
+    else r = eu > 450 ? ['#b4532a', 'In scope', 'CSRD applies, through Article 40a.', 'A group outside the EU with €' + fmt(eu) + 'm EU turnover publishes one group sustainability report in the EU.', hq === 'uk' ? ['Article 40a', 'SECR', 'ESOS', 'UK climate disclosures'] : ['Article 40a', 'Double materiality']] :
+      eu > 150 ? ['#c27c0e', 'Close', 'Not yet, but on the watch list.', 'The Article 40a threshold is €450m of EU turnover. We re-check every year.', hq === 'uk' ? ['SECR', 'ESOS', 'Watch: Article 40a'] : ['Watch: Article 40a']] :
+      ['#13837a', 'Voluntary', 'CSRD does not apply.', hq === 'uk' ? 'UK rules may still apply: SECR and ESOS for large companies.' : 'A short VSME report answers the questions customers and banks send you.', hq === 'uk' && emp >= 250 ? ['SECR', 'ESOS', 'VSME'] : ['VSME']];
+    var box = $('qc-r'); box.style.setProperty('--k', r[0]);
+    box.innerHTML = '<span class="pill">' + r[1] + '</span><h3>' + r[2] + '</h3><p>' + r[3] + '</p><ul>' + r[4].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><a class="lp-go" href="regulations-b.html#check"><span>See the full check</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>';
+  }
+  $('qc-f').addEventListener('input', qc); qc();
 })();
 </script>
 </body>

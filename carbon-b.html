@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Carbon accounting (B) · Circolis</title>
+<!-- Design B only (4 Dec 2026, for the Howden demo). Footprint from the same approved data as E1-6, plus carbon credits and removals (E1-7). Figures match data.js TRACE (S1 412, S2 market 418, S3 cat 1–7 21,552, cat 15 148,300). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/ds-b.css">
+<script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<style>
+body.ds-b[data-page="carbon"] { --s1: #16856a; --s2: #4f7fd8; --s3: #c0841a; --s15: #9aa3ad; }
+html.b-dark body.ds-b[data-page="carbon"] { --s1: #2fa284; --s2: #6b93e4; --s3: #d4952c; --s15: #6b737c; }
+body.ds-b[data-page="carbon"] main.page > .page-head + * { margin-top: 24px; }
+body.ds-b[data-page="carbon"] main.page > [role="tabpanel"] { margin-top: 24px; }
+body.ds-b[data-page="carbon"] main.page > .tabs { margin-top: 28px; }
+body.ds-b[data-page="carbon"] .stack { display: grid; gap: 20px; }
+.cb-pre { display: inline-flex; align-items: center; gap: 6px; font: 500 11px/1 'JetBrains Mono', monospace; letter-spacing: .02em; color: var(--b-sub); border: 1px solid var(--b-bd); border-radius: 999px; padding: 4px 9px; }
+/* KPI strip */
+.cb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); }
+.cb-kpis > div { padding: 18px 20px; display: grid; gap: 6px; align-content: start; }
+.cb-kpis > div + div { border-left: 1px solid var(--b-bd); }
+.cb-kpis .l { font-size: 12.5px; color: var(--b-sub); display: flex; align-items: center; gap: 7px; }
+.cb-kpis .v { font-size: 28px; font-weight: 600; color: var(--b-ink); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.cb-kpis .v small { font-size: 13px; font-weight: 500; color: var(--b-faint); margin-left: 4px; }
+.cb-kpis .d { font-size: 12.5px; color: var(--b-faint); }
+.dn { color: var(--b-green); font-weight: 600; } .up { color: var(--b-red); font-weight: 600; }
+.sw { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+.sw.s1 { background: var(--s1); } .sw.s2 { background: var(--s2); } .sw.s3 { background: var(--s3); } .sw.s15 { background: repeating-linear-gradient(135deg, var(--s15) 0 2px, transparent 2px 5px); border: 1px solid var(--s15); }
+/* Composition bar */
+.cb-card { border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); padding: 20px 22px; }
+.cb-card > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.cb-card h2 { font-size: 16px; margin: 0; color: var(--b-ink); }
+.cb-card header p { margin: 3px 0 0; font-size: 13px; color: var(--b-sub); }
+.comp { display: flex; gap: 2px; height: 34px; border-radius: 8px; overflow: hidden; }
+.comp > span { display: block; height: 100%; min-width: 3px; cursor: default; transition: flex-grow .5s ease, opacity .2s; }
+.comp > span:hover { opacity: .8; }
+.comp .s1 { background: var(--s1); } .comp .s2 { background: var(--s2); } .comp .s3 { background: var(--s3); }
+.comp .s15 { background: repeating-linear-gradient(135deg, var(--s15) 0 3px, var(--b-panel) 3px 7px); }
+.comp-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px 22px; margin-top: 16px; }
+.comp-l div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 13px; color: var(--b-text); padding: 6px 0; border-bottom: 1px solid var(--b-bd); }
+.comp-l b { font-weight: 600; color: var(--b-ink); font-variant-numeric: tabular-nums; }
+.comp-l em { font-style: normal; color: var(--b-faint); font-size: 12px; margin-left: 4px; }
+.tg { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--b-sub); cursor: pointer; }
+/* Small multiples by scope */
+.sm3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.smc { border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); padding: 18px 20px; }
+.smc h3 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; color: var(--b-ink); }
+.smc .ch { font-size: 12.5px; color: var(--b-sub); margin: 4px 0 14px; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; height: 120px; border-bottom: 1px solid var(--b-bd-2); }
+.cols > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.cols i { display: block; width: 60%; max-width: 46px; border-radius: 4px 4px 0 0; transition: height .6s cubic-bezier(.2,.7,.2,1); }
+.cols small { font-size: 11.5px; color: var(--b-sub); font-variant-numeric: tabular-nums; }
+.cols-x { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: center; font: 500 11px/1 'JetBrains Mono', monospace; color: var(--b-faint); margin-top: 8px; }
+/* Hotspots */
+.hot { display: grid; gap: 10px; }
+.hot div { display: grid; grid-template-columns: minmax(160px, 260px) minmax(0, 1fr) 90px 70px; gap: 14px; align-items: center; font-size: 13px; }
+.hot .bar { height: 10px; border-radius: 0 4px 4px 0; background: var(--b-track); overflow: hidden; }
+.hot .bar i { display: block; height: 100%; background: var(--s3); border-radius: 0 4px 4px 0; transition: width .6s ease; }
+.hot b { text-align: right; font-variant-numeric: tabular-nums; color: var(--b-ink); }
+.hot span.c { text-align: right; font-size: 12px; }
+/* Entity table bars */
+.ebar { display: flex; gap: 2px; height: 10px; width: 100%; min-width: 140px; }
+.ebar i { display: block; height: 100%; } .ebar i:first-child { border-radius: 2px 0 0 2px; } .ebar i:last-child { border-radius: 0 4px 4px 0; }
+.ebar .s1 { background: var(--s1); } .ebar .s2 { background: var(--s2); }
+body.ds-b[data-page="carbon"] .tbl td.n, body.ds-b[data-page="carbon"] .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.ds-b[data-page="carbon"] .tbl tr.total td { font-weight: 600; color: var(--b-ink); background: var(--b-head); }
+body.ds-b[data-page="carbon"] .tbl td .sub { color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+.dq { display: inline-flex; gap: 2px; } .dq i { width: 6px; height: 12px; border-radius: 2px; background: var(--b-track); } .dq i.on { background: var(--b-ink); }
+/* Pathway */
+.path svg { width: 100%; height: auto; display: block; overflow: visible; }
+.path .grid line { stroke: var(--b-bd); } .path text { fill: var(--b-faint); font: 500 11px 'JetBrains Mono', monospace; }
+.path .tgt { stroke: var(--b-sub); stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+.path .act { stroke: var(--s1); stroke-width: 2.5; fill: none; }
+.path .dot { fill: var(--s1); stroke: var(--b-panel); stroke-width: 2; }
+.path .lbl { fill: var(--b-ink); font: 600 12px Poppins, sans-serif; }
+.leg { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--b-sub); }
+.leg span { display: inline-flex; align-items: center; gap: 7px; }
+.leg .ln { width: 18px; height: 0; border-top: 2.5px solid var(--s1); } .leg .ln.t { border-top: 2px dashed var(--b-sub); }
+.lever { display: grid; grid-template-columns: minmax(0, 1fr) 90px 120px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--b-bd); font-size: 13px; }
+.lever:last-child { border-bottom: 0; }
+.lever b { text-align: right; font-variant-numeric: tabular-nums; color: var(--b-ink); }
+/* Credits */
+.cr-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cr { border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; }
+.cr .hd { height: 74px; position: relative; padding: 12px 14px; display: flex; align-items: flex-start; justify-content: space-between; color: #fff; }
+.cr .hd.rm { background: linear-gradient(135deg, #0f5e4a, #2a9a7a); } .cr .hd.av { background: linear-gradient(135deg, #3a4a63, #6b80a6); } .cr .hd.tech { background: linear-gradient(135deg, #3b3355, #6f62a0); }
+.cr .hd b { font: 600 10.5px/1 'JetBrains Mono', monospace; letter-spacing: .04em; text-transform: uppercase; background: rgba(255,255,255,.18); padding: 5px 8px; border-radius: 999px; }
+.cr .hd em { font-style: normal; font: 500 11px/1 'JetBrains Mono', monospace; opacity: .9; }
+.cr .bd { padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.cr .bd h3 { margin: 0; font-size: 14.5px; color: var(--b-ink); }
+.cr .bd p { margin: 0; font-size: 12.5px; color: var(--b-sub); }
+.cr dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 4px 0 0; font-size: 12.5px; }
+.cr dt { color: var(--b-faint); } .cr dd { margin: 0; color: var(--b-text); text-align: right; font-variant-numeric: tabular-nums; }
+.cr .ft { padding: 12px 16px; border-top: 1px solid var(--b-bd); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cr .ft strong { font-size: 15px; color: var(--b-ink); font-variant-numeric: tabular-nums; } .cr .ft small { color: var(--b-faint); font-size: 11.5px; }
+.cr.done { border-color: var(--b-blue); }
+.split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.e17 { display: grid; gap: 10px; font-size: 13px; }
+.e17 .row2 { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--b-bd); }
+.e17 .row2 b { font-variant-numeric: tabular-nums; color: var(--b-ink); }
+.note { font-size: 12.5px; color: var(--b-faint); margin: 0; }
+@media (max-width: 1100px) { .cb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cb-kpis > div:nth-child(3) { border-left: 0; } .cr-grid, .sm3 { grid-template-columns: minmax(0, 1fr); } .split { grid-template-columns: minmax(0, 1fr); } .hot div { grid-template-columns: minmax(0, 1fr) 80px 60px; } .hot .bar { display: none; } }
+</style>
+</head>
+<body data-page="carbon" class="ds-b">
+<div class="app">
+  <aside id="side"></aside>
+  <div class="main">
+    <header id="top"></header>
+    <div id="flow"></div>
+    <main class="page">
+
+      <div class="page-head">
+        <div class="titles">
+          <div class="eyebrow">Carbon accounting · <span id="cb-fy">FY2028</span></div>
+          <h1>Carbon footprint</h1>
+          <p class="sub">The group’s emissions from the same approved data as the statement, with credits kept apart.</p>
+          <div data-reqs="FR-019,FR-065,FR-067,FR-068"></div>
+        </div>
+        <div class="row"><a class="btn ghost" href="factors-b.html" data-icon="db">Emission factors</a><button class="btn" type="button" id="cb-report" data-icon="download">Calculation report</button></div>
+      </div>
+
+      <section class="cb-kpis" aria-label="Summary">
+        <div><span class="l">Gross emissions, Scopes 1–3</span><span class="v" data-n="22382">22,382<small>tCO₂e</small></span><span class="d">Excludes investments (category 15), shown apart</span></div>
+        <div><span class="l"><span class="sw s1"></span><span class="sw s2"></span>Scope 1 and 2, market-based</span><span class="v" data-n="830">830<small>tCO₂e</small></span><span class="d"><span class="dn">−21.5%</span> vs FY2027 (1,057)</span></div>
+        <div><span class="l"><span class="sw s3"></span>Scope 3, categories 1–7</span><span class="v" data-n="21552">21,552<small>tCO₂e</small></span><span class="d"><span class="up">+8.5%</span> vs FY2027, mostly business travel</span></div>
+        <div><span class="l">Credits retired for FY2028</span><span class="v" id="cb-kret">0<small>tCO₂e</small></span><span class="d">Reported apart under E1-7, never netted</span></div>
+      </section>
+
+      <div class="tabs" role="tablist" data-tabs>
+        <button role="tab" aria-controls="t-fp" id="tb-fp" type="button">Footprint</button>
+        <button role="tab" aria-controls="t-ent" id="tb-ent" type="button">By entity</button>
+        <button role="tab" aria-controls="t-s3" id="tb-s3" type="button">Scope 3 categories</button>
+        <button role="tab" aria-controls="t-path" id="tb-path" type="button">Reduction pathway</button>
+        <button role="tab" aria-controls="t-cr" id="tb-cr" type="button">Credits and removals</button>
+      </div>
+
+      <!-- Footprint -->
+      <section id="t-fp" role="tabpanel" aria-labelledby="tb-fp" class="stack">
+        <div class="cb-card">
+          <header><div><h2>Where the footprint comes from</h2><p>Each block is one source, sized by its tCO₂e. Hover for the figure.</p></div>
+            <label class="tg"><input type="checkbox" id="cb-c15"> Include investments (category 15, estimate)</label></header>
+          <div class="comp" id="cb-comp" role="img" aria-label="Footprint by source"></div>
+          <div class="comp-l" id="cb-compl"></div>
+        </div>
+        <div class="sm3" id="cb-yoy"></div>
+        <div class="cb-card">
+          <header><div><h2>Hotspots</h2><p>The largest sources and how they moved against FY2027.</p></div></header>
+          <div class="hot" id="cb-hot"></div>
+        </div>
+      </section>
+
+      <!-- By entity -->
+      <section id="t-ent" role="tabpanel" aria-labelledby="tb-ent" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>Scope 1 and 2 by entity</h2><p>Mapped to entity and site in the reporting hierarchy, from Net Zero Cloud and Circolis uploads.</p></div>
+            <div class="leg"><span><i class="sw s1"></i>Scope 1</span><span><i class="sw s2"></i>Scope 2, market-based</span></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">Sites</th><th class="n">Scope 1</th><th class="n">Scope 2 market</th><th class="n">Scope 2 location</th><th style="width:26%">Share of Scope 1 and 2</th><th>Data</th></tr></thead><tbody id="cb-ent"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Scope 3 -->
+      <section id="t-s3" role="tabpanel" aria-labelledby="tb-s3" class="stack" hidden>
+        <div class="card pad-0">
+          <div class="card-h"><div class="t"><h2>All 15 Scope 3 categories</h2><p>Each category is calculated, counted elsewhere or explained as not relevant, so nothing is silently left out.</p></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Category</th><th>Method</th><th>Source</th><th class="n">tCO₂e</th><th class="n">vs FY2027</th><th>Data quality</th></tr></thead><tbody id="cb-s3"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Pathway -->
+      <section id="t-path" role="tabpanel" aria-labelledby="tb-path" class="stack" hidden>
+        <div class="split">
+          <div class="cb-card path">
+            <header><div><h2>Scope 1 and 2 against the target</h2><p>Target: −42% by 2030 from the FY2026 base (E1-4).</p></div>
+              <div class="leg"><span><i class="ln"></i>Actual, market-based</span><span><i class="ln t"></i>Target path</span></div></header>
+            <div id="cb-path"></div>
+          </div>
+          <div class="cb-card">
+            <header><div><h2>What moved FY2028</h2><p>Change in Scope 1 and 2 against FY2027, by lever.</p></div></header>
+            <div id="cb-lev"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Credits -->
+      <section id="t-cr" role="tabpanel" aria-labelledby="tb-cr" class="stack" hidden>
+        <div class="split">
+          <div class="cb-card">
+            <header><div><h2>E1-7 in the statement</h2><p>Credits sit beside the footprint, never inside it.</p></div></header>
+            <div class="e17" id="cb-e17"></div>
+          </div>
+          <div class="cb-card">
+            <header><div><h2>Retirements</h2><p>Each one has a serial range and a certificate.</p></div></header>
+            <div class="e17" id="cb-led"></div>
+          </div>
+        </div>
+        <div class="cb-card" style="padding-bottom:6px">
+          <header><div><h2>Partner projects</h2><p>Removals first, then avoidance. Prices and volumes are examples.</p></div>
+            <div class="row" role="group" aria-label="Filter projects"><button class="chip" type="button" aria-pressed="true" data-crf="all">All</button><button class="chip" type="button" aria-pressed="false" data-crf="Removal">Removals</button><button class="chip" type="button" aria-pressed="false" data-crf="Avoidance">Avoidance</button></div></header>
+        </div>
+        <div class="cr-grid" id="cb-cr"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/ds-b.js"></script>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = UI.esc, Store = UI.Store;
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-GB'); };
+  var pct = function (a, b) { var p = (a - b) / b * 100; return (p > 0 ? '+' : '−') + Math.abs(p).toFixed(1) + '%'; };
+  var chg = function (a, b) { if (!b) return '<span class="muted">·</span>'; var c = a < b ? 'dn' : 'up'; return '<span class="' + c + '">' + pct(a, b) + '</span>'; };
+
+  /* ---------- Data (demo, Kestrel Insurance Group, FY2028) ---------- */
+  var S3 = [
+    { c: 1, n: 'Purchased goods and services', m: 'Spend-based, supplier-specific for the top 40', src: 'Supplier spend export (3,126 suppliers)', v: 11760, p: 11420, q: 2 },
+    { c: 2, n: 'Capital goods', m: 'Spend-based', src: 'Fixed-asset register', v: 1120, p: 1310, q: 2 },
+    { c: 3, n: 'Fuel- and energy-related activities', m: 'Average-data', src: 'Derived from Scope 1 and 2', v: 286, p: 330, q: 4 },
+    { c: 4, n: 'Upstream transport and distribution', m: 'Not relevant', src: 'No physical goods moved', v: null, why: 1 },
+    { c: 5, n: 'Waste generated in operations', m: 'Average-data', src: 'Facilities waste returns', v: 36, p: 41, q: 3 },
+    { c: 6, n: 'Business travel', m: 'Activity-based (distance and class)', src: 'Net Zero Cloud, air travel upload', v: 6210, p: 4634, q: 4 },
+    { c: 7, n: 'Employee commuting', m: 'Survey plus average-data', src: 'Staff survey, 62% response', v: 2140, p: 2135, q: 2 },
+    { c: 8, n: 'Upstream leased assets', m: 'Counted in Scope 1 and 2', src: 'Leased offices are in the boundary', v: null, why: 1 },
+    { c: 9, n: 'Downstream transport and distribution', m: 'Not relevant', src: 'No products sold', v: null, why: 1 },
+    { c: 10, n: 'Processing of sold products', m: 'Not relevant', src: 'No products sold', v: null, why: 1 },
+    { c: 11, n: 'Use of sold products', m: 'Not relevant', src: 'No products sold', v: null, why: 1 },
+    { c: 12, n: 'End-of-life of sold products', m: 'Not relevant', src: 'No products sold', v: null, why: 1 },
+    { c: 13, n: 'Downstream leased assets', m: 'Not relevant', src: 'No assets leased out', v: null, why: 1 },
+    { c: 14, n: 'Franchises', m: 'Not relevant', src: 'No franchises', v: null, why: 1 },
+    { c: 15, n: 'Investments', m: 'PCAF, financed emissions (estimate)', src: 'Investment portfolio, asset manager data', v: 148300, p: 151900, q: 1, est: 1 }
+  ];
+  var ENT = [
+    { id: 'ukb', sites: 9, s1: 168, s2: 214, s2l: 612, st: 'Approved' },
+    { id: 'ukw', sites: 2, s1: 52, s2: 38, s2l: 120, st: 'Approved' },
+    { id: 'ie', sites: 3, s1: 96, s2: 88, s2l: 236, st: 'Approved' },
+    { id: 'es', sites: 2, s1: 44, s2: 41, s2l: 142, st: 'In review' },
+    { id: 'nl', sites: 2, s1: 52, s2: 37, s2l: 126, st: 'Approved' }
+  ];
+  var YOY = [
+    { k: 's1', t: 'Scope 1', sub: 'Gas, fleet and refrigerants', v: [488, 455, 412] },
+    { k: 's2', t: 'Scope 2, market-based', sub: 'Purchased electricity and heat', v: [640, 602, 418] },
+    { k: 's3', t: 'Scope 3, categories 1–7', sub: 'Value chain, without investments', v: [18920, 19870, 21552] }
+  ];
+  var CR = [
+    { id: 'peat', t: 'Removal', cls: 'rm', n: 'Flow Country peatland restoration', where: 'Scotland, UK', std: 'Peatland Code', vin: 2027, price: 38, avail: 1200, d: 'Rewetting drained blanket bog. Stops ongoing losses and restores the carbon sink.' },
+    { id: 'wood', t: 'Removal', cls: 'rm', n: 'Native woodland creation', where: 'Cumbria, UK', std: 'Woodland Carbon Code', vin: 2026, price: 32, avail: 900, d: 'Mixed native woodland on former grazing land. Units verified every five years.' },
+    { id: 'bio', t: 'Removal', cls: 'tech', n: 'Biochar from forestry residues', where: 'Finland', std: 'Puro Standard', vin: 2027, price: 145, avail: 300, d: 'Durable removal: residues turned into biochar and used in soil and concrete.' },
+    { id: 'stove', t: 'Avoidance', cls: 'av', n: 'Efficient cookstoves', where: 'Rwanda', std: 'Gold Standard', vin: 2026, price: 12, avail: 5000, d: 'Cuts wood use for cooking and indoor smoke. Co-benefits for health.' },
+    { id: 'wind', t: 'Avoidance', cls: 'av', n: 'Grid-connected wind', where: 'India', std: 'Verra VCS', vin: 2025, price: 6, avail: 8000, d: 'Displaces coal power on the grid. Older vintage, lower price.' },
+    { id: 'meth', t: 'Avoidance', cls: 'av', n: 'Landfill methane capture', where: 'Brazil', std: 'Verra VCS', vin: 2026, price: 9, avail: 3000, d: 'Captures and flares landfill gas that would otherwise escape.' }
+  ];
+  var ent = function (id) { return UI.D.ENTITIES.filter(function (e) { return e.id === id; })[0] || { short: id, name: id }; };
+
+  /* ---------- Footprint ---------- */
+  function comp() {
+    var with15 = $('#cb-c15').checked;
+    var parts = [{ k: 's1', n: 'Scope 1', v: 412 }, { k: 's2', n: 'Scope 2, market-based', v: 418 }]
+      .concat(S3.filter(function (c) { return c.v && c.c !== 15; }).map(function (c) { return { k: 's3', n: 'Cat. ' + c.c + ' · ' + c.n, v: c.v }; }));
+    if (with15) parts.push({ k: 's15', n: 'Cat. 15 · Investments (estimate)', v: 148300 });
+    var tot = parts.reduce(function (a, p) { return a + p.v; }, 0);
+    $('#cb-comp').innerHTML = parts.map(function (p) { return '<span class="' + p.k + '" style="flex-grow:' + p.v + '" title="' + esc(p.n) + ': ' + fmt(p.v) + ' tCO₂e (' + (p.v / tot * 100).toFixed(1) + '%)"></span>'; }).join('');
+    $('#cb-compl').innerHTML = parts.map(function (p) { return '<div><i class="sw ' + p.k + '"></i><span>' + esc(p.n) + '</span><b>' + fmt(p.v) + '<em>' + (p.v / tot * 100 < 1 ? '<1' : Math.round(p.v / tot * 100)) + '%</em></b></div>'; }).join('') +
+      '<div style="border-bottom:0"><span></span><span><strong>Total</strong></span><b>' + fmt(tot) + '<em>tCO₂e</em></b></div>';
+  }
+  function yoy() {
+    $('#cb-yoy').innerHTML = YOY.map(function (s) {
+      var max = Math.max.apply(null, s.v) * 1.1, last = s.v[2], prev = s.v[1];
+      return '<div class="smc"><h3><i class="sw ' + s.k + '"></i>' + s.t + '</h3><p class="ch">' + s.sub + ' · ' + chg(last, prev) + ' vs FY2027</p>' +
+        '<div class="cols">' + s.v.map(function (v, i) { return '<div><small>' + fmt(v) + '</small><i style="height:' + Math.round(v / max * 92) + 'px;background:var(--' + s.k + ');opacity:' + (i === 2 ? 1 : .45) + '" title="FY' + (2026 + i) + ': ' + fmt(v) + ' tCO₂e"></i></div>'; }).join('') + '</div>' +
+        '<div class="cols-x"><span>FY2026</span><span>FY2027</span><span>FY2028</span></div></div>';
+    }).join('');
+  }
+  function hot() {
+    var rows = S3.filter(function (c) { return c.v && c.c !== 15; }).map(function (c) { return { n: 'Cat. ' + c.c + ' · ' + c.n, v: c.v, p: c.p }; })
+      .concat([{ n: 'Scope 2 · electricity, market-based', v: 418, p: 602 }, { n: 'Scope 1 · gas, fleet, refrigerants', v: 412, p: 455 }])
+      .sort(function (a, b) { return b.v - a.v; }).slice(0, 6);
+    var max = rows[0].v;
+    $('#cb-hot').innerHTML = rows.map(function (r) { return '<div><span>' + esc(r.n) + '</span><span class="bar"><i style="width:' + (r.v / max * 100) + '%"></i></span><b>' + fmt(r.v) + '</b><span class="c">' + chg(r.v, r.p) + '</span></div>'; }).join('');
+  }
+
+  /* ---------- By entity ---------- */
+  function entities() {
+    var tot = ENT.reduce(function (a, e) { return a + e.s1 + e.s2; }, 0), max = Math.max.apply(null, ENT.map(function (e) { return e.s1 + e.s2; }));
+    var sum = function (k) { return ENT.reduce(function (a, e) { return a + e[k]; }, 0); };
+    $('#cb-ent').innerHTML = ENT.map(function (e) {
+      var E = ent(e.id), w = (e.s1 + e.s2) / max * 100;
+      return '<tr><td><strong>' + esc(E.short) + '</strong><div class="sub">' + esc(E.name) + ' · ' + esc(E.country || '') + '</div></td><td class="n">' + e.sites + '</td><td class="n">' + fmt(e.s1) + '</td><td class="n">' + fmt(e.s2) + '</td><td class="n">' + fmt(e.s2l) + '</td>' +
+        '<td><div style="display:flex;align-items:center;gap:10px"><span class="ebar" style="width:' + w + '%"><i class="s1" style="flex:' + e.s1 + '" title="Scope 1: ' + e.s1 + ' t"></i><i class="s2" style="flex:' + e.s2 + '" title="Scope 2 market: ' + e.s2 + ' t"></i></span><small class="muted">' + Math.round((e.s1 + e.s2) / tot * 100) + '%</small></div></td>' +
+        '<td><span class="badge ' + (e.st === 'Approved' ? 'ok' : '') + '">' + e.st + '</span></td></tr>';
+    }).join('') + '<tr class="total"><td>Group</td><td class="n">' + sum('sites') + '</td><td class="n">' + fmt(sum('s1')) + '</td><td class="n">' + fmt(sum('s2')) + '</td><td class="n">' + fmt(sum('s2l')) + '</td><td></td><td></td></tr>';
+  }
+
+  /* ---------- Scope 3 ---------- */
+  function scope3() {
+    $('#cb-s3').innerHTML = S3.map(function (c) {
+      var dq = c.q ? '<span class="dq" title="Data quality ' + c.q + ' of 5 (1 is best)">' + [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= 6 - c.q ? 'on' : '') + '"></i>'; }).join('') + '</span>' : '<span class="muted">·</span>';
+      return '<tr' + (c.why ? ' style="color:var(--b-faint)"' : '') + '><td><strong style="' + (c.why ? 'font-weight:500;color:var(--b-sub)' : '') + '">' + c.c + ' · ' + esc(c.n) + '</strong>' + (c.est ? '<div class="sub">Reported apart from the operational footprint</div>' : '') + '</td><td>' + esc(c.m) + '</td><td>' + esc(c.src) + '</td>' +
+        '<td class="n">' + (c.v ? '<strong>' + fmt(c.v) + '</strong>' : '<span class="muted">0</span>') + '</td><td class="n">' + (c.v ? chg(c.v, c.p) : '') + '</td><td>' + dq + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------- Pathway ---------- */
+  function path() {
+    var W = 560, H = 250, L = 46, R = 18, T = 16, B = 30, yMax = 1200, yMin = 500;
+    var X = function (y) { return L + (y - 2026) / 4 * (W - L - R); }, Y = function (v) { return T + (1 - (v - yMin) / (yMax - yMin)) * (H - T - B); };
+    var act = [[2026, 1128], [2027, 1057], [2028, 830]], tgt = [[2026, 1128], [2030, 654]];
+    var g = [500, 700, 900, 1100].map(function (v) { return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; }).join('');
+    var xs = [2026, 2027, 2028, 2029, 2030].map(function (y) { return '<text x="' + X(y) + '" y="' + (H - 8) + '" text-anchor="middle">' + y + '</text>'; }).join('');
+    var pl = function (pts) { return pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); }).join(' '); };
+    $('#cb-path').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Scope 1 and 2 actual against the target path"><g class="grid">' + g + '</g>' + xs +
+      '<path class="tgt" d="' + pl(tgt) + '"/><path class="act" d="' + pl(act) + '"/>' +
+      act.map(function (p) { return '<circle class="dot" cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="5"><title>FY' + p[0] + ': ' + fmt(p[1]) + ' tCO₂e</title></circle>'; }).join('') +
+      '<text class="lbl" x="' + X(2028) + '" y="' + (Y(830) + 24) + '" text-anchor="middle">830 t · 61 t ahead of the path</text>' +
+      '<text class="lbl" x="' + (X(2030) - 4) + '" y="' + (Y(654) + 22) + '" text-anchor="end">654 t target</text></svg>';
+    var lev = [['London HQ moved to a REGO-backed tariff (March)', -151], ['Dublin office moved to a smaller, efficient building', -21], ['Fleet: 14 cars replaced by electric', -27], ['Gas: boiler controls and lower set points', -16], ['Other sites', -12]];
+    $('#cb-lev').innerHTML = lev.map(function (l) { return '<div class="lever"><span>' + esc(l[0]) + '</span><b class="dn">−' + Math.abs(l[1]) + ' t</b><span class="ebar" style="min-width:0;width:' + (Math.abs(l[1]) / 151 * 100) + '%"><i class="s1" style="flex:1;border-radius:0 4px 4px 0"></i></span></div>'; }).join('') +
+      '<p class="note" style="margin-top:10px">Total −227 t, from 1,057 to 830 tCO₂e. Scope 2 location-based fell only 5.0%, so most of the drop is the tariff, not lower use.</p>';
+  }
+
+  /* ---------- Credits ---------- */
+  var RET = Store.get('carbonRet', []), FILT = 'all';
+  function credits() {
+    var retired = RET.reduce(function (a, r) { return a + r.t; }, 0), rem = RET.filter(function (r) { return r.type === 'Removal'; }).reduce(function (a, r) { return a + r.t; }, 0);
+    $('#cb-kret').innerHTML = fmt(retired) + '<small>tCO₂e</small>';
+    $('#cb-e17').innerHTML =
+      '<div class="row2"><span>Gross Scope 1, 2 and 3 (E1-6)</span><b>22,382 tCO₂e</b></div>' +
+      '<div class="row2"><span>Credits retired for FY2028, outside the value chain</span><b>' + fmt(retired) + ' tCO₂e</b></div>' +
+      '<div class="row2"><span>of which removals</span><b>' + fmt(rem) + ' tCO₂e</b></div>' +
+      '<div class="row2"><span>of which avoidance</span><b>' + fmt(retired - rem) + ' tCO₂e</b></div>' +
+      '<p class="note">E1-7 asks for credits by type, standard and share of removals. The E1-6 figures stay gross; no "net" total is shown.</p>';
+    $('#cb-led').innerHTML = RET.length ? RET.map(function (r) { return '<div class="row2"><span><strong>' + esc(r.n) + '</strong><br><small class="muted">' + esc(r.std) + ' · vintage ' + r.vin + ' · ' + esc(r.serial) + '</small></span><b>' + fmt(r.t) + ' t</b></div>'; }).join('') :
+      '<p class="note">None yet. Retire credits from a project below; the certificate and serial range are kept with E1-7.</p>';
+    $('#cb-cr').innerHTML = CR.filter(function (c) { return FILT === 'all' || c.t === FILT; }).map(function (c) {
+      var mine = RET.filter(function (r) { return r.id === c.id; }).reduce(function (a, r) { return a + r.t; }, 0);
+      return '<article class="cr' + (mine ? ' done' : '') + '"><div class="hd ' + c.cls + '"><b>' + c.t + '</b><em>' + esc(c.std) + '</em></div>' +
+        '<div class="bd"><h3>' + esc(c.n) + '</h3><p>' + esc(c.d) + '</p><dl><dt>Where</dt><dd>' + esc(c.where) + '</dd><dt>Vintage</dt><dd>' + c.vin + '</dd><dt>Available</dt><dd>' + fmt(c.avail - mine) + ' t</dd>' + (mine ? '<dt>Retired by you</dt><dd><strong>' + fmt(mine) + ' t</strong></dd>' : '') + '</dl></div>' +
+        '<div class="ft"><span><strong>£' + c.price + '</strong> <small>per tCO₂e</small></span><button class="btn sm' + (mine ? '' : ' primary') + '" type="button" data-retire="' + c.id + '">Retire 100 t</button></div></article>';
+    }).join('');
+  }
+
+  document.addEventListener('click', function (e) {
+    var r = e.target.closest('[data-retire]');
+    if (r) {
+      var c = CR.filter(function (x) { return x.id === r.getAttribute('data-retire'); })[0];
+      var n = RET.filter(function (x) { return x.id === c.id; }).length, base = 4100 + RET.length * 137;
+      RET.push({ id: c.id, n: c.n, type: c.t, std: c.std, vin: c.vin, t: 100, serial: c.std.split(' ')[0].toUpperCase().slice(0, 4) + '-' + c.vin + '-' + base + ' to ' + (base + 99) });
+      Store.set('carbonRet', RET); credits();
+      UI.toast('100 t retired from ' + c.n + '. Certificate saved; it shows in E1-7, not in the footprint.');
+      if (UI.log) try { UI.log({ kind: 'edit', what: 'Retired 100 tCO₂e', detail: c.n + ' (' + c.std + ')' }); } catch (err) {}
+      return;
+    }
+    var f = e.target.closest('[data-crf]');
+    if (f) { FILT = f.getAttribute('data-crf'); document.querySelectorAll('[data-crf]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); }); credits(); return; }
+    if (e.target.closest('#cb-report')) UI.toast('Calculation report downloaded: every figure from source input to tCO₂e, with factors and versions (FR-067).');
+  });
+  $('#cb-c15').addEventListener('change', comp);
+  if (UI.fyLabel) $('#cb-fy').textContent = UI.fyLabel();
+  comp(); yoy(); hot(); entities(); scope3(); path(); credits();
+})();
+</script>
+</body>
+</html>

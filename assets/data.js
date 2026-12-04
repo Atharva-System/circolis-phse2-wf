@@ -45,7 +45,9 @@ window.CIRCOLIS = (function () {
   var NAV = [
     { group: null, items: [
       { p: 'dashboard', label: 'Dashboard', icon: 'home', href: 'dashboard.html' },
-      { p: 'calculations', label: 'Metrics', icon: 'chart', href: 'calculations.html' }
+      { p: 'calculations', label: 'Metrics', icon: 'chart', href: 'calculations.html' },
+      { p: 'regulations', label: 'Regulation hub', icon: 'globe', href: 'regulations.html' },
+      { p: 'carbon', label: 'Carbon', icon: 'leaf', href: 'carbon-b.html' }
     ] },
     { steps: true },
     { group: null, items: [
@@ -55,7 +57,6 @@ window.CIRCOLIS = (function () {
     { group: 'Settings', key: 'settings', items: [
       { p: 'sources', label: 'Data sources', icon: 'plug', href: 'sources.html' },
       { p: 'admin', label: 'Users and roles', icon: 'key', href: 'admin.html' },
-      { p: 'regulations', label: 'Regulation hub', icon: 'globe', href: 'regulations.html' },
       { p: 'factors', label: 'Emission factors', icon: 'db', href: 'factors.html' },
       { p: 'evidence', label: 'Evidence library', icon: 'book', href: 'evidence.html' }
     ] }
@@ -65,7 +66,7 @@ window.CIRCOLIS = (function () {
   // Detail and library pages: the footer sends you back to the step they belong to.
   var PARENT = { extract: 'collect', datapoint: 'collect', review: 'collect', approvals: 'collect', calculations: 'dashboard', sources: 'dashboard', regulations: 'dashboard', factors: 'dashboard', 'report-preview': 'report', 'report-editor': 'report', evidence: 'dashboard', admin: 'dashboard', workflow: 'dashboard', coverage: 'dashboard', 'circolis-scope': 'dashboard' };
   var TITLES = {
-    dashboard: 'Dashboard', company: 'Organisation and entities', regulations: 'Regulation hub', dma: 'Double materiality',
+    dashboard: 'Dashboard', company: 'Organisation and entities', regulations: 'Regulation hub', carbon: 'Carbon accounting', dma: 'Double materiality',
     scope: 'Disclosures and roles', collect: 'Data collection', extract: 'What AI read', datapoint: 'Datapoint', sources: 'Data sources',
     calculations: 'Metrics', factors: 'Emission factors', review: 'Checks', approvals: 'Approvals',
     report: 'Report', 'report-preview': 'Report preview', 'report-editor': 'Statement editor', audit: 'Audit trail', evidence: 'Evidence library',

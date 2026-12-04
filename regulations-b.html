@@ -72,6 +72,45 @@
   body.ds-b[data-page="regulations"] .cell.v { background: var(--b-track); color: var(--b-sub); }
   body.ds-b[data-page="regulations"] .cell.p { background: transparent; color: var(--b-sub); border: 1px dashed var(--b-bd-2); }
   body.ds-b[data-page="regulations"] .cell.n { background: transparent; color: var(--b-faint); }
+  /* Colour coded (Parul, Figma 3 Dec): one hue per applicability level */
+  body.ds-b[data-page="regulations"] { --ap-m: #b4532a; --ap-c: #c27c0e; --ap-v: #13837a; --ap-p: #7a6aa8; }
+  html.b-dark body.ds-b[data-page="regulations"] { --ap-m: #d06b3f; --ap-c: #d9952a; --ap-v: #2aa597; --ap-p: #9a8bcc; }
+  body.ds-b[data-page="regulations"] .cell.m { background: var(--ap-m); color: #fff; }
+  body.ds-b[data-page="regulations"] .cell.c { background: color-mix(in srgb, var(--ap-c) 16%, transparent); color: var(--ap-c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ap-c) 55%, transparent); font-weight: 600; }
+  body.ds-b[data-page="regulations"] .cell.v { background: color-mix(in srgb, var(--ap-v) 14%, transparent); color: var(--ap-v); font-weight: 600; }
+  body.ds-b[data-page="regulations"] .cell.p { color: var(--ap-p); border-color: var(--ap-p); }
+  body.ds-b[data-page="regulations"] .mx tr.you td { background: color-mix(in srgb, var(--b-green) 6%, transparent); }
+  /* Details open below the row (Parul, Figma 3 Dec) */
+  body.ds-b[data-page="regulations"] tr.reg-x > td { background: var(--b-head); padding: 18px 22px 20px; border-bottom: 1px solid var(--b-bd-2); }
+  body.ds-b[data-page="regulations"] tr.reg-open > td { background: var(--b-head); border-bottom-color: transparent; }
+  .rx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 24px; align-items: start; font-size: 13px; animation: rxIn .25s ease; }
+  .rx h4 { margin: 0 0 6px; font-size: 12px; color: var(--b-faint); font-weight: 600; }
+  .rx ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+  .rx .acts { display: grid; gap: 8px; }
+  @keyframes rxIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  /* Applicability check */
+  .ck { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .ck-f { border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); padding: 20px; display: grid; gap: 14px; position: sticky; top: 90px; }
+  .ck-f label { display: grid; gap: 5px; font-size: 12.5px; color: var(--b-sub); font-weight: 500; }
+  .ck-f .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ck-f input[type=number], .ck-f select { width: 100%; }
+  .ck-f .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ck-f .yn { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--b-text); }
+  .ck-pre { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ck-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); overflow: hidden; }
+  .ck-sum > div { padding: 14px 18px; border-top: 3px solid var(--k); display: grid; gap: 2px; }
+  .ck-sum > div + div { border-left: 1px solid var(--b-bd); }
+  .ck-sum b { font-size: 26px; color: var(--b-ink); font-variant-numeric: tabular-nums; }
+  .ck-sum span { font-size: 12.5px; color: var(--b-sub); }
+  .ck-list { display: grid; gap: 10px; margin-top: 16px; }
+  .ck-r { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; gap: 0 16px; border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-panel); overflow: hidden; animation: rxIn .3s ease both; }
+  .ck-r > i { background: var(--k); }
+  .ck-r > div { padding: 12px 0; display: grid; gap: 3px; }
+  .ck-r strong { color: var(--b-ink); font-size: 14px; } .ck-r p { margin: 0; font-size: 12.5px; color: var(--b-sub); }
+  .ck-r em { align-self: center; margin-right: 16px; font: 600 11px/1 var(--b-mono); font-style: normal; color: var(--k); border: 1px solid var(--k); border-radius: 999px; padding: 5px 9px; white-space: nowrap; }
+  .ck-next { margin-top: 16px; border: 1px solid var(--b-bd); border-radius: 14px; background: var(--b-panel); padding: 16px 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .ck-next p { margin: 2px 0 0; font-size: 13px; color: var(--b-sub); }
+  @media (max-width: 1000px) { .ck { grid-template-columns: minmax(0, 1fr); } .ck-f { position: static; } .rx { grid-template-columns: minmax(0, 1fr); } }
   body.ds-b[data-page="regulations"] button.cell:hover { box-shadow: inset 0 0 0 1.5px var(--b-ink); }
   body.ds-b[data-page="regulations"] .legend { padding: 14px 22px !important; border-top: 1px solid var(--b-line); gap: 8px 18px; font-size: 12.5px; color: var(--b-sub); }
   body.ds-b[data-page="regulations"] .legend > span { display: inline-flex; align-items: center; gap: 7px; }
@@ -123,7 +162,7 @@
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Settings · <span class="badge ok" id="reg-status">Confirmed 3 Jan 2029</span></div>
+          <div class="eyebrow">Regulatory intelligence · <span class="badge ok" id="reg-status">Confirmed 3 Jan 2029</span></div>
           <h1>Regulation hub</h1>
           <p class="sub">Which regulations and standards apply to Kestrel, and why.</p>
           <div data-reqs="FR-004,FR-021,FR-006,TR-005,TR-010"></div>
@@ -135,6 +174,7 @@
 
       <div class="tabs" role="tablist" data-tabs>
         <button role="tab" aria-controls="t-you" id="tb-you" type="button">Applies to you</button>
+        <button role="tab" aria-controls="t-chk" id="tb-chk" type="button">Check a company</button>
         <button role="tab" aria-controls="t-lib" id="tb-lib" type="button">Library</button>
         <button role="tab" aria-controls="t-country" id="tb-country" type="button">By country</button>
         <button role="tab" aria-controls="t-industry" id="tb-industry" type="button">By industry</button>
@@ -164,6 +204,27 @@
       </section>
 
       <!-- Frameworks library -->
+      <section id="t-chk" role="tabpanel" aria-labelledby="tb-chk" class="stack" hidden>
+        <div class="ck">
+          <form class="ck-f" id="ck-f" onsubmit="return false">
+            <div><strong style="color:var(--b-ink);font-size:15px">What applies to a company?</strong><p class="muted" style="font-size:12.5px;margin:3px 0 0">Change any answer; the result updates as you type.</p></div>
+            <div class="ck-pre" aria-label="Examples"><button class="chip" type="button" data-ck-pre="kes" aria-pressed="true">Kestrel</button><button class="chip" type="button" data-ck-pre="sme" aria-pressed="false">UK SME supplier</button><button class="chip" type="button" data-ck-pre="mfg" aria-pressed="false">EU manufacturer</button></div>
+            <label>Headquarters<select class="select" id="ck-hq"><option>United Kingdom</option><option>Ireland</option><option>Germany</option><option>France</option><option>Spain</option><option>Netherlands</option><option>United States</option><option>Other, outside the EU</option></select></label>
+            <label>Industry<select class="select" id="ck-ind"></select></label>
+            <div class="two"><label>Employees<input class="input" type="number" id="ck-emp" min="0"></label><label>Turnover (€m)<input class="input" type="number" id="ck-to" min="0"></label></div>
+            <div class="two"><label>Balance sheet (€m)<input class="input" type="number" id="ck-bs" min="0"></label><label>EU turnover (€m)<input class="input" type="number" id="ck-eu" min="0"></label></div>
+            <div class="yn">Listed on a regulated market<label class="switch"><input type="checkbox" id="ck-lst"></label></div>
+            <div class="yn">Bids for UK public contracts over £5m<label class="switch"><input type="checkbox" id="ck-pub"></label></div>
+          </form>
+          <div>
+            <div class="ck-sum" id="ck-sum"></div>
+            <div class="ck-list" id="ck-list"></div>
+            <div class="ck-next" id="ck-next"></div>
+            <p class="muted" style="font-size:12px;margin-top:10px">Illustrative rules; the regulatory team validates the thresholds before release.</p>
+          </div>
+        </div>
+      </section>
+
       <section id="t-lib" role="tabpanel" aria-labelledby="tb-lib" class="stack" hidden>
         <p class="muted" style="font-size:12.5px;margin:0" data-optional="EXT-04">Library of regulations and standards for the Circolis platform.</p>
         <div class="card pad-0">
@@ -279,6 +340,17 @@
   }
   function openReg(id) {
     var r = REGS.filter(function (x) { return x.id === id; })[0];
+    var tr = document.querySelector('#reg-body tr[data-reg="' + id + '"]');
+    if (tr) {   /* Parul, Figma 3 Dec: details open below the row, not in a side panel */
+      var open = tr.nextElementSibling && tr.nextElementSibling.classList.contains('reg-x');
+      document.querySelectorAll('#reg-body tr.reg-x').forEach(function (x) { x.previousElementSibling.classList.remove('reg-open'); x.previousElementSibling.setAttribute('aria-expanded', 'false'); x.remove(); });
+      if (open) return;
+      tr.classList.add('reg-open'); tr.setAttribute('aria-expanded', 'true');
+      tr.insertAdjacentHTML('afterend', '<tr class="reg-x"><td colspan="6"><div class="rx"><div><h4>Why this applies to Kestrel</h4><p style="margin:0">' + r.why + '</p><p class="muted" style="font-size:12px;margin:8px 0 0">Checked against headquarters, entity countries, industry, EU turnover, employees and public contracts. Confirmed by Sarah Collins, 3 Jan 2029.</p></div>' +
+        '<div><h4>What it asks for</h4><div style="font-size:13px">' + r.detail + '</div></div>' +
+        '<div class="acts"><span class="muted" style="font-size:12px">Next due</span><strong style="color:var(--b-ink)">' + r.due + '</strong><a class="btn sm" href="scope.html">Linked disclosures</a></div></div></td></tr>');
+      return;
+    }
     UI.openDrawer({
       eyebrow: 'Applicability', title: r.name, sub: r.what,
       body: '<div class="row">' + BADGE[r.st] + '<span class="muted">Next due: ' + r.due + '</span></div>' +
@@ -702,6 +774,59 @@
     if (e.target.matches('[data-dp]')) openDp(+e.target.getAttribute('data-dp'));
   });
   document.addEventListener('change', function (e) { if (e.target.id === 'cmp-a' || e.target.id === 'cmp-b') renderCmp(); });
+})();
+</script>
+<script>
+/* Applicability check (4 Dec 2026, for the Howden demo). Illustrative rules, thresholds as after the 2026 simplification; the regulatory team validates them. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var EU = ['Ireland', 'Germany', 'France', 'Spain', 'Netherlands'];
+  var IND = [['ins', 'Insurance and broking', 1], ['bank', 'Banking', 1], ['am', 'Asset management', 1], ['mfg', 'Manufacturing (steel, cement, chemicals)', 0], ['energy', 'Energy and utilities', 0], ['re', 'Real estate', 0], ['retail', 'Retail and consumer goods', 0], ['tech', 'Technology and software', 0], ['prof', 'Professional services', 0]];
+  var PRE = {
+    kes: { hq: 'United Kingdom', ind: 'ins', emp: 4200, to: 1650, bs: 2900, eu: 715, list: false, pub: true },
+    sme: { hq: 'United Kingdom', ind: 'prof', emp: 85, to: 14, bs: 6, eu: 0, list: false, pub: false },
+    mfg: { hq: 'Germany', ind: 'mfg', emp: 3200, to: 1900, bs: 2100, eu: 1500, list: true, pub: false }
+  };
+  var K = { must: ['Must comply', 'var(--ap-m)'], watch: ['Watch', 'var(--ap-c)'], vol: ['Voluntary', 'var(--ap-v)'], no: ['Not required', 'var(--b-bd-2)'] };
+  $('ck-ind').innerHTML = IND.map(function (i) { return '<option value="' + i[0] + '">' + i[1] + '</option>'; }).join('');
+  function fill(p) { $('ck-hq').value = p.hq; $('ck-ind').value = p.ind; $('ck-emp').value = p.emp; $('ck-to').value = p.to; $('ck-bs').value = p.bs; $('ck-eu').value = p.eu; $('ck-lst').checked = p.list; $('ck-pub').checked = p.pub; run(); }
+  function n(id) { return +$(id).value || 0; }
+  function run() {
+    var hq = $('ck-hq').value, uk = hq === 'United Kingdom', eu = EU.indexOf(hq) >= 0, emp = n('ck-emp'), to = n('ck-to'), bs = n('ck-bs'), eut = n('ck-eu'),
+      fin = (IND.filter(function (i) { return i[0] === $('ck-ind').value; })[0] || [])[2], heavy = /mfg|energy/.test($('ck-ind').value), list = $('ck-lst').checked, pub = $('ck-pub').checked, R = [];
+    var big = emp > 1000 && to > 450;
+    if (eu) R.push(big ? ['must', 'CSRD with ESRS', 'Over 1,000 employees and €450m turnover: full ESRS report after a double materiality assessment.'] : emp > 500 ? ['watch', 'CSRD with ESRS', 'Below the 1,000-employee and €450m thresholds today. Re-check each year.'] : ['no', 'CSRD with ESRS', 'Below the thresholds. Large customers may still ask for VSME data.']);
+    if (!eu) R.push(eut > 450 ? ['must', 'CSRD Article 40a', 'Non-EU parent with €' + eut + 'm EU turnover, above €450m: one group report published in the EU.'] : eut > 150 ? ['watch', 'CSRD Article 40a', 'EU turnover €' + eut + 'm; the threshold is €450m.'] : ['no', 'CSRD Article 40a', 'EU turnover below €450m.']);
+    if (eu && big) R.push(['must', 'EU Taxonomy', fin ? 'Financial-sector KPIs in the CSRD report.' : 'Share of turnover, capex and opex in sustainable activities.']);
+    var csd = eu ? (emp > 5000 && to > 1500) : eut > 1500;
+    R.push(csd ? ['must', 'CSDDD', 'Due diligence on human rights and environment across the value chain, phased in.'] : (eu ? to > 750 : eut > 500) ? ['watch', 'CSDDD', 'Under the €1.5bn threshold today; on the watch list.'] : ['no', 'CSDDD', 'Well below the thresholds.']);
+    if (uk) {
+      var large = [emp > 250, to > 42, bs > 21].filter(Boolean).length >= 2;
+      R.push(large ? ['must', 'SECR', 'Large UK company: energy and carbon in the directors’ report.'] : ['no', 'SECR', 'Not a large company under the Companies Act tests.']);
+      R.push(emp >= 250 || (to > 50 && bs > 43) ? ['must', 'ESOS', 'Large UK undertaking: energy audit every four years.'] : ['no', 'ESOS', 'Below 250 employees and the turnover and balance sheet tests.']);
+      R.push(emp > 500 && to > 580 ? ['must', 'UK climate-related financial disclosures', 'Over 500 employees and £500m turnover: climate disclosures in the annual report.'] : ['no', 'UK climate-related financial disclosures', 'Below 500 employees or £500m turnover.']);
+      R.push(['watch', 'UK SRS (S1 and S2)', 'Endorsed in the UK; not yet mandatory for private companies.']);
+    }
+    if (pub) R.push(['must', 'Carbon Reduction Plan (PPN 006)', 'Needed to bid for UK central government contracts over £5m a year.']);
+    if (fin) R.push(['watch', 'SFDR', 'Applies if you offer investment products or advise on them; check product by product.']);
+    if (heavy) R.push(['must', 'EU ETS and CBAM', 'Check installations and imports of steel, cement, chemicals and energy.']);
+    R.push(R.some(function (r) { return r[0] === 'must'; }) ? ['vol', 'ISSB / VSME', 'The same datapoints answer investor and customer questionnaires.'] : ['vol', 'VSME', 'Simple voluntary report for customers and banks that ask for ESG data.']);
+    var ord = { must: 0, watch: 1, vol: 2, no: 3 }; R.sort(function (a, b) { return ord[a[0]] - ord[b[0]]; });
+    var c = { must: 0, watch: 0, vol: 0, no: 0 }; R.forEach(function (r) { c[r[0]]++; });
+    $('ck-sum').innerHTML = ['must', 'watch', 'vol', 'no'].map(function (k) { return '<div style="--k:' + K[k][1] + '"><b>' + c[k] + '</b><span>' + K[k][0] + '</span></div>'; }).join('');
+    $('ck-list').innerHTML = R.map(function (r, i) { return '<div class="ck-r" style="--k:' + K[r[0]][1] + ';animation-delay:' + (i * 30) + 'ms"><i></i><div><strong>' + r[1] + '</strong><p>' + r[2] + '</p></div><em>' + K[r[0]][0] + '</em></div>'; }).join('');
+    var m = c.must;
+    $('ck-next').innerHTML = '<div><strong style="color:var(--b-ink)">' + (m ? m + ' obligation' + (m > 1 ? 's' : '') + ', one set of data' : 'Nothing mandatory yet') + '</strong><p>' + (m ? 'Circolis collects each datapoint once and reports it to every standard above.' : 'Start with a VSME report, so you are ready when customers ask.') + '</p></div>' +
+      '<div class="row"><button class="btn" type="button" id="ck-save">Save the result</button><a class="btn primary" href="dma-b.html">' + (m ? 'Start the double materiality' : 'Start a VSME report') + '</a></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var p = e.target.closest('[data-ck-pre]');
+    if (p) { document.querySelectorAll('[data-ck-pre]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === p)); }); fill(PRE[p.getAttribute('data-ck-pre')]); return; }
+    if (e.target.closest('#ck-save')) UI.toast('Result saved with the answers and the rule version, so it can be checked later.');
+  });
+  $('ck-f').addEventListener('input', run); $('ck-f').addEventListener('change', run);
+  fill(PRE.kes);
+  if (/^#check/.test(location.hash)) { var t = document.getElementById('tb-chk'); if (t) setTimeout(function () { t.click(); }, 0); }
 })();
 </script>
 </body>
