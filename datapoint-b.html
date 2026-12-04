@@ -314,7 +314,7 @@ body.ds-b[data-page="datapoint"] .dpx-work .q-card .q-meta { margin-top: 8px; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card > .answer { border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-head); padding: 14px 16px; font-size: 14px; line-height: 1.6; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card > .answer::before, body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry::before { content: "Answer"; display: block; font: 500 10.5px/1 var(--b-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--b-faint); margin-bottom: 10px; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry { border: 1px solid var(--b-bd-2); border-top: 1px solid var(--b-bd-2); border-radius: 12px; padding: 16px; }
-body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry::before { content: "Your answer"; color: var(--b-ink); margin-bottom: 0; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry::before { content: attr(data-kind); color: var(--b-ink); margin-bottom: 0; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card > .tbl-wrap { margin: 0 -24px; border-radius: 0; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card > .row.between { padding: 12px 0 0; border-top: 1px solid var(--b-line); }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card > .row.between > div:first-child > .state { display: none; }
@@ -333,7 +333,7 @@ body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td, body.ds-b[data-page=
 body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:first-child, body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl th:first-child { padding-left: 46px; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl td:last-child, body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl th:last-child { padding-right: 20px; }
 body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr.sub-row td[colspan="5"] { padding: 16px 20px 18px 46px; background: var(--b-head); }
-body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr.sub-row .dp-entry::before { content: "Your answer"; display: block; font: 500 10.5px/1 var(--b-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .tbl tr.sub-row .dp-entry::before { content: attr(data-kind); display: block; font: 500 10.5px/1 var(--b-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--b-ink); }
 body.ds-b[data-page="datapoint"] .dpx-hint { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--b-sub); }
 body.ds-b[data-page="datapoint"] .dpx-hint .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--b-faint); }
 body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel { position: static; border: 0 !important; border-top: 1px solid var(--b-bd) !important; border-radius: 0; background: transparent !important; box-shadow: none !important; padding: 6px 24px 24px; margin: 0; }
@@ -699,7 +699,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var d = draftOf(q, r.k), id = rk(q, r.k), e = esc(id);
     var units = q.units ? Object.keys(q.units) : null;
     var tolNote = q.tol && r.prior != null ? 'FY2027: ' + fmtV(q, r.prior) + '. A change of more than ' + Math.round(q.tol * 100) + '% needs an explanation.' : '';
-    return '<div class="dp-entry" id="entry-' + e + '">' + retBanner(r) +
+    return '<div class="dp-entry" data-kind="Your answer · a number (quantitative)" id="entry-' + e + '">' + retBanner(r) +
       '<div class="form-grid">' +
         '<div class="field"><label for="v-' + e + '">Value' + (r.ent !== 'grp' ? ' · ' + esc(ENT[r.ent].short) : '') + ' <span class="req">Required</span></label><div class="val-unit"><input class="input' + bad(id, 'v') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="v-' + e + '" data-d="' + e + '|v" inputmode="decimal" value="' + esc(d.v) + '" placeholder="' + (q.int ? '0' : '0.0') + '">' +
           (units ? '<select class="select" id="u-' + e + '" data-d="' + e + '|u" aria-label="Unit">' + units.map(function (u) { return '<option' + (u === d.u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' : '<span class="muted" style="align-self:center;font-size:12.5px">' + q.unit + '</span>') + '</div>' +
@@ -721,7 +721,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var ctl = q.type === 'select' ? '<select class="select' + bad(id, 'a') + '" id="a-' + e + '" data-a="' + e + '"><option value="">Choose…</option>' + q.opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' :
       q.type === 'date' ? '<input class="input' + bad(id, 'a') + '" type="date" id="a-' + e + '" data-a="' + e + '" value="' + esc(v) + '">' :
       '<textarea class="input' + bad(id, 'a') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="a-' + e + '" data-a="' + e + '" rows="5">' + esc(v) + '</textarea>';
-    return '<div class="dp-entry" id="entry-' + e + '">' + retBanner(r) +
+    return '<div class="dp-entry" data-kind="Your answer · ' + (q.type === 'select' ? 'a choice' : q.type === 'date' ? 'a date' : 'a narrative') + ' (qualitative)" id="entry-' + e + '">' + retBanner(r) +
       '<div class="field"><label for="a-' + e + '">Answer <span class="req">Required</span></label>' + ctl + (q.min ? '<span class="why">' + icon('info', 'sm') + 'At least ' + q.min + ' characters. See Guidance for what good looks like.</span>' : '') + aiNote(q, r) + err(id, 'a') + '</div>' +
       evBlock(q, r, true) + submitRow(q, r) + '</div>';
   }
@@ -777,7 +777,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         }).join('') +
         (CONLY ? '' : '<tr class="total"><td>Group total (consolidated)</td><td class="n">' + FMT(rs.reduce(function (a, r) { return a + (r.v || 0); }, 0), q.dp1) + '</td><td colspan="3"><span class="muted" style="font-size:12px">' + (s.app === s.n ? 'All entity values approved.' : 'Provisional: ' + s.app + ' of ' + s.n + ' entities approved.') + '</span></td></tr>') + '</tbody></table></div>';
     } else {
-      var r = rs[0];
+      var r = rs[0] || rows(q)[0];   /* someone outside this datapoint (not its contributor, preparer or approver) reads it */
       h += '<div class="row between"><div>' + badge(r.st) + attr(r) + '</div>' + actions(q, r) + '</div>';
       if (editable(r)) h += q.kind === 'quant' ? entryQuant(q, r) : entryQual(q, r);
       else h += '<div class="answer">' + answerText(q, r) + '</div>';

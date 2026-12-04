@@ -477,7 +477,12 @@ window.DSB = (function () {
     return [
       { ph: 'Set up', k: 'invite', who: adminName(), role: 'Company administrator', what: 'Invite the team, with their roles', href: 'admin-b.html',
         done: function () { return team().length >= (CIRCOLIS.PEOPLE || []).length; },
-        run: function () { S.set('team', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; })); },
+        run: function () {
+          S.set('team', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; }));
+          /* Company sign-in tested and every email domain verified, so the dashboard set-up check is clear */
+          var c = window.SSO ? SSO.get('kestrel') : S.get('sso:kestrel', null);
+          if (c) { c.tested = c.tested || now; (c.domains || []).forEach(function (d) { d.ok = true; }); S.set('sso:kestrel', c); }
+        },
         sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles.' },
           { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose the roles. Click to try it.' },
           { p: 'admin-b.html', tab: '#tb-who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
@@ -530,7 +535,12 @@ window.DSB = (function () {
           { p: 'dma-b.html#approval', sel: '#approve,#sendback', t: 'Approve, or send back', d: 'Approving freezes the DMA. Sending back needs a comment.' }] },
       { ph: 'Disclosures and data', k: 'scope', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Confirm the disclosures and their preparers and approvers', href: 'scope-b.html',
         done: function () { return !!S.get('scopeSent', false); },
-        run: function () { S.set('scopeSent', true); },
+        run: function () {
+          /* Every disclosure in scope gets a preparer (E1-9 starts without one): its standard's owner */
+          var dro = S.get('drOwners', {}) || {}, so = S.get('stdOwners', {}) || {};
+          if (!dro['E1-9']) { var st = (CIRCOLIS.STDS || []).filter(function (t) { return t.code === 'E1'; })[0]; dro['E1-9'] = so.E1 || (st && st.owner) || 'Tom Reid'; S.set('drOwners', dro); }
+          S.set('scopeSent', true);
+        },
         sub: [{ p: 'scope-b.html', sel: '#board', t: 'Disclosures from the material topics', d: 'Each has a preparer and an approver.' },
           { p: 'scope-b.html', tab: '#tb-unlock', sel: '#t-unlock', t: 'What the thresholds unlock', d: 'Which disclosure requirements follow from each material topic.' },
           { p: 'scope-b.html', tab: '#tb-req', sel: '#t-req', t: 'Extra requests', d: 'Ask for data beyond the ESRS list.' },
@@ -538,8 +548,10 @@ window.DSB = (function () {
       { ph: 'Disclosures and data', k: 'dataAnswer', who: contribs[0], many: contribs.length, role: 'Contributors', what: 'Answer their datapoints and send them to the preparer', href: 'collect-b.html',
         done: function () { return !!((S.get('collectSim', {}) || {}).all || S.get('dataIn', false)); },
         run: function () { S.set('collectSim', { all: true, owners: {} }); },
+        /* Flavia, 4 Dec 2026: show the two entry paths, quantitative and qualitative, one datapoint each (FR-034, FR-030, FR-088) */
         sub: [{ p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Your datapoints', d: 'Everything you were invited to, with its due date.' },
-          { p: 'datapoint-b.html', sel: '#ws', t: 'Enter a value', d: 'The value, how it was measured, and the evidence. Then send it to the preparer.' },
+          { p: 'datapoint-b.html?dr=E1-5&dp=E1-5_01', as: 'Marta López', sel: '.dp-entry,.q-card', t: 'A number: quantitative datapoint', d: 'Electricity for Iberia. Enter the value and unit, tag it actual, estimate or proxy (estimates name their method), and attach the bill. Each entity answers its own row; the group total adds up.' },
+          { p: 'datapoint-b.html?dr=S1-1&dp=S1-1_02', as: 'Priya Shah', sel: '.dp-entry,.q-card', t: 'A narrative: qualitative datapoint', d: 'The workforce policy. Write the answer for the group (choice, text or date), attach the policy as evidence, and submit. The guidance tab shows what the ESRS asks for.' },
           { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Files stay with the datapoint and the audit trail.' }] },
       { ph: 'Disclosures and data', k: 'dataValidate', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Validate the data: run the checks and fix or explain each issue', href: 'review-b.html',
         done: function () { return !!(S.get('dataValidated', false) || S.get('dataSubmitted', false) || S.get('dataIn', false)); },
@@ -622,6 +634,18 @@ window.DSB = (function () {
           { p: 'audit-b.html', tab: '#tb-q', sel: '#queries', t: 'Raise a query', d: 'It goes to the approver and stays on the record.' }] }
     ];
   }
+  /* Jump to step n: an empty workspace, then every step before n filled in; you land on step n as the person who does it (Flavia, 4 Dec 2026) */
+  function jumpTo(n) {
+    var U = window.UI, keep = { live: U.Store.get('dockMin', false) };
+    U.Store.reset(); U.Store.set('me', 'james'); U.Store.set('dockMin', keep.live);
+    var L = FLOWSTEPS();
+    for (var i = 0; i < n && i < L.length; i++) { L = FLOWSTEPS(); if (!L[i].done()) runStep(L[i]); }
+    L = FLOWSTEPS(); var s = L[n]; if (!s) { location.href = 'dashboard-b.html'; return; }
+    var p = U.person(s.who);
+    U.Store.set('me', p ? p.id : 'james');
+    U.Store.set('flash', 'Demo restarted at step ' + (n + 1) + ' of ' + L.length + ': ' + s.what.charAt(0).toLowerCase() + s.what.slice(1) + '. You are ' + s.who + '.');
+    go(s.href);
+  }
   function nextStep() { if (!window.UI || !UI.isBlank || !UI.isBlank()) return null; var L = FLOWSTEPS(); for (var i = 0; i < L.length; i++) if (!L[i].done()) return { s: L[i], i: i, n: L.length }; return { s: null, i: L.length, n: L.length }; }
   function runStep(s) {
     if (!s || s.done()) return;
@@ -671,10 +695,11 @@ window.DSB = (function () {
         ? '<button type="button" class="btn sm" data-coach-start="' + s.k + '">Show me</button><button type="button" class="btn sm primary" data-sim-next>Fill it in for me</button>'
         : '<button type="button" class="btn sm primary" data-sim-next>Simulate ' + esc(first(s.who)) + '</button>' + (U.person(s.who) ? '<button type="button" class="btn sm" data-sim-as="' + U.person(s.who).id + '">Sign in as ' + esc(first(s.who)) + '</button>' : '');
       el.innerHTML = bar + '<button type="button" class="b-dock-l" data-dock-min title="' + (min ? 'Show' : 'Hide') + ' the demo bar">Demo · ' + (nx.i + 1) + '/' + nx.n + (min ? ' · show' : '') + '</button>' +
-        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t"><small class="b-dock-ph">' + esc(s.ph || '') + ' · ' + (s.sub ? s.sub.length + ' parts' : '') + '</small>' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '<button type="button" class="btn sm ghost" data-plan title="Every step, who does it, and its parts">Plan</button></span>' +
+        '<span class="b-dock-who">' + who + '</span><span class="b-dock-t"><small class="b-dock-ph">' + esc(s.ph || '') + ' · ' + (s.sub ? s.sub.length + ' parts' : '') + '</small>' + esc(s.what) + '</span><span class="b-dock-a">' + acts + '<button type="button" class="btn sm ghost" data-plan title="Every step, who does it, and its parts. Jump to any step from here.">Plan</button><button type="button" class="btn sm ghost" data-reset-b title="Back to step 1: an empty workspace with only James">Start over</button></span>' +
         '<button type="button" class="b-dock-x" data-dock-min aria-label="Hide the demo bar" title="Hide the demo bar">' + U.icon('x', 'sm') + '</button>';
     }
-    document.body.appendChild(el); document.body.classList.add('has-dock');
+    var pg = $('main.page'); if (pg) pg.insertBefore(el, pg.firstChild); else document.body.appendChild(el);
+    document.body.classList.add('has-dock');
   }
   function wireDemo() {
     document.addEventListener('click', function (e) {
@@ -690,13 +715,15 @@ window.DSB = (function () {
         if (a === 'end') coachEnd(); else if (a === 'go' && cstep) go(cstep.sub[cs.i].p); else coachGo(a === 'back' ? -1 : 1);
         return;
       }
-      var t = e.target.closest && e.target.closest('[data-sim-next],[data-sim-as],[data-dock-min],[data-sim-to],[data-reset-b]'); if (!t) return;
+      var t = e.target.closest && e.target.closest('[data-sim-next],[data-sim-as],[data-dock-min],[data-sim-to],[data-reset-b],[data-jump]'); if (!t) return;
       e.preventDefault(); e.stopPropagation();
       if (t.hasAttribute('data-dock-min')) { U.Store.set('dockMin', !U.Store.get('dockMin', false)); dock(); return; }
+      if (t.hasAttribute('data-jump')) { jumpTo(+t.getAttribute('data-jump')); return; }
       if (t.hasAttribute('data-reset-b')) { U.Store.reset(); U.Store.set('me', 'james'); location.href = 'dashboard-b.html'; return; }
       if (t.hasAttribute('data-sim-as')) {
-        var id = t.getAttribute('data-sim-as'), nx0 = nextStep(), st = nx0 && nx0.s;
+        var id = t.getAttribute('data-sim-as'), nx0 = nextStep(), st = nx0 && nx0.s, to = t.getAttribute('data-sim-go');
         if (!invited(id)) runStep(FLOWSTEPS()[0]);
+        if (to) { U.switchTo(id, to, ''); return; }
         U.switchTo(id, st ? st.href : 'dashboard-b.html', st ? 'Your step: ' + st.what.charAt(0).toLowerCase() + st.what.slice(1) + '.' : '');
         return;
       }
@@ -726,18 +753,25 @@ window.DSB = (function () {
     if (n >= s.sub.length) { coachEnd(); window.UI.toast(s.done() ? 'Step done. The demo bar shows what comes next.' : 'That is every part of this step. Finish it on the page, or choose Fill it in for me.'); dock(); return; }
     st.i = n; window.UI.Store.set('coach', st); coachShow();
   }
-  function samePage(p) { return p.split('#')[0] === (location.pathname.split('/').pop() || 'index-b.html'); }
+  function samePage(p) {
+    var u = p.split('#')[0], q = u.indexOf('?'), path = q < 0 ? u : u.slice(0, q), here = location.pathname.split('/').pop() || 'index-b.html';
+    if (path !== here) return false;
+    if (q < 0) return true;
+    var want = new URLSearchParams(u.slice(q + 1)), now = new URLSearchParams(location.search), ok = true;
+    want.forEach(function (v, k) { if (k !== 'dp' && now.get(k) !== v) ok = false; });   /* the datapoint can change on the page; the disclosure must match */
+    return ok;
+  }
   function coachShow() {
     ['#b-coach-pop', '#b-coach-spot'].forEach(function (q) { var o = $(q); if (o) o.remove(); });
     var U = window.UI, st = coachState(), s = coachStep(st); if (!U || !s || isLive()) return;
     var sb = s.sub[st.i]; if (!sb) return coachEnd();
-    var esc = U.esc, mine = s.who === U.me().name;
+    var esc = U.esc, who = sb.as || s.who, mine = who === U.me().name;
     var pop = document.createElement('div'); pop.id = 'b-coach-pop'; pop.className = 'b-tour-pop b-coach demo-only'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Show me');
     var head = '<button type="button" class="b-tour-x" data-coach="end" aria-label="Stop showing">' + U.icon('x', 'sm') + '</button><span class="b-tour-eye">' + esc(s.ph) + ' · ' + esc(s.what) + '</span>';
     var foot = '<div class="b-tour-f"><button type="button" class="btn sm" data-coach="back"' + (st.i ? '' : ' disabled') + '>Back</button><span class="b-tour-n">' + (st.i + 1) + ' of ' + s.sub.length + '</span><button type="button" class="btn sm primary" data-coach="next">' + (st.i === s.sub.length - 1 ? 'Done' : 'Next') + '</button></div>';
     if (!mine) {
-      pop.className += ' center'; pop.innerHTML = head + '<strong class="b-tour-t">' + esc(first(s.who)) + '’s part</strong><p>' + esc(s.role) + ': ' + esc(s.what.charAt(0).toLowerCase() + s.what.slice(1)) + '. Sign in as ' + esc(first(s.who)) + ' to do it yourself.</p>' +
-        '<div class="b-tour-f">' + (U.person(s.who) ? '<button type="button" class="btn sm primary" data-sim-as="' + U.person(s.who).id + '">Sign in as ' + esc(first(s.who)) + '</button>' : '') + '<button type="button" class="btn sm" data-coach="end">Close</button></div>';
+      pop.className += ' center'; pop.innerHTML = head + (sb.as ? '<strong class="b-tour-t">' + esc(sb.t) + '</strong><p>' + esc(sb.d) + ' ' + esc(first(who)) + ' answers this one.</p>' : '<strong class="b-tour-t">' + esc(first(who)) + '’s part</strong><p>' + esc(s.role) + ': ' + esc(s.what.charAt(0).toLowerCase() + s.what.slice(1)) + '. Sign in as ' + esc(first(who)) + ' to do it yourself.</p>') +
+        '<div class="b-tour-f">' + (U.person(who) ? '<button type="button" class="btn sm primary" data-sim-as="' + U.person(who).id + '"' + (sb.as ? ' data-sim-go="' + esc(sb.p) + '"' : '') + '>Sign in as ' + esc(first(who)) + '</button>' : '') + (sb.as ? '<span class="b-tour-n">' + (st.i + 1) + ' of ' + s.sub.length + '</span><button type="button" class="btn sm" data-coach="next">Skip</button>' : '<button type="button" class="btn sm" data-coach="end">Close</button>') + '</div>';
       document.body.appendChild(pop); return;
     }
     if (!samePage(sb.p)) {
@@ -788,10 +822,11 @@ window.DSB = (function () {
       if (s.ph !== ph) { ph = s.ph; h += '<div class="pl-ph">' + esc(ph) + '</div>'; }
       var dn = s.done(), on = s.k === cur;
       h += '<div class="pl-st' + (dn ? ' dn' : '') + (on ? ' on' : '') + '"><div class="pl-h"><span class="pl-n">' + (dn ? U.icon('check', 'sm') : i + 1) + '</span><span class="grow"><strong>' + esc(s.what) + '</strong><small>' + U.avatar(s.who, 'sm') + esc(s.who) + (s.many ? ' and ' + (s.many - 1) + ' others' : '') + ' · ' + esc(s.role) + '</small></span>' +
+        (on ? '' : '<button type="button" class="btn sm ghost" data-jump="' + i + '" title="Start the demo again from this step: the steps before it are filled in">Jump here</button>') +
         '<button type="button" class="btn sm' + (on ? ' primary' : ' ghost') + '" data-coach-start="' + s.k + '">Show me</button></div>' +
         '<ol class="pl-sub">' + (s.sub || []).map(function (x, j) { return '<li><button type="button" data-coach-start="' + s.k + '" data-coach-i="' + j + '">' + esc(x.t) + '</button><span>' + esc(pageName(x.p)) + '</span></li>'; }).join('') + '</ol></div>';
     });
-    U.openDrawer({ eyebrow: 'Demo', title: 'The plan', sub: L.length + ' steps in ' + L.map(function (s) { return s.ph; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length + ' phases. Show me points at each part so you click it yourself; Fill it in for me does a whole step.', body: '<div class="pl">' + h + '</div>', wide: true });
+    U.openDrawer({ eyebrow: 'Demo', title: 'The plan', sub: L.length + ' steps in ' + L.map(function (s) { return s.ph; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length + ' phases. Show me points at each part so you click it yourself; Fill it in for me does a whole step.', body: '<div class="pl-top"><button type="button" class="btn sm" data-reset-b>Start over from step 1</button><span class="muted">Or use Jump here on any step: the steps before it are filled in for you.</span></div><div class="pl">' + h + '</div>', wide: true });
   }
   function pageName(p) { var k = p.split('#')[0].replace('-b.html', '').replace('.html', ''); var T = (CIRCOLIS.TITLES || {}); return T[k] || k.replace(/-/g, ' '); }
   function waitBanner() {

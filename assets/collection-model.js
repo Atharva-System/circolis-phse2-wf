@@ -131,6 +131,9 @@ window.CM = (function () {
     var x = dr(dp.dr);
     if (x.relief) return 'relief';
     if (blankNow()) return 'none';
+    /* Blank start: every datapoint follows the demo flow, so the dashboard totals match the section status (Parul, 4 Dec 2026).
+       Contributors answered all (with the preparer) → preparers submitted (to approve) → section frozen (approved). */
+    if (UI.isBlank && UI.isBlank()) return lock(pillarOf(dp.dr)) ? 'approved' : Store.get('dataSubmitted', false) ? 'reviewed' : 'submitted';
     var det = DETAIL[dp.id]; if (det && det.st[ent]) return det.st[ent] === 'draft' ? 'draft' : det.st[ent];
     var gs = Store.get('gapState', {});
     var gaps = D.GAPS.filter(function (g) { return !g.relief && g.dr.split(',')[0].trim() === dp.dr && gs[g.id] !== 'received'; });
@@ -144,6 +147,7 @@ window.CM = (function () {
   function wsRows(code) { return Store.get('dpw' + ns() + code, { rows: {}, hist: [] }); }
   function status(dp, ent) {
     var ws = wsRows(dp.dr).rows[dp.id + '|' + ent];
+    if (UI.isBlank && UI.isBlank() && !dr(dp.dr).relief && lock(pillarOf(dp.dr))) return 'approved';   /* a frozen section is approved throughout */
     if (ws && ws.st) return ws.st;
     if (ws && (ws.a || (ws.d && ws.d.v))) return 'draft';
     return seed(dp, ent);

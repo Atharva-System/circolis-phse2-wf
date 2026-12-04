@@ -1081,10 +1081,13 @@ body.ds-b .tbl td.nw, body.ds-b .tbl th.nw, body.ds-b .bd-tbl td.nw, body.ds-b .
 
 /* ---------- Demo bar (3 Dec 2026): the next step in the flow, who does it, and a button to do it ----------
    Blank start only. One line, bottom centre, above the content; minimises to its label. */
-body.ds-b .b-dock { position: fixed; left: 50%; bottom: 18px; z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: min(860px, calc(100vw - 32px));
-  padding: 8px 8px 8px 12px; background: var(--b-panel); border: 1px solid var(--b-bd-2); border-radius: 12px; box-shadow: 0 10px 30px -12px rgba(var(--b-a), .35), 0 2px 6px rgba(var(--b-a), .06);
-  font-size: 13px; color: var(--b-text); overflow: hidden; animation: bDockIn .5s var(--b-ease) both; }
-@keyframes bDockIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* Demo bar: a strip at the top of the page, in the layout, never over the content (Parul, 4 Dec 2026) */
+body.ds-b .b-dock { position: relative; display: flex; align-items: center; gap: 14px; margin: 0 0 20px;
+  padding: 8px 8px 8px 12px; background: var(--b-panel); border: 1px solid var(--b-bd-2); border-radius: 12px;
+  font-size: 13px; color: var(--b-text); overflow: hidden; animation: bDockIn .4s var(--b-ease) both; }
+@keyframes bDockIn { from { opacity: 0; } to { opacity: 1; } }
+body.ds-b .b-dock.min { display: inline-flex; }
+body.ds-b .pl-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12.5px; }
 body.ds-b .b-dock-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--b-track); }
 body.ds-b .b-dock-bar::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); background: var(--b-ink); transition: width .6s var(--b-ease); }
 body.ds-b .b-dock-l { flex: none; border: 0; background: none; padding: 0; font: 500 11.5px/1 var(--b-mono); color: var(--b-faint); cursor: pointer; letter-spacing: .02em; }
@@ -1101,11 +1104,11 @@ body.ds-b .b-dock-x { flex: none; margin-left: -4px; }
 body.ds-b .b-dock-t { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 body.ds-b .year-btn .yr-l { font-size: 11px; color: var(--b-faint); font-weight: 500; margin-right: 6px; }
 body.ds-b .b-dock.min > :not(.b-dock-l):not(.b-dock-bar) { display: none; }
-@media (max-width: 760px) { body.ds-b .b-dock { flex-wrap: wrap; bottom: 10px; } body.ds-b .b-dock-t { flex-basis: 100%; order: 3; } }
+@media (max-width: 760px) { body.ds-b .b-dock { flex-wrap: wrap; } body.ds-b .b-dock-t { flex-basis: 100%; order: 3; } }
 @media (prefers-reduced-motion: reduce) { body.ds-b .b-dock { animation: none; } }
 @media print { body.ds-b .b-dock { display: none; } }
 /* Room under the content so the bar never hides the last rows */
-body.ds-b.has-dock main.page { padding-bottom: 96px; }
+
 
 /* ---------- Guided tour (3 Dec 2026): popover with Back · n of N · Next; the rest of the page dims ---------- */
 .b-tour-catch { position: fixed; inset: 0; z-index: 990; background: transparent; }
@@ -1139,7 +1142,7 @@ body.b-touring #b-dock { display: none; }
 .b-imp .btn.sm { background: var(--b-on-ink); color: var(--b-ink); border-color: transparent; }
 body.b-imp-on main.page { padding-bottom: 96px; }
 body.b-imp-ro main .btn:not([role="tab"]), body.b-imp-ro main button[type="submit"] { opacity: .5; }
-body.has-dock .toasts, body.b-imp-on .toasts { bottom: 88px; }
+body.b-imp-on .toasts { bottom: 88px; }
 
 /* 4 Dec 2026: on a step's page, whose turn it is when it is not yours */
 .b-wait { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 0 0 18px; padding: 12px 16px; border: 1px dashed var(--b-bd-2); border-radius: 12px; background: var(--b-panel); animation: rise .4s var(--b-ease) both; }

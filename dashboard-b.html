@@ -332,6 +332,14 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     if (!SHORT[r.k]) return;   // the four section freeze dates stay in Step 1 and in each approver's own dates
     DATES.push([r.d, SHORT[r.k], key]);
   });
+  /* A milestone the work has already reached counts as done, whatever its date (Parul, 4 Dec 2026: the top must match the bottom) */
+  function reached(d) {
+    if (d[2] === 'dma') return !!Store.get('dmaApproved', false) || !BLANK;
+    if (!BLANK) return false;
+    if (d[2] === 'collect') return !!Store.get('dataIn', false);
+    if (d[2] === 'report') return !!Store.get('reportFrozen', null);
+    return false;
+  }
   /* The signed-in person's own dates: rows that name them, and Data due for anyone who contributes or prepares */
   var MINE = PLAN.filter(function (r) { return DSB.planPeople(r).indexOf(UI.me().name) >= 0 || (r.k === 'due' && (UI.hasRole('C') || UI.hasRole('P'))); });
 
@@ -676,7 +684,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var TOT = T.total ? num(T.total.value) : 0, TOT0 = prior('total'), OPS = S1 + S2 + S3;
 
     /* Next milestone */
-    var up = DATES.filter(function (d) { return daysTo(d[0]) >= 0; })[0], after = up ? DATES[DATES.indexOf(up) + 1] : null;
+    var up = DATES.filter(function (d) { return daysTo(d[0]) >= 0 && !reached(d); })[0], after = up ? DATES[DATES.indexOf(up) + 1] : null;
 
     /* ---- KPI band ----
        Figma, 3 Dec 2026 (Flavia): until the DMA is approved only ESRS 2 is known, so the datapoint totals and the
@@ -786,7 +794,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var start = day('1 Dec 2028'), end = day('31 Aug 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };
     var dmaOk = Store.get('dmaApproved', false);
     var ms = DATES.map(function (d, i) {
-      var n = daysTo(d[0]), dm = d[2] === 'dma' && !dmaOk, past = !dm && (n < 0 || (d[2] === 'dma' && dmaOk)), soon = !past && n >= 0 && n <= 14;
+      var n = daysTo(d[0]), dm = d[2] === 'dma' && !dmaOk, past = !dm && (n < 0 || reached(d)), soon = !past && n >= 0 && n <= 14;
+      if (reached(d) && n >= 0) n = -1;   /* done early: shown as done */
       var cls = 'ms ' + (i % 2 ? 'dn' : 'up') + (past ? ' past' : soon ? ' soon' : '') + (i === 0 ? ' first' : i === DATES.length - 1 ? ' last' : '');
       return '<div class="' + cls + '" style="left:' + pos(day(d[0])).toFixed(2) + '%;--r:' + i + '"><div class="dot"></div><div class="lab"><strong>' + esc(d[2] === 'dma' ? (dm ? 'DMA approval' : 'DMA approved') : d[1]) + '</strong><small>' + esc(d[0]) + ' · ' + (dm ? 'not yet' : n < 0 ? 'done' : n === 0 ? 'today' : 'in ' + n + ' days') + '</small></div></div>';
     }).join('');
