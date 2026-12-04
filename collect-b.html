@@ -467,7 +467,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       if (!dps.length) return;
       var prep = CM.preparer(d.code) || 'Not assigned', pp = UI.person(prep);
       rows += '<tr class="ad-dr"><td colspan="4"><strong>' + esc(d.code) + '</strong> ' + esc(d.name) + (d.relief ? ' <span class="muted">· can wait (relief)</span>' : '') + '</td><td>' + esc(prep) + '</td><td>' +
-        (pp ? '<button class="btn sm" type="button" data-as="' + pp.id + '" data-go="datapoint.html?dr=' + encodeURIComponent(d.code) + '">Open as ' + esc(prep.split(' ')[0]) + '</button>' : '') + '</td></tr>';
+        (pp ? '<button class="btn sm" type="button" data-as="' + pp.id + '" data-go="datapoint-b.html?dr=' + encodeURIComponent(d.code) + '">Open as ' + esc(prep.split(' ')[0]) + '</button>' : '') + '</td></tr>';
       dps.forEach(function (dp) {
         var s = CM.dpState(dp);
         rows += '<tr><td class="muted num" style="font-size:12px">' + esc(dp.id) + '</td><td>' + esc(dp.label) + '</td><td><span class="tag">' + typeLabel(dp) + (dp.unit ? ' · ' + esc(dp.unit) : '') + '</span></td><td>' + badgeFor(s.key, null, true) + '</td><td class="muted" style="font-size:12px">' + dp.ents.length + ' entit' + (dp.ents.length > 1 ? 'ies' : 'y') + '</td><td><a class="btn sm ghost" href="' + href(dp) + '">View</a></td></tr>';
@@ -480,8 +480,8 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   function adminEntry() {
     var go = function (id, url, t, d) { return '<button class="ad-go" type="button" data-as="' + id + '" data-go="' + url + '"><strong>' + t + '</strong><span>' + d + '</span>' + icon('arrow', 'sm') + '</button>'; };
     return '<section class="card ad-entry"><div class="card-h"><div class="t"><h2>See data entry</h2><p>You are the company administrator: you see every datapoint, but data is entered by preparers and contributors. Open the entry form as one of them (demo).</p></div></div><div class="ad-gos">' +
-      go('marta', 'datapoint.html?dr=E1-5', 'Enter a number', 'E1-5 Energy consumption, as Marta López, contributor for Spain: value, unit, actual or estimate, evidence') +
-      go('priya', 'datapoint.html?dr=S1-1&dp=S1-1_02', 'Write a narrative', 'S1-1 Own workforce policies, as Priya Shah, preparer: text answer, minimum length, evidence') +
+      go('marta', 'datapoint-b.html?dr=E1-5&dp=E1-5_01', 'Enter a number', 'E1-5 Energy consumption, as Marta López, contributor for Spain: value, unit, actual or estimate, evidence') +
+      go('priya', 'datapoint-b.html?dr=S1-1&dp=S1-1_02', 'Write a narrative', 'S1-1 Own workforce policies, as Priya Shah, preparer: text answer, minimum length, evidence') +
       go('tom', '', 'Work through a list', 'Data collection as Tom Reid, preparer for E1 and contributor for the UK') +
       go('sarah', '', 'Review and approve', 'Data collection as Sarah Collins, approver for Environment') +
       '</div></section>';
@@ -738,7 +738,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         (R !== 'contributor' ? '<button type="button" role="tab" data-ltab="team" aria-selected="' + (tab === 'team') + '">' + lower + ' <span>' + pplG.length + '</span></button>' : '') + '</div>' +
         /* Flavia, Figma 3 Dec: from By topic, reach your own actions and bulk approval (FR-014) */
         (dim === 'topic' ? '<a class="btn sm ghost" href="dashboard-b.html" title="Your open tasks across all topics">My work</a>' + (R === 'approver' ? '<a class="btn sm ghost" href="approvals-b.html" title="Approve several datapoints at once">Bulk approve</a>' : '') : '') +
-        (R === 'preparer' ? '<button class="btn sm ghost" type="button" data-invite title="Invite contributors">' + icon('plus', 'sm') + 'Invite</button>' : '') + '</div>' +
+        (R === 'preparer' ? '<button class="btn sm ghost" type="button" data-invite title="Ask someone for datapoints and see where your requests stand">' + icon('plus', 'sm') + 'Request data</button>' : '') + '</div>' +
       (tab === 'dr' ? '<div class="cx-f">' +
         '<label class="cx-q">' + icon('search', 'sm') + '<span class="sr">Search</span><input type="search" class="cx-qi" data-cx-q placeholder="Search code, disclosure or datapoint" value="' + esc(flt.q || '') + '" autocomplete="off"></label>' +
         (dim === 'entity' ? '<select class="select sm cx-ent" id="ent-pick" aria-label="Entity">' + c.ents.map(function (e) { return '<option value="' + e + '"' + (e === c.ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select>' : '') +
@@ -759,8 +759,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       head = '<div class="cx-ph"><div class="cx-pt"><span class="code">' + d.code + '</span><h2>' + esc(d.name) + '</h2>' +
         '<p>' + esc(R === 'approver' ? 'Preparer ' + (CM.preparer(code) || 'not assigned') : 'Approver ' + CM.approver(code)) + ' · due ' + d.due + '</p></div>' +
         '<div class="cx-pa">' + (R === 'approver' && readyN && !frozen() ? '<button class="btn sm primary" type="button" data-approve-dr="' + code + '">Approve all ready (' + readyN + ')</button>' : '') +
-        (R !== 'approver' && first ? '<a class="btn sm primary" href="' + href(first.dp) + '">Answer next' + icon('arrow', 'sm') + '</a>' : '') +
-        '<a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(code) + '">Open workspace' + icon('arrow', 'sm') + '</a></div></div>' +
+        (R !== 'approver' && first ? '<a class="btn sm primary" href="' + href(first.dp) + '">Answer next: ' + esc(first.dp.id) + icon('arrow', 'sm') + '</a>' : '<a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(code) + '">Open workspace' + icon('arrow', 'sm') + '</a>') + '</div></div>' +
         '<div class="cx-stats"><span><b>' + r.inN + '</b>/' + r.need + ' answered</span><span><b>' + r.app + '</b> approved</span>' + (R === 'approver' ? '<span><b>' + r.ready + '</b> ready to approve</span>' : '<span><b>' + r.open + '</b> open</span>') +
         '<i class="cx-bar wide"><span style="width:' + (r.need ? Math.round(r.inN / r.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (r.need ? Math.round(r.app / r.need * 100) : 0) + '%"></span></i></div>';
       body = cxDps(list, R, c.dim === 'entity' || R === 'contributor') || '<p class="cx-none">Nothing matches the filter.</p>';
@@ -873,13 +872,18 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   /* Preparers invite contributors in bulk: several disclosures and entities at once, never one subtopic at a time. */
   function openInvite() {
     var mine = drsIn(pk).filter(function (d) { return CM.preparer(d.code) === me; });
-    var cands = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'C'; }) && p.name !== me; });
-    UI.openDrawer({ eyebrow: 'Invite contributors · ' + CM.pillar(pk).long, title: 'Who helps you, and with what', sub: 'Contributors see only the datapoints you give them.', wide: true,
-      body: '<div class="stack"><div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + '</button>'; }).join('') + '</div>' +
+    var cands = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'C' || r.r === 'P'; }) && p.name !== me; });
+    /* What you already asked for, and where each request stands (Tejas, 4 Dec 2026) */
+    var own = Store.get('dpOwners', {}), asked = {};
+    cat.drs.forEach(function (d) { if (CM.preparer(d.code) !== me) return; d.dps.forEach(function (dp) { var w = own[dp.id]; if (!w || w === me) return; var a = asked[w] || (asked[w] = { n: 0, inN: 0, app: 0, drs: {} }); a.drs[d.code] = 1; dp.ents.forEach(function (en) { var s2 = CM.status(dp, en); a.n++; if (isIn(s2)) a.inN++; if (s2 === 'approved') a.app++; }); }); });
+    var sent = Object.keys(asked).map(function (w) { var a = asked[w]; return '<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap">' + UI.avatar(w, 'sm') + esc(w) + '</span></td><td>' + Object.keys(a.drs).join(', ') + '</td><td>' + mini(a.inN, a.n) + '</td><td class="n num">' + a.app + '</td><td>' + (a.inN === a.n ? '<span class="state k-submitted">All in</span>' : a.inN ? '<span class="state k-draft">In progress</span>' : '<span class="state k-none">Not started</span>') + '</td></tr>'; }).join('');
+    var sentBox = sent ? '<div class="label">Requests you sent</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Disclosures</th><th>Answered</th><th class="n">Approved</th><th>Status</th></tr></thead><tbody>' + sent + '</tbody></table></div><div class="label" style="margin-top:8px">New request</div>' : '';
+    UI.openDrawer({ eyebrow: 'Request data · ' + CM.pillar(pk).long, title: 'Ask someone for datapoints', sub: 'Contributors see only the datapoints you give them.', wide: true,
+      body: '<div class="stack">' + sentBox + '<div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + '</button>'; }).join('') + '</div>' +
         '<div class="label">Disclosures</div><div class="row" id="inv-dr" style="gap:6px">' + mine.map(function (d) { return '<button type="button" class="chip" data-inv-dr="' + d.code + '" aria-pressed="false"><span class="code">' + d.code + '</span>' + esc(d.name) + '</button>'; }).join('') + '</div>' +
         '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Numbers</button><button type="button" data-inv-type="narr" aria-pressed="false">Narrative</button></span>' +
         '<p class="muted" id="inv-sum" style="font-size:12.5px">Pick at least one disclosure.</p></div>',
-      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="inv-ok" disabled>Invite</button>' });
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="inv-ok" disabled>Send request</button>' });
   }
   function invSel() {
     var who = document.querySelector('[data-inv-who][aria-pressed="true"]'), drs = Array.prototype.map.call(document.querySelectorAll('[data-inv-dr][aria-pressed="true"]'), function (b) { return b.getAttribute('data-inv-dr'); });
@@ -931,7 +935,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       si.dps.forEach(function (dp) { own[dp.id] = si.who; }); Store.set('dpOwners', own);
       UI.log('Data collection', 'Invited ' + si.who + ' as contributor', si.dps.length + ' datapoints in ' + si.drs.join(', '), me);
       UI.notify([si.who], me + ' invited you to ' + si.dps.length + ' datapoints in ' + si.drs.join(', '), 'collect.html');
-      UI.closeLayer(); UI.toast(si.who + ' is invited and notified.'); renderAll(); return;
+      UI.closeLayer(); UI.toast(si.who + ' is asked for ' + si.dps.length + ' datapoints and notified. Track it under Request data.'); renderAll(); return;
     }
     if ((t = e.target.closest('[data-unfreeze]'))) {
       var uk = t.getAttribute('data-unfreeze');

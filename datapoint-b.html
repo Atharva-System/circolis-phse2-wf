@@ -288,6 +288,14 @@ body.ds-b[data-page="datapoint"] .dpx-t b { font-weight: 500; font-size: 13px; l
 body.ds-b[data-page="datapoint"] .dpx-row[aria-current="true"] .dpx-t b { font-weight: 600; }
 body.ds-b[data-page="datapoint"] .dpx-t small { font-size: 12px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.ds-b[data-page="datapoint"] .dpx-st { grid-area: s; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--b-sub); }
+/* Flavia, 4 Dec 2026: the datapoint code instead of a running number; the type on each row; the type filter on the list */
+body.ds-b[data-page="datapoint"] .dpx-row { grid-template-columns: minmax(0, 1fr); grid-template-areas: "n" "t" "s"; row-gap: 3px; }
+body.ds-b[data-page="datapoint"] .dpx-n.dpx-code { text-align: left; line-height: 1.2; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-ty { font-style: normal; font-weight: 600; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-tf { display: flex; gap: 4px; padding: 6px 12px 8px; border-bottom: 1px solid var(--b-bd, #e3e5e8); flex-wrap: wrap; }
+body.ds-b[data-page="datapoint"] .q-h .num.dpx-code { font: 600 11.5px/1.4 var(--b-mono); width: auto; min-width: 0; padding: 2px 6px; }
+body.ds-b[data-page="datapoint"] .q-cmt { padding: 4px 18px 16px; display: flex; }
+body.ds-b[data-page="datapoint"] .dp-back { align-self: flex-start; justify-self: start; width: max-content; margin: 0 0 6px -8px; }
 body.ds-b[data-page="datapoint"] .dpx-st i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--b-faint); flex: none; }
 body.ds-b[data-page="datapoint"] .dpx-st.k-approved i { background: var(--b-green); box-shadow: none; }
 body.ds-b[data-page="datapoint"] .dpx-st.k-reviewed i { background: var(--b-amber); box-shadow: none; }
@@ -362,12 +370,12 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     <main class="page">
       <div class="page-head" id="dp-head">
         <div class="titles">
+          <a class="btn sm ghost dp-back" href="collect.html" data-icon="back">Back to data collection</a>
           <div class="eyebrow" id="dp-eyebrow">Step 4 of 5 · Data collection</div>
           <h1 id="dp-title">Disclosure requirement</h1>
           <p class="sub" id="dp-sub"></p>
           <div id="dp-reqs"></div>
         </div>
-        <div class="row"><a class="btn" href="collect.html" data-icon="back">Data collection</a></div>
       </div>
       <div id="ws"></div>
       <nav id="page-foot" aria-label="Previous and next step"></nav>
@@ -547,6 +555,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     });
     DR.approver = CM.approver(drId);
   }
+  /* A datapoint the preparer asked someone for (Invite, Data collection) is theirs to answer while it is open (Tejas, 4 Dec 2026). */
+  DR.dps.forEach(function (q) { var o = dpOwners[q.id]; if (o) q.rows.forEach(function (r) { if (r.st === 'draft' || r.st === 'none' || r.st === 'returned') r.who = o; }); });
   DR.code = drId;
   var info = drInfo(drId), STDX = STD[stdOf(drId)] || {}, CFG = drCfg[drId] || {};
   DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || STDX.owner || '');
@@ -555,7 +565,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   DR.due = CFG.due || '28 Feb 2029';
   (function () { var r = info && info[3] ? { taken: true, first: 2028, years: parseInt(info[3], 10) } : { taken: false, first: 2028, years: 1 }; r = Object.assign(r, CFG.relief || {}); DR.relief = r.taken && 2028 >= r.first && 2028 < r.first + r.years ? (r.years === 1 ? '1 year (omitted in FY' + r.first + ')' : r.years + ' years (omitted FY' + r.first + ' to FY' + (r.first + r.years - 1) + ')') : ''; })();
   function qOwner(q) { return dpOwners[q.id] || DR.owner || DR.backup; }
-  if (!DR.dps.some(function (d) { return d.id === selId; })) selId = DR.dps.length ? DR.dps[0].id : null;
+  if (!DR.dps.some(function (d) { return d.id === selId; })) selId = (DR.dps.filter(function (d) { try { return needsMe(d); } catch (e) { return false; } })[0] || DR.dps[0] || {}).id || null;
   function Q(id) { return DR.dps.filter(function (d) { return d.id === id; })[0]; }
 
   /* ---------- State (per DR) ---------- */
@@ -631,13 +641,9 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var r = row(q, k), d = draftOf(q, k), need = 0, got = 0;
     function c(ok) { need++; if (ok) got++; }
     if (q.kind === 'quant') {
-      c(d.v !== ''); c(!!d.m);
-      if (d.m === 'estimate' || d.m === 'proxy') c(!!d.mref);
-      if (q.src) c(!!d.src.trim());
-      if (outOfTol(q, k, d)) c(!!d.why.trim());
-    } else c(!!String(r.a || '').trim());
+      c(d.v !== '');   /* Flavia, 4 Dec 2026: for a number only the value is mandatory */
+    } else { c(!!String(r.a || '').trim()); c(r.ev.length > 0 || !!r.exc); }
     if (r.ai === 'draft') c(false);
-    c(r.ev.length > 0 || !!r.exc);
     return Math.round(got / need * 100);
   }
 
@@ -654,17 +660,14 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         else if (q.int && Math.round(n) !== n) e.push(['v', 'Enter a whole number.']);
         else if (q.pct && n > 100) e.push(['v', 'A percentage must be between 0 and 100.']);
       }
-      if (!d.m) e.push(['m', 'Choose whether the value is actual, an estimate or a proxy.']);
-      if ((d.m === 'estimate' || d.m === 'proxy') && !d.mref) e.push(['mref', 'An estimate or proxy needs a method reference from the methodology register.']);
-      if (q.src && !d.src.trim()) e.push(['src', 'Add the reference to the system of record.']);
-      if (!e.length && outOfTol(q, k, d) && !d.why.trim()) e.push(['why', 'The value is ' + Math.round(Math.abs(conv(q, d) - r.prior) / r.prior * 100) + '% different from FY2027 (' + fmtV(q, r.prior) + '). Explain why before you submit.']);
+      if (false) e.push(['why', 'The value is ' + Math.round(Math.abs(conv(q, d) - r.prior) / r.prior * 100) + '% different from FY2027 (' + fmtV(q, r.prior) + '). Explain why before you submit.']);
     } else {
       var a = String(r.a || '').trim();
       if (!a) e.push(['a', 'An answer is mandatory.']);
       else if (q.min && a.length < q.min) e.push(['a', 'At least ' + q.min + ' characters (' + a.length + ' so far).']);
     }
     if (r.ai === 'draft') e.push([q.kind === 'quant' ? 'v' : 'a', 'Accept or edit the AI suggestion before you submit. A person must confirm AI content.']);
-    if (!r.ev.length && !r.exc) e.push(['ev', 'Attach evidence or request an exception. A value cannot be submitted without one.']);
+    if (q.kind !== 'quant' && !r.ev.length && !r.exc) e.push(['ev', 'Attach evidence or request an exception. A value cannot be submitted without one.']);
     return e;
   }
   function err(id, f) { var e = (errors[id] || []).filter(function (x) { return x[0] === f; })[0]; return e ? '<span class="err" role="alert">' + esc(e[1]) + '</span>' : ''; }
@@ -683,7 +686,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var act = edit ? '<div class="row" style="gap:6px"><label class="btn sm" for="file-' + esc(id) + '" style="cursor:pointer">' + icon('upload', 'sm') + 'Attach a file</label><input class="sr" type="file" id="file-' + esc(id) + '" data-file="' + esc(id) + '" accept=".csv,.xlsx,.pdf,.docx,.jpg,.png">' +
       '<button class="btn sm" type="button" data-ev-sample="' + esc(id) + '">Use a sample file</button><button class="btn sm" type="button" data-ev-lib="' + esc(id) + '">' + icon('book', 'sm') + 'Reuse from the library</button><button class="btn sm" type="button" data-ev-link="' + esc(id) + '">' + icon('link', 'sm') + 'Add a reference</button>' +
       (!r.exc ? '<button class="btn ghost sm" type="button" data-ev-exc="' + esc(id) + '">No evidence: request an exception</button>' : '') + '</div><span class="muted" style="font-size:11.5px">csv, xlsx, pdf, docx, jpg or png, up to 100 MB, virus-scanned. A file already in the library is linked, not stored twice.</span>' : '';
-    return '<div class="field"><label>Evidence <span class="req">Required</span></label><div class="stack tight">' + items + '</div>' + act + err(id, 'ev') + '</div>';
+    return '<div class="field"><label>Evidence ' + (q.kind === 'quant' ? '<span class="muted" style="font-weight:400">optional</span>' : '<span class="req">Required</span>') + '</label><div class="stack tight">' + items + '</div>' + act + err(id, 'ev') + '</div>';
   }
   function convText(q, d) {
     var v = conv(q, d); if (v == null) return q.units ? 'Enter in ' + Object.keys(q.units).join(', ') + '; stored in ' + q.unit + '.' : '';
@@ -704,10 +707,10 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         '<div class="field"><label for="v-' + e + '">Value' + (r.ent !== 'grp' ? ' · ' + esc(ENT[r.ent].short) : '') + ' <span class="req">Required</span></label><div class="val-unit"><input class="input' + bad(id, 'v') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="v-' + e + '" data-d="' + e + '|v" inputmode="decimal" value="' + esc(d.v) + '" placeholder="' + (q.int ? '0' : '0.0') + '">' +
           (units ? '<select class="select" id="u-' + e + '" data-d="' + e + '|u" aria-label="Unit">' + units.map(function (u) { return '<option' + (u === d.u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' : '<span class="muted" style="align-self:center;font-size:12.5px">' + q.unit + '</span>') + '</div>' +
           '<span class="conv" id="conv-' + e + '">' + convText(q, d) + '</span>' + aiNote(q, r) + err(id, 'v') + '</div>' +
-        '<div class="field"><label for="m-' + e + '">Actual, estimate or proxy <span class="req">Required</span></label><select class="select' + bad(id, 'm') + '" id="m-' + e + '" data-d="' + e + '|m"><option value="">Choose…</option>' + [['actual', 'Actual'], ['estimate', 'Estimate'], ['proxy', 'Proxy']].map(function (o) { return '<option value="' + o[0] + '"' + (d.m === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + err(id, 'm') + '</div>' +
+        '<div class="field"><label for="m-' + e + '">Actual, estimate or proxy <span class="muted" style="font-weight:400">optional</span></label><select class="select' + bad(id, 'm') + '" id="m-' + e + '" data-d="' + e + '|m"><option value="">Choose…</option>' + [['actual', 'Actual'], ['estimate', 'Estimate'], ['proxy', 'Proxy']].map(function (o) { return '<option value="' + o[0] + '"' + (d.m === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' + err(id, 'm') + '</div>' +
         '<div class="field"><label for="mref-' + e + '">Method reference <span class="muted" style="font-weight:400">for estimates and proxies</span></label><select class="select' + bad(id, 'mref') + '" id="mref-' + e + '" data-d="' + e + '|mref"><option value="">None</option>' + Object.keys(METHODS).map(function (m) { return '<option value="' + m + '"' + (d.mref === m ? ' selected' : '') + '>' + m + ' · ' + METHODS[m] + '</option>'; }).join('') + '</select>' + err(id, 'mref') + '</div>' +
-        (q.src ? '<div class="field"><label for="src-' + e + '">Reference in the system of record <span class="req">Required</span></label><input class="input' + bad(id, 'src') + '" id="src-' + e + '" data-d="' + e + '|src" value="' + esc(d.src) + '" placeholder="For example SafeCall report SC-2028-ANN">' + err(id, 'src') + '</div>' : '') +
-        (q.tol ? '<div class="field" style="grid-column:1/-1"><label for="why-' + e + '">Explanation of the change</label><textarea class="input' + bad(id, 'why') + '" id="why-' + e + '" data-d="' + e + '|why" rows="2">' + esc(d.why) + '</textarea><span class="why">' + icon('info', 'sm') + tolNote + '</span>' + err(id, 'why') + '</div>' : '') +
+        (q.src ? '<div class="field"><label for="src-' + e + '">Reference in the system of record <span class="muted" style="font-weight:400">optional</span></label><input class="input' + bad(id, 'src') + '" id="src-' + e + '" data-d="' + e + '|src" value="' + esc(d.src) + '" placeholder="For example SafeCall report SC-2028-ANN">' + err(id, 'src') + '</div>' : '') +
+        (q.tol ? '<div class="field" style="grid-column:1/-1"><label for="why-' + e + '">Methodology explanation</label><textarea class="input' + bad(id, 'why') + '" id="why-' + e + '" data-d="' + e + '|why" rows="2">' + esc(d.why) + '</textarea><span class="why">' + icon('info', 'sm') + tolNote + '</span>' + err(id, 'why') + '</div>' : '') +
       '</div>' + (q.aiSum ? aiSummary(q, r) : '') + evBlock(q, r, true) + submitRow(q, r) + '</div>';
   }
   function aiSummary(q, r) {
@@ -763,9 +766,9 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       return 'Qualitative · ' + ({ select: 'choice', textarea: 'text', date: 'date' }[q.type] || 'text');
     }
     var s = qState(q), rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }), id = esc(q.id), cm = (C[q.id] || []).length;
-    var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num">' + (i + 1) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
+    var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num dpx-code">' + esc(q.id.replace(/^gap:/, '')) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
       '<div class="q-meta"><span class="badge plain">' + fieldType(q) + '</span>' + chgTag(q) + (q.level === 'entity' ? '<span>Per entity, consolidated</span>' : '<span>Group</span>') + '<span>' + esc(rs.map(function (r) { return r.who; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ')) + '</span>' +
-      '<button class="btn ghost sm" type="button" data-cmts="' + id + '">' + icon('chat', 'sm') + (cm ? cm + ' comment' + (cm > 1 ? 's' : '') : 'Comment') + '</button></div></div><span class="badge ' + s.b[0] + '" data-qst="' + id + '">' + s.b[1] + '</span></div>';
+      '</div></div><span class="badge ' + s.b[0] + '" data-qst="' + id + '">' + s.b[1] + '</span></div>';
     if (q.kind === 'quant' && q.level === 'entity') {
       h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">' + q.unit + '</th><th>Method</th><th>Status</th><th></th></tr></thead><tbody>' +
         rs.map(function (r) {
@@ -782,7 +785,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       if (editable(r)) h += q.kind === 'quant' ? entryQuant(q, r) : entryQual(q, r);
       else h += '<div class="answer">' + answerText(q, r) + '</div>';
     }
-    return h + '</section>';
+    return h + '<div class="q-cmt"><button class="btn sm" type="button" data-cmts="' + id + '">' + icon('chat', 'sm') + (cm ? cm + ' comment' + (cm > 1 ? 's' : '') : (rs.some(function (r) { return r.who === view; }) && view !== DR.owner ? 'Comment to the preparer' : 'Comment')) + '</button></div></section>';
   }
 
   /* Right panel: the selected datapoint */
@@ -825,7 +828,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     /* All three tab bodies are rendered; a tab click only toggles them (no re-render). */
     var bodies = ['overview', 'guidance', 'activity'].map(function (which) { var body = '';
     if (which === 'overview') {
-      body = '<ol class="wf"><li><b>Contributors</b><span>' + esc(rs.map(function (r) { return r.who + (r.ent !== 'grp' ? ' (' + ENT[r.ent].short + ')' : ''); }).join(', ')) + '</span></li><li><b>Preparer</b><span>' + esc(qOwner(q) || 'Not assigned') + ': accepts or sends back, then submits</span></li><li><b>Approver</b><span>' + esc(DR.approver) + ': approves or sends back to the preparer</span></li></ol>' +
+      body = '<ol class="wf"><li><b>Contributors</b><span>' + esc(rs.map(function (r) { return r.who + (r.ent !== 'grp' ? ' (' + ENT[r.ent].short + ')' : ''); }).join(', ')) + '</span></li><li><b>Preparer</b><span>' + esc(qOwner(q) || 'Not assigned') + ': accepts or returns, then submits</span></li><li><b>Approver</b><span>' + esc(DR.approver) + ': approves or returns to the preparer</span></li></ol>' +
         '<p class="muted" style="font-size:12px">Nobody approves their own work. The sender can withdraw until the next person acts (proposal).</p>' +
         '<div class="stack tight"><h3 style="font-size:13.5px">Evidence' + (q.level === 'entity' ? ' by entity' : '') + '</h3>' + rs.map(function (r) { return (q.level === 'entity' ? '<div class="label">' + esc(ENT[r.ent].short) + '</div>' : '') + evBlock(q, r, false).replace('<label>Evidence <span class="req">Required</span></label>', ''); }).join('') + '</div>' +
         '<div class="stack tight"><h3 style="font-size:13.5px">Basis of reporting</h3><div class="trace"><div class="box"><div class="kv"><span>Reference</span><span>' + DR.bor.ref + '</span></div><div class="kv"><span>Version</span><span>' + DR.bor.ver + '</span></div><div class="kv"><span>Effective</span><span>' + DR.bor.eff + '</span></div><div class="kv"><span>Approved by</span><span>' + DR.bor.by + '</span></div></div></div><a class="btn ghost sm" href="evidence.html" style="justify-self:start">Methodology register</a></div>';
@@ -889,7 +892,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   }
   function banners() {
     var h = '';
-    if (!DR.owner) h += '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>No preparer for ' + drId + '</strong><p>Assign one on the Disclosures page. Until then ' + DR.backup + ' reviews submitted values.</p></div><a class="btn sm" href="scope.html">Assign a preparer</a></div>';
+    if (!DR.owner && !CONLY) h += '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>No preparer for ' + drId + '</strong><p>Assign one on the Disclosures page. Until then ' + DR.backup + ' reviews submitted values.</p></div><a class="btn sm" href="scope.html">Assign a preparer</a></div>';
     if (!DR.inScope) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Out of scope for FY2028</strong><p>Set on the Disclosures page. Nothing is collected for ' + drId + ' this year.</p></div><a class="btn sm" href="scope.html">Disclosures</a></div>';
     if (DR.relief) h += '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Transition relief: ' + DR.relief + '</strong><p>' + drId + ' can be left out of the FY2028 statement. Collecting it now is optional and prepares the first year it is required.</p></div></div>';
     if (DR.restricted) h += '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Restricted access</strong><p>Visible to Compliance, the approver and the assurance provider only. Case records stay in ' + DR.restricted + '; only counts and references are held here.</p></div></div>';
@@ -905,6 +908,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   function visible(q) {
     if (CONLY && !rows(q).some(function (r) { return r.who === view; })) return false;
     if (flt.st && qState(q).key !== flt.st) return false;
+    if (flt.ty && (flt.ty === 'num') !== (q.kind === 'quant')) return false;
     if (flt.mine && !rows(q).some(function (r) { return r.who === view || (view === reviewerOf(r, q) && r.st === 'submitted') || (view === DR.approver && r.st === 'reviewed'); })) return false;
     return true;
   }
@@ -950,7 +954,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       '<label class="sr" for="dr-pick">Disclosure requirement</label><select class="select" id="dr-pick">' + drs.map(function (d) { var x = drInfo(d); return '<option value="' + d + '"' + (d === drId ? ' selected' : '') + '>' + d + (x ? ' · ' + x[1] : '') + '</option>'; }).join('') + '</select>' +
       '<div class="dpx-prog"><span><b id="answered">' + p.ans + '/' + p.n + '</b> answered</span><i><span style="width:' + pct + '%"></span></i></div>' +
       '<label class="sr" for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
-      '<label class="switch"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>' +
+      (CONLY ? '' : '<label class="switch"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>') +
       '<span class="dpx-sp"></span>' +
       '<span class="dpx-me">' + chip + '<span class="dpx-chain">' + UI.avatar(DR.owner || 'Not assigned', 'sm') + '<span>' + esc(DR.owner || 'No preparer') + '</span>' + icon('arrow', 'sm') + UI.avatar(DR.approver, 'sm') + '<span>' + esc(DR.approver) + '</span></span></span>' +
       toCalc() +
@@ -961,11 +965,11 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       if (!visible(q)) return '';
       var s = qState(q), me = needsMe(q);
       return '<button type="button" class="dpx-row" data-sel="' + esc(q.id) + '" aria-current="' + (q.id === selId) + '">' +
-        '<span class="dpx-n">' + (i + 1) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small>' + esc(preview(q)) + '</small></span>' +
+        '<span class="dpx-n dpx-code">' + esc(q.id.replace(/^gap:/, '')) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small><em class="dpx-ty">' + (q.kind === 'quant' ? 'Quantitative' : 'Narrative') + '</em> · ' + esc(preview(q)) + '</small></span>' +
         '<span class="dpx-st k-' + s.key + '" title="' + s.b[1] + '"><i></i>' + s.b[1] + (me ? '<span class="dpx-me-tag">Your turn</span>' : '') + '</span></button>';
     }).join('');
-    return '<nav class="dpx-list" aria-label="Datapoints in ' + drId + '"><div class="dpx-lh"><strong>' + p.n + ' datapoints</strong><span>↑ ↓ to move</span></div>' +
-      '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
+    return '<nav class="dpx-list" aria-label="Datapoints in ' + drId + '"><div class="dpx-lh"><strong>' + (CONLY ? 'Assigned to me · ' + DR.dps.filter(function (q) { return rows(q).some(function (r) { return r.who === view; }); }).length : p.n + ' datapoints') + '</strong><span>↑ ↓ to move</span></div>' +
+      '<div class="dpx-tf" role="group" aria-label="Type">' + [['', 'All'], ['narr', 'Narrative'], ['num', 'Quantitative']].map(function (x) { return '<button type="button" class="chip" data-dtype="' + x[0] + '" aria-pressed="' + ((flt.ty || '') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
   }
   function workPane() {
     var q = Q(selId);
@@ -1088,6 +1092,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   });
   document.addEventListener('click', function (e) {
     var t, id;
+    if ((t = e.target.closest('[data-dtype]'))) { flt.ty = t.getAttribute('data-dtype'); Store.set('dpFlt', flt); render(); return; }
     if ((t = e.target.closest('#to-calc'))) {
       Store.set('dataIn', true);
       UI.log('Data collection', 'Moved on to checks', 'Submitted in the disclosure workspaces: ' + Object.keys(Store.get('wsSubmitted', {})).join(', '));

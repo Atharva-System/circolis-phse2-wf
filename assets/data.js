@@ -44,15 +44,16 @@ window.CIRCOLIS = (function () {
   /* Sidebar: Dashboard and Metrics, then the five steps (drawn from STEPS by app.js), the audit trail, then Settings (collapsed). */
   var NAV = [
     { group: null, items: [
-      { p: 'dashboard', label: 'Dashboard', icon: 'home', href: 'dashboard.html' },
-      { p: 'calculations', label: 'Metrics', icon: 'chart', href: 'calculations.html' },
-      { p: 'regulations', label: 'Regulation hub', icon: 'globe', href: 'regulations.html' },
-      { p: 'carbon', label: 'Carbon', icon: 'leaf', href: 'carbon-b.html' }
+      { p: 'dashboard', label: 'Dashboard', icon: 'home', href: 'dashboard.html' }
     ] },
     { steps: true },
     { group: null, items: [
       { p: 'audit', label: 'Audit trail', icon: 'shield', href: 'audit.html' },
-      { p: 'workflow', label: 'User roles', icon: 'users', href: 'workflow.html' }
+      { p: 'workflow', label: 'User roles', icon: 'users', href: 'workflow.html' },
+      /* Flavia and Parul, 4 Dec 2026: lower in the menu and greyed out for the Howden walkthrough (still open) */
+      { p: 'calculations', label: 'Metrics', icon: 'chart', href: 'calculations.html' },
+      { p: 'regulations', label: 'Regulation hub', icon: 'globe', href: 'regulations.html' },
+      { p: 'carbon', label: 'Carbon', icon: 'leaf', href: 'carbon-b.html' }
     ] },
     { group: 'Settings', key: 'settings', items: [
       { p: 'sources', label: 'Data sources', icon: 'plug', href: 'sources.html' },
@@ -344,7 +345,7 @@ window.CIRCOLIS = (function () {
       { k: 'send', name: 'Send to preparer', by: 'C', from: ['draft', 'returned'], to: 'ready', notify: ['P'], acts: 'P', what: 'The preparer accepts it or sends it back.' },
       { k: 'withdrawC', name: 'Withdraw', by: 'C', from: ['ready'], to: 'draft', notify: ['P'], acts: 'C', what: 'Only until the preparer acts. Back with the contributor, who edits and sends again; the preparer’s task is removed.', proposal: true },
       { k: 'sendback', name: 'Send back', by: 'P', from: ['ready'], to: 'returned', notify: ['C'], acts: 'C', what: 'With a comment. The contributor corrects and sends again.' },
-      { k: 'submit', name: 'Submit for approval', by: 'P', from: ['draft', 'ready', 'returned'], to: 'submitted', notify: ['Ap'], acts: 'Ap', what: 'The approver approves or sends back.' },
+      { k: 'submit', name: 'Submit for approval', by: 'P', from: ['draft', 'ready', 'returned'], to: 'submitted', notify: ['Ap'], acts: 'Ap', what: 'The approver approves or returns.' },
       { k: 'withdrawP', name: 'Withdraw', by: 'P', from: ['submitted'], to: 'draft', notify: ['Ap', 'C'], acts: 'P', what: 'Only until the approver acts. Back with the preparer; the approver’s task is removed and contributors are told it is being reworked.', proposal: true },
       { k: 'return', name: 'Send back', by: 'Ap', from: ['submitted'], to: 'returned', notify: ['P'], acts: 'P', what: 'With a comment. The preparer reworks (or sends back to the contributor) and submits again.' },
       { k: 'approve', name: 'Approve', by: 'Ap', from: ['submitted'], to: 'approved', notify: ['P', 'C'], acts: 'Ap', what: 'Never their own work. When every item in a section is approved, the section approver can freeze it.' },

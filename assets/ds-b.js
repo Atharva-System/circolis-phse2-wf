@@ -870,7 +870,7 @@ window.DSB = (function () {
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
       { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
-      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Names, roles and dates', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
+      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Planner', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
       { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
     ] },
     P: { as: 'sarah', name: 'Preparer', steps: [

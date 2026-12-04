@@ -513,7 +513,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var main = ACTS.filter(function (x) { return !x.side; })[0] || ACTS[0], also = ACTS.filter(function (x) { return x !== main; }).slice(0, 1);
     var waitFor = !main ? waiting() : null;
     var big = main && main.n != null ? '<span class="big" data-count="' + main.n + '">' + main.n + '</span>' : '<span class="bigic">' + icon(main ? main.ic : 'check') + '</span>';
-    var lbl = ADMIN ? 'Workspace setup' : READER ? 'Your view' : 'Next for you';
+    var lbl = ADMIN ? 'Workspace setup' : READER ? 'Your view' : 'To-do list';
     document.getElementById('hero').innerHTML =
       '<div class="hero-l">' +
         '<div class="eyebrow"><span>Today · ' + date + '</span><i></i><span>' + (UI.yearSet() ? 'Reporting on ' + UI.cycleFy() : 'Reporting year not chosen yet') + '</span></div>' +
@@ -784,7 +784,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
 
     /* ---- 03 Calendar ---- */
     function mineDates() {
-      var who = ADMIN ? 'You set these dates and name the preparers and approvers in Set up. Reminders go out automatically.' : '';
+      var who = ADMIN ? 'You set these dates and name the preparers and approvers in Reporting setup. Reminders go out automatically.' : '';
       if (!MINE.length) return '<p class="bd-mine-n">' + (who || 'No dates name you. Your datapoint requests show their own due dates.') + '</p>';
       return '<div class="bd-mine"><span class="l">Your dates</span>' + MINE.map(function (r) {
         var n = daysTo(r.d), what = r.sec ? (r.approver === NAME ? 'Approve' : 'Prepare') + ' · ' + r.name.replace(/ approved( and frozen)?$/, '') : r.name;
@@ -802,7 +802,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var months = '', MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     for (var m = 0; m <= 12; m += 2) { var t = Date.UTC(2029, m, 1); if (t <= end) months += '<span class="mo" style="left:' + pos(t).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>'; }
     var today = pos(TODAY);
-    var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Reporting › Set up. Reminders follow these dates.', link('company.html#resp', 'Names, roles and dates')) +
+    var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Reporting setup. Reminders follow these dates.', link('company.html#resp', 'Planner')) +
       '<div class="bd-p" data-bd style="padding:26px 30px 18px"><div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months +
         '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>' + mineDates() + '</div></section>';
 

@@ -11,8 +11,8 @@
   if (isB() && D.ROLE_DEFS.Ad) D.ROLE_DEFS.Ad.name = 'Company administrator';
   /* Design B proposal (3 Dec 2026): step 1 is the yearly set-up; the organisation itself moves to Settings › Organisation. */
   if (isB()) {
-    (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Set up'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
-    if (D.TITLES) D.TITLES.company = /[?&]view=org\b/.test(location.search) ? 'Organisation' : 'Set up';
+    (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Reporting setup'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
+    if (D.TITLES) D.TITLES.company = /[?&]view=org\b/.test(location.search) ? 'Organisation' : 'Reporting setup';
   }
 
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
@@ -524,7 +524,7 @@
         '<label class="switch details-switch" title="Show explanations and requirement codes"><input type="checkbox" id="details-toggle"' + (Store.get('showDetails', false) ? ' checked' : '') + '> Details</label>' +
         '<a class="icon-btn mkt-link" href="' + D.MARKETPLACE.url + '" target="_blank" rel="noopener" data-marketplace title="Open the Circolis Marketplace in a new tab" aria-label="Open the Circolis Marketplace">' + icon('cart') + '</a>' +
         '<button class="icon-btn" type="button" data-notifications aria-label="Notifications">' + icon('bell') + (inbox().filter(function (m) { return m.unread; }).length ? '<span class="dot-n">' + inbox().filter(function (m) { return m.unread; }).length + '</span>' : '<span class="dot"></span>') + '</button>' +
-        '<button class="as-chip" type="button" data-switch-person title="Signed in as ' + esc(D.USER.name) + '. Switch person (demo)">' + avatar(me(), 'sm') + '<span class="as-roles">' + myRoles().map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></button>';
+        '<button class="as-chip" type="button" data-switch-person title="Signed in as ' + esc(D.USER.name) + '. Switch person (demo)">' + avatar(me(), 'sm') + '<span class="as-nm"><b>' + esc(me().name) + '</b><small>Switch person</small></span><span class="as-roles">' + myRoles().map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></button>';
     }
 
     if (flow) { flow.className = ''; flow.innerHTML = ''; flow.hidden = true; if (guideReady) renderGuide(); }
@@ -727,7 +727,7 @@
   /* Short, scannable role summaries for the person picker (full text stays on "User roles") */
   var ROLE_SUM = {
     Ad: { does: 'Users and roles; names section approvers; reopens a frozen section, with a reason', not: 'Approve data, unless also named approver for that scope' },
-    P: { does: 'Drafts answers; invites contributors; accepts or sends back their work; submits to the approver (can withdraw until they act)', not: 'Approve own work; freeze a section' },
+    P: { does: 'Drafts answers; invites contributors; accepts or returns their work; submits to the approver (can withdraw until they act)', not: 'Approve own work; freeze a section' },
     Ap: { does: 'Approves or returns; as section approver, freezes the section; answers assurance queries', not: 'Edit data directly; approve own work' },
     C: { does: 'Answers the datapoints they are invited to; sends them to the preparer (can withdraw until the preparer acts)', not: 'Sign off; export; see work not assigned to them' },
     As: { does: 'Views frozen data, evidence, calculations and the audit trail; raises queries to the approver', not: 'Change anything' },

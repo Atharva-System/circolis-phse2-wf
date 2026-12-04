@@ -570,7 +570,14 @@ body.ds-b .page-head h1, body.ds-b .hero-l h1 { font-size: 36px; line-height: 1.
 body.ds-b .hero { margin: 0; }
 /* Demo controls live in the profile menu only */
 body.ds-b .main > #flow, body.ds-b .main > .guide { display: none !important; }
-body.ds-b #top.top .as-chip, body.ds-b .main [data-switch-person], body.ds-b [data-guide-on] { display: none !important; }
+body.ds-b .main [data-switch-person], body.ds-b [data-guide-on] { display: none !important; }
+/* 4 Dec 2026 (Parul, Flavia): switching person must be easy to find; a visible button in the top bar */
+body.ds-b #top.top .as-chip { display: inline-flex !important; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 4px; border: 1px solid var(--b-bd); border-radius: 999px; background: var(--b-panel); color: var(--b-ink); cursor: pointer; font: inherit; }
+body.ds-b #top.top .as-chip:hover { border-color: var(--b-ink); }
+body.ds-b #top.top .as-chip .as-roles { display: none; }
+body.ds-b #top.top .as-chip .as-nm { display: grid; line-height: 1.15; text-align: left; }
+body.ds-b #top.top .as-chip .as-nm b { font-size: 12.5px; font-weight: 600; }
+body.ds-b #top.top .as-chip .as-nm small { font-size: 11px; color: var(--b-sub); }
 body.ds-b .hero-roles, body.ds-b .hero-demo { display: none !important; }
 body.ds-b .sb-menu { background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, .12); padding: 6px; }
 body.ds-b .sb-menu button, body.ds-b .sb-menu a { border-radius: 8px; color: var(--b-text); }
@@ -1256,3 +1263,9 @@ body.ds-b:not(#_) .sec.mine { border-color: var(--b-bd-2); }
 body.ds-b:not(#_) .sec.mine .avatar { box-shadow: 0 0 0 2px var(--b-panel), 0 0 0 3.5px var(--b-ink); }
 body.ds-b:not(#_) .sec .you, body.ds-b:not(#_) .kc.mine.r-Ap .kc-go { color: var(--b-ink); }
 body.ds-b:not(#_) .kc.mine, body.ds-b:not(#_) .kc.mine.r-Ap { border-left-color: var(--b-ink); }
+/* Flavia and Parul, 4 Dec 2026: Metrics, Regulation hub and Carbon greyed out for the Howden walkthrough (still open on click) */
+body.ds-b .bx-rail a.bx-i[href*="calculations"]:not(.on), body.ds-b .bx-rail a.bx-i[href*="regulations"]:not(.on), body.ds-b .bx-rail a.bx-i[href*="carbon"]:not(.on) { opacity: .38; }
+body.ds-b .bx-rail a.bx-i[href*="calculations"]:hover, body.ds-b .bx-rail a.bx-i[href*="regulations"]:hover, body.ds-b .bx-rail a.bx-i[href*="carbon"]:hover { opacity: .7; }
+body.b-live #top.top .as-chip { display: none !important; }
+/* Flavia, 4 Dec 2026: in progress is green, never black (approved stays blue) */
+body.ds-b:not(#_) .r-val:not(.ok) { stroke: var(--b-green); }
