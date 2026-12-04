@@ -315,6 +315,12 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   var BLANK = UI.isBlank();
   var CAT = CM.catalogue();
   var PNAME = {}; CM.PILLARS.forEach(function (p) { PNAME[p.key] = p.name; });
+  /* A section card or ring opens Data collection as the person's work role there: preparer first (their datapoints to do), else approver */
+  function secRole(s) {
+    var ds = CAT.drs.filter(function (d) { return CM.pillarOf(d.code) === s.key; });
+    var r = ds.some(function (d) { return CM.preparer(d.code) === NAME; }) ? 'preparer' : ds.some(function (d) { return CM.approver(d.code) === NAME; }) ? 'approver' : '';
+    return r ? ' data-cr="' + r + '"' : '';
+  }
   var STDNAME = {}; D.STDS.forEach(function (s) { STDNAME[s.code] = s.name; });
   var DR_OPEN = !BLANK || UI.stepDone('scope');      // blank start: disclosures reach people after step 3
   var STATE_LBL = { none: 'Not started', draft: 'In progress', submitted: 'Submitted', returned: 'Returned', approved: 'Approved', frozen: 'Frozen' };
@@ -490,19 +496,19 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     }
     var dma = sec('DMA'), rep = sec('Report'), W = WORK;
     var r = biggest(W.sums.P.ret);
-    if (r) A.push({ n: r.n, t: 'datapoint' + (r.n > 1 ? 's' : '') + ' returned in ' + r.g, s: r.drs.length + ' disclosure' + (r.drs.length > 1 ? 's' : '') + ' · rework and submit again', href: 'collect.html', cp: CM.pillarOf(r.drs[0]), btn: 'Rework', tone: 'sage' });
+    if (r) A.push({ n: r.n, t: 'datapoint' + (r.n > 1 ? 's' : '') + ' returned in ' + r.g, s: r.drs.length + ' disclosure' + (r.drs.length > 1 ? 's' : '') + ' · rework and submit again', href: 'collect.html', cp: CM.pillarOf(r.drs[0]), cr: 'preparer', btn: 'Rework', tone: 'sage' });
     if (dma.approver === NAME && dma.st.k === 'submitted') A.push({ ic: 'target', t: 'Approve the DMA', s: 'Submitted by ' + dma.preparer + ' · approving locks it', href: 'dma.html', btn: 'Review and approve', tone: 'amber' });
     if (dma.preparer === NAME && (dma.st.k === 'draft' || dma.st.k === 'returned' || (dma.st.k === 'none' && UI.stepOpen('dma')))) A.push({ ic: 'target', t: dma.st.k === 'none' ? 'Prepare the DMA' : dma.st.k === 'returned' ? 'Rework the DMA' : 'Submit the DMA', s: 'Approver: ' + dma.approver, href: 'dma.html', btn: 'Open the DMA', tone: 'sage' });
     if (Store.get('dmaApproved', false) && !Store.get('scopeSent', false) && UI.can('assign')) A.push({ ic: 'list', t: 'Confirm disclosures and roles', s: 'Step 3 · then the data requests go out', href: 'scope.html', btn: 'Open', tone: 'sage' });
     var a = biggest(W.sums.Ap.sub);
-    if (a) A.push({ n: a.n, t: 'datapoint' + (a.n > 1 ? 's' : '') + ' to approve in ' + PNAME[a.g], s: a.drs.length + ' disclosure' + (a.drs.length > 1 ? 's' : '') + ' · ' + a.drs.slice(0, 3).join(', ') + (a.drs.length > 3 ? '…' : ''), href: 'collect.html', cp: a.g, btn: 'Start approving', tone: 'amber' });
+    if (a) A.push({ n: a.n, t: 'datapoint' + (a.n > 1 ? 's' : '') + ' to approve in ' + PNAME[a.g], s: a.drs.length + ' disclosure' + (a.drs.length > 1 ? 's' : '') + ' · ' + a.drs.slice(0, 3).join(', ') + (a.drs.length > 3 ? '…' : ''), href: 'collect.html', cp: a.g, cr: 'approver', btn: 'Start approving', tone: 'amber' });
     var p = biggest(W.sums.P.todo);
-    if (p) A.push({ n: p.n, t: 'datapoint' + (p.n > 1 ? 's' : '') + ' to prepare in ' + p.g, s: p.drs.length + ' disclosure' + (p.drs.length > 1 ? 's' : '') + ' · due ' + CM.dr(p.drs[0]).due, href: 'collect.html', cp: CM.pillarOf(p.drs[0]), btn: 'Start preparing', tone: 'sage' });
-    SECS.forEach(function (s) { if (s.approver === NAME && s.st.k === 'approved' && s.key !== 'DMA') A.push({ ic: 'lock', t: 'Freeze ' + s.name, s: 'Every datapoint is approved', href: s.key === 'Report' ? 'report.html' : 'collect.html', cp: s.key === 'Report' ? '' : s.key, btn: 'Approve and freeze', tone: 'ice' }); });
+    if (p) A.push({ n: p.n, t: 'datapoint' + (p.n > 1 ? 's' : '') + ' to prepare in ' + p.g, s: p.drs.length + ' disclosure' + (p.drs.length > 1 ? 's' : '') + ' · due ' + CM.dr(p.drs[0]).due, href: 'collect.html', cp: CM.pillarOf(p.drs[0]), cr: 'preparer', btn: 'Start preparing', tone: 'sage' });
+    SECS.forEach(function (s) { if (s.approver === NAME && s.st.k === 'approved' && s.key !== 'DMA') A.push({ ic: 'lock', t: 'Freeze ' + s.name, s: 'Every datapoint is approved', href: s.key === 'Report' ? 'report.html' : 'collect.html', cp: s.key === 'Report' ? '' : s.key, cr: 'approver', btn: 'Approve and freeze', tone: 'ice' }); });
     if (rep.approver === NAME && rep.st.k === 'submitted') A.push({ ic: 'file', t: 'Approve report chapters', s: rep.st.sub, href: 'report.html', btn: 'Open the report', tone: 'amber' });
     if (rep.preparer === NAME && UI.stepOpen('report') && (rep.st.k === 'none' || rep.st.k === 'draft' || rep.st.k === 'returned')) A.push({ ic: 'file', t: rep.st.k === 'none' ? 'Draft the report' : 'Finish the report draft', s: 'Approver: ' + rep.approver + ' · draft due 31 Mar', href: 'report.html', btn: 'Open the report', tone: 'sage' });
     var c = contribOpen();
-    if (c) A.push({ n: c, t: 'value' + (c > 1 ? 's' : '') + ' to enter as contributor', s: 'For your entities', href: 'collect.html', btn: 'Open', tone: 'sage', side: true });
+    if (c) A.push({ n: c, t: 'value' + (c > 1 ? 's' : '') + ' to enter as contributor', s: 'For your entities', href: 'collect.html', cr: 'contributor', btn: 'Open', tone: 'sage', side: true });
     return A;
   }
   var ACTS = actions();
@@ -527,8 +533,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="next" data-tone="' + (main ? main.tone : 'sage') + '">' +
         '<span class="lbl">' + lbl + '</span>' +
         '<div class="next-main">' + big + '<div class="grow"><strong>' + (main ? esc(main.t) : ADMIN ? 'Setup is healthy' : 'Nothing waiting for you') + '</strong><small>' + (main ? esc(main.s || '') : esc(waitFor)) + '</small></div></div>' +
-        (main || also.length ? '<div class="next-f">' + (main ? '<a class="btn primary sm" href="' + main.href + '"' + (main.cp ? ' data-cp="' + esc(main.cp) + '"' : '') + '>' + esc(main.btn) + icon('arrow', 'sm') + '</a>' : '') +
-          also.map(function (x) { return '<a class="also" href="' + x.href + '"' + (x.cp ? ' data-cp="' + esc(x.cp) + '"' : '') + '>' + (x.n != null ? '<b>' + x.n + '</b> ' + esc(x.t) : esc(x.t)) + '</a>'; }).join('') + '</div>' : '') +
+        (main || also.length ? '<div class="next-f">' + (main ? '<a class="btn primary sm" href="' + main.href + '"' + (main.cp ? ' data-cp="' + esc(main.cp) + '"' : '') + (main.cr ? ' data-cr="' + main.cr + '"' : '') + '>' + esc(main.btn) + icon('arrow', 'sm') + '</a>' : '') +
+          also.map(function (x) { return '<a class="also" href="' + x.href + '"' + (x.cp ? ' data-cp="' + esc(x.cp) + '"' : '') + (x.cr ? ' data-cr="' + x.cr + '"' : '') + '>' + (x.n != null ? '<b>' + x.n + '</b> ' + esc(x.t) : esc(x.t)) + '</a>'; }).join('') + '</div>' : '') +
       '</div>';
   }
   function waiting() {
@@ -544,7 +550,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   function renderSecs() {
     document.getElementById('secs').innerHTML = SECS.map(function (s, i) {
       var st = s.st, mine = s.approver === NAME;
-      return '<a class="sec' + (mine ? ' mine' : '') + (st.k === 'frozen' ? ' frozen' : '') + '" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' : '') + ' style="--sw:' + (TONE[s.tone] || 'var(--line-strong)') + '" title="' + esc(s.name + ' · approver ' + (s.approver || 'not set')) + '">' +
+      return '<a class="sec' + (mine ? ' mine' : '') + (st.k === 'frozen' ? ' frozen' : '') + '" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' + secRole(s) : '') + ' style="--sw:' + (TONE[s.tone] || 'var(--line-strong)') + '" title="' + esc(s.name + ' · approver ' + (s.approver || 'not set')) + '">' +
         '<div class="sec-h"><span class="sec-n">' + esc(s.short) + '</span>' + (mine ? '<span class="you">You</span>' : '') + (s.approver ? UI.avatar(s.approver, 'sm') : '<span class="avatar sm" title="No approver">?</span>') + '</div>' +
         '<div class="sec-row"><span class="state k-' + st.k + '">' + STATE_LBL[st.k] + '</span><small title="' + esc(st.tip || st.sub) + '">' + esc(st.sub) + '</small></div>' +
         '<div class="sec-bar"><span style="width:' + st.pct + '%;animation-delay:' + (i * 60) + 'ms"></span></div></a>';
@@ -719,7 +725,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     }).join('');
     var rings = SECS.map(function (s, i) {
       var st = s.st, done = st.k === 'frozen' || st.k === 'approved';
-      return '<a class="bd-ring" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' : '') + ' title="' + esc(s.name + (st.tip ? ' · ' + st.tip : '')) + '">' +
+      return '<a class="bd-ring" href="' + secHref(s) + '"' + (s.key !== 'DMA' && s.key !== 'Report' && !ADMIN ? ' data-cp="' + esc(s.key) + '"' + secRole(s) : '') + ' title="' + esc(s.name + (st.tip ? ' · ' + st.tip : '')) + '">' +
         '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r-track" cx="18" cy="18" r="15.9155"/><circle class="r-val' + (done ? ' ok' : '') + (st.pct ? '' : ' zero') + '" cx="18" cy="18" r="15.9155" pathLength="100" style="--off:' + (100 - st.pct) + ';--r:' + i + '"/></svg>' +
         '<span class="pc"><span><span data-b-num="' + st.pct + '">0</span>%</span></span>' +
         '<strong>' + esc(ringName(s)) + '</strong><small>' + (s.approver ? UI.avatar(s.approver, 'sm') : '') + STATE_LBL[st.k] + '</small></a>';
@@ -861,6 +867,9 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     }
     var cp = e.target.closest('[data-cp]');
     if (cp && cp.getAttribute('data-cp')) Store.set('collectPillar', cp.getAttribute('data-cp'));
+    /* Flavia, 4 Dec 2026: a to-do opens Data collection in its own role ("4 to prepare" opens as Preparer), not the role last used there */
+    var cr = e.target.closest('[data-cr]');
+    if (cr) { var rs = Store.get('collectRole', {}); rs[NAME] = cr.getAttribute('data-cr'); Store.set('collectRole', rs); }
   });
 
   renderHero(); renderSecs(); renderB(); renderWork(); renderOverview(); renderFeed(); renderTabs();
