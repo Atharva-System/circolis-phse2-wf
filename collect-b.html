@@ -195,6 +195,7 @@ body.ds-b[data-page="collect"] .cx-note.on { color: var(--b-ink); font-weight: 6
 /* One control row: view tabs on the left, "Working as" on the right */
 body.ds-b[data-page="collect"] .cx-ctl { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 12px; border-bottom: 1px solid var(--b-bd); }
 body.ds-b[data-page="collect"] .cx-ctl > .tabs { margin: 0 !important; border-bottom: 0 !important; }
+body.ds-b[data-page="collect"] .cx-ctl > #roles { margin-left: auto; padding-bottom: 8px; }
 body.ds-b.gated[data-page="collect"] .cx-ctl { display: none; }
 body.ds-b[data-page="collect"] .cx-ctl > #roles { padding-bottom: 6px; }
 body.ds-b[data-page="collect"] main.page > [role="tabpanel"] { margin-top: 12px !important; gap: 12px; }
@@ -314,14 +315,8 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         <div class="row" id="roles" style="gap:6px" role="group" aria-label="Role"></div>
       </div>
 
-      <div class="tabs" role="tablist" data-tabs>
-        <button role="tab" aria-controls="by-owner" id="tab-owner" type="button">By person</button>
-        <button role="tab" aria-controls="by-topic" id="tab-topic" type="button">By topic</button>
-        <button role="tab" aria-controls="by-entity" id="tab-ent" type="button">By entity</button>
-      </div>
-      <section id="by-owner" role="tabpanel" aria-labelledby="tab-owner" class="stack" data-dim="person"></section>
-      <section id="by-topic" role="tabpanel" aria-labelledby="tab-topic" class="stack" data-dim="topic" hidden></section>
-      <section id="by-entity" role="tabpanel" aria-labelledby="tab-ent" class="stack" data-dim="entity" hidden></section>
+      <!-- Flavia, 4 Dec 2026: "less is more". The By person / By topic / By entity tabs are gone; the page shows one view, by topic. -->
+      <section id="by-topic" class="stack" data-dim="topic"></section>
 
       <!-- Governed templates: kept for later as a shortcut to the datapoints that need a template upload (Flavia, 30 Nov 2026) -->
       <section id="templates" class="stack" hidden>
@@ -990,9 +985,10 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   /* Design B: the view tabs and "Working as" share one row; the name line above them goes (the person is in the profile menu) */
   (function () {
     var tb = document.querySelector('main .tabs[data-tabs]'), rl = document.getElementById('roles'), vb = document.querySelector('main .viewbar');
-    if (!tb || !rl) return;
+    var at = tb || document.getElementById('by-topic');   /* Flavia, 4 Dec 2026: no view tabs any more; "Working as" keeps its row above the list */
+    if (!at || !rl) return;
     var ctl = document.createElement('div'); ctl.className = 'cx-ctl';
-    tb.parentNode.insertBefore(ctl, tb); ctl.appendChild(tb); ctl.appendChild(rl);
+    at.parentNode.insertBefore(ctl, at); if (tb) ctl.appendChild(tb); ctl.appendChild(rl);
     if (vb) vb.hidden = true;
   })();
   document.addEventListener('change', function (e) {

@@ -360,7 +360,7 @@
     document.body.classList.add('new-year');
     var main = document.querySelector('main.page');
     if (!main || !Object.prototype.hasOwnProperty.call(NEW_EMPTY, page)) return;
-    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
     var after = NEW_EMPTY[page];
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state"><span class="ic-box">' + icon('cal') + '</span><h2>Nothing here yet for ' + cycleFy() + '</h2>' +
@@ -456,7 +456,7 @@
     var main = document.querySelector('main.page');
     if (!main) return;
     document.body.classList.add('gated');
-    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
     var p = need;
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state" id="gate"><span class="ic-box">' + icon('lock') + '</span><h2>' + (s ? 'Step ' + s.n + ' opens after step ' + p.n + ': ' + p.label : 'This fills in after step ' + p.n + ': ' + p.label) + '</h2>' +

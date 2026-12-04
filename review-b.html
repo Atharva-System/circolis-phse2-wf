@@ -127,6 +127,8 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
   body.ds-b[data-page="review"] .main .tabs button { white-space: nowrap; flex: none; }
   body.ds-b[data-page="review"] .card-h > .row { justify-content: flex-start; }
 }
+/* Howden demo, 4 Dec 2026: the shared tab style sets display, so hidden tabs need this to stay hidden */
+body.ds-b[data-page="review"] .main .tabs button[hidden] { display: none !important; }
 </style>
 </head>
 <body data-page="review" class="ds-b">
@@ -154,9 +156,10 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
       <div class="tabs" role="tablist" data-tabs>
         <button role="tab" aria-controls="t-issues" id="tb-issues" type="button">Datapoints with issues</button>
         <button role="tab" aria-controls="t-track" id="tb-track" type="button">Progress by entity</button>
-        <button role="tab" aria-controls="t-rules" id="tb-rules" type="button">Rules and reminders</button>
-        <button role="tab" aria-controls="t-quality" id="tb-quality" type="button">Data quality</button>
-        <button role="tab" aria-controls="t-remed" id="tb-remed" type="button">Remediation</button>
+        <!-- Howden demo, 4 Dec 2026: Rules and reminders, Data quality and Remediation hidden until clarified with Parul and Flavia (remove "hidden" to bring them back) -->
+        <button role="tab" aria-controls="t-rules" id="tb-rules" type="button" hidden>Rules and reminders</button>
+        <button role="tab" aria-controls="t-quality" id="tb-quality" type="button" hidden>Data quality</button>
+        <button role="tab" aria-controls="t-remed" id="tb-remed" type="button" hidden>Remediation</button>
       </div>
 
       <!-- Datapoints with issues (FR-029, FR-069): each row opens the datapoint workspace -->
@@ -524,18 +527,18 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
   function renderTrack() {
     var cs = Store.get('checkState', {});
     if (trkBy === 'ent') {
-      document.getElementById('trk-head').innerHTML = '<tr><th>Entity</th><th>Main contact</th><th>Submitted</th><th>Reviewed</th><th class="n">% missing</th><th class="n">Open issues</th><th class="n">Quality flags</th><th class="n">Emissions tCO₂e</th><th>Next due</th></tr>';
+      document.getElementById('trk-head').innerHTML = '<tr><th>Entity</th><th>Main contact</th><th>Submitted</th><th>Reviewed</th><th class="n">% missing</th><th class="n">Open issues</th><th class="n">Quality flags</th>' + /* Howden demo, 4 Dec 2026: Emissions column hidden. Restore: '<th class="n">Emissions tCO₂e</th>' + */ '<th>Next due</th></tr>';
       document.getElementById('trk-body').innerHTML = D.ENTITIES.map(function (e) {
         var flags = D.CHECKS.filter(function (c) { return c.ent === e.id && cs[c.id] !== 'accepted'; }).length, open = itemsFor(e.id).length, p = PROG[e.id];
         var due = e.id === 'es' && lateGap('g3') ? '<span class="badge bad">Overdue 6 days</span><span class="sub">Q4 fleet fuel, due 12 Feb</span>' : e.id === 'ie' && Store.get('gapState', {}).g4 !== 'received' ? '<span class="badge warn">Due in 3 days</span><span class="sub">Training hours, 21 Feb</span>' : '28 Feb';
         return '<tr class="clickable" data-trk-open="' + e.id + '" tabindex="0"><td><strong>' + e.name + '</strong></td><td>' + e.owner + '</td><td><div class="bar' + (p[0] < 75 ? ' warn' : '') + '"><span style="width:' + p[0] + '%"></span></div></td><td><div class="bar"><span style="width:' + p[1] + '%"></span></div></td>' +
-          pctCell(missingIn(function (g) { return g.ent === e.id; }), e.total) + '<td class="n">' + open + '</td><td class="n">' + flags + '</td><td class="n">' + EMI[e.id] + '</td><td>' + due + '</td></tr>';
+          pctCell(missingIn(function (g) { return g.ent === e.id; }), e.total) + '<td class="n">' + open + '</td><td class="n">' + flags + '</td>' + /* Emissions hidden (4 Dec). Restore: '<td class="n">' + EMI[e.id] + '</td>' + */ '<td>' + due + '</td></tr>';
       }).join('');
     } else {
-      document.getElementById('trk-head').innerHTML = '<tr><th>Topic</th><th>Owner</th><th>Submitted</th><th>Reviewed</th><th class="n">% missing</th><th class="n">Open issues</th><th class="n">Emissions tCO₂e</th></tr>';
+      document.getElementById('trk-head').innerHTML = '<tr><th>Topic</th><th>Owner</th><th>Submitted</th><th>Reviewed</th><th class="n">% missing</th><th class="n">Open issues</th></tr>'; /* Emissions hidden (4 Dec). Restore before </tr>: <th class="n">Emissions tCO₂e</th> */
       document.getElementById('trk-body').innerHTML = TOPP.map(function (s) {
         return '<tr class="clickable" data-trk-open="' + s[0] + '" tabindex="0"><td><span class="code">' + s[0] + '</span> ' + (TOPIC[s[0]] || '') + '</td><td>' + s[1] + '</td><td><div class="bar' + (s[2] < 75 ? ' warn' : '') + '"><span style="width:' + s[2] + '%"></span></div></td><td><div class="bar"><span style="width:' + s[3] + '%"></span></div></td>' +
-          pctCell(missingIn(function (g) { return topicOf(g.dr) === s[0]; }), topicTotal(s[0])) + '<td class="n">' + itemsFor(s[0]).length + '</td><td class="n">' + s[4] + '</td></tr>';
+          pctCell(missingIn(function (g) { return topicOf(g.dr) === s[0]; }), topicTotal(s[0])) + '<td class="n">' + itemsFor(s[0]).length + '</td>' + /* Emissions hidden (4 Dec). Restore: '<td class="n">' + s[4] + '</td>' + */ '</tr>';
       }).join('');
     }
   }
@@ -699,7 +702,7 @@ body.ds-b[data-page="review"] .err-msg { color: var(--b-red); }
   function openHow() {
     UI.openDrawer({ eyebrow: 'Checks', title: 'How checks work', sub: 'Datapoint by datapoint, before approval',
       body: '<ol class="how-list">' +
-        '<li><strong>Rules run on every datapoint</strong> when it is submitted and again at review: completeness, units, dates, method tag, variance against last year. The rules are in the Rules and reminders tab.</li>' +
+        '<li><strong>Rules run on every datapoint</strong> when it is submitted and again at review: completeness, units, dates, method tag, variance against last year.</li>' +
         '<li><strong>A missing datapoint</strong> goes back to its contributor by email and as a task that links straight to it. Overdue datapoints get a reminder each week and escalate to the disclosure owner.</li>' +
         '<li><strong>An unusual value</strong> needs an explanation, or is sent back to the contributor. AI suggests a likely reason with a confidence; it is advisory and never blocks on its own.</li>' +
         '<li><strong>Then approval.</strong> A checked datapoint is reviewed by the disclosure owner and approved by the approver in Approvals. Nobody approves their own datapoint.</li></ol>' +

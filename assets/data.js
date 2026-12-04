@@ -133,8 +133,8 @@ window.CIRCOLIS = (function () {
   var GAPS = [
     { id: 'g1', dr: 'E1-9', what: 'Financial effects of climate risks', ent: 'grp', owner: 'Daniel Moore', n: 20 },
     { id: 'g2', dr: 'E1-6', what: 'GHG intensity: net revenue figure', ent: 'grp', owner: 'Daniel Moore', n: 3 },
-    { id: 'g3', dr: 'E1-6', what: 'Fleet fuel, Q4 2028', ent: 'es', owner: 'Marta López', n: 1 },
-    { id: 'g4', dr: 'S1-13', what: 'Training hours', ent: 'ie', owner: 'Niamh Byrne', n: 3 },
+    { id: 'g3', dr: 'E1-6', what: 'Fleet fuel, Q4 2028', ent: 'es', owner: 'Marta López', n: 1, due: '12 Feb', late: 6 },   // due dates as on Checks (review DUE)
+    { id: 'g4', dr: 'S1-13', what: 'Training hours', ent: 'ie', owner: 'Niamh Byrne', n: 3, due: '21 Feb', soon: 3 },
     { id: 'g5', dr: 'S1-10, 11, 12, 14', what: 'Wages, social protection, disability, health and safety', ent: 'grp', owner: 'Priya Shah', n: 27, relief: true },
     { id: 'g6', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'ukb', owner: 'Tom Reid', n: 4 },
     { id: 'g7', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'es', owner: 'Marta López', n: 4 },

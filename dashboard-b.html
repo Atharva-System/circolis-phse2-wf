@@ -224,7 +224,9 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       <section class="hero" id="hero" aria-label="Welcome"></section>
       <section class="secs" id="secs" aria-label="Sections"></section>
       <div id="bd-root"></div>
-      <section class="dash-body" id="dash-body">
+      <!-- 4 Dec 2026: "Your work" (My work board and Notifications) hidden for the Howden demo. The markup stays because the
+           page script fills it; to bring it back, delete style="display:none" below and the comment around "+ work" in the script. -->
+      <section class="dash-body" id="dash-body" style="display:none">
         <div class="dash-main">
           <div class="dash-tabs"><div class="seg-t" role="tablist" aria-label="View" id="dash-tabs"></div><div class="aside" id="tabs-aside"></div></div>
           <div class="panel" id="p-work" role="tabpanel"></div>
@@ -819,7 +821,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="bd-ai-r">' + qs.map(function (a) { return '<button type="button" class="bd-q" data-ask="' + esc(a.q) + '">' + esc(a.q) + icon('arrow', 'sm') + '</button>'; }).join('') +
       '<button type="button" class="bd-askbox" data-open-assistant>' + icon('spark', 'sm') + '<span>Ask about your figures…</span></button></div></section>';
 
-    root.innerHTML = cal + prog + work;   // Figma 3 Dec 2026 (Flavia): calendar, readiness, then setup and notifications (below)
+    root.innerHTML = cal + prog /* + work */;   // 4 Dec 2026: "Your work" heading hidden (restore: remove the comment around + work).   // Figma 3 Dec 2026 (Flavia): calendar, readiness, then setup and notifications (below)
     var root2 = document.getElementById('bd-root2'); if (root2) root2.innerHTML = dps + em;   // Figma 3 Dec 2026: calendar first   // AI summary removed: not in the one-pagers
 
     /* Monthly chart tooltip */

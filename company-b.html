@@ -352,7 +352,8 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
         <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Planner</h2><span class="b-st" id="bs-cal"></span></div><p>The year's plan: each deadline, who prepares and who approves it, and when reminders go out.</p></div></header>
         <div class="seg-t sub-seg" role="group" aria-label="Planner views">
           <button type="button" id="tab-resp" data-sub="resp">Plan <span class="badge plain" id="resp-count"></span></button>
-          <button type="button" id="tab-past" data-sub="pastyears">Previous reports</button>
+          <!-- 4 Dec 2026: Previous reports moved to the Report page (report.html#previous); this tab is hidden, its code is kept -->
+          <button type="button" id="tab-past" data-sub="pastyears" hidden style="display:none">Previous reports</button>
         </div>
 
         <!-- People and dates (3 Dec 2026; FFD v1.8 R1, FR-008, FR-046): one plan for the year. Each row is a date, who acts on it,
@@ -1007,6 +1008,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   /* Open the part named in the address (#calendar from the dashboard, #resp from notifications) and scroll to it;
      otherwise the page starts at the top with the first part current. */
   (function () {
+    if ((location.hash || '') === '#pastyears') { location.replace('report-b.html#previous'); return; }   /* 4 Dec 2026: Previous reports now on the Report page */
     var h = HASH[(location.hash || '').slice(1)];
     if (h) { goStage(h[0], h[1], false); window.addEventListener('load', function () { setTimeout(function () { if (window.DSB) DSB.scrollTo('st-' + h[0], true); }, 60); }); }
     else goStage(ORGVIEW ? 'group' : 'ent', null, false);

@@ -301,6 +301,9 @@ body.ds-b[data-page="datapoint"] .dpx-st.k-approved i { background: var(--b-gree
 body.ds-b[data-page="datapoint"] .dpx-st.k-reviewed i { background: var(--b-amber); box-shadow: none; }
 body.ds-b[data-page="datapoint"] .dpx-st.k-returned { color: var(--b-red); }
 body.ds-b[data-page="datapoint"] .dpx-st.k-returned i { background: var(--b-red); box-shadow: none; }
+/* 4 Dec 2026: an unanswered request past its due date (as on Checks) */
+body.ds-b:not(#_)[data-page="datapoint"] .dpx-st.k-overdue { color: var(--b-red) !important; }
+body.ds-b:not(#_)[data-page="datapoint"] .dpx-st.k-overdue i { background: var(--b-red) !important; box-shadow: none !important; }
 body.ds-b[data-page="datapoint"] .dpx-st.k-submitted i, body.ds-b[data-page="datapoint"] .dpx-st.k-progress i { background: var(--b-sub); box-shadow: none; }
 body.ds-b[data-page="datapoint"] .dpx-me-tag { margin-left: 4px; font: 600 10.5px/16px var(--font); color: var(--b-ink); background: var(--b-track); border-radius: 999px; padding: 0 7px; }
 /* Workspace */
@@ -515,8 +518,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       bor: { ref: 'BoR-' + code + '.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Basis of reporting for ' + code + ' from the methodology register.' },
       dps: gaps.map(function (g) {
         var qual = /^GOV/.test(code), grp = g.ent === 'grp';
-        var d = { id: 'gap:' + g.id, gap: g.id, q: g.what + (grp ? '' : ' · ' + ENT[g.ent].short), kind: qual ? 'qual' : 'quant', level: grp ? 'group' : 'entity', unit: GAP_UNIT[code] || 'value', dp1: 0, tol: 0.25, pct: GAP_UNIT[code] === '%',
-          def: g.n + ' datapoint' + (g.n > 1 ? 's' : '') + ' requested from ' + (grp ? 'the group' : ENT[g.ent].name) + '.',
+        var d = { id: 'gap:' + g.id, gap: g.id, code: code, due: g.due, late: g.late, soon: g.soon, q: g.what + (grp ? '' : ' · ' + ENT[g.ent].short), kind: qual ? 'qual' : 'quant', level: grp ? 'group' : 'entity', unit: GAP_UNIT[code] || 'value', dp1: 0, tol: 0.25, pct: GAP_UNIT[code] === '%',
+          def: g.n + ' datapoint' + (g.n > 1 ? 's' : '') + ' requested from ' + (grp ? 'the group' : ENT[g.ent].name) + '.' + (g.due ? ' Due ' + g.due + ' 2029' + (g.late ? ', ' + g.late + ' days overdue.' : '.') : ''),
           example: qual ? 'What the scheme requires, who approved it and from when it applies, with the approving document attached.' : 'One value for the reporting year, with the document it comes from attached.',
           rows: [{ k: grp ? 'grp' : g.ent, ent: g.ent, who: g.owner, v: null, st: 'draft', ev: [] }], hist: [] };
         if (qual) { d.type = 'textarea'; d.min = 60; }
@@ -538,7 +541,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
      same datapoints as Data collection (Flavia, 30 Nov 2026). Detailed questions above keep their own content. */
   if (window.CM && CM.dr(drId)) {
     var catDr = CM.dr(drId);
-    if (!DRS[drId]) DR = { generic: 1, owner: null, backup: 'Aisha Khan', approver: 'Daniel Moore', bor: { ref: 'BoR-' + drId + '.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Basis of reporting for ' + drId + ' from the methodology register.' }, dps: [] };
+    /* Keep the requested items that are still missing (data.js GAPS): Checks links to them, e.g. Iberia Q4 fleet fuel, overdue (4 Dec 2026) */
+    if (!DRS[drId]) DR = { generic: 1, owner: null, backup: 'Aisha Khan', approver: 'Daniel Moore', bor: { ref: 'BoR-' + drId + '.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Basis of reporting for ' + drId + ' from the methodology register.' }, dps: DR.generic ? DR.dps.filter(function (d) { return d.gap; }) : [] };
     var have = {}; DR.dps.forEach(function (d) { have[d.id] = 1; });
     catDr.dps.forEach(function (c) {
       if (have[c.id]) return;
@@ -630,7 +634,11 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var touched = rs.some(function (r) { var d = (S.rows[rk(q, r.k)] || {}); return r.st === 'draft' && ((d.d && d.d.v) || d.a || d.ev); });
     var key = app === n ? 'approved' : rs.some(function (r) { return r.st === 'returned'; }) ? 'returned' : sub === n ? (rs.every(function (r) { return r.st === 'reviewed' || r.st === 'approved'; }) ? 'reviewed' : 'submitted') : (sub || touched) ? 'progress' : 'notstarted';
     var lab = { approved: ['ok', 'Approved'], returned: ['warn', 'Returned'], reviewed: ['warn', 'Submitted'], submitted: ['info', 'With preparer'], progress: ['info', 'In progress'], notstarted: ['', 'Not started'] }[key];
-    return { key: key, b: lab, n: n, sub: sub, app: app, answered: sub === n };
+    /* Same due dates as Checks: an unanswered request past its date reads Overdue in red, one close to it Due in N days in yellow */
+    var od = !!(q.late && sub < n);
+    if (od) lab = ['bad', 'Overdue ' + q.late + ' days'];
+    else if (q.soon && sub < n) lab = ['warn', 'Due in ' + q.soon + ' days'];
+    return { key: key, b: lab, n: n, sub: sub, app: app, answered: sub === n, od: od };
   }
   function conv(q, d) { var n = parseFloat(String(d.v).replace(/,/g, '')); if (isNaN(n)) return null; return q.units ? n * q.units[d.u] : n; }
   function outOfTol(q, k, d) { var r = row(q, k), v = conv(q, d); return q.tol && r.prior && v != null && Math.abs(v - r.prior) / r.prior > q.tol; }
@@ -766,7 +774,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       return 'Qualitative · ' + ({ select: 'choice', textarea: 'text', date: 'date' }[q.type] || 'text');
     }
     var s = qState(q), rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }), id = esc(q.id), cm = (C[q.id] || []).length;
-    var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num dpx-code">' + esc(q.id.replace(/^gap:/, '')) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
+    var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num dpx-code">' + esc(q.code || q.id.replace(/^gap:/, '')) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
       '<div class="q-meta"><span class="badge plain">' + fieldType(q) + '</span>' + chgTag(q) + (q.level === 'entity' ? '<span>Per entity, consolidated</span>' : '<span>Group</span>') + '<span>' + esc(rs.map(function (r) { return r.who; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ')) + '</span>' +
       '</div></div><span class="badge ' + s.b[0] + '" data-qst="' + id + '">' + s.b[1] + '</span></div>';
     if (q.kind === 'quant' && q.level === 'entity') {
@@ -843,7 +851,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         '<div class="stack tight"><h3 style="font-size:13.5px">Activity</h3><ul class="hist">' + (hs.length ? hs.map(function (x) { return '<li><span class="when">' + esc(x[0]) + ' · ' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></li>'; }).join('') : '<li><span>No activity yet.</span></li>') + '</ul></div>';
     }
     return '<div class="stack" data-pbody="' + which + '"' + (which === ptab ? '' : ' hidden') + '>' + body + '</div>'; }).join('');
-    return '<aside class="card ws-panel stack" id="panel"><div class="row between"><span class="code">' + esc(q.id.replace(/^gap:/, drId + ' · ')) + '</span>' + stSel + '</div><h2 style="font-size:15px">' + esc(q.q) + '</h2>' +
+    return '<aside class="card ws-panel stack" id="panel"><div class="row between"><span class="code">' + esc(q.code || q.id.replace(/^gap:/, drId + ' · ')) + '</span>' + stSel + '</div><h2 style="font-size:15px">' + esc(q.q) + '</h2>' +
       '<div class="p-tabs" role="tablist" aria-label="Datapoint details">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === ptab) + '" data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + bodies + '</aside>';
   }
   function mentionables() { var p = people().map(function (x) { return x[0]; }); if (p.indexOf('Sarah Collins') < 0) p.push('Sarah Collins'); return p.filter(function (x) { return x !== view; }); }
@@ -965,8 +973,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       if (!visible(q)) return '';
       var s = qState(q), me = needsMe(q);
       return '<button type="button" class="dpx-row" data-sel="' + esc(q.id) + '" aria-current="' + (q.id === selId) + '">' +
-        '<span class="dpx-n dpx-code">' + esc(q.id.replace(/^gap:/, '')) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small><em class="dpx-ty">' + (q.kind === 'quant' ? 'Quantitative' : 'Narrative') + '</em> · ' + esc(preview(q)) + '</small></span>' +
-        '<span class="dpx-st k-' + s.key + '" title="' + s.b[1] + '"><i></i>' + s.b[1] + (me ? '<span class="dpx-me-tag">Your turn</span>' : '') + '</span></button>';
+        '<span class="dpx-n dpx-code">' + esc(q.code || q.id.replace(/^gap:/, '')) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small><em class="dpx-ty">' + (q.kind === 'quant' ? 'Quantitative' : 'Narrative') + '</em> · ' + esc(preview(q)) + '</small></span>' +
+        '<span class="dpx-st k-' + s.key + (s.od ? ' k-overdue' : '') + '" title="' + s.b[1] + '"><i></i>' + s.b[1] + (me ? '<span class="dpx-me-tag">Your turn</span>' : '') + '</span></button>';
     }).join('');
     return '<nav class="dpx-list" aria-label="Datapoints in ' + drId + '"><div class="dpx-lh"><strong>' + (CONLY ? 'Assigned to me · ' + DR.dps.filter(function (q) { return rows(q).some(function (r) { return r.who === view; }); }).length : p.n + ' datapoints') + '</strong><span>↑ ↓ to move</span></div>' +
       '<div class="dpx-tf" role="group" aria-label="Type">' + [['', 'All'], ['narr', 'Narrative'], ['num', 'Quantitative']].map(function (x) { return '<button type="button" class="chip" data-dtype="' + x[0] + '" aria-pressed="' + ((flt.ty || '') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
@@ -978,7 +986,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var c = card(q, i);
     if (hint) c = c.replace(/<\/section>$/, '<p class="dpx-hint">' + icon('info', 'sm') + '<span>' + hint + '</span></p></section>');
     return '<section class="dpx-work" id="dpx-work" aria-label="Selected datapoint">' +
-      '<div class="dpx-nav"><span class="code">' + esc(q.id.replace(/^gap:/, drId + ' · ')) + '</span><span class="dpx-pos">' + (i + 1) + ' of ' + DR.dps.length + '</span>' +
+      '<div class="dpx-nav"><span class="code">' + esc(q.code || q.id.replace(/^gap:/, drId + ' · ')) + '</span><span class="dpx-pos">' + (i + 1) + ' of ' + DR.dps.length + '</span>' +
       '<button class="btn sm ghost dpx-prev" type="button"' + (prev ? ' data-sel="' + esc(prev.id) + '"' : ' disabled') + ' aria-label="Previous datapoint">' + icon('arrow', 'sm') + '</button>' +
       '<button class="btn sm ghost" type="button"' + (next ? ' data-sel="' + esc(next.id) + '"' : ' disabled') + ' aria-label="Next datapoint">' + icon('arrow', 'sm') + '</button></div>' +
       c + panel() + '</section>';

@@ -570,9 +570,7 @@ window.DSB = (function () {
         done: function () { return !!(S.get('dataValidated', false) || S.get('dataSubmitted', false) || S.get('dataIn', false)); },
         run: function () { S.set('dataValidated', true); },
         sub: [{ p: 'review-b.html', sel: '#tiles', t: 'Checks across the data', d: 'Completeness, validation rules, change against last year and evidence.' },
-          { p: 'review-b.html', tab: '#tb-issues', sel: '#iss-body,#t-issues', t: 'Issues', d: 'Fix each one, or explain it. The owner is told.' },
-          { p: 'review-b.html', tab: '#tb-rules', sel: '#t-rules', t: 'Validation rules', d: 'Ranges, tolerances and required evidence per datapoint.' },
-          { p: 'review-b.html', tab: '#tb-quality', sel: '#t-quality', t: 'Data quality', d: 'Measured, estimated or proxy, and how much of each.' }] },
+          { p: 'review-b.html', tab: '#tb-issues', sel: '#iss-body,#t-issues', t: 'Issues', d: 'Fix each one, or explain it. The owner is told.' }] },   /* Howden demo 4 Dec: Rules and Data quality tabs hidden */
       { ph: 'Disclosures and data', k: 'dataSubmit', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Submit each validated disclosure to its approver', href: 'collect-b.html',
         done: function () { return !!(S.get('dataSubmitted', false) || S.get('dataIn', false)); },
         run: function () { S.set('dataSubmitted', true); },
@@ -875,7 +873,7 @@ window.DSB = (function () {
     ] },
     P: { as: 'sarah', name: 'Preparer', steps: [
       { p: 'dashboard-b.html', t: 'You are Sarah, a preparer', d: 'You prepare the double materiality and your disclosures, then submit them to the approver.' },
-      { p: 'dashboard-b.html', sel: '#dash-body', t: 'Your work and your dates', d: 'What is waiting for you, and when it is due.' },
+      { p: 'dashboard-b.html', sel: '#bd-root', t: 'Your work and your dates', d: 'What is waiting for you, and when it is due.' },
       { p: 'dma-b.html', sel: '#stage', t: 'Double materiality', d: 'Upload or assess the topics, score impact and financial materiality, then submit.' },
       { p: 'scope-b.html', sel: '#board', t: 'Disclosures and roles', d: 'Material topics become the disclosures to report. Each has a preparer and an approver.' },
       { p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Collect the data', d: 'Invite contributors to the datapoints and entities they know.' },
@@ -897,7 +895,7 @@ window.DSB = (function () {
     ] },
     R: { as: 'catherine', name: 'Reviewer', steps: [
       { p: 'dashboard-b.html', t: 'You are Catherine, a reviewer', d: 'Read-only, across every section, at any stage.' },
-      { p: 'dashboard-b.html', sel: '#dash-body', t: 'The whole picture', d: 'Progress by section, open items and dates.' },
+      { p: 'dashboard-b.html', sel: '#bd-root', t: 'The whole picture', d: 'Progress by section, open items and dates.' },
       { p: 'report-b.html', sel: '#rsteps,#pane', t: 'Read the report as it forms', d: 'You read drafts; you do not edit them.' },
       { p: 'audit-b.html', sel: '#tb-q', t: 'Raise a query', d: 'Questions go to the approver of that section and stay on the record.' }
     ] },
