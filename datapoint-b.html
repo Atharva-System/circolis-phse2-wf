@@ -734,12 +734,12 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var e = esc(rk(q, r.k));
     if (r.st === 'submitted') {
       var rv = reviewerOf(r, q);
-      if (view === rv && r.by !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-review="' + e + '">Accept and submit</button><button class="btn sm" type="button" data-return="' + e + '">Send back</button></div>';
+      if (view === rv && r.by !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-review="' + e + '">Accept and submit</button><button class="btn sm" type="button" data-return="' + e + '">Return</button></div>';
       if (view === r.by) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(rv) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
       return '<span class="muted" style="font-size:12px">With ' + esc(rv) + '</span>';
     }
     if (r.st === 'reviewed') {
-      if (view === DR.approver && r.by !== view && r.rev !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Send back</button></div>';
+      if (view === DR.approver && r.by !== view && r.rev !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Return</button></div>';
       if (view === r.rev || (view === r.by && view === reviewerOf(r, q))) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
       if (view === DR.approver) return '<span class="muted" style="font-size:12px" title="Nobody approves their own work">You entered this; another approver signs off</span>';
       return '<span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span>';
@@ -839,7 +839,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     } else {
       var cms = C[q.id] || [], hs = S.hist.filter(function (x) { return x[3] === q.id; }).concat(q.hist.slice().reverse());
       body = '<div class="stack tight"><h3 style="font-size:13.5px">Comments</h3>' + (cms.length ? cms.map(function (c) { return '<div class="cmt"><span class="when">' + esc(c.who) + ' · ' + esc(c.at) + '</span><span>' + mentionHtml(c.text) + '</span></div>'; }).join('') : '<p class="muted" style="font-size:12.5px">No comments yet.</p>') +
-        (view === 'assurer' ? '' : '<div class="field"><label for="cmt">Add a comment</label><textarea class="input" id="cmt" rows="3" placeholder="Type @ and a name to tag a colleague"></textarea><div class="row" style="gap:4px">' + mentionables().map(function (p) { return '<button class="chip" type="button" data-mention="' + esc(p) + '">@' + esc(p.split(' ')[0]) + '</button>'; }).join('') + '</div><button class="btn primary sm" type="button" id="cmt-post" style="justify-self:start">Post</button></div>') + '</div>' +
+        (view === 'assurer' ? '' : '<div class="field"><label for="cmt">Add a comment</label><textarea class="input" id="cmt" rows="3" placeholder="Type @ and a name to tag a colleague"></textarea><div class="row" style="gap:4px">' + mentionables().map(function (p) { return '<button class="chip" type="button" data-mention="' + esc(p) + '">@' + esc(p.split(' ')[0]) + '</button>'; }).join('') + '</div><div class="row" style="gap:6px"><button class="btn sm" type="button" id="cmt-cancel">Cancel</button><button class="btn primary sm" type="button" id="cmt-post">Post</button></div></div>') + '</div>' +
         '<div class="stack tight"><h3 style="font-size:13.5px">Activity</h3><ul class="hist">' + (hs.length ? hs.map(function (x) { return '<li><span class="when">' + esc(x[0]) + ' · ' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></li>'; }).join('') : '<li><span>No activity yet.</span></li>') + '</ul></div>';
     }
     return '<div class="stack" data-pbody="' + which + '"' + (which === ptab ? '' : ' hidden') + '>' + body + '</div>'; }).join('');
@@ -1170,6 +1170,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     if ((t = e.target.closest('[data-ai-sum]'))) { id = t.getAttribute('data-ai-sum'); var ps2 = parse(id); put(ps2.q, ps2.k, { aiS: 'draft' }); hist(ps2.q, 'Circolis AI', 'Counted cases from ' + ps2.q.aiSum + ' (totals only, no personal data)'); render(); return; }
     if ((t = e.target.closest('[data-ai-sum-ok]'))) { id = t.getAttribute('data-ai-sum-ok'); var ps3 = parse(id); put(ps3.q, ps3.k, { aiS: 'accepted' }); setDraft(id, 'v', '0'); setDraft(id, 'm', 'actual'); hist(ps3.q, view, 'Used the AI count: 0 confirmed incidents'); render(); UI.toast('Count copied into the form. Add the system-of-record reference and submit.'); return; }
     if ((t = e.target.closest('[data-mention]'))) { var box = document.getElementById('cmt'); if (box) { box.value += (box.value && !/\s$/.test(box.value) ? ' ' : '') + '@' + t.getAttribute('data-mention') + ' '; box.focus(); } return; }
+    if (e.target.closest('#cmt-cancel')) { var cx = document.getElementById('cmt'); if (cx) cx.value = ''; select(selId, 'overview'); return; }
     if ((t = e.target.closest('#cmt-post'))) {
       var txt = document.getElementById('cmt').value.trim(); if (!txt) { UI.toast('Write a comment first.'); return; }
       var tagged = mentionables().filter(function (p) { return txt.indexOf('@' + p) >= 0; });
