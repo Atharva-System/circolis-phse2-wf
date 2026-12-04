@@ -198,6 +198,39 @@
   body.ds-b[data-page="audit"] .trail .whoc > div { color: var(--b-text); }
   body.ds-b[data-page="audit"] .trail .whoc .who-role { display: block; font-size: 11.5px; color: var(--b-sub); }
   body.ds-b[data-page="audit"] .trail td.actc { white-space: nowrap; }
+  /* Activity per day */
+  body.ds-b[data-page="audit"] .act-card { position: relative; padding: 18px 22px 12px; display: grid; gap: 10px; }
+  .act-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+  .act-h h2 { font-size: 15px; font-weight: 600; margin: 0 0 3px; color: var(--b-ink); }
+  .act-h p { margin: 0; font-size: 12.5px; color: var(--b-sub); }
+  .act-h p b { color: var(--b-ink); font-weight: 600; }
+  .act-clr { font: inherit; color: var(--b-ink); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 0; cursor: pointer; }
+  .act-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--b-sub); }
+  .act-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .act-leg i { width: 10px; height: 10px; border-radius: 3px; }
+  .act-leg b { color: var(--b-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .act-plot { display: flex; align-items: flex-end; gap: 3px; height: 96px; border-bottom: 1px solid var(--b-bd); }
+  .act-d { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; align-items: stretch; gap: 2px; padding: 0 1px; border: 0; border-radius: 6px 6px 0 0; background: none; cursor: pointer; position: relative; color: inherit; }
+  .act-d span { display: block; flex: none; transform-origin: bottom; animation: act-grow .55s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 9ms); }
+  .act-d span:last-child { border-radius: 4px 4px 0 0; }
+  .act-d:not([disabled]):hover, .act-d:focus-visible { background: var(--b-hover); outline: none; }
+  .act-d[disabled] { cursor: default; }
+  .act-plot.sel .act-d:not([aria-pressed="true"]) span { opacity: .25; }
+  .act-pk { position: absolute; left: 50%; transform: translateX(-50%); font: 500 11px/1 var(--b-mono); font-style: normal; color: var(--b-sub); }
+  .act-x { display: flex; gap: 3px; margin-top: -4px; }
+  .act-x span { flex: 1 1 0; min-width: 0; font: 11px/1.2 var(--b-mono); color: var(--b-faint); white-space: nowrap; overflow: visible; }
+  .act-x span:last-child { display: flex; justify-content: flex-end; }
+  body.ds-b[data-page="audit"] .fbar #f-dr { width: 210px; }
+  .act-tip { position: absolute; transform: translate(-50%, -100%); background: var(--b-ink); color: var(--b-panel); font-size: 12px; line-height: 1.35; padding: 6px 9px; border-radius: 8px; pointer-events: none; white-space: nowrap; z-index: 3; }
+  @keyframes act-grow { from { transform: scaleY(0); } }
+  @media (prefers-reduced-motion: reduce) { .act-d span { animation: none; } }
+  /* Table or timeline */
+  .fbar .tr-view { margin-left: auto; }
+  .tlv { padding: 14px 22px 4px; display: grid; gap: 16px; }
+  .tlv-d { font-size: 12.5px; font-weight: 600; color: var(--b-ink); margin: 0 0 10px; display: flex; gap: 8px; align-items: baseline; }
+  .tlv-d small { color: var(--b-faint); font-weight: 500; font-size: 12px; }
+  .tlv-ctx { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--b-text); }
+  .tlv-ctx .btn { margin-left: 2px; }
   body.ds-b[data-page="audit"] .trail td.act { vertical-align: middle; }
   body.ds-b[data-page="audit"] .trail tr.you td { background: var(--b-hover); }
   body.ds-b[data-page="audit"] .ib { color: var(--b-faint); border-radius: var(--b-rc); }
@@ -344,6 +377,7 @@
 
       <!-- Trail: filter by topic, subtopic, disclosure and datapoint -->
       <section id="trail" role="tabpanel" aria-labelledby="tb-trail" class="stack">
+        <section class="card act-card" id="act" aria-label="Activity per day"></section>
         <section class="card pad-0">
           <div class="fbar" role="group" aria-label="Filter the trail">
             <div class="seg-t" id="f-topic" role="group" aria-label="Topic"></div>
@@ -352,9 +386,11 @@
             <label class="sr" for="f-dr">Disclosure requirement</label><select class="select" id="f-dr"></select>
             <label class="sr" for="f-dp">Datapoint</label><select class="select" id="f-dp"></select>
             <button class="btn sm ghost" type="button" id="f-clear" hidden>Clear</button>
+            <div class="seg-t tr-view" role="group" aria-label="View"><button type="button" data-trview="table" aria-pressed="true">Table</button><button type="button" data-trview="tl" aria-pressed="false">Timeline</button></div>
           </div>
           <div class="ctx" id="ctx" hidden></div>
-          <div class="tbl-wrap"><table class="tbl trail"><thead><tr><th>When</th><th>Topic</th><th>Subtopic</th><th>Disclosure</th><th>Datapoint</th><th>Who</th><th>Action</th><th>Detail</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="tr-body"></tbody></table></div>
+          <div class="tbl-wrap" id="tr-tbl"><table class="tbl trail"><thead><tr><th>When</th><th>Topic</th><th>Subtopic</th><th>Disclosure</th><th>Datapoint</th><th>Who</th><th>Action</th><th>Detail</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="tr-body"></tbody></table></div>
+          <div class="tlv" id="tr-tl" hidden></div>
           <div class="pager" id="pager"></div>
         </section>
       </section>
@@ -621,6 +657,7 @@
     if (F.sub && subOf(r.dr) !== F.sub) return false;
     if (F.dr && r.dr !== F.dr) return false;
     if (F.dp && r.dp !== F.dp) return false;
+    if (F.day && dayOf(r.t) !== F.day) return false;
     return true;
   }
   function drsFor() { return CAT.drs.filter(function (d) { return (!F.topic || F.topic === d.std) && (!F.sub || subOf(d.code) === F.sub); }); }
@@ -637,7 +674,7 @@
     var dp = document.getElementById('f-dp'), x = F.dr ? CM.dr(F.dr) : null;
     dp.disabled = !x;
     dp.innerHTML = '<option value="">Datapoint</option>' + (x ? x.dps.map(function (p) { return '<option value="' + p.id + '"' + (p.id === F.dp ? ' selected' : '') + '>' + p.id + ' ' + esc(short(p.label, 40)) + '</option>'; }).join('') : '');
-    document.getElementById('f-clear').hidden = !(F.topic || F.dr || F.dp || F.sub);
+    document.getElementById('f-clear').hidden = !(F.topic || F.dr || F.dp || F.sub || F.day);
   }
   function rowHtml(r, i) {
     var dp = r.dp && CAT.byId[r.dp], std = r.dr ? CM.stdOf(r.dr) : '', w = fmtT(r.t), canQ = CAN_Q && r.dr && CM.dr(r.dr);
@@ -655,8 +692,66 @@
         (dp ? '<a class="ib" href="' + roLink(dp.id) + '" title="Open datapoint (read-only)">' + icon('eye', 'sm') + '</a>' : '') +
         (canQ ? '<button class="ib q" type="button" data-q-row="' + i + '" title="Raise a query to ' + esc(CM.approver(r.dr) || 'the approver') + '">' + icon('chat', 'sm') + '</button>' : '') + '</td></tr>';
   }
+  /* ---------- Activity per day (Parul, Figma 3 Dec: the trail felt static) ----------
+     One bar per day, stacked by what happened, in the prototype's status colours: in progress green, completed blue,
+     sent back, changed or denied red, everything else grey. It follows the topic and disclosure filters;
+     selecting a day shows only that day's entries. Legend with counts and a tooltip, so colour is never the only cue. */
+  var AG = [['prog', 'In progress', 'var(--b-green)'], ['done', 'Completed', 'var(--b-blue)'], ['back', 'Sent back, changed or denied', 'var(--b-red)'], ['other', 'Views, queries and other', 'var(--b-faint)']];
+  var MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ACT_DAYS = 47, ACT_H = 76;
+  function agOf(k) { var c = (KIND[k] || KIND.system)[1]; return /^(draft|ready|submitted)$/.test(c) ? 'prog' : /^(approved|frozen)$/.test(c) ? 'done' : c === 'returned' ? 'back' : 'other'; }
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dayOf(t) { var x = parseT(t); return x ? dayKey(new Date(x)) : ''; }
+  function dayLabel(d) { return d.getDate() + ' ' + MONN[d.getMonth()]; }
+  function renderAct() {
+    var el = document.getElementById('act'); if (!el) return;
+    var keep = F.day; F.day = ''; var base = ROWS.filter(match); F.day = keep;
+    var end = 0; ROWS.forEach(function (r) { end = Math.max(end, parseT(r.t)); });
+    if (!end) { el.hidden = true; return; }
+    var e0 = new Date(end); e0.setHours(0, 0, 0, 0);
+    var cols = [], idx = {}, tot = { prog: 0, done: 0, back: 0, other: 0 }, older = 0;
+    for (var i = ACT_DAYS - 1; i >= 0; i--) { var d = new Date(e0); d.setDate(e0.getDate() - i); idx[dayKey(d)] = cols.length; cols.push({ k: dayKey(d), d: d, n: 0, g: { prog: 0, done: 0, back: 0, other: 0 } }); }
+    base.forEach(function (r) { var c = cols[idx[dayOf(r.t)]]; if (!c) { older++; return; } var g = agOf(r.k); c.g[g]++; c.n++; tot[g]++; });
+    var max = Math.max.apply(null, cols.map(function (c) { return c.n; }).concat([1])), pk = cols.reduce(function (a, c) { return c.n > a.n ? c : a; }, cols[0]);
+    var bars = cols.map(function (c, i) {
+      var parts = AG.filter(function (a) { return c.g[a[0]]; }), hs = parts.map(function (a) { return Math.max(3, Math.round(c.g[a[0]] / max * ACT_H)); });
+      var top = hs.reduce(function (a, b) { return a + b; }, 0) + 2 * Math.max(0, hs.length - 1);
+      var tip = dayLabel(c.d) + ': ' + (c.n ? c.n + (c.n === 1 ? ' entry' : ' entries') + ' · ' + parts.map(function (a) { return c.g[a[0]] + ' ' + a[1].toLowerCase(); }).join(', ') : 'nothing recorded');
+      return '<button type="button" class="act-d" data-day="' + c.k + '" aria-pressed="' + (F.day === c.k) + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '" style="--i:' + i + '"' + (c.n ? '' : ' disabled') + '>' +
+        (c === pk && c.n ? '<em class="act-pk" style="bottom:' + (top + 4) + 'px">' + c.n + '</em>' : '') +
+        parts.map(function (a, j) { return '<span style="height:' + hs[j] + 'px;background:' + a[2] + '"></span>'; }).join('') + '</button>';
+    }).join('');
+    var ticks = cols.map(function (c, i) { var show = i === 0 || i === cols.length - 1 || (c.d.getDay() === 1 && i > 3 && i < cols.length - 4); return '<span>' + (show ? dayLabel(c.d) : '') + '</span>'; }).join('');
+    var sel = F.day && cols[idx[F.day]];
+    el.innerHTML = '<div class="act-h"><div><h2>Activity</h2><p>' + (sel ? '<b>' + dayLabel(sel.d) + '</b>: ' + sel.n + (sel.n === 1 ? ' entry' : ' entries') + ' · <button type="button" class="act-clr" data-day="' + sel.k + '">Show every day</button>' : 'Entries per day since ' + dayLabel(cols[0].d) + '. Select a day to see only its entries.') + (older && !sel ? ' ' + older + ' earlier ' + (older === 1 ? 'entry is' : 'entries are') + ' in the table.' : '') + '</p></div>' +
+      '<div class="act-leg">' + AG.map(function (a) { return '<span><i style="background:' + a[2] + '"></i>' + a[1] + ' <b>' + tot[a[0]] + '</b></span>'; }).join('') + '</div></div>' +
+      '<div class="act-plot' + (F.day ? ' sel' : '') + '" role="group" aria-label="Entries per day">' + bars + '</div><div class="act-x" aria-hidden="true">' + ticks + '</div><div class="act-tip" hidden></div>';
+  }
+  function actTip(e) {
+    var host = document.getElementById('act'), tip = host && host.querySelector('.act-tip'); if (!tip) return;
+    var b = e.target.closest && e.target.closest('#act .act-d');
+    if (!b) { tip.hidden = true; return; }
+    var r = b.getBoundingClientRect(), p = b.parentNode.getBoundingClientRect(), h = host.getBoundingClientRect();
+    tip.textContent = b.getAttribute('data-tip'); tip.hidden = false;
+    tip.style.left = Math.max(110, Math.min(h.width - 110, r.left + r.width / 2 - h.left)) + 'px'; tip.style.top = (p.top - h.top - 6) + 'px';
+  }
+  document.addEventListener('mouseover', actTip); document.addEventListener('focusin', actTip);
+  /* Timeline view of the same entries (same filters and pages), grouped by day */
+  var VIEW = Store.get('auditView', 'table');
+  function tlvHtml(slice) {
+    var groups = [], cur = null;
+    slice.forEach(function (r) { var d = fmtT(r.t).d; if (!cur || cur.d !== d) { cur = { d: d, items: [] }; groups.push(cur); } cur.items.push(r); });
+    return groups.map(function (g) {
+      return '<section class="tlv-g"><h3 class="tlv-d">' + g.d + '<small>' + g.items.length + (g.items.length === 1 ? ' entry' : ' entries') + '</small></h3><ol class="tl">' + g.items.map(function (r, k) {
+        var dp = r.dp && CAT.byId[r.dp];
+        var ctx = '<div class="tlv-ctx">' + (r.dr ? '<span class="code">' + esc(dp ? dp.id : r.dr) + '</span>' : '<span class="muted">Platform</span>') + (dp ? '<span>' + esc(short(dp.label, 70)) + '</span>' : r.dr ? '<span>' + esc(drName(r.dr)) + '</span>' : '') + (r.ent ? '<span class="muted">· ' + esc(entName(r.ent)) + '</span>' : '') +
+          (dp ? '<button class="btn sm ghost" type="button" data-tl="' + dp.id + '" data-ent="' + (r.ent || '') + '">' + icon('history', 'sm') + 'Timeline</button>' : '') + '</div>';
+        var h = tlItem(r, k, r.dp || '', r.ent || ''), at = h.lastIndexOf('</div></li>');
+        return h.slice(0, at) + ctx + h.slice(at);
+      }).join('') + '</ol></section>';
+    }).join('');
+  }
   function renderTrail(keepPage) {
-    ROWS = allRows(); fillFilters();
+    ROWS = allRows(); fillFilters(); renderAct();
     SHOWN = ROWS.filter(match);
     var pages = Math.max(1, Math.ceil(SHOWN.length / PER));
     if (!keepPage || PAGE >= pages) PAGE = keepPage ? Math.min(PAGE, pages - 1) : 0;
@@ -669,6 +764,10 @@
     } else ctx.hidden = true;
     document.getElementById('tr-body').innerHTML = slice.length ? slice.map(function (r, k) { return rowHtml(r, from + k); }).join('') :
       '<tr class="empty-row"><td colspan="9">' + (F.dp ? 'No activity on ' + F.dp + ' yet.' : 'Nothing recorded for this selection yet.') + '</td></tr>';
+    var tv = VIEW === 'tl', tlEl = document.getElementById('tr-tl');
+    document.getElementById('tr-tbl').hidden = tv; tlEl.hidden = !tv;
+    if (tv) tlEl.innerHTML = slice.length ? tlvHtml(slice) : '<p class="muted" style="padding:16px 0">Nothing recorded for this selection yet.</p>';
+    document.querySelectorAll('[data-trview]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-trview') === VIEW); });
     var pg = '';
     if (pages > 1) {
       var a = Math.max(0, Math.min(PAGE - 2, pages - 5)), b = Math.min(pages, a + 5);
@@ -890,6 +989,8 @@
   }
   document.addEventListener('click', function (e) {
     var t;
+    if ((t = e.target.closest('[data-day]'))) { var dk = t.getAttribute('data-day'); F.day = F.day === dk ? '' : dk; PAGE = 0; renderTrail(); return; }
+    if ((t = e.target.closest('[data-trview]'))) { VIEW = t.getAttribute('data-trview'); Store.set('auditView', VIEW); renderTrail(true); return; }
     if ((t = e.target.closest('[data-topic]'))) { F.topic = t.getAttribute('data-topic'); F.sub = ''; F.dr = ''; F.dp = ''; renderTrail(); return; }
     if ((t = e.target.closest('#f-clear'))) { F = { topic: '', sub: '', dr: '', dp: '' }; renderTrail(); return; }
     if ((t = e.target.closest('[data-pg]'))) { PAGE = +t.getAttribute('data-pg'); renderTrail(true); document.getElementById('trail').scrollIntoView({ block: 'nearest' }); return; }

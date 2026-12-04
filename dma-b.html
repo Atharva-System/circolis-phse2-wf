@@ -92,6 +92,32 @@
   .thr-r { display: grid; grid-template-columns: 92px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: 12.5px; color: var(--ink); }
   .thr-r input[type="range"] { width: 100%; accent-color: var(--brand); margin: 0; }
   .thr-r input[disabled] { opacity: .6; }
+  /* Thresholds in the IRO type colours, with this year's IROs under each slider */
+  .thr-r { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 2px; margin-bottom: 8px; }
+  .thr-r > .thr-l { order: 1; } .thr-n { order: 2; } .thr-r > .thr-v { order: 3; } .thr-r > input[type="range"] { order: 4; grid-column: 1 / -1; } .thr-r > span:empty { display: none; }
+  .thr-track { order: 5; grid-column: 1 / -1; }
+  .thr-l { display: inline-flex; align-items: center; gap: 6px; } .thr-l svg.lg { flex: none; }
+  .thr-r[data-kind="neg"] input[type="range"] { accent-color: var(--c-neg); }
+  .thr-r[data-kind="pos"] input[type="range"] { accent-color: var(--c-pos); }
+  .thr-r[data-kind="ro"] input[type="range"] { accent-color: var(--c-risk); }
+  .thr-dw { display: contents; }
+  .thr-track { position: relative; height: 14px; margin: 0 7px; border-bottom: 1px dashed var(--line); }
+  .thr-pt { position: absolute; top: 1px; transform: translateX(-50%); line-height: 0; transition: left .25s ease; }
+  .thr-pt svg { width: 10px; height: 10px; }
+  .thr-mk { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 1.5px solid var(--ink-strong); transition: left .25s ease; }
+  .thr-n { font-size: 11px; color: var(--muted); white-space: nowrap; } .thr-n small { font-size: 11px; }
+  /* Assess: IRO map by topic */
+  .im-wrap { display: grid; gap: 10px; padding: 4px 22px 16px; }
+  .im-map { display: flex; flex-wrap: wrap; gap: 8px; }
+  .im-t { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: inherit; font-size: 12px; color: var(--ink); cursor: pointer; }
+  .im-t:hover, .im-t:focus-visible { border-color: var(--ink-strong); }
+  .im-t b { font: 600 12px/1 var(--mono, monospace); }
+  .im-t small { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .im-s { display: inline-flex; gap: 3px; } .im-s svg { width: 13px; height: 13px; }
+  .im-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+  .im-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  tr.im-hl td { background: var(--b-hover, rgba(0,0,0,.04)); transition: background .6s; }
+  @media (prefers-reduced-motion: reduce) { .thr-pt, .thr-mk { transition: none; } }
   .thr-v { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-strong); text-align: right; }
   .thr-v small { font-weight: 400; color: var(--muted); }
   .cal-bar { display: flex; height: 34px; border-radius: 10px; overflow: hidden; font-size: 12px; font-weight: 600; }
@@ -529,6 +555,18 @@
   function THRS() { var m = DMA.maxes(settings); return [['thrPos', 'Positive impact', m.pos], ['thrNeg', 'Negative impact', m.neg], ['thrRO', 'Risk or opportunity', m.ro]]; }
   function fxText() { return settings.mode === 'avg' ? ['average(a, b, c) × l', 'x × y'] : ['(a + b + c) × l', 'x × y']; }
   function thrText(o) { o = o || settings; return o.thrPos + ' / ' + o.thrNeg + ' / ' + o.thrRO; }
+  /* Parul, Figma 3 Dec: Prepare more visual. Each threshold shows its IRO type (same shapes and colours as the matrix)
+     and, under the slider, where this year's IROs score: filled at or above the threshold, hollow below. Moves with the slider. */
+  var THR_KIND = { thrPos: 'pos', thrNeg: 'neg', thrRO: 'ro' };
+  var THR_SHAPE = { thrPos: function () { return shape({ t: 'I', pn: '+' }); }, thrNeg: function () { return shape({ t: 'I', pn: '-' }); }, thrRO: function () { return shape({ t: 'R' }) + shape({ t: 'O' }); } };
+  function thrDots(k) {
+    var o = O(), mx = thrMax(k) || 1, thr = settings[k];
+    var l = DMA.applicableIros(o).map(function (i) { return DMA.score(i, o); }).filter(function (x) { return x.kind === THR_KIND[k]; });
+    if (!l.length) return '';
+    var up = l.filter(function (x) { return x.final >= thr; }).length;
+    return '<span class="thr-track">' + l.map(function (x) { return '<span class="thr-pt" style="left:' + Math.min(100, x.final / mx * 100).toFixed(1) + '%" title="' + x.iro.id + ' · ' + x.final.toFixed(1) + '">' + shape(x.iro, x.final >= thr, 10) + '</span>'; }).join('') +
+      '<i class="thr-mk" style="left:' + Math.min(100, thr / mx * 100).toFixed(1) + '%"></i></span><span class="thr-n">' + up + ' of ' + l.length + '<small> material</small></span>';
+  }
   function thrMax(k) { return (THRS().filter(function (t) { return t[0] === k; })[0] || [0, 0, 75])[2]; }
   function whyHtml() {
     return '<div class="why-f"><h3>Why this formula</h3>' +
@@ -772,7 +810,7 @@
     var scale = '<div class="dk" id="dk-scale"><div class="dk-h">' + k(1, true) + 'Scoring formula<span class="grow"><button class="btn ghost sm mini" type="button" data-why>Why</button><button class="btn ghost sm mini" type="button" id="fx-conf">' + (canEdit() && !source ? 'Configure' : 'View') + '</button></span></div>' +
       '<div class="fx"><div class="fx-r"><span>Impact</span><code>' + fxText()[0] + '</code></div><div class="fx-r"><span>Risk or opportunity</span><code>' + fxText()[1] + '</code></div></div>' +
       '<span class="dk-n">a scale, b scope, c remediability (negative impacts), x magnitude: ' + sc().crit[0] + ' to ' + sc().crit[1] + '. l and y likelihood: ' + sc().lk[0] + ' to ' + sc().lk[1] + '; actual impacts score ' + sc().lk[1] + '. Set for this assessment.</span></div>';
-    var thrRow = function (t) { return '<div class="thr-r"><span>' + t[1] + '</span><input type="range" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '" data-thr-r="' + t[0] + '" aria-label="' + t[1] + ' threshold"' + dis + '><span class="thr-v" id="v-' + t[0] + '">' + settings[t[0]] + '<small> /' + t[2] + '</small></span></div>'; };
+    var thrRow = function (t) { return '<div class="thr-r" data-kind="' + THR_KIND[t[0]] + '"><span class="thr-l">' + THR_SHAPE[t[0]]() + '<span>' + t[1] + '</span></span><input type="range" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '" data-thr-r="' + t[0] + '" aria-label="' + t[1] + ' threshold"' + dis + '><span class="thr-v" id="v-' + t[0] + '">' + settings[t[0]] + '<small> /' + t[2] + '</small></span><span></span><span class="thr-dw" data-thr-dw="' + t[0] + '">' + thrDots(t[0]) + '</span></div>'; };
     var thr = '<div class="dk' + (thrConfirmed() ? '' : ' todo') + '" id="dk-thr"><div class="dk-h">' + k(2, thrConfirmed()) + 'Thresholds<span class="grow">' + (thrConfirmed() ? '<span class="tag ok-t">' + icon('check', 'sm') + 'Confirmed</span>' : ro ? '<span class="tag tbc">Not confirmed</span>' : '<button class="btn sm mini" type="button" id="thr-confirm">Confirm</button>') + '</span></div>' +
       THRS().map(thrRow).join('') + '<span class="dk-n">One per IRO type, because their highest scores differ. An IRO at or above its threshold is material.' + (thrConfirmed() ? ' Confirmed by ' + esc(settings.thrOk.by) + ', ' + esc(settings.thrOk.at) + '.' : ' Confirm them before Assess; the confirmation goes in the audit trail.') + '</span></div>';
     var app = '<div class="dk" id="dk-app"><div class="dk-h">' + k(3, !appMissing().length) + 'Applicable subtopics<span class="grow"><button class="btn ghost sm mini" type="button" data-app-open>' + (ro ? 'View' : 'Select') + '</button></span></div>' +
@@ -903,6 +941,21 @@
   /* Design B (3 Dec 2026): evidence and rationale as one ledger. No inner scroll; each row shows whether it is
      complete; the rationale is typed in place and saved as you go; evidence is dropped on the row or browsed. */
   function evDone(i) { return !!evid[i.id] && !!whyOf(i); }
+  /* Parul, Figma 3 Dec: Assess more visual. One tile per topic; each IRO is its type's shape and colour (as in the matrix),
+     filled once its evidence and rationale are in. A tile opens its pillar and scrolls to its first IRO. */
+  function topicOf(i) { return (/^[A-Z]\d/.exec(i.sub) || [i.sub])[0]; }
+  function iroMap(all) {
+    var by = {}, order = [];
+    all.forEach(function (i) { var t = topicOf(i); if (!by[t]) { by[t] = []; order.push(t); } by[t].push(i); });
+    return order.map(function (t) {
+      var l = by[t], d = l.filter(evDone).length;
+      return '<button type="button" class="im-t' + (d === l.length ? ' ok' : '') + '" data-astab="' + t.charAt(0) + '" data-im-topic="' + t + '" title="' + esc(t + ' ' + ((D.STDS.filter(function (x) { return x.code === t; })[0] || {}).name || '')) + '"><b>' + t + '</b><span class="im-s">' +
+        l.map(function (i) { return shape(i, evDone(i), 13); }).join('') + '</span><small>' + d + '/' + l.length + '</small></button>';
+    }).join('');
+  }
+  function iroLegend() {
+    return '<div class="im-leg"><span>' + shape({ t: 'I', pn: '-' }) + 'Negative impact</span><span>' + shape({ t: 'I', pn: '+' }) + 'Positive impact</span><span>' + shape({ t: 'R' }) + 'Risk</span><span>' + shape({ t: 'O' }) + 'Opportunity</span><span class="im-k">' + shape({ t: 'I', pn: '-' }, false) + 'Hollow: evidence or rationale still missing</span></div>';
+  }
   function evCard(ro) {
     var o = O(), all = evIros(), tps = DMA.topics(o), doneN = all.filter(evDone).length;
     var seg = all.map(function (i) { var e = !!evid[i.id], w = !!whyOf(i); return '<i class="' + (e && w ? 'ok' : e || w ? 'part' : '') + '" title="' + i.id + '"></i>'; }).join('');
@@ -928,9 +981,10 @@
     if (!source) foot = '<label class="gross"><input type="checkbox" id="gross-ok"' + (grossOk ? ' checked' : '') + '> <span>The scores are <b>gross</b>: assessed before mitigation and remediation actions.</span> <button class="btn ghost sm" type="button" id="gross-why">Why</button></label><button class="btn primary" type="button" id="xls-import"' + (grossOk ? '' : ' disabled') + '>Import as ' + (NEW ? 'FY2029 v1' : BLANK ? 'FY2028 v1' : 'FY2028 v3') + icon('arrow', 'sm') + '</button>';
     else foot = '<span class="foot-hint">' + icon('info', 'sm') + 'Evidence backs the company score; stakeholder scores need none.</span><button class="btn' + (IS_P && !locked() ? ' primary' : '') + '" type="button" data-stage="3">Review results' + icon('arrow', 'sm') + '</button>';
     return '<section class="card pad-0 rise" id="ev-card"><div class="evb-h"><h2>Evidence and rationale</h2>' +
-        '<div class="evb-prog"><span><b id="evb-done">' + doneN + '</b> of ' + all.length + ' IROs complete</span><span class="evb-seg" id="evb-seg">' + seg + '</span></div>' +
+        '<div class="evb-prog"><span><b id="evb-done">' + doneN + '</b> of ' + all.length + ' IROs complete</span></div>' +
         (ro ? '' : '<div class="evb-act"><label class="btn sm" for="ev-files" id="ev-drop">' + icon('upload', 'sm') + 'Add several files<input id="ev-files" type="file" multiple class="sr"></label><button class="btn ghost sm" type="button" id="ev-sample">Use sample files</button></div>') + '</div>' +
       (ro ? '' : '<p class="evb-tip">' + icon('info', 'sm') + 'Files are matched to IROs by the name in the EVIDENCE FILE NAME column. A rationale states the fact and its source, the value chain stage and time horizon, and how the score compares with the threshold.</p>') +
+      '<div class="im-wrap"><div class="im-map" id="evb-map" role="group" aria-label="IROs by topic">' + iroMap(all) + '</div>' + iroLegend() + '</div>' +
       '<div class="tabs as-tabs" role="tablist" aria-label="ESRS pillar">' + tabs + '</div>' + strip +
       '<table class="tbl evb"><thead><tr><th class="evb-st"><span class="sr">Status</span></th><th>IRO</th><th>Evidence</th><th>Rationale</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="muted">No IROs in this pillar.</td></tr>') + '</tbody></table>' +
       '<div class="row between as-foot">' + foot + '</div></section>';
@@ -940,6 +994,7 @@
   function evMeta() {
     var all = evIros(), d = document.getElementById('evb-done'), sg = document.getElementById('evb-seg');
     if (d) d.textContent = all.filter(evDone).length;
+    var mp = document.getElementById('evb-map'); if (mp) mp.innerHTML = iroMap(all);
     if (sg) sg.innerHTML = all.map(function (i) { var e = !!evid[i.id], w = !!whyOf(i); return '<i class="' + (e && w ? 'ok' : e || w ? 'part' : '') + '" title="' + i.id + '"></i>'; }).join('');
     document.querySelectorAll('#ev-card [data-astab]').forEach(function (b) { var p = b.getAttribute('data-astab'), l = all.filter(function (i) { return i.sub.charAt(0) === p; }), n = l.filter(evDone).length, t = b.querySelector('.evb-tn'); if (t) { t.textContent = n + '/' + l.length; t.classList.toggle('ok', n === l.length); } });
   }
@@ -1473,7 +1528,7 @@
     var rvb = tg('[data-resview]'); if (rvb) { resView = rvb.getAttribute('data-resview'); if (resView === 'mx') mxAnim = true; drawRes(); return; }
     var sb = tg('[data-sort]'); if (sb) { var by = sb.getAttribute('data-sort'); if (rk.by === by) rk.dir = -rk.dir; else { rk.by = by; rk.dir = -1; } drawRes(); return; }
     var rt = tg('[data-rkt]'); if (rt) { rk.t = rt.getAttribute('data-rkt'); drawRes(); return; }
-    var atb = tg('[data-astab]'); if (atb) { asTab = atb.getAttribute('data-astab'); var cd = document.getElementById('ev-card'); if (cd) { var tmp = document.createElement('div'); tmp.innerHTML = evCard(!canEdit() || (reup && !passed())); var nn = tmp.firstChild; nn.classList.remove('rise'); cd.replaceWith(nn); UI.hydrate(nn); } return; }
+    var atb = tg('[data-astab]'); if (atb) { asTab = atb.getAttribute('data-astab'); var cd = document.getElementById('ev-card'); if (cd) { var tmp = document.createElement('div'); tmp.innerHTML = evCard(!canEdit() || (reup && !passed())); var nn = tmp.firstChild; nn.classList.remove('rise'); cd.replaceWith(nn); UI.hydrate(nn); var imt = atb.getAttribute('data-im-topic'), fr = imt && nn.querySelector('tr[data-ev-row^="' + imt + '"]'); if (fr) { fr.scrollIntoView({ behavior: 'smooth', block: 'center' }); fr.classList.add('im-hl'); setTimeout(function () { fr.classList.remove('im-hl'); }, 1600); } } return; }
     if (tg('[data-unsel]')) { sel = null; drawSel(); return; }
     var row = tg('[data-iro]'); if (row) { openIro(row.getAttribute('data-iro'), view === 3); return; }
     var dot = tg('[data-pt]'); if (dot) { sel = dot.getAttribute('data-pt'); drawSel(); return; }
@@ -1612,7 +1667,7 @@
     var t = e.target;
     if (t.hasAttribute && t.hasAttribute('data-ch-thr')) thrDelta();
     var k = t.getAttribute && t.getAttribute('data-thr-r');
-    if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value)); var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k] + '<small> /' + thrMax(k) + '</small>'; save(); }
+    if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value)); var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k] + '<small> /' + thrMax(k) + '</small>'; var dw = document.querySelector('[data-thr-dw="' + k + '"]'); if (dw) dw.innerHTML = thrDots(k); save(); }
     var w = t.getAttribute && t.getAttribute('data-app-why');
     if (w) { settings.excluded[w] = t.value.trim(); t.classList.toggle('miss', !settings.excluded[w]); save(); var f = document.getElementById('prep-foot'); if (f) { f.innerHTML = prepFoot(!canEdit()); UI.hydrate(f); } }
   });
