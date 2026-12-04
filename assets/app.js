@@ -179,6 +179,7 @@
     R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
   };
   var APP_PAGES = ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'workflow'];
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-example-here]')) setDemo('example', true); });
   function pageOk(p) {
     if (APP_PAGES.indexOf(p) < 0) return true;
     return myRoles().some(function (r) { return ROLE_PAGES[r.r].indexOf(p) >= 0; });
@@ -373,12 +374,13 @@
      example: the work-in-progress example with every step already under way. "Reset demo" goes back to blank. */
   function demoMode() { return Store.get('demoMode', 'blank') === 'example' ? 'example' : 'blank'; }
   function isBlank() { return !isNew() && demoMode() === 'blank'; }
-  function setDemo(m) {
+  function setDemo(m, here) {
     Store.reset();
     if (m === 'example') {
       Store.set('demoMode', 'example');
       [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { Store.set(kv[0], kv[1]); });
     }
+    if (here) { Store.set('me', 'sarah'); location.reload(); return; }   /* stay on this page, signed in as Sarah (approver and preparer) */
     location.href = nav('dashboard.html');
   }
   var PRE = { org: null, dma: 'org', scope: 'dma', collect: 'scope', report: 'collect' };
@@ -459,8 +461,7 @@
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state" id="gate"><span class="ic-box">' + icon('lock') + '</span><h2>' + (s ? 'Step ' + s.n + ' opens after step ' + p.n + ': ' + p.label : 'This fills in after step ' + p.n + ': ' + p.label) + '</h2>' +
       '<p>' + (s ? s.does + '. ' : '') + 'Nothing to show yet: this page fills in from the step before it.</p>' +
-      '<div class="row"><a class="btn primary" href="' + p.href + '">Go to step ' + p.n + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">Dashboard</a>' +
-      (isB() ? '<button class="btn" type="button" data-sim-to="' + (s ? s.key : page) + '">Simulate the steps before (demo)</button>' : '') + '</div></section>';
+      '<div class="row">' + (isB() ? '<button class="btn primary" type="button" data-example-here>Show it with example data</button><a class="btn" href="' + p.href + '">Go to step ' + p.n + icon('arrow', 'sm') + '</a>' : '<a class="btn primary" href="' + p.href + '">Go to step ' + p.n + icon('arrow', 'sm') + '</a>') + '<a class="btn" href="dashboard.html">Dashboard</a></div></section>';   /* Parul 4 Dec: a locked step hid the built page; example data first */
     if (head) head.insertAdjacentHTML('afterend', box); else main.insertAdjacentHTML('afterbegin', box);
   }
 
