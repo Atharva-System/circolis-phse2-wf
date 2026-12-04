@@ -305,7 +305,7 @@ body.ds-b[data-page="review"] .main .tabs button[hidden] { display: none !import
       else if (r.s === 'notified') a = '<button class="btn ghost sm demo-only" type="button" data-recv="' + r.id + '" title="Demo shortcut: pretend the contributor replied">Contributor replied (demo)</button>';
     } else {
       var person = r.who.indexOf(' ') > 0 && r.who.indexOf('feed') < 0;
-      if (!r.s) a = '<button class="btn sm primary" type="button" data-explain="' + r.id + '">Explain</button>' + (person ? '<button class="btn sm" type="button" data-sendback="' + r.id + '">Send back</button>' : '');
+      if (!r.s) a = '<button class="btn sm primary" type="button" data-explain="' + r.id + '">Explain</button>' + (person ? '<button class="btn sm" type="button" data-sendback="' + r.id + '">Return</button>' : '');
       else if (r.s === 'asked') a = '<button class="btn ghost sm demo-only" type="button" data-fixed="' + r.id + '">Contributor corrected it (demo)</button>';
     }
     return '<div class="row">' + a + open + '</div>';
@@ -742,7 +742,7 @@ body.ds-b[data-page="review"] .main .tabs button[hidden] { display: none !import
     /* Send back with a comment (FR-048 AC-3): revision request email with a direct link. */
     if ((t = e.target.closest('[data-sendback]'))) {
       var c2 = chkById(t.getAttribute('data-sendback')), m2 = CHK[c2.id];
-      UI.openModal({ eyebrow: 'Send back · ' + m2.dr, title: 'Send back to ' + c2.owner, sub: m2.name + ': ' + c2.title,
+      UI.openModal({ eyebrow: 'Return · ' + m2.dr, title: 'Send back to ' + c2.owner, sub: m2.name + ': ' + c2.title,
         body: '<div class="field"><label for="sb-cm">Your comment (required)</label><textarea class="input" id="sb-cm" rows="3" placeholder="What should the contributor check or correct?"></textarea><div id="sb-err"></div></div>' +
           '<div class="mail-prev"><strong>Email preview · Revision request</strong><span>To: ' + c2.owner + '</span><span>Your comment, then: <a href="' + dpUrl(m2.dr, m2.dp) + '">Open the datapoint in Circolis</a></span><span class="muted" style="font-size:12px">The link opens the datapoint after sign-in. Values are never included in emails.</span></div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="sb-ok" data-id="' + c2.id + '">' + icon('send', 'sm') + 'Send back</button>' });

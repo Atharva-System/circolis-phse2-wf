@@ -524,7 +524,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
     if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
     var nf = openFix(k);
-    if (RF.mayDecide(k)) a.push('<button class="btn sm primary" type="button" data-ch-approve' + (nf ? ' disabled title="' + nf + ' correction' + (nf > 1 ? 's' : '') + ' still open"' : '') + '>' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-ch-back>Send back</button>');
+    if (RF.mayDecide(k)) a.push('<button class="btn sm primary" type="button" data-ch-approve' + (nf ? ' disabled title="' + nf + ' correction' + (nf > 1 ? 's' : '') + ' still open"' : '') + '>' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-ch-back>Return</button>');
     if (nf) a.push('<button class="btn sm ghost" type="button" data-pan="cmt">' + icon('flag', 'sm') + nf + ' open correction' + (nf > 1 ? 's' : '') + '</button>');
     if (s === 'approved' || s === 'frozen') a.push('<span class="stamp' + (s === 'frozen' ? ' frozen' : '') + (flashChap ? '' : ' still') + '">' + icon(s === 'frozen' ? 'lock' : 'check') + (s === 'frozen' ? 'Frozen' : 'Approved') + '</span>');
     var why = readOnlyWhy(k);
@@ -1056,9 +1056,9 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       flashChap = true; rerender(); UI.toast(RF.chapter(chap).name + ' approved.'); return;
     }
     if (e.target.closest('[data-ch-back]')) {
-      UI.openModal({ eyebrow: 'Send back · ' + RF.chapter(chap).name, title: 'What needs to change?',
+      UI.openModal({ eyebrow: 'Return · ' + RF.chapter(chap).name, title: 'What needs to change?',
         body: '<label class="label" for="sb-text">Comment (required)</label><textarea class="input" id="sb-text" rows="3" data-autofocus placeholder="For ' + esc(RF.preparer()) + '"></textarea>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ch-back-ok>Send back</button>' });
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ch-back-ok>Return</button>' });
       return;
     }
     if (e.target.closest('[data-ch-back-ok]')) {

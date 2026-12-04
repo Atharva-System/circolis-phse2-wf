@@ -1703,7 +1703,7 @@
       view = 2; render(); UI.rebuild(); UI.toast('Withdrawn. Back in Assess; ' + APPR + ' is notified.');
       return;
     }
-    if (tg('#sendback')) { askText({ kind: 'return', eyebrow: 'Send back · DMA ' + version(), title: 'What should ' + first(PREP) + ' change?', sub: PREP + ' is notified and the DMA shows Returned.', label: 'Comment', placeholder: 'e.g. Add evidence for S4.1-02 and recheck the E1.2 likelihood.', ok: 'Send back' }); return; }
+    if (tg('#sendback')) { askText({ kind: 'return', eyebrow: 'Return · DMA ' + version(), title: 'What should ' + first(PREP) + ' change?', sub: PREP + ' is notified and the DMA shows Returned.', label: 'Comment', placeholder: 'e.g. Add evidence for S4.1-02 and recheck the E1.2 likelihood.', ok: 'Return' }); return; }
     if (tg('#approve')) {
       var cc = DMA.counts(O()), u = DMA.unlocked(O());
       UI.openModal({ eyebrow: 'Approval · ' + ME, title: 'Approve and freeze DMA ' + version() + '?',

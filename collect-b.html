@@ -581,13 +581,13 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     if (lk) act = '<a class="btn sm ghost" href="' + href(dp) + '">Open</a>';
     else if (R === 'approver') {
       var own = o.ents.some(function (e) { return CM.contributor(dp, e) === me; }) || CM.preparer(dp.dr) === me;
-      if (has('reviewed')) act = own ? '<button class="btn sm" type="button" disabled title="Nobody approves their own work">Approve</button>' : '<button class="btn sm primary" type="button" data-flow="approve|' + tgt + '">Approve</button><button class="btn sm ghost" type="button" data-flow="return|' + tgt + '">Send back</button>';
+      if (has('reviewed')) act = own ? '<button class="btn sm" type="button" disabled title="Nobody approves their own work">Approve</button>' : '<button class="btn sm primary" type="button" data-flow="approve|' + tgt + '">Approve</button><button class="btn sm ghost" type="button" data-flow="return|' + tgt + '">Return</button>';
       else if (o.key === 'approved' && one) act = '<button class="btn sm ghost" type="button" data-flow="reopen|' + tgt + '">Reopen</button>';
       else if (o.key !== 'approved') act = remindBtn(dp, o.ents);
       act += '<a class="btn sm ghost" href="' + href(dp) + '">Open</a>';
     } else if (R === 'preparer') {
       var others = !o.ents.every(function (e) { return CM.contributor(dp, e) === me; });
-      if (has('submitted')) act = '<button class="btn sm primary" type="button" data-flow="accept|' + tgt + '">Accept and submit</button>' + (one ? '<button class="btn sm ghost" type="button" data-flow="sendback|' + tgt + '">Send back</button>' : '');
+      if (has('submitted')) act = '<button class="btn sm primary" type="button" data-flow="accept|' + tgt + '">Accept and submit</button>' + (one ? '<button class="btn sm ghost" type="button" data-flow="sendback|' + tgt + '">Return</button>' : '');
       else if (has('reviewed') && one) act = '<button class="btn sm ghost" type="button" data-flow="withdrawP|' + tgt + '">Withdraw</button>' + PROP;
       else if ((isOpenFor(R, o.key) || o.key === 'progress') && !dp.calc && others) act = remindBtn(dp, o.ents);
       var answer = (isOpenFor('contributor', o.key) || o.key === 'progress') && !dp.calc && !others;
@@ -860,9 +860,9 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   function askFlow(k, tgt) {
     var f = FLOWS[k], dp = cat.byId[tgt.split('|')[0]];
     if (!f.note) { runFlow(k, tgt); return; }
-    UI.openModal({ eyebrow: dp.id + ' · ' + esc(dp.label.slice(0, 60)), title: { sendback: 'Send back to the contributor', 'return': 'Send back to the preparer', reopen: 'Reopen an approved value' }[k], sub: k === 'reopen' ? 'It goes back to the preparer. Not possible once the section is frozen.' : 'They get your comment in Circolis and by email.',
+    UI.openModal({ eyebrow: dp.id + ' · ' + esc(dp.label.slice(0, 60)), title: { sendback: 'Return to the contributor', 'return': 'Return to the preparer', reopen: 'Reopen an approved value' }[k], sub: k === 'reopen' ? 'It goes back to the preparer. Not possible once the section is frozen.' : 'They get your comment in Circolis and by email.',
       body: '<div class="field"><label for="flow-note">' + f.note + '</label><textarea class="input" id="flow-note" rows="3" data-autofocus></textarea></div>',
-      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-flow-ok="' + k + '|' + tgt + '">' + (k === 'reopen' ? 'Reopen' : 'Send back') + '</button>' });
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-flow-ok="' + k + '|' + tgt + '">' + (k === 'reopen' ? 'Reopen' : 'Return') + '</button>' });
   }
   /* Preparers invite contributors in bulk: several disclosures and entities at once, never one subtopic at a time. */
   function openInvite() {
