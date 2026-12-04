@@ -1192,3 +1192,67 @@ body.ds-b .ai-panel.rule { border-color: var(--b-bd); border-left: 3px solid var
 body.ds-b .ai-panel.rule .ai-h, body.ds-b .ai-panel.rule .ai-h .ic { color: var(--b-ink); }
 /* The AI assistant is not in the specs: hide any leftover entry point */
 body.ds-b [data-open-assistant], body.ds-b .bd-ai { display: none !important; }
+
+/* =====================================================================
+   Status colours (Parul, 4 Dec 2026): one scheme on every page.
+   grey = not started · green = in progress · red = overdue (and returned) ·
+   blue = completed (approved, frozen, done) · neutral = any extra tag.
+   Green is still the primary button. Amber is no longer a status colour.
+   :not(#_) gives this layer ID weight, so it wins over page-scoped rules.
+   ===================================================================== */
+body.ds-b:not(#_) {
+  --b-blue: #2563a8; --b-blue-soft: #e8f0fa;
+  --b-amber: var(--b-sub); --b-amber-soft: var(--b-track);
+  --warn: var(--b-sub); --warn-soft: var(--b-track);
+  --ok: var(--b-blue); --ok-soft: var(--b-blue-soft);
+  --ice: var(--b-blue); --ice-soft: var(--b-blue-soft);
+}
+html.b-dark body.ds-b:not(#_) { --b-blue: #86b5e8; --b-blue-soft: rgba(134, 181, 232, .15); }
+
+/* Completed: blue */
+body.ds-b:not(#_) .state.k-approved, body.ds-b:not(#_) .state.k-frozen, body.ds-b:not(#_) .badge.ok,
+body.ds-b:not(#_) .ok-chip, body.ds-b:not(#_) .ok-chip:hover, body.ds-b:not(#_) .b-st.ok, body.ds-b:not(#_) .cx-cnt.ok, body.ds-b:not(#_) .tstate.ok,
+body.ds-b:not(#_) .chk-row.ok .chk-ic, body.ds-b:not(#_) .bx-s.st-done .bx-c, body.ds-b:not(#_) .st-ok .evb-c, body.ds-b:not(#_) .evb-tn.ok,
+body.ds-b:not(#_) .main .stepper li.done .n, body.ds-b:not(#_) #rsteps li.st-done .n, body.ds-b:not(#_) .rd .ic-box.ok, body.ds-b:not(#_) .ic-box.ok {
+  background: var(--b-blue-soft) !important; color: var(--b-blue) !important; border-color: transparent !important; box-shadow: none !important;
+}
+body.ds-b:not(#_) .state.k-approved::before, body.ds-b:not(#_) .state.k-frozen::before { background: var(--b-blue) !important; }
+body.ds-b:not(#_) .bd-tl .ms.past .dot, body.ds-b:not(#_) .pl-st.dn .pl-n, body.ds-b:not(#_) .c-app, body.ds-b:not(#_) .evb-seg i.ok,
+body.ds-b:not(#_) .dpx-st.k-approved i, body.ds-b:not(#_) .tl-i.k-approve .tl-dot, body.ds-b:not(#_) .tl-i.k-freeze .tl-dot,
+body.ds-b:not(#_) .cx-bar > span.ap, body.ds-b:not(#_) .run li.done .dot, body.ds-b:not(#_) .cn-stage i.done {
+  background: var(--b-blue) !important; border-color: var(--b-blue) !important; box-shadow: none !important; color: #fff;
+}
+body.ds-b:not(#_) .nav .sb-st .ic, body.ds-b:not(#_) .b-st .ic, body.ds-b:not(#_) .sep-list .ok .ic, body.ds-b:not(#_) .kc.done .ic,
+body.ds-b:not(#_) .evb-nmc.ok .ic, body.ds-b:not(#_) .banner.ok > .ic, body.ds-b:not(#_) .fnode.k-approved, body.ds-b:not(#_) .fnode.k-frozen,
+body.ds-b:not(#_) .r-val.ok { color: var(--b-blue) !important; stroke: var(--b-blue); }
+body.ds-b:not(#_) .banner.ok { border-left-color: var(--b-blue) !important; }
+body.ds-b:not(#_) .kc.done { background: color-mix(in srgb, var(--b-blue-soft) 45%, var(--b-panel)) !important; }
+body.ds-b:not(#_) .tl-i[data-tone="sage"] { --tc: var(--b-blue); --ts: var(--b-blue-soft); }
+
+/* In progress: green */
+body.ds-b:not(#_) .state.k-draft, body.ds-b:not(#_) .state.k-ready, body.ds-b:not(#_) .state.k-submitted, body.ds-b:not(#_) .state.k-open,
+body.ds-b:not(#_) .state.k-answer, body.ds-b:not(#_) .badge.info, body.ds-b:not(#_) .b-st.warn {
+  background: var(--b-green-soft) !important; color: var(--b-green) !important; border-color: transparent !important;
+}
+body.ds-b:not(#_) .state.k-draft::before, body.ds-b:not(#_) .state.k-ready::before, body.ds-b:not(#_) .state.k-submitted::before,
+body.ds-b:not(#_) .state.k-open::before, body.ds-b:not(#_) .state.k-answer::before { background: var(--b-green) !important; box-shadow: none !important; }
+body.ds-b:not(#_) .b-st.warn i { background: var(--b-green); animation: none; }
+body.ds-b:not(#_) .c-sub, body.ds-b:not(#_) .dpx-st.k-submitted i, body.ds-b:not(#_) .dpx-st.k-progress i, body.ds-b:not(#_) .dpx-st.k-reviewed i { background: var(--b-green) !important; box-shadow: none !important; }
+body.ds-b:not(#_) .evb-seg i.part { background: color-mix(in srgb, var(--b-green) 55%, transparent) !important; }
+body.ds-b:not(#_) .bx-s.st-progress .bx-c, body.ds-b:not(#_) .bx-s.st-review .bx-c, body.ds-b:not(#_) .st-part .evb-c { box-shadow: inset 0 0 0 1.5px var(--b-green) !important; color: var(--b-green) !important; }
+body.ds-b:not(#_) .fnode.k-draft, body.ds-b:not(#_) .fnode.k-ready, body.ds-b:not(#_) .fnode.k-submitted { color: var(--b-green) !important; }
+
+/* Overdue and returned: red (unchanged); not started: grey (unchanged) */
+body.ds-b:not(#_) .state.k-returned { background: var(--b-red-soft) !important; color: var(--b-red) !important; }
+body.ds-b:not(#_) .state.k-none { background: var(--b-track) !important; color: var(--b-text) !important; }
+
+/* Extra tags and "needs attention" marks: neutral (their words carry the meaning) */
+body.ds-b:not(#_) .warn-chip, body.ds-b:not(#_) .warn-chip:hover, body.ds-b:not(#_) .badge.warn { background: var(--b-track) !important; color: var(--b-text) !important; border-color: transparent !important; }
+body.ds-b:not(#_) .org-rail li.warn .n, body.ds-b:not(#_) .av-empty { border-color: var(--b-bd-2) !important; color: var(--b-sub) !important; }
+body.ds-b:not(#_) .sec-card.has-gap { border-color: var(--b-bd-2); }
+body.ds-b:not(#_) .q-to, body.ds-b:not(#_) .q-item .ans { background: var(--b-hover) !important; }
+body.ds-b:not(#_) .q-item.mine { box-shadow: inset 3px 0 0 var(--b-ink); }
+body.ds-b:not(#_) .sec.mine { border-color: var(--b-bd-2); }
+body.ds-b:not(#_) .sec.mine .avatar { box-shadow: 0 0 0 2px var(--b-panel), 0 0 0 3.5px var(--b-ink); }
+body.ds-b:not(#_) .sec .you, body.ds-b:not(#_) .kc.mine.r-Ap .kc-go { color: var(--b-ink); }
+body.ds-b:not(#_) .kc.mine, body.ds-b:not(#_) .kc.mine.r-Ap { border-left-color: var(--b-ink); }

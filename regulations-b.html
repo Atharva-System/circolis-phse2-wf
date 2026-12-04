@@ -270,7 +270,7 @@
     { id: 'tax', name: 'EU Taxonomy', what: 'EU classification of sustainable activities', st: 'none', ents: '—',
       why: 'Not part of the Article 40a group report.', due: '—', ass: '—', detail: '<p>Taxonomy disclosures are not required in the Article 40a group report.</p>' }
   ];
-  var BADGE = { applies: '<span class="badge ok">Applies</span>', voluntary: '<span class="badge info">Voluntary</span>', monitor: '<span class="badge">Watch</span>', none: '<span class="badge">Not required</span>' };
+  var BADGE = { applies: '<span class="badge ok">Applies</span>', voluntary: '<span class="badge">Voluntary</span>', monitor: '<span class="badge">Watch</span>', none: '<span class="badge">Not required</span>' };
   var filter = 'all';
   function renderReg() {
     document.getElementById('reg-body').innerHTML = REGS.filter(function (r) { return filter === 'all' || r.st === filter; }).map(function (r) {

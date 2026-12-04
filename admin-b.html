@@ -873,7 +873,7 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
     var list = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('As') >= 0; });
     document.getElementById('as-people').innerHTML = list.map(function (p) {
       var until = draftOf(p).As.until;
-      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>' + esc(p.title) + ' · read-only · FY2028 · all entities in the report</p></div><span class="badge info">Until ' + esc(until) + '</span>' +
+      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>' + esc(p.title) + ' · read-only · FY2028 · all entities in the report</p></div><span class="badge">Until ' + esc(until) + '</span>' +
         '<button class="btn sm" type="button" data-person-card="' + p.id + '">' + (ADMIN ? 'Change' : 'View') + '</button>' + (ADMIN ? '<button class="btn sm ghost demo-only" type="button" id="aud-expire" data-who="' + esc(p.name) + '" data-until="' + esc(until) + '">Simulate the end date</button>' : '') + '</div>';
     }).join('');
     document.getElementById('aud-state').innerHTML = '<div class="stack tight" style="margin-top:14px"><h3>What the assurance provider sees</h3><div class="list">' +

@@ -546,7 +546,7 @@
     (function step() {
       var s = seq[i], c = center(s[0]);
       tok.style.left = c.x + 'px'; tok.style.top = c.y + 'px';
-      tok.style.background = s[0] === 'returned' ? 'var(--bad)' : s[0] === 'frozen' ? 'var(--ice)' : s[0] === 'approved' ? 'var(--sage)' : 'var(--brand)';
+      tok.style.background = s[0] === 'returned' ? 'var(--bad)' : s[0] === 'frozen' || s[0] === 'approved' ? 'var(--b-blue)' : s[0] === 'none' ? 'var(--b-faint)' : 'var(--b-green)';
       document.getElementById('caption').textContent = s[1];
       lanes.querySelectorAll('.fnode').forEach(function (n) { n.classList.toggle('on', n.getAttribute('data-node') === s[0]); });
       drawArrows(prev ? [edgeKey(prev, s[0])] : []);
