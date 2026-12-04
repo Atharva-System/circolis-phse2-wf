@@ -518,10 +518,13 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   function renderHero() {
     var dt = new Date(TODAY), date = dt.getUTCDate() + ' ' + MONTHS[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
     var up = DATES.filter(function (d) { return daysTo(d[0]) >= 0; })[0];
-    var main = ACTS.filter(function (x) { return !x.side; })[0] || ACTS[0], also = ACTS.filter(function (x) { return x !== main; }).slice(0, 1);
+    var main = ACTS.filter(function (x) { return !x.side; })[0] || ACTS[0], also = ACTS.filter(function (x) { return x !== main; }).slice(0, 3);   /* Parul, 4 Dec 2026: show what has to be actioned, not just one */
     var waitFor = !main ? waiting() : null;
     var big = main && main.n != null ? '<span class="big" data-count="' + main.n + '">' + main.n + '</span>' : '<span class="bigic">' + icon(main ? main.ic : 'check') + '</span>';
-    var lbl = ADMIN ? 'Workspace setup' : READER ? 'Your view' : 'To-do list';
+    var lbl = 'To-do list';   /* Parul, 4 Dec 2026: the same "To-do list" for everyone, the administrator included */
+    /* Nothing to action: say so, and when the next date is (Parul, 4 Dec 2026) */
+    var nx = DATES.filter(function (d) { return daysTo(d[0]) >= 0 && !reached(d); })[0];   // the next milestone not reached yet
+    var calm = nx ? 'Upcoming: ' + nx[1] + ', due ' + nx[0] + ' (in ' + daysTo(nx[0]) + ' day' + (daysTo(nx[0]) === 1 ? '' : 's') + ').' : waitFor;
     document.getElementById('hero').innerHTML =
       '<div class="hero-l">' +
         '<div class="eyebrow"><span>Today · ' + date + '</span><i></i><span>' + (UI.yearSet() ? 'Reporting on ' + UI.cycleFy() : 'Reporting year not chosen yet') + '</span></div>' +
@@ -532,7 +535,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '</div>' +
       '<div class="next" data-tone="' + (main ? main.tone : 'sage') + '">' +
         '<span class="lbl">' + lbl + '</span>' +
-        '<div class="next-main">' + big + '<div class="grow"><strong>' + (main ? esc(main.t) : ADMIN ? 'Setup is healthy' : 'Nothing waiting for you') + '</strong><small>' + (main ? esc(main.s || '') : esc(waitFor)) + '</small></div></div>' +
+        '<div class="next-main">' + big + '<div class="grow"><strong>' + (main ? esc(main.t) : 'You’re all caught up') + '</strong><small>' + (main ? esc(main.s || '') : esc(calm)) + '</small></div></div>' +
         (main || also.length ? '<div class="next-f">' + (main ? '<a class="btn primary sm" href="' + main.href + '"' + (main.cp ? ' data-cp="' + esc(main.cp) + '"' : '') + (main.cr ? ' data-cr="' + main.cr + '"' : '') + '>' + esc(main.btn) + icon('arrow', 'sm') + '</a>' : '') +
           also.map(function (x) { return '<a class="also" href="' + x.href + '"' + (x.cp ? ' data-cp="' + esc(x.cp) + '"' : '') + (x.cr ? ' data-cr="' + x.cr + '"' : '') + '>' + (x.n != null ? '<b>' + x.n + '</b> ' + esc(x.t) : esc(x.t)) + '</a>'; }).join('') + '</div>' : '') +
       '</div>';
