@@ -385,6 +385,14 @@
   .evb-tip { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--b-sub, var(--muted)); margin: 0; padding: 8px 20px 0; }
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
+<style>
+  /* Flavia, 4 Dec 2026: the threshold what-if sits under the approval summary, before the DMA is frozen */
+  body.ds-b[data-page="dma"] .ap-left { display: grid; gap: 16px; min-width: 0; align-content: start; }
+  body.ds-b[data-page="dma"] #ap-whatif { display: grid; gap: 14px; }
+  body.ds-b[data-page="dma"] .wi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  body.ds-b[data-page="dma"] #thr-frozen { display: flex; align-items: center; gap: 6px; color: var(--b-sub); }
+  @media (max-width: 640px) { body.ds-b[data-page="dma"] .wi-row { grid-template-columns: minmax(0, 1fr); } }
+</style>
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 </head>
 <body data-page="dma" class="ds-b">
@@ -435,6 +443,7 @@
   var SEC = UI.section('DMA') || {}, PREP = SEC.preparer || '', APPR = SEC.approver || '';
   var ME = UI.me().name;
   var IS_P = UI.can('dma.prepare'), IS_A = UI.can('dma.approve'), IS_AD = UI.can('section.unfreeze');
+  var CAN_REOPEN = IS_AD || IS_A;   /* Flavia, 4 Dec 2026 (agreed list): the approver can also reopen the frozen DMA, in exceptional cases */
   var SELF = !!PREP && PREP === APPR;                 // nobody approves their own work
   function first(n) { return String(n || '').split(' ')[0]; }
   function withRole(code) { return D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === code; }); }).map(function (p) { return p.name; }); }
@@ -696,12 +705,17 @@
     var box = document.getElementById('thr-delta'); if (!box) return;
     var nv = {}, bad = false; THRS().forEach(function (t) { var v = parseFloat(document.getElementById('ch-' + t[0]).value); if (isNaN(v)) bad = true; nv[t[0]] = Math.min(v, t[2]); });
     if (bad) { box.innerHTML = ''; return; }
+    box.innerHTML = thrEffect(nv);
+  }
+  /* Effect of other thresholds on materiality: used by the Change dialog and by the what-if check before approval.
+     Sets pendingDelta (the one-line summary for the log) and returns the effect as HTML. */
+  function thrEffect(nv) {
     var o1 = O(), o2 = Object.assign({}, O(), nv);
     var s1 = DMA.subtopics(o1), s2 = DMA.subtopics(o2), u1 = DMA.unlocked(o1), u2 = DMA.unlocked(o2);
     var subs = s2.filter(function (x, k) { return x.mat !== s1[k].mat; });
     var iros = DMA.applicableIros(o1).filter(function (i) { return DMA.score(i, o1).mat !== DMA.score(i, o2).mat; }).length;
     pendingDelta = subs.length ? subs.map(function (x) { return x.code + (x.mat ? ' becomes material' : ' falls below the threshold'); }).join('; ') + '. Disclosure requirements ' + u1.drs.length + ' → ' + u2.drs.length : 'No change in materiality';
-    box.innerHTML = '<div class="label">Effect</div>' + (subs.length || iros ?
+    return '<div class="label">Effect</div>' + (subs.length || iros ?
       (subs.length ? '<ul class="delta" style="padding-left:18px;display:grid;gap:4px;margin:8px 0">' + subs.map(function (x) { return '<li><strong>' + x.code + ' ' + x.name + '</strong>: ' + (x.mat ? 'becomes material' : 'falls below the threshold') + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="trace"><div class="box"><div class="kv"><span>IROs changing result</span><span>' + iros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u1.drs.length + ' → ' + u2.drs.length + '</span></div><div class="kv"><span>Datapoints</span><span>' + UI.fmt(u1.dps) + ' → ' + UI.fmt(u2.dps) + '</span></div></div></div>'
       : '<p class="muted" style="font-size:13px;margin-top:6px">No IRO changes result.</p>');
@@ -1349,6 +1363,45 @@
     UI.toast('Matrix exported as ' + fmt.toUpperCase() + (approved() ? '.' : ', marked draft until approved.'));
   }
 
+  /* ---------- Flavia, 4 Dec 2026: what-if thresholds, before approval only ---------- */
+  function whatIfHtml(sub) {
+    var use = canEdit() ? '<button class="btn sm" type="button" id="wi-use" disabled>Use these thresholds</button>' : '';
+    var hint = canEdit() ? 'Nothing is saved unless you use them.' : sub ? 'Preview only. To change a threshold, send the DMA back to ' + esc(first(PREP)) + ' with a comment.' : 'Preview only. ' + esc(PREP) + ' sets the thresholds.';
+    return '<section class="card rise" style="--i:1" id="ap-whatif"><div class="card-h"><div class="t"><h2>Try a different threshold before you approve</h2><p>See if materiality changes.</p></div></div>' +
+      '<div class="wi-row">' + THRS().map(function (t) { return '<div class="field"><label for="wi-' + t[0] + '">' + t[1] + ' <small class="muted">/' + t[2] + '</small></label><input class="input" id="wi-' + t[0] + '" data-wi-thr type="number" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '"></div>'; }).join('') + '</div>' +
+      '<div id="wi-delta"><p class="ap-note">Change a value to see the effect. Current: ' + thrText() + '.</p></div>' +
+      '<div class="row between"><span class="ap-note">' + hint + '</span><div class="row"><button class="btn ghost sm" type="button" id="wi-reset">Reset</button>' + use + '</div></div></section>';
+  }
+  function wiValues() {
+    var nv = {}, bad = false;
+    THRS().forEach(function (t) { var el = document.getElementById('wi-' + t[0]), v = el ? parseFloat(el.value) : NaN; if (isNaN(v)) bad = true; nv[t[0]] = Math.max(0, Math.min(v, t[2])); });
+    return bad ? null : nv;
+  }
+  function wiDraw() {
+    var box = document.getElementById('wi-delta'); if (!box) return;
+    var nv = wiValues(), u = document.getElementById('wi-use');
+    var same = !!nv && THRS().every(function (t) { return nv[t[0]] === settings[t[0]]; });
+    if (u) u.disabled = !nv || same;
+    box.innerHTML = !nv ? '<p class="ap-note">Enter all three thresholds.</p>' : same ? '<p class="ap-note">These are the current thresholds (' + thrText() + ').</p>' : thrEffect(nv);
+  }
+
+  /* ---------- Flavia, 4 Dec 2026: "Unlocking and catalogue" moved here from Step 3 (Disclosures and roles), so it is
+     checked before the DMA is approved: which topics are material and which disclosure requirements they unlock. ---------- */
+  function unlockHtml(o, u, ok) {
+    var subs = DMA.subtopics(o), stds = D.STDS || [];
+    var rows = stds.map(function (st) {
+      if (st.always) return '<tr><td><span class="code">' + esc(st.code) + '</span> ' + esc(st.name) + '</td><td class="muted">Mandatory</td><td><span class="badge ok">Always unlocked</span></td><td class="n">' + st.drs.length + '</td></tr>';
+      var mat = subs.filter(function (x) { return x && x.mat && x.topic === st.code; });
+      var n = u.drs.filter(function (c) { return c.indexOf(st.code + '-') === 0; }).length;
+      return '<tr' + (mat.length ? '' : ' class="dim"') + '><td><span class="code">' + esc(st.code) + '</span> ' + esc(st.name) + '</td><td style="font-size:12.5px">' + (mat.length ? esc(mat.map(function (x) { return x.name; }).join('; ')) : '—') + '</td>' +
+        '<td>' + (mat.length ? '<span class="badge ok">Material</span>' : '<span class="badge">Not material</span>') + '</td><td class="n">' + (n || '—') + '</td></tr>';
+    }).join('');
+    return '<section class="card pad-0 rise" style="--i:2" id="ap-unlock"><div class="card-h"><div class="t"><h2>' + (ok ? 'What this DMA unlocked' : 'What this DMA unlocks') + '</h2>' +
+      '<p>' + (ok ? 'Frozen with the DMA. These disclosure requirements are in scope for Step 3.' : 'Check before you approve: each material subtopic unlocks the disclosure requirements of its topic and their datapoints.') + ' Thresholds: ' + thrText(o) + '.</p></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Topic</th><th>Material subtopics</th><th>Result</th><th class="n">Disclosures unlocked</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="ap-note" style="padding:10px 18px 14px;margin:0">Catalogue: ESRS, Article 40a set, version 2028.1 (82 disclosure requirements). ' + u.drs.length + ' unlocked, ' + UI.fmt(u.dps) + ' datapoints. Settings apply to this workspace only.</p></section>';
+  }
+
   /* ---------- Stage 4: Approval: submit, withdraw (proposal), send back, approve and freeze, reopen ---------- */
   function renderApproval() {
     var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), ok = approved(), sub = submitted(), fm = DMA.fileMeta(FY), lk = Store.get('secLock', {}).DMA;
@@ -1359,15 +1412,21 @@
       '<div class="ap-tile sm"><b>' + thrText(o) + '</b><span>Thresholds</span></div>' +
       '<div class="ap-tile sm"><b>' + calLine().replace(' · ', '<br>') + '</b><span>Calibration</span></div>' +
       '<div class="ap-tile sm"><b>DMA ' + version() + '</b><span>' + (source === 'upload' ? fileName(2) : source === 'reuse' ? 'Reused' : 'Draft') + '</span></div></div>';
-    var left = '<section class="card rise' + (ok ? ' frozen-card' : '') + '" id="ap-sum">' + (ok ? '<div class="frz-rib">' + icon('lock') + 'Frozen ' + esc(lk ? lk.at : TODAY) + ' by ' + esc(lk ? lk.by : APPR) + ' · only an administrator can reopen it</div>' : '') +
+    var left = '<section class="card rise' + (ok ? ' frozen-card' : '') + '" id="ap-sum">' + (ok ? '<div class="frz-rib">' + icon('lock') + 'Frozen ' + esc(lk ? lk.at : TODAY) + ' by ' + esc(lk ? lk.by : APPR) + ' · the approver or an administrator can reopen it, in exceptional cases</div>' : '') +
       '<div class="card-h"><div class="t"><div class="label">Approval · reporting year ' + YR + '</div><h2>' + (ok ? 'Approved and frozen' : sub ? 'Awaiting approval by ' + esc(APPR) : 'Ready to submit?') + '</h2></div></div>' + tiles +
       '<div class="row" style="gap:8px"><span class="label" style="margin-right:4px">Disclosures</span>' + drSplit(u) + '</div>' +
       '<p class="ap-note">Approval freezes this version and unlocks the disclosure requirements of every material subtopic for Step 3.</p>' +
-      '<div class="row"><button class="btn sm" type="button" data-stage="3" data-rv="rank">IRO ranking</button><button class="btn sm" type="button" data-stage="3" data-rv="mx">Matrix</button><button class="btn sm" type="button" data-stage="3" data-rv="dr">Subtopics and disclosures</button></div></section>';
+      '<div class="row"><button class="btn sm" type="button" data-stage="3" data-rv="rank">IRO ranking</button><button class="btn sm" type="button" data-stage="3" data-rv="mx">Matrix</button><button class="btn sm" type="button" data-stage="3" data-rv="dr">Subtopics and disclosures</button></div>' +
+      /* Flavia, 4 Dec 2026: no threshold preview once the DMA is frozen, only this note */
+      (ok ? '<p class="ap-note" id="thr-frozen">' + icon('lock', 'sm') + ' The thresholds are frozen with this DMA. It is reopened only in exceptional cases, with a reason.</p>' : '') + '</section>';
+    /* Flavia, 4 Dec 2026: the threshold preview moved here from Step 3 (Disclosures and roles). It is the last check
+       before the DMA is frozen: try other thresholds and see whether materiality changes. Nothing is saved unless the
+       preparer, while the DMA is still a draft, chooses to use them. */
+    left = '<div class="ap-left">' + left + (ok ? '' : whatIfHtml(sub)) + unlockHtml(o, u, ok) + '</div>';
     var act = '';
     if (ok) {
       act = '<div class="ap-state">' + statePill('frozen') + '<span class="stamp frozen"' + (justApproved ? '' : ' style="animation:none"') + '>' + icon('lock') + 'Approved</span></div>' +
-        (IS_AD ? '<div class="ap-btns"><button class="btn" type="button" id="reopen">' + icon('refresh', 'sm') + 'Reopen DMA</button><span class="ap-note">With a reason. Logged; ' + esc(APPR) + ' and ' + esc(PREP) + ' are notified.</span></div>' : '') +
+        (CAN_REOPEN ? '<div class="ap-btns"><button class="btn" type="button" id="reopen">' + icon('refresh', 'sm') + 'Reopen DMA</button><span class="ap-note">With a reason. Logged; ' + esc(APPR) + ' and ' + esc(PREP) + ' are notified.</span></div>' : '') +
         ((IS_P || IS_A) ? '<a class="btn primary" href="scope.html" style="justify-content:center">Next: disclosures' + icon('arrow', 'sm') + '</a>' : '');
     } else if (sub) {
       act = '<div class="ap-state">' + statePill('submitted') + '<span class="who">' + UI.avatar(PREP, 'sm') + UI.avatar(APPR, 'sm') + '</span></div>';
@@ -1515,6 +1574,14 @@
       var from = thrText(); thrDelta(); Object.assign(settings, nv); settings.thrOk = { by: ME, at: TODAY, v: thrNow() }; save(); UI.closeLayer();
       UI.log('Materiality', 'Changed the thresholds from ' + from + ' to ' + thrText(), pendingDelta); mxAnim = true; render(); UI.toast('Thresholds changed. ' + pendingDelta + '.'); return;
     }
+    /* Flavia, 4 Dec 2026: what-if thresholds before approval */
+    if (tg('#wi-reset')) { THRS().forEach(function (t) { var el = document.getElementById('wi-' + t[0]); if (el) el.value = settings[t[0]]; }); wiDraw(); return; }
+    if (tg('#wi-use')) {
+      if (!canEdit()) return;
+      var wv = wiValues(); if (!wv) return;
+      var wfrom = thrText(); thrEffect(wv); Object.assign(settings, wv); settings.thrOk = { by: ME, at: TODAY, v: thrNow() }; save();
+      UI.log('Materiality', 'Changed the thresholds from ' + wfrom + ' to ' + thrText() + ' (checked before approval)', pendingDelta); mxAnim = true; render(); UI.toast('Thresholds changed. ' + pendingDelta + '.'); return;
+    }
     if (tg('#ai-draft')) { Store.set(K('Ai'), 'draft'); UI.log('Materiality', 'AI drafted the IRO-1 description', 'Awaiting the approver', 'Circolis AI'); redrawAi(); return; }
     if (tg('#ai-discard')) { Store.set(K('Ai'), null); redrawAi(); return; }
     if (tg('#ai-accept')) { Store.set(K('Ai'), 'accepted'); UI.log('Materiality', 'Accepted the AI draft for IRO-1', 'Cites the material IROs'); redrawAi(); UI.toast('Draft accepted for IRO-1.'); return; }
@@ -1640,7 +1707,7 @@
     if (tg('#approve')) {
       var cc = DMA.counts(O()), u = DMA.unlocked(O());
       UI.openModal({ eyebrow: 'Approval · ' + ME, title: 'Approve and freeze DMA ' + version() + '?',
-        body: '<div class="trace"><div class="box"><div class="kv"><span>Material IROs</span><span>' + cc.materialIros + ' of ' + cc.iros + '</span></div><div class="kv"><span>Material subtopics</span><span>' + cc.materialSubtopics + ' of ' + cc.subtopicsWithIros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u.drs.length + ' (' + UI.fmt(u.dps) + ' datapoints)</span></div><div class="kv"><span>Calibration</span><span>' + calLine() + '</span></div></div></div><p class="muted" style="font-size:13px">Nothing in the DMA can change after this. Only an administrator can reopen it.</p>',
+        body: '<div class="trace"><div class="box"><div class="kv"><span>Material IROs</span><span>' + cc.materialIros + ' of ' + cc.iros + '</span></div><div class="kv"><span>Material subtopics</span><span>' + cc.materialSubtopics + ' of ' + cc.subtopicsWithIros + '</span></div><div class="kv"><span>Disclosure requirements</span><span>' + u.drs.length + ' (' + UI.fmt(u.dps) + ' datapoints)</span></div><div class="kv"><span>Calibration</span><span>' + calLine() + '</span></div></div></div><p class="muted" style="font-size:13px">Nothing in the DMA can change after this. The approver or an administrator can reopen it in exceptional cases, with a reason.</p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="confirm-approve">' + icon('lock', 'sm') + 'Approve and freeze</button>' });
       return;
     }
@@ -1655,7 +1722,7 @@
       UI.toast('Approved and frozen. ' + PREP + ' is notified.');
       return;
     }
-    if (tg('#reopen')) { if (!IS_AD) return; askText({ kind: 'reopen', eyebrow: 'Administrator · DMA ' + version(), title: 'Reopen the frozen DMA?', sub: 'The reason is logged. ' + APPR + ' must approve it again; ' + PREP + ' can then withdraw it to make changes.', label: 'Reason', placeholder: 'e.g. Acquisition of Atlas Re changes the scope.', ok: 'Reopen' }); return; }
+    if (tg('#reopen')) { if (!CAN_REOPEN) return; askText({ kind: 'reopen', eyebrow: (IS_AD ? 'Administrator' : 'Approver') + ' · DMA ' + version(), title: 'Reopen the frozen DMA?', sub: 'The reason is logged. ' + APPR + ' must approve it again; ' + PREP + ' can then withdraw it to make changes.', label: 'Reason', placeholder: 'e.g. Acquisition of Atlas Re changes the scope.', ok: 'Reopen' }); return; }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMenu();
@@ -1666,6 +1733,7 @@
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.hasAttribute && t.hasAttribute('data-ch-thr')) thrDelta();
+    if (t.hasAttribute && t.hasAttribute('data-wi-thr')) wiDraw();   // Flavia, 4 Dec 2026: what-if before approval
     var k = t.getAttribute && t.getAttribute('data-thr-r');
     if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value)); var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k] + '<small> /' + thrMax(k) + '</small>'; var dw = document.querySelector('[data-thr-dw="' + k + '"]'); if (dw) dw.innerHTML = thrDots(k); save(); }
     var w = t.getAttribute && t.getAttribute('data-app-why');

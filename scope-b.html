@@ -295,7 +295,40 @@
   /* Notes under tables (shown with Details on) line up with the table padding */
   body.ds-b[data-page="scope"] .card.pad-0 > p.detail { padding: 12px 22px 16px !important; color: var(--b-faint); }
 
+  /* Flavia, 4 Dec 2026: View only badge in the page head for anyone who may not assign */
+  body.ds-b[data-page="scope"] .vo-badge { display: inline-flex; align-items: center; gap: 5px; font: 500 11.5px/20px var(--font); color: var(--b-sub); padding: 0 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--b-bd-2); cursor: help; }
+  body.ds-b[data-page="scope"] .vo-badge[hidden] { display: none; }
+  body.ds-b[data-page="scope"] .vo-badge .ic { width: 13px; height: 13px; }
+  /* Flavia, 4 Dec 2026: one table of every material disclosure requirement, preparer and final approver per row */
+  body.ds-b[data-page="scope"] .dr-tbl { table-layout: fixed; }
+  body.ds-b[data-page="scope"] .dr-tbl th:nth-child(2), body.ds-b[data-page="scope"] .dr-tbl th:nth-child(3) { width: 190px; }
+  body.ds-b[data-page="scope"] .dr-tbl th:nth-child(4) { width: 120px; }
+  body.ds-b[data-page="scope"] .dr-tbl th:nth-child(5) { width: 56px; }
+  body.ds-b[data-page="scope"] .dr-tbl td { vertical-align: middle; }
+  body.ds-b[data-page="scope"] .dr-row td:first-child { padding-left: 44px; }
+  body.ds-b[data-page="scope"] .dr-row .dr-n { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .dr-row.mine td:first-child { box-shadow: inset 3px 0 0 var(--b-green); }
+  body.ds-b[data-page="scope"] .dr-grp td { background: var(--b-head); border-top: 1px solid var(--b-bd); }
+  body.ds-b[data-page="scope"] .dr-grp.on td { box-shadow: inset 3px 0 0 var(--b-ink); }
+  body.ds-b[data-page="scope"] .grp-in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+  body.ds-b[data-page="scope"] .grp-in strong { color: var(--b-ink); font-weight: 600; }
+  body.ds-b[data-page="scope"] .grp-m { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .grp-set { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  body.ds-b[data-page="scope"] .gl { font-size: 11.5px; color: var(--b-faint); }
+  body.ds-b[data-page="scope"] .grp-p { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; color: var(--b-text); background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 8px; padding: 3px 8px; max-width: 220px; }
+  body.ds-b[data-page="scope"] button.grp-p { cursor: pointer; }
+  body.ds-b[data-page="scope"] button.grp-p:hover { border-color: var(--b-bd-2); }
+  body.ds-b[data-page="scope"] .grp-p .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.ds-b[data-page="scope"] .grp-p .avatar.sm { width: 20px; height: 20px; font-size: 9px; flex: none; }
+  body.ds-b[data-page="scope"] .grp-p.inh .avatar, body.ds-b[data-page="scope"] .grp-p.inh .n { opacity: .6; }
+  body.ds-b[data-page="scope"] .grp-p.empty { color: var(--b-amber); border-style: dashed; }
+  body.ds-b[data-page="scope"] .grp-p .chev { color: var(--b-faint); font-size: 10px; }
+  body.ds-b[data-page="scope"] .dr-foot { padding: 12px 22px 16px; font-size: 12.5px; color: var(--b-faint); border-top: 1px solid var(--b-line); }
+  body.ds-b[data-page="scope"] .thr-frozen { font-size: 13px; color: var(--b-sub); margin: 0; }
+
   @media (max-width: 760px) {
+    body.ds-b[data-page="scope"] .dr-tbl { table-layout: auto; min-width: 640px; }
+    body.ds-b[data-page="scope"] .dr-row td:first-child { padding-left: 22px; }
     body.ds-b[data-page="scope"] .main .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 22px; }
     body.ds-b[data-page="scope"] .main .tabs::-webkit-scrollbar { display: none; }
     body.ds-b[data-page="scope"] .main .tabs button { white-space: nowrap; flex: none; }
@@ -314,9 +347,9 @@
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Step 3 of 5 · <span id="sc-status" class="badge">Draft</span></div>
+          <div class="eyebrow">Step 3 of 5 · <span id="sc-status" class="badge">Draft</span><span id="sc-ro" class="vo-badge" hidden></span></div>
           <h1>Disclosures and roles</h1>
-          <p class="sub">A preparer and an approver for each topic. They apply to every disclosure requirement in it; single requirements change only as exceptions. Contributors are invited later, during data collection.</p>
+          <p class="sub">The company administrator gives every material disclosure requirement a preparer and a final approver. Contributors are invited later, during data collection.</p>
           <div data-reqs="FR-004,TR-004,FR-003,TR-001,FR-046,TR-010"></div>
         </div>
         <div class="row"><a class="btn" href="regulations.html#t-chg" data-icon="history">Catalogue versions</a></div>
@@ -328,14 +361,15 @@
         <div id="thr-note"></div>
         <div class="tabs" role="tablist" data-tabs>
           <button role="tab" aria-controls="t-disc" id="tb-disc" type="button">Preparers and approvers</button>
-          <button role="tab" aria-controls="t-unlock" id="tb-unlock" type="button">Unlocking and catalogue</button>
-          <button role="tab" aria-controls="t-req" id="tb-req" type="button" hidden title="Flavia, 4 Dec 2026: evidence requests live in Data collection">Requests <span class="badge" id="req-count"></span></button>
+          <!-- Flavia, 4 Dec 2026: "Unlocking and catalogue" moved to the DMA, before approval (dma.html, Approval: "What this DMA unlocks").
+               Tab hidden; its code is kept. -->
+          <button role="tab" aria-controls="t-unlock" id="tb-unlock" type="button" hidden style="display:none">Unlocking and catalogue</button>
         </div>
 
-        <!-- Preparers and approvers, per topic -->
+        <!-- Flavia, 4 Dec 2026: preparer and approver per material disclosure requirement, set by the administrator -->
         <section id="t-disc" role="tabpanel" aria-labelledby="tb-disc" class="stack">
           <section class="card sumbar" id="sumbar"></section>
-          <div class="board" id="board"></div>
+          <div id="board"></div>
           <div class="legend" id="legend"></div>
           <div class="bulk" id="bulk" hidden></div>
         </section>
@@ -348,16 +382,10 @@
             <p class="detail muted" style="font-size:12px;padding:10px 18px">Mapping in the catalogue: a material subtopic unlocks its topic’s disclosure requirements and their datapoints. A requirement can also be mapped to one subtopic only. Nothing is hard-coded: the rules read the DMA scores and thresholds.</p>
           </section>
 
+          <!-- Flavia, 4 Dec 2026: the threshold preview moved to the DMA, before approval. After approval the thresholds are frozen. -->
           <section class="card" id="thr-card">
-            <div class="card-h"><div class="t"><h2>Preview a threshold change</h2><p>See which disclosures lock or unlock before the change applies. Applied changes are logged.</p></div></div>
-            <div class="thr-row">
-              <div class="field"><label for="thr-pos">Positive impact <small class="muted">/50</small></label><input class="input" id="thr-pos" type="number" min="0" max="50" step="1" value="40"></div>
-              <div class="field"><label for="thr-neg">Negative impact <small class="muted">/75</small></label><input class="input" id="thr-neg" type="number" min="0" max="75" step="1" value="55"></div>
-              <div class="field"><label for="thr-ro">Risk or opportunity <small class="muted">/25</small></label><input class="input" id="thr-ro" type="number" min="0" max="25" step="1" value="17"></div>
-              <button class="btn" type="button" id="thr-preview" data-icon="eye">Preview</button>
-            </div>
-            <div id="thr-delta"></div>
-            <p class="detail muted" style="font-size:12px">If data has already been collected for a disclosure that locks, the change is handled as a restatement.</p>
+            <div class="card-h"><div class="t"><h2>Thresholds</h2></div></div>
+            <p class="thr-frozen">Thresholds are tried out in the DMA before it is approved, and are frozen with it. The DMA is reopened only in exceptional cases, with a reason. <a class="lnk" href="dma.html#approval">Open the DMA</a></p>
           </section>
 
           <section class="card pad-0">
@@ -368,15 +396,7 @@
           </section>
         </section>
 
-        <!-- Evidence and commentary requests -->
-        <section id="t-req" role="tabpanel" aria-labelledby="tb-req" class="stack" hidden>
-          <section class="card pad-0">
-            <div class="card-h"><div class="t"><h2>Requests for evidence or commentary</h2><p>Sent by approvers and the assurance provider to a named person. Tracked until the answer and evidence are linked.</p></div>
-              <button class="btn primary sm" type="button" id="req-new" data-icon="plus">New request</button></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Request</th><th>Disclosure</th><th>From</th><th>To</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="req-body"></tbody></table></div>
-            <p class="detail muted" style="font-size:12px;padding:10px 18px">An open request escalates to the approver of the disclosure requirement the day after it is due. Notifications go by email and in the app.</p>
-          </section>
-        </section>
+        <!-- Flavia, 4 Dec 2026: the Requests tab is gone. Requests for evidence or commentary are to-dos in Data collection. -->
       </div>
 
       <nav id="page-foot" aria-label="Previous and next step"></nav>
@@ -396,6 +416,7 @@
   var THR_KEY = NEW ? 'ny:scopeThr' : 'scopeThr';
   var ME = UI.me().name;
   var EDIT = UI.can('assign');   // DMA preparer (Head of Sustainability) and the platform administrator
+  /* Flavia, 4 Dec 2026: anyone who may not assign (preparers, approvers, reviewers) sees this step View only */
 
   /* Store keys read by collect.html, datapoint.html and collection-model.js:
      stdOwners {topic: preparer}, drOwners {DR: preparer, exceptions}, drApprovers {DR: approver, materialised per DR},
@@ -601,10 +622,13 @@
     renderSummary(c, rd, approved, sent);
     renderBoard(c);
     renderBulk();
-    document.getElementById('legend').innerHTML = UI.avatar(secAppr('E'), 'sm') + '<span>Faded: the section approver from Step 1, used until you pick someone else.</span><span class="prop-tag" title="Our proposal, not in Functional Flow v1.8">Proposal</span>' +
+    /* Flavia, 4 Dec 2026: View only badge in the page head for anyone who may not assign */
+    var ro = document.getElementById('sc-ro');
+    ro.hidden = EDIT;
+    if (!EDIT) { ro.innerHTML = icon('eye', 'sm') + 'View only'; ro.title = 'Only the company administrator assigns a preparer and a final approver to each disclosure requirement. You can see who does what.'; }
+    document.getElementById('legend').innerHTML = '<span>Faded name: follows the topic (the approver defaults to the section approver from Step 1). Name with a dot: set for that requirement only.</span>' +
       (EDIT ? '<span>· Tick topics to assign several at once.</span>' : '');
     renderUnlock(c);
-    renderReqs();
     painted = true;
   }
 
@@ -625,7 +649,7 @@
     document.getElementById('sumbar').innerHTML =
       '<div class="ring' + (rd.bad.length ? ' gap' : '') + '" role="img" aria-label="' + rd.ok + ' of ' + rd.total + ' ready"><svg viewBox="0 0 54 54"><circle class="bg" cx="27" cy="27" r="22"/><circle class="fg" id="ring-fg" cx="27" cy="27" r="22" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - from / 100)).toFixed(1) + '"/></svg><b>' + pct + '%</b></div>' +
       '<div class="sum-t grow"><strong>' + rd.ok + ' of ' + plural(rd.total, 'disclosure requirement') + ' ready</strong><span>' + line + '</span></div>' +
-      (!EDIT ? '<span class="ro-note">' + icon('eye', 'sm') + 'Read only · your topics are highlighted</span>' : '') +
+      (!EDIT ? '<span class="ro-note">' + icon('eye', 'sm') + 'View only · the company administrator assigns preparers and approvers</span>' : '') +
       '<div class="row">' + actions + '</div>';
     var fg = document.getElementById('ring-fg');
     requestAnimationFrame(function () { requestAnimationFrame(function () { fg.setAttribute('stroke-dashoffset', (C * (1 - pct / 100)).toFixed(1)); }); });
@@ -640,42 +664,42 @@
       (inh ? ' title="Section approver, set in Step 1"' : '') + '><span class="sl-t"><span class="lbl">' + label + (inh ? ' <i>· from Step 1</i>' : '') + '</span><span class="sl-n">' + nm + '</span></span>' + (can ? '<span class="chev">▾</span>' : '') + '</' + tag + '>';
   }
 
-  function card(x, i) {
-    var s = x.s, codes = topicDrs(s), fz = frozen(s.code), can = EDIT && !fz;
-    var ex = codes.filter(function (k) { return exP(k) || exA(k); }).length;
-    var gaps = codes.filter(function (k) { return !isRelief(k) && drIssue(k); }).length;
-    var rel = codes.filter(isRelief).length;
-    var p = topicPrep(s), a = topicAppr(s), inh = apprInherited(s);
-    var mine = codes.some(function (k) { return drPrep(k) === ME || drAppr(k) === ME; });
-    var why = s.always ? 'Mandatory, always reported' : 'Material in the DMA';
-    var whyT = '';   /* Flavia, Figma 3 Dec: no score per topic; materiality is decided per IRO */
-    return '<article class="tcard' + (mine ? ' mine' : '') + (sel[s.code] ? ' on' : '') + (!painted ? ' rise' : '') + (flashStd[s.code] ? ' flash' : '') + '" data-std="' + s.code + '" style="--i:' + i + '">' +
-      '<header>' + (can ? '<label class="tsel" title="Select for bulk assignment"><input type="checkbox" data-sel="' + s.code + '"' + (sel[s.code] ? ' checked' : '') + '><span class="sr">Select ' + s.code + '</span></label>' : '') +
-        '<span class="code">' + s.code + '</span><strong class="tname" title="' + esc(s.name) + '">' + s.name + '</strong><span class="tn" title="Disclosure requirements in scope">' + codes.length + ' DRs</span></header>' +
-      '<div class="why"' + whyT + '>' + icon(s.always ? 'lock' : 'target', 'sm') + why + (rel ? ' · ' + rel + ' under relief' : '') + '</div>' +
-      '<div class="slots">' + slot('P', p, false, can, 'data-std="' + s.code + '"', p && p === a) + slot('Ap', a, inh, can, 'data-std="' + s.code + '"', p && p === a) + '</div>' +
-      '<footer><button class="ex-btn' + (ex ? ' has' : '') + '" type="button" data-topic="' + s.code + '" title="Set a preparer and approver for a single disclosure requirement">Roles per disclosure' + (ex ? ' <b>' + ex + ' changed</b>' : '') + '</button>' +
-        (gaps ? '<span class="tstate gap">' + icon('alert', 'sm') + gaps + ' to fix</span>' : '<span class="tstate ok">' + icon('check', 'sm') + 'Ready</span>') +
-      '</footer></article>';
+  /* Flavia, 4 Dec 2026: Step 3 is where the company administrator gives each material disclosure requirement a
+     preparer and a final approver. One overview of every material requirement, grouped by topic. A topic row sets
+     the whole topic at once; a requirement row changes that requirement only. Everyone else sees it View only. */
+  function drStatus(k) {
+    if (isRelief(k)) return '<span class="badge" title="' + esc(reliefText(cfg(k).relief)) + '">Under relief</span>';
+    var is = drIssue(k);
+    return is === 'preparer' ? '<span class="badge warn">No preparer</span>' : is === 'approver' ? '<span class="badge warn">No approver</span>' : is === 'same' ? '<span class="badge bad">Same person</span>' : '<span class="badge ok">Ready</span>';
   }
-
+  function grpPerson(kind, s, can) {
+    var name = kind === 'P' ? topicPrep(s) : topicAppr(s), inh = kind === 'Ap' && apprInherited(s);
+    var inner = (name ? UI.avatar(name, 'sm') + '<span class="n">' + esc(name) + '</span>' : '<span class="n">' + (can ? 'Pick' : 'Not assigned') + '</span>') + (can ? '<span class="chev">▾</span>' : '');
+    var lbl = '<span class="gl">' + (kind === 'P' ? 'Preparer' : 'Approver') + '</span>';
+    return can ? '<button type="button" class="grp-p' + (inh ? ' inh' : '') + (name ? '' : ' empty') + '" data-slot="' + kind + '" data-std="' + s.code + '" title="' + (kind === 'P' ? 'Preparer' : 'Approver') + ' of every requirement in ' + s.code + (inh ? ' (section approver from Step 1)' : '') + '">' + lbl + inner + '</button>'
+      : '<span class="grp-p' + (inh ? ' inh' : '') + '">' + lbl + inner + '</span>';
+  }
   function renderBoard(c) {
-    var lock = Store.get('secLock', {}), i = 0;
-    var anyMine = false;
-    document.getElementById('board').innerHTML = PILLARS.map(function (p) {
-      var sec = UI.section(p.k) || {}, on = c.on.filter(function (x) { return p.test(x.s.code); }), off = c.off.filter(function (x) { return p.test(x.s.code); });
-      var drs = 0, dps = 0;
-      on.forEach(function (x) { x.s.drs.forEach(function (d) { if (cfg(d[0]).scope) { drs++; dps += d[2]; } }); });
-      var cards = on.map(function (x) { var h = card(x, i++); if (/tcard[^"]*mine/.test(h)) anyMine = true; return h; }).join('');
-      return '<div class="col" style="' + toneVars(p.k) + '">' +
-        '<div class="col-h"><div class="t"><strong>' + p.name + '</strong><span>' + plural(drs, 'requirement') + ' · ' + UI.fmt(dps) + ' datapoints</span></div>' +
-          (lock[p.k] ? '<span class="col-lock" title="Frozen by the section approver. Only the administrator can reopen it.">' + icon('lock', 'sm') + 'Frozen</span>' : '') +
-          '<span class="col-ap" title="Section approver (Step 1): ' + esc(sec.approver || '') + '. Freezes ' + esc(p.name) + '.">' + UI.avatar(sec.approver, 'sm') + '</span></div>' +
-        (cards || '<div class="col-empty">Nothing material.</div>') +
-        (off.length ? '<button class="col-off" type="button" data-tab-go="tb-unlock">Not material: ' + off.map(function (x) { return x.s.code; }).join(', ') + '</button>' : '') +
-        '</div>';
-    }).join('');
-    document.getElementById('board').classList.toggle('ro', !EDIT && anyMine);
+    var rows = '', total = 0, mineN = 0;
+    c.on.forEach(function (x) {
+      var s = x.s, codes = topicDrs(s), fz = frozen(s.code), can = EDIT && !fz;
+      if (!codes.length) return;
+      total += codes.length;
+      rows += '<tr class="dr-grp' + (sel[s.code] ? ' on' : '') + (flashStd[s.code] ? ' flash' : '') + '" data-std="' + s.code + '"><td colspan="5"><div class="grp-in">' +
+        (can ? '<label class="tsel" title="Select for bulk assignment"><input type="checkbox" data-sel="' + s.code + '"' + (sel[s.code] ? ' checked' : '') + '><span class="sr">Select ' + s.code + '</span></label>' : '') +
+        '<span class="code">' + s.code + '</span><strong>' + esc(s.name) + '</strong><span class="grp-m">' + plural(codes.length, 'requirement') + ' · ' + (s.always ? 'mandatory' : 'material in the DMA') + (fz ? ' · ' + icon('lock', 'sm') + 'frozen' : '') + '</span>' +
+        '<span class="grp-set">' + (can ? '<span class="gl">Whole topic</span>' : '') + grpPerson('P', s, can) + grpPerson('Ap', s, can) + '</span></div></td></tr>';
+      codes.forEach(function (k) {
+        var d = drOf(k), mine = drPrep(k) === ME || drAppr(k) === ME; if (mine) mineN++;
+        rows += '<tr class="dr-row' + (mine ? ' mine' : '') + '" data-row="' + k + '"><td><span class="code">' + k + '</span> <span class="dr-n">' + esc(d[1]) + '</span>' + (mine ? ' <em class="you">you</em>' : '') + '</td>' +
+          '<td>' + ms('P', k, can) + '</td><td>' + ms('Ap', k, can) + '</td><td>' + drStatus(k) + '</td>' +
+          '<td class="n"><button class="btn ghost sm icon-only" type="button" data-dr-set="' + k + '" title="Scope, source, due date and relief" aria-label="Settings of ' + k + '">' + icon('gear', 'sm') + '</button></td></tr>';
+      });
+    });
+    document.getElementById('board').innerHTML = '<section class="card pad-0" id="dr-card"><div class="card-h"><div class="t"><h2>Material disclosure requirements</h2><p>' + plural(total, 'requirement') + ' · a preparer and a final approver for each' + (!EDIT && mineN ? ' · ' + mineN + ' with you' : '') + '</p></div></div>' +
+      '<div class="tbl-wrap"><table class="tbl dr-tbl"><thead><tr><th>Disclosure requirement</th><th>Preparer</th><th>Final approver</th><th>Status</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td colspan="5" class="muted">No material disclosure requirements yet.</td></tr>') + '</tbody></table></div>' +
+      (c.off.length ? '<div class="dr-foot">Not material, so not reported: ' + c.off.map(function (x) { return x.s.code; }).join(', ') + ' · <a class="lnk" href="dma.html#approval">How disclosures unlock</a></div>' : '') + '</section>';
     flashStd = {};
   }
 
@@ -969,45 +993,10 @@
       '<tr><td><strong>ESRS, Article 40a set</strong><span class="sub">10 topics, 82 disclosure requirements</span></td><td>2028.1</td><td class="n">82</td><td><span class="badge ok">Active</span></td><td></td></tr>' +
       (cats ? '<tr><td><strong>UK SRS (S1 and S2)</strong><span class="sub">Loaded into the same structure, no change to the data model.</span></td><td>Test load</td><td class="n">—</td><td><span class="badge info">In test</span></td><td></td></tr>' :
         '<tr class="dim"><td>Another standard, for example UK SRS</td><td>—</td><td class="n">—</td><td><span class="badge">Not loaded</span></td><td class="n">' + (EDIT ? '<button class="btn sm" type="button" id="cat-test">Load in test</button>' : '') + '</td></tr>');
-    document.getElementById('thr-preview').hidden = !EDIT;
   }
 
-  /* ---------- Requests (FR-046, FR-048) ---------- */
-  var TODAY = NEW ? 0 : 20290218;
-  function dnum(s) { var m = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, p = s.split(' '); return +p[2] * 10000 + m[p[1]] * 100 + (+p[0]); }
-  function reqs() { return Store.get('auditReqs', [
-    { id: 'RQ-014', kind: 'Evidence', dr: 'E1-6', what: 'Meter photo or bill for Manchester gas, Q1 2028 (estimated read)', from: 'Sarah Collins (approver)', to: 'Tom Reid', due: '20 Feb 2029', status: 'open' },
-    { id: 'RQ-012', kind: 'Commentary', dr: 'E1-6', what: 'Why business travel is 34% higher than 2027', from: 'Eva Lindqvist (assurance)', to: 'Sarah Collins', due: '22 Feb 2029', status: 'open' },
-    { id: 'RQ-009', kind: 'Evidence', dr: 'G1-3', what: 'Training system export for anti-bribery completion, Iberia', from: 'Daniel Moore (approver)', to: 'Marta López', due: '14 Feb 2029', status: 'open' },
-    { id: 'RQ-007', kind: 'Evidence', dr: 'E1-6', what: 'REGO certificates for London HQ', from: 'Eva Lindqvist (assurance)', to: 'Tom Reid', due: '9 Feb 2029', status: 'closed', answer: 'Certificates attached.', ev: 'RG-2028-55183.pdf' }
-  ]); }
-  function renderReqs() {
-    var list = NEW ? [] : reqs(), openN = list.filter(function (r) { return r.status === 'open'; }).length;
-    document.getElementById('req-count').textContent = openN; document.getElementById('req-count').hidden = !openN;
-    document.getElementById('req-new').hidden = !(EDIT || UI.hasRole('Ap'));
-    document.getElementById('req-body').innerHTML = list.length ? list.map(function (r) {
-      var over = r.status === 'open' && dnum(r.due) < TODAY;
-      var stat = r.status === 'closed' ? '<span class="badge ok">Closed</span><span class="sub">' + icon('link', 'sm') + esc(r.ev) + '</span>' : over ? '<span class="badge bad">Overdue · escalated</span><span class="sub">To ' + esc(drAppr(r.dr) || '') + ' (approver of ' + r.dr + ')</span>' : '<span class="badge info">Open</span>';
-      return '<tr><td><strong>' + r.id + '</strong> · ' + r.kind + '<span class="sub">' + esc(r.what) + '</span></td><td><span class="code">' + r.dr + '</span></td><td>' + esc(r.from) + '</td><td>' + esc(r.to) + '</td><td class="num">' + r.due + '</td><td>' + stat + '</td><td class="n">' + (r.status === 'open' ? '<button class="btn sm" type="button" data-req-resp="' + r.id + '">Record the answer</button>' : '') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" class="muted">No requests yet for ' + FY + '.</td></tr>';
-  }
-
-  /* ---------- Threshold preview (TR-001) ---------- */
-  var pending = null;
-  function previewThr() {
-    var tv = ['thr-pos', 'thr-neg', 'thr-ro'].map(function (id) { return parseFloat(document.getElementById(id).value); });
-    if (tv.some(isNaN)) { UI.toast('Enter all three thresholds.'); return; }
-    var now = compute(), next = compute(tv);
-    var nowOn = now.on.map(function (x) { return x.s.code; }), nextOn = next.on.map(function (x) { return x.s.code; });
-    var lock = nowOn.filter(function (k) { return nextOn.indexOf(k) < 0; }), unlock = nextOn.filter(function (k) { return nowOn.indexOf(k) < 0; });
-    var nDr = function (codes) { return codes.reduce(function (a, k) { return a + stdByCode(k).drs.length; }, 0); };
-    var nDp = function (codes) { return codes.reduce(function (a, k) { return a + stdByCode(k).drs.reduce(function (b, d) { return b + d[2]; }, 0); }, 0); };
-    pending = { pos: tv[0], neg: tv[1], ro: tv[2], locked: lock, unlocked: unlock };
-    document.getElementById('thr-delta').innerHTML = '<div class="banner' + (lock.length || unlock.length ? ' warn' : '') + '" style="margin-top:12px">' + icon(lock.length || unlock.length ? 'alert' : 'check') + '<div class="grow"><strong>' +
-      (lock.length ? 'Would lock ' + lock.join(' and ') + ': ' + nDr(lock) + ' disclosures, ' + nDp(lock) + ' datapoints' : 'Nothing would lock') + (unlock.length ? '. Would unlock ' + unlock.join(', ') + ': ' + nDr(unlock) + ' disclosures' : '') + '</strong>' +
-      '<p>With thresholds ' + thrStr(tv) + ' you would report ' + next.drs + ' disclosures (now ' + now.drs + '). ESRS 2 stays unlocked.</p></div>' +
-      (lock.length || unlock.length ? '<div class="row"><button class="btn sm" type="button" id="thr-cancel">Cancel</button><button class="btn primary sm" type="button" id="thr-apply">Apply the change</button></div>' : '') + '</div>';
-  }
+  /* Flavia, 4 Dec 2026: the Requests tab and the threshold preview were removed from this step. Requests are
+     to-dos in Data collection; thresholds are tried out in the DMA before it is approved. */
 
   /* ---------- Events ---------- */
   document.addEventListener('click', function (e) {
@@ -1045,51 +1034,8 @@
     if (t.closest('#coll-prev')) { openPreview(); return; }
     if (t.closest('#send')) { openSend(); return; }
     if (t.closest('#send-ok')) { doSend(t.closest('#send-ok')); return; }
-    if (t.closest('#thr-preview')) { previewThr(); return; }
-    if (t.closest('#thr-cancel')) { pending = null; document.getElementById('thr-delta').innerHTML = ''; return; }
-    if (t.closest('#thr-apply') && pending && EDIT) {
-      Store.set(THR_KEY, { pos: pending.pos, neg: pending.neg, ro: pending.ro, locked: pending.locked, at: stamp(), by: D.USER.name });
-      UI.log('Disclosures', 'Changed the materiality thresholds to ' + pending.pos + ' / ' + pending.neg + ' / ' + pending.ro, 'Delta: locked ' + (pending.locked.join(', ') || 'none') + (pending.unlocked.length ? '; unlocked ' + pending.unlocked.join(', ') : ''));
-      UI.toast('Thresholds applied. ' + (pending.locked.length ? pending.locked.join(' and ') + ' locked.' : '')); pending = null; document.getElementById('thr-delta').innerHTML = ''; render(); return;
-    }
     if (t.closest('#thr-restore')) { var was = thrOverride(); Store.set(THR_KEY, null); UI.log('Disclosures', 'Restored the DMA thresholds', 'Unlocked again: ' + ((was && was.locked.join(', ')) || 'none')); UI.toast('DMA thresholds restored.'); render(); return; }
     if (t.closest('#cat-test')) { Store.set('catTest', true); UI.log('Disclosures', 'Loaded UK SRS into the catalogue in test', 'Same structure, no data model change'); UI.toast('UK SRS loaded in test. No change to the data model.'); render(); return; }
-    if (t.closest('#req-new')) {
-      var drs = compute().coll.map(function (x) { return [x.d[0], x.d[0] + ' ' + x.d[1]]; });
-      var ppl = D.PEOPLE.filter(function (p) { return !p.external && !isAdmin(p.name) && p.name !== ME; }).map(function (p) { return p.name; });
-      UI.openModal({ eyebrow: 'Evidence and commentary', title: 'New request', sub: 'The person gets an email and a task in Circolis.',
-        body: '<div class="form-grid"><div class="field"><label for="rq-kind">Type</label>' + sel_('rq-kind', ['Evidence', 'Commentary'], 'Evidence') + '</div><div class="field"><label for="rq-dr">Disclosure requirement</label>' + sel_('rq-dr', drs, 'E1-6') + '</div>' +
-          '<div class="field"><label for="rq-to">Send to</label>' + sel_('rq-to', ppl, drPrep('E1-6')) + '</div><div class="field"><label for="rq-due">Due</label>' + sel_('rq-due', ['25 Feb 2029', '4 Mar 2029'], '25 Feb 2029') + '</div></div>' +
-          '<div class="field"><label for="rq-what">What is needed</label><textarea class="input" id="rq-what" rows="2">Supplier invoice for the Leeds site, Q3 2028</textarea></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rq-ok">Send request</button>' });
-      Array.prototype.forEach.call(document.querySelectorAll('.modal select'), function (el) { el.disabled = false; });
-      return;
-    }
-    if (t.closest('#rq-ok')) {
-      var list = reqs(), g = function (id) { return document.getElementById(id).value; };
-      var r = { id: 'RQ-0' + (15 + list.filter(function (x) { return /^RQ-01[5-9]|^RQ-02/.test(x.id); }).length), kind: g('rq-kind'), dr: g('rq-dr'), what: g('rq-what') || 'Supporting evidence', from: ME + (UI.hasRole('Ap') ? ' (approver)' : ''), to: g('rq-to'), due: g('rq-due'), status: 'open' };
-      list.unshift(r); Store.set('auditReqs', list);
-      UI.notify([r.to], r.kind + ' request ' + r.id + ' for ' + r.dr + ': ' + esc(r.what) + ' (due ' + r.due + ').', 'scope.html#t-req');
-      UI.log('Disclosures', 'Sent request ' + r.id + ' (' + r.kind.toLowerCase() + ') for ' + r.dr + ' to ' + r.to, 'Due ' + r.due);
-      UI.closeLayer(); render(); UI.toast(r.id + ' sent to ' + r.to + ' by email and in the app.'); return;
-    }
-    var rr = t.closest('[data-req-resp]');
-    if (rr) {
-      var id = rr.getAttribute('data-req-resp'), q = reqs().filter(function (x) { return x.id === id; })[0];
-      UI.openModal({ eyebrow: id + ' · ' + q.dr, title: 'Answer from ' + q.to, sub: esc(q.what),
-        body: '<div class="field"><label for="rs-text">Answer</label><textarea class="input" id="rs-text" rows="2">' + (q.kind === 'Commentary' ? 'Client renewals returned to in-person meetings in Q2 and Q3; three long-haul trips account for 22% of the rise.' : 'Attached the source document.') + '</textarea></div>' +
-          '<div class="field"><label>Evidence</label><div class="row"><span class="chip">' + icon('file', 'sm') + '<span id="rs-file">' + (q.dr === 'G1-3' ? 'Compliance_Training_ES.xlsx' : q.kind === 'Commentary' ? 'Travel_variance_note.pdf' : 'Manchester_gas_Q1_bill.pdf') + '</span></span></div></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rs-ok" data-req="' + id + '">Submit and close the request</button>' });
-      return;
-    }
-    var rs = t.closest('#rs-ok');
-    if (rs) {
-      var rid = rs.getAttribute('data-req'), all = reqs(), item = all.filter(function (x) { return x.id === rid; })[0];
-      item.status = 'closed'; item.answer = document.getElementById('rs-text').value; item.ev = document.getElementById('rs-file').textContent; Store.set('auditReqs', all);
-      UI.notify([item.from.replace(/ \(.*\)$/, '')], 'Request ' + rid + ' for ' + item.dr + ' answered and closed.', 'scope.html#t-req');
-      UI.log('Disclosures', 'Request ' + rid + ' answered and closed', 'Answer and ' + item.ev + ' linked to ' + item.dr, item.to);
-      UI.closeLayer(); render(); UI.toast(rid + ' closed. Answer and evidence linked to ' + item.dr + '.'); return;
-    }
   });
   document.addEventListener('change', function (e) {
     var cb = e.target.closest && e.target.closest('[data-sel]');
