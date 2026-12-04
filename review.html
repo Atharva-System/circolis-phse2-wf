@@ -185,7 +185,7 @@
     }
     var f = FLAG[r.id];
     if (r.s === 'accepted') return '<span class="badge ok">Explained</span>';
-    if (r.s === 'asked') return '<span class="badge info">Sent back to ' + r.who + '</span>';
+    if (r.s === 'asked') return '<span class="badge info">Returned to ' + r.who + '</span>';
     return '<span class="badge warn">Unusual value</span><span class="sub">' + f.what + '</span>';
   }
   function dueCell(r) {
@@ -547,7 +547,7 @@
   var MAIL0 = [
     { t: '18 Feb 08:00', to: 'Marta López; cc Tom Reid, Aisha Khan', tpl: 'Overdue reminder', trig: 'E1-6 Iberia Q4 fleet fuel, due 12 Feb', st: 'Delivered' },
     { t: '16 Feb 08:00', to: 'Niamh Byrne', tpl: 'Reminder before the due date', trig: 'S1-13 training hours, due 21 Feb', st: 'Delivered' },
-    { t: '14 Feb 15:12', to: 'Niamh Byrne', tpl: 'Revision request', trig: 'Sent back by Aisha Khan', st: 'Delivered' },
+    { t: '14 Feb 15:12', to: 'Niamh Byrne', tpl: 'Revision request', trig: 'Returned by Aisha Khan', st: 'Delivered' },
     { t: '13 Feb 08:00', to: 'Marta López; cc Tom Reid, Aisha Khan', tpl: 'Overdue reminder', trig: 'E1-6 Iberia Q4 fleet fuel, due 12 Feb', st: 'Delivered' },
     { t: '12 Feb 09:30', to: 'Daniel Moore', tpl: 'Ready for your review or approval', trig: 'E1-1 submitted by Sarah Collins', st: 'Failed, retried, delivered' },
     { t: '1 Feb 08:00', to: 'Daniel Moore; cc Sarah Collins', tpl: 'Gap action reminder', trig: 'E1-9 scenario analysis overdue', st: 'Delivered' }
@@ -650,7 +650,7 @@
       var cs2 = Store.get('checkState', {}); cs2[c3.id] = 'asked'; Store.set('checkState', cs2);
       UI.log('Notifications', 'Revision request emailed to ' + c3.owner + ': ' + c3.title, cm + ' (link to ' + CHK[c3.id].dr + ')');
       mail(c3.owner, 'Revision request', CHK[c3.id].dr + ': ' + cm);
-      UI.closeLayer(); render(); UI.toast('Sent back to ' + c3.owner + ' with your comment.'); return;
+      UI.closeLayer(); render(); UI.toast('Returned to ' + c3.owner + ' with your comment.'); return;
     }
     if ((t = e.target.closest('[data-fixed]'))) {
       var c4 = chkById(t.getAttribute('data-fixed'));

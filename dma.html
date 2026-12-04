@@ -1273,7 +1273,7 @@
         addTrail('Sent it back', txt);
         UI.log('Materiality', 'Sent DMA ' + version() + ' back to ' + PREP, txt, ME);
         UI.notify([PREP], ME + ' sent the DMA back: “' + esc(txt) + '”', 'dma.html#results');
-        view = 4; render(); UI.rebuild(); UI.toast('Sent back. ' + PREP + ' is notified.'); return;
+        view = 4; render(); UI.rebuild(); UI.toast('Returned. ' + PREP + ' is notified.'); return;
       }
       if (kind === 'reopen') {
         Store.set(K('Approved'), false); Store.set(K('Reopened'), { by: ME, at: TODAY, reason: txt });

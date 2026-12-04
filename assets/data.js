@@ -273,19 +273,19 @@ window.CIRCOLIS = (function () {
       does: ['Invites users and gives each one or more roles', 'Sets section approvers with the reporting calendar', 'Reopens a frozen section, with a reason; logged'],
       not: ['Approve data, unless also named approver for that scope'] },
     P: { name: 'Preparer', short: 'Preparer', tone: 'sage', icon: 'edit',
-      does: ['Drafts numbers and narrative for their disclosures', 'Invites contributors to specific datapoints and entities', 'Sends contributor work back, or accepts it', 'Submits to the approver; can withdraw until the approver acts'],
+      does: ['Drafts quantitative and qualitative disclosures', 'Invites contributors to specific datapoints and entities', 'Sends contributor work back, or accepts it', 'Submits to the approver; can withdraw until the approver acts'],
       not: ['Approve their own work', 'Freeze a section'] },
     Ap: { name: 'Approver', short: 'Approver', tone: 'amber', icon: 'check',
-      does: ['Approves or sends back, datapoint by datapoint or in bulk', 'As section approver: approves and freezes a whole section', 'Answers assurance queries'],
+      does: ['Approves or returns, datapoint by datapoint or in bulk', 'As section approver: approves and freezes a whole section', 'Answers assurance queries'],
       not: ['Edit data or report content directly', 'Approve anything they entered themselves'] },
     C: { name: 'Contributor', short: 'Contributor', tone: 'sky', icon: 'upload',
       does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer; can withdraw until the preparer acts'],
       not: ['Sign off', 'Export documents', 'See anything not assigned to them'] },
     As: { name: 'External assurance', short: 'Assurance', tone: 'lilac', icon: 'shield',
-      does: ['Reads frozen data, evidence, calculations and the audit trail', 'Raises queries to the approver'],
+      does: ['Views frozen data, evidence, calculations and the audit trail', 'Raises queries to the approver'],
       not: ['Change anything'], note: 'Viewer access, with an end date' },
     R: { name: 'Reviewer', short: 'Reviewer', tone: 'ice', icon: 'eye',
-      does: ['Reads every section at any stage: DMA, data, evidence, report', 'Raises queries to the approver'],
+      does: ['Reviews every section at any stage: DMA, data, evidence, report', 'Raises queries to the approver'],
       not: ['Change, approve or sign off anything'], note: 'Viewer access, for top management' }
   };
 

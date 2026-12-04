@@ -171,8 +171,8 @@
   function frozen() { return CM.lock(pk); }
   /* rolled = a datapoint or disclosure summed over its values; otherwise one value. */
   function badgeFor(key, R, rolled) {
-    var m = rolled ? { approved: ['approved', 'Approved'], submitted: ['submitted', 'All in'], progress: ['draft', 'In progress'], returned: ['returned', 'Sent back'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] }
-      : { approved: ['approved', 'Approved'], reviewed: ['submitted', 'Submitted'], submitted: ['ready', 'With preparer'], draft: ['draft', 'In progress'], progress: ['draft', 'In progress'], returned: ['returned', 'Sent back'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] };
+    var m = rolled ? { approved: ['approved', 'Approved'], submitted: ['submitted', 'All in'], progress: ['draft', 'In progress'], returned: ['returned', 'Returned'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] }
+      : { approved: ['approved', 'Approved'], reviewed: ['submitted', 'Submitted'], submitted: ['ready', 'With preparer'], draft: ['draft', 'In progress'], progress: ['draft', 'In progress'], returned: ['returned', 'Returned'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] };
     var b = m[key] || m.none;
     return '<span class="state k-' + b[0] + '">' + b[1] + '</span>';
   }
@@ -403,9 +403,9 @@
   /* The flow, value by value (FFD v1.8; withdraw and reopen are our proposal). x = {dp, ent}. */
   var FLOWS = {
     accept: { from: ['submitted'], to: 'reviewed', act: 'Accepted and submitted for approval', tell: function (x) { return [CM.approver(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { rev: me, ret: null, retBy: null }; } },
-    sendback: { from: ['submitted'], to: 'returned', note: 'Comment for the contributor', act: 'Sent back to the contributor', tell: function (x) { return [CM.contributor(x.dp, x.ent)]; } },
+    sendback: { from: ['submitted'], to: 'returned', note: 'Comment for the contributor', act: 'Returned to the contributor', tell: function (x) { return [CM.contributor(x.dp, x.ent)]; } },
     approve: { from: ['reviewed'], to: 'approved', act: 'Approved', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: me }; } },
-    'return': { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Comment for the preparer', act: 'Sent back to the preparer', tell: function (x) { return [CM.preparer(x.dp.dr)]; }, patch: function () { return { rev: null }; } },
+    'return': { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Comment for the preparer', act: 'Returned to the preparer', tell: function (x) { return [CM.preparer(x.dp.dr)]; }, patch: function () { return { rev: null }; } },
     withdrawC: { from: ['submitted'], to: 'draft', act: 'Withdrawn by the contributor', tell: function (x) { return [CM.preparer(x.dp.dr)]; } },
     withdrawP: { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === me ? 'draft' : 'submitted'; }, act: 'Withdrawn from the approver', tell: function (x) { return [CM.approver(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { rev: null }; } },
     reopen: { from: ['approved'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Reason for reopening', act: 'Reopened after approval', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: null, rev: null }; } }

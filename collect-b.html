@@ -161,6 +161,13 @@ body.ds-b[data-page="collect"] .deck > .kan-card:first-child { border-left: 0; }
   body.ds-b[data-page="collect"] .tbl-wrap > .tbl { min-width: 720px; }
   body.ds-b[data-page="collect"] .tbl td:first-child { min-width: 200px; }
 }
+body.ds-b[data-page="collect"] .ad-gos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+body.ds-b[data-page="collect"] .ad-go { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; text-align: left; padding: 12px 14px; border: 1px solid var(--line, #d9dde3); border-radius: 8px; background: var(--surface, #fff); color: inherit; font: inherit; cursor: pointer; }
+body.ds-b[data-page="collect"] .ad-go:hover { border-color: var(--ink-strong, #111); }
+body.ds-b[data-page="collect"] .ad-go strong { font-size: 14px; color: var(--ink-strong); }
+body.ds-b[data-page="collect"] .ad-go span { grid-column: 1; font-size: 12.5px; color: var(--b-sub, #666); line-height: 1.4; }
+body.ds-b[data-page="collect"] .ad-go svg { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+body.ds-b[data-page="collect"] .ad-tbl tr.ad-dr td { background: var(--b-wash, rgba(0,0,0,.03)); padding-top: 10px; }
 </style>
 <style id="b-split-collect">
 /* Design B work console (3 Dec 2026): slim section bar, one control row, then list + detail; each pane scrolls on its own. */
@@ -397,8 +404,8 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   function frozen() { return CM.lock(pk); }
   /* rolled = a datapoint or disclosure summed over its values; otherwise one value. */
   function badgeFor(key, R, rolled) {
-    var m = rolled ? { approved: ['approved', 'Approved'], submitted: ['submitted', 'All in'], progress: ['draft', 'In progress'], returned: ['returned', 'Sent back'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] }
-      : { approved: ['approved', 'Approved'], reviewed: ['submitted', 'Submitted'], submitted: ['ready', 'With preparer'], draft: ['draft', 'In progress'], progress: ['draft', 'In progress'], returned: ['returned', 'Sent back'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] };
+    var m = rolled ? { approved: ['approved', 'Approved'], submitted: ['submitted', 'All in'], progress: ['draft', 'In progress'], returned: ['returned', 'Returned'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] }
+      : { approved: ['approved', 'Approved'], reviewed: ['submitted', 'Submitted'], submitted: ['ready', 'With preparer'], draft: ['draft', 'In progress'], progress: ['draft', 'In progress'], returned: ['returned', 'Returned'], none: ['none', 'Not started'], relief: ['none', 'Can wait (relief)'] };
     var b = m[key] || m.none;
     return '<span class="state k-' + b[0] + '">' + b[1] + '</span>';
   }
@@ -450,8 +457,37 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     document.getElementById('roles').innerHTML = rs.length > 1 ? '<span class="muted" style="font-size:12.5px">Working as</span><span class="seg-t" role="group">' + rs.map(function (r) { return '<button type="button" data-role="' + r + '" aria-pressed="' + (r === R) + '">' + ROLE_NAME[r] + '</button>'; }).join('') + '</span>' : rs.length ? UI.roleChip(ROLE_CODE[rs[0]], null) : '';
   }
   /* Administrator: no data actions (FFD v1.8); sees each section's state and reopens a frozen one, with a reason. */
+  /* Flavia, 4 Dec 2026: "I'm signed in as company admin, I should be able to see data points".
+     The administrator sees every datapoint (read-only) and can jump into entry as the person who enters it (demo). */
+  function adminList() {
+    var ds = drsIn(pk), P = CM.pillar(pk), rows = '', nN = 0, nQ = 0;
+    ds.forEach(function (d) {
+      var dps = d.dps.filter(function (dp) { return typeOk(dp); });
+      d.dps.forEach(function (dp) { if (dp.num) nQ++; else nN++; });
+      if (!dps.length) return;
+      var prep = CM.preparer(d.code) || 'Not assigned', pp = UI.person(prep);
+      rows += '<tr class="ad-dr"><td colspan="4"><strong>' + esc(d.code) + '</strong> ' + esc(d.name) + (d.relief ? ' <span class="muted">· can wait (relief)</span>' : '') + '</td><td>' + esc(prep) + '</td><td>' +
+        (pp ? '<button class="btn sm" type="button" data-as="' + pp.id + '" data-go="datapoint.html?dr=' + encodeURIComponent(d.code) + '">Open as ' + esc(prep.split(' ')[0]) + '</button>' : '') + '</td></tr>';
+      dps.forEach(function (dp) {
+        var s = CM.dpState(dp);
+        rows += '<tr><td class="muted num" style="font-size:12px">' + esc(dp.id) + '</td><td>' + esc(dp.label) + '</td><td><span class="tag">' + typeLabel(dp) + (dp.unit ? ' · ' + esc(dp.unit) : '') + '</span></td><td>' + badgeFor(s.key, null, true) + '</td><td class="muted" style="font-size:12px">' + dp.ents.length + ' entit' + (dp.ents.length > 1 ? 'ies' : 'y') + '</td><td><a class="btn sm ghost" href="' + href(dp) + '">View</a></td></tr>';
+      });
+    });
+    return '<section class="card"><div class="card-h"><div class="t"><h2>All datapoints · ' + esc(P.long) + '</h2><p>Read-only for the administrator. Narrative and number datapoints are entered differently: open one as its preparer to see the entry form.</p></div>' +
+      '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative ' + nN + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers ' + nQ + '</button></span></div>' +
+      '<div class="tbl-wrap"><table class="tbl ad-tbl"><thead><tr><th>ID</th><th>Datapoint</th><th>Type</th><th>Status</th><th>Preparer · entities</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+  }
+  function adminEntry() {
+    var go = function (id, url, t, d) { return '<button class="ad-go" type="button" data-as="' + id + '" data-go="' + url + '"><strong>' + t + '</strong><span>' + d + '</span>' + icon('arrow', 'sm') + '</button>'; };
+    return '<section class="card ad-entry"><div class="card-h"><div class="t"><h2>See data entry</h2><p>You are the company administrator: you see every datapoint, but data is entered by preparers and contributors. Open the entry form as one of them (demo).</p></div></div><div class="ad-gos">' +
+      go('marta', 'datapoint.html?dr=E1-5', 'Enter a number', 'E1-5 Energy consumption, as Marta López, contributor for Spain: value, unit, actual or estimate, evidence') +
+      go('priya', 'datapoint.html?dr=S1-1&dp=S1-1_02', 'Write a narrative', 'S1-1 Own workforce policies, as Priya Shah, preparer: text answer, minimum length, evidence') +
+      go('tom', '', 'Work through a list', 'Data collection as Tom Reid, preparer for E1 and contributor for the UK') +
+      go('sarah', '', 'Review and approve', 'Data collection as Sarah Collins, approver for Environment') +
+      '</div></section>';
+  }
   function adminView(sec) {
-    sec.innerHTML = '<section class="card"><div class="card-h"><div class="t"><h2>Sections</h2><p>As administrator you do not enter or approve data. You can reopen a frozen section, with a reason; it is logged.</p></div></div><div class="deck">' +
+    sec.innerHTML = adminEntry() + adminList() + '<section class="card"><div class="card-h"><div class="t"><h2>Sections</h2><p>As administrator you do not enter or approve data. You can reopen a frozen section, with a reason; it is logged.</p></div></div><div class="deck">' +
       CM.PILLARS.map(function (p, i) {
         var s = sectionStats(p.key), lk = CM.lock(p.key), ap = CM.secApprover(p.key);
         return '<div class="kan-card rise' + (lk ? ' frozen-card' : '') + '" style="--i:' + i + '"><div class="row between"><strong>' + esc(p.long) + '</strong>' + (lk ? '<span class="state k-frozen">Frozen</span>' : '<span class="state k-draft">Open</span>') + '</div>' +
@@ -802,9 +838,9 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   /* The flow, value by value (FFD v1.8; withdraw and reopen are our proposal). x = {dp, ent}. */
   var FLOWS = {
     accept: { from: ['submitted'], to: 'reviewed', act: 'Accepted and submitted for approval', tell: function (x) { return [CM.approver(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { rev: me, ret: null, retBy: null }; } },
-    sendback: { from: ['submitted'], to: 'returned', note: 'Comment for the contributor', act: 'Sent back to the contributor', tell: function (x) { return [CM.contributor(x.dp, x.ent)]; } },
+    sendback: { from: ['submitted'], to: 'returned', note: 'Comment for the contributor', act: 'Returned to the contributor', tell: function (x) { return [CM.contributor(x.dp, x.ent)]; } },
     approve: { from: ['reviewed'], to: 'approved', act: 'Approved', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: me }; } },
-    'return': { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Comment for the preparer', act: 'Sent back to the preparer', tell: function (x) { return [CM.preparer(x.dp.dr)]; }, patch: function () { return { rev: null }; } },
+    'return': { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Comment for the preparer', act: 'Returned to the preparer', tell: function (x) { return [CM.preparer(x.dp.dr)]; }, patch: function () { return { rev: null }; } },
     withdrawC: { from: ['submitted'], to: 'draft', act: 'Withdrawn by the contributor', tell: function (x) { return [CM.preparer(x.dp.dr)]; } },
     withdrawP: { from: ['reviewed'], to: function (x) { return CM.contributor(x.dp, x.ent) === me ? 'draft' : 'submitted'; }, act: 'Withdrawn from the approver', tell: function (x) { return [CM.approver(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { rev: null }; } },
     reopen: { from: ['approved'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Reason for reopening', act: 'Reopened after approval', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: null, rev: null }; } }
@@ -870,6 +906,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     if ((t = e.target.closest('[data-pillar]'))) { pk = t.getAttribute('data-pillar'); Store.set('collectPillar', pk); renderAll(); return; }
     if ((t = e.target.closest('[data-role]'))) { roleSel[me] = t.getAttribute('data-role'); Store.set('collectRole', roleSel); renderAll(); return; }
     if ((t = e.target.closest('[data-mode]'))) { modeSel[role()] = t.getAttribute('data-mode'); Store.set('collectMode', modeSel); renderAll(); return; }
+    if ((t = e.target.closest('[data-as]'))) { var who = UI.person(t.getAttribute('data-as')); Store.set('me', t.getAttribute('data-as')); UI.toast('You are now ' + (who ? who.name : '') + '.'); var g = t.getAttribute('data-go'); setTimeout(function () { if (g) location.href = g; else location.reload(); }, 300); return; }
     if ((t = e.target.closest('[data-type]'))) { flt.type = t.getAttribute('data-type'); renderAll(); return; }
     if ((t = e.target.closest('[data-open-dr]'))) { openDr(t.getAttribute('data-open-dr')); return; }
     if ((t = e.target.closest('[data-open-person]'))) { openPerson(t.getAttribute('data-open-person')); return; }

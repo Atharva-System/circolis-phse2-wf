@@ -750,7 +750,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     if ((a === 'sendback' || a === 'reopen' || a === 'unfreeze' || a === 'query') && !txt) { if (ta) { ta.classList.remove('shake'); void ta.offsetWidth; ta.classList.add('shake'); ta.focus(); } UI.toast('Add a short note first.'); return; }
     UI.closeLayer();
     if (a === 'approve') { if (!RF.mayDecide(key)) return; RF.approve(key); stampKey = key; moved(key, RF.chapter(key).name + ' approved.' + (RF.allApproved() ? ' ' + RF.finalApprover() + ' can freeze the report.' : '')); return; }
-    if (a === 'sendback') { if (!RF.mayDecide(key)) return; RF.sendBack(key, txt); moved(key, 'Sent back to ' + RF.preparer() + '.'); return; }
+    if (a === 'sendback') { if (!RF.mayDecide(key)) return; RF.sendBack(key, txt); moved(key, 'Returned to ' + RF.preparer() + '.'); return; }
     if (a === 'reopen') { RF.reopenChapter(key, txt); moved(key, RF.chapter(key).name + ' reopened.'); return; }
     if (a === 'freeze') { if (!RF.mayFreeze()) return; RF.freeze(); stampFreeze = true; moved(null, 'Report frozen. ' + RF.preparer() + ' can export.'); UI.rebuild(); return; }
     if (a === 'unfreeze') { if (!RF.mayUnfreeze()) return; RF.unfreeze(txt); moved(null, 'Report reopened. ' + RF.finalApprover() + ' must freeze it again.'); return; }

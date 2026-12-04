@@ -460,10 +460,10 @@
   /* ---------- Kinds of action: pill label and tone ---------- */
   var KIND = {
     request: ['Requested', 'plain'], invite: ['Invited', 'plain'], value: ['Entered', 'draft'], evidence: ['Evidence', 'draft'], ai: ['AI suggestion', 'ai'],
-    comment: ['Comment', 'plain'], send: ['Sent to preparer', 'ready'], sendback: ['Sent back', 'returned'], submit: ['Submitted', 'submitted'],
-    withdraw: ['Withdrawn', 'none'], 'return': ['Sent back', 'returned'], reopen: ['Reopened', 'returned'], approve: ['Approved', 'approved'], freeze: ['Frozen', 'frozen'],
+    comment: ['Comment', 'plain'], send: ['Sent to preparer', 'ready'], sendback: ['Returned', 'returned'], submit: ['Submitted', 'submitted'],
+    withdraw: ['Withdrawn', 'none'], 'return': ['Returned', 'returned'], reopen: ['Reopened', 'returned'], approve: ['Approved', 'approved'], freeze: ['Frozen', 'frozen'],
     change: ['Changed', 'returned'], query: ['Query', 'query'], answer: ['Answered', 'answer'], access: ['Viewed', 'plain'], denied: ['Denied', 'returned'],
-    'import': ['Import', 'plain'], export: ['Export', 'plain'], system: ['Platform', 'plain']
+    'import': ['Import', 'plain'], export: ['Export', 'plain'], system: ['Workspace', 'plain']
   };
   function pill(k) { var x = KIND[k] || KIND.system; return '<span class="state k-' + x[1] + '">' + x[0] + '</span>'; }
   var PREF = { approve: 'Ap', 'return': 'Ap', reopen: 'Ap', answer: 'Ap', freeze: 'Ap', submit: 'P', sendback: 'P', invite: 'P', comment: 'P', send: 'C', withdraw: 'C', value: 'C', evidence: 'C', change: 'C', query: 'As' };
@@ -504,7 +504,7 @@
     ['9 Feb 2029 15:10', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the annual ESB Networks statement', { doc: 'ESB_Networks_statement_2028.pdf' }],
     ['10 Feb 2029 09:40', 'Niamh Byrne', 'C', 'value', 'Entered 305.6 MWh', { val: '305.6 MWh' }],
     ['10 Feb 2029 09:41', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['11 Feb 2029 14:25', 'Tom Reid', 'P', 'sendback', 'Sent back to Niamh Byrne', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
+    ['11 Feb 2029 14:25', 'Tom Reid', 'P', 'sendback', 'Returned to Niamh Byrne', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
     ['12 Feb 2029 10:15', 'Niamh Byrne', 'C', 'value', 'Changed the value', { before: '305.6 MWh', after: '401.9 MWh', val: '401.9 MWh' }],
     ['12 Feb 2029 10:16', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
     ['17 Feb 2029 16:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
@@ -557,11 +557,11 @@
     ['20 Jan 2029 16:40', 'Grace Lee', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
     ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the narrative (412 words)', { val: 'Narrative, 412 words' }],
     ['21 Jan 2029 09:10', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
-    ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Sent back to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
+    ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Returned to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
     ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the narrative (468 words)', { val: 'Narrative, 468 words' }],
     ['27 Jan 2029 14:06', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
     ['28 Jan 2029 09:20', 'Priya Shah', 'P', 'submit', 'Submitted for approval to Hannah Price'],
-    ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Sent back to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
+    ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Returned to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
     ['5 Feb 2029 10:15', 'Priya Shah', 'P', 'value', 'Reworking: adding the review date from the board minutes', { doc: 'Board_minutes_Sustainability_Nov2028.pdf' }]
   ]);
   seed('G1-4_01', 'grp', [
@@ -650,7 +650,7 @@
 
   /* ---------- Filters ---------- */
   var F = { topic: '', sub: '', dr: '', dp: '' }, PAGE = 0, PER = 10, ROWS = [], SHOWN = [];
-  var TOPICS = [['', 'All'], ['ESRS 2', 'ESRS 2'], ['E1', 'E1'], ['S1', 'S1'], ['S4', 'S4'], ['G1', 'G1'], ['plat', 'Platform']];
+  var TOPICS = [['', 'All'], ['ESRS 2', 'ESRS 2'], ['E1', 'E1'], ['S1', 'S1'], ['S4', 'S4'], ['G1', 'G1'], ['plat', 'Workspace']];
   function topicOfRow(r) { return r.dr ? CM.stdOf(r.dr) : 'plat'; }
   function match(r) {
     if (F.topic && topicOfRow(r) !== F.topic) return false;
@@ -680,7 +680,7 @@
     var dp = r.dp && CAT.byId[r.dp], std = r.dr ? CM.stdOf(r.dr) : '', w = fmtT(r.t), canQ = CAN_Q && r.dr && CM.dr(r.dr);
     return '<tr class="clickable rowin' + (r.you ? ' you' : '') + '" data-row="' + i + '" tabindex="0" style="--i:' + (i % PER) + ';--tc:var(--' + toneOf(r) + ')">' +
       '<td class="when">' + w.d + '<span class="sub">' + w.h + '</span></td>' +
-      '<td>' + (std ? '<span class="code" title="' + esc(TOPIC[std] || '') + '">' + esc(std) + '</span>' : '<span class="muted">Platform</span>') + '</td>' +
+      '<td>' + (std ? '<span class="code" title="' + esc(TOPIC[std] || '') + '">' + esc(std) + '</span>' : '<span class="muted" title="A workspace event, not tied to a reporting topic">Workspace</span>') + '</td>' +
       '<td class="subt"' + (r.dr ? ' title="' + esc(subOf(r.dr)) + '"' : '') + '>' + (r.dr ? esc(subOf(r.dr)) : '—') + '</td>' +
       '<td>' + (r.dr ? '<span class="code" title="' + esc(drName(r.dr)) + '">' + esc(r.dr) + '</span>' : '—') + '</td>' +
       '<td class="dpc">' + (dp ? '<span class="code">' + dp.id + '</span> <span class="lbl" title="' + esc(dp.label) + '">' + esc(dp.label) + '</span>' + (r.ent ? '<span class="sub">' + esc(entName(r.ent)) + '</span>' : '') : r.dr ? '<span class="muted">Whole disclosure</span>' : '—') + '</td>' +
@@ -696,7 +696,7 @@
      One bar per day, stacked by what happened, in the prototype's status colours: in progress green, completed blue,
      sent back, changed or denied red, everything else grey. It follows the topic and disclosure filters;
      selecting a day shows only that day's entries. Legend with counts and a tooltip, so colour is never the only cue. */
-  var AG = [['prog', 'In progress', 'var(--b-green)'], ['done', 'Completed', 'var(--b-blue)'], ['back', 'Sent back, changed or denied', 'var(--b-red)'], ['other', 'Views, queries and other', 'var(--b-faint)']];
+  var AG = [['prog', 'In progress', 'var(--b-green)'], ['done', 'Completed', 'var(--b-blue)'], ['back', 'Returned, changed or denied', 'var(--b-red)'], ['other', 'Views, queries and other', 'var(--b-faint)']];
   var MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ACT_DAYS = 47, ACT_H = 76;
   function agOf(k) { var c = (KIND[k] || KIND.system)[1]; return /^(draft|ready|submitted)$/.test(c) ? 'prog' : /^(approved|frozen)$/.test(c) ? 'done' : c === 'returned' ? 'back' : 'other'; }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -722,7 +722,7 @@
     }).join('');
     var ticks = cols.map(function (c, i) { var show = i === 0 || i === cols.length - 1 || (c.d.getDay() === 1 && i > 3 && i < cols.length - 4); return '<span>' + (show ? dayLabel(c.d) : '') + '</span>'; }).join('');
     var sel = F.day && cols[idx[F.day]];
-    el.innerHTML = '<div class="act-h"><div><h2>Activity</h2><p>' + (sel ? '<b>' + dayLabel(sel.d) + '</b>: ' + sel.n + (sel.n === 1 ? ' entry' : ' entries') + ' · <button type="button" class="act-clr" data-day="' + sel.k + '">Show every day</button>' : 'Entries per day since ' + dayLabel(cols[0].d) + '. Select a day to see only its entries.') + (older && !sel ? ' ' + older + ' earlier ' + (older === 1 ? 'entry is' : 'entries are') + ' in the table.' : '') + '</p></div>' +
+    el.innerHTML = '<div class="act-h"><div><h2>Activity</h2><p>' + (sel ? '<b>' + dayLabel(sel.d) + '</b>: ' + sel.n + (sel.n === 1 ? ' entry' : ' entries') + ' · <button type="button" class="act-clr" data-day="' + sel.k + '">Show every day</button>' : 'How many entries were recorded each day since ' + dayLabel(cols[0].d) + '. Click a bar to list only that day below.') + (older && !sel ? ' The table below also has ' + older + ' older ' + (older === 1 ? 'entry' : 'entries') + ', from before ' + dayLabel(cols[0].d) + '.' : '') + '</p></div>' +
       '<div class="act-leg">' + AG.map(function (a) { return '<span><i style="background:' + a[2] + '"></i>' + a[1] + ' <b>' + tot[a[0]] + '</b></span>'; }).join('') + '</div></div>' +
       '<div class="act-plot' + (F.day ? ' sel' : '') + '" role="group" aria-label="Entries per day">' + bars + '</div><div class="act-x" aria-hidden="true">' + ticks + '</div><div class="act-tip" hidden></div>';
   }
@@ -743,7 +743,7 @@
     return groups.map(function (g) {
       return '<section class="tlv-g"><h3 class="tlv-d">' + g.d + '<small>' + g.items.length + (g.items.length === 1 ? ' entry' : ' entries') + '</small></h3><ol class="tl">' + g.items.map(function (r, k) {
         var dp = r.dp && CAT.byId[r.dp];
-        var ctx = '<div class="tlv-ctx">' + (r.dr ? '<span class="code">' + esc(dp ? dp.id : r.dr) + '</span>' : '<span class="muted">Platform</span>') + (dp ? '<span>' + esc(short(dp.label, 70)) + '</span>' : r.dr ? '<span>' + esc(drName(r.dr)) + '</span>' : '') + (r.ent ? '<span class="muted">· ' + esc(entName(r.ent)) + '</span>' : '') +
+        var ctx = '<div class="tlv-ctx">' + (r.dr ? '<span class="code">' + esc(dp ? dp.id : r.dr) + '</span>' : '<span class="muted">Workspace</span>') + (dp ? '<span>' + esc(short(dp.label, 70)) + '</span>' : r.dr ? '<span>' + esc(drName(r.dr)) + '</span>' : '') + (r.ent ? '<span class="muted">· ' + esc(entName(r.ent)) + '</span>' : '') +
           (dp ? '<button class="btn sm ghost" type="button" data-tl="' + dp.id + '" data-ent="' + (r.ent || '') + '">' + icon('history', 'sm') + 'Timeline</button>' : '') + '</div>';
         var h = tlItem(r, k, r.dp || '', r.ent || ''), at = h.lastIndexOf('</div></li>');
         return h.slice(0, at) + ctx + h.slice(at);
@@ -842,7 +842,7 @@
   /* ---------- One entry without a datapoint ---------- */
   function openEntry(r) {
     var w = fmtT(r.t), dr = r.dr && CM.dr(r.dr);
-    UI.openDrawer({ eyebrow: 'Audit trail · ' + (r.dr ? esc(CM.stdOf(r.dr) + ' · ' + subOf(r.dr) + ' · ' + r.dr) : 'Platform'), title: esc(r.what), sub: w.d + (w.h ? ' ' + w.h : '') + ' · ' + esc(r.who), wide: true,
+    UI.openDrawer({ eyebrow: 'Audit trail · ' + (r.dr ? esc(CM.stdOf(r.dr) + ' · ' + subOf(r.dr) + ' · ' + r.dr) : 'Workspace'), title: esc(r.what), sub: w.d + (w.h ? ' ' + w.h : '') + ' · ' + esc(r.who), wide: true,
       body: '<div class="box"><div class="kv"><span>When</span><span>' + w.d + ' ' + w.h + '</span></div><div class="kv"><span>Who</span><span>' + esc(r.who) + '</span></div><div class="kv"><span>What</span><span>' + pill(r.k) + '</span></div>' + (r.detail ? '<div class="kv"><span>Detail</span><span>' + esc(r.detail) + '</span></div>' : '') + (r.dr ? '<div class="kv"><span>Disclosure</span><span>' + esc(r.dr + ' ' + drName(r.dr)) + '</span></div>' : '') + '</div>' +
         (r.before ? '<div class="tl-ba" style="font-size:13.5px"><del>' + esc(r.before) + '</del>' + icon('arrow', 'sm') + '<ins>' + esc(r.after) + '</ins></div>' : '') +
         (r.doc ? '<button class="tl-doc" type="button" data-view="' + esc(r.doc) + '">' + DV.chip(r.doc) + '<span>' + esc(r.doc) + '</span>' + icon('eye', 'sm') + '</button>' : '') +
@@ -919,7 +919,7 @@
     } else {
       var toMe = queries().filter(function (q) { return q.st === 'open' && q.to === ME.name; }).length;
       if (toMe) h = '<div class="band amber rise">' + icon('chat') + '<div class="grow"><strong>' + toMe + ' assurance quer' + (toMe === 1 ? 'y waits' : 'ies wait') + ' for your answer</strong></div><button class="btn sm" type="button" data-go-q>Answer</button></div>';
-      else if (UI.hasRole('Ad') && !UI.hasRole('P') && !UI.hasRole('Ap')) h = '<div class="band slate">' + icon('key') + '<div class="grow"><strong>Read-only for administrators</strong><span>You can export the log.</span></div></div>';
+      else if (UI.hasRole('Ad') && !UI.hasRole('P') && !UI.hasRole('Ap')) h = '<div class="band slate">' + icon('key') + '<div class="grow"><strong>You can view and export this log</strong><span>Nobody can edit or delete an entry, administrators included. Each one records who did what, when and why.</span></div></div>';
     }
     b.innerHTML = h; b.hidden = !h;
   }

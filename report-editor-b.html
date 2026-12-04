@@ -531,7 +531,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     return '<div class="card ch-bar' + (flashChap ? ' flash' : '') + '" id="ch-bar"><span class="role-chip tone-' + c.tone + '">' + esc(c.short) + '</span><h2>' + esc(c.name) + '</h2>' + RF.pill(k) +
       '<span class="who-ap">' + UI.avatar(c.approver, 'sm') + esc(c.approver) + ' approves' + (c.conflict ? ' ' + RF.PROP : '') + '</span>' +
       '<span class="acts">' + a.join('') + '</span>' +
-      (r.st === 'returned' && r.note ? '<div class="note"><strong>Sent back:</strong> ' + esc(r.note) + '</div>' : '') +
+      (r.st === 'returned' && r.note ? '<div class="note"><strong>Returned:</strong> ' + esc(r.note) + '</div>' : '') +
       (why ? '<div class="ro">' + icon('lock', 'sm') + esc(why) + '</div>' : '') + '</div>';
   }
   /* Word-like chrome: a menu bar above a ribbon of icon + label buttons (Flavia's Figma, 25 Nov 2026). */
@@ -1065,7 +1065,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       var sb = (document.getElementById('sb-text').value || '').trim(); if (!sb) { UI.toast('Add a comment first.'); return; }
       UI.closeLayer(); if (!RF.mayDecide(chap)) return;
       RF.sendBack(chap, sb); history.unshift({ at: now(), who: ME, what: 'Sent ' + RF.chapter(chap).name + ' back' }); Store.set('stmtHistory', history.slice(0, 60));
-      flashChap = true; rerender(); UI.toast('Sent back to ' + RF.preparer() + '.'); return;
+      flashChap = true; rerender(); UI.toast('Returned to ' + RF.preparer() + '.'); return;
     }
     if ((t = e.target.closest('[data-chap]'))) {
       var nk = t.getAttribute('data-chap'); if (nk === chap) return;

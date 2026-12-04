@@ -264,8 +264,8 @@
   /* ---------- Kinds of action: pill label and tone ---------- */
   var KIND = {
     request: ['Requested', 'plain'], invite: ['Invited', 'plain'], value: ['Entered', 'draft'], evidence: ['Evidence', 'draft'], ai: ['AI read', 'ai'],
-    comment: ['Comment', 'plain'], send: ['Sent to preparer', 'ready'], sendback: ['Sent back', 'returned'], submit: ['Submitted', 'submitted'],
-    withdraw: ['Withdrawn', 'none'], 'return': ['Sent back', 'returned'], reopen: ['Reopened', 'returned'], approve: ['Approved', 'approved'], freeze: ['Frozen', 'frozen'],
+    comment: ['Comment', 'plain'], send: ['Sent to preparer', 'ready'], sendback: ['Returned', 'returned'], submit: ['Submitted', 'submitted'],
+    withdraw: ['Withdrawn', 'none'], 'return': ['Returned', 'returned'], reopen: ['Reopened', 'returned'], approve: ['Approved', 'approved'], freeze: ['Frozen', 'frozen'],
     change: ['Changed', 'returned'], query: ['Query', 'query'], answer: ['Answered', 'answer'], access: ['Viewed', 'plain'], denied: ['Denied', 'returned'],
     'import': ['Import', 'plain'], export: ['Export', 'plain'], system: ['Platform', 'plain']
   };
@@ -307,7 +307,7 @@
     ['9 Feb 2029 15:10', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the annual ESB Networks statement', { doc: 'ESB_Networks_statement_2028.pdf' }],
     ['10 Feb 2029 09:40', 'Niamh Byrne', 'C', 'value', 'Entered 305.6 MWh', { val: '305.6 MWh' }],
     ['10 Feb 2029 09:41', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['11 Feb 2029 14:25', 'Tom Reid', 'P', 'sendback', 'Sent back to Niamh Byrne', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
+    ['11 Feb 2029 14:25', 'Tom Reid', 'P', 'sendback', 'Returned to Niamh Byrne', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
     ['12 Feb 2029 10:15', 'Niamh Byrne', 'C', 'value', 'Changed the value', { before: '305.6 MWh', after: '401.9 MWh', val: '401.9 MWh' }],
     ['12 Feb 2029 10:16', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
     ['17 Feb 2029 16:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
@@ -360,11 +360,11 @@
     ['20 Jan 2029 16:40', 'Grace Lee', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
     ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the narrative (412 words)', { val: 'Narrative, 412 words' }],
     ['21 Jan 2029 09:10', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
-    ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Sent back to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
+    ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Returned to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
     ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the narrative (468 words)', { val: 'Narrative, 468 words' }],
     ['27 Jan 2029 14:06', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
     ['28 Jan 2029 09:20', 'Priya Shah', 'P', 'submit', 'Submitted for approval to Hannah Price'],
-    ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Sent back to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
+    ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Returned to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
     ['5 Feb 2029 10:15', 'Priya Shah', 'P', 'value', 'Reworking: adding the review date from the board minutes', { doc: 'Board_minutes_Sustainability_Nov2028.pdf' }]
   ]);
   seed('G1-4_01', 'grp', [

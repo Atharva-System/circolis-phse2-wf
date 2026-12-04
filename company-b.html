@@ -572,10 +572,10 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   function openReq(id) {
     var r = reqById(id);
     var hist = '<ul class="hist">' + r.hist.map(function (h) { return '<li><strong>' + h[0] + '</strong><span>' + h[1] + ' · ' + h[2] + '</span>' + (h[3] ? '<span class="c">' + esc(h[3]) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
-    var lastRework = r.hist.filter(function (h) { return h[0] === 'Sent back for rework'; }).pop();
+    var lastRework = r.hist.filter(function (h) { return h[0] === 'Returned for rework'; }).pop();
     var body = '<div class="box"><div class="kv"><span>Type</span><span>' + r.kind + '</span></div><div class="kv"><span>Effective</span><span>' + r.eff + '</span></div><div class="kv"><span>Included in reporting</span><span>' + esc(inclText(r)) + '</span></div><div class="kv"><span>Status</span><span>' + ST[r.status][1] + '</span></div></div>' +
       (r.status !== 'closed' ? '<p id="rq-impact"><strong>On approval:</strong> ' + esc(impact(r)) + '</p>' : '') +
-      (r.status === 'rework' && lastRework ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back by ' + lastRework[1] + '</strong><p>' + esc(lastRework[3]) + '</p></div></div>' : '') +
+      (r.status === 'rework' && lastRework ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned by ' + lastRework[1] + '</strong><p>' + esc(lastRework[3]) + '</p></div></div>' : '') +
       '<h3>History</h3>' + hist;
     var foot = '<button class="btn" type="button" data-close>Close</button>';
     if (r.status !== 'closed') {
@@ -600,7 +600,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   }
   function act(id, a, comment) {
     var r = reqById(id), t = stamp();
-    if (a === 'rework') { r.status = 'rework'; r.hist.push(['Sent back for rework', r.hist[r.hist.length - 1][0] === 'Reviewed' ? 'Daniel Moore' : 'Aisha Khan', t, comment]); UI.log('Organisation', 'Sent back ' + r.id + ' for rework', comment, r.hist[r.hist.length - 1][1]); UI.toast(r.id + ' sent back. ' + r.hist[0][1] + ' sees the comment.'); }
+    if (a === 'rework') { r.status = 'rework'; r.hist.push(['Returned for rework', r.hist[r.hist.length - 1][0] === 'Reviewed' ? 'Daniel Moore' : 'Aisha Khan', t, comment]); UI.log('Organisation', 'Returned ' + r.id + ' for rework', comment, r.hist[r.hist.length - 1][1]); UI.toast(r.id + ' sent back. ' + r.hist[0][1] + ' sees the comment.'); }
     if (a === 'resubmit') { r.status = 'submitted'; r.hist.push(['Resubmitted', 'Sarah Collins', t, comment || 'Corrected as requested.']); UI.log('Organisation', 'Resubmitted ' + r.id, comment || ''); UI.toast(r.id + ' resubmitted for review.'); }
     if (a === 'review') { r.status = 'reviewed'; r.hist.push(['Reviewed', 'Aisha Khan', t, comment || '']); UI.log('Organisation', 'Reviewed ' + r.id + ' ' + r.title, comment || '', 'Aisha Khan'); UI.toast(r.id + ' reviewed. Daniel Moore is asked to approve.'); }
     if (a === 'approve') {

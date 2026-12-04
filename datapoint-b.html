@@ -897,8 +897,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     else if (RO_LINK) h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Read-only</strong><p>Opened from the audit trail. Values, evidence and history only.</p></div><a class="btn sm" href="audit.html">Back to the audit trail</a></div>';
     else if (view === 'assurer') h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Assurance view</strong><p>Read-only access to every datapoint: values, evidence per input, the basis of reporting and the history.</p></div></div>';
     DR.dps.forEach(function (q) { rows(q).forEach(function (r) {
-      if (r.st === 'returned' && r.who === view) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back to you: ' + esc(q.q) + '</strong><p>' + esc(r.retBy) + ': “' + esc(r.ret) + '”</p></div></div>';
-      if (r.st === 'submitted' && r.ret && view === reviewerOf(r, q)) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Sent back by ' + esc(r.retBy) + ': ' + esc(q.q) + '</strong><p>“' + esc(r.ret) + '” Fix it and submit again, or send it back to ' + esc(r.who) + '.</p></div></div>';
+      if (r.st === 'returned' && r.who === view) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned to you: ' + esc(q.q) + '</strong><p>' + esc(r.retBy) + ': “' + esc(r.ret) + '”</p></div></div>';
+      if (r.st === 'submitted' && r.ret && view === reviewerOf(r, q)) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned by ' + esc(r.retBy) + ': ' + esc(q.q) + '</strong><p>“' + esc(r.ret) + '” Fix it and submit again, or send it back to ' + esc(r.who) + '.</p></div></div>';
     }); });
     return h;
   }
@@ -1108,8 +1108,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       // Approver → preparer (if a contributor's value, it waits with the preparer again); preparer → contributor.
       var toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who, to = toPrep ? r.rev : r.who;
       put(p.q, p.k, toPrep ? { st: 'submitted', ret: reason, retBy: view, rev: null } : { st: 'returned', ret: reason, retBy: view, rev: null });
-      hist(p.q, view, 'Sent back ' + entLabel(r) + ' to ' + to + ': ' + reason);
-      tellWho([to], 'Sent back by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60) + ' · “' + reason + '”');
+      hist(p.q, view, 'Returned ' + entLabel(r) + ' to ' + to + ': ' + reason);
+      tellWho([to], 'Returned by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60) + ' · “' + reason + '”');
       UI.closeLayer(); render(); UI.toast(to + ' is notified with your comment.'); return;
     }
     if ((t = e.target.closest('[data-withdraw]'))) { withdraw(t.getAttribute('data-withdraw')); return; }

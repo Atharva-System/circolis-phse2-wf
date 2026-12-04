@@ -728,10 +728,10 @@
   var ROLE_SUM = {
     Ad: { does: 'Users and roles; names section approvers; reopens a frozen section, with a reason', not: 'Approve data, unless also named approver for that scope' },
     P: { does: 'Drafts answers; invites contributors; accepts or sends back their work; submits to the approver (can withdraw until they act)', not: 'Approve own work; freeze a section' },
-    Ap: { does: 'Approves or sends back; as section approver, freezes the section; answers assurance queries', not: 'Edit data directly; approve own work' },
+    Ap: { does: 'Approves or returns; as section approver, freezes the section; answers assurance queries', not: 'Edit data directly; approve own work' },
     C: { does: 'Answers the datapoints they are invited to; sends them to the preparer (can withdraw until the preparer acts)', not: 'Sign off; export; see work not assigned to them' },
-    As: { does: 'Reads frozen data, evidence, calculations and the audit trail; raises queries to the approver', not: 'Change anything' },
-    R: { does: 'Reads every section at any stage; raises queries to the approver', not: 'Change, approve or sign off anything' }
+    As: { does: 'Views frozen data, evidence, calculations and the audit trail; raises queries to the approver', not: 'Change anything' },
+    R: { does: 'Reviews every section at any stage; raises queries to the approver', not: 'Change, approve or sign off anything' }
   };
   function personPane(p) {
     var rs = rolesOf(p), has = function (k) { return rs.some(function (r) { return r.r === k; }); };
