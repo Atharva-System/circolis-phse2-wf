@@ -568,7 +568,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   DR.inScope = STDX.always ? true : CFG.scope !== false;
   DR.due = CFG.due || '28 Feb 2029';
   (function () { var r = info && info[3] ? { taken: true, first: 2028, years: parseInt(info[3], 10) } : { taken: false, first: 2028, years: 1 }; r = Object.assign(r, CFG.relief || {}); DR.relief = r.taken && 2028 >= r.first && 2028 < r.first + r.years ? (r.years === 1 ? '1 year (omitted in FY' + r.first + ')' : r.years + ' years (omitted FY' + r.first + ' to FY' + (r.first + r.years - 1) + ')') : ''; })();
-  function qOwner(q) { return dpOwners[q.id] || DR.owner || DR.backup; }
+  function qOwner(q) { return DR.owner || DR.backup; }   /* a person asked for a datapoint answers it; the preparer still checks it before the approver */
   if (!DR.dps.some(function (d) { return d.id === selId; })) selId = (DR.dps.filter(function (d) { try { return needsMe(d); } catch (e) { return false; } })[0] || DR.dps[0] || {}).id || null;
   function Q(id) { return DR.dps.filter(function (d) { return d.id === id; })[0]; }
 
@@ -606,7 +606,6 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   function people() {
     var out = [], seen = {};
     DR.dps.forEach(function (q) { q.rows.forEach(function (r) { if (!seen[r.who]) { seen[r.who] = 1; out.push([r.who, 'contributor']); } }); });
-    DR.dps.forEach(function (q) { if (dpOwners[q.id] && !seen[dpOwners[q.id]]) { seen[dpOwners[q.id]] = 1; out.push([dpOwners[q.id], 'datapoint preparer, reviews']); } });
     [[DR.owner, 'preparer, reviews'], [DR.backup, 'backup reviewer'], [DR.approver, 'approver']].filter(function (p) { return p[0]; }).forEach(function (p) {
       var hit = out.filter(function (o) { return o[0] === p[0]; })[0];
       if (hit) hit[1] += ', ' + p[1]; else { out.push([p[0], p[1]]); seen[p[0]] = 1; }
@@ -701,7 +700,23 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     return q.units && d.u !== q.unit ? '= ' + FMT(v, q.dp1) + ' ' + q.unit + ' (converted from ' + d.u + ')' : '';
   }
   function retBanner(r) { return r.st === 'returned' ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned by ' + esc(r.retBy) + '</strong><p>' + esc(r.ret) + '</p></div></div>' : ''; }
-  function submitRow(q, r) { return '<div class="row between"><span class="muted" style="font-size:12.5px" id="cmp-' + esc(rk(q, r.k)) + '">Completeness ' + completeness(q, r.k) + '%</span><button class="btn primary" type="button" data-submit="' + esc(rk(q, r.k)) + '">' + icon('send', 'sm') + 'Submit for review</button></div>'; }
+  function submitRow(q, r) { return '<div class="row between"><span class="muted" style="font-size:12.5px" id="cmp-' + esc(rk(q, r.k)) + '">Completeness ' + completeness(q, r.k) + '%</span><button class="btn primary" type="button" data-submit="' + esc(rk(q, r.k)) + '">' + icon('send', 'sm') + (view === reviewerOf(r, q) ? 'Submit to ' + esc(DR.approver) : 'Send to ' + esc(reviewerOf(r, q))) + '</button></div>'; }
+  /* "Use dummy data" (Tejas, 7 Dec 2026): fills one answer, or every open answer of mine here; nothing is sent until the person submits */
+  function dummyBtn(id) { return '<div class="row between dpx-dummy"><span class="muted">Type your answer, or</span><button class="btn sm" type="button" data-dummy="' + id + '">Use dummy data</button></div>'; }
+  function fillDummy(q, r) {
+    var id = rk(q, r.k), h = CM.hash(q.id + r.k), p = { ai: r.ai === 'draft' ? 'accepted' : r.ai, aiBy: r.ai === 'draft' ? view : r.aiBy };
+    if (q.kind === 'quant') {
+      var v = r.prior ? r.prior * (0.96 + (h % 9) / 100) : q.pct || q.unit === '%' ? 40 + h % 55 : 120 + h % 800;
+      v = q.int ? Math.round(v) : Math.round(v * 10) / 10;
+      [['v', String(v)], ['u', q.unit], ['m', 'actual'], ['mref', '']].concat(q.src ? [['src', drId + '-2028-ANN']] : []).concat(q.tol ? [['why', 'In line with FY2027. Taken from the year-end records.']] : []).forEach(function (x) { setDraft(id, x[0], x[1]); });
+    } else {
+      var t = 'Kestrel Group covers this through its group policy, approved by the Board in March 2028. It applies to all entities, is owned by ' + (DR.owner || 'the preparer') + ', and is reviewed every year. (Dummy text)';
+      while (q.min && t.length < q.min) t += ' Progress is reported to the Risk Committee each quarter.';
+      p.a = q.type === 'select' ? q.opts[0] : q.type === 'date' ? '2028-03-14' : t;
+    }
+    if (!r.ev.length) p.ev = [{ f: drId.replace(/\W/g, '') + '_' + r.k + '_dummy_FY2028.pdf', by: view, at: D.TENANT.today, hash: 'b3e9…44a' }];
+    put(q, r.k, p); errors[id] = [];
+  }
   function aiNote(q, r) {
     if (r.ai !== 'draft') return r.ai === 'accepted' ? '<span class="ai-tag">' + icon('spark', 'sm') + 'AI suggestion confirmed by ' + esc(r.aiBy || r.who) + ' · source: ' + esc(r.aiSrc || '') + '</span>' : '';
     return '<div class="ai-box"><div class="row between"><span class="ai-tag">' + icon('spark', 'sm') + 'AI suggestion · needs your check</span><button class="btn sm primary" type="button" data-ai-accept="' + esc(rk(q, r.k)) + '">Confirm</button></div><span class="muted">From ' + esc(r.aiSrc || '') + '. Edit it if needed. It is used only after you confirm it and the approver approves.</span></div>';
@@ -710,7 +725,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var d = draftOf(q, r.k), id = rk(q, r.k), e = esc(id);
     var units = q.units ? Object.keys(q.units) : null;
     var tolNote = q.tol && r.prior != null ? 'FY2027: ' + fmtV(q, r.prior) + '. A change of more than ' + Math.round(q.tol * 100) + '% needs an explanation.' : '';
-    return '<div class="dp-entry" data-kind="Your answer · a number (quantitative)" id="entry-' + e + '">' + retBanner(r) +
+    return '<div class="dp-entry" data-kind="Your answer · a number (quantitative)" id="entry-' + e + '">' + retBanner(r) + dummyBtn(e) +
       '<div class="form-grid">' +
         '<div class="field"><label for="v-' + e + '">Value' + (r.ent !== 'grp' ? ' · ' + esc(ENT[r.ent].short) : '') + ' <span class="req">Required</span></label><div class="val-unit"><input class="input' + bad(id, 'v') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="v-' + e + '" data-d="' + e + '|v" inputmode="decimal" value="' + esc(d.v) + '" placeholder="' + (q.int ? '0' : '0.0') + '">' +
           (units ? '<select class="select" id="u-' + e + '" data-d="' + e + '|u" aria-label="Unit">' + units.map(function (u) { return '<option' + (u === d.u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' : '<span class="muted" style="align-self:center;font-size:12.5px">' + q.unit + '</span>') + '</div>' +
@@ -732,7 +747,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var ctl = q.type === 'select' ? '<select class="select' + bad(id, 'a') + '" id="a-' + e + '" data-a="' + e + '"><option value="">Choose…</option>' + q.opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' :
       q.type === 'date' ? '<input class="input' + bad(id, 'a') + '" type="date" id="a-' + e + '" data-a="' + e + '" value="' + esc(v) + '">' :
       '<textarea class="input' + bad(id, 'a') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="a-' + e + '" data-a="' + e + '" rows="5">' + esc(v) + '</textarea>';
-    return '<div class="dp-entry" data-kind="Your answer · ' + (q.type === 'select' ? 'a choice' : q.type === 'date' ? 'a date' : 'a narrative') + ' (qualitative)" id="entry-' + e + '">' + retBanner(r) +
+    return '<div class="dp-entry" data-kind="Your answer · ' + (q.type === 'select' ? 'a choice' : q.type === 'date' ? 'a date' : 'a narrative') + ' (qualitative)" id="entry-' + e + '">' + retBanner(r) + dummyBtn(e) +
       '<div class="field"><label for="a-' + e + '">Answer <span class="req">Required</span></label>' + ctl + (q.min ? '<span class="why">' + icon('info', 'sm') + 'At least ' + q.min + ' characters. See Guidance for what good looks like.</span>' : '') + aiNote(q, r) + err(id, 'a') + '</div>' +
       evBlock(q, r, true) + submitRow(q, r) + '</div>';
   }
@@ -793,6 +808,9 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       if (editable(r)) h += q.kind === 'quant' ? entryQuant(q, r) : entryQual(q, r);
       else h += '<div class="answer">' + answerText(q, r) + '</div>';
     }
+    /* Reviewer and assurance cannot comment on the work: they raise a query to the approver (one-pagers, p. 50) */
+    if (view === 'assurer') return h + (UI.can('query') ? '<div class="q-cmt"><button class="btn sm" type="button" data-query="' + id + '">' + icon('chat', 'sm') + 'Raise a query to ' + esc(DR.approver) + '</button></div>' : '') + '</section>';
+    if ([DR.owner || DR.backup, DR.approver].concat(rows(q).map(function (r) { return r.who; })).indexOf(view) < 0) return h + '</section>';   // no role on this datapoint: read only
     return h + '<div class="q-cmt"><button class="btn sm" type="button" data-cmts="' + id + '">' + icon('chat', 'sm') + (cm ? cm + ' comment' + (cm > 1 ? 's' : '') : (rs.some(function (r) { return r.who === view; }) && view !== DR.owner ? 'Comment to the preparer' : 'Comment')) + '</button></div></section>';
   }
 
@@ -847,14 +865,15 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     } else {
       var cms = C[q.id] || [], hs = S.hist.filter(function (x) { return x[3] === q.id; }).concat(q.hist.slice().reverse());
       body = '<div class="stack tight"><h3 style="font-size:13.5px">Comments</h3>' + (cms.length ? cms.map(function (c) { return '<div class="cmt"><span class="when">' + esc(c.who) + ' · ' + esc(c.at) + '</span><span>' + mentionHtml(c.text) + '</span></div>'; }).join('') : '<p class="muted" style="font-size:12.5px">No comments yet.</p>') +
-        (view === 'assurer' ? '' : '<div class="field"><label for="cmt">Add a comment</label><textarea class="input" id="cmt" rows="3" placeholder="Type @ and a name to tag a colleague"></textarea><div class="row" style="gap:4px">' + mentionables().map(function (p) { return '<button class="chip" type="button" data-mention="' + esc(p) + '">@' + esc(p.split(' ')[0]) + '</button>'; }).join('') + '</div><div class="row" style="gap:6px"><button class="btn sm" type="button" id="cmt-cancel">Cancel</button><button class="btn primary sm" type="button" id="cmt-post">Post</button></div></div>') + '</div>' +
+        (view === 'assurer' ? '' : '<div class="field"><label for="cmt">Add a comment</label><textarea class="input" id="cmt" rows="3" placeholder="Tag someone below, or just post"></textarea><div class="row" style="gap:4px">' + mentionables().map(function (p) { return '<button class="chip" type="button" data-mention="' + esc(p) + '" title="' + esc(p) + '">@' + esc(p.split(' ')[0]) + ' <span class="muted">' + (p === DR.approver ? 'approver' : p === (DR.owner || DR.backup) ? 'preparer' : 'contributor') + '</span></button>'; }).join('') + '</div><div class="row" style="gap:6px"><button class="btn sm" type="button" id="cmt-cancel">Cancel</button><button class="btn primary sm" type="button" id="cmt-post">Post</button></div></div>') + '</div>' +
         '<div class="stack tight"><h3 style="font-size:13.5px">Activity</h3><ul class="hist">' + (hs.length ? hs.map(function (x) { return '<li><span class="when">' + esc(x[0]) + ' · ' + esc(x[1]) + '</span><span>' + esc(x[2]) + '</span></li>'; }).join('') : '<li><span>No activity yet.</span></li>') + '</ul></div>';
     }
     return '<div class="stack" data-pbody="' + which + '"' + (which === ptab ? '' : ' hidden') + '>' + body + '</div>'; }).join('');
     return '<aside class="card ws-panel stack" id="panel"><div class="row between"><span class="code">' + esc(q.code || q.id.replace(/^gap:/, drId + ' · ')) + '</span>' + stSel + '</div><h2 style="font-size:15px">' + esc(q.q) + '</h2>' +
       '<div class="p-tabs" role="tablist" aria-label="Datapoint details">' + tabs.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (t[0] === ptab) + '" data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' + bodies + '</aside>';
   }
-  function mentionables() { var p = people().map(function (x) { return x[0]; }); if (p.indexOf('Sarah Collins') < 0) p.push('Sarah Collins'); return p.filter(function (x) { return x !== view; }); }
+  /* Only this datapoint's contributor, preparer and approver can be tagged (Tejas, 7 Dec 2026) */
+  function mentionables() { var q = Q(selId), p = (q && !CONLY ? rows(q).map(function (r) { return r.who; }) : []).concat([DR.owner || DR.backup, DR.approver]); return p.filter(function (x, i) { return x && x !== view && p.indexOf(x) === i && UI.person(x); }); }
   function mentionHtml(t) { var h = esc(t); mentionables().concat([view]).forEach(function (p) { h = h.split('@' + esc(p)).join('<span class="mention">@' + esc(p) + '</span>'); }); return h; }
 
   function head() {
@@ -904,7 +923,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     if (!DR.inScope) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Out of scope for FY2028</strong><p>Set on the Disclosures page. Nothing is collected for ' + drId + ' this year.</p></div><a class="btn sm" href="scope.html">Disclosures</a></div>';
     if (DR.relief) h += '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Transition relief: ' + DR.relief + '</strong><p>' + drId + ' can be left out of the FY2028 statement. Collecting it now is optional and prepares the first year it is required.</p></div></div>';
     if (DR.restricted) h += '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Restricted access</strong><p>Visible to Compliance, the approver and the assurance provider only. Case records stay in ' + DR.restricted + '; only counts and references are held here.</p></div></div>';
-    if (FROZEN) h += '<div class="banner frozen-card">' + icon('lock') + '<div class="grow"><strong>' + esc((UI.section(pillarKey()) || {}).name || pillarKey()) + ' is frozen</strong><p>Approved and frozen by ' + esc(FROZEN.by) + ' on ' + esc(FROZEN.at) + '. Only the administrator can reopen it, with a reason.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
+    if (FROZEN) h += '<div class="banner frozen-card">' + icon('lock') + '<div class="grow"><strong>' + esc((UI.section(pillarKey()) || {}).name || pillarKey()) + ' is frozen</strong><p>Approved and frozen by ' + esc(FROZEN.by) + ' on ' + esc(FROZEN.at) + '. Its approver or the administrator can reopen it, with a reason.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
     else if (RO_LINK) h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Read-only</strong><p>Opened from the audit trail. Values, evidence and history only.</p></div><a class="btn sm" href="audit.html">Back to the audit trail</a></div>';
     else if (view === 'assurer') h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Assurance view</strong><p>Read-only access to every datapoint: values, evidence per input, the basis of reporting and the history.</p></div></div>';
     DR.dps.forEach(function (q) { rows(q).forEach(function (r) {
@@ -942,8 +961,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var r = rs[0]; if (!r) return '';
     var rv = reviewerOf(r, q);
     if (r.st === 'draft' || r.st === 'returned') return esc(r.who) + ' answers this' + (r.st === 'returned' ? ' (sent back)' : '') + '. You can read it and comment.';
-    if (r.st === 'submitted') return view === rv && r.by !== view ? 'Sent to you by ' + esc(r.by || r.who) + '. Accept and submit it, or send it back.' : 'With ' + esc(rv) + ', the preparer. Only they can accept it or send it back.';
-    if (r.st === 'reviewed') return view === DR.approver && r.by !== view && r.rev !== view ? 'Submitted to you. Approve it, or send it back to the preparer with a comment.' : 'With ' + esc(DR.approver) + ' for approval.';
+    if (r.st === 'submitted') return view === rv && r.by !== view ? 'Sent to you by ' + esc(r.by || r.who) + '. Accept and submit it, or return it.' : 'With ' + esc(rv) + ', the preparer. Only they can accept it or return it.';
+    if (r.st === 'reviewed') return view === DR.approver && r.by !== view && r.rev !== view ? 'Submitted to you. Approve it, or return it to the preparer with a comment.' : 'With ' + esc(DR.approver) + ' for approval.';
     if (r.st === 'approved') return 'Approved' + (r.app ? ' by ' + esc(r.app) : '') + '. ' + (view === DR.approver ? 'To change it, reopen it with a reason.' : 'It can no longer be edited.');
     return '';
   }
@@ -964,7 +983,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       '<label class="sr" for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
       (CONLY ? '' : '<label class="switch"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>') +
       '<span class="dpx-sp"></span>' +
-      '<span class="dpx-me">' + chip + '<span class="dpx-chain">' + UI.avatar(DR.owner || 'Not assigned', 'sm') + '<span>' + esc(DR.owner || 'No preparer') + '</span>' + icon('arrow', 'sm') + UI.avatar(DR.approver, 'sm') + '<span>' + esc(DR.approver) + '</span></span></span>' +
+      (DR.dps.some(function (q) { return rows(q).some(editable); }) ? '<button class="btn sm" type="button" data-dummy-all title="Fills every open answer of yours in this disclosure">Use dummy data for all</button><button class="btn sm" type="button" data-send-all title="Sends every complete answer of yours in this disclosure">Send all</button>' : '') +
+      '<span class="dpx-me">' + chip + '</span>' +
       toCalc() +
       '</div>';
   }
@@ -979,6 +999,14 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     return '<nav class="dpx-list" aria-label="Datapoints in ' + drId + '"><div class="dpx-lh"><strong>' + (CONLY ? 'Assigned to me · ' + DR.dps.filter(function (q) { return rows(q).some(function (r) { return r.who === view; }); }).length : p.n + ' datapoints') + '</strong><span>↑ ↓ to move</span></div>' +
       '<div class="dpx-tf" role="group" aria-label="Type">' + [['', 'All'], ['narr', 'Narrative'], ['num', 'Quantitative']].map(function (x) { return '<button type="button" class="chip" data-dtype="' + x[0] + '" aria-pressed="' + ((flt.ty || '') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
   }
+  /* Where this datapoint is now: Contributor > Preparer > Approver > Approved or frozen */
+  function dpFlow(q) {
+    var rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }); if (!rs.length) rs = rows(q);   // a contributor sees where their own value is
+    var prep = qOwner(q), con = rs.map(function (r) { return r.who; }).filter(function (w) { return w !== prep; });
+    var at = FROZEN ? 3 : Math.min.apply(null, rs.map(function (r) { return r.st === 'approved' ? 3 : r.st === 'reviewed' ? 2 : r.st === 'submitted' || r.who === prep ? 1 : 0; }));
+    var s = [{ r: 'C', l: 'Contributor enters', who: con }, { r: 'P', l: con.length ? 'Preparer checks, submits' : 'Preparer answers, submits', who: [prep] }, { r: 'Ap', l: 'Approver signs off', who: [DR.approver] }, { r: 'lock', l: 'Then', t: FROZEN ? 'Frozen' : at === 3 ? 'Approved' : 'Frozen' }];
+    return con.length ? UI.chain(s, at) : UI.chain(s.slice(1), at - 1);
+  }
   function workPane() {
     var q = Q(selId);
     if (!q) return '<section class="dpx-work"><p class="muted">Every datapoint for ' + drId + ' is approved.</p></section>';
@@ -989,7 +1017,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       '<div class="dpx-nav"><span class="code">' + esc(q.code || q.id.replace(/^gap:/, drId + ' · ')) + '</span><span class="dpx-pos">' + (i + 1) + ' of ' + DR.dps.length + '</span>' +
       '<button class="btn sm ghost dpx-prev" type="button"' + (prev ? ' data-sel="' + esc(prev.id) + '"' : ' disabled') + ' aria-label="Previous datapoint">' + icon('arrow', 'sm') + '</button>' +
       '<button class="btn sm ghost" type="button"' + (next ? ' data-sel="' + esc(next.id) + '"' : ' disabled') + ' aria-label="Next datapoint">' + icon('arrow', 'sm') + '</button></div>' +
-      c + panel() + '</section>';
+      dpFlow(q) + c + panel() + '</section>';
   }
   function render() {
     var p = head();
@@ -1045,7 +1073,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     errors[id] = []; render(); flashRow(id);
     var to = own ? DR.approver : reviewerOf(row(q, k), q);
     tellWho([to], (own ? 'To approve: ' : 'Sent to you: ') + drId + ' · ' + q.q.slice(0, 70));
-    UI.toast(own ? 'Submitted for approval. ' + to + ' is notified.' : 'Sent to ' + to + ' (preparer), who accepts it or sends it back.');
+    UI.toast(own ? 'Submitted for approval. ' + to + ' is notified.' : 'Sent to ' + to + ' (preparer), who accepts it or returns it.');
     return true;
   }
   function flashRow(id) { setTimeout(function () { var el = document.getElementById('entry-' + id) || document.querySelector('[data-row="' + id + '"]') || document.querySelector('[data-q="' + (id.split('|')[0]) + '"]'); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, 30); }
@@ -1054,7 +1082,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   function askReturn(id) {
     var p = parse(id), r = row(p.q, p.k), toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who;
     var to = r.st === 'reviewed' ? (r.rev || r.who) : r.who;
-    UI.openModal({ title: 'Send back', sub: 'Goes to ' + to + (toPrep ? ' (preparer), who fixes it or sends it on to ' + r.who : '') + ' with your comment, by email and as a task.', body: '<div class="field"><label for="ret-why">Comment</label><textarea class="input" id="ret-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ret-ok" data-k="' + esc(id) + '">Send back</button>' });
+    UI.openModal({ title: 'Return', sub: 'Goes to ' + to + (toPrep ? ' (preparer), who fixes it or returns it to ' + r.who : '') + ' with your comment, by email and as a task.', body: '<div class="field"><label for="ret-why">Comment</label><textarea class="input" id="ret-why" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="ret-ok" data-k="' + esc(id) + '">Return</button>' });
   }
   /* Withdraw (our proposal): only until the next person acts. Contributor: back from the preparer. Preparer: back from the approver. */
   function withdraw(id) {
@@ -1111,6 +1139,19 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     if ((t = e.target.closest('[data-cmts]'))) { select(t.getAttribute('data-cmts'), 'activity'); var c = document.getElementById('cmt'); if (c) c.focus(); return; }
     if ((t = e.target.closest('[data-ptab]'))) { ptab = t.getAttribute('data-ptab'); document.querySelectorAll('#panel [data-ptab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-ptab') === ptab)); }); document.querySelectorAll('#panel [data-pbody]').forEach(function (d) { d.hidden = d.getAttribute('data-pbody') !== ptab; }); return; }
     if ((t = e.target.closest('[data-drill]'))) { id = t.getAttribute('data-drill'); drill[id] = !drill[id]; render(); return; }
+    if ((t = e.target.closest('[data-dummy]'))) { var dd = parse(t.getAttribute('data-dummy')); fillDummy(dd.q, row(dd.q, dd.k)); render(); UI.toast('Filled with dummy data. Change anything, then submit.'); return; }
+    if (e.target.closest('[data-dummy-all]')) { var dn = 0; DR.dps.forEach(function (q) { rows(q).filter(editable).forEach(function (r) { fillDummy(q, r); dn++; }); }); render(); UI.toast(dn + ' answer' + (dn === 1 ? '' : 's') + ' filled with dummy data. Nothing is sent yet.'); return; }
+    if (e.target.closest('[data-send-all]')) {
+      var sn = 0, sl = 0; DR.dps.forEach(function (q) { rows(q).filter(editable).forEach(function (r) { if (validate(q, r.k).length) sl++; else if (submit(rk(q, r.k))) sn++; }); });
+      UI.toast(sn ? sn + ' sent to ' + (view === DR.owner ? DR.approver : qOwner()) + '.' + (sl ? ' ' + sl + ' still to complete.' : '') : 'Nothing complete to send yet.'); return;
+    }
+    if ((t = e.target.closest('[data-query]'))) {
+      UI.openModal({ eyebrow: 'Query to the approver', title: esc(Q(t.getAttribute('data-query')).q), sub: 'Goes to ' + DR.approver + '. You have read-only access.', body: '<div class="field"><label for="dq-t">Question</label><textarea class="input" id="dq-t" rows="3" data-autofocus></textarea></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="dq-ok" data-k="' + esc(t.getAttribute('data-query')) + '">Send query</button>' }); return;
+    }
+    if ((t = e.target.closest('#dq-ok'))) {
+      var qt = document.getElementById('dq-t').value.trim(); if (!qt) { UI.toast('Write the question first.'); return; }
+      var qk = t.getAttribute('data-k'), nq = UI.raiseQuery({ dp: CM.catalogue().byId[qk] ? qk : null, dr: drId, to: DR.approver }, qt); UI.closeLayer(); UI.toast(nq.id + ' sent to ' + DR.approver + '.'); return;
+    }
     if ((t = e.target.closest('[data-submit]'))) { submit(t.getAttribute('data-submit')); return; }
     if ((t = e.target.closest('[data-review]'))) { review(t.getAttribute('data-review')); return; }
     if ((t = e.target.closest('[data-approve]'))) { approve(t.getAttribute('data-approve')); return; }
@@ -1184,6 +1225,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       var tagged = mentionables().filter(function (p) { return txt.indexOf('@' + p) >= 0; });
       C[selId] = (C[selId] || []).concat([{ who: view, at: now(), text: txt }]); Store.set('dpc' + NS + drId, C);
       hist(Q(selId), view, 'Commented' + (tagged.length ? ' and tagged ' + tagged.join(', ') : ''));
+      if (!tagged.length && view !== DR.owner && DR.owner) tagged = [DR.owner];   // nobody tagged: the preparer is told
+      tellWho(tagged, view + ' commented on ' + drId + ' · ' + Q(selId).q.slice(0, 60) + ': “' + txt.slice(0, 90) + '”');
       render(); UI.toast('Comment posted.' + (tagged.length ? ' ' + tagged.join(' and ') + ' notified.' : ''));
       return;
     }

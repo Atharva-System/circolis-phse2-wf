@@ -653,7 +653,7 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
      and on the right what the person will see. Sections, standards and entities stay in Step 1 or the person's profile. */
   var AM = null;
   var ACC3 = [['Ad', 'Administrator', 'Adds people, gives roles, sets sections and dates. Can also hold work roles.'], ['U', 'User', 'Works in the roles they are given.'], ['V', 'Viewer', 'Reads only and raises queries.']];
-  var RDESC = { C: 'Enters values and evidence for the datapoints they are invited to.', P: 'Prepares disclosures, invites contributors, submits to the approver.', Ap: 'Approves or sends back. As section approver, freezes the section.', R: 'Reads every section at any stage. Raises queries to the approver.', As: 'Reads frozen sections for one engagement, until an end date.' };
+  var RDESC = { C: 'Enters values and evidence for the datapoints they are invited to.', P: 'Prepares disclosures and the report, invites contributors, submits to the approver.', Ap: 'Signs off or returns, freezes the section, invites contributors and preparers.', R: 'Reads every section at any stage. Raises queries to the approver.', As: 'Reads frozen sections for one engagement, until an end date.' };
   function amCustom() { return customRoles().filter(function (r) { return AM.acc === 'V' ? r.acc === 'V' : r.acc !== 'V'; }); }
   function customChips(list) { return (list || []).map(function (n) { return '<span class="role-chip custom-chip" title="Custom role">' + esc(n) + '</span>'; }).join(''); }
   function openInvite() {
@@ -661,16 +661,17 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
     UI.openModal({
       eyebrow: 'Users and roles', title: 'Add a member', sub: 'They get an email invitation, then sign in with company sign-in, or work email and a two-step code.', wide: true,
       body: '<div class="am"><div class="am-form">' +
-        '<div class="form-grid"><div class="field"><label for="iv-name">Full name</label><input class="input" id="iv-name" value="Jan de Vries" data-autofocus></div><div class="field"><label for="iv-email">Work email</label><input class="input" id="iv-email" value="jan.devries@kestrel-benelux.nl"><span class="err" id="iv-err" hidden>Use a work email address.</span></div></div>' +
+        '<div class="form-grid"><div class="field"><label for="iv-name">Full name</label><input class="input" id="iv-name" data-autofocus></div><div class="field"><label for="iv-email">Work email</label><input class="input" id="iv-email"><span class="err" id="iv-err" hidden>Use a work email address.</span></div></div>' +
         '<div class="field"><span class="label">Access level</span><div class="am-acc" id="am-acc" role="radiogroup" aria-label="Access level"></div></div>' +
         '<div class="field"><span class="label">Roles <em class="am-hint">one or more</em></span><div class="am-roles" id="am-roles"></div><span class="err" id="am-err" hidden>Pick at least one role.</span></div>' +
         '<div class="field" id="am-until-f" hidden><label for="am-until">Assurance access ends</label><input class="input" id="am-until" type="date" value="2029-06-30"></div>' +
         '<p class="am-note">' + icon('info', 'sm') + 'Sections, standards and entities are set in Reporting › Set up, or from their profile.</p>' +
         '</div><aside class="am-side" id="am-side" aria-live="polite"></aside></div>',
-      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="iv-send">' + icon('send', 'sm') + 'Send invitation</button>'
+      foot: '<button class="btn" type="button" id="iv-dummy">Use dummy data</button><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="iv-send">' + icon('send', 'sm') + 'Send invitation</button>'
     });
     var m = document.querySelector('.modal'); if (m) m.classList.add('am-modal');
     document.getElementById('iv-name').addEventListener('input', amSide);
+    document.getElementById('iv-dummy').addEventListener('click', function () { document.getElementById('iv-name').value = 'Jan de Vries'; document.getElementById('iv-email').value = 'jan.devries@kestrel-benelux.nl'; amSide(); });
     amDraw();
   }
   function amDraw() {
@@ -733,7 +734,7 @@ body.ds-b[data-page="admin"] .rn-perms { display: grid; gap: 6px; margin-top: 6p
     { t: fa('approve').name, by: { Ap: 'Never own work' }, d: fa('approve').what },
     { t: 'Reopen after approval', by: { Ap: 'With a reason' }, d: fa('reopen').what, prop: true },
     { t: fa('freeze').name, by: { Ap: 'Section approver' }, d: fa('freeze').what },
-    { t: fa('unfreeze').name, by: { Ad: 'With a reason' }, d: fa('unfreeze').what },
+    { t: fa('unfreeze').name, by: { Ap: 'With a reason', Ad: 'With a reason' }, d: fa('unfreeze').what },
     { t: 'Export', by: { P: '', Ap: '', Ad: '' }, d: 'Report, data and evidence' },
     { t: 'Read every section', by: { R: 'At any stage', As: 'Frozen sections' }, d: 'Data, evidence, DMA and report, read-only' },
     { t: 'Raise a query', by: { R: 'To the approver', As: 'To the approver' }, d: 'On data, evidence or calculations' },

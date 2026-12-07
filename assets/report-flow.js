@@ -1,8 +1,8 @@
 /* Step 5 Report: chapter approvals, the report freeze and the statement style.
    Used only by report.html, report-editor.html and report-preview.html (load after app.js).
    Functional Flow v1.8: chapters are the sections ESRS 2, E, S and G; each is approved by its section approver;
-   the final approver (section "Report") freezes the whole report; only the platform administrator reopens a
-   frozen report, with a reason. Nobody approves their own work. Withdraw and reopen-after-approval are our proposal.
+   the final approver (section "Report") freezes the whole report; they or the platform administrator reopen a
+   frozen report, with a reason (one-pagers roles table, p. 50). Nobody approves their own work. Withdraw and reopen-after-approval are our proposal.
    Store keys: reportChapters {key: {st, by, at, note, hist[]}}, reportFrozen {by, at} | null, reportReopens [],
    reportQueries [], reportStyle {tpl, cover, font, pal, logo, ok, by, at}. secStatus is mirrored for approvals.html. */
 window.RF = (function () {
@@ -73,7 +73,7 @@ window.RF = (function () {
   function openComments() { return (Store.get('stmtComments', []) || []).filter(function (c) { return !c.res; }).length; }
   function mayFreeze() { return UI.can('report.freeze') && me() !== preparer() && !frozen() && allApproved() && !openComments(); }
   function isFinal() { return UI.can('report.freeze'); }
-  function mayUnfreeze() { return UI.can('section.unfreeze') && !!frozen(); }
+  function mayUnfreeze() { return UI.can('section.unfreeze', 'Report') && !!frozen(); }
   function mayQuery() { return UI.can('query') && (!!frozen() || UI.hasRole('R')); }   // Reviewer queries at any stage; assurance after freeze
   function mayExport() { return UI.can('export') && !!frozen(); }
   function peopleWith(code) { return D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === code; }); }).map(function (p) { return p.name; }); }
@@ -110,7 +110,7 @@ window.RF = (function () {
     Store.set('reportFrozen', { by: me(), at: now() });
     var to = [preparer()].concat(peopleWith('Ad'), peopleWith('As'));
     UI.notify(to, 'The sustainability statement FY2028 is <strong>frozen</strong>. Export is open.', LINK);
-    UI.log('Report', 'Froze the sustainability statement', counts().total + ' chapters approved; nothing can change until the administrator reopens it');
+    UI.log('Report', 'Froze the sustainability statement', counts().total + ' chapters approved; nothing can change until it is reopened with a reason');
   }
   function unfreeze(why) {
     var f = frozen(), rs = Store.get('reportReopens', []);
@@ -135,6 +135,16 @@ window.RF = (function () {
     var a = {}; chapters().forEach(function (c) { a[c.key] = { st: 'draft', by: 'Circolis', at: now(), note: '', hist: [{ st: 'draft', by: 'Circolis', at: now(), note: 'Draft generated' }] }; });
     Store.set('reportChapters', a); Store.set('secStatus', {});
   }
+
+  /* "Use dummy data" on the empty editor, preview and review (Tejas, 7 Dec 2026): a first draft without going through step 2 */
+  function dummyDraft() {
+    Store.set('reportGenerated', true); Store.set('reportVer', 1); Store.set('reportGaps', UI.dataState().missing); if (!style().ok) Store.set('reportStyle', Object.assign(style(), { ok: true, by: preparer(), at: now() }));
+    onGenerate(); UI.log('Report', 'Generated report draft 1', 'Dummy data', preparer()); location.reload();
+  }
+  /* Only the report preparer makes a draft; anyone else gets a demo shortcut to that person */
+  var PP = UI.person(preparer());
+  var DUMMY = UI.can('report.prepare') ? '<button class="btn" type="button" data-dummy-draft>Use dummy data</button>' : PP ? '<button class="btn demo-only" type="button" data-person="' + PP.id + '">Open as ' + esc(PP.name.split(' ')[0]) + '</button>' : '';
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-dummy-draft]')) dummyDraft(); });
 
   /* ---------- Statement style: template, cover, font, colours, logo ---------- */
   var TPLS = [
@@ -202,6 +212,6 @@ window.RF = (function () {
     chapters: chapters, chapter: chapter, chapterOf: chapterOf, cname: cname, rec: rec, st: st, stateName: stateName, pill: pill, frozen: frozen, counts: counts, allApproved: allApproved,
     generated: generated, mayEdit: mayEdit, maySubmit: maySubmit, mayWithdraw: mayWithdraw, mayDecide: mayDecide, mayReopenChapter: mayReopenChapter, mayFreeze: mayFreeze, isFinal: isFinal,
     mayUnfreeze: mayUnfreeze, mayQuery: mayQuery, mayExport: mayExport, peopleWith: peopleWith,
-    submit: submit, withdraw: withdraw, approve: approve, sendBack: sendBack, reopenChapter: reopenChapter, freeze: freeze, unfreeze: unfreeze, queries: queries, query: query, answer: answer, onGenerate: onGenerate,
+    submit: submit, withdraw: withdraw, approve: approve, sendBack: sendBack, reopenChapter: reopenChapter, freeze: freeze, unfreeze: unfreeze, queries: queries, query: query, answer: answer, onGenerate: onGenerate, DUMMY: DUMMY,
     TPLS: TPLS, COVERS: COVERS, FONTS: FONTS, PALS: PALS, style: style, setStyle: setStyle, vars: vars, logoHtml: logoHtml, coverHtml: coverHtml, pickOf: pick };
 })();

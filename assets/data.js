@@ -271,17 +271,17 @@ window.CIRCOLIS = (function () {
   };
   var ROLE_DEFS = {
     Ad: { name: 'Platform administrator', short: 'Admin', tone: 'slate', icon: 'key',
-      does: ['Invites users and gives each one or more roles', 'Sets section approvers with the reporting calendar', 'Reopens a frozen section, with a reason; logged'],
+      does: ['Invites users and gives each one or more roles', 'Names section preparers and approvers, and sets the dates', 'Can reopen a frozen section, with a reason; logged'],
       not: ['Approve data, unless also named approver for that scope'] },
     P: { name: 'Preparer', short: 'Preparer', tone: 'sage', icon: 'edit',
-      does: ['Drafts quantitative and qualitative disclosures', 'Invites contributors to specific datapoints and entities', 'Sends contributor work back, or accepts it', 'Submits to the approver; can withdraw until the approver acts'],
-      not: ['Approve their own work', 'Freeze a section'] },
+      does: ['Drafts quantitative and qualitative disclosures', 'Compiles the report', 'Invites contributors to specific datapoints', 'Returns contributor work that is not ready; submits the rest to the approver'],
+      not: ['Give final sign-off', 'Freeze the data for the period'] },
     Ap: { name: 'Approver', short: 'Approver', tone: 'amber', icon: 'check',
-      does: ['Approves or returns, datapoint by datapoint or in bulk', 'As section approver: approves and freezes a whole section', 'Answers assurance queries'],
-      not: ['Edit data or report content directly', 'Approve anything they entered themselves'] },
+      does: ['Gives final sign-off and freezes the data for the period', 'Returns what is not ready', 'Invites contributors and preparers to enter data', 'Reopens a frozen section, with a logged reason', 'Answers queries'],
+      not: ['Edit data or report content directly', 'Approve their own work'] },
     C: { name: 'Contributor', short: 'Contributor', tone: 'sky', icon: 'upload',
-      does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer; can withdraw until the preparer acts'],
-      not: ['Sign off', 'Export documents', 'See anything not assigned to them'] },
+      does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer'],
+      not: ['Sign off', 'Re-map entities', 'Download or export documents', 'Edit anything not assigned to them'] },
     As: { name: 'External assurance', short: 'Assurance', tone: 'lilac', icon: 'shield',
       does: ['Views frozen data, evidence, calculations and the audit trail', 'Raises queries to the approver'],
       not: ['Change anything'], note: 'Viewer access, with an end date' },
@@ -330,7 +330,7 @@ window.CIRCOLIS = (function () {
   /* The one flow every item follows (datapoints, the DMA, report chapters): FFD v1.8 statuses
      Not started, In progress, Submitted, Approved, Returned. "With preparer" is a contributor hand-over inside
      In progress. Withdraw is our proposal (not in FFD v1.8): the sender can take an item back only until the next
-     person acts on it; after approval, only a reopen by the approver (or, if frozen, the administrator) changes it. */
+     person acts on it; after approval, only a reopen by the approver (or the administrator, if frozen) changes it. */
   var FLOW = {
     states: [
       { k: 'none', name: 'Not started', tone: '' },
@@ -342,18 +342,25 @@ window.CIRCOLIS = (function () {
       { k: 'frozen', name: 'Frozen', tone: 'ok', sub: 'Section' }
     ],
     actions: [
-      { k: 'send', name: 'Send to preparer', by: 'C', from: ['draft', 'returned'], to: 'ready', notify: ['P'], acts: 'P', what: 'The preparer accepts it or sends it back.' },
+      { k: 'send', name: 'Send to preparer', by: 'C', from: ['draft', 'returned'], to: 'ready', notify: ['P'], acts: 'P', what: 'The preparer accepts it or returns it.' },
       { k: 'withdrawC', name: 'Withdraw', by: 'C', from: ['ready'], to: 'draft', notify: ['P'], acts: 'C', what: 'Only until the preparer acts. Back with the contributor, who edits and sends again; the preparer’s task is removed.', proposal: true },
-      { k: 'sendback', name: 'Send back', by: 'P', from: ['ready'], to: 'returned', notify: ['C'], acts: 'C', what: 'With a comment. The contributor corrects and sends again.' },
+      { k: 'sendback', name: 'Return', by: 'P', from: ['ready'], to: 'returned', notify: ['C'], acts: 'C', what: 'With a comment. The contributor corrects and sends again.' },
       { k: 'submit', name: 'Submit for approval', by: 'P', from: ['draft', 'ready', 'returned'], to: 'submitted', notify: ['Ap'], acts: 'Ap', what: 'The approver approves or returns.' },
       { k: 'withdrawP', name: 'Withdraw', by: 'P', from: ['submitted'], to: 'draft', notify: ['Ap', 'C'], acts: 'P', what: 'Only until the approver acts. Back with the preparer; the approver’s task is removed and contributors are told it is being reworked.', proposal: true },
-      { k: 'return', name: 'Send back', by: 'Ap', from: ['submitted'], to: 'returned', notify: ['P'], acts: 'P', what: 'With a comment. The preparer reworks (or sends back to the contributor) and submits again.' },
+      { k: 'return', name: 'Return', by: 'Ap', from: ['submitted'], to: 'returned', notify: ['P'], acts: 'P', what: 'With a comment. The preparer reworks (or returns it to the contributor) and submits again.' },
       { k: 'approve', name: 'Approve', by: 'Ap', from: ['submitted'], to: 'approved', notify: ['P', 'C'], acts: 'Ap', what: 'Never their own work. When every item in a section is approved, the section approver can freeze it.' },
       { k: 'reopen', name: 'Reopen', by: 'Ap', from: ['approved'], to: 'returned', notify: ['P', 'C'], acts: 'P', what: 'Instead of a withdraw after approval: the approver reopens with a reason. Not possible while the section is frozen.', proposal: true },
       { k: 'freeze', name: 'Approve and freeze section', by: 'Ap', from: ['approved'], to: 'frozen', notify: ['P', 'Ad', 'As'], acts: '', what: 'Section approver only, once every item is approved. Nothing in the section can change.' },
-      { k: 'unfreeze', name: 'Reopen frozen section', by: 'Ad', from: ['frozen'], to: 'approved', notify: ['Ap', 'P'], acts: 'Ap', what: 'Administrator only, with a reason; logged. The section approver must freeze it again.' }
+      { k: 'unfreeze', name: 'Reopen frozen section', by: 'Ap', from: ['frozen'], to: 'approved', notify: ['P', 'Ad'], acts: 'Ap', what: 'The section approver (or the administrator), with a reason; logged. The section approver must freeze it again.' }
     ]
   };
 
-  return { ACCESS: ACCESS, ROLE_DEFS: ROLE_DEFS, SECTIONS: SECTIONS, PEOPLE: PEOPLE, FLOW: FLOW, TENANT: TENANT, YEARS: YEARS, USER: USER, MARKETPLACE: MARKETPLACE, WORKSPACE: WORKSPACE, STEPS: STEPS, NAV: NAV, ORDER: ORDER, PARENT: PARENT, TITLES: TITLES, THRESHOLD: THRESHOLD, TOPICS: TOPICS, score: score, STDS: STDS, ENTITIES: ENTITIES, GAPS: GAPS, CHECKS: CHECKS, TOTAL_DP: TOTAL_DP, TRACE: TRACE, ASSIST: ASSIST };
+  /* Example queries (moved here from the audit page, so the dashboards show the same ones) */
+  var QUERIES = [
+    { id: 'Q-03', dp: 'G1-4_01', dr: 'G1-4', ent: 'grp', from: 'Eva Lindqvist', to: 'Daniel Moore', t: '17 Feb 2029 15:20', q: 'The value was withdrawn on 30 Jan. Will the case under legal review be reported as confirmed?', st: 'open' },
+    { id: 'Q-02', dp: 'E1-5_01', dr: 'E1-5', ent: 'ukb', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '18 Feb 2029 08:40', q: 'The night units were corrected from 3,150 to 3,450 kWh. Please confirm the read on page 2 of the invoice.', st: 'open' },
+    { id: 'Q-01', dp: 'E1-6_01', dr: 'E1-6', ent: 'es', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '16 Feb 2029 14:10', q: 'Iberia Q4 fleet fuel is an estimate. Which method, and who approved it?', st: 'answered',
+      a: 'Proxy method M-07: prior quarter scaled by days. Approved with the value on 15 Feb; the Q4 statement arrives after the close.', by: 'Sarah Collins', at: '17 Feb 2029 09:02' }
+  ];
+  return { QUERIES: QUERIES, ACCESS: ACCESS, ROLE_DEFS: ROLE_DEFS, SECTIONS: SECTIONS, PEOPLE: PEOPLE, FLOW: FLOW, TENANT: TENANT, YEARS: YEARS, USER: USER, MARKETPLACE: MARKETPLACE, WORKSPACE: WORKSPACE, STEPS: STEPS, NAV: NAV, ORDER: ORDER, PARENT: PARENT, TITLES: TITLES, THRESHOLD: THRESHOLD, TOPICS: TOPICS, score: score, STDS: STDS, ENTITIES: ENTITIES, GAPS: GAPS, CHECKS: CHECKS, TOTAL_DP: TOTAL_DP, TRACE: TRACE, ASSIST: ASSIST };
 })();

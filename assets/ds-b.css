@@ -1272,3 +1272,21 @@ body.ds-b .bx-rail a.bx-i[href*="calculations"]:hover, body.ds-b .bx-rail a.bx-i
 body.b-live #top.top .as-chip { display: none !important; }
 /* Flavia, 4 Dec 2026: in progress is green, never black (approved stays blue) */
 body.ds-b:not(#_) .r-val:not(.ok) { stroke: var(--b-green); }
+
+/* ---------- Review flow strip: Contributor > Preparer > Approver > Frozen (7 Dec 2026) ---------- */
+body.ds-b .rchain { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--b-bd); border-radius: 12px; background: var(--surface); }
+body.ds-b .rchain .rc { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 9px; border: 1px solid transparent; min-width: 0; }
+body.ds-b .rchain .rc-i { display: inline-flex; color: var(--b-faint); }
+body.ds-b .rchain .rc-i .avatar + .avatar { margin-left: -6px; }
+body.ds-b .rchain .rc-t { display: grid; line-height: 1.25; }
+body.ds-b .rchain .rc-t small { font-size: 11px; color: var(--b-sub); }
+body.ds-b .rchain .rc-t strong { font-size: 12.5px; font-weight: 600; color: var(--b-ink); white-space: nowrap; }
+body.ds-b .rchain .rc-n { font-size: 12px; font-weight: 600; color: var(--b-text); padding: 1px 7px; border-radius: 999px; border: 1px solid var(--b-bd); font-variant-numeric: tabular-nums; }
+body.ds-b .rchain .rc.now { border-color: var(--b-green); }
+body.ds-b .rchain .rc.now .rc-t small { color: var(--b-green); font-weight: 600; }
+body.ds-b .rchain .rc.done .rc-t small { color: var(--b-blue); }
+body.ds-b .rchain .rc-ar { color: var(--b-faint); display: inline-flex; }
+body.ds-b .rchain .rc-more { margin-left: auto; color: var(--b-faint); display: inline-flex; }
+body.ds-b .rchain .rc-more:hover { color: var(--b-ink); }
+body.ds-b .dpx-work > .rchain { border-width: 0 0 1px; border-radius: 0; background: transparent; }
+body.ds-b .dpx-dummy { margin-bottom: 10px; font-size: 12.5px; }

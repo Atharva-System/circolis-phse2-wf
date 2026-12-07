@@ -450,7 +450,7 @@ window.DSB = (function () {
     if (!U || !U.isBlank || !U.isBlank()) return all;
     return U.Store.get('team', ['james']);
   }
-  function invited(id) { return team().indexOf(id) >= 0; }
+  function invited(id) { return team().indexOf(id) >= 0 || /^inv/.test(id); }   /* inv… = added by hand in Users and roles */
   var ALL_SLOTS = ['DMA:pr', 'DMA:ap', 'ESRS 2:ap', 'E:ap', 'S:ap', 'G:ap', 'Report:pr', 'Report:ap'];
   /* Section slots not yet named. On a blank start every slot is open until the administrator names someone. */
   function openSlots() {
@@ -524,7 +524,7 @@ window.DSB = (function () {
           S.set('dmaRationale', R);
         },
         sub: [{ p: 'dma-b.html#assess', sel: '.drop', t: 'Upload the completed template', d: 'Drop the file. Every row is recalculated and checked; nothing is saved until all pass.' },
-          { p: 'dma-b.html#assess', sel: '#xls-sample', t: 'Or use the sample file', d: 'A sample with five mistakes, to see the checks and the error report.' },
+          { p: 'dma-b.html#assess', sel: '#xls-sample', t: 'Or use dummy data', d: 'A sample file with five mistakes, to see the checks and the error report.' },
           { p: 'dma-b.html#assess', sel: '#xls-fixed', t: 'Upload the corrected file', d: 'The error report lists each mistake by row. Fix them and upload again; nothing is saved until every row passes.' },
           { p: 'dma-b.html#assess', sel: '#ev-card', t: 'Evidence and rationale', d: 'Files are matched to IROs by name. Each rationale says the fact, its source and how it compares with the threshold.' },
           { p: 'dma-b.html#assess', sel: '#gross-ok', t: 'Confirm gross scores', d: 'Scores are before mitigation.' },
@@ -577,7 +577,7 @@ window.DSB = (function () {
         done: function () { return !!S.get('dataIn', false); },
         run: function () { var L = S.get('secLock', {}); KEYS4.forEach(function (k) { if (!L[k]) L[k] = { by: sec(k).approver, at: now }; }); S.set('secLock', L); S.set('dataIn', true); },
         sub: [{ p: 'approvals-b.html', tab: '#tb-q', sel: '#q-body,#t-q', t: 'Waiting for you', d: 'Approve item by item or in bulk; send back with a comment.' },
-          { p: 'approvals-b.html', tab: '#tb-lock', sel: '#t-lock', t: 'Freeze the section', d: 'When it is complete. Only the administrator reopens it, with a reason.' }] },
+          { p: 'approvals-b.html', tab: '#tb-lock', sel: '#t-lock', t: 'Freeze the section', d: 'When it is complete. You or the administrator can reopen it, with a logged reason.' }] },
       { ph: 'Report', k: 'reportTpl', who: rp, role: 'Report preparer', what: 'Choose the report template, colours and fonts', href: 'report-b.html#tpl',
         done: function () { return !!((S.get('reportStyle', {}) || {}).ok || S.get('reportGenerated', false)); },
         run: function () { S.set('reportStyle', Object.assign({}, S.get('reportStyle', {}) || {}, { ok: true, by: rp, at: now })); },
@@ -625,7 +625,7 @@ window.DSB = (function () {
         done: function () { return !!S.get('reportFrozen', null); },
         run: function () { S.set('reportFrozen', { by: ra, at: now }); },
         sub: [{ p: 'report-b.html#board', sel: '.fz', t: 'Ready to freeze', d: 'Every chapter approved and no open comments.' },
-          { p: 'report-b.html#board', sel: '[data-act="freeze"]', t: 'Freeze', d: 'The report is final. Only the administrator can reopen it, with a reason.' }] },
+          { p: 'report-b.html#board', sel: '[data-act="freeze"]', t: 'Freeze', d: 'The report is final. You or the administrator can reopen it, with a logged reason.' }] },
       { ph: 'Report', k: 'export', who: rp, role: 'Report preparer', what: 'Export the statement', href: 'report-b.html#export',
         done: function () { return (S.get('exRecent', []) || []).length > 0; },
         run: function () { var r = S.get('exRecent', []) || []; r.unshift({ f: 'Kestrel_Sustainability_Statement_2028.docx', who: rp, at: now, tpl: 'Frozen report' }); S.set('exRecent', r); },
@@ -881,7 +881,7 @@ window.DSB = (function () {
       { p: 'dashboard-b.html', t: 'You are Daniel, an approver', d: 'You approve or send back work for your sections. You never approve your own work.' },
       { p: 'approvals-b.html', sel: '#q-body,#t-q', t: 'Waiting for you', d: 'Approve datapoint by datapoint or in bulk. Send back with a comment.' },
       { p: 'dma-b.html', sel: '#stage', t: 'Approve the double materiality', d: 'The DMA approver signs off the material topics before collection starts.' },
-      { p: 'approvals-b.html', sel: '#t-lock,#tb-lock', tab: '#tb-lock', t: 'Freeze a section', d: 'When a section is complete, its approver freezes it. Only the administrator can reopen it, with a reason.' },
+      { p: 'approvals-b.html', sel: '#t-lock,#tb-lock', tab: '#tb-lock', t: 'Freeze a section', d: 'When a section is complete, its approver freezes it. The approver or the administrator can reopen it, with a logged reason.' },
       { p: 'report-b.html', sel: '#rsteps,#pane', t: 'Sign off the report', d: 'Section approvers approve their chapters; the report approver freezes the final version.' }
     ] },
     C: { as: 'aisha', name: 'Contributor', steps: [

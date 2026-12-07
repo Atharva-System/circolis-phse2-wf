@@ -353,7 +353,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   if (!Store.get('reportGenerated', false)) {
     document.getElementById('head-actions').hidden = true;
     root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft to edit yet</h2><p>Generate the report first. Circolis then builds the statement from the approved data, and you edit it here.</p>' +
-      '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a></div></section>';
+      '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a>' + RF.DUMMY + '</div></section>';
     return;
   }
   document.getElementById('ver').textContent = 'draft ' + Store.get('reportVer', 1);
@@ -482,17 +482,19 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   function mayComment(code) { var k = chapOf(code) || chap; return !RF.frozen() && RF.generated() && (editable(code) || UI.hasRole('Ap') && RF.chapter(k) && (RF.chapter(k).approver === ME || RF.finalApprover() === ME)); }
   /* People who can be asked for a correction: the report preparer, the chapter's approver and the people who supplied its data */
   function fixPeople(code) {
-    var k = chapOf(code) || chap, c = RF.chapter(k), names = [RF.preparer(), c && c.approver, RF.finalApprover()];
-    (D.PEOPLE || []).forEach(function (p) { if (UI.rolesOf(p).some(function (r) { return (r.r === 'C' || r.r === 'P') && (r.on || []).some(function (o) { return o === k || (c && c.stds.indexOf(o) >= 0) || o.charAt(0) === k.charAt(0); }); })) names.push(p.name); });
+    var k = chapOf(code) || chap, c = RF.chapter(k), names = [RF.preparer(), c && c.approver, RF.finalApprover()], so = Store.get('stdOwners', {}), std = chapOf(code) && c && c.stds.indexOf(code) >= 0 ? [code] : (c ? c.stds : []);
+    /* Only people with a job in this part of the report: its preparer, its approvers, and who prepares that standard (Tejas, 7 Dec 2026) */
+    UI.eligible('P').forEach(function (p) { if (UI.rolesOf(p).some(function (r) { return r.r === 'P' && std.some(function (s) { return r.on.indexOf(s) >= 0; }); })) names.push(p.name); });
     return names.filter(function (n, i) { return n && n !== ME && names.indexOf(n) === i; });
   }
+  function fixRole(n, code) { var c = RF.chapter(chapOf(code) || chap); return n === RF.preparer() ? 'report preparer' : c && n === c.approver ? 'chapter approver' : n === RF.finalApprover() ? 'final approver' : 'preparer'; }
   function redrawBar() { var cb = document.getElementById('ch-bar'); if (cb) { var tmp = document.createElement('div'); tmp.innerHTML = chapBar(); cb.replaceWith(tmp.firstChild); UI.hydrate(document.getElementById('ch-bar')); } }
   function openFix(k) { return comments.filter(function (c) { return !c.res && c.to && chapOf(c.sec) === k; }).length; }
 
   /* ---------- Render ---------- */
   function readOnlyWhy(key) {
     var s = RF.st(key);
-    if (s === 'frozen') return 'The report is frozen. Only the administrator can reopen it.';
+    if (s === 'frozen') return 'The report is frozen. ' + RF.finalApprover() + ' or the administrator can reopen it.';
     if (!prep()) return RF.mayDecide(key) ? 'You approve this chapter; ' + RF.preparer() + ' edits it.' : 'Read-only. ' + RF.preparer() + ' edits the report.';
     if (s === 'submitted') return 'With ' + RF.approverOf(key) + ' for approval. Withdraw it to edit.';
     if (s === 'approved') return 'Approved and locked.';
@@ -552,7 +554,8 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   }
   function styleChip() {
     var s = RF.style(), p = RF.pickOf(RF.PALS, s.pal), el = document.getElementById('style-chip');
-    if (el) el.innerHTML = '<span class="dots"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i></span>' + RF.pickOf(RF.TPLS, s.tpl).name + ' · ' + RF.fontLabel(s);
+    if (el) el.innerHTML = '<span class="dots"><i style="background:' + p.a + '"></i><i style="background:' + p.b + '"></i></span>' + (prep() ? 'Customise' : RF.pickOf(RF.TPLS, s.tpl).name);
+    if (el) { el.title = 'Template, cover, fonts, colours and logo. Now: ' + RF.pickOf(RF.TPLS, s.tpl).name + ', ' + RF.fontLabel(s); if (!prep()) el.removeAttribute('href'); }
     var ex = document.getElementById('export'); if (ex) ex.hidden = !RF.mayExport();
   }
   function render() {
@@ -679,7 +682,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       head = '';
     } else if (pan === 'cmt') {
       h = (draftCmt ? '<div class="thr"><div class="q">' + esc(draftCmt.quote) + '</div><label class="sr" for="cmt-new">Your comment</label><textarea class="input" id="cmt-new" rows="3" placeholder="Add a comment. Type @ and a name to ask someone for a correction."></textarea>' +
-          '<label class="label" for="cmt-to" style="margin-top:6px">Ask for a correction from</label><select class="select" id="cmt-to"><option value="">Nobody, comment only</option>' + fixPeople(draftCmt.sec).map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select><div class="row"><button class="btn sm primary" type="button" data-cmt-post>Post</button><button class="btn sm" type="button" data-cmt-cancel>Cancel</button></div></div>' : '') +
+          '<label class="label" for="cmt-to" style="margin-top:6px">Ask for a correction from</label><select class="select" id="cmt-to"><option value="">Nobody, comment only</option>' + fixPeople(draftCmt.sec).map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + ' · ' + fixRole(n, draftCmt.sec) + '</option>'; }).join('') + '</select><div class="row"><button class="btn sm primary" type="button" data-cmt-post>Post</button><button class="btn sm" type="button" data-cmt-cancel>Cancel</button></div></div>' : '') +
         (cms.length ? cms.map(function (c) {
           var m = document.querySelector('mark.cmt[data-c="' + c.id + '"]');
           return '<div class="thr' + (c.res ? ' res' : '') + '" data-thr="' + c.id + '"><div class="q">' + esc(m ? m.textContent : (c.quote || 'Text removed')) + '</div><div>' + sw(c.by) + ' <span class="when">' + c.at + '</span></div>' + (c.to ? '<div class="fix-to' + (c.done ? ' done' : '') + '">' + icon(c.done ? 'check' : 'flag', 'sm') + (c.done ? 'Corrected by ' + esc(c.done.by) + ' · ' + esc(c.done.at) : 'Correction asked of <b>' + esc(c.to) + '</b>') + '</div>' : '') + '<div>' + esc(c.text) + '</div>' +
@@ -992,7 +995,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       var ta = document.getElementById('cmt-new'), txt = ta ? ta.value.trim() : '';
       if (!txt) { UI.toast('Write the comment first.'); return; }
       var to = (document.getElementById('cmt-to') || {}).value || '';
-      if (!to) { var at = /@([A-Z][a-z]+(?: [A-Z][a-zA-Z'-]+)?)/.exec(txt); if (at) { var hit = fixPeople(draftCmt.sec).concat((D.PEOPLE || []).map(function (p) { return p.name; })).filter(function (n) { return n.indexOf(at[1]) === 0; })[0]; if (hit) to = hit; } }
+      if (!to) { var at = /@([A-Z][a-z]+(?: [A-Z][a-zA-Z'-]+)?)/.exec(txt); if (at) { var hit = fixPeople(draftCmt.sec).filter(function (n) { return n.indexOf(at[1]) === 0; })[0]; if (hit) to = hit; } }
       comments.push({ id: draftCmt.id, sec: draftCmt.sec, by: ME, at: now(), text: txt, replies: [], res: false, to: to || null });
       Store.set('stmtComments', comments);
       if (to) { UI.notify([to], ME + ' asked you for a correction in ' + draftCmt.sec + ': “' + txt.slice(0, 90) + '”', 'report-editor.html#' + encodeURIComponent(draftCmt.sec), ME); UI.log('Report', 'Asked ' + to + ' for a correction in ' + draftCmt.sec, '“' + txt.slice(0, 80) + '”'); addHistory('Asked ' + to + ' for a correction in ' + draftCmt.sec); }

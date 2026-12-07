@@ -740,7 +740,8 @@
   function openPick(anchor, ctx) {
     closePick();
     var cur = ctxCurrent(ctx), other = otherOf(ctx), want = ctx.kind;
-    var people = D.PEOPLE.filter(function (p) { return !p.external; }).map(function (p) { return { p: p, rs: UI.rolesOf(p).map(function (r) { return r.r; }) }; });
+    /* Only people who hold the role, never the person in the opposite role here (Tejas, 7 Dec 2026); whoever is named now stays listed */
+    var people = D.PEOPLE.filter(function (p) { return p.name === cur || UI.eligible(want, other).indexOf(p) >= 0; }).map(function (p) { return { p: p, rs: UI.rolesOf(p).map(function (r) { return r.r; }) }; });
     people.sort(function (a, b) {
       var sa = a.rs.indexOf('Ad') >= 0 ? 2 : a.rs.indexOf(want) >= 0 ? 0 : 1, sb = b.rs.indexOf('Ad') >= 0 ? 2 : b.rs.indexOf(want) >= 0 ? 0 : 1;
       return sa - sb;
@@ -762,6 +763,7 @@
       var note = adm ? 'Platform administrator' : p.name === other && other ? (ctx.kind === 'P' ? 'Approves this' : 'Prepares this') : p.title;
       h += '<button class="pp-row' + (on ? ' on' : '') + (adm || (p.name === other && other) ? ' no' : '') + '" type="button" data-pick="' + esc(p.name) + '" role="option">' + UI.avatar(p, 'sm') + '<span class="grow"><strong>' + esc(p.name) + (p.name === ME ? ' <em class="you">you</em>' : '') + '</strong><small>' + esc(note) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
     });
+    h += '<div class="pp-sep">Only ' + (want === 'P' ? 'preparers' : 'approvers') + ' are listed</div>';
     pp = document.createElement('div'); pp.className = 'pp'; pp.setAttribute('role', 'listbox'); pp.setAttribute('aria-label', ctxLabel(ctx));
     pp.innerHTML = h; document.body.appendChild(pp); ppCtx = ctx; ppAnchor = anchor;
     var r = anchor.getBoundingClientRect(), W = 284, H = pp.offsetHeight, below = window.innerHeight - r.bottom - 14, above = r.top - 14;

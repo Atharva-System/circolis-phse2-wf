@@ -219,6 +219,19 @@ body.ds-b[data-page="dashboard"] .bd-mine .it b { font: 500 12px var(--b-mono); 
 body.ds-b[data-page="dashboard"] .bd-mine .it small { margin-left: 6px; color: var(--b-faint); }
 body.ds-b[data-page="dashboard"] .bd-mine .it.soon small { color: var(--b-amber); }
 body.ds-b[data-page="dashboard"] .bd-mine .it.past { opacity: .6; }
+/* Your work, role by role */
+body.ds-b[data-page="dashboard"] .rw-l { display: grid; gap: 14px; }
+body.ds-b[data-page="dashboard"] .rw-k { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; }
+body.ds-b[data-page="dashboard"] .rw-k > * { display: grid; gap: 2px; padding: 6px 12px 6px 0; color: inherit; text-decoration: none; }
+body.ds-b[data-page="dashboard"] .rw-k b { font-size: 24px; font-weight: 600; color: var(--b-ink); font-variant-numeric: tabular-nums; line-height: 1.2; }
+body.ds-b[data-page="dashboard"] .rw-k span { font-size: 12px; color: var(--b-sub); }
+body.ds-b[data-page="dashboard"] .rw-k a:hover span { color: var(--b-ink); text-decoration: underline; }
+body.ds-b[data-page="dashboard"] .rw-k .go b { color: var(--b-green); }
+body.ds-b[data-page="dashboard"] .rw-k .ok b { color: var(--b-blue); }
+body.ds-b[data-page="dashboard"] .rw-k .bad b { color: var(--b-red); }
+body.ds-b[data-page="dashboard"] .rw-t { margin-top: 14px; }
+body.ds-b[data-page="dashboard"] .rw-t tbody tr:last-child td { font-weight: 400; }
+body.ds-b[data-page="dashboard"] .rw-t th, body.ds-b[data-page="dashboard"] .rw-t td { text-align: left; }
 body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px; color: var(--b-faint); }
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
@@ -321,6 +334,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   var ME = UI.me(), NAME = ME.name, FIRST = NAME.split(' ')[0];
   var isAd = UI.hasRole('Ad'), isP = UI.hasRole('P'), isAp = UI.hasRole('Ap'), isC = UI.hasRole('C');
   var ADMIN = isAd && !isP && !isAp;
+  var ASSUR = UI.hasRole('As') && !isAd && !isP && !isAp && !isC;   // External assurance: reads what is frozen, raises queries
+  var CONTR = isC && !isAd && !isP && !isAp;                          // Contributor only: sees their own datapoints, nothing else
   var READER = UI.hasRole('R') && !isAd && !isP && !isAp && !isC;   // Reviewer (Viewer access): sees all sections, read-only
   var BLANK = UI.isBlank();
   var CAT = CM.catalogue();
@@ -422,6 +437,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     return s.key === 'DMA' ? 'dma.html' : s.key === 'Report' ? 'report.html' : 'collect.html';
   }
 
+  function anyRev(dp) { return dp.ents.some(function (e) { return CM.status(dp, e) === 'reviewed'; }); }   // at least one value waits for the approver
+  function withPrep(dp) { return dp.ents.some(function (e) { return CM.status(dp, e) === 'submitted'; }); }
   /* ---------- My work: datapoints grouped by disclosure, by FFD status ---------- */
   var COLS = [['todo', 'To do', 'var(--line-strong)'], ['sub', 'Submitted', 'var(--b-green)'], ['ret', 'Returned', 'var(--bad)'], ['app', 'Approved', 'var(--b-blue)']];
   function work() {
@@ -432,7 +449,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       if (!iP && !iA && !READER) return;
       drsPA++;
       var b = { todo: 0, sub: 0, ret: 0, app: 0 };
-      d.dps.forEach(function (dp) { var c = bucket(ST[dp.id]); if (c) b[c]++; });
+      /* With the preparer is not "to approve" yet: it stays the preparer's job until they submit it */
+      d.dps.forEach(function (dp) { var c = bucket(ST[dp.id]); if (c === 'sub' && withPrep(dp)) c = 'todo'; if (iA && c === 'todo' && anyRev(dp)) c = 'sub'; if (c) b[c]++; });
       COLS.forEach(function (c) {
         var col = c[0], n = b[col]; if (!n) return;
         var mine = (iP && (col === 'todo' || col === 'ret')) || (iA && col === 'sub');
@@ -487,7 +505,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       { k: 'drs', bad: drNo.length, v: drNo.length, ic: 'list', t: 'Disclosures without a preparer', p: drNo.length ? drNo.map(function (d) { return d.code; }).slice(0, 4).join(', ') + (drNo.length > 4 ? ' and ' + (drNo.length - 4) + ' more' : '') : 'Every disclosure in scope has a preparer', href: 'scope.html', btn: 'Disclosures', act: function (n) { return n + ' disclosure' + (n > 1 ? 's' : '') + ' without a preparer'; } },
       { k: 'sso', bad: sso && sso.on && !sso.tested ? 1 : 0, txt: sso ? (sso.on ? sso.method + (sso.tested ? ', tested ' + String(sso.tested).replace(/ 20\d\d$/, '') : ', not tested') : 'Off') : 'Not set up', ic: 'key', t: 'Company sign-in (SSO)', p: sso ? (dom ? dom + ' email domain' + (dom > 1 ? 's' : '') + ' not verified yet' : 'All email domains verified') : '', href: 'admin.html#signin', btn: 'Sign-in', act: function () { return 'Test company sign-in'; } },
       { k: 'as', bad: 0, txt: ext ? ext.name.split(' ')[0] + ', until ' + String(ext.expires || '').replace(/ 20\d\d$/, '') : 'Not invited', ic: 'shield', t: 'Assurance access', p: ext ? 'Read-only; ends automatically' : '', href: 'admin.html#auditor', btn: 'Access' },
-      { k: 'frozen', bad: 0, v: frozen.length, ic: 'lock', t: 'Frozen sections', p: frozen.length ? frozen.map(function (s) { return s.short; }).join(', ') + '. Only you can reopen one, with a reason.' : 'None yet. Only you can reopen one, with a reason.', href: 'audit.html', btn: 'Audit trail' }
+      { k: 'frozen', bad: 0, v: frozen.length, ic: 'lock', t: 'Frozen sections', p: frozen.length ? frozen.map(function (s) { return s.short; }).join(', ') + '. The approver or you can reopen one, with a reason.' : 'None yet', href: 'audit.html', btn: 'Audit trail' }
     ];
   }
 
@@ -495,6 +513,13 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   function biggest(S) { var best = null; Object.keys(S).forEach(function (g) { if (!best || S[g].n > S[best].n) best = g; }); return best ? { g: best, n: S[best].n, drs: S[best].drs } : null; }
   function actions() {
     var A = [];
+    var QS = UI.queries();
+    if (ASSUR) {
+      var fz = SECS.filter(function (s) { return s.st.k === 'frozen'; });
+      if (fz.length) A.push({ n: fz.length, t: 'frozen section' + (fz.length > 1 ? 's' : '') + ' to read', s: fz.map(function (s) { return s.short; }).join(', ') + ' · read-only', href: fz[0].key === 'DMA' ? 'dma.html' : fz[0].key === 'Report' ? 'report-preview.html' : 'collect.html', cp: fz[0].key, btn: 'Read', tone: 'sage' });
+      A.push({ ic: 'shield', t: 'Check the trail and the evidence', s: 'Raise a query to the approver from any item', href: 'audit.html', btn: 'Open', tone: 'sage' });
+      return A;
+    }
     if (READER) return [
       { ic: 'eye', t: 'Read the report draft', s: 'Read-only · raise a query to the chapter approver', href: 'report-preview.html', btn: 'Read', tone: 'sage' },
       { ic: 'eye', t: 'Double materiality', s: 'Read-only', href: 'dma.html', btn: 'Read', tone: 'sage' }
@@ -518,6 +543,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     SECS.forEach(function (s) { if (s.approver === NAME && s.st.k === 'approved' && s.key !== 'DMA') A.push({ ic: 'lock', t: 'Freeze ' + s.name, s: 'Every datapoint is approved', href: s.key === 'Report' ? 'report.html' : 'collect.html', cp: s.key === 'Report' ? '' : s.key, cr: 'approver', btn: 'Approve and freeze', tone: 'ice' }); });
     if (rep.approver === NAME && rep.st.k === 'submitted') A.push({ ic: 'file', t: 'Approve report chapters', s: rep.st.sub, href: 'report.html', btn: 'Open the report', tone: 'amber' });
     if (rep.preparer === NAME && UI.stepOpen('report') && (rep.st.k === 'none' || rep.st.k === 'draft' || rep.st.k === 'returned')) A.push({ ic: 'file', t: rep.st.k === 'none' ? 'Draft the report' : 'Finish the report draft', s: 'Approver: ' + rep.approver + ' · draft due 31 Mar', href: 'report.html', btn: 'Open the report', tone: 'sage' });
+    var qn = QS.filter(function (q) { return q.st === 'open' && q.to === NAME; }).length;
+    if (qn && isAp) A.push({ n: qn, t: 'quer' + (qn > 1 ? 'ies' : 'y') + ' to answer', s: 'From the reviewer or external assurance', href: 'audit.html#queries', btn: 'Answer', tone: 'amber' });
     var c = contribOpen();
     if (c) A.push({ n: c, t: 'value' + (c > 1 ? 's' : '') + ' to enter as contributor', s: 'For your entities', href: 'collect.html', cr: 'contributor', btn: 'Open', tone: 'sage', side: true });
     return A;
@@ -557,6 +584,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   }
   function waiting() {
     if (ADMIN) return 'Users, sections and sign-in are in order.';
+    if (CONTR) return 'New requests arrive here and by email.';
     if (READER) return 'Read-only. Open any section; raise a query to its approver.';
     var dma = sec('DMA');
     if (dma.approver === NAME && (dma.st.k === 'none' || dma.st.k === 'draft')) return dma.preparer + ' is preparing the DMA. It comes to you to approve.';
@@ -811,6 +839,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     /* ---- 03 Calendar ---- */
     function mineDates() {
       var who = ADMIN ? 'You set these dates and name the preparers and approvers in Reporting setup. Reminders go out automatically.' : '';
+      if (!MINE.length && (READER || ASSUR)) return '';
       if (!MINE.length) return '<p class="bd-mine-n">' + (who || 'No dates name you. Your datapoint requests show their own due dates.') + '</p>';
       return '<div class="bd-mine"><span class="l">Your dates</span>' + MINE.map(function (r) {
         var n = daysTo(r.d), what = r.sec ? (r.approver === NAME ? 'Approve' : 'Prepare') + ' · ' + r.name.replace(/ approved( and frozen)?$/, '') : r.name;
@@ -845,7 +874,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '<div class="bd-ai-r">' + qs.map(function (a) { return '<button type="button" class="bd-q" data-ask="' + esc(a.q) + '">' + esc(a.q) + icon('arrow', 'sm') + '</button>'; }).join('') +
       '<button type="button" class="bd-askbox" data-open-assistant>' + icon('spark', 'sm') + '<span>Ask about your figures…</span></button></div></section>';
 
-    root.innerHTML = cal + prog /* + work */;   // 4 Dec 2026: "Your work" heading hidden (restore: remove the comment around + work).   // Figma 3 Dec 2026 (Flavia): calendar, readiness, then setup and notifications (below)
+    if (CONTR) { root.innerHTML = cal + roleWork(head); return; }   // a contributor sees only their own work
+    root.innerHTML = cal + roleWork(head) + prog /* + work */;   // 4 Dec 2026: "Your work" heading hidden (restore: remove the comment around + work).   // Figma 3 Dec 2026 (Flavia): calendar, readiness, then setup and notifications (below)
     var root2 = document.getElementById('bd-root2'); if (root2) root2.innerHTML = dps + em;   // Figma 3 Dec 2026: calendar first   // AI summary removed: not in the one-pagers
 
     /* Monthly chart tooltip */
@@ -860,6 +890,48 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       });
       mc.addEventListener('mouseleave', function () { tip.classList.remove('on'); mc.querySelectorAll('.mb').forEach(function (x) { x.classList.remove('dim'); }); });
     }
+  }
+
+  /* ---------- Your work, role by role (Tejas, 7 Dec 2026) ----------
+     One block per role the person holds, from the one-pagers roles table (p. 50): what each role has in hand now. */
+  function roleWork(head) {
+    var out = [];
+    function block(r, cells, extra) {
+      out.push('<div class="bd-p rw" data-bd><header><h3>' + UI.roleChip(r, null) + '</h3><small>' + esc({ Ad: 'Sets up people, sections and dates', C: 'Enters data and evidence', P: 'Prepares, checks and submits', Ap: 'Signs off, returns or freezes', R: 'Reads every section, raises queries', As: 'Reads what is frozen, raises queries' }[r]) + '</small></header>' +
+        '<div class="rw-k">' + cells.map(function (c) { var t = c[2] ? 'a' : 'div'; return '<' + t + (c[2] ? ' href="' + c[2] + '"' + (c[3] ? ' data-cr="' + c[3] + '"' : '') + (c[5] ? ' data-cp="' + c[5] + '"' : '') : '') + (c[4] && c[1] ? ' class="' + c[4] + '"' : '') + '><b>' + c[1] + '</b><span>' + esc(c[0]) + '</span></' + t + '>'; }).join('') + '</div>' + (extra || '') + '</div>');
+    }
+    if (isAd) {
+      var H = {}; health().forEach(function (h) { H[h.k] = h; });
+      block('Ad', [['People in the workspace', DSB.team().length, 'admin.html'], ['Sections without people', BLANK ? DSB.openSlots().length ? SECS.filter(function (s) { return DSB.openSlots().some(function (o) { return o.indexOf(s.key + ':') === 0; }); }).length : 0 : H.sec.v, 'company.html#calendar', '', 'bad'], ['Disclosures without a preparer', Store.get('dmaApproved', false) || !BLANK ? H.drs.v : '–', 'scope.html', '', 'bad'], ['Frozen sections', H.frozen.v, 'collect.html']]);
+    }
+    if (isP && DR_OPEN) {
+      var p = { me: 0, con: 0, chk: 0, sub: 0, ret: 0, app: 0 };
+      CAT.drs.forEach(function (d) { if (d.relief || CM.preparer(d.code) !== NAME) return; d.dps.forEach(function (dp) {
+        var b = bucket(ST[dp.id]); if (b === 'sub' && withPrep(dp)) p.chk++; else if (b === 'todo') p[dp.ents.some(function (e) { var w = CM.contributor(dp, e), s = CM.status(dp, e); return w && w !== NAME && (s === 'none' || s === 'draft'); }) ? 'con' : 'me']++; else if (b) p[b]++; }); });
+      if (p.me + p.con + p.chk + p.sub + p.ret + p.app) block('P', [['To answer yourself', p.me, 'collect.html', 'preparer', 'go'], ['With contributors', p.con, 'collect.html', 'preparer'], ['To check and submit', p.chk, 'collect.html', 'preparer', 'go'], ['Returned to you', p.ret, 'collect.html', 'preparer', 'bad'], ['With the approver', p.sub, 'collect.html', 'preparer'], ['Approved', p.app, 'collect.html', 'preparer', 'ok']]);
+    }
+    if (isAp && DR_OPEN) {
+      var a = { todo: 0, sub: 0, ret: 0, app: 0 }, own = SECS.filter(function (s) { return s.approver === NAME; });
+      CAT.drs.forEach(function (d) { if (d.relief || CM.approver(d.code) !== NAME) return; d.dps.forEach(function (dp) { var b = bucket(ST[dp.id]); if (b === 'sub' && withPrep(dp)) b = 'todo'; if (b === 'todo' && anyRev(dp)) b = 'sub'; if (b) a[b]++; }); });
+      block('Ap', [['To approve', a.sub, 'collect.html', 'approver', 'go'], ['Still being prepared', a.todo, 'collect.html', 'approver'], ['Returned', a.ret, 'collect.html', 'approver', 'bad'], ['Approved', a.app, 'collect.html', 'approver', 'ok'], ['Your sections frozen', own.filter(function (s) { return s.st.k === 'frozen'; }).length + ' / ' + own.length]]);
+    }
+    if (isC && DR_OPEN) {
+      var c = { open: 0, ret: 0, chk: 0, sub: 0, app: 0 }, by = {}, sec1 = '';
+      CAT.drs.forEach(function (d) { if (d.relief || CM.preparer(d.code) === NAME) return; d.dps.forEach(function (dp) { dp.ents.forEach(function (e) {
+        if (CM.contributor(dp, e) !== NAME) return;
+        var s = CM.status(dp, e), k = s === 'returned' ? 'ret' : s === 'submitted' ? 'chk' : s === 'reviewed' ? 'sub' : s === 'approved' ? 'app' : 'open';
+        c[k]++; var g = by[d.code] || (by[d.code] = { d: d, n: 0, open: 0, first: '' }); g.n++; if (k === 'open' || k === 'ret') { g.open++; g.first = g.first || dp.id; sec1 = sec1 || d.pillar; } }); }); });
+      var rows = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return (y.open > 0) - (x.open > 0); });
+      if (rows.length) block('C', [['To enter', c.open, 'collect.html', 'contributor', 'go', sec1], ['Returned to you', c.ret, 'collect.html', 'contributor', 'bad', sec1], ['With the preparer', c.chk, 'collect.html', 'contributor', '', sec1], ['With the approver', c.sub, 'collect.html', 'contributor', '', sec1], ['Approved', c.app, 'collect.html', 'contributor', 'ok', sec1]],
+        '<table class="bd-tbl rw-t"><thead><tr><th>Asked of you</th><th>Goes to</th><th>Due</th><th>Open</th><th></th></tr></thead><tbody>' + rows.slice(0, 8).map(function (g) { return '<tr><td><span class="code">' + g.d.code + '</span> ' + esc(g.d.name) + '</td><td>' + esc(CM.preparer(g.d.code) || 'Not assigned') + '</td><td>' + esc(g.d.due) + '</td><td>' + g.open + ' of ' + g.n + '</td><td><a class="btn sm' + (g.open ? ' primary' : '') + '" href="datapoint.html?dr=' + encodeURIComponent(g.d.code) + (g.first ? '&dp=' + g.first : '') + '">' + (g.open ? 'Enter data' : 'Open') + '</a></td></tr>'; }).join('') + '</tbody></table>' + (rows.length > 8 ? '<p class="bd-mine-n">' + (rows.length - 8) + ' more in <a href="collect.html">Data collection</a></p>' : ''));
+      else out.push('<div class="bd-p" data-bd><p class="bd-mine-n" style="margin:0">Nothing has been asked of you yet.</p></div>');
+    }
+    if (READER || ASSUR) {
+      var q = UI.queries().filter(function (x) { return x.from === NAME; }), o = q.filter(function (x) { return x.st === 'open'; }).length, fr = SECS.filter(function (s) { return s.st.k === 'frozen'; }).length;
+      block(ASSUR ? 'As' : 'R', [['Sections frozen', fr + ' / ' + SECS.length], ['Queries waiting for an answer', o, 'audit.html#queries', '', 'go'], ['Queries answered', q.length - o, 'audit.html#queries', '', 'ok']].concat(ASSUR && ME.expires ? [['Access ends', ME.expires.replace(/ 20\d\d$/, '')]] : []),
+        q.length ? '<table class="bd-tbl rw-t"><thead><tr><th>Your queries</th><th>To</th><th>Status</th></tr></thead><tbody>' + q.slice(0, 4).map(function (x) { return '<tr><td><span class="code">' + esc(x.dp || x.dr) + '</span> ' + esc(x.q) + '</td><td>' + esc(x.to) + '</td><td><span class="state k-' + (x.st === 'open' ? 'draft">Waiting' : 'approved">Answered') + '</span></td></tr>'; }).join('') + '</tbody></table>' : '');
+    }
+    return out.length ? '<section class="bd-sec">' + head('', 'Your work', 'What each of your roles has in hand now.', '<a href="workflow.html">Who does what' + icon('arrow', 'sm') + '</a>') + '<div class="rw-l">' + out.join('') + '</div></section>' : '';
   }
 
   /* ---------- Tabs ---------- */

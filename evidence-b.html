@@ -95,7 +95,7 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
           <p class="sub">Every document behind a value, linked to the datapoints it supports, and the basis of reporting and method behind every datapoint. This is what the assurance provider reviews.</p>
           <div data-reqs="FR-030,FR-031,FR-032,FR-060,FR-049"></div>
         </div>
-        <div class="row"><button class="btn" type="button" id="up-btn" data-icon="upload">Upload evidence</button><button class="btn primary" type="button" title="One download for the assurance provider: the evidence, basis of reporting and methodology register for the year. They can also read everything in Circolis with read-only access (FR-059)." data-toast="Assurance pack built: documents, basis of reporting and methodology register for FY2028 (prototype)." data-icon="download">Build assurance pack</button></div>
+        <div class="row"><button class="btn" type="button" id="up-btn" data-icon="upload" data-can="evidence.edit">Upload evidence</button><button class="btn primary" type="button" data-can="export" title="One download for the assurance provider: the evidence, basis of reporting and methodology register for the year. They can also read everything in Circolis with read-only access (FR-059)." data-toast="Assurance pack built: documents, basis of reporting and methodology register for FY2028 (prototype)." data-icon="download">Build assurance pack</button></div>
       </div>
 
       <div class="tabs" role="tablist" data-tabs>
@@ -132,14 +132,14 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
         </div>
 
         <div class="card">
-          <div class="card-h"><div class="t"><h2>Retention</h2><p>The policy runs nightly. Documents past their retention period are deleted unless a legal hold is set; each deletion is logged.</p></div><button class="btn sm" type="button" id="ret-run">Run the retention policy</button></div>
+          <div class="card-h"><div class="t"><h2>Retention</h2><p>The policy runs nightly. Documents past their retention period are deleted unless a legal hold is set; each deletion is logged.</p></div><button class="btn sm" type="button" id="ret-run" data-can="admin">Run the retention policy</button></div>
           <div id="ret-out"><p class="muted" style="font-size:12.5px">Last run 18 Feb 2029 at 02:00: nothing due.</p></div>
         </div>
       </section>
 
       <section id="t-bor" role="tabpanel" aria-labelledby="tb-bor" class="stack" hidden>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Basis of reporting, per datapoint</h2><p>How each datapoint is defined, sourced and calculated, and how much of its value is estimated.</p></div><button class="btn sm primary" type="button" id="bor-check">Run the completeness check</button></div>
+          <div class="card-h"><div class="t"><h2>Basis of reporting, per datapoint</h2><p>How each datapoint is defined, sourced and calculated, and how much of its value is estimated.</p></div><button class="btn sm primary" type="button" id="bor-check" data-can="dp.prepare">Run the completeness check</button></div>
           <div id="bor-out"></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Definition and boundary</th><th>Source</th><th>Method</th><th class="n">Share of the value estimated</th><th>Basis version</th><th></th></tr></thead><tbody id="bor-body"></tbody></table></div>
           <p class="detail muted" style="font-size:12px;padding:10px 18px">Shown for a sample of E1 and S1 datapoints. The completeness check covers all 386 in-scope datapoints.</p>
@@ -153,7 +153,7 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Type</th><th>Formula</th><th>Key assumptions</th><th>Method version</th><th>Effective from</th><th>Approved by</th><th>Approved on</th></tr></thead><tbody id="m-body"></tbody></table></div>
         </div>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Restatements</h2><p>Recorded in the same register, each with a version, effective date and approver.</p></div><button class="btn sm" type="button" id="rs-new" data-icon="plus">Record a restatement</button></div>
+          <div class="card-h"><div class="t"><h2>Restatements</h2><p>Recorded in the same register, each with a version, effective date and approver.</p></div><button class="btn sm" type="button" id="rs-new" data-icon="plus" data-can="dp.prepare">Record a restatement</button></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Restatement</th><th>What changed</th><th>Before</th><th>After</th><th>Method</th><th>Restatement version</th><th>Effective</th><th>Approved by</th><th>Approved on</th></tr></thead><tbody id="rs-body"></tbody></table></div>
         </div>
       </section>
@@ -170,7 +170,8 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc;
   /* Read-only roles (assurance, administrator) open datapoints read-only and do not upload. */
-  var RO = !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C');
+  var RO = !UI.can('evidence.edit');   /* approvers, reviewers, assurance and the administrator read; contributors and preparers attach */
+  var AP_ONLY = RO && UI.hasRole('Ap'), PREP = UI.hasRole('P'), MYN = UI.me().name;
   if (RO) document.getElementById('up-btn').hidden = true;
   function viewEv(i) { var e = EV[i]; DocView.open(e.f, { info: { type: e.type, by: e.by, on: e.on, hash: e.hash }, back: document.querySelector('.drawer.show') ? { label: 'Back to details', fn: function () { openEv(i); } } : null }); }
 
@@ -277,8 +278,9 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
       var s = st[b.id] || '', ok = s === 'evidence' || s === 'exception-ok';
       if (s !== 'submitted') open++;
       var badge = s === 'submitted' ? '<span class="badge ok">Submitted</span>' : ok ? '<span class="badge info">' + (s === 'evidence' ? 'Evidence attached' : 'Exception approved') + '</span>' : s === 'exception' ? '<span class="badge info">Exception waiting for approval</span>' : '<span class="badge bad">Submission blocked</span>';
-      var acts = s === 'submitted' || RO ? '' : '<button class="btn sm primary" type="button" data-blk="' + b.id + '|submit"' + (ok ? '' : ' disabled title="Needs evidence or an approved exception"') + '>Submit</button>' +
-        (ok ? '' : s === 'exception' ? '<button class="btn sm" type="button" data-blk="' + b.id + '|approve">Approve exception (as Sarah Collins)</button>' : '<button class="btn sm" type="button" data-blk="' + b.id + '|remind">Remind ' + b.who.split(' ')[0] + '</button><button class="btn sm" type="button" data-blk="' + b.id + '|evidence">Attach evidence</button><button class="btn sm" type="button" data-blk="' + b.id + '|exception">Request an exception</button>');
+      var mineB = PREP || b.who === MYN;   /* a contributor acts only on their own value */
+      var acts = AP_ONLY && s === 'exception' ? '<button class="btn sm primary" type="button" data-blk="' + b.id + '|approve">Approve exception</button>' : s === 'submitted' || RO || !mineB ? '' : '<button class="btn sm primary" type="button" data-blk="' + b.id + '|submit"' + (ok ? '' : ' disabled title="Needs evidence or an approved exception"') + '>Submit</button>' +
+        (ok ? '' : s === 'exception' ? (UI.hasRole('Ap') ? '<button class="btn sm" type="button" data-blk="' + b.id + '|approve">Approve exception</button>' : '') : (b.who === MYN ? '' : '<button class="btn sm" type="button" data-blk="' + b.id + '|remind">Remind ' + b.who.split(' ')[0] + '</button>') + '<button class="btn sm" type="button" data-blk="' + b.id + '|evidence">Attach evidence</button><button class="btn sm" type="button" data-blk="' + b.id + '|exception">Request an exception</button>');
       return '<div class="list-item"><span class="code">' + b.dp + '</span><div class="grow"><strong>' + b.what + '</strong><p>' + b.who + (ok || s === 'submitted' ? '' : ' · no evidence attached') + '</p></div>' + badge + '<div class="row">' + acts + '</div></div>';
     }).join('');
     document.getElementById('k-block').textContent = open;

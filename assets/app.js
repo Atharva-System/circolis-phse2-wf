@@ -99,6 +99,12 @@
   /* ---------- Who is signed in, and what their roles allow (FFD v1.8, FR-046) ----------
      The persona picked at sign-in is Store key "me". Section approvers and preparers come from Step 1
      (Store "secApprovers", "secPreparers"); other roles from Store "peopleRoles" or the defaults in data.js. */
+  /* People the administrator invites by hand (Users and roles > Add a member, Store "invites") are real people in every picker.
+     The Users and roles page lists them itself, as invitations. 7 Dec 2026. */
+  if (document.body.getAttribute('data-page') !== 'admin') Store.get('invites', []).forEach(function (v) {
+    if (D.PEOPLE.some(function (p) { return p.id === v.id || p.name === v.name; })) return;
+    D.PEOPLE.push({ id: v.id, name: v.name, title: 'Invited ' + (v.at || ''), initials: v.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), email: v.email, av: 'alt3', roles: v.roles || [], external: (v.roles || []).some(function (r) { return r.r === 'As'; }) });
+  });
   var PBYID = {}, PBYNAME = {};
   D.PEOPLE.forEach(function (p) { PBYID[p.id] = p; PBYNAME[p.name] = p; });
   var SEC_KEYS = D.SECTIONS.map(function (s) { return s.key; });
@@ -137,6 +143,17 @@
     var out = {}; base.forEach(function (r) { out[r.r] = out[r.r] || { r: r.r, on: [] }; r.on.forEach(function (o) { if (out[r.r].on.indexOf(o) < 0) out[r.r].on.push(o); }); });
     return ['Ad', 'P', 'Ap', 'C', 'R', 'As'].filter(function (k) { return out[k]; }).map(function (k) { return out[k]; });
   }
+  /* Who may be picked for a task (Tejas, 7 Dec 2026): only people who hold the role, wherever people are listed: dropdowns,
+     mentions, comments, requests. codes = 'P', 'Ap', ['C', 'P']… A role counts if it was given at the invitation
+     (peopleRoles or data.js) or comes from a section. not = names to leave out (the person in the opposite role, yourself). */
+  function eligible(codes, not) {
+    codes = [].concat(codes); not = [].concat(not || []);
+    return D.PEOPLE.filter(function (p) {
+      if (not.indexOf(p.name) >= 0 || (window.DSB && DSB.invited && !DSB.invited(p.id))) return false;
+      var has = (Store.get('peopleRoles', {})[p.id] || p.roles).concat(rolesOf(p)).map(function (r) { return r.r; });
+      return codes.some(function (c) { return has.indexOf(c) >= 0; });
+    });
+  }
   /* Access level (FR-050): Ad if they administer, V if they only read (Reviewer, External assurance), else U. */
   function accessOf(p) {
     var rs = rolesOf(p).map(function (r) { return r.r; });
@@ -152,7 +169,11 @@
   /* What the signed-in person may do. on = a section key (DMA, ESRS 2, E, S, G, Report), standard or entity. */
   function can(action, on) {
     switch (action) {
-      case 'admin': case 'edit.org': case 'edit.users': case 'section.unfreeze': return hasRole('Ad');
+      case 'admin': case 'edit.org': case 'edit.users': return hasRole('Ad');
+      /* One-pagers roles table (p. 50): the approver permits a controlled reopening, with a reason; the administrator can too */
+      case 'section.unfreeze': return hasRole('Ad') || (!!on && hasRole('Ap', on));
+      case 'evidence.edit': return hasRole('C') || hasRole('P');
+      case 'report.files': return hasRole('Ad') || hasRole('P', 'Report');
       case 'assign': return hasRole('Ad') || hasRole('P', 'DMA');
       case 'dma.prepare': return hasRole('P', 'DMA');
       case 'dma.approve': return hasRole('Ap', 'DMA');
@@ -174,8 +195,8 @@
     Ad: ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'report-preview', 'audit', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'evidence', 'workflow'],
     P: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'factors', 'regulations', 'carbon', 'workflow'],
     Ap: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'regulations', 'carbon', 'workflow'],
-    C: ['collect', 'datapoint', 'extract', 'evidence', 'workflow'],
-    As: ['calculations', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
+    C: ['dashboard', 'collect', 'datapoint', 'extract', 'evidence', 'workflow'],
+    As: ['dashboard', 'calculations', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
     R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
   };
   var APP_PAGES = ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'workflow'];
@@ -185,11 +206,7 @@
     return myRoles().some(function (r) { return ROLE_PAGES[r.r].indexOf(p) >= 0; });
   }
   function landing(p) {
-    var rs = rolesOf(p || me()).map(function (r) { return r.r; });
-    if (rs.indexOf('P') >= 0 || rs.indexOf('Ap') >= 0 || rs.indexOf('Ad') >= 0) return 'dashboard.html';
-    if (rs.indexOf('R') >= 0) return 'dashboard.html';
-    if (rs.indexOf('As') >= 0) return 'audit.html';
-    return 'collect.html';
+    return 'dashboard.html';   /* every role has its own dashboard (Tejas, 7 Dec 2026) */
   }
   function roleChip(code, on, small) {
     var d = D.ROLE_DEFS[code]; if (!d) return '';
@@ -207,6 +224,16 @@
       list.unshift({ to: n, what: what, link: link || '', from: from || me().name, t: D.TENANT.today.replace(/ 20\d\d$/, ''), unread: true });
     });
     Store.set('inbox', list.slice(0, 120));
+  }
+  /* Queries from the Reviewer and external assurance; they always go to the approver (Store "auditQueries", seed in data.js) */
+  function queries() { return Store.get('auditQueries', null) || (isBlank() ? [] : D.QUERIES.slice()); }
+  function raiseQuery(c, txt) {
+    var Q = queries(), n = Q.reduce(function (m, q) { return Math.max(m, +q.id.slice(2)); }, 0) + 1, id = 'Q-' + (n < 10 ? '0' : '') + n, d = new Date();
+    var q = { id: id, dp: c.dp || null, dr: c.dr, ent: c.ent || null, from: me().name, to: c.to, t: D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), q: txt, st: 'open', live: true };
+    Q.unshift(q); Store.set('auditQueries', Q);
+    notify([q.to], 'Query ' + id + ' on ' + esc(q.dp || q.dr) + ': “' + esc(txt.length > 90 ? txt.slice(0, 88) + '…' : txt) + '”', 'audit.html#queries');
+    log('Audit', 'Raised query ' + id + ' on ' + (q.dp || q.dr) + ' to ' + q.to, txt, me().name);
+    return q;
   }
   function inbox(name) { return Store.get('inbox', []).filter(function (m) { return m.to === (name || me().name); }); }
 
@@ -834,20 +861,31 @@
     var contribs = [];
     if (drOk) CMx.dr(dr).dps.forEach(function (dp) { dp.ents.forEach(function (e) { var c = CMx.contributor(dp, e); if (c && c !== CMx.preparer(dr) && contribs.indexOf(c) < 0) contribs.push(c); }); });
     var pil = drOk ? CMx.pillarOf(dr) : 'E';
-    var coll = [['Answer, send to preparer, withdraw', contribs.slice(0, 3)], ['Accept, submit, send back, invite', [drOk ? CMx.preparer(dr) : 'Tom Reid']], ['Approve, send back, reopen', [drOk ? CMx.approver(dr) : S('E').approver]], ['Freeze ' + ((S(pil).name) || 'the section'), [S(pil).approver]], ['Reopen a frozen section', ad]];
+    var coll = [['Answer, send to preparer, withdraw', contribs.slice(0, 3)], ['Accept, submit, return, invite', [drOk ? CMx.preparer(dr) : 'Tom Reid']], ['Approve, return, invite, reopen', [drOk ? CMx.approver(dr) : S('E').approver]], ['Freeze ' + ((S(pil).name) || 'the section'), [S(pil).approver]], ['Reopen a frozen section', [S(pil).approver].concat(ad)]];
     var M = {
       company: [['Name section approvers, confirm Step 1', ad], ['Read', [S('DMA').preparer, S('DMA').approver]]],
       admin: [['Give roles, invite people', ad]],
-      dma: [['Prepare, upload, assess, submit, withdraw', [S('DMA').preparer]], ['Approve and freeze, send back', [S('DMA').approver]], ['Reopen a frozen DMA', ad], ['Read', as]],
+      dma: [['Prepare, upload, assess, submit, withdraw', [S('DMA').preparer]], ['Approve and freeze, return', [S('DMA').approver]], ['Reopen a frozen DMA', [S('DMA').approver].concat(ad)], ['Read', as]],
       scope: [['Assign preparers and approvers, send requests', [S('DMA').preparer].concat(ad)], ['Read', [S('E').approver === S('DMA').preparer ? S('S').approver : S('E').approver]]],
       collect: coll, datapoint: coll,
       approvals: [['Approve their sections', chapAp]],
       review: [['Check flagged values', [drOk ? CMx.preparer(dr) : 'Tom Reid', S('DMA').preparer]]],
-      report: [['Template, draft, edit, submit chapters', [S('Report').preparer]], ['Approve chapters', chapAp], ['Freeze the report', [S('Report').approver]], ['Reopen a frozen report', ad], ['Raise a query', as]],
+      report: [['Template, draft, edit, submit chapters', [S('Report').preparer]], ['Approve chapters', chapAp], ['Freeze the report', [S('Report').approver]], ['Reopen a frozen report', [S('Report').approver].concat(ad)], ['Raise a query', as]],
       audit: [['Raise a query', as], ['Answer queries', [S('E').approver, S('G').approver]], ['Export the log', ad]]
     };
     M['report-editor'] = M.report; M['report-preview'] = M.report;
     return (M[page] || []).map(function (a) { var w = []; a[1].forEach(function (n) { if (n && w.indexOf(n) < 0) w.push(n); }); return [a[0], w]; }).filter(function (a) { return a[1].length; });
+  }
+  /* ---------- The review flow as one strip (Tejas, 7 Dec 2026) ----------
+     steps: [{r: role code, l: what they do, who: [names], n: count or text}], at = index of the step that holds the item now.
+     o.mine = the step is where you work (counts shown), not how far one item has got. */
+  function chain(steps, at, o) {
+    o = o || {};
+    return '<div class="rchain' + (o.cls ? ' ' + o.cls : '') + '" role="group" aria-label="Review flow">' + steps.map(function (s, i) {
+      var w = (s.who || []).filter(function (n, j, a) { return n && a.indexOf(n) === j; }), st = at == null ? '' : i < at ? (o.mine ? '' : ' done') : i === at ? ' now' : '';
+      return (i ? '<span class="rc-ar">' + icon('arrow', 'sm') + '</span>' : '') + '<div class="rc' + st + '"' + (i === at ? ' aria-current="step"' : '') + '><span class="rc-i">' + (s.r === 'lock' ? icon('lock', 'sm') : w.length ? w.slice(0, 2).map(function (n) { return avatar(n, 'sm'); }).join('') : '<span class="avatar sm">?</span>') + '</span>' +
+        '<span class="rc-t"><small>' + esc(s.l) + '</small><strong>' + (s.r === 'lock' ? esc(s.t || 'Frozen') : w.length ? esc(w[0] === me().name ? 'You' : w[0]) + (w.length > 1 ? ' +' + (w.length - 1) : '') : 'Not assigned') + '</strong></span>' + (s.n != null ? '<b class="rc-n">' + esc(String(s.n)) + '</b>' : '') + '</div>';
+    }).join('') + (o.link === false ? '' : '<a class="rc-more" href="workflow.html" title="See the whole review flow">' + icon('info', 'sm') + '<span class="sr">See the whole review flow</span></a>') + '</div>';
   }
   var guideReady = false;
   function renderGuide() {
@@ -1005,7 +1043,7 @@
   // Demo link: #switch opens Switch person; #switch=tom preselects a person.
   (function () { var m = /(?:^#|&)switch(?:=([a-z]+))?/.exec(location.hash || ''); if (m) setTimeout(function () { openSwitcher(m[1]); }, 60); })();
 
-  window.UI = { me: me, myRoles: myRoles, rolesOf: rolesOf, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
+  window.UI = { eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
     Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, yearSet: yearSet, fyLabel: fyLabel, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
 })();
 

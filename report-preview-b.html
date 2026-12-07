@@ -213,7 +213,7 @@ body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inhe
   }
   function render(turn) {
     if (!RF.generated()) {
-      root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>The preview fills in once ' + esc(RF.preparer()) + ' generates the draft.</p>' + (UI.can('report.prepare') ? '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a></div>' : '') + '</section>';
+      root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>The preview fills in once ' + esc(RF.preparer()) + ' generates the draft.</p>' + (UI.can('report.prepare') ? '<div class="row"><a class="btn primary" href="report.html">Go to Report' + icon('arrow', 'sm') + '</a>' + RF.DUMMY + '</div>' : '<div class="row">' + RF.DUMMY + '</div>') + '</section>';
       renderActs(); return;
     }
     if (onlyAfterFreeze() && !RF.frozen()) {

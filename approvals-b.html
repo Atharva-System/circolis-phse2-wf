@@ -177,8 +177,8 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
       <!-- Locks by step (FR-057, FR-058): the steps are the DMA, data collection and report drafting -->
       <section id="t-lock" role="tabpanel" aria-labelledby="tb-lock" class="stack" hidden>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Locks by step</h2><p>When a step is done it is locked. Only the master administrator can reopen it, with a reason.</p></div>
-            <div class="row"><label for="lock-as" class="muted" style="font-size:12.5px">Acting as</label><select class="select" id="lock-as" style="width:auto"><option value="sarah">Sarah Collins, master administrator</option><option value="aisha">Aisha Khan, administrator</option></select></div></div>
+          <div class="card-h"><div class="t"><h2>Locks by step</h2><p>When a step is done it is locked. Its approver or the administrator can reopen it, with a reason.</p></div>
+            </div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>Locks when</th><th>What gets locked</th><th>Status</th><th></th></tr></thead><tbody id="lock-body"></tbody></table></div>
           <div id="lock-msg"></div>
         </div>
@@ -334,20 +334,20 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
   }
 
   /* ---------- Locks by step (FR-057, FR-058). The steps are the DMA, data collection and report drafting (Flavia, 25 Nov). ---------- */
-  function isMaster() { return document.getElementById('lock-as').value === 'sarah'; }
+  function isMaster() { return ['ESRS 2', 'E', 'S', 'G'].some(function (k) { return UI.can('section.unfreeze', k); }); }   /* a section approver or the administrator */
   function renderLock() {
     var l = Store.get('locked', false), ro = Store.get('reopened', null), m = isMaster();
     var status = !l ? '<span class="badge info">Open</span>' : ro ? '<span class="badge warn">Reopened</span><span class="sub">' + esc(ro.scope) + ', by ' + ro.by + '</span>' : '<span class="badge ok">Locked</span><span class="sub">By Sarah Collins</span>';
     var act = !l ? '<button class="btn sm primary" type="button" id="lock">Lock now</button>' :
       ro ? '<button class="btn sm primary" type="button" id="relock">Re-lock</button>' :
-      '<button class="btn sm ghost" type="button" id="lock-try">Try to edit a value</button><button class="btn sm" type="button" id="reopen"' + (m ? '' : ' disabled title="Only the master administrator can reopen"') + '>Reopen</button>';
+      '<button class="btn sm ghost" type="button" id="lock-try">Try to edit a value</button><button class="btn sm" type="button" id="reopen"' + (m ? '' : ' disabled title="Only an approver or the administrator can reopen"') + '>Reopen</button>';
     var dmaOk = Store.get('dmaApproved', false), rep = Store.get('secStatus', {}), repN = Object.keys(rep).filter(function (k) { return rep[k] === 'approved'; }).length;
     document.getElementById('lock-body').innerHTML =
       '<tr><td><strong>Double materiality</strong></td><td>When the DMA is approved</td><td>Scores, thresholds and the list of material topics</td><td>' + (dmaOk ? '<span class="badge ok">Locked</span><span class="sub">Approved by Daniel Moore</span>' : '<span class="badge info">Open</span>') + '</td><td></td></tr>' +
       '<tr><td><strong>Data collection</strong></td><td class="num">28 Feb 2029</td><td>All datapoints for FY2028</td><td>' + status + '</td><td class="act">' + act + '</td></tr>' +
       '<tr><td><strong>Report drafting</strong></td><td>As each chapter is approved</td><td>The statement text, chapter by chapter</td><td>' + (repN ? '<span class="badge info">' + repN + ' section' + (repN === 1 ? '' : 's') + ' locked</span>' : '<span class="badge plain">Not started</span>') + '</td><td class="act"><a class="btn sm ghost" href="report-editor.html">Open the editor</a></td></tr>' +
       '<tr class="dim"><td>FY2027, every step</td><td class="num">31 May 2028</td><td>FY2027 datapoints and statement (comparatives)</td><td><span class="badge ok">Locked</span></td><td></td></tr>';
-    document.getElementById('lock-msg').innerHTML = l && !ro && !m ? '<p class="muted" style="font-size:12.5px;padding:0 18px 14px">' + icon('lock', 'sm') + ' Reopen is disabled: only the master administrator can reopen locked data.</p>' : '';
+    document.getElementById('lock-msg').innerHTML = l && !ro && !m ? '<p class="muted" style="font-size:12.5px;padding:0 18px 14px">' + icon('lock', 'sm') + ' Reopen is disabled: only an approver or the administrator can reopen locked data.</p>' : '';
     var h = Store.get('relockLog', []).concat([{ t: '31 May 2028', ev: 'Locked', scope: 'FY2027, whole period', why: 'Assurance sign-off', by: 'Sarah Collins' }]);
     document.getElementById('rl-body').innerHTML = h.map(function (x) { return '<tr><td class="num">' + x.t + '</td><td>' + x.ev + '</td><td>' + esc(x.scope) + '</td><td>' + esc(x.why) + '</td><td>' + x.by + '</td></tr>'; }).join('');
   }
@@ -383,7 +383,6 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
   document.addEventListener('change', function (e) {
     if (e.target.id === 'all') { Q.forEach(function (r) { if (!st[r[0]] && approvable(r) && shown(r)) sel[r[0]] = e.target.checked; }); render(); return; }
     var s = e.target.closest('[data-sel]'); if (s) { sel[s.getAttribute('data-sel')] = s.checked; render(); return; }
-    if (e.target.id === 'lock-as') { renderLock(); }
   });
   document.addEventListener('click', function (e) {
     var t;
@@ -479,11 +478,11 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
       UI.closeLayer(); renderOv(); renderBk(); UI.toast('Change sent for approval. Nothing changes until it is approved.'); return;
     }
     /* Locks */
-    if (e.target.closest('#lock')) { Store.set('locked', true); renderLock(); reg('Lock', 'FY2028 datapoints, data collection step', 'Changes now need a reopening by the master administrator'); renderBk(); UI.toast('FY2028 datapoints locked.'); return; }
-    if (e.target.closest('#lock-try')) { UI.toast('Locked: FY2028 data cannot be edited. The master administrator can reopen it with a reason.'); return; }
+    if (e.target.closest('#lock')) { Store.set('locked', true); renderLock(); reg('Lock', 'FY2028 datapoints, data collection step', 'Changes now need a reopening, with a reason'); renderBk(); UI.toast('FY2028 datapoints locked.'); return; }
+    if (e.target.closest('#lock-try')) { UI.toast('Locked: FY2028 data cannot be edited. An approver or the administrator can reopen it, with a reason.'); return; }
     if (e.target.closest('#reopen')) {
-      if (!isMaster()) { UI.toast('Only the master administrator can reopen.'); return; }
-      UI.openModal({ eyebrow: 'Controlled reopening · master administrator', title: 'Reopen FY2028 data', sub: 'The reason, scope and every change made while open are logged. Re-lock when done.',
+      if (!isMaster()) { UI.toast('Only an approver or the administrator can reopen.'); return; }
+      UI.openModal({ eyebrow: 'Controlled reopening', title: 'Reopen FY2028 data', sub: 'The reason, scope and every change made while open are logged. Re-lock when done.',
         body: '<div class="field"><label for="rr">Reason (required)</label><textarea class="input" id="rr" rows="3">Iberia Q4 fleet fuel arrived after the lock.</textarea></div><div class="field"><label for="rs">Scope</label><select class="select" id="rs"><option>Kestrel Iberia SL, E1-6 only</option><option>Whole period</option></select></div><div id="rr-err"></div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="reopen-ok">Reopen</button>' });
       return;
@@ -491,8 +490,8 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
     if (e.target.closest('#reopen-ok')) {
       var rr = document.getElementById('rr').value.trim(), rs = document.getElementById('rs').value;
       if (!rr) { err('rr-err', 'A reason is required to reopen locked data.'); return; }
-      Store.set('reopened', { scope: rs, why: rr, by: 'Sarah Collins', at: now() }); Store.set('reopenAsked', true);
-      var hl = Store.get('relockLog', []); hl.unshift({ t: now(), ev: 'Reopened', scope: rs, why: rr, by: 'Sarah Collins (master administrator)' }); Store.set('relockLog', hl);
+      Store.set('reopened', { scope: rs, why: rr, by: UI.me().name, at: now() }); Store.set('reopenAsked', true);
+      var hl = Store.get('relockLog', []); hl.unshift({ t: now(), ev: 'Reopened', scope: rs, why: rr, by: UI.me().name }); Store.set('relockLog', hl);
       reg('Reopen', 'FY2028 data: ' + rs, rr);
       UI.closeLayer(); renderLock(); renderBk(); UI.toast('Reopened: ' + rs + '. Re-lock when the correction is made.'); return;
     }

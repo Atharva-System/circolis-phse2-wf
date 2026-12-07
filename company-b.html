@@ -846,7 +846,9 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   }
   function pickHtml(kind, key) {
     var s = secByKey(key), cur = kind === 'ap' ? s.approver : s.preparer;
-    var list = D.PEOPLE.filter(function (p) { return DSB.invited(p.id); }).map(function (p) { return { p: p, why: blockedWhy(p), clash: clashWhy(kind, s, p), work: UI.rolesOf(p).some(function (r) { return r.r === 'P' || r.r === 'Ap'; }) }; });
+    /* Only people who hold the role and do not do the opposite job here (Tejas, 7 Dec 2026); whoever is named now stays listed */
+    var okP = UI.eligible(kind === 'ap' ? 'Ap' : 'P').filter(function (p) { return !blockedWhy(p) && !clashWhy(kind, s, p); });
+    var list = D.PEOPLE.filter(function (p) { return p.name === cur || okP.indexOf(p) >= 0; }).map(function (p) { return { p: p, why: blockedWhy(p), clash: clashWhy(kind, s, p), work: UI.rolesOf(p).some(function (r) { return r.r === 'P' || r.r === 'Ap'; }) }; });
     list.sort(function (a, b) { return (b.p.name === cur) - (a.p.name === cur) || (!!a.why) - (!!b.why) || b.work - a.work || a.p.name.localeCompare(b.p.name); });
     return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>' + (kind === 'ap' ? 'Approver' : 'Preparer') + ' · ' + esc(s.name) + '</div>' +
       '<label class="sr" for="pop-q">Find a person</label><input class="input pop-q" id="pop-q" data-pop-focus placeholder="Find a person" autocomplete="off">' +
@@ -854,7 +856,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
         var on = x.p.name === cur;
         return '<button type="button" role="option" aria-selected="' + on + '" class="pop-item' + (on ? ' on' : '') + (x.clash ? ' clash' : '') + '" style="--i:' + i + '" data-choose="' + x.p.id + '"' + (x.why ? ' disabled' : '') + ' data-n="' + esc((x.p.name + ' ' + x.p.title).toLowerCase()) + '">' +
           UI.avatar(x.p, 'sm') + '<span class="grow"><strong>' + esc(x.p.name) + '</strong><small>' + esc(x.why || (x.clash ? x.clash.replace(/, so .*$/, '') : x.p.title)) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
-      }).join('') + '</div>' + (DSB.team().length <= 1 ? '<p class="pop-hint">Only you are in the workspace. <a href="admin-b.html">Invite your team</a> to name them here.</p>' : '');
+      }).join('') + '</div>' + (DSB.team().length <= 1 ? '<p class="pop-hint">Only you are in the workspace. <a href="admin-b.html">Invite your team</a> to name them here.</p>' : '<p class="pop-hint">Only ' + (kind === 'ap' ? 'approvers' : 'preparers') + ' are listed. <a href="admin-b.html">Users and roles</a></p>');
   }
   function choose(kind, key, pid) {
     var p = UI.person(pid), s = secByKey(key), card = cardEl(key), cl = clashWhy(kind, s, p);
@@ -1178,14 +1180,15 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     if (e.target.closest('#add-ent')) {
       var blankForm = addAnother; addAnother = false;
       UI.openDrawer({ eyebrow: 'Onboarding request', title: 'Add an entity', sub: 'Subsidiaries can be in any country. The request goes through review and approval.',
-        body: '<div class="form-grid"><div class="field"><label for="a-name">Legal name</label><input class="input" id="a-name" value="' + (blankForm ? '' : 'Kestrel Gulf Services LLC') + '"></div><div class="field"><label for="a-code">Company code</label><input class="input" id="a-code" value="' + (blankForm ? '' : 'KGS14') + '"></div>' +
+        body: '<div class="form-grid"><div class="field"><label for="a-name">Legal name</label><input class="input" id="a-name" value=""></div><div class="field"><label for="a-code">Company code</label><input class="input" id="a-code" value=""></div>' +
           '<div class="field"><label for="a-ctry">Country</label><select class="select" id="a-ctry"><option>United Arab Emirates</option><option>United Kingdom</option><option>Ireland</option><option>Spain</option><option>Netherlands</option><option>Sweden</option><option>Singapore</option><option>United States</option></select></div><div class="field"><label for="a-own">Ownership</label><input class="input" id="a-own" value="100%"></div>' +
-          '<div class="field"><label for="a-ind">Industry (NACE)</label><input class="input" id="a-ind" list="a-ind-list" autocomplete="off" placeholder="Type a code or a word" value="' + (blankForm ? '' : '66.19 ' + esc(indName('66.19'))) + '"><datalist id="a-ind-list">' + naceOptions() + '</datalist><span class="err" id="a-ind-err" hidden>Choose an industry from the NACE list.</span></div>' +
+          '<div class="field"><label for="a-ind">Industry (NACE)</label><input class="input" id="a-ind" list="a-ind-list" autocomplete="off" placeholder="Type a code or a word" value=""><datalist id="a-ind-list">' + naceOptions() + '</datalist><span class="err" id="a-ind-err" hidden>Choose an industry from the NACE list.</span></div>' +
           '<div class="field"><label for="a-par">Parent</label><select class="select" id="a-par">' + entityOptions('', 'KUB10') + '</select></div><div class="field"><label for="a-eff">Effective from</label><select class="select" id="a-eff">' + effOptions() + '</select></div>' +
           '<div class="field"><label for="a-incl">Include from</label><select class="select" id="a-incl">' + qOptions([CUR_Y, CUR_Y + 1], CUR_Q) + '</select></div></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="add-more">Submit and add another</button><button class="btn primary" type="button" id="add-ok">Submit for review</button>' });
+        foot: '<button class="btn" type="button" id="a-dummy">Use dummy data</button><button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="add-more">Submit and add another</button><button class="btn primary" type="button" id="add-ok">Submit for review</button>' });
       return;
     }
+    if (e.target.closest('#a-dummy')) { var dv = { 'a-name': 'Kestrel Gulf Services LLC', 'a-code': 'KGS14', 'a-ind': '66.19 ' + indName('66.19') }; Object.keys(dv).forEach(function (k) { document.getElementById(k).value = dv[k]; }); return; }
     if (e.target.closest('#add-ok') || e.target.closest('#add-more')) {
       var more = !!e.target.closest('#add-more');
       if (!document.getElementById('a-name').value.trim()) { UI.toast('Give the legal name.'); document.getElementById('a-name').focus(); return; }

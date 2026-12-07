@@ -306,7 +306,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
       <!-- Previous reports (Flavia, 4 Dec 2026): moved here from Reporting setup (company.html, was #pastyears).
            Reports from earlier years, read-only for comparatives, and the historical data template. -->
       <section id="previous" class="card pad-0 prev-reports" aria-labelledby="prev-h" data-gate-keep>   <!-- data-gate-keep: earlier years stay visible when this year's step is locked (app.js) -->
-        <div class="card-h"><div class="t"><h2 id="prev-h">Previous reports</h2><p>Reports from earlier years, kept read-only for comparatives.</p></div><div class="row"><button class="btn sm" type="button" id="past-data" data-icon="upload">Upload historical data</button><button class="btn sm" type="button" id="past-up" data-icon="upload">Upload a past report</button></div></div>
+        <div class="card-h"><div class="t"><h2 id="prev-h">Previous reports</h2><p>Reports from earlier years, kept read-only for comparatives.</p></div><div class="row" data-can="report.files"><button class="btn sm" type="button" id="past-data" data-icon="upload">Upload historical data</button><button class="btn sm" type="button" id="past-up" data-icon="upload">Upload a past report</button></div></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>Report</th><th>Published</th><th>Added</th></tr></thead><tbody id="past-body"></tbody></table></div>
       </section>
 
@@ -367,22 +367,24 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
 
   var paneEl = document.getElementById('pane');
   var STEPS = [
-    { k: 'tpl', n: 1, label: 'Template', show: function () { return UI.can('report.prepare'); } },
+    { k: 'tpl', n: 1, label: 'Customise', show: function () { return UI.can('report.prepare'); } },
     { k: 'gen', n: 2, label: 'Draft', show: function () { return UI.can('report.prepare') || UI.hasRole('Ap'); } },
+    { k: 'edit', n: 3, label: 'Edit', href: 'report-editor.html', show: function () { return UI.can('report.prepare') || UI.hasRole('Ap'); } },
     { k: 'board', n: 3, label: 'Review', show: function () { return true; } },
     { k: 'export', n: 4, label: 'Export', show: function () { return UI.can('export') || UI.can('report.prepare'); } }
   ];
   function visible() { return STEPS.filter(function (s) { return s.show(); }); }
   function stepSub(k) {
     var c = RF.counts();
-    if (k === 'tpl') return RF.style().ok ? 'Chosen' : 'To choose';
+    if (k === 'tpl') return RF.style().ok ? RF.pickOf(RF.TPLS, RF.style().tpl).name + ', ' + RF.pickOf(RF.PALS, RF.style().pal).name.toLowerCase() : 'Template, cover, colours';
+    if (k === 'edit') return UI.can('report.prepare') ? 'Report editor' : 'Read and comment';
     if (k === 'gen') return RF.generated() ? 'Draft ' + Store.get('reportVer', 1) : 'Not generated';
     if (k === 'board') return RF.frozen() ? 'Frozen' : RF.generated() ? c.approved + ' of ' + c.total + ' approved' + (RF.openComments() ? ' · ' + RF.openComments() + ' open' : '') : 'After the draft';
     return RF.frozen() ? 'Open' : 'After the freeze';
   }
-  function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
+  function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'edit' ? RF.allApproved() : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
   function defaultPane() {
-    var h = (location.hash || '').slice(1), v = visible().map(function (s) { return s.k; });
+    var h = (location.hash || '').slice(1), v = visible().filter(function (s) { return !s.href; }).map(function (s) { return s.k; });
     if (v.indexOf(h) >= 0) return h;
     if (UI.can('report.prepare') && !RF.frozen()) { if (!RF.style().ok) return 'tpl'; if (!RF.generated()) return 'gen'; }
     return 'board';
@@ -401,9 +403,10 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
   function renderSteps() {
     var v = visible();
     document.getElementById('rsteps').innerHTML = v.map(function (s, i) {
-      return '<li class="' + (stepDone(s.k) ? 'st-done' : '') + '"><button type="button" data-pane="' + s.k + '"' + (pane === s.k ? ' aria-current="step"' : '') + '><span class="n">' + (stepDone(s.k) ? '✓' : i + 1) + '</span><span>' + s.label + '<small>' + stepSub(s.k) + '</small></span></button></li>';
+      return '<li class="' + (stepDone(s.k) ? 'st-done' : '') + '"><button type="button" ' + (s.href ? 'data-href="' + s.href + '"' : 'data-pane="' + s.k + '"') + (pane === s.k ? ' aria-current="step"' : '') + '><span class="n">' + (stepDone(s.k) ? '✓' : i + 1) + '</span><span>' + s.label + '<small>' + stepSub(s.k) + '</small></span></button></li>';
     }).join('');
   }
+  document.getElementById('rsteps').addEventListener('click', function (e) { var b = e.target.closest('[data-href]'); if (b) location.href = DSB.toB(b.getAttribute('data-href')); });
   function go(k) {
     pane = k; if (history.replaceState) history.replaceState(null, '', '#' + k);
     renderSteps(); renderPane(true);
@@ -606,15 +609,16 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
       /* Design B: say why Template and Draft are not shown to someone who does not prepare the report (e.g. the company administrator) */
       var why = UI.can('report.prepare') ? '' : ' ' + esc(RF.preparer()) + ', the report preparer, chooses the template and generates it. ' + (UI.hasRole('Ad') ? 'As company administrator you do not prepare or approve the report, so the Template and Draft steps are not shown to you.' : 'Those steps are shown to the preparer only.');
       paneEl.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('file') + '</span><h2>No draft yet</h2><p>' + (why ? 'The chapters appear here once the draft exists.' + why : esc(RF.preparer()) + ' generates the draft first.') + '</p>' +
-        (UI.can('report.prepare') ? '<div class="row"><button class="btn primary" type="button" data-pane="gen">Go to Draft' + icon('arrow', 'sm') + '</button></div>' : '') + '</section>';
+        (UI.can('report.prepare') ? '<div class="row"><button class="btn primary" type="button" data-pane="gen">Go to Draft' + icon('arrow', 'sm') + '</button>' + RF.DUMMY + '</div>' : '<div class="row">' + RF.DUMMY + '</div>') + '</section>';
       return;
     }
     if (UI.hasRole('As') && !RF.frozen() && !UI.can('report.prepare') && !UI.hasRole('Ap')) {
       paneEl.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('lock') + '</span><h2>Not frozen yet</h2><p>You can read the report once ' + esc(RF.finalApprover()) + ' freezes it.</p></section>';
       return;
     }
-    var cs = RF.chapters();
-    paneEl.innerHTML = freezeBar() + '<div class="kanban">' + COLS.map(function (col) {
+    var cs = RF.chapters(), nSt = function (a) { return cs.filter(function (c) { return a.indexOf(RF.rec(c.key).st) >= 0; }).length; };
+    paneEl.innerHTML = UI.chain([{ r: 'P', l: 'Preparer drafts, submits', who: [RF.preparer()], n: nSt(['none', 'draft', 'returned']) }, { r: 'Ap', l: 'Chapter approvers sign off', who: cs.map(function (c) { return c.approver; }), n: nSt(['submitted']) }, { r: 'Ap', l: 'Final approver freezes', who: [RF.finalApprover()], n: nSt(['approved']) }, { r: 'lock', l: 'Then', t: RF.frozen() ? 'Frozen' : 'Frozen, export opens' }],
+      RF.frozen() ? 3 : RF.allApproved() ? 2 : nSt(['submitted']) ? 1 : 0) + freezeBar() + '<div class="kanban">' + COLS.map(function (col) {
       var list = cs.filter(function (c) { return colOf(c.key) === col[0]; });
       return '<div class="kan-col k-' + col[0] + '"><header><span>' + (col[0] === 'approved' && RF.frozen() ? 'Approved · frozen' : col[1]) + '</span><span class="badge plain">' + list.length + '</span></header>' +
         (list.length ? list.map(card).join('') : '<div class="kan-empty">None</div>') + '</div>';
@@ -772,12 +776,12 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     if (a === 'reopen') { textModal({ eyebrow: 'Reopen an approved chapter', title: 'Reopen ' + c.name + '?', sub: 'It goes back to ' + RF.preparer() + ' as Returned.', pre: '<p>' + RF.PROP + '</p>', label: 'Reason (required)', btn: 'Reopen', act: 'reopen', key: key }); return; }
     if (a === 'freeze') {
       if (!RF.mayFreeze()) { UI.toast('Every chapter must be approved first.'); return; }
-      UI.openModal({ eyebrow: 'Final approval', title: 'Freeze the whole report?', sub: 'Nothing can change after this. Only the administrator can reopen it, with a reason.',
+      UI.openModal({ eyebrow: 'Final approval', title: 'Freeze the whole report?', sub: 'Nothing can change after this unless you or the administrator reopen it, with a logged reason.',
         body: '<div class="list">' + RF.chapters().map(function (x) { return '<div class="list-item"><span class="ic-box ok">' + icon('check', 'sm') + '</span><div class="grow"><strong>' + esc(x.name) + '</strong><p>Approved by ' + esc(RF.rec(x.key).by || x.approver) + '</p></div></div>'; }).join('') + '</div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-tm="freeze">' + icon('lock', 'sm') + 'Freeze report</button>' });
       return;
     }
-    if (a === 'unfreeze') { textModal({ eyebrow: 'Administrator · reopen', title: 'Reopen the frozen report?', sub: 'Logged. ' + RF.finalApprover() + ' and ' + RF.preparer() + ' are told; the final approver freezes it again.', label: 'Reason (required)', ph: 'Why it must change', btn: 'Reopen report', act: 'unfreeze' }); return; }
+    if (a === 'unfreeze') { textModal({ eyebrow: 'Controlled reopening', title: 'Reopen the frozen report?', sub: 'Logged. ' + RF.finalApprover() + ' and ' + RF.preparer() + ' are told; the final approver freezes it again.', label: 'Reason (required)', ph: 'Why it must change', btn: 'Reopen report', act: 'unfreeze' }); return; }
     if (a === 'query') {
       var cs = RF.chapters(), k0 = key || cs[0].key;
       UI.openModal({ eyebrow: 'Assurance query', title: 'Ask the approver', sub: 'Read-only access. The chapter approver answers.',

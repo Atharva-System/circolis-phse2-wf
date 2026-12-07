@@ -127,6 +127,8 @@ body.ds-b[data-page="collect"] #roles > .muted { color: var(--b-sub); }
 body.ds-b[data-page="collect"] .card-h .t p { color: var(--b-sub); }
 body.ds-b[data-page="collect"] .card.pad-0 > .banner { margin: 0 !important; border: 0; border-top: 1px solid var(--b-line); border-left: 0; border-radius: 0; padding: 14px 22px; background: transparent !important; }
 body.ds-b[data-page="collect"] .card.pad-0 > .banner.frozen-card { border-left: 0; }
+body.ds-b[data-page="collect"] .cx-list .cx-lh { flex-wrap: wrap; height: auto; overflow: visible; }
+body.ds-b[data-page="collect"] .rchain { margin-bottom: 12px; }
 body.ds-b[data-page="collect"] .card.pad-0 > .banner > .ic { color: var(--b-faint); }
 body.ds-b[data-page="collect"] .card.pad-0 > .banner .btn[disabled] { opacity: .6; }
 body.ds-b[data-page="collect"] .fbar { gap: 4px; padding: 12px 22px; border-top: 1px solid var(--b-line); }
@@ -384,6 +386,8 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   function role() { var rs = allRoles(me), R = rs.indexOf(roleSel[me]) >= 0 ? roleSel[me] : rs[0]; if (R && !scope(R, pk).length) { var alt = rs.filter(function (k) { return scope(k, pk).length; })[0]; if (alt) R = alt; } return R; }
   function mode(R) { return R === 'contributor' ? 'dp' : modeSel[R] || 'dr'; }   // Design B: the split console is the default for approvers and preparers
 
+  /* Nothing for me in the section shown first: open the first one where I have a role (an approver of Governance lands there) */
+  setTimeout(function () { var mineK = function (k) { return allRoles(me).some(function (r) { return scope(r, k).length; }); }; if (Store.get('collectPillar', null) == null && allRoles(me).length && !mineK(pk)) { var f = CM.PILLARS.filter(function (p) { return mineK(p.key); })[0]; if (f) { pk = f.key; renderAll(); } } }, 0);
   /* What the person does in this section, as (datapoint, entity) pairs. */
   function scope(R, p) {
     if (R === 'approver') return pairs(drsIn(p).filter(function (d) { return CM.approver(d.code) === me; }));
@@ -532,10 +536,10 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     sec.innerHTML = h;
   }
   function countDps(list) { var s = {}; list.forEach(function (x) { s[x.dp.id] = 1; }); return Object.keys(s).length; }
-  /* Section approve and freeze (FFD v1.8): the section approver freezes once every datapoint is approved; only the administrator reopens. */
+  /* Section approve and freeze (FFD v1.8): the section approver freezes once every datapoint is approved; they or the administrator reopen it, with a reason. */
   function lockBar(R) {
     var lk = CM.lock(pk), s = sectionStats(pk), P = CM.pillar(pk);
-    if (lk) return '<div class="banner frozen-card" style="margin:0 20px 12px">' + icon('lock') + '<div class="grow"><strong>' + P.long + ' is approved and frozen</strong><p>By ' + esc(lk.by) + ' on ' + lk.at + '. Nothing in it can change. Only the administrator can reopen it.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
+    if (lk) return '<div class="banner frozen-card" style="margin:0 20px 12px">' + icon('lock') + '<div class="grow"><strong>' + P.long + ' is approved and frozen</strong><p>By ' + esc(lk.by) + ' on ' + lk.at + '. Nothing in it can change.</p></div>' + (UI.can('section.unfreeze', pk) ? '<button class="btn sm" type="button" data-unfreeze="' + pk + '">Reopen section</button>' : '') + '<span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
     if (R !== 'approver' || CM.secApprover(pk) !== me) return '';
     var done = s.app === s.n;
     return '<div class="banner" style="margin:0 20px 12px">' + icon('check') + '<div class="grow"><strong>You approve ' + P.long + ' as a whole</strong><p>' + s.app + ' of ' + s.n + ' datapoints approved. When all are, approve and freeze the section.</p></div><button class="btn sm' + (done ? ' primary' : '') + '" type="button" data-lock' + (done ? '' : ' disabled title="Every datapoint must be approved first"') + '>Approve and freeze ' + P.name + '</button></div>';
@@ -692,6 +696,22 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     objs = objs.map(function (o, i) { return { o: o, r: rank(o), i: i }; }).sort(function (a, b) { return a.r - b.r || a.i - b.i; }).map(function (x) { return x.o; });
     return objs.map(function (o) { return dpRow(o, R, true); }).join('');
   }
+  /* The review flow with how many datapoints each role holds now (Tejas, 7 Dec 2026). A datapoint counts where its slowest entity is. */
+  function flowStrip(items, R) {
+    var n = [0, 0, 0, 0], own = 0;
+    uniqDps(items).forEach(function (dp) {
+      var at = 3; items.filter(function (x) { return x.dp === dp; }).forEach(function (x) { var s = st(x), i = s === 'submitted' ? 1 : s === 'reviewed' ? 2 : s === 'approved' || s === 'relief' ? 3 : 0; if (i === 0 && (CM.contributor(dp, x.ent) || '') === CM.preparer(dp.dr)) i = 1; at = Math.min(at, i); });
+      var rv = dp.ents.some(function (e) { return CM.status(dp, e) === 'reviewed'; });
+      if (at !== 2) n[at]++; if (rv) n[2]++;   // anything the approver can act on counts for them, as in the section tiles
+    });
+    var drs = uniq(items.map(function (x) { return x.dp.dr; }));
+    return UI.chain([
+      { r: 'C', l: 'Contributor enters', who: uniq(items.map(function (x) { var w = CM.contributor(x.dp, x.ent); return w !== CM.preparer(x.dp.dr) ? w : ''; })), n: n[0] },
+      { r: 'P', l: 'Preparer checks, submits', who: uniq(drs.map(CM.preparer)), n: n[1] },
+      { r: 'Ap', l: 'Approver signs off', who: uniq(drs.map(CM.approver)), n: n[2] },
+      { r: 'lock', l: 'Section', t: CM.lock(pk) ? 'Frozen' : 'Approved', n: n[3] }
+    ], CM.lock(pk) ? 3 : { contributor: 0, preparer: 1, approver: 2 }[R], { mine: true });
+  }
   function splitTab(sec, c) {
     var R = c.R, dim = c.dim, key = cxKey(dim, R), tab = cxTab[R] === 'team' && R !== 'contributor' ? 'team' : 'dr', whoOf = cxWho(R);
     var lower = R === 'approver' ? 'Preparers' : 'Contributors';
@@ -734,7 +754,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         (R !== 'contributor' ? '<button type="button" role="tab" data-ltab="team" aria-selected="' + (tab === 'team') + '">' + lower + ' <span>' + pplG.length + '</span></button>' : '') + '</div>' +
         /* Flavia, Figma 3 Dec: from By topic, reach your own actions and bulk approval (FR-014) */
         (dim === 'topic' ? '<a class="btn sm ghost" href="dashboard-b.html" title="Your open tasks across all topics">My work</a>' + (R === 'approver' ? '<a class="btn sm ghost" href="approvals-b.html" title="Approve several datapoints at once">Bulk approve</a>' : '') : '') +
-        (R === 'preparer' ? '<button class="btn sm ghost" type="button" data-invite title="Ask someone for datapoints and see where your requests stand">' + icon('plus', 'sm') + 'Request data</button>' : '') + '</div>' +
+        (R !== 'contributor' && !frozen() ? '<button class="btn sm ghost" type="button" data-invite title="Ask ' + (R === 'approver' ? 'a contributor or preparer' : 'a contributor') + ' for datapoints and see where your requests stand">' + icon('plus', 'sm') + 'Request data</button>' : '') + '</div>' +
       (tab === 'dr' ? '<div class="cx-f">' +
         '<label class="cx-q">' + icon('search', 'sm') + '<span class="sr">Search</span><input type="search" class="cx-qi" data-cx-q placeholder="Search code, disclosure or datapoint" value="' + esc(flt.q || '') + '" autocomplete="off"></label>' +
         (dim === 'entity' ? '<select class="select sm cx-ent" id="ent-pick" aria-label="Entity">' + c.ents.map(function (e) { return '<option value="' + e + '"' + (e === c.ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select>' : '') +
@@ -742,7 +762,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers</button></span>' +
         (flt.q || flt.st || flt.type ? '<button class="btn sm ghost cx-clear" type="button" data-cx-clear>Clear</button>' : '') + '</div>' : '') +
       '<div class="cx-rows" data-cx-rows>' + rowsH + '</div></div>';
-    sec.innerHTML = lockBar(R) + '<div class="cx-split">' + left + cxPane(sel, c, team, whoOf) + '</div>';
+    sec.innerHTML = flowStrip(c.items, R) + lockBar(R) + '<div class="cx-split">' + left + cxPane(sel, c, team, whoOf) + '</div>';
   }
   function cxPane(sel, c, team, whoOf) {
     var R = c.R;
@@ -842,7 +862,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   };
   function runFlow(k, tgt, note) {
     var f = FLOWS[k], p = tgt.split('|'), dp = cat.byId[p[0]], ents = p[1] === '*' ? dp.ents : [p[1]], n = 0, tell = [];
-    if (frozen()) { UI.toast('The section is frozen. Only the administrator can reopen it.'); return; }
+    if (frozen()) { UI.toast('The section is frozen. Its approver or the administrator can reopen it.'); return; }
     ents.forEach(function (en) {
       var x = { dp: dp, ent: en };
       if (f.from.indexOf(st(x)) < 0) return;
@@ -867,15 +887,18 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   }
   /* Preparers invite contributors in bulk: several disclosures and entities at once, never one subtopic at a time. */
   function openInvite() {
-    var mine = drsIn(pk).filter(function (d) { return CM.preparer(d.code) === me; });
-    var cands = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'C' || r.r === 'P'; }) && p.name !== me; });
+    /* One-pagers roles table (p. 50): a preparer invites contributors; an approver invites contributors and preparers */
+    var R = role(), ap = R === 'approver', holder = ap ? CM.approver : CM.preparer;
+    var mine = drsIn(pk).filter(function (d) { return holder(d.code) === me && !d.relief; });
+    var cands = UI.eligible(ap ? ['C', 'P'] : 'C', me);
+    var tag = function (p) { return ap ? UI.roleChip(UI.eligible('P').indexOf(p) >= 0 ? 'P' : 'C', null, true) : ''; };
     /* What you already asked for, and where each request stands (Tejas, 4 Dec 2026) */
     var own = Store.get('dpOwners', {}), asked = {};
-    cat.drs.forEach(function (d) { if (CM.preparer(d.code) !== me) return; d.dps.forEach(function (dp) { var w = own[dp.id]; if (!w || w === me) return; var a = asked[w] || (asked[w] = { n: 0, inN: 0, app: 0, drs: {} }); a.drs[d.code] = 1; dp.ents.forEach(function (en) { var s2 = CM.status(dp, en); a.n++; if (isIn(s2)) a.inN++; if (s2 === 'approved') a.app++; }); }); });
+    cat.drs.forEach(function (d) { if (holder(d.code) !== me) return; d.dps.forEach(function (dp) { var w = own[dp.id]; if (!w || w === me) return; var a = asked[w] || (asked[w] = { n: 0, inN: 0, app: 0, drs: {} }); a.drs[d.code] = 1; dp.ents.forEach(function (en) { var s2 = CM.status(dp, en); a.n++; if (isIn(s2)) a.inN++; if (s2 === 'approved') a.app++; }); }); });
     var sent = Object.keys(asked).map(function (w) { var a = asked[w]; return '<tr><td><span class="row" style="gap:6px;flex-wrap:nowrap">' + UI.avatar(w, 'sm') + esc(w) + '</span></td><td>' + Object.keys(a.drs).join(', ') + '</td><td>' + mini(a.inN, a.n) + '</td><td class="n num">' + a.app + '</td><td>' + (a.inN === a.n ? '<span class="state k-submitted">All in</span>' : a.inN ? '<span class="state k-draft">In progress</span>' : '<span class="state k-none">Not started</span>') + '</td></tr>'; }).join('');
     var sentBox = sent ? '<div class="label">Requests you sent</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Disclosures</th><th>Answered</th><th class="n">Approved</th><th>Status</th></tr></thead><tbody>' + sent + '</tbody></table></div><div class="label" style="margin-top:8px">New request</div>' : '';
-    UI.openDrawer({ eyebrow: 'Request data · ' + CM.pillar(pk).long, title: 'Ask someone for datapoints', sub: 'Contributors see only the datapoints you give them.', wide: true,
-      body: '<div class="stack">' + sentBox + '<div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + '</button>'; }).join('') + '</div>' +
+    UI.openDrawer({ eyebrow: 'Request data · ' + CM.pillar(pk).long, title: 'Ask someone for datapoints', sub: ap ? 'Contributors and preparers are listed. Answers go to the preparer first, then to you.' : 'Only contributors are listed. They see only the datapoints you give them.', wide: true,
+      body: '<div class="stack">' + sentBox + '<div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + tag(p) + '</button>'; }).join('') + '</div>' +
         '<div class="label">Disclosures</div><div class="row" id="inv-dr" style="gap:6px">' + mine.map(function (d) { return '<button type="button" class="chip" data-inv-dr="' + d.code + '" aria-pressed="false"><span class="code">' + d.code + '</span>' + esc(d.name) + '</button>'; }).join('') + '</div>' +
         '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Numbers</button><button type="button" data-inv-type="narr" aria-pressed="false">Narrative</button></span>' +
         '<p class="muted" id="inv-sum" style="font-size:12.5px">Pick at least one disclosure.</p></div>',
@@ -929,7 +952,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     if (e.target.closest('#inv-ok')) {
       var si = invSel(), own = Store.get('dpOwners', {});
       si.dps.forEach(function (dp) { own[dp.id] = si.who; }); Store.set('dpOwners', own);
-      UI.log('Data collection', 'Invited ' + si.who + ' as contributor', si.dps.length + ' datapoints in ' + si.drs.join(', '), me);
+      UI.log('Data collection', 'Asked ' + si.who + ' for data', si.dps.length + ' datapoints in ' + si.drs.join(', '), me);
       UI.notify([si.who], me + ' invited you to ' + si.dps.length + ' datapoints in ' + si.drs.join(', '), 'collect.html');
       UI.closeLayer(); UI.toast(si.who + ' is asked for ' + si.dps.length + ' datapoints and notified. Track it under Request data.'); renderAll(); return;
     }
@@ -942,7 +965,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       var why = (document.getElementById('uf-why') || {}).value || ''; if (!why.trim()) { UI.toast('Give a reason; it is logged.'); return; }
       var k2 = t.getAttribute('data-unfreeze-ok'); CM.setLock(k2, null);
       var prepS = uniq(drsIn(k2).map(function (d) { return CM.preparer(d.code); }));
-      UI.log('Data collection', CM.pillar(k2).long + ' reopened by the administrator', why.trim(), me);
+      UI.log('Data collection', CM.pillar(k2).long + ' reopened', why.trim(), me);
       UI.notify([CM.secApprover(k2)].concat(prepS), CM.pillar(k2).long + ' was reopened by ' + me + ': “' + esc(why.trim()) + '”', 'collect.html');
       UI.closeLayer(); UI.toast(CM.pillar(k2).long + ' reopened. ' + CM.secApprover(k2) + ' is told.'); renderAll(); return;
     }
@@ -1051,7 +1074,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   ];
   /* FR-088: a governed template for any in-scope disclosure without a system of record. */
   var NO_SOURCE = [['S1-1', 'Policies related to own workforce'], ['S1-17', 'Incidents, complaints and human rights impacts'], ['E1-2', 'Policies related to climate change'], ['E1-3', 'Climate actions and resources'], ['G1-6', 'Payment practices'], ['SBM-1', 'Strategy, business model and value chain']];
-  var PEOPLE = ['Sarah Collins', 'Tom Reid', 'Priya Shah', 'Leah Grant', 'Niamh Byrne', 'Marta López', 'Daniel Moore', 'Aisha Khan'];
+  var PEOPLE = UI.eligible(['C', 'P']).map(function (p) { return p.name; });   /* only people who enter data */
   Store.get('tplCustom', []).forEach(function (c) { TPL.push(c); });
 
   var ST = Store.get('tplState', {});

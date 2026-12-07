@@ -473,7 +473,7 @@ body.ds-b[data-page="review"] .main .tabs button[hidden] { display: none !import
       var divs = bs.map(function (b) { return b.d; }).filter(function (v, i, x) { return x.indexOf(v) === i; }).join(', ');
       return '<tr><td>' + ent(id).name + '</td><td>' + divs + '</td><td class="n">' + bs.length + '</td><td class="n">' + cnt['Actual'] + '</td><td class="n">' + cnt['Estimated'] + '</td><td class="n">' + cnt['Under review'] + '</td><td class="n">' + cnt['Missing'] + '</td></tr>';
     }).join('');
-    var PEOPLE = ['Tom Reid', 'Grace Lee', 'Owen Hughes', 'Niamh Byrne', 'Aoife Kelly', 'Marta López', 'Javier Ruiz'];
+    var PEOPLE = UI.eligible('C').map(function (p) { return p.name; });   /* contributors only */
     var noContact = BLD.filter(function (b) { return !b.c && !asg[b.n]; }).length;
     b2.innerHTML = BLD.map(function (b) {
       var s = bStatus(b), c = b.c || asg[b.n], late = s === 'Missing' && b.gap && lateGap(b.gap);

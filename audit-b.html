@@ -585,14 +585,8 @@
     { t: '4 Nov 2028 10:00', who: 'Sarah Collins', k: 'system', what: 'Set the materiality threshold', detail: 'Agreed by the sustainability committee' }
   ];
 
-  /* ---------- Assurance queries (Store "auditQueries"; seeded until the first change) ---------- */
-  var QSEED = [
-    { id: 'Q-03', dp: 'G1-4_01', dr: 'G1-4', ent: 'grp', from: 'Eva Lindqvist', to: 'Daniel Moore', t: '17 Feb 2029 15:20', q: 'The value was withdrawn on 30 Jan. Will the case under legal review be reported as confirmed?', st: 'open' },
-    { id: 'Q-02', dp: 'E1-5_01', dr: 'E1-5', ent: 'ukb', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '18 Feb 2029 08:40', q: 'The night units were corrected from 3,150 to 3,450 kWh. Please confirm the read on page 2 of the invoice.', st: 'open' },
-    { id: 'Q-01', dp: 'E1-6_01', dr: 'E1-6', ent: 'es', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '16 Feb 2029 14:10', q: 'Iberia Q4 fleet fuel is an estimate. Which method, and who approved it?', st: 'answered',
-      a: 'Proxy method M-07: prior quarter scaled by days. Approved with the value on 15 Feb; the Q4 statement arrives after the close.', by: 'Sarah Collins', at: '17 Feb 2029 09:02' }
-  ];
-  function queries() { return Store.get('auditQueries', null) || QSEED.slice(); }
+  /* ---------- Assurance queries (Store "auditQueries"; example queries are in data.js) ---------- */
+  function queries() { return UI.queries(); }   /* shared with the dashboards and the datapoint page */
   function qEvents(q) {
     var out = [{ dp: q.dp, dr: q.dr, ent: q.ent, t: q.t, who: q.from, role: (UI.rolesOf(q.from).some(function (r) { return r.r === 'R'; }) ? 'R' : 'As'), k: 'query', what: q.id + ' to ' + q.to, note: q.q, qid: q.id, live: q.live }];
     if (q.st === 'answered') out.push({ dp: q.dp, dr: q.dr, ent: q.ent, t: q.at, who: q.by || q.to, role: 'Ap', k: 'answer', what: 'Answered ' + q.id, note: q.a, qid: q.id, live: q.liveA });

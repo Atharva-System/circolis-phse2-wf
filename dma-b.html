@@ -900,7 +900,7 @@
     return '<section class="card rise"><div class="card-h"><div class="t"><h2>Upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
         '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button><button class="btn sm" type="button" id="tpl-dl">' + icon('download', 'sm') + 'Template</button><a class="btn ghost sm" href="assets/templates/Circolis_DMA_Template.xlsx" download="Circolis_DMA_Example.xlsx" data-tpl>Example</a></div></div>' +
       '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Drop the completed template (.xlsx or .csv)</strong><span>' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.csv" class="sr"></label>' +
-      '<div class="row between"><button class="btn sm" type="button" id="xls-sample">Use the sample file</button>' + (reup ? '<button class="btn ghost sm" type="button" id="reup-cancel">Cancel</button>' : '') + '</div>' +
+      '<div class="row between"><button class="btn sm" type="button" id="xls-sample">Use dummy data</button>' + (reup ? '<button class="btn ghost sm" type="button" id="reup-cancel">Cancel</button>' : '') + '</div>' +
       '<div id="xls-run">' + runHtml() + '</div></section>';
   }
   function importedBar(ro) {
