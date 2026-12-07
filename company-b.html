@@ -768,7 +768,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     /* Who sets it, who it reaches, who sees it: one line each */
     document.getElementById('plan-rules').innerHTML =
       '<div>' + icon('key', 'sm') + '<span><b>Set by</b>' + esc(adminName()) + ', company administrator. Everyone else sees it read-only.</span></div>' +
-      '<div>' + icon('bell', 'sm') + '<span><b>Reminders</b>Automatic, from these dates: in-app and by email to whoever still has open work. Preparers can also remind their contributors.</span></div>' +
+      '<div>' + icon('bell', 'sm') + '<span><b>Reminders</b>Sent automatically before and after each date in the plan below, in-app and by email, to whoever still has open work. Preparers can also remind their contributors.</span></div>' +
       '<div>' + icon('cal', 'sm') + '<span><b>Deadlines</b>Each person sees the rows that name them on their own dashboard.</span></div>';
     var you = mineA.length || mineP.length
       ? (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '') + (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '')
@@ -961,7 +961,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN && !UI.yearSet()
-        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your company</strong><p>First, check the organisation and set the reporting year. Then invite your team with their roles, name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="#yr-card" data-yr-go>Set the reporting year' + icon('arrow', 'sm') + '</a></div>'
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your company</strong><p>First, confirm the company details Circolis set up, check your entities and choose the reporting year. Then invite your team with their roles, name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="#yr-card" data-yr-go>Set the reporting year' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN && DSB.team().length <= 1
         ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Reporting year set</strong><p>Next, invite your team with their roles. Then name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN
@@ -976,7 +976,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     if (!box.children.length) box.innerHTML =
       '<div class="b-fig"><div class="v"><span data-b-count="ents">0</span></div><div class="l" id="bf-ents"></div></div>' +
       '<div class="b-fig"><div class="v"><span data-b-count="ap">0</span><small>/' + list.length + '</small></div><div class="l">Section approvers named</div></div>' +
-      '<div class="b-fig"><div class="v"><span data-b-count="ppl">0</span></div><div class="l">People with a role</div></div>' +
+      '<div class="b-fig"><div class="v"><span data-b-count="ppl">0</span></div><div class="l">Users with a role</div></div>' +
       '<div class="b-fig"><div class="v sm" id="bf-due"></div><div class="l" id="bf-due-l"></div></div>';
     document.getElementById('bf-ents').textContent = 'Entities in scope';
     document.getElementById('bf-due').textContent = due || '—';
@@ -1000,7 +1000,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     }).filter(Boolean);
     box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FY) + '</h2><p>Carried over from the structure in Settings. Changes are made there, as change requests.</p></div>' +
       '<a class="btn sm" href="company.html?view=org#entities">' + icon('building', 'sm') + 'Organisation settings' + icon('arrow', 'sm') + '</a></div>' +
-      (pend.length ? '<div class="banner info" style="margin:0 22px 12px">' + icon('info') + '<div class="grow"><strong>' + pend.length + ' change request' + (pend.length > 1 ? 's' : '') + ' waiting for approval</strong><p>Once approved, the change applies from the start of the quarter given in the request.</p></div><a class="btn sm" href="company.html?view=org#history">Review</a></div>' : '') +
+      (pend.length ? '<div class="banner info" style="margin:0 22px 12px">' + icon('info') + '<div class="grow"><strong>' + pend.length + ' change request' + (pend.length > 1 ? 's' : '') + ' to the entities below, waiting for approval</strong><p>Once approved, it applies from the start of the quarter given in the request.</p></div><a class="btn sm" href="company.html?view=org#history">Review</a></div>' : '') +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Country</th><th>Code</th><th>Counts in ' + esc(FY) + '</th><th class="n">Ownership</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
   }
   /* Page head for the two views */
@@ -1017,7 +1017,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
       var ph = document.querySelector('.page-head'), fg = document.getElementById('b-figs');
       if (ph && fg && fg.parentNode !== ph) { ph.appendChild(fg); ph.classList.add('has-figs'); }
       if (eb) { var os0 = document.getElementById('org-status'); eb.innerHTML = 'Step 1 of 5 · ' + esc(FY) + ' '; if (os0) eb.appendChild(os0); eb.insertAdjacentHTML('beforeend', ' ' + PROPOSAL); }
-      if (h1) h1.textContent = 'Set up';
+      if (h1) h1.textContent = 'Reporting setup';
       var eh = document.querySelector('#st-ent .b-sh h2'); if (eh) eh.textContent = 'Entities this year';
       var rl = document.querySelector('[data-stage="ent"] > span:last-child'); if (rl && rl.firstChild) rl.firstChild.textContent = 'Entities this year';
       var ent = document.getElementById('st-ent');

@@ -120,10 +120,11 @@
   .rv h3 { font-size: 14.5px; } .rv p { font-size: 12.5px; color: var(--b-sub); margin: 0; }
   .rv .rv-b { display: flex; gap: 6px; align-items: flex-start; color: var(--b-red); }
   .rv .rv-n { font-size: 12px; color: var(--b-faint); } .rv .rv-p { grid-row: 5; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--b-ink); } .rv li > .btn { grid-row: 6; justify-self: start; }
+  .rv.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rv .rv-a { color: var(--b-ink); } .rv-h { font-size: 15px; margin: 14px 0 0; }
   .rv-dp { font-size: 13.5px; margin: 0; }
   .rv-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .rv-r > div { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border: 1px dashed var(--b-bd-2); border-radius: 14px; }
   .rv-r span:not(.avatar) { flex: 1; display: grid; font-size: 13px; } .rv-r small { color: var(--b-sub); font-size: 12px; }
-  @media (max-width: 1000px) { .rv, .rv-r { grid-template-columns: minmax(0, 1fr); } .rv li::after { display: none; } }
+  @media (max-width: 1000px) { .rv, .rv.n3, .rv-r { grid-template-columns: minmax(0, 1fr); } .rv li::after { display: none; } }
   .cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   @media (max-width: 1180px) { .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 720px) { .cases { grid-template-columns: minmax(0, 1fr); } }
@@ -337,14 +338,14 @@
       </div>
 
       <div class="tabs" role="tablist" data-tabs>
-        <button role="tab" aria-controls="t-rev" id="tb-rev" type="button">Review flow</button>
+        <button role="tab" aria-controls="t-rev" id="tb-rev" type="button">Full flow</button>
         <button role="tab" aria-controls="t-roles" id="tb-roles" type="button">Roles</button>
         <button role="tab" aria-controls="t-step" id="tb-step" type="button">By step</button>
         <button role="tab" aria-controls="t-flow" id="tb-flow" type="button">All statuses</button>
         <button role="tab" aria-controls="t-wd" id="tb-wd" type="button">Withdraw and reopen</button>
       </div>
 
-      <!-- Review flow (Tejas, 7 Dec 2026): prepare to approve on one real datapoint; each card opens it as that person -->
+      <!-- Full flow (Tejas, 7 Dec 2026): Circolis and the administrator set up, the DMA, one real datapoint, the report; each card opens the page as that person -->
       <section id="t-rev" role="tabpanel" aria-labelledby="tb-rev" class="stack"></section>
 
       <section id="t-step" role="tabpanel" aria-labelledby="tb-step" class="stack" hidden>
@@ -407,11 +408,34 @@
     var at = lk ? 3 : st === 'approved' ? 3 : st === 'reviewed' ? 2 : st === 'submitted' ? 1 : 0, go = dp ? 'datapoint-b.html?dr=E1-5&dp=' + x.id : '';
     var C4 = [
       ['C', 'Contributor', 'Enters the value and evidence', 'Sends it to the preparer', '', who.C],
-      ['P', 'Preparer', 'Checks it, adds the narrative', 'Submits it to the approver', 'Not ready: returns it to the contributor', who.P],
+      ['P', 'Preparer', 'Checks it, adds the narrative', 'Invites the contributors, submits to the approver', 'Not ready: returns it to the contributor', who.P],
       ['Ap', 'Approver', 'Reviews and signs off', 'Never edits the data', 'Not ready: returns it to the preparer', who.Ap],
       ['lock', 'Frozen', 'The approver freezes the section', 'Nothing can change', 'Reopened by the approver, with a logged reason', who.Ap]];
     var readers = [['R', 'Reviewer (top management)', 'Catherine Ward'], ['As', 'External assurance', 'Eva Lindqvist']];
-    box.innerHTML = '<div class="row between"><p class="rv-dp">' + (dp ? '<span class="code">' + dp.id + '</span> ' + esc(dp.label) + ' · ' + esc((D.ENTITIES.filter(function (e) { return e.id === x.e; })[0] || { short: 'Group' }).short) + ' <span class="state k-' + (lk ? 'frozen">Frozen' : st === 'submitted' ? 'ready">With preparer' : st === 'reviewed' ? 'submitted">Submitted' : st === 'approved' ? 'approved">Approved' : st === 'returned' ? 'returned">Returned' : 'none">To enter') + '</span>' : 'Data collection has not opened yet. See it with example data.') + '</p>' +
+    /* Stages around data collection. [role, title, line, assigns, returns, person, page, hash-free note] */
+    var dma = UI.section('DMA') || {}, rep = UI.section('Report') || {}, adm = (D.PEOPLE.filter(function (p) { return p.id === 'james'; })[0] || {}).name || 'James Okafor';
+    var SET = [
+      ['SA', 'Creates the company', 'Company details, framework and first reporting year', 'The company administrator', '', 'Alex Morgan', 'circolis-admin-b.html'],
+      ['Ad', 'Sets up the year and the team', 'Confirms the entities, chooses the reporting year, invites every user', 'Each user’s access level and roles', '', adm, 'admin-b.html'],
+      ['Ad', 'Plans the report', 'Sets the deadlines and reminders', 'A preparer and an approver for the DMA and the report, and an approver for each section', '', adm, 'company-b.html#resp']];
+    var DMA = [
+      ['P', 'Prepares the DMA', 'Uploads the template, adds evidence and rationale, submits it', '', '', dma.preparer || 'Sarah Collins', 'dma-b.html'],
+      ['Ap', 'Approves and freezes the DMA', 'Material topics decide the disclosures', '', 'Not ready: returns it to the preparer', dma.approver || 'Daniel Moore', 'dma-b.html'],
+      ['P', 'Sends the data requests', 'Each preparer gets their disclosures, with a due date', 'A preparer and an approver for each disclosure', '', dma.preparer || 'Sarah Collins', 'scope-b.html']];
+    var REP = [
+      ['P', 'Builds the report', 'Customises the template, drafts from frozen data, edits each chapter', '', '', rep.preparer || 'Sarah Collins', 'report-b.html'],
+      ['Ap', 'Approves and freezes the report', 'Comments, approves each chapter', '', 'Not ready: returns the chapter to the preparer', rep.approver || 'Daniel Moore', 'report-b.html'],
+      ['P', 'Exports the report', 'Statement, ESRS index and data tables', '', '', rep.preparer || 'Sarah Collins', 'report-b.html']];
+    function stage(name, list) {
+      return '<h2 class="rv-h">' + name + '</h2><ol class="rv n3">' + list.map(function (c, i) {
+        var p = UI.person(c[5]), can = c[0] === 'SA' || (p && (dp || p.id === 'james'));
+        return '<li><div class="row between">' + (c[0] === 'SA' ? '<span class="role-chip">Circolis Super Admin</span>' : c[0] === 'Ad' ? '<span class="role-chip">Company administrator</span>' : UI.roleChip(c[0], null)) + '<span class="rv-n">' + (i + 1) + '</span></div><h3>' + c[1] + '</h3><p>' + c[2] + '</p>' +
+          (c[3] ? '<p class="rv-a"><b>Assigns:</b> ' + c[3].charAt(0).toLowerCase() + c[3].slice(1) + '</p>' : c[4] ? '<p class="rv-b">' + icon('history', 'sm') + c[4] + '</p>' : '') +
+          '<div class="rv-p">' + UI.avatar(p || { name: c[5], initials: UI.esc(c[5].split(' ').map(function (w) { return w[0]; }).join('')) }, 'sm') + '<span>' + esc(c[5]) + '</span></div>' +
+          (!can ? '' : c[0] === 'SA' ? '<a class="btn sm" href="' + c[6] + '">Open as Alex</a>' : '<button class="btn sm" type="button" data-rv="' + p.id + '" data-to="' + c[6] + '">Open as ' + esc(c[5].split(' ')[0]) + '</button>') + '</li>';
+      }).join('') + '</ol>';
+    }
+    box.innerHTML = stage('Set up', SET) + stage('Double materiality and disclosures', DMA) + '<h2 class="rv-h">Data collection</h2><div class="row between"><p class="rv-dp">' + (dp ? '<span class="code">' + dp.id + '</span> ' + esc(dp.label) + ' · ' + esc((D.ENTITIES.filter(function (e) { return e.id === x.e; })[0] || { short: 'Group' }).short) + ' <span class="state k-' + (lk ? 'frozen">Frozen' : st === 'submitted' ? 'ready">With preparer' : st === 'reviewed' ? 'submitted">Submitted' : st === 'approved' ? 'approved">Approved' : st === 'returned' ? 'returned">Returned' : 'none">To enter') + '</span>' : 'Data collection has not opened yet. See it with example data.') + '</p>' +
       (dp ? '' : '<button class="btn" type="button" data-demo="example">See an example in progress</button>') + '</div>' +
       '<ol class="rv">' + C4.map(function (c, i) {
         var p = UI.person(c[5]);
@@ -419,8 +443,8 @@
           '<h3>' + c[2] + '</h3><p>' + c[3] + '</p>' + (c[4] ? '<p class="rv-b">' + icon('history', 'sm') + c[4] + '</p>' : '') +
           '<div class="rv-p">' + UI.avatar(p || c[5], 'sm') + '<span>' + esc(c[5]) + '</span></div>' + (dp && p ? '<button class="btn sm' + (i === at ? ' primary' : '') + '" type="button" data-rv="' + p.id + '" data-to="' + (i === 3 ? 'collect-b.html' : go) + '">Open as ' + esc(c[5].split(' ')[0]) + '</button>' : '') + '</li>';
       }).join('') + '</ol>' +
-      '<div class="rv-r">' + readers.map(function (r) { return '<div>' + UI.avatar(r[2], 'sm') + '<span><strong>' + r[1] + '</strong><small>Read-only. Raises queries to the approver.</small></span>' + (dp ? '<button class="btn sm" type="button" data-rv="' + (UI.person(r[2]) || {}).id + '" data-to="' + go + '">Open as ' + r[2].split(' ')[0] + '</button>' : '') + '</div>'; }).join('') + '</div>' +
-      '<p class="muted" style="font-size:12.5px">The DMA and the report follow the same path: the preparer submits, the approver signs off or returns, then it is frozen.</p>';
+      stage('Report', REP) + '<h2 class="rv-h">Read-only at every stage they can see</h2><div class="rv-r">' + readers.map(function (r) { return '<div>' + UI.avatar(r[2], 'sm') + '<span><strong>' + r[1] + '</strong><small>Read-only. Raises queries to the approver.</small></span>' + (dp ? '<button class="btn sm" type="button" data-rv="' + (UI.person(r[2]) || {}).id + '" data-to="' + go + '">Open as ' + r[2].split(' ')[0] + '</button>' : '') + '</div>'; }).join('') + '</div>' +
+      '';
     box.addEventListener('click', function (e) { var b = e.target.closest('[data-rv]'); if (!b) return; if (b.getAttribute('data-to') === 'collect-b.html') { S.set('collectPillar', 'E'); var cr = S.get('collectRole', {}); cr[who.Ap] = 'approver'; S.set('collectRole', cr); } UI.switchTo(b.getAttribute('data-rv'), b.getAttribute('data-to'), ''); });
   })();
 
@@ -431,7 +455,7 @@
   }).join('');
 
   /* ---------- By step: one role across the five steps ---------- */
-  var STEP5 = [['Set up', 'Team, section people, dates', 'company.html'], ['Double materiality', 'Upload, assess, approve', 'dma.html'], ['Disclosures and roles', 'Preparers and approvers per topic', 'scope.html'], ['Data collection', 'Datapoints and evidence', 'collect.html'], ['Report', 'Chapters, final freeze', 'report.html']];
+  var STEP5 = [['Reporting setup', 'Team, section people, dates', 'company.html'], ['Double materiality', 'Upload, assess, approve', 'dma.html'], ['Disclosures and roles', 'Preparers and approvers per topic', 'scope.html'], ['Data collection', 'Datapoints and evidence', 'collect.html'], ['Report', 'Chapters, final freeze', 'report.html']];
   var BY = {
     Ad: [['act', 'Invites the team; names who prepares and approves each section; sets the dates'], ['read', 'Reads; reopens a frozen DMA, with a reason'], ['act', 'Assigns preparers and approvers in bulk'], ['read', 'Reads; reopens a frozen section, with a reason'], ['read', 'Reads; reopens a frozen report, with a reason']],
     P: [['read', 'Reads the set-up'], ['act', 'DMA preparer: uploads, assesses, submits'], ['act', 'DMA preparer: assigns preparers and approvers'], ['act', 'Answers, invites contributors, submits to the approver'], ['act', 'Report preparer: drafts chapters, submits']],
