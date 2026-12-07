@@ -593,7 +593,7 @@
     if (ro && !approved()) out += '<div class="role-line info">' + icon('refresh', 'sm') + '<span>Reopened by <b>' + esc(ro.by) + '</b> on ' + esc(ro.at) + ': <q>' + esc(ro.reason) + '</q> · ' + esc(APPR) + ' approves again.</span></div>';
     if (IS_P) return out;
     var who = 'Prepared by <b>' + esc(PREP) + '</b> · approved by <b>' + esc(APPR) + '</b>.';
-    if (IS_A) out += '<div class="role-line">' + UI.roleChip('Ap', ['DMA'], true) + '<span>' + (submitted() && !approved() ? 'Submitted by <b>' + esc(PREP) + '</b>. Approve it or send it back.' : approved() ? 'You approved and froze this DMA.' : 'Read-only until <b>' + esc(PREP) + '</b> submits it. You are notified.') + '</span></div>';
+    if (IS_A) out += '<div class="role-line">' + UI.roleChip('Ap', ['DMA'], true) + '<span>' + (submitted() && !approved() ? 'Submitted by <b>' + esc(PREP) + '</b>. Approve it or return it.' : approved() ? 'You approved and froze this DMA.' : 'Read-only until <b>' + esc(PREP) + '</b> submits it. You are notified.') + '</span></div>';
     else if (IS_AD) out += '<div class="role-line">' + UI.roleChip('Ad', null, true) + '<span>Read-only: administrators do not enter or approve data. ' + who + (approved() ? ' You can reopen the frozen DMA, with a reason.' : '') + '</span></div>';
     else out += '<div class="role-line">' + icon('eye', 'sm') + '<span>Read-only. ' + who + '</span></div>';
     return out;
@@ -1311,7 +1311,7 @@
   /* ---------- Flavia, 4 Dec 2026: what-if thresholds, before approval only ---------- */
   function whatIfHtml(sub) {
     var use = canEdit() ? '<button class="btn sm" type="button" id="wi-use" disabled>Use these thresholds</button>' : '';
-    var hint = canEdit() ? 'Nothing is saved unless you use them.' : sub ? 'Preview only. To change a threshold, send the DMA back to ' + esc(first(PREP)) + ' with a comment.' : 'Preview only. ' + esc(PREP) + ' sets the thresholds.';
+    var hint = canEdit() ? 'Nothing is saved unless you use them.' : sub ? 'Preview only. To change a threshold, return the DMA to ' + esc(first(PREP)) + ' with a comment.' : 'Preview only. ' + esc(PREP) + ' sets the thresholds.';
     return '<section class="card rise" style="--i:1" id="ap-whatif"><div class="card-h"><div class="t"><h2>Try a different threshold before you approve</h2><p>See if materiality changes.</p></div></div>' +
       '<div class="wi-row">' + THRS().map(function (t) { return '<div class="field"><label for="wi-' + t[0] + '">' + t[1] + ' <small class="muted">/' + t[2] + '</small></label><input class="input" id="wi-' + t[0] + '" data-wi-thr type="number" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '"></div>'; }).join('') + '</div>' +
       '<div id="wi-delta"><p class="ap-note">Change a value to see the effect. Current: ' + thrText() + '.</p></div>' +
@@ -1375,16 +1375,16 @@
         ((IS_P || IS_A) ? '<a class="btn primary" href="scope.html" style="justify-content:center">Next: disclosures' + icon('arrow', 'sm') + '</a>' : '');
     } else if (sub) {
       act = '<div class="ap-state">' + statePill('submitted') + '<span class="who">' + UI.avatar(PREP, 'sm') + UI.avatar(APPR, 'sm') + '</span></div>';
-      if (IS_A && ME !== PREP && !SELF) act += '<div class="ap-btns"><button class="btn primary" type="button" id="approve">' + icon('lock', 'sm') + 'Approve and freeze</button><button class="btn" type="button" id="sendback">' + icon('back', 'sm') + 'Send back with a comment</button></div>';
+      if (IS_A && ME !== PREP && !SELF) act += '<div class="ap-btns"><button class="btn primary" type="button" id="approve">' + icon('lock', 'sm') + 'Approve and freeze</button><button class="btn" type="button" id="sendback">' + icon('back', 'sm') + 'Return with a comment</button></div>';
       else if (IS_A) act += '<div class="blk"><b>You cannot approve this DMA</b><span>Nobody approves their own work.</span></div>';
       if (IS_P) act += '<div class="ap-btns"><button class="btn" type="button" id="withdraw">' + icon('back', 'sm') + 'Withdraw <span class="tag prop" title="Our proposal, not in the Functional Flow v1.8">Proposal</span></button><span class="ap-note">Possible until ' + esc(first(APPR)) + ' acts. Back to Assess; ' + esc(first(APPR)) + ' is notified.</span>' +
         (IS_A ? '' : '<button class="btn ghost sm demo-only" type="button" data-as="' + esc(APPR) + '">See it as ' + esc(APPR) + ' (demo)</button>') + '</div>';
-      if (!IS_A && !IS_P) act += '<p class="ap-note">' + esc(APPR) + ' approves or sends it back.</p>';
+      if (!IS_A && !IS_P) act += '<p class="ap-note">' + esc(APPR) + ' approves or returns it.</p>';
     } else {
       var bl = blockers(), r = returned();
       act = '<div class="ap-state">' + statePill(r ? 'returned' : 'draft') + '</div>';
       if (IS_P) act += bl.length ? '<div class="blk"><b>Before submitting</b><ul>' + bl.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div><button class="btn primary" type="button" disabled>Submit to ' + esc(APPR) + '</button>'
-        : '<div class="ap-btns"><button class="btn primary" type="button" id="submit">' + icon('send', 'sm') + 'Submit to ' + esc(APPR) + '</button><span class="ap-note">' + esc(first(APPR)) + ' is notified, then approves and freezes it or sends it back.</span></div>';
+        : '<div class="ap-btns"><button class="btn primary" type="button" id="submit">' + icon('send', 'sm') + 'Submit to ' + esc(APPR) + '</button><span class="ap-note">' + esc(first(APPR)) + ' is notified, then approves and freezes it or returns it.</span></div>';
       else act += '<p class="ap-note">Not submitted yet. ' + esc(PREP) + ' submits it to ' + esc(APPR) + '.</p>';
     }
     var tl = trail();
