@@ -391,7 +391,7 @@
 
   /* ---------- State (per reporting year) ---------- */
   var source = Store.get(K('Source'), null);          // 'upload' | 'reuse' | 'score' (legacy)
-  var settings = Object.assign({}, DMA.DEFAULTS, { method: 'upload' }, Store.get(K('Settings'), {}) || {});
+  var settings = Object.assign({ thrImp: 2.5, thrFin: 2.5, scaleMax: 5, sevRule: 'avg' }, DMA.DEFAULTS, { method: 'upload' }, Store.get(K('Settings'), {}) || {});
   settings.excluded = Object.assign({}, settings.excluded || {});
   settings.groups = DMA.DEFAULTS.groups.slice();
   delete settings.stkImp; delete settings.stkFin;      // named stakeholder groups: future phase (30 Nov call)
