@@ -7,6 +7,9 @@
    Green has one job (main action, done marks, approved). AI = violet.
    Scoped to body.ds-b, so pages without that class do not change.
    ===================================================================== */
+/* No rubber-band bounce at the top or bottom of the page (Chrome/Edge touchpads). With the sticky panes on
+   Data collection and Datapoint the bounce made the page shake at its end. Inner panes still hand the scroll on. */
+html:has(> body.ds-b) { overscroll-behavior-y: none; }
 body.ds-b {
   --b-page: #fbfbfa; --b-panel: #ffffff; --b-ink: #14201a; --b-text: #2a2f2c; --b-sub: #4b5563; --b-faint: #6b7280;
   --b-bd: rgba(var(--b-a), .12); --b-bd-2: rgba(var(--b-a), .20); --b-line: rgba(var(--b-a), .07);
@@ -656,7 +659,7 @@ body.ds-b .b-mk { font-style: normal; width: 24px; height: 24px; border-radius: 
 /* Rev 7 (2 Dec 2026): sidebar without a visible scrollbar; only the menu scrolls (soft fade at the edge),
    logo and profile stay put. Tighter rhythm so titles fit on one line. Sub-items are a quieter second level. */
 body.ds-b .app > .side { overflow: hidden; padding: 20px 12px 12px 14px; gap: 22px; }
-body.ds-b .app > .side .nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; gap: 12px;
+body.ds-b .app > .side .nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; gap: 12px;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); padding-bottom: 18px; }
 body.ds-b .app > .side .nav::-webkit-scrollbar { width: 0; height: 0; }
 body.ds-b .app > .side-foot { flex: none; }
