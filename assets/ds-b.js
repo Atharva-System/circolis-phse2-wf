@@ -228,7 +228,7 @@ window.DSB = (function () {
   function sideExtras() {
     var menu = $('#side .sb-menu'); if (!menu || $('[data-demo]', menu)) return;
     var blank = window.UI && UI.isBlank && UI.isBlank(), b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('data-demo', blank ? 'example' : 'blank'); b.textContent = blank ? 'See an example in progress' : 'Back to blank start';
+    b.type = 'button'; b.setAttribute('data-demo', blank ? 'example' : 'blank'); b.textContent = blank ? 'See an example in progress' : 'Start a new report from scratch';   /* Flavia, 4 Dec 2026: say what it does */
     var sw = $('[data-switch-person]', menu); if (sw) menu.insertBefore(b, sw.nextSibling); else menu.insertBefore(b, menu.firstChild);
     if (!$('.b-menu-l', menu)) { var l = document.createElement('div'); l.className = 'b-menu-l'; l.textContent = 'Demo'; menu.insertBefore(l, menu.firstChild); }
     if (!$('[data-live]', menu)) { var lv = document.createElement('button'); lv.type = 'button'; lv.setAttribute('data-live', ''); lv.className = 'b-live-t'; lv.setAttribute('aria-pressed', String(isLive())); lv.innerHTML = '<span>Live view</span><small>' + (isLive() ? 'On: demo controls hidden' : 'Hide the demo controls') + '</small>'; var lb = $('.b-menu-l', menu); menu.insertBefore(lv, lb ? lb.nextSibling : menu.firstChild); }

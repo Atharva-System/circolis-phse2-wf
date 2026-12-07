@@ -46,6 +46,16 @@
   .also { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; text-decoration: none; transition: border-color .15s, transform .2s var(--ease); }
   .also:hover { border-color: var(--line-strong); text-decoration: none; transform: translateY(-1px); }
   .also b { font-variant-numeric: tabular-nums; }
+  .next .todo { flex: 1 1 auto; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; }
+  .next .td-r { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); min-width: 0; }
+  .next .td-r:first-child { border-top: 0; }
+  .next .td-n { flex: none; min-width: 34px; text-align: right; font-size: 20px; font-weight: 600; line-height: 1; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  .next .td-n.ic-n { display: grid; justify-items: end; }
+  .next .td-n .ic { width: 18px; height: 18px; }
+  .next .td-r strong { font-size: 14px; font-weight: 600; color: var(--ink-strong); }
+  .next .td-r small { margin-left: 8px; font-size: 12px; color: var(--muted); }
+  .next .td-r .btn { flex: none; }
+  .next:has(.todo) { align-items: flex-start; } .next:has(.todo) .lbl { padding-top: 10px; }
 
   /* Sections strip */
   .secs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
@@ -490,8 +500,9 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       { ic: 'eye', t: 'Double materiality', s: 'Read-only', href: 'dma.html', btn: 'Read', tone: 'sage' }
     ];
     if (ADMIN) {
-      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'cal', t: 'Set up', s: 'Reporting step 1 · the reporting year, the team, section preparers and approvers, and dates. Entities are in Settings › Organisation', href: 'company.html', btn: 'Start', tone: 'slate' });
-      health().forEach(function (h) { if (h.bad && h.act) A.push({ n: h.v, t: h.act(h.v).replace(/^\d+ /, ''), full: h.act(h.v), s: h.p, href: h.href, btn: 'Open', tone: 'slate', ic: h.ic }); });
+      if (BLANK && !UI.stepDone('org')) A.push({ ic: 'cal', t: 'Reporting setup', s: 'Reporting step 1 · the reporting year, the team, section preparers and approvers, and dates. Entities are in Settings › Organisation', href: 'company.html', btn: 'Start', tone: 'slate' });
+      /* Parul, 4 Dec 2026: nothing confusing on day one; disclosures exist only after the DMA */
+      health().forEach(function (h) { if (h.k === 'drs' && BLANK && !Store.get('scopeSent', false)) return; if (h.bad && h.act) A.push({ n: h.v, t: h.act(h.v).replace(/^\d+ /, ''), full: h.act(h.v), s: h.p, href: h.href, btn: 'Open', tone: 'slate', ic: h.ic }); });
       return A;
     }
     var dma = sec('DMA'), rep = sec('Report'), W = WORK;
@@ -535,9 +546,13 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       '</div>' +
       '<div class="next" data-tone="' + (main ? main.tone : 'sage') + '">' +
         '<span class="lbl">' + lbl + '</span>' +
-        '<div class="next-main">' + big + '<div class="grow"><strong>' + (main ? esc(main.t) : 'You’re all caught up') + '</strong><small>' + (main ? esc(main.s || '') : esc(calm)) + '</small></div></div>' +
-        (main || also.length ? '<div class="next-f">' + (main ? '<a class="btn primary sm" href="' + main.href + '"' + (main.cp ? ' data-cp="' + esc(main.cp) + '"' : '') + (main.cr ? ' data-cr="' + main.cr + '"' : '') + '>' + esc(main.btn) + icon('arrow', 'sm') + '</a>' : '') +
-          also.map(function (x) { return '<a class="also" href="' + x.href + '"' + (x.cp ? ' data-cp="' + esc(x.cp) + '"' : '') + (x.cr ? ' data-cr="' + x.cr + '"' : '') + '>' + (x.n != null ? '<b>' + x.n + '</b> ' + esc(x.t) : esc(x.t)) + '</a>'; }).join('') + '</div>' : '') +
+        /* Parul and Flavia, 4 Dec 2026: the whole to-do list, one row per job with its own button, not one job and a small link */
+        (ACTS.length ? '<ul class="todo">' + ACTS.slice(0, 6).map(function (x, i) {
+          return '<li class="td-r">' + (x.n != null ? '<span class="td-n">' + x.n + '</span>' : '<span class="td-n ic-n">' + icon(x.ic || 'check') + '</span>') +
+            '<div class="grow"><strong>' + esc(x.t) + '</strong><small>' + esc(x.s || '') + '</small></div>' +
+            '<a class="btn sm' + (i === 0 ? ' primary' : '') + '" href="' + x.href + '"' + (x.cp ? ' data-cp="' + esc(x.cp) + '"' : '') + (x.cr ? ' data-cr="' + x.cr + '"' : '') + '>' + esc(x.btn) + icon('arrow', 'sm') + '</a></li>';
+        }).join('') + '</ul>'
+        : '<div class="next-main">' + big + '<div class="grow"><strong>' + 'You’re all caught up' + '</strong><small>' + esc(calm) + '</small></div></div>') +
       '</div>';
   }
   function waiting() {

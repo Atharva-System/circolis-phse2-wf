@@ -380,7 +380,8 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     return r;
   }
   function allRoles(person) { var r = {}; CM.PILLARS.forEach(function (p) { rolesOf(person, p.key).forEach(function (k) { r[k] = 1; }); }); return ['approver', 'preparer', 'contributor'].filter(function (k) { return r[k]; }); }
-  function role() { var rs = allRoles(me); return rs.indexOf(roleSel[me]) >= 0 ? roleSel[me] : rs[0]; }
+  /* Flavia, 4 Dec 2026: open in a role that has work in this section; the role picked last time only wins when it has some */
+  function role() { var rs = allRoles(me), R = rs.indexOf(roleSel[me]) >= 0 ? roleSel[me] : rs[0]; if (R && !scope(R, pk).length) { var alt = rs.filter(function (k) { return scope(k, pk).length; })[0]; if (alt) R = alt; } return R; }
   function mode(R) { return R === 'contributor' ? 'dp' : modeSel[R] || 'dr'; }   // Design B: the split console is the default for approvers and preparers
 
   /* What the person does in this section, as (datapoint, entity) pairs. */

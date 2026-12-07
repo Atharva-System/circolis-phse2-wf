@@ -143,6 +143,10 @@
   .gap-inline > .ic { width: 15px; height: 15px; }
   .link-btn { font: inherit; font-size: 12px; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   #org-confirm[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+body.ds-b[data-page="company"] .plan-tl { margin-top: 16px; padding: 18px 26px 14px; }
+body.ds-b[data-page="company"] .plan-tl-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+body.ds-b[data-page="company"] .plan-tl-h h3 { font-size: 14px; margin: 0; }
+body.ds-b[data-page="company"] .plan-tl-h small { color: var(--b-sub); font-size: 12px; }
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
@@ -350,7 +354,8 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
 
       <div class="stage" id="st-cal">
         <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Planner</h2><span class="b-st" id="bs-cal"></span></div><p>The year's plan: each deadline, who prepares and who approves it, and when reminders go out.</p></div></header>
-        <div class="seg-t sub-seg" role="group" aria-label="Planner views">
+        <!-- Flavia, 4 Dec 2026: the title is Planner, so the single "Plan" switch is not needed -->
+        <div class="seg-t sub-seg" role="group" aria-label="Planner views" hidden style="display:none">
           <button type="button" id="tab-resp" data-sub="resp">Plan <span class="badge plain" id="resp-count"></span></button>
           <!-- 4 Dec 2026: Previous reports moved to the Report page (report.html#previous); this tab is hidden, its code is kept -->
           <button type="button" id="tab-past" data-sub="pastyears" hidden style="display:none">Previous reports</button>
@@ -362,6 +367,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
           <div class="plan-rules" id="plan-rules"></div>
           <div class="resp-top" id="resp-top"></div>
           <div class="resp-grid" id="resp-grid"></div>
+          <div class="bd-p plan-tl in" id="plan-tl"></div>
           <details class="plan-hist" id="plan-hist" hidden><summary>Date changes <span id="hist-n"></span></summary><ul class="hist" id="cal-hist"></ul></details>
         </section>
 
@@ -776,8 +782,23 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
     grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Date</span><span>What</span><span>Preparer</span><span>Approver</span><span>Reminders</span></div>' + rows.map(planRow).join('');
     if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
     respDrawn = true;
+    planTimeline(rows);
     if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
     var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' section roles to name' : ''; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain'); rc.hidden = !gaps.length;
+  }
+  /* Flavia, 4 Dec 2026: the same timeline as the dashboard, under the list, so you see each date land on it */
+  function planTimeline(rows) {
+    var el = document.getElementById('plan-tl'); if (!el) return;
+    var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+    var day = function (x) { var p = String(x).split(' '); return Date.UTC(+(p[2] || 2029), MON[p[1]], +p[0]); };
+    var SHORT = { 'sec:DMA': 'DMA approved', due: 'Data due', 'sec:Report': 'Report draft approved', approve: 'Board approval', publish: 'Statement published', close: 'Period locked' };
+    var ds = rows.filter(function (r) { return SHORT[r.k] && r.d; }).map(function (r) { return [r.d, SHORT[r.k]]; });
+    var start = day('1 Dec 2028'), end = day('31 Aug 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };
+    var T = day(D.TENANT.today), today = pos(T), MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], months = '';
+    for (var m = 0; m <= 7; m += 2) months += '<span class="mo" style="left:' + pos(Date.UTC(2029, m, 1)).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>';
+    var ms = ds.map(function (d, i) { var n = Math.round((day(d[0]) - T) / 864e5); return '<div class="ms ' + (i % 2 ? 'dn' : 'up') + (n < 0 ? ' past' : n <= 14 ? ' soon' : '') + '" style="left:' + pos(day(d[0])).toFixed(2) + '%;--r:' + i + '"><div class="dot"></div><div class="lab"><strong>' + esc(d[1]) + '</strong><small>' + esc(d[0]) + '</small></div></div>'; }).join('');
+    el.innerHTML = '<header class="plan-tl-h"><h3>Timeline</h3><small>The same dates appear on the dashboard calendar. Change a date above and it moves here.</small></header>' +
+      '<div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months + '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>';
   }
   function cardEl(k) { return document.querySelector('.sec-card[data-card="' + (window.CSS && CSS.escape ? CSS.escape(k) : k) + '"]'); }
   function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -916,12 +937,13 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   }
   function railState() {
     var gaps = gapList(), ents = allEntities(false).length, pend = reqs.filter(function (r) { return r.status !== 'closed'; }).length, nace = Store.get('nace', ['65.12', '66.22']).length, done = orgDone();
-    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [!pend, ents + ' entities' + (pend ? ' · ' + pend + (pend > 1 ? ' changes' : ' change') + ' waiting for approval' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' section roles to name' : 'All roles named'] };
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, ents + ' entities' + (pend ? ' · ' + pend + (pend > 1 ? ' change requests' : ' change request') + ' waiting for approval' : '')], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' section roles to name' : 'All roles named'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
-      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && (k === 'cal' || k === 'ent'));
+      document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && k === 'cal');
       document.getElementById('rs-' + k).textContent = st[k][1];
-      var bs = document.getElementById('bs-' + k); if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : (k === 'cal' || k === 'ent') ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
+      var bs = document.getElementById('bs-' + k); if (bs) { /* Flavia, 4 Dec 2026: a mid-year change request does not reopen the step, so it shows as a neutral note, not a status colour */
+      var note = k === 'ent' && pend; bs.className = 'b-st' + (note ? '' : st[k][0] ? ' ok' : k === 'cal' ? ' warn' : ''); bs.innerHTML = (st[k][0] && !note ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
       /* Parul, Figma 3 Dec: number the parts (1 Group, 2 Entities); the colour says done */
       var cls = document.body.classList, seq = cls.contains('org-view') ? ['group', 'ent'] : cls.contains('year-view') ? ['ent', 'cal'] : ['group', 'ent', 'cal'];
       var n = document.querySelector('[data-stage="' + k + '"] .n'); n.textContent = seq.indexOf(k) >= 0 ? seq.indexOf(k) + 1 : '';
@@ -932,7 +954,7 @@ body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
   function renderStart() {
     var box = document.getElementById('org-start'), done = orgDone(), os = document.getElementById('org-status');
     var gaps = gapList();
-    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Set up') : (NEW ? 'Carried over from 2028' : gaps.length ? gaps.length + ' section roles to name' : 'To do'); }
+    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Done') : (NEW ? 'Carried over from 2028' : gaps.length ? gaps.length + ' section roles to name' : 'To do'); }
     if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
