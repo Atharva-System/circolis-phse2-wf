@@ -63,6 +63,15 @@
   body.ds-b[data-page="report-preview"] .pv-page .paper, body.ds-b[data-page="report-preview"] .pv-page .rcov { box-shadow: 0 0 0 1px var(--b-bd), 0 12px 32px rgba(var(--b-a), .08); }
   body.ds-b[data-page="report-preview"] .pv-nav { color: var(--b-sub); font-variant-numeric: tabular-nums; }
   body.ds-b[data-page="report-preview"] .prop { color: var(--b-sub) !important; background: transparent !important; box-shadow: inset 0 0 0 1px var(--b-bd); font-weight: 500 !important; }
+  /* Trace to evidence: a quiet link on the statement pages (the pages keep their document look; the link is not part of the export) */
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 6px; vertical-align: -4px; border-radius: 5px; color: #7a867f; text-decoration: none; border: 0; background: none; }
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace:hover, body.ds-b[data-page="report-preview"] .paper a.ev-trace:focus-visible { color: #14201a; background: rgba(20, 32, 26, .08); }
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace .ic { width: 14px; height: 14px; }
+  body.ds-b[data-page="report-preview"] .paper .pull > div { position: relative; }
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace.pt { position: absolute; right: 0; top: 10px; margin: 0; }
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace-l { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px 0 auto; font-family: var(--font); font-size: 12px; font-weight: 500; color: #5b6761; text-decoration: none; border-bottom: 1px solid transparent; }
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace-l:hover, body.ds-b[data-page="report-preview"] .paper a.ev-trace-l:focus-visible { color: #14201a; border-bottom-color: #9aa59f; }
+  body.ds-b[data-page="report-preview"] .paper a.ev-trace-l .ic { width: 14px; height: 14px; }
   @media (max-width: 900px) { body.ds-b[data-page="report-preview"] .pv-rail { scrollbar-width: none; } body.ds-b[data-page="report-preview"] .pv-stage { padding: 16px 12px; } }
 </style>
 <style id="b-fonts-preview">
@@ -194,10 +203,26 @@ body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inhe
     var f = RF.frozen(), a = [];
     if (UI.can('report.prepare') && !f) a.push('<a class="btn" href="report.html#tpl">' + icon('edit', 'sm') + 'Style</a><a class="btn primary" href="report-editor.html">' + icon('edit', 'sm') + 'Edit text</a>');
     if (RF.mayExport()) a.push('<a class="btn primary" href="report.html#export">' + icon('download', 'sm') + 'Export</a>');
+    if (UI.pageOk('audit')) a.push('<a class="btn" href="audit-b.html?from=report&fy=' + encodeURIComponent(UI.cycleFy()) + '" title="Follow the figures in this report back to their disclosure, datapoints and evidence, read-only">' + icon('branch', 'sm') + 'Trace this report</a>');
     if (RF.mayQuery()) a.push('<button class="btn" type="button" id="pv-query">' + icon('chat', 'sm') + 'Raise a query</button>');
     if (!UI.can('report.prepare')) a.push('<a class="btn" href="report.html#board">Chapters</a>');
     acts.innerHTML = a.join('');
     document.getElementById('pv-state').textContent = f ? 'Frozen ' + f.at + ' · read-only' : 'Draft ' + Store.get('reportVer', 1) + ' · ' + RF.counts().approved + ' of ' + RF.counts().total + ' chapters approved';
+  }
+  /* Trace to evidence (Parul, 7 Dec): each reported figure and chapter links to the Audit trail, "From the report", pre-selected.
+     Contract: audit-b.html?from=report&ch=<chapter key E | S | G | ESRS 2>&item=<figure id>  (see audit-b.html). Figure ids are the trace ids on the buttons. */
+  var CH_OF = { climate: 'E', about: 'ESRS 2' };
+  function traceA(cls, q, label, inner) { return '<a class="' + cls + '" href="audit-b.html?from=report&fy=' + encodeURIComponent(UI.cycleFy()) + '&' + q + '" title="' + label + '" aria-label="' + label + '">' + inner + '</a>'; }
+  function addTraceLinks(n, k) {
+    var ic = icon('branch', 'sm'), ch = CH_OF[k];
+    n.querySelectorAll('button.trace-link[data-trace]').forEach(function (b) {
+      var id = b.getAttribute('data-trace'), row = b.closest('tr'), what = row ? row.cells[0].textContent.trim() : 'this figure';
+      b.insertAdjacentHTML('afterend', traceA('ev-trace', 'ch=E&item=' + id, 'Trace ' + what + ' to evidence', ic));
+    });
+    var pulls = n.querySelectorAll('.pull > div');
+    if (k === 'contents' && pulls.length > 1) [['total', 'total emissions'], ['s2m', 'Scope 2 emissions']].forEach(function (x, i) { pulls[i].insertAdjacentHTML('beforeend', traceA('ev-trace pt', 'ch=E&item=' + x[0], 'Trace ' + x[1] + ' to evidence', ic)); });
+    var kick = n.querySelector('.row.between > .kicker');
+    if (kick && ch) kick.insertAdjacentHTML('afterend', traceA('ev-trace-l', 'ch=' + encodeURIComponent(ch), 'Trace this chapter to its evidence', ic + 'Trace to evidence'));
   }
   function pageHtml(k) {
     var f = RF.frozen(), s = RF.style();
@@ -209,6 +234,7 @@ body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inhe
     var n = tpl.querySelector('[data-pg="' + k + '"]').cloneNode(true);
     n.setAttribute('style', RF.vars(s).replace(/&quot;/g, '"'));   // setAttribute takes plain text: unescape the quotes RF.vars writes for HTML strings
     n.querySelectorAll('[data-mark]').forEach(function (m) { m.textContent = f ? 'Frozen' : 'Draft'; if (f) m.classList.add('fz'); });
+    if (UI.pageOk('audit')) addTraceLinks(n, k);
     var w = document.createElement('div'); w.appendChild(n); return w.innerHTML;
   }
   function render(turn) {

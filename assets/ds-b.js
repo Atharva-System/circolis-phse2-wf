@@ -280,6 +280,23 @@ window.DSB = (function () {
       out.settings.unshift({ href: 'company-b.html?view=org', label: 'Organisation', on: orgView });
       if (orgView) { out.settings.forEach(function (x, i) { if (i) x.on = false; }); out.steps.forEach(function (st) { st.on = false; st.subs.forEach(function (x) { x.on = false; }); }); }
     }
+    /* 7 Dec 2026 (Flavia, Parul): Settings holds the company-level things only, in this order. Data dictionary and Historical data
+       are views of the data-sources page (?view=dictionary, ?view=history). Only the entries the signed-in role may open are kept. */
+    if (out.settings.length) {
+      var by = {}; out.settings.forEach(function (x) { var m = /^([a-z-]+?)(?:-b)?\.html/.exec(x.href); if (m) by[m[1]] = x; });
+      var pg = document.body.getAttribute('data-page'), vw = (/[?&]view=([a-z]+)/.exec(location.search) || [])[1] || '';
+      var list = [];
+      if (by.company) list.push(by.company);
+      if (by.admin) list.push({ href: by.admin.href, label: 'Users and roles', on: by.admin.on, ic: 'key' });
+      if (by.sources) {
+        list.push({ href: by.sources.href, label: 'Data sources', on: pg === 'sources' && vw !== 'dictionary' && vw !== 'history', ic: 'plug' });
+        list.push({ href: 'sources-b.html?view=dictionary', label: 'Data dictionary', on: pg === 'sources' && vw === 'dictionary', ic: 'book' });
+      }
+      if (window.UI && UI.pageOk('sources')) list.push({ href: 'sources-b.html?view=history', label: 'Historical data', on: pg === 'sources' && vw === 'history', ic: 'history' });
+      if (by.factors) list.push({ href: by.factors.href, label: 'Emission factors', on: by.factors.on, ic: 'db' });
+      if (by.evidence) list.push({ href: by.evidence.href, label: 'Evidence library', on: by.evidence.on, ic: 'book' });
+      out.settings = list;
+    }
     return out;
   }
   function panelHtml(S, view) {
@@ -289,14 +306,14 @@ window.DSB = (function () {
     var COL = '<button type="button" class="bx-col" data-bx-col aria-label="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '" title="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="' + (colp ? 'M14 10l2 2-2 2' : 'M16 10l-2 2 2 2') + '"/></svg></button>';
     if (view === 'set') {
       return '<section class="bx-card"><header class="bx-h"><button type="button" class="bx-back" data-bx="rep" aria-label="Back to reporting">' + I('back', 'sm') + '</button><div><strong>Settings</strong><small>Workspace</small></div>' + COL + '</header>' +
-        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul></section>';
+        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + (x.ic ? I(x.ic, 'sm') : subIcon(x.href)) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul></section>';
     }
     var done = S.steps.filter(function (s) { return s.st === 'done'; }).length, next = S.steps.filter(function (s) { return s.st !== 'done'; })[0];
     var steps = S.steps.map(function (s) {
       var curIn = s.on || s.subs.some(function (x) { return x.on; });
       var mark = s.n;   /* Parul, Figma 3 Dec: keep the step number when done; the colour says done */
       return '<li class="bx-s st-' + s.st + (curIn ? ' on' : '') + '"><a href="' + s.href + '"' + (s.on ? ' aria-current="page"' : '') + '><span class="bx-c">' + mark + '</span><span class="bx-l"><b>' + esc(s.label) + '</b><small>' + esc(s.status) + '</small></span></a>' +
-        (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</li>';
+        (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + (x.ic ? I(x.ic, 'sm') : subIcon(x.href)) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</li>';
     }).join('');
     var pct = S.steps.length ? Math.round(done / S.steps.length * 100) : 0;
     var card = next
@@ -459,7 +476,7 @@ window.DSB = (function () {
   function openSlots() {
     var U = window.UI; if (!U) return [];
     var o = U.Store.get('secOpen', null);
-    if (o === null) o = U.isBlank() && !U.Store.get('setupDone', false) ? ALL_SLOTS.slice() : [];
+    if (o === null) o = U.isNew() || U.isBlank() && !U.Store.get('setupDone', false) ? ALL_SLOTS.slice() : [];
     return o;
   }
 
@@ -496,7 +513,7 @@ window.DSB = (function () {
         },
         sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles.' },
           { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose the roles. Click to try it.' },
-          { p: 'admin-b.html', tab: '#tb-who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
+          { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
       { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Name who prepares and approves each section, with dates', href: 'company-b.html#resp',
         done: function () { return !!S.get('setupDone', false); },
         run: function () {
@@ -867,7 +884,7 @@ window.DSB = (function () {
       { p: 'dashboard-b.html', t: 'You are James, the company administrator', d: 'Circolis created the workspace and invited you. You bring in the team and set up the year. You do not enter or approve data.' },
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
-      { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
+      { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
       { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Planner', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
       { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
     ] },

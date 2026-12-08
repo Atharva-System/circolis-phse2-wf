@@ -56,10 +56,14 @@ window.CIRCOLIS = (function () {
       { p: 'carbon', label: 'Carbon', icon: 'leaf', href: 'carbon-b.html' }
     ] },
     { group: 'Settings', key: 'settings', items: [
+      /* Hidden for now (commented out, restore to show again): Data sources, Emission factors, Evidence library
       { p: 'sources', label: 'Data sources', icon: 'plug', href: 'sources.html' },
-      { p: 'admin', label: 'Users and roles', icon: 'key', href: 'admin.html' },
+      */
+      { p: 'admin', label: 'Users and roles', icon: 'key', href: 'admin.html' }
+      /*,
       { p: 'factors', label: 'Emission factors', icon: 'db', href: 'factors.html' },
       { p: 'evidence', label: 'Evidence library', icon: 'book', href: 'evidence.html' }
+      */
     ] }
   ];
 

@@ -843,7 +843,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
       if (!MINE.length) return '<p class="bd-mine-n">' + (who || 'No dates name you. Your datapoint requests show their own due dates.') + '</p>';
       return '<div class="bd-mine"><span class="l">Your dates</span>' + MINE.map(function (r) {
         var n = daysTo(r.d), what = r.sec ? (r.approver === NAME ? 'Approve' : 'Prepare') + ' · ' + r.name.replace(/ approved( and frozen)?$/, '') : r.name;
-        return '<span class="it' + (n >= 0 && n <= 14 ? ' soon' : n < 0 ? ' past' : '') + '"><b>' + esc(r.d.replace(/ 20\d\d$/, '')) + '</b>' + esc(what) + '<small>' + (n < 0 ? 'passed' : n === 0 ? 'today' : 'in ' + n + ' days') + '</small></span>';
+        return '<span class="it' + (n >= 0 && n <= 14 ? ' soon' : n < 0 ? ' past' : '') + '"><b>' + esc(r.d.replace(/ 20\d\d$/, '')) + '</b>' + esc(what) + '' + (n < 0 ? '<small>passed</small>' : n === 0 ? '<small>today</small>' : '') + '</span>';   /* the "in N days" countdown was removed here; the calendar above already shows it */
       }).join('') + '</div>' + (who ? '<p class="bd-mine-n">' + who + '</p>' : '');
     }
     var start = day('1 Dec 2028'), end = day('31 Aug 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };

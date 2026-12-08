@@ -313,9 +313,8 @@
   body.ds-b[data-page="scope"] .grp-in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
   body.ds-b[data-page="scope"] .grp-in strong { color: var(--b-ink); font-weight: 600; }
   body.ds-b[data-page="scope"] .grp-m { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--b-faint); }
-  body.ds-b[data-page="scope"] .grp-set { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   body.ds-b[data-page="scope"] .gl { font-size: 11.5px; color: var(--b-faint); }
-  body.ds-b[data-page="scope"] .grp-p { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; color: var(--b-text); background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 8px; padding: 3px 8px; max-width: 220px; }
+  body.ds-b[data-page="scope"] .grp-p { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; color: var(--b-text); background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: 8px; padding: 3px 8px; max-width: 100%; min-width: 0; }
   body.ds-b[data-page="scope"] button.grp-p { cursor: pointer; }
   body.ds-b[data-page="scope"] button.grp-p:hover { border-color: var(--b-bd-2); }
   body.ds-b[data-page="scope"] .grp-p .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -675,7 +674,7 @@
   function grpPerson(kind, s, can) {
     var name = kind === 'P' ? topicPrep(s) : topicAppr(s), inh = kind === 'Ap' && apprInherited(s);
     var inner = (name ? UI.avatar(name, 'sm') + '<span class="n">' + esc(name) + '</span>' : '<span class="n">' + (can ? 'Pick' : 'Not assigned') + '</span>') + (can ? '<span class="chev">▾</span>' : '');
-    var lbl = '<span class="gl">' + (kind === 'P' ? 'Preparer' : 'Approver') + '</span>';
+    var lbl = '<span class="sr">' + (kind === 'P' ? 'Preparer' : 'Approver') + '</span>';
     return can ? '<button type="button" class="grp-p' + (inh ? ' inh' : '') + (name ? '' : ' empty') + '" data-slot="' + kind + '" data-std="' + s.code + '" title="' + (kind === 'P' ? 'Preparer' : 'Approver') + ' of every requirement in ' + s.code + (inh ? ' (section approver from Step 1)' : '') + '">' + lbl + inner + '</button>'
       : '<span class="grp-p' + (inh ? ' inh' : '') + '">' + lbl + inner + '</span>';
   }
@@ -685,10 +684,10 @@
       var s = x.s, codes = topicDrs(s), fz = frozen(s.code), can = EDIT && !fz;
       if (!codes.length) return;
       total += codes.length;
-      rows += '<tr class="dr-grp' + (sel[s.code] ? ' on' : '') + (flashStd[s.code] ? ' flash' : '') + '" data-std="' + s.code + '"><td colspan="5"><div class="grp-in">' +
+      rows += '<tr class="dr-grp' + (sel[s.code] ? ' on' : '') + (flashStd[s.code] ? ' flash' : '') + '" data-std="' + s.code + '"><td><div class="grp-in">' +
         (can ? '<label class="tsel" title="Select for bulk assignment"><input type="checkbox" data-sel="' + s.code + '"' + (sel[s.code] ? ' checked' : '') + '><span class="sr">Select ' + s.code + '</span></label>' : '') +
         '<span class="code">' + s.code + '</span><strong>' + esc(s.name) + '</strong><span class="grp-m">' + plural(codes.length, 'requirement') + ' · ' + (s.always ? 'mandatory' : 'material in the DMA') + (fz ? ' · ' + icon('lock', 'sm') + 'frozen' : '') + '</span>' +
-        '<span class="grp-set">' + (can ? '<span class="gl">Whole topic</span>' : '') + grpPerson('P', s, can) + grpPerson('Ap', s, can) + '</span></div></td></tr>';
+        '</div></td><td>' + grpPerson('P', s, can) + '</td><td>' + grpPerson('Ap', s, can) + '</td><td colspan="2"></td></tr>';
       codes.forEach(function (k) {
         var d = drOf(k), mine = drPrep(k) === ME || drAppr(k) === ME; if (mine) mineN++;
         rows += '<tr class="dr-row' + (mine ? ' mine' : '') + '" data-row="' + k + '"><td><span class="code">' + k + '</span> <span class="dr-n">' + esc(d[1]) + '</span>' + (mine ? ' <em class="you">you</em>' : '') + '</td>' +

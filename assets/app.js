@@ -9,6 +9,14 @@
   function isB() { return !!(document.body && document.body.classList.contains('ds-b')); }
   /* Design B: the customer's administrator reads as Company administrator, so it is not confused with the Circolis platform (3 Dec 2026). */
   if (isB() && D.ROLE_DEFS.Ad) D.ROLE_DEFS.Ad.name = 'Company administrator';
+  if (isB()) {
+    D.ACCESS.Ad.name = 'Company Administrator';
+    D.ROLE_DEFS.Ad.name = 'Company Administrator';
+    D.ROLE_DEFS.R.name = 'Internal Reviewer';
+    D.ROLE_DEFS.As.name = 'External Assurance';
+    D.TITLES.admin = 'Users and roles';
+    D.TITLES.sources = /[?&]view=dictionary\b/.test(location.search) ? 'Data dictionary' : /[?&]view=history\b/.test(location.search) ? 'Historical data' : 'Data sources';
+  }
   /* Design B proposal (3 Dec 2026): step 1 is the yearly set-up; the organisation itself moves to Settings › Organisation. */
   if (isB()) {
     (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Reporting setup'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
@@ -18,15 +26,26 @@
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
   var mem = {};
   var PREFIX = 'circolis-demo:';
+  var YEAR_KEYS = ['secApprovers', 'secPreparers', 'secDue', 'secOpen', 'stdOwners', 'drOwners', 'stdApprovers', 'drApprovers'];
+  function storageKey(k) {
+    if (k.indexOf('fy2028:') === 0) return k.slice(7);
+    if (YEAR_KEYS.indexOf(k) < 0) return k;
+    var fy = mem.cycle || 'FY2028';
+    try { fy = JSON.parse(localStorage.getItem(PREFIX + 'cycle')) || fy; } catch (e) {}
+    return fy === 'FY2029' ? 'ny:' + k : k;
+  }
   var Store = {
     get: function (k, d) {
+      k = storageKey(k);
       try { var v = localStorage.getItem(PREFIX + k); if (v !== null) return JSON.parse(v); } catch (e) {}
       return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : d;
     },
     set: function (k, v) {
+      k = storageKey(k);
       mem[k] = v;
       try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) {}
     },
+    forYear: function (k, fy, d) { return this.get((fy === 'FY2029' ? 'ny:' : 'fy2028:') + k, d); },
     reset: function () {
       try {
         var keys = [];
@@ -111,7 +130,7 @@
   function sections() {
     // Step 1 (company.html): named people, due dates, and slots deliberately left open (secOpen: {key: {approver, preparer}}).
     var a = Store.get('secApprovers', {}), pr = Store.get('secPreparers', {}), due = Store.get('secDue', {}), open = Store.get('secOpen', {});
-    return D.SECTIONS.map(function (s) { var o = open[s.key] || {}; return Object.assign({}, s, { approver: o.approver ? '' : a[s.key] || s.approver, preparer: o.preparer ? '' : pr[s.key] || s.preparer || '', due: due[s.key] || s.due }); });
+    return D.SECTIONS.map(function (s) { var o = open[s.key] || {}, fresh = isNew(); return Object.assign({}, s, { approver: o.approver || Array.isArray(open) && open.indexOf(s.key + ':ap') >= 0 ? '' : a[s.key] || (fresh ? '' : s.approver), preparer: o.preparer || Array.isArray(open) && open.indexOf(s.key + ':pr') >= 0 ? '' : pr[s.key] || (fresh ? '' : s.preparer || ''), due: due[s.key] || s.due }); });
   }
   function section(key) { return sections().filter(function (s) { return s.key === key; })[0]; }
   function person(x) { return PBYID[x] || PBYNAME[x] || null; }

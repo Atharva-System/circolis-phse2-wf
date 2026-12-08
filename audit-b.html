@@ -329,6 +329,73 @@
   body.ds-b[data-page="audit"] .drawer .box .kv span:first-child { color: var(--b-sub); }
   body.ds-b[data-page="audit"] .drawer .box .kv span:last-child { font-weight: 400; color: var(--b-ink); text-align: left; justify-self: start; }
 
+  /* Reporting-year filter (Trail and Trace) */
+  .fy-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--b-sub); }
+  body.ds-b[data-page="audit"] .fy-pick .select { width: auto; min-width: 0; height: 34px; padding: 0 32px 0 12px; font-size: 13px; line-height: 1.2; background-position-y: center; }
+  .fbar .fy-pick { margin-left: 4px; }
+  .fy-tok { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 var(--b-mono); padding: 4px 7px; border-radius: 6px; color: var(--b-faint); box-shadow: inset 0 0 0 1px var(--b-bd); white-space: nowrap; }
+  .fy-tok.cur { color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-ink); font-weight: 600; }
+  .fy-tok.cur::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--b-green); }
+  body.ds-b[data-page="audit"] .tr-top > .row { gap: 12px; flex-wrap: wrap; }
+  body.ds-b[data-page="audit"] #tr-ev { display: grid; gap: 12px; }
+  body.ds-b[data-page="audit"] #tr-ev[hidden], body.ds-b[data-page="audit"] #rp[hidden], body.ds-b[data-page="audit"] #tr-flow[hidden], body.ds-b[data-page="audit"] #tr-foot[hidden] { display: none; }
+  body.ds-b[data-page="audit"] #tr-ev .seg-t { justify-self: start; }
+
+  /* Trace from the report: report > disclosure requirement > datapoint > source records and evidence */
+  body.ds-b[data-page="audit"] #rp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  body.ds-b[data-page="audit"] #rp > * { min-width: 0; }
+  .rp-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--b-faint); }
+  .rp-crumb li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .rp-crumb li + li::before { content: "›"; color: var(--b-faint); }
+  .rp-crumb button, .rp-crumb a, .rp-crumb span.cur { font: inherit; background: none; border: 0; padding: 2px 4px; border-radius: 6px; color: var(--b-sub); cursor: pointer; text-decoration: none; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rp-crumb button:hover, .rp-crumb a:hover { background: var(--b-hover); color: var(--b-ink); }
+  .rp-crumb span.cur { color: var(--b-ink); font-weight: 600; cursor: default; }
+  .rp-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 16px; }
+  .rp-bar .rp-crumb { flex: 1; min-width: 0; }
+  .rp-open { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 13px; color: var(--b-sub); padding: 2px 4px; border-radius: 6px; text-decoration: none; white-space: nowrap; }
+  .rp-open:hover { background: var(--b-hover); color: var(--b-ink); }
+  .rp-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; align-items: start; }
+  .rp-cols .fcol, .rp-cols .fcol::before, .rp-cols .fcol::after { animation: none; }
+  .rp-chs { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border: 1px solid var(--b-bd-2); border-radius: 9px; justify-self: start; width: auto; max-width: 100%; }
+  .rp-chs button { font: inherit; font-size: 12.5px; font-weight: 500; padding: 5px 11px; border: 0; border-radius: 6px; background: transparent; color: var(--b-sub); cursor: pointer; white-space: nowrap; }
+  .rp-chs button:hover:not([aria-pressed="true"]) { color: var(--b-ink); }
+  .rp-chs button[aria-pressed="true"] { background: var(--b-ink); color: var(--b-on-ink); font-weight: 600; }
+  .rp-v { font-family: var(--b-mono); font-variant-numeric: tabular-nums; color: var(--b-ink) !important; font-size: 12.5px !important; }
+  .rp-hint { margin: 0; padding: 14px 16px; border: 1px dashed var(--b-bd-2); border-radius: 12px; color: var(--b-faint); font-size: 12.5px; line-height: 1.5; }
+  .rp-note { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--b-sub); }
+  .rp-ev { overflow: hidden; grid-template-columns: minmax(0, 1fr); }
+  .rp-ev-h { display: grid; gap: 10px; padding: 18px 22px; border-bottom: 1px solid var(--b-line); }
+  .rp-ev-h > header { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; color: var(--b-sub); }
+  .rp-ev-h > header b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: transparent; color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-bd-2); font: 500 10.5px/1 var(--b-mono); }
+  .rp-ev-h .t { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .rp-ev-h .t strong { font-size: 16px; color: var(--b-ink); font-weight: 600; }
+  .rp-ev-h .meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--b-sub); }
+  .rp-ev-h .meta .rp-v { font-size: 14px !important; font-weight: 600; }
+  .rp-ev .rp-sec { padding: 16px 0 4px; }
+  .rp-ev .rp-sec > h3 { margin: 0 22px 8px; font-size: 13px; font-weight: 600; color: var(--b-ink); display: flex; align-items: center; gap: 8px; }
+  .rp-ev .rp-sec > h3 small { font-weight: 400; color: var(--b-faint); font-size: 12px; }
+  .rp-ev .rp-sec + .rp-sec { border-top: 1px solid var(--b-line); }
+  .rp-ev .tbl td, .rp-ev .tbl th { font-size: 13px; }
+  .rp-ev .tbl { min-width: 620px; }
+  .rp-ev .tbl td:first-child { min-width: 190px; }
+  .rp-ev .tbl td .sub { display: block; font-size: 12px; color: var(--b-faint); }
+  .rp-ev .tbl td.n, .rp-ev .tbl th.n { text-align: right; }
+  .rp-ev .tbl td.v { font-family: var(--b-mono); font-variant-numeric: tabular-nums; color: var(--b-ink); white-space: nowrap; }
+  .rp-formula { margin: 0 22px 8px; display: grid; gap: 4px; }
+  .rp-formula .formula { font: 400 12px/1.5 var(--b-mono); color: var(--b-text); white-space: normal; }
+  .rp-formula .m { font-size: 12.5px; color: var(--b-sub); }
+  .rp-doc { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; background: none; border: 0; padding: 0; color: var(--b-ink); cursor: pointer; text-align: left; }
+  .rp-doc:hover strong { text-decoration: underline; text-underline-offset: 2px; }
+  .rp-doc strong { font-weight: 500; overflow-wrap: anywhere; }
+  .rp-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--b-line); }
+  .rp-empty { margin: 0 22px 12px; font-size: 13px; color: var(--b-faint); }
+  .rp-appr { display: grid; gap: 2px; font-size: 12.5px; }
+    /* compact figure rows in step 1: label above, title and value on one line */
+  .rp-cols .fcol:first-child .fnode { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; padding: 10px 14px; }
+  .rp-cols .fcol:first-child .fnode .k { grid-column: 1 / -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .rp-cols .fcol:first-child .fnode .s { text-align: right; }
+  @media (max-width: 1000px) { .rp-cols { grid-template-columns: minmax(0, 1fr); gap: 18px; } .rp-bar { flex-wrap: wrap; } }
+
   @media (max-width: 760px) {
     body.ds-b[data-page="audit"] .main .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 22px; }
     body.ds-b[data-page="audit"] .main .tabs button { flex: none; white-space: nowrap; }
@@ -386,6 +453,7 @@
             <label class="sr" for="f-dr">Disclosure requirement</label><select class="select" id="f-dr"></select>
             <label class="sr" for="f-dp">Datapoint</label><select class="select" id="f-dp"></select>
             <button class="btn sm ghost" type="button" id="f-clear" hidden>Clear</button>
+            <label class="fy-pick" for="fy-trail"><span>Reporting year</span><select class="select" id="fy-trail"></select></label>
             <div class="seg-t tr-view" role="group" aria-label="View"><button type="button" data-trview="table" aria-pressed="true">Table</button><button type="button" data-trview="tl" aria-pressed="false">Timeline</button></div>
           </div>
           <div class="ctx" id="ctx" hidden></div>
@@ -395,27 +463,35 @@
         </section>
       </section>
 
-      <!-- Trace both ways: from a document forward, or from a datapoint back -->
+      <!-- Trace: from the report back to the evidence (default), or from evidence forward to the report -->
       <section id="trace" role="tabpanel" aria-labelledby="tb-trace" class="stack" hidden>
         <div class="card tr-top">
           <div class="row between">
-            <div class="seg-t" id="tr-mode" role="group" aria-label="Start from">
-              <button type="button" data-trmode="doc" aria-pressed="true">From a document</button>
-              <button type="button" data-trmode="dp" aria-pressed="false">From a datapoint</button>
+            <div class="seg-t" id="tr-top" role="group" aria-label="Start from">
+              <button type="button" data-trtop="rep" aria-pressed="true">From the report</button>
+              <button type="button" data-trtop="ev" aria-pressed="false">From evidence</button>
             </div>
-            <p class="tr-dir" id="tr-dir"></p>
+            <label class="fy-pick" for="fy-trace"><span>Reporting year</span><select class="select" id="fy-trace"></select></label>
           </div>
-          <div class="tr-pick" id="tr-pick"></div>
+          <p class="tr-dir" id="tr-dir"></p>
+          <div id="tr-ev" hidden>
+            <div class="seg-t" id="tr-mode" role="group" aria-label="Evidence to follow">
+              <button type="button" data-trmode="doc" aria-pressed="true">A document</button>
+              <button type="button" data-trmode="dp" aria-pressed="false">A datapoint</button>
+            </div>
+            <div class="tr-pick" id="tr-pick"></div>
+          </div>
         </div>
-        <div class="flow" id="tr-flow"></div>
-        <div class="tr-foot" id="tr-foot"></div>
+        <div id="rp" hidden></div>
+        <div class="flow" id="tr-flow" hidden></div>
+        <div class="tr-foot" id="tr-foot" hidden></div>
       </section>
 
       <!-- Queries from assurance -->
       <section id="queries" role="tabpanel" aria-labelledby="tb-q" class="stack" hidden>
         <section class="card pad-0">
           <div class="card-h"><div class="t"><h2>Queries from assurance</h2><p>Raised by the assurance provider, answered by the approver of the disclosure.</p></div>
-            <div class="seg-t" id="q-seg" role="group" aria-label="Show"></div></div>
+            <div class="row"><label class="fy-pick" for="fy-q"><span>Reporting year</span><select class="select" id="fy-q"></select></label><div class="seg-t" id="q-seg" role="group" aria-label="Show"></div></div></div>
           <div class="q-list" id="q-list"></div>
         </section>
       </section>
@@ -429,10 +505,20 @@
 <script src="assets/ds-b.js"></script>
 <script src="assets/collection-model.js"></script>
 <script src="assets/doc-viewer.js"></script>
+<script src="assets/report-flow.js"></script>
+<script src="assets/evidence-lib-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D, CM = window.CM, DV = window.DocView;
   var CAT = CM.catalogue(), ME = UI.me(), CAN_Q = UI.can('query');
+  var RF = window.RF, LIB = window.EVLIB, fyl = LIB.fy, QS = new URLSearchParams(location.search), CUR = UI.cycleFy();
+  /* Reporting year (Flavia, 7 Dec: Settings = all years, Data collection = one year, Audit trail = a year filter). Default: the open year. */
+  var FYS = LIB.YEARS.slice(); if (FYS.indexOf(CUR) < 0) FYS.unshift(CUR);
+  var FYV = FYS.indexOf(QS.get('fy')) >= 0 ? QS.get('fy') : CUR;
+  function fyTok(y) { return '<span class="fy-tok' + (y === CUR ? ' cur' : '') + '">' + fyl(y) + '</span>'; }
+  function fillYears() {
+    ['fy-trace', 'fy-trail', 'fy-q'].forEach(function (id) { var el = document.getElementById(id); if (!el) return; el.innerHTML = FYS.map(function (y) { return '<option value="' + y + '"' + (y === FYV ? ' selected' : '') + '>' + fyl(y) + (y === CUR ? ' (current)' : '') + '</option>'; }).join(''); });
+  }
 
   /* ---------- Time ---------- */
   var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -617,6 +703,7 @@
 
   /* ---------- All rows for the trail, newest first (this session's actions on top) ---------- */
   function allRows() {
+    if (FYV !== CUR) return [];   /* the log starts with the open year; earlier years are read from the library and the published report */
     var mine = Store.get('auditLog', []).map(fromLog);
     var rest = TL.concat(PLAT).concat([].concat.apply([], queries().filter(function (q) { return !q.live; }).map(qEvents)).map(function (x) { return x.live ? null : x; }).filter(Boolean));
     rest.sort(function (a, b) { return parseT(b.t) - parseT(a.t); });
@@ -697,7 +784,7 @@
   function dayOf(t) { var x = parseT(t); return x ? dayKey(new Date(x)) : ''; }
   function dayLabel(d) { return d.getDate() + ' ' + MONN[d.getMonth()]; }
   function renderAct() {
-    var el = document.getElementById('act'); if (!el) return;
+    var el = document.getElementById('act'); if (!el) return; el.hidden = false;
     var keep = F.day; F.day = ''; var base = ROWS.filter(match); F.day = keep;
     var end = 0; ROWS.forEach(function (r) { end = Math.max(end, parseT(r.t)); });
     if (!end) { el.hidden = true; return; }
@@ -745,7 +832,7 @@
     }).join('');
   }
   function renderTrail(keepPage) {
-    ROWS = allRows(); fillFilters(); renderAct();
+    fillYears(); ROWS = allRows(); fillFilters(); renderAct();
     SHOWN = ROWS.filter(match);
     var pages = Math.max(1, Math.ceil(SHOWN.length / PER));
     if (!keepPage || PAGE >= pages) PAGE = keepPage ? Math.min(PAGE, pages - 1) : 0;
@@ -757,7 +844,7 @@
       ctx.innerHTML = '<span class="code">' + p.id + '</span><strong class="grow" style="flex:1;min-width:0">' + esc(p.label) + '</strong><button class="btn sm" type="button" data-tl="' + p.id + '">' + icon('history', 'sm') + 'Timeline</button><a class="btn sm ghost" href="' + roLink(p.id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a>';
     } else ctx.hidden = true;
     document.getElementById('tr-body').innerHTML = slice.length ? slice.map(function (r, k) { return rowHtml(r, from + k); }).join('') :
-      '<tr class="empty-row"><td colspan="9">' + (F.dp ? 'No activity on ' + F.dp + ' yet.' : 'Nothing recorded for this selection yet.') + '</td></tr>';
+      '<tr class="empty-row"><td colspan="9">' + (FYV !== CUR ? 'No entries for ' + fyl(FYV) + ' in this log. Follow its evidence in the Trace tab.' : F.dp ? 'No activity on ' + F.dp + ' yet.' : 'Nothing recorded for this selection yet.') + '</td></tr>';
     var tv = VIEW === 'tl', tlEl = document.getElementById('tr-tl');
     document.getElementById('tr-tbl').hidden = tv; tlEl.hidden = !tv;
     if (tv) tlEl.innerHTML = slice.length ? tlvHtml(slice) : '<p class="muted" style="padding:16px 0">Nothing recorded for this selection yet.</p>';
@@ -882,7 +969,7 @@
   }
   var QF = 'all', FRESH = null;
   function renderQueries() {
-    var Q = queries(), open = Q.filter(function (q) { return q.st === 'open'; }), toMe = open.filter(function (q) { return q.to === ME.name; });
+    var Q = FYV === CUR ? queries() : [], open = Q.filter(function (q) { return q.st === 'open'; }), toMe = open.filter(function (q) { return q.to === ME.name; });
     var segs = [['all', 'All', Q.length], ['open', 'Open', open.length], ['answered', 'Answered', Q.length - open.length]];
     if (UI.hasRole('Ap') || toMe.length) segs.push(['mine', 'To you', toMe.length]);
     document.getElementById('q-seg').innerHTML = segs.map(function (s) { return '<button type="button" data-qf="' + s[0] + '" aria-pressed="' + (QF === s[0]) + '">' + s[1] + ' <small class="muted">' + s[2] + '</small></button>'; }).join('');
@@ -919,7 +1006,7 @@
   }
 
   /* ---------- Trace both ways ---------- */
-  var TR = { mode: 'doc', doc: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', dp: 'E1-5_01' };
+  var TR = { top: 'rep', mode: 'doc', doc: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', dp: 'E1-5_01' };
   var TR_DOCS = ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'REGO_Certificate_2028_LondonHQ.pdf', 'People_policy_Board_pack_2028.pptx', 'Whistleblowing_register_2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'];
   var LIN = {
     'E1-5_01': { val: '3,327.7 MWh', calc: ['Sum of 5 entities', '2,140.6 + 412.8 + 401.9 + 118.4 + 254.0 = 3,327.7 MWh'],
@@ -938,22 +1025,32 @@
     return '<' + tag + ' class="fnode' + (focus ? ' focus' : '') + '"' + (attrs ? ' type="button" ' + attrs : '') + '><span class="k">' + kind + '</span><strong>' + title + '</strong>' + (sub ? '<span class="s">' + sub + '</span>' : '') + (extra || '') + '</' + tag + '>';
   }
   function fcol(n, label, nodes) { return '<div class="fcol" style="--c:' + (n - 1) + '"><header><b>' + n + '</b>' + label + '</header>' + nodes + '</div>'; }
+  function trDocs() { return FYV === CUR ? TR_DOCS : LIB.forYear(FYV).map(function (e) { return e.f; }); }
   function renderTrace() {
+    var isRep = TR.top === 'rep';
+    document.querySelectorAll('[data-trtop]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-trtop') === TR.top); });
+    document.getElementById('tr-ev').hidden = isRep; document.getElementById('rp').hidden = !isRep;
+    document.getElementById('tr-flow').hidden = isRep; document.getElementById('tr-foot').hidden = isRep;
+    fillYears();
+    if (isRep) { renderRep(); return; }
     document.querySelectorAll('[data-trmode]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-trmode') === TR.mode); });
     var dir = TR.mode === 'doc' ? ['Document', 'Datapoints', 'Disclosure', 'Report'] : ['Datapoint', 'Calculation', 'Sources', 'Documents'];
     document.getElementById('tr-dir').innerHTML = (TR.mode === 'doc' ? 'Forward: ' : 'Backward: ') + dir.map(function (d) { return '<b>' + d + '</b>'; }).join(icon('arrow'));
     var pick = document.getElementById('tr-pick'), flow = document.getElementById('tr-flow'), foot = document.getElementById('tr-foot');
     if (TR.mode === 'doc') {
-      pick.innerHTML = TR_DOCS.map(function (f) { return '<button class="chip" type="button" data-trdoc="' + esc(f) + '" aria-pressed="' + (f === TR.doc) + '">' + DV.chip(f) + esc(short(f.replace(/\.[a-z]+$/, '').replace(/_/g, ' '), 34)) + '</button>'; }).join('');
-      var m = DV.meta(TR.doc), links = m.links || [], drs = links.map(function (l) { return l[0].split('_')[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      var docsY = trDocs(); if (docsY.indexOf(TR.doc) < 0) TR.doc = docsY[0] || '';
+      pick.innerHTML = docsY.map(function (f) { return '<button class="chip" type="button" data-trdoc="' + esc(f) + '" aria-pressed="' + (f === TR.doc) + '">' + DV.chip(f) + esc(short(f.replace(/\.[a-z]+$/, '').replace(/_/g, ' '), 34)) + '</button>'; }).join('');
+      if (!TR.doc) { flow.innerHTML = '<p class="rp-hint">No document from ' + fyl(FYV) + ' in the library.</p>'; foot.innerHTML = ''; return; }
+      var lib = LIB.byName(TR.doc), m = DV.meta(TR.doc, libInfo(TR.doc)), links = (m.links && m.links.length ? m.links : lib && FYV !== CUR ? lib.dps.map(function (d) { return [d, 'grp', 'Supports ' + drName(d)]; }) : m.links) || [], drs = links.map(function (l) { return l[0].split('_')[0]; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
       var outs = drs.map(function (d) { return REPORT[d] || CM.stdOf(d) + ' › ' + drName(d); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
       flow.innerHTML =
         fcol(1, 'Document', fnode(DV.chip(TR.doc) + esc(m.type || ''), esc(TR.doc), esc((m.by ? m.by + ', ' : '') + (m.on || '')), 'data-view="' + esc(TR.doc) + '"', '<span class="s" style="color:var(--brand)">' + icon('eye', 'sm') + ' View</span>', true)) +
         fcol(2, 'Datapoints', links.map(function (l) { var p = CAT.byId[l[0]]; return fnode('<span class="code">' + l[0] + '</span>' + esc(entName(l[1])), esc(p ? p.label : l[0]), esc(l[2]), p ? 'data-trdp="' + l[0] + '" data-ent="' + l[1] + '" title="Trace this datapoint back"' : '', p ? '<div class="row">' + stPill(stateOf(l[0], l[1], tlEvents(l[0], l[1]))) + '</div>' : ''); }).join('')) +
         fcol(3, 'Disclosure', drs.map(function (d) { return fnode('<span class="code">' + d + '</span>' + esc(subOf(d)), esc(drName(d)), 'Approver: ' + esc(CM.approver(d) || 'to assign'), 'data-filter-dr="' + d + '" title="Show its trail"'); }).join('')) +
-        fcol(4, 'Report', outs.map(function (o) { return fnode('Sustainability statement', esc(o), 'FY2028 draft 3'); }).join('') + fnode('Assurance', 'Evidence pack', 'For the limited assurance provider'));
-      foot.innerHTML = icon('alert', 'sm') + '<span>Replace this document and <strong>' + links.length + ' datapoint' + (links.length === 1 ? '' : 's') + '</strong>, <strong>' + drs.length + ' disclosure' + (drs.length === 1 ? '' : 's') + '</strong> and <strong>' + outs.length + ' report section' + (outs.length === 1 ? '' : 's') + '</strong> go back for approval.</span>';
+        fcol(4, 'Report', outs.map(function (o) { return fnode('Sustainability statement', esc(o), FYV === CUR ? 'FY2028 draft 3' : fyl(FYV) + ' report, published'); }).join('') + fnode('Assurance', 'Evidence pack', 'For the limited assurance provider'));
+      foot.innerHTML = FYV !== CUR ? icon('lock', 'sm') + '<span>' + fyl(FYV) + ' is published and read-only.</span>' : icon('alert', 'sm') + '<span>Replace this document and <strong>' + links.length + ' datapoint' + (links.length === 1 ? '' : 's') + '</strong>, <strong>' + drs.length + ' disclosure' + (drs.length === 1 ? '' : 's') + '</strong> and <strong>' + outs.length + ' report section' + (outs.length === 1 ? '' : 's') + '</strong> go back for approval.</span>';
     } else {
+      if (FYV !== CUR) { pick.innerHTML = ''; flow.innerHTML = '<p class="rp-hint">Datapoint records are kept for the open year, ' + fyl(CUR) + '. For ' + fyl(FYV) + ', start from the report or from a document.</p>'; foot.innerHTML = ''; return; }
       var ids = Object.keys(LIN);
       if (ids.indexOf(TR.dp) < 0) ids.push(TR.dp);
       pick.innerHTML = ids.map(function (id) { return '<button class="chip" type="button" data-trdp="' + id + '" aria-pressed="' + (id === TR.dp) + '"><span class="code">' + id + '</span>' + esc(short(CAT.byId[id].label, 26)) + '</button>'; }).join('') +
@@ -974,15 +1071,195 @@
     UI.hydrate(flow);
   }
 
+  /* ---------- Trace from the report (Parul, 7 Dec 2026) ----------
+     Report > disclosure requirement > datapoint > source records and evidence. Read-only: nothing on this path edits, approves or uploads.
+     Deep link from the report pages: audit-b.html?from=report&ch=<chapter key | disclosure code>&item=<figure id>&dp=<datapoint id>&fy=<year>
+     (ch is a chapter key: ESRS 2, E, S or G; a disclosure code such as E1-6 is also accepted. item ids are the trace ids s1, s2l, s2m, s3c6, total, plus gov1, e15, s11, g14.)
+     Values come from the same models as the report and Data collection: D.TRACE (reported figures), CM (datapoints, roles, status), TL and LIN (records, evidence) and EVLIB (the master library). */
+  var REP = [
+    { id: 'gov1', ch: 'ESRS 2', dr: 'GOV-1', title: 'Role of the administrative, management and supervisory bodies', kind: 'Statement', where: 'Governance and strategy', val: 'Narrative statement', dps: ['GOV-1_06'], page: 'about' },
+    { id: 'e15', ch: 'E', dr: 'E1-5', title: 'Electricity consumed from purchased sources', kind: 'Table row', where: 'Climate change · energy table', val: '3,327.7 MWh', dps: ['E1-5_01', 'E1-5_03'], page: 'climate' },
+    { id: 's1', ch: 'E', dr: 'E1-6', title: 'Gross Scope 1 GHG emissions', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's1', dps: ['E1-6_01', 'E1-5_02'], page: 'climate' },
+    { id: 's2l', ch: 'E', dr: 'E1-6', title: 'Scope 2 GHG emissions, location-based', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's2l', dps: ['E1-6_03'], page: 'climate' },
+    { id: 's2m', ch: 'E', dr: 'E1-6', title: 'Scope 2 GHG emissions, market-based', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's2m', dps: ['E1-6_04', 'E1-5_03'], page: 'climate' },
+    { id: 's3c6', ch: 'E', dr: 'E1-6', title: 'Scope 3, category 6: business travel', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's3c6', dps: ['E1-6_10'], page: 'climate' },
+    { id: 'total', ch: 'E', dr: 'E1-6', title: 'Total GHG emissions, market-based', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 'total', dps: ['E1-6_22', 'E1-6_01', 'E1-6_04'], page: 'climate' },
+    { id: 's11', ch: 'S', dr: 'S1-1', title: 'Policies for our own workforce', kind: 'Statement', where: 'Our people · policies', val: 'Narrative, 468 words', dps: ['S1-1_02', 'S1-1_04'], page: 'contents' },
+    { id: 'g14', ch: 'G', dr: 'G1-4', title: 'Confirmed incidents of corruption or bribery', kind: 'Figure', where: 'Business conduct', val: '0 incidents', dps: ['G1-4_01'], page: 'contents' }
+  ];
+  /* Values the earlier years' reports gave for the same figures (the report's comparative column) */
+  var PRIOR = { s1: { FY2027: '455 tCO₂e' }, s2l: { FY2027: '1,301 tCO₂e' }, s2m: { FY2027: '602 tCO₂e (restated)' }, s3c6: { FY2027: '4,634 tCO₂e' }, total: { FY2027: '181,057 tCO₂e' } };
+  /* Datapoints that the existing lineage (LIN) does not cover: the same models as the report and the library, so the numbers agree. */
+  var EXTRA = {
+    'E1-5_02': { val: '1,563 MWh', calc: ['Natural gas, 18 sites', '1,563,000 kWh from the gas meter reads, Q1 to Q4'], src: [['Gas meter reads, 18 sites', 'Facilities meter-read file, template upload'], ['Benelux gas · 57.6 MWh', 'Eneco statement, converted from 5,410 m³; entered by Niamh Byrne']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'] },
+    'E1-5_03': { val: '940 MWh', calc: null, src: [['Renewable certificates, London HQ · 940,000 kWh', 'REGO RG-2028-55183, retired 9 Jan 2029; entered by Tom Reid']], docs: ['REGO_Certificate_2028_LondonHQ.pdf'] },
+    'E1-6_03': { val: '1,236 tCO₂e', calc: ['All electricity × grid factor', '5,970,000 kWh × 0.20705 kgCO₂e/kWh = 1,236.1 t'], src: [['Meter-read file, template upload', '64 quarterly records, 18 sites'], ['Invoices, entered by the owners', '8 records']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'UKPower_Invoice_Q3_2028_LondonHQ.pdf'] },
+    'E1-6_10': { val: '6,210 tCO₂e', calc: ['Distance-based method, M-03 v2', 'Σ (passenger-km × class factor × 1.7 uplift for radiative forcing)'], src: [['Travel booking feed', '2,311 trips imported from 12 monthly CSV files'], ['Flag: +34% on 2027', 'Explanation accepted by Aisha Khan']], docs: ['NZC_export_FY2028_travel.csv'] },
+    'E1-6_22': { val: '170,682 tCO₂e', calc: ['Scope 1 + Scope 2 (market) + Scope 3', '412 + 418 + 21,552 + 148,300 = 170,682 t'], src: [['Scope 1 · 412 t', 'Approved, E1-6_01'], ['Scope 2, market-based · 418 t', 'Approved, E1-6_04'], ['Scope 3, categories 1 to 7 · 21,552 t', 'Calculated from approved inputs'], ['Scope 3, category 15 · 148,300 t (estimate)', 'PCAF estimate, method M-04; approved exception, no source document']], docs: [] },
+    'GOV-1_06': { val: 'Narrative statement', calc: null, src: [['Board minutes, 21 Nov 2028', 'Item 7: the CFO is accountable for CSRD reporting; the sustainability committee meets quarterly']], docs: ['Board_minutes_Sustainability_Nov2028.pdf'] },
+    'S1-1_04': { val: '14 Nov 2028', calc: null, src: [['People Committee, 14 Nov 2028', 'Review date of the people policy framework']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] }
+  };
+  function lin(id) { return LIN[id] || EXTRA[id] || null; }
+  var RP = { ch: null, item: null, dp: null };
+  function chaps() { return RF.chapters().filter(function (c) { return REP.some(function (x) { return x.ch === c.key; }); }); }
+  function chLabel(c) { return c.key === 'ESRS 2' ? 'ESRS 2' : c.name; }
+  function itemById(id) { return REP.filter(function (x) { return x.id === id; })[0] || null; }
+  function itemDps(it) { return it.dps.filter(function (id) { return CAT.byId[id]; }); }
+  function repVal(it) {
+    if (FYV === CUR) { var t = it.trace && D.TRACE[it.trace]; return t ? t.value + ' ' + t.unit : it.val; }
+    return (PRIOR[it.id] || {})[FYV] || '';
+  }
+  function dpVal(id) {
+    var L = lin(id), v = ''; if (L) return L.val;
+    TL.forEach(function (e) { if (e.dp === id && e.val) v = e.val; });
+    return v || (CAT.byId[id].num ? 'No value yet' : 'No answer yet');
+  }
+  function dpPill(id) {
+    var p = CAT.byId[id], k = CM.dpState(p).key;
+    if (k === 'progress') k = 'draft'; if (k === 'approved' && CM.lock(CM.pillarOf(p.dr))) k = 'frozen';
+    return stPill(k);
+  }
+  function libInfo(f) { var e = LIB.byName(f); return e ? { type: e.type, by: e.by, on: e.on, hash: e.hash } : null; }
+  function docApp(f, id) {
+    var lib = LIB.byName(f);
+    if (lib) return /waiting/i.test(lib.appr) ? ['warn', 'Waiting for review', ''] : ['ok', 'Approved', 'by ' + lib.appr];
+    var ok = entRecs(id).some(function (r) { return r.st === 'approved' || r.st === 'frozen'; });
+    return ok ? ['ok', 'Approved', 'with the datapoint'] : ['warn', 'Not approved yet', ''];
+  }
+  function entRecs(id) {
+    var p = CAT.byId[id];
+    return p.ents.map(function (ent) {
+      var evs = tlEvents(id, ent); if (!evs.length) return null;
+      var val = '', by = null, ap = null;
+      evs.forEach(function (e) { if (e.val) val = e.val; if (e.k === 'value' || e.k === 'import' || e.k === 'change') by = e; if (e.k === 'approve') ap = e; });
+      return { ent: ent, val: val, by: by, ap: ap, st: stateOf(id, ent, evs) };
+    }).filter(Boolean);
+  }
+  function docsFor(id) {
+    var L = lin(id), out = L && L.docs ? L.docs.slice() : [];
+    TL.forEach(function (e) { if (e.dp === id && e.doc && out.indexOf(e.doc) < 0) out.push(e.doc); });
+    return out;
+  }
+  function rpSync() {
+    if (!history.replaceState) return;
+    var q = ['from=report'];
+    if (RP.ch) q.push('ch=' + encodeURIComponent(RP.ch));
+    if (RP.item) q.push('item=' + RP.item);
+    if (RP.dp) q.push('dp=' + RP.dp);
+    if (FYV !== CUR) q.push('fy=' + FYV);
+    history.replaceState(null, '', location.pathname + '?' + q.join('&'));
+  }
+  function rpOpenIn(it) { return UI.pageOk('report-preview') ? 'report-preview-b.html' + (it ? '#' + it.page : '') : ''; }
+  function crumbHtml(cs) {
+    var it = RP.item && itemById(RP.item), c = cs.filter(function (x) { return x.key === RP.ch; })[0], segs = [];
+    segs.push({ t: 'Report ' + fyl(FYV), up: 'root' });
+    if (it) {
+      segs.push({ t: chLabel(c), up: 'ch' });
+      segs.push({ t: it.title, up: 'item' });
+      segs.push({ t: it.dr, up: 'item' });
+      if (RP.dp) { segs.push({ t: RP.dp, up: 'dp' }); segs.push({ t: 'Source records and evidence', up: null }); }
+    }
+    var last = segs.length - 1;
+    var html = segs.map(function (g, i) { return '<li>' + (i === last ? '<span class="cur" aria-current="step">' + esc(g.t) + '</span>' : '<button type="button" data-rpup="' + g.up + '" title="' + esc(g.t) + '">' + esc(g.t) + '</button>') + '</li>'; }).join('');
+    var open = rpOpenIn(it);
+    return '<div class="rp-bar"><ol class="rp-crumb" aria-label="Trace path">' + html + '</ol>' + (open ? '<a class="rp-open" href="' + open + '">' + icon('file', 'sm') + 'Open the report</a>' : '') + '</div>';
+  }
+  function renderRep() {
+    var host = document.getElementById('rp'), cs = chaps();
+    document.getElementById('tr-dir').innerHTML = 'Backward: ' + ['Report', 'Disclosure requirement', 'Datapoint', 'Source records and evidence'].map(function (d) { return '<b>' + d + '</b>'; }).join(icon('arrow'));
+    if (UI.isBlank && UI.isBlank() && CM.blankNow()) {
+      host.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('branch') + '</span><h2>Nothing to trace yet</h2><p>The report can be traced back to its evidence once data has been collected and approved.</p></section>'; return;
+    }
+    if (!cs.length) { host.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('branch') + '</span><h2>No report chapters in scope</h2></section>'; return; }
+    if (!RP.ch || !cs.some(function (c) { return c.key === RP.ch; })) RP.ch = (cs.filter(function (c) { return c.key === 'E'; })[0] || cs[0]).key;
+    var c = cs.filter(function (x) { return x.key === RP.ch; })[0], it = RP.item && itemById(RP.item), cur = FYV === CUR;
+    /* 1 Report */
+    var items = REP.filter(function (x) { return x.ch === RP.ch; });
+    var col1 = '<div class="fcol" style="--c:0"><header><b>1</b>Report</header>' +
+      '<div class="rp-chs" role="group" aria-label="Report chapter">' + cs.map(function (k) { return '<button type="button" data-rpch="' + esc(k.key) + '" aria-pressed="' + (k.key === RP.ch) + '">' + esc(chLabel(k)) + '</button>'; }).join('') + '</div>' +
+      (RF.generated() && cur ? '<div class="rp-note">' + RF.pill(RP.ch) + '<span>Approver: ' + esc(c.approver) + '</span></div>' : '') +
+      items.map(function (x) {
+        var v = repVal(x);
+        return fnode(esc(x.kind) + ' · ' + esc(x.where), esc(x.title), '<b class="rp-v">' + (v ? esc(v) : '—') + '</b>', 'data-rpitem="' + x.id + '"', '', it && it.id === x.id);
+      }).join('') + '</div>';
+    /* 2 Disclosure requirement */
+    var col2;
+    if (!it) col2 = '<p class="rp-hint">Choose a figure or statement. The disclosure requirement behind it shows here.</p>';
+    else {
+      var dr = CM.dr(it.dr), nn = itemDps(it).length;
+      col2 = fnode('<span class="code">' + it.dr + '</span>' + esc(subOf(it.dr)), esc(drName(it.dr)), 'Preparer: ' + esc(CM.preparer(it.dr) || 'to assign') + ' · Approver: ' + esc(CM.approver(it.dr) || 'to assign'), '',
+        '<span class="s">' + (dr ? dr.dps.length : nn) + ' datapoints in this disclosure; ' + nn + ' behind this ' + (it.kind === 'Statement' ? 'statement' : 'figure') + '</span>' + (cur ? '<div class="row"><button class="btn sm ghost" type="button" data-filter-dr="' + it.dr + '">' + icon('history', 'sm') + 'Show its trail</button></div>' : ''), true);
+    }
+    /* 3 Datapoint */
+    var col3;
+    if (!it) col3 = '<p class="rp-hint">Then the datapoints that make up that figure.</p>';
+    else col3 = itemDps(it).map(function (id) {
+      var p = CAT.byId[id];
+      return fnode('<span class="code">' + id + '</span>' + (p.level === 'entity' ? 'by entity' : 'group'), esc(p.label), cur ? '<b class="rp-v">' + esc(dpVal(id)) + '</b>' : '', 'data-rpdp="' + id + '"', cur ? '<div class="row">' + dpPill(id) + '</div>' : '', RP.dp === id);
+    }).join('');
+    host.innerHTML = crumbHtml(cs) +
+      '<div class="rp-cols">' + col1 + '<div class="fcol" style="--c:1"><header><b>2</b>Disclosure requirement</header>' + col2 + '</div><div class="fcol" style="--c:2"><header><b>3</b>Datapoint</header>' + col3 + '</div></div>' +
+      '<div id="rp-ev">' + (it && RP.dp ? evHtml(RP.dp) : '<p class="rp-hint">Choose a datapoint to see its source records and the evidence behind it: documents, who uploaded them, when, and whether they are approved.</p>') + '</div>';
+    UI.hydrate(host);
+  }
+  /* 4 Source records and evidence */
+  function evHtml(id) {
+    var p = CAT.byId[id], cur = FYV === CUR, L = lin(id), it = itemById(RP.item), out = '';
+    var head = '<div class="rp-ev-h"><header><b>4</b>Source records and evidence</header><div class="t"><span class="code">' + id + '</span><strong>' + esc(p.label) + '</strong>' + fyTok(FYV) + '</div>';
+    if (cur) {
+      var recs = entRecs(id), ap = null; recs.forEach(function (r) { if (r.ap) ap = r.ap; });
+      head += '<div class="meta"><span class="rp-v">' + esc(dpVal(id)) + '</span>' + dpPill(id) + '<span>' + (ap ? 'Approved by ' + esc(ap.who) + ', ' + fmtT(ap.t).d : 'Approver: ' + esc(CM.approver(p.dr) || 'to assign')) + '</span></div></div>';
+      if (L && L.calc) out += '<div class="rp-sec"><h3>How it was calculated</h3><div class="rp-formula"><span class="m">' + esc(L.calc[0]) + '</span>' + L.calc[1].split('|').map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('') + '</div></div>';
+      if (L && L.src && L.src.length) out += '<div class="rp-sec"><h3>Where the value comes from</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Record</th><th>Source</th></tr></thead><tbody>' + L.src.map(function (s) { return '<tr><td>' + s[0] + '</td><td>' + s[1] + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+      if (recs.length) out += '<div class="rp-sec"><h3>Entries by entity</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th>Value</th><th>Entered by</th><th>Status</th></tr></thead><tbody>' + recs.map(function (r) {
+        var w = r.by ? fmtT(r.by.t) : null, who = r.by ? (UI.person(r.by.who) ? esc(r.by.who) : esc(r.by.who) + ', imported') : '—';
+        return '<tr><td>' + esc(entName(r.ent)) + '</td><td class="v">' + esc(r.val || '—') + '</td><td>' + who + (w ? '<span class="sub">' + w.d + (w.h ? ' · ' + w.h : '') + '</span>' : '') + '</td><td>' + stPill(r.st) + (r.ap ? '<span class="sub">Approved by ' + esc(r.ap.who) + ', ' + fmtT(r.ap.t).d + '</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+      var docs = docsFor(id);
+      out += '<div class="rp-sec"><h3>Evidence <small>' + docs.length + (docs.length === 1 ? ' document' : ' documents') + ', ' + fyl(FYV) + '</small></h3>' + (docs.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>What it shows</th><th>Uploaded by</th><th>Approval</th></tr></thead><tbody>' + docs.map(function (f) {
+        var m = DV.meta(f, libInfo(f)), lk = (m.links || []).filter(function (l) { return l[0] === id; })[0], a = docApp(f, id), lib = LIB.byName(f);
+        return '<tr><td><button class="rp-doc" type="button" data-view="' + esc(f) + '" data-dp="' + id + '" data-ent="' + (recs[0] ? recs[0].ent : '') + '" title="Open ' + esc(f) + '">' + DV.chip(f) + '<strong>' + esc(f) + '</strong>' + icon('eye', 'sm') + '</button></td><td>' + (lk ? esc(lk[2]) : '<span class="muted">—</span>') + '</td><td>' + esc(m.by || (lib && lib.by) || '—') + '<span class="sub">' + esc(m.on || (lib && lib.on) || '') + '</span></td><td><span class="badge ' + a[0] + '">' + a[1] + '</span>' + (a[2] ? '<span class="sub">' + esc(a[2]) + '</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="rp-empty">No document is attached to this datapoint. If it was approved without one, the reason or the approved exception is in its timeline.</p>') + '</div>';
+      var ent0 = recs[0] ? recs[0].ent : firstEnt(id);
+      out += '<div class="rp-acts"><a class="btn" href="' + roLink(id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a><button class="btn" type="button" data-tl="' + id + '" data-ent="' + ent0 + '">' + icon('history', 'sm') + 'Timeline</button>' + (CAN_Q ? '<button class="btn" type="button" data-rp-query>' + icon('chat', 'sm') + 'Raise a query</button>' : '') + '</div>';
+    } else {
+      var docsY = LIB.forYear(FYV).filter(function (e) { return e.dps.indexOf(p.dr) >= 0; });
+      head += '<div class="meta"><span>Earlier reporting year, read-only. Its records were kept before this workspace; the library holds the documents.</span></div></div>';
+      out += '<div class="rp-sec"><h3>Evidence <small>' + docsY.length + (docsY.length === 1 ? ' document' : ' documents') + ', ' + fyl(FYV) + '</small></h3>' + (docsY.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Type</th><th>Uploaded by</th><th>Approval</th></tr></thead><tbody>' + docsY.map(function (e) {
+        return '<tr><td><button class="rp-doc" type="button" data-view="' + esc(e.f) + '" title="Open ' + esc(e.f) + '">' + DV.chip(e.f) + '<strong>' + esc(e.f) + '</strong>' + icon('eye', 'sm') + '</button></td><td>' + esc(e.type) + '</td><td>' + esc(e.by) + '<span class="sub">' + esc(e.on) + '</span></td><td><span class="badge ok">Approved</span><span class="sub">by ' + esc(e.appr) + '</span></td></tr>';
+      }).join('') + '</tbody></table></div>' : '<p class="rp-empty">No document from ' + fyl(FYV) + ' is held against ' + esc(p.dr) + '.</p>') + '</div>';
+    }
+    return '<section class="card pad-0 rp-ev" aria-label="Source records and evidence">' + head + out + '</section>';
+  }
+  function rpSelectItem(id) {
+    var it = itemById(id); if (!it) return;
+    RP.item = id; RP.ch = it.ch; var ds = itemDps(it); RP.dp = ds.length === 1 ? ds[0] : null;
+    renderRep(); rpSync(); if (RP.dp) rpLog();
+  }
+  function rpLog() { UI.log('Audit', 'Traced ' + RP.dp + ' from the report (' + (itemById(RP.item) || {}).title + ') back to its sources', 'Disclosure, datapoint, source records and documents. Read-only.'); }
+  function rpFromQuery() {
+    var ch = QS.get('ch'), dr = QS.get('dr'), id = QS.get('item'), dp = QS.get('dp');
+    if (ch && !REP.some(function (x) { return x.ch === ch; })) { dr = dr || ch; ch = null; }
+    var it = id && itemById(id) || (dr && REP.filter(function (x) { return x.dr === dr; })[0]) || null;
+    if (it) { RP.item = it.id; RP.ch = it.ch; if (dp && itemDps(it).indexOf(dp) >= 0) RP.dp = dp; else { var ds = itemDps(it); RP.dp = ds.length === 1 ? ds[0] : null; } }
+    else if (ch) RP.ch = ch;
+  }
+
   /* ---------- Tabs and events ---------- */
   function showTab(id) { var b = document.querySelector('[aria-controls="' + id + '"]'); if (b) b.click(); }
-  function renderAll() { renderBand(); renderTrail(true); renderQueries(); renderTrace(); }
+  function renderAll() { fillYears(); renderBand(); renderTrail(true); renderQueries(); renderTrace(); }
   function viewDoc(f, dp, ent) {
     var back = TLC && document.querySelector('.drawer.show #tl-body') ? { label: 'Back to ' + TLC.dp, fn: (function (c) { return function () { openTimeline(c.dp, c.ent); }; })(TLC) } : null;
-    DV.open(f, { cite: dp ? { dp: dp, ent: ent || null } : null, back: back });
+    DV.open(f, { cite: dp ? { dp: dp, ent: ent || null } : null, back: back, info: libInfo(f) || undefined });
   }
   document.addEventListener('click', function (e) {
     var t;
+    if ((t = e.target.closest('[data-trtop]'))) { TR.top = t.getAttribute('data-trtop'); renderTrace(); return; }
+    if ((t = e.target.closest('[data-rpch]'))) { RP.ch = t.getAttribute('data-rpch'); RP.item = null; RP.dp = null; renderRep(); rpSync(); return; }
+    if ((t = e.target.closest('[data-rpitem]'))) { rpSelectItem(t.getAttribute('data-rpitem')); return; }
+    if ((t = e.target.closest('[data-rpdp]'))) { RP.dp = t.getAttribute('data-rpdp'); renderRep(); rpSync(); rpLog(); var rev = document.getElementById('rp-ev'); if (rev && rev.scrollIntoView) rev.scrollIntoView({ block: 'nearest' }); return; }
+    if ((t = e.target.closest('[data-rpup]'))) { var up = t.getAttribute('data-rpup'); if (up === 'root' || up === 'ch') RP.item = null; if (up !== 'dp') RP.dp = null; if (up === 'dp') RP.dp = RP.dp; renderRep(); rpSync(); return; }
+    if ((t = e.target.closest('[data-rp-query]'))) { openQuery({ dp: RP.dp, dr: CAT.byId[RP.dp].dr, ent: firstEnt(RP.dp) }); return; }
     if ((t = e.target.closest('[data-day]'))) { var dk = t.getAttribute('data-day'); F.day = F.day === dk ? '' : dk; PAGE = 0; renderTrail(); return; }
     if ((t = e.target.closest('[data-trview]'))) { VIEW = t.getAttribute('data-trview'); Store.set('auditView', VIEW); renderTrail(true); return; }
     if ((t = e.target.closest('[data-topic]'))) { F.topic = t.getAttribute('data-topic'); F.sub = ''; F.dr = ''; F.dp = ''; renderTrail(); return; }
@@ -1013,6 +1290,7 @@
   });
   document.addEventListener('change', function (e) {
     var id = e.target.id;
+    if (id === 'fy-trace' || id === 'fy-trail' || id === 'fy-q') { FYV = e.target.value; PAGE = 0; F.day = ''; renderAll(); if (QS.get('from') === 'report' || RP.item) rpSync(); return; }
     if (id === 'f-sub') { F.sub = e.target.value; F.dr = ''; F.dp = ''; renderTrail(); }
     if (id === 'f-dr') { F.dr = e.target.value; F.dp = ''; if (F.dr) { F.topic = CM.stdOf(F.dr); F.sub = subOf(F.dr); } renderTrail(); }
     if (id === 'f-dp') { F.dp = e.target.value; renderTrail(); }
@@ -1021,13 +1299,18 @@
 
   /* Old links: #log and #reverse. Deep links: ?dp=E1-5_01&ent=ukb opens its timeline; ?doc= opens the viewer. */
   var h = location.hash.slice(1), qs = new URLSearchParams(location.search);
-  if (qs.get('trdp') && CAT.byId[qs.get('trdp')]) { TR.mode = 'dp'; TR.dp = qs.get('trdp'); }
+  if (qs.get('trdp') && CAT.byId[qs.get('trdp')]) { TR.top = 'ev'; TR.mode = 'dp'; TR.dp = qs.get('trdp'); }
+  if (h === 'reverse') TR.top = 'ev';
+  if (qs.get('from') === 'report') rpFromQuery();
   renderAll();
   if (h === 'reverse' || qs.get('trdp')) showTab('trace');
+  /* Arriving from the report, or as an assurance reviewer: open on the trace from the report (read-only) */
+  if (qs.get('from') === 'report') { showTab('trace'); if (RP.dp) rpLog(); }
+  else if (!h && !qs.get('dp') && !qs.get('doc') && !qs.get('trdp') && (UI.hasRole('As') || UI.hasRole('R')) && !UI.hasRole('P') && !UI.hasRole('Ap')) showTab('trace');
   /* A tab hash should open the tab, not jump the page to it */
   if (h && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
   window.addEventListener('load', function () { if (h) setTimeout(function () { window.scrollTo(0, 0); }, 30); });
-  if (qs.get('dp') && CAT.byId[qs.get('dp')]) { F.dr = qs.get('dp').split('_')[0]; F.topic = CM.stdOf(F.dr); F.sub = subOf(F.dr); F.dp = qs.get('dp'); renderTrail(); openTimeline(qs.get('dp'), qs.get('ent')); }
+  if (qs.get('dp') && qs.get('from') !== 'report' && CAT.byId[qs.get('dp')]) { F.dr = qs.get('dp').split('_')[0]; F.topic = CM.stdOf(F.dr); F.sub = subOf(F.dr); F.dp = qs.get('dp'); renderTrail(); openTimeline(qs.get('dp'), qs.get('ent')); }
   else if (qs.get('doc')) viewDoc(qs.get('doc'));
 })();
 </script>

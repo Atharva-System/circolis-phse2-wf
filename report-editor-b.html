@@ -525,6 +525,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     if (RF.maySubmit(k) || RF.mayDecide(k)) a.push('<a class="btn sm" href="report-preview.html#' + (k === 'E' || /^E\d/.test(k) ? 'climate' : 'contents') + '" title="See the chapter as it will be printed, before you ' + (RF.maySubmit(k) ? 'submit' : 'approve') + '">' + icon('eye', 'sm') + 'Preview</a>');   // preview before submit or approve (Tejas, 3 Dec)
     if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
     if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
+    if (UI.pageOk('audit')) a.push('<a class="btn sm" href="audit-b.html?from=report&fy=' + encodeURIComponent(UI.cycleFy()) + '&ch=' + encodeURIComponent(k) + '">' + icon('branch', 'sm') + 'Trace to evidence</a>');
     var nf = openFix(k);
     if (RF.mayDecide(k)) a.push('<button class="btn sm primary" type="button" data-ch-approve' + (nf ? ' disabled title="' + nf + ' correction' + (nf > 1 ? 's' : '') + ' still open"' : '') + '>' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-ch-back>Return</button>');
     if (nf) a.push('<button class="btn sm ghost" type="button" data-pan="cmt">' + icon('flag', 'sm') + nf + ' open correction' + (nf > 1 ? 's' : '') + '</button>');

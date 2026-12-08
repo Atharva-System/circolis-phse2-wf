@@ -46,7 +46,7 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
   body.ds-b[data-page="evidence"] .filters .select, body.ds-b[data-page="evidence"] .card-h .select { height: 34px; padding-top: 0; padding-bottom: 0; font-size: 12.5px; }
   /* Library table */
   body.ds-b[data-page="evidence"] .tbl tr.hl td { background: var(--b-hover); }
-  body.ds-b[data-page="evidence"] #ev-body td:nth-child(3) { min-width: 210px; }
+  body.ds-b[data-page="evidence"] #ev-body td:nth-child(3) { min-width: 180px; }
   body.ds-b[data-page="evidence"] #ev-body td:nth-child(5), body.ds-b[data-page="evidence"] #ev-body td:nth-child(6) { white-space: nowrap; }
   body.ds-b[data-page="evidence"] .ev-view { color: var(--b-faint); }
   body.ds-b[data-page="evidence"] .ev-view:hover { border-color: var(--b-bd-2); color: var(--b-ink); background: var(--b-hover); }
@@ -64,6 +64,15 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
   body.ds-b[data-page="evidence"] #ev-body td:nth-child(7) { min-width: 110px; }
   body.ds-b[data-page="evidence"] #bor-body td:first-child, body.ds-b[data-page="evidence"] #m-body td:first-child { min-width: 190px; }
   html.b-dark body.ds-b[data-page="evidence"] .badge.bad { background: var(--b-red-soft); color: var(--b-red); }
+  /* All reporting years: this year's evidence carries the year token in ink, earlier years stay muted */
+  body.ds-b[data-page="evidence"] .yr { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 var(--b-mono); padding: 4px 7px; border-radius: 6px; color: var(--b-faint); box-shadow: inset 0 0 0 1px var(--b-bd); white-space: nowrap; }
+  body.ds-b[data-page="evidence"] .yr.cur { color: var(--b-ink); box-shadow: inset 0 0 0 1px var(--b-ink); font-weight: 600; }
+  body.ds-b[data-page="evidence"] .yr.cur::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--b-green); }
+  body.ds-b[data-page="evidence"] #ev-body tr.hist td { color: var(--b-sub); }
+  body.ds-b[data-page="evidence"] #ev-body tr.hist td strong { font-weight: 500; }
+  body.ds-b[data-page="evidence"] .ev-ptr { margin: 0; padding: 0 22px 14px; font-size: 12.5px; color: var(--b-faint); line-height: 1.5; }
+  body.ds-b[data-page="evidence"] .ev-ptr a { color: var(--b-ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--b-bd-2); }
+  body.ds-b[data-page="evidence"] .ev-ptr a:hover { text-decoration-color: var(--b-ink); }
   @media (max-width: 1100px) {
     body.ds-b[data-page="evidence"] section.g4 { grid-template-columns: 1fr 1fr; }
     body.ds-b[data-page="evidence"] section.g4 > .card:nth-child(3) { border-left: 0 !important; }
@@ -90,9 +99,9 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Settings · Library</div>
+          <div class="eyebrow">Settings · All reporting years</div>
           <h1>Evidence and methods</h1>
-          <p class="sub">Every document behind a value, linked to the datapoints it supports, and the basis of reporting and method behind every datapoint. This is what the assurance provider reviews.</p>
+          <p class="sub">The master library: every document uploaded in any reporting year, the datapoints it supports, and the basis of reporting and methods behind them.</p>
           <div data-reqs="FR-030,FR-031,FR-032,FR-060,FR-049"></div>
         </div>
         <div class="row"><button class="btn" type="button" id="up-btn" data-icon="upload" data-can="evidence.edit">Upload evidence</button><button class="btn primary" type="button" data-can="export" title="One download for the assurance provider: the evidence, basis of reporting and methodology register for the year. They can also read everything in Circolis with read-only access (FR-059)." data-toast="Assurance pack built: documents, basis of reporting and methodology register for FY2028 (prototype)." data-icon="download">Build assurance pack</button></div>
@@ -106,28 +115,29 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 
       <section id="t-lib" role="tabpanel" aria-labelledby="tb-lib" class="stack">
         <section class="g4" aria-label="Summary">
-          <div class="card"><div class="kpi"><span class="label">Documents</span><span class="v" id="k-docs">214</span><span class="d">FY2028 and FY2027</span></div></div>
-          <div class="card"><div class="kpi"><span class="label">Submitted values covered</span><span class="v">100%</span><span class="d">281 with evidence, 20 with an approved exception</span></div></div>
-          <div class="card"><div class="kpi"><span class="label">Waiting for evidence</span><span class="v" id="k-block">2</span><span class="d">Submission blocked until resolved</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Documents, all years</span><span class="v" id="k-docs">214</span><span class="d">FY2028, FY2027 and FY2026</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Submitted values covered, FY2028</span><span class="v">100%</span><span class="d">281 with evidence, 20 with an approved exception</span></div></div>
+          <div class="card"><div class="kpi"><span class="label">Waiting for evidence, FY2028</span><span class="v" id="k-block">2</span><span class="d">Submission blocked until resolved</span></div></div>
           <div class="card"><div class="kpi"><span class="label">Retention</span><span class="v" style="font-size:20px">10 years</span><span class="d">Example period; set from Howden’s guidelines</span></div></div>
         </section>
 
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Values waiting for evidence</h2><p>A value cannot be submitted without evidence and a basis-of-reporting reference, or an approved exception.</p></div></div>
+          <div class="card-h"><div class="t"><h2>Values waiting for evidence, FY2028</h2><p>A value cannot be submitted without evidence and a basis-of-reporting reference, or an approved exception.</p></div></div>
           <div class="list" id="blk" style="padding:4px 18px 14px"></div>
         </div>
 
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Evidence library</h2><p>One repository for every document. Open one to see its metadata, the datapoints it supports and its history.</p></div>
+          <div class="card-h"><div class="t"><h2>Evidence library, all reporting years</h2><p>One repository for every document, whichever year it was uploaded for. Open one to see its metadata, the datapoints it supports and its history.</p></div>
             <label class="top-search" style="margin:0;width:min(260px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="q" type="search" placeholder="Search documents"></label></div>
           <div class="filters" role="group" aria-label="Filter the library">
+            <label class="sr" for="f-per">Reporting year</label><select class="select" id="f-per"></select>
             <label class="sr" for="f-dp">Datapoint</label><select class="select" id="f-dp"></select>
             <label class="sr" for="f-ent">Entity</label><select class="select" id="f-ent"></select>
-            <label class="sr" for="f-per">Period</label><select class="select" id="f-per"></select>
             <label class="sr" for="f-type">Type</label><select class="select" id="f-type"></select>
             <label class="sr" for="f-who">Contributor</label><select class="select" id="f-who"></select>
           </div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Type</th><th>Uploaded for</th><th>Entity</th><th>Period</th><th>Uploaded by</th><th>Approved by</th></tr></thead><tbody id="ev-body"></tbody></table></div>
+          <p class="ev-ptr" id="ev-ptr"></p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Type</th><th>Uploaded for</th><th>Entity</th><th>Reporting year</th><th>Uploaded by</th><th>Approved by</th></tr></thead><tbody id="ev-body"></tbody></table></div>
           <p class="muted" id="ev-count" style="font-size:12px;padding:10px 18px"></p>
         </div>
 
@@ -166,9 +176,10 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
 <script src="assets/doc-viewer.js"></script>
+<script src="assets/evidence-lib-b.js"></script>
 <script>
 (function () {
-  var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc;
+  var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc, LIB = window.EVLIB, fyl = LIB.fy, CUR = UI.cycleFy();
   /* Read-only roles (assurance, administrator) open datapoints read-only and do not upload. */
   var RO = !UI.can('evidence.edit');   /* approvers, reviewers, assurance and the administrator read; contributors and preparers attach */
   var AP_ONLY = RO && UI.hasRole('Ap'), PREP = UI.hasRole('P'), MYN = UI.me().name;
@@ -177,23 +188,10 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 
   /* ---------- Evidence library (FR-030, FR-031). Dummy documents. ----------
      dps: datapoints it supports; hist: its history. */
-  var BASE = [
-    { f: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', type: 'Invoice', ent: 'UK Broking', per: 'FY2028', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '12 Jan 2029', appr: 'Aisha Khan', cls: 'Internal', hash: '9f2c…a41e',
-      hist: [['12 Jan 10:42', 'Uploaded by Tom Reid; virus scan passed; hash recorded'], ['12 Jan 10:46', 'Linked to E1-5 and E1-6, London HQ'], ['14 Jan 16:05', 'Reviewed and approved by Aisha Khan']] },
-    { f: 'REGO_Certificate_2028_LondonHQ.pdf', type: 'Certificate', ent: 'UK Broking', per: 'FY2028', dps: ['E1-6'], by: 'Tom Reid', on: '12 Jan 2029', appr: 'Aisha Khan', cls: 'Internal', hash: '41aa…07c2' },
-    { f: 'Facilities_meter_reads_FY2028.xlsx', type: 'Template upload', ent: 'Group', per: 'FY2028', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '12 Feb 2029', appr: 'Sarah Collins', cls: 'Confidential', hash: 'c3d0…5b19' },
-    { f: 'Workday_headcount_31Dec2028.xlsx', type: 'System extract', ent: 'Group', per: 'FY2028', dps: ['S1-6', 'S1-9', 'S1-16'], by: 'Priya Shah', on: '8 Jan 2029', appr: 'Priya Shah, Sarah Collins', cls: 'Confidential, personal data', hash: '7e19…d2f4' },
-    { f: 'Anti-bribery_training_UK_2028.xlsx', type: 'Report', ent: 'UK Broking', per: 'FY2028', dps: ['G1-3'], by: 'Tom Reid', on: '20 Jan 2029', appr: 'Leah Grant', cls: 'Internal', hash: '0b77…e810' },
-    { f: 'Board_minutes_Sustainability_Nov2028.pdf', type: 'Minutes', ent: 'Group', per: 'FY2028', dps: ['GOV-1', 'GOV-2'], by: 'Leah Grant', on: '4 Jan 2029', appr: 'Sarah Collins', cls: 'Confidential', hash: '5d31…a9be' },
-    { f: 'Fuel_cards_Q3_2028_Iberia.pdf', type: 'Statement', ent: 'Iberia', per: 'FY2028', dps: ['E1-6'], by: 'Marta López', on: '15 Jan 2029', appr: 'Sarah Collins', cls: 'Internal', hash: 'e2f8…3c61' },
-    { f: 'NZC_export_FY2028_travel.csv', type: 'System export', ent: 'Group', per: 'FY2028', dps: ['E1-6'], by: 'Aisha Khan', on: '6 Feb 2029', appr: 'Sarah Collins', cls: 'Internal', hash: 'aa04…91d7' },
-    { f: 'DMA_FY2028_approved_v3.xlsx', type: 'DMA output', ent: 'Group', per: 'FY2028', dps: ['IRO-1', 'SBM-3'], by: 'Sarah Collins', on: '3 Jan 2029', appr: 'Daniel Moore', cls: 'Confidential', hash: '66b2…f0a3' },
-    { f: 'Facilities_meter_reads_FY2027.xlsx', type: 'Template upload', ent: 'Group', per: 'FY2027', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '14 Feb 2028', appr: 'Sarah Collins', cls: 'Confidential', hash: '19c7…b2e0' },
-    { f: 'People_policy_Board_pack_2028.pptx', type: 'Board pack', ent: 'Group', per: 'FY2028', dps: ['S1-1'], by: 'Grace Lee', on: '20 Jan 2029', appr: 'Priya Shah', cls: 'Internal', hash: '58ad…7f31' },
-    { f: 'Whistleblowing_register_2028.xlsx', type: 'Register', ent: 'Group', per: 'FY2028', dps: ['G1-4'], by: 'Owen Hughes', on: '24 Jan 2029', appr: 'Leah Grant', cls: 'Confidential', hash: 'a90c…5d12' },
-    { f: 'Workday_headcount_31Dec2027.xlsx', type: 'System extract', ent: 'Group', per: 'FY2027', dps: ['S1-6'], by: 'Priya Shah', on: '9 Jan 2028', appr: 'Sarah Collins', cls: 'Confidential, personal data', hash: '83d5…44af' }
-  ];
+  /* The master library comes from assets/evidence-lib-b.js, shared with the Audit trail (which filters it to one year). */
+  var BASE = LIB.base.map(function (e) { return Object.assign({}, e, { dps: e.dps.slice() }); });
   var EV = BASE.concat(Store.get('evAdded', []));
+  EV = EV.map(function (e, i) { return [e, i]; }).sort(function (x, y) { return y[0].per.localeCompare(x[0].per) || x[1] - y[1]; }).map(function (x) { return x[0]; });   // newest year first, then as uploaded
   var links = Store.get('evLinks', {});   // extra datapoints linked to an existing document (reuse)
   EV.forEach(function (e) { if (links[e.f]) e.dps = e.dps.concat(links[e.f].filter(function (d) { return e.dps.indexOf(d) < 0; })); });
   /* Official disclosure names from the catalogue, and the topic each belongs to (ESRS 2 for BP, GOV, SBM, IRO). */
@@ -203,9 +201,11 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
   function fillFilters() {
     var opt = function (id, label, vals, keep) { var el = document.getElementById(id), v = keep ? el.value : ''; el.innerHTML = '<option value="">' + label + '</option>' + vals.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>'; }).join(''); };
+    /* Reporting year is the first filter: the library holds every year, so the default shows all of them. */
+    var per = document.getElementById('f-per'), pv = per.value, ys = LIB.YEARS.slice(); if (ys.indexOf(CUR) < 0) ys.unshift(CUR);
+    per.innerHTML = '<option value="">All reporting years</option>' + ys.map(function (y) { return '<option value="' + y + '"' + (y === pv ? ' selected' : '') + '>' + fyl(y) + (y === CUR ? ' (current)' : '') + '</option>'; }).join('');
     opt('f-dp', 'All datapoints', uniq([].concat.apply([], EV.map(function (e) { return e.dps; }))).sort(), true);
     opt('f-ent', 'All entities', uniq(EV.map(function (e) { return e.ent; })), true);
-    opt('f-per', 'All periods', ['FY2028', 'FY2027'], true);
     opt('f-type', 'All types', uniq(EV.map(function (e) { return e.type; })), true);
     opt('f-who', 'All contributors', uniq(EV.map(function (e) { return e.by; })), true);
   }
@@ -216,22 +216,23 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
         (!v('f-per') || e.per === v('f-per')) && (!v('f-type') || e.type === v('f-type')) && (!v('f-who') || e.by === v('f-who'));
     });
     document.getElementById('ev-body').innerHTML = list.length ? list.map(function (e) {
-      return '<tr class="clickable" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong></div>' + (e.type === 'Reference link' ? '' : supMask(e) ? '<span class="ev-view ev-lock" title="' + MASK_NOTE + '">' + icon('lock', 'sm') + '</span>' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + e.type + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + e.per + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
+      return '<tr class="clickable' + (e.per === CUR ? '' : ' hist') + '" data-ev="' + EV.indexOf(e) + '" tabindex="0"><td><div class="ev-name">' + DocView.chip(e.f) + '<div><strong>' + esc(e.f) + '</strong></div>' + (e.type === 'Reference link' ? '' : supMask(e) ? '<span class="ev-view ev-lock" title="' + MASK_NOTE + '">' + icon('lock', 'sm') + '</span>' : '<button class="ev-view" type="button" data-view="' + EV.indexOf(e) + '" title="View in the browser">' + icon('eye', 'sm') + '</button>') + '</div></td><td>' + e.type + '</td><td>' + e.dps.map(function (s) { return '<span class="code">' + s + '</span> ' + drName(s); }).join('<br>') + '</td><td>' + e.ent + '</td><td>' + yrTok(e.per) + '</td><td>' + e.by + '<span class="sub">' + e.on + '</span></td><td>' + e.appr + '</td></tr>';
     }).join('') : '<tr><td colspan="7" class="muted">No evidence matches these filters.</td></tr>';
-    document.getElementById('ev-count').textContent = list.length + ' of ' + EV.length + ' documents shown (sample of the library)';
+    document.getElementById('ev-count').textContent = list.length + ' of ' + EV.length + ' documents shown (sample of the library, ' + fyl(LIB.YEARS[LIB.YEARS.length - 1]) + ' to ' + fyl(CUR) + ')';
     document.getElementById('k-docs').textContent = 214 + (EV.length - BASE.length);
   }
+  function yrTok(y) { return '<span class="yr' + (y === CUR ? ' cur' : '') + '" title="' + (y === CUR ? 'Used in the current reporting year' : 'Earlier reporting year, read-only history') + '">' + fyl(y) + '</span>'; }
   function supMask(e) { return !!UI.Store.get('imp', null) && /personal/i.test(e.cls || ''); }
   var MASK_NOTE = 'Personal data. Circolis support access shows that this file exists, not its content (TR-029, TR-030).';
   function openEv(i) {
     var e = EV[i];
     var hist = e.hist || [[e.on, 'Uploaded by ' + e.by + '; virus scan passed; hash recorded'], [e.on, 'Linked to ' + e.dps.join(', ')], ['', 'Approved by ' + e.appr]];
     if (links[e.f]) hist = hist.concat([['Today', 'Reused for ' + links[e.f].join(', ') + ' (same file, no second upload)']]);
-    UI.openDrawer({ eyebrow: 'Evidence · ' + e.type + ' · ' + e.per, title: e.f, sub: e.ent + ' · uploaded by ' + e.by + ', ' + e.on, wide: true,
-      body: (supMask(e) ? '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Content hidden in support access</strong><p>' + MASK_NOTE + '</p></div></div>' : '') + '<div class="box"><div class="kv"><span>Type</span><span>' + e.type + '</span></div><div class="kv"><span>Date</span><span>' + e.on + '</span></div><div class="kv"><span>Uploaded by</span><span>' + e.by + '</span></div><div class="kv"><span>Approved by</span><span>' + e.appr + '</span></div><div class="kv"><span>Classification</span><span>' + e.cls + '</span></div><div class="kv"><span>Retention</span><span>10 years from the end of ' + e.per + ', then deleted unless on legal hold</span></div><div class="kv"><span>File hash</span><span class="mono">sha256: ' + e.hash + '</span></div></div>' +
-        '<h3>Supports these datapoints</h3><div class="list">' + e.dps.map(function (s) { return '<div class="list-item"><span class="ic-box">' + icon('list') + '</span><div class="grow"><strong>' + s + ' ' + drName(s) + '</strong><p>' + topicOf(s) + ' · ' + e.per + ' · ' + e.ent + '</p></div><a class="btn sm" href="datapoint.html?dr=' + s + (RO ? '&ro=1' : '') + '">Open datapoint' + (RO ? ' (read-only)' : '') + '</a></div>'; }).join('') + '</div>' +
+    UI.openDrawer({ eyebrow: 'Evidence · ' + e.type + ' · ' + fyl(e.per) + (e.per === CUR ? '' : ' · earlier year'), title: e.f, sub: e.ent + ' · uploaded by ' + e.by + ', ' + e.on, wide: true,
+      body: (supMask(e) ? '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Content hidden in support access</strong><p>' + MASK_NOTE + '</p></div></div>' : '') + '<div class="box"><div class="kv"><span>Reporting year</span><span>' + yrTok(e.per) + '</span></div><div class="kv"><span>Type</span><span>' + e.type + '</span></div><div class="kv"><span>Date</span><span>' + e.on + '</span></div><div class="kv"><span>Uploaded by</span><span>' + e.by + '</span></div><div class="kv"><span>Approved by</span><span>' + e.appr + '</span></div><div class="kv"><span>Classification</span><span>' + e.cls + '</span></div><div class="kv"><span>Retention</span><span>10 years from the end of ' + fyl(e.per) + ', then deleted unless on legal hold</span></div><div class="kv"><span>File hash</span><span class="mono">sha256: ' + e.hash + '</span></div></div>' +
+        '<h3>Supports these datapoints</h3><div class="list">' + e.dps.map(function (s) { return '<div class="list-item"><span class="ic-box">' + icon('list') + '</span><div class="grow"><strong>' + s + ' ' + drName(s) + '</strong><p>' + topicOf(s) + ' · ' + fyl(e.per) + ' · ' + e.ent + '</p></div>' + (e.per === CUR ? '<a class="btn sm" href="datapoint.html?dr=' + s + (RO ? '&ro=1' : '') + '">Open datapoint' + (RO ? ' (read-only)' : '') + '</a>' : '') + '</div>'; }).join('') + '</div>' +
         '<h3>History</h3><ol class="timeline">' + hist.map(function (h) { return '<li><span class="date">' + h[0] + '</span><span class="rail"></span><div class="what"><strong>' + h[1] + '</strong></div></li>'; }).join('') + '</ol>',
-      foot: '<a class="btn" href="audit.html">' + icon('shield', 'sm') + 'Audit trail</a>' + (e.type === 'Reference link' || supMask(e) ? '' : '<button class="btn" type="button" data-view="' + i + '">' + icon('eye', 'sm') + 'View</button>') + '<button class="btn primary" type="button" data-close>Done</button>' });
+      foot: (UI.pageOk('audit') ? '<a class="btn" href="audit-b.html?from=report&fy=' + e.per + '">' + icon('shield', 'sm') + 'Audit trail, ' + fyl(e.per) + '</a>' : '') + (e.type === 'Reference link' || supMask(e) ? '' : '<button class="btn" type="button" data-view="' + i + '">' + icon('eye', 'sm') + 'View</button>') + '<button class="btn primary" type="button" data-close>Done</button>' });
   }
 
   /* ---------- Upload at datapoint level, with reuse and duplicate check (FR-030 AC-1, FR-031 AC-1, US-2) ---------- */
@@ -455,6 +456,11 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
     if (ev.target.matches('[data-meth]')) openMeth(ev.target.getAttribute('data-meth'));
   });
 
+  /* Where the year-specific views live (Flavia, 7 Dec: Settings = all years; Data collection = one year; Audit trail = a year filter). */
+  (function () {
+    var link = function (page, href, txt) { return UI.pageOk(page) ? '<a href="' + href + '">' + txt + '</a>' : txt; };
+    document.getElementById('ev-ptr').innerHTML = 'Evidence for ' + fyl(CUR) + ' by section is in ' + link('collect', 'collect-b.html', 'Data collection') + '. For assurance, use the ' + link('audit', 'audit-b.html?from=report&fy=' + CUR, 'Audit trail') + ', which shows one reporting year at a time.';
+  })();
   fillFilters(); render(); renderBlk(); renderBor(); renderM(); renderRs();
   if (Store.get('borChecked', false)) borCheck();
   if (UI.isNew()) { document.getElementById('m-per').value = 'FY2029'; renderM(); }
