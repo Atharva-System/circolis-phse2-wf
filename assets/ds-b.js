@@ -66,7 +66,10 @@ window.DSB = (function () {
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(function () {
-      var h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight), bar = $('.b-prog');
+      /* At Windows display scaling, scrollTop can be fractional while scrollHeight/clientHeight
+         are rounded. Keep the progress line inside the page so it cannot toggle a horizontal
+         scrollbar and repeatedly change the viewport height at the bottom. */
+      var h = document.documentElement, p = Math.max(0, Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))), bar = $('.b-prog');
       if (bar) bar.style.setProperty('--p', p.toFixed(4));
       spy(); ticking = false;
     });
