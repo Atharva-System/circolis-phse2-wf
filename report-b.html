@@ -580,10 +580,6 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   }
   function fontsGroup(s, dis) {
     var bf = s.bfont || 'inter', hs = s.hsize || RF.DEF_HS, bs = s.bsize || RF.DEF_BS;
-    var pairs = '<div class="fp-pairs" role="group" aria-label="Suggested pairs">' + RF.FPAIRS.map(function (p) {
-      var h = RF.pickOf(RF.FONTS, p.h), b = RF.pickOf(RF.BFONTS, p.b), on = s.font === p.h && bf === p.b;
-      return '<button type="button" class="fp-pair" data-fpair="' + p.k + '" aria-pressed="' + on + '"' + dis + '><span class="fh" style="font-family:' + esq(h.css) + '">Aa</span><span class="fb" style="font-family:' + esq(b.css) + '">Aa</span><span class="fn">' + p.name + '</span></button>';
-    }).join('') + '</div>';
     var picker = function (which, list, cur, attr, label) {
       var c = RF.pickOf(list, cur);
       return '<div class="fp" data-fp="' + which + '"><span class="fp-l">' + label + '</span>' +
@@ -593,7 +589,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
         }).join('') + '</div></div>';
     };
     var cf = RF.customFonts();
-    return '<div class="tp-g"><div class="label">Fonts</div>' + pairs +
+    return '<div class="tp-g"><div class="label">Fonts</div>' +
       picker('h', RF.FONTS, s.font, 'data-font', 'Headings') + sizeRow('h', 'Heading size', hs, 22, 40, 1, dis) +
       picker('b', RF.BFONTS, bf, 'data-bfont', 'Body text') + sizeRow('b', 'Body size', bs, 9, 14, 0.5, dis) +
       (dis ? '' : '<div class="fp-up"><label class="btn sm" for="font-in">' + icon('upload', 'sm') + 'Upload your own font</label><input type="file" id="font-in" accept=".woff2,.woff,.ttf,.otf" hidden><small>WOFF2, WOFF, TTF or OTF. Added to both lists; pick it for headings or body text.</small></div>' +
@@ -1104,7 +1100,6 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
       if ((x = e.target.closest('[data-cover]'))) { setStyle({ cover: x.getAttribute('data-cover') }, 'Cover'); return; }
       if ((x = e.target.closest('[data-font]'))) { setStyle({ font: x.getAttribute('data-font') }, 'Headings font'); return; }
       if ((x = e.target.closest('[data-bfont]'))) { setStyle({ bfont: x.getAttribute('data-bfont') }, 'Body font'); return; }
-      if ((x = e.target.closest('[data-fpair]'))) { var fp = RF.pickOf(RF.FPAIRS, x.getAttribute('data-fpair')); setStyle({ font: fp.h, bfont: fp.b }, 'Fonts: ' + fp.name); return; }
       if ((x = e.target.closest('[data-pal]'))) { setStyle({ pal: x.getAttribute('data-pal'), c: {} }, 'Colours'); return; }
       if (e.target.closest('[data-cl-reset]')) { setStyle({ c: {} }, 'Colours'); return; }
       if ((x = e.target.closest('[data-font-del]'))) { RF.removeCustomFont(x.getAttribute('data-font-del')); renderTpl(); UI.hydrate(paneEl); UI.toast('Font removed.'); return; }
