@@ -977,6 +977,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
     var chip = role === 'As' || role === 'R' || role === 'Ap' || role === 'P' || role === 'C' ? UI.roleChip(role, null) : '<span class="state k-' + (role === 'frozen' ? 'frozen">Frozen' : 'none">Read-only') + '</span>';
     return '<div class="dpx-ctx">' +
+      /* Back stays in the toolbar so it is still there when the page is scrolled (the link above the title scrolls away) */
+      '<a class="btn sm ghost dpx-back" href="' + (RO_LINK ? 'audit.html' : 'collect.html') + '" title="Back to ' + (RO_LINK ? 'the audit trail' : 'data collection') + '">' + icon('back', 'sm') + 'Back</a>' +
       '<label class="sr" for="dr-pick">Disclosure requirement</label><select class="select" id="dr-pick">' + drs.map(function (d) { var x = drInfo(d); return '<option value="' + d + '"' + (d === drId ? ' selected' : '') + '>' + d + (x ? ' · ' + x[1] : '') + '</option>'; }).join('') + '</select>' +
       '<div class="dpx-prog"><span><b id="answered">' + p.ans + '/' + p.n + '</b> answered</span><i><span style="width:' + pct + '%"></span></i></div>' +
       '<label class="sr" for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +

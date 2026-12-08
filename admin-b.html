@@ -103,7 +103,7 @@
 
   /* People: one panel, one row per person (was a grid of cards) */
   body.ds-b[data-page="admin"] .b-plist { background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); overflow: hidden; }
-  body.ds-b[data-page="admin"] .b-phead, body.ds-b[data-page="admin"] .p-card { display: grid; grid-template-columns: minmax(200px, 1.05fr) minmax(190px, .9fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(110px, .6fr); gap: 0 20px; align-items: center; }
+  body.ds-b[data-page="admin"] .b-phead, body.ds-b[data-page="admin"] .p-card { display: grid; grid-template-columns: minmax(200px, 1.2fr) minmax(190px, 1fr) minmax(0, 1.2fr) minmax(110px, .6fr); gap: 0 20px; align-items: center; }
   body.ds-b[data-page="admin"] .b-phead { padding: 11px 22px; background: var(--b-head); border-bottom: 1px solid var(--b-bd-2); font-size: 12px; font-weight: 600; color: var(--b-sub); }
   body.ds-b[data-page="admin"] .p-grid { display: block; }
   body.ds-b[data-page="admin"] .p-card, body.ds-b[data-page="admin"] .p-card.me, body.ds-b[data-page="admin"] .p-card.invited { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--b-line); border-radius: 0; padding: 12px 22px; box-shadow: none; transform: none; transition: background .2s; }
@@ -154,7 +154,7 @@
   body.ds-b[data-page="admin"] .rr-why { background: var(--b-red-soft); color: var(--b-red); }
 
   body.ds-b[data-page="admin"] #ny-people:empty { display: none; }
-  body.ds-b[data-page="admin"] .b-phead, body.ds-b[data-page="admin"] .p-card { grid-template-columns: minmax(200px, 1.05fr) minmax(190px, .9fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(110px, .6fr); }
+  body.ds-b[data-page="admin"] .b-phead, body.ds-b[data-page="admin"] .p-card { grid-template-columns: minmax(200px, 1.2fr) minmax(190px, 1fr) minmax(0, 1.2fr) minmax(110px, .6fr); }
   body.ds-b[data-page="admin"] .p-meta span + span { white-space: normal; }
   /* Dark: keep the on state of switches and the ok / attention tints */
   html.b-dark body.ds-b[data-page="admin"] .switch input:checked { background: var(--b-green); }
@@ -279,7 +279,7 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
           <div class="row"><a class="ph-m" href="company-b.html#roles">Change in Reporting setup</a><div id="p-act"></div></div>
         </div>
         <div class="b-plist">
-          <div class="b-phead"><span>Person</span><span>Access level</span><span>Role in <span id="fy-h"></span><a href="company-b.html#roles">Change in Reporting setup</a></span><span>Email</span><span>Status</span></div>
+          <div class="b-phead"><span>Person</span><span>Access level</span><span>Email</span><span>Status</span></div>
           <div class="p-grid" id="p-grid"></div>
         </div>
       </section>
@@ -370,7 +370,7 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   var ADMIN = UI.can('edit.users'), ME = UI.me().name, NEW = UI.isNew();
   /* Settings holds what is permanent. What changes each financial year (who prepares and approves what) is set in Reporting setup. */
   var FY = String(UI.fyLabel()); if (!/^FY\d{4}$/.test(FY)) FY = UI.cycleFy();   /* FY2028, no space */
-  document.getElementById('fy-h').textContent = FY;
+  
   window.SSO.render(document.getElementById('sso-ws'), 'kestrel', { actor: ME, who: 'Platform administrator' });
   document.getElementById('adm-eyebrow').innerHTML = 'Settings · ' + (ADMIN ? 'you manage people and access' : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only · the company administrator edits</span>');
 
@@ -462,13 +462,11 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       var a = accOf(p), acc = accCell(a, eligibleOf(p), a === 'V' ? untilOf(p) : '');
       if (!DSB.invited(p.id)) return '<div class="p-card invited out rise" style="--i:' + Math.min(i, 10) + '">' +
         '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div><span class="state">Not invited</span></header>' + acc +
-        '<div class="p-chips">' + chipsNow(p) + '</div>' +
         '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + (ADMIN ? '<button type="button" class="btn sm" data-person-card="' + p.id + '">Edit</button> <button type="button" class="btn sm primary" data-team-add="' + p.id + '">Invite</button>' : 'Not invited yet') + '</span></div></div>';
       var isMe = p.id === UI.me().id;
       var status = a === 'V' && roleCodes(p).indexOf('As') >= 0 ? 'Until ' + esc(untilOf(p)) : p.external ? 'External' : 'Active';
       return '<button type="button" class="p-card rise' + (isMe ? ' me' : '') + (p.id === flashId ? ' flash' : '') + '" style="--i:' + Math.min(i, 10) + '" data-person-card="' + p.id + '">' +
         '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div>' + (isMe ? '<span class="you-dot">You</span>' : '') + '</header>' + acc +
-        '<div class="p-chips">' + chipsNow(p) + '</div>' +
         '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + status + (ADMIN ? ' · <u>Edit</u>' : '') + '</span></div></button>';
     });
     var inv = invites.filter(function (v) {
@@ -477,7 +475,6 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       var ini = v.name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), a = v.acc || 'U';
       return '<button type="button" class="p-card invited rise' + (v.id === flashId ? ' flash' : '') + '" data-invite="' + v.id + '">' +
         '<header><span class="avatar alt3">' + esc(ini) + '</span><div class="grow"><strong>' + esc(v.name) + '</strong><small>Invited ' + esc(v.at) + '</small></div><span class="state k-draft">Invited</span></header>' + accCell(a, invElig(v), v.until || '') +
-        '<div class="p-chips"><span class="p-none">None yet</span></div>' +
         '<div class="p-meta"><span>' + esc(v.email) + '</span><span>' + (v.resent ? 'Reminder sent' : 'Waiting for sign-in') + '</span></div></button>';
     });
     document.getElementById('p-grid').innerHTML = cards.concat(inv).join('') || '<div class="empty-mini">' + icon('users') + '<p>Nobody matches. Clear the search or the filter.</p></div>';

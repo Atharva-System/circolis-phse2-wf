@@ -1294,11 +1294,11 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       return '<tr class="pending"><td class="ck"><input type="checkbox" disabled aria-label="' + esc(x.e.name) + ' cannot be included until approved"></td><td>' + esc(x.e.name) + '<span class="tag pend">' + icon('clock', 'sm') + 'Waiting for approval</span></td>' +
         '<td>' + esc(x.e.country) + '</td><td class="mono">' + x.e.code + '</td><td class="n">' + x.e.own + '</td></tr>';
     }));
-    box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FYS) + '</h2><p>Set up the entities that report this year here: add one, and tick the ones that count. Only approved entities can be included.</p></div>' +
-      '<div class="row"><a class="link-q" href="company-b.html?view=org#entities">Historical entity directory in Settings</a><button class="btn sm primary" type="button" id="add-ent-year"' + (ADMIN ? '' : ' disabled title="Only the company administrator can add an entity"') + '>' + icon('plus', 'sm') + 'Add entity</button></div></div>' +
+    box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FYS) + '</h2><p>Tick the entities that report this year. Only approved entities can be included.</p></div>' +
+      '<div class="row"><a class="link-q" href="company-b.html?view=org#entities">Historical entity directory in Settings</a></div></div>' +
       '<div class="ent-bar"><span class="b-tags">' + tagsHtml(inc.length + ' of ' + entN(el.length) + ' included', pend) + '</span>' +
       (ADMIN && inc.length < el.length ? '<span class="row"><button class="btn sm" type="button" id="ent-all">Include all</button></span>' : '') + '</div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="ck"><span class="sr">Included</span></th><th>Entity</th><th>Country</th><th>Code</th><th class="n">Ownership</th></tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="5" class="muted">No entities added yet. Use Add entity to set up this year’s entities.</td></tr>') + '</tbody></table></div></div>';
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="ck"><span class="sr">Included</span></th><th>Entity</th><th>Country</th><th>Code</th><th class="n">Ownership</th></tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="5" class="muted">No entities added yet. Add your entities in Organisation.</td></tr>') + '</tbody></table></div></div>';
   }
   function setIncluded(code, on) {
     var e = allEntities(true).filter(function (x) { return x.code === code; })[0]; if (!e) return;
@@ -1781,7 +1781,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       UI.toast('Request ' + made.map(function (x) { return x.id; }).join(' and ') + ' sent for review, effective ' + eff + '.');
       return;
     }
-    if (e.target.closest('#add-ent') || e.target.closest('#add-ent-year')) {
+    if (e.target.closest('#add-ent')) {
       var blankForm = addAnother; addAnother = false;
       UI.openDrawer({ eyebrow: 'Onboarding request', title: 'Add an entity', sub: 'Subsidiaries can be in any country. The request goes through review and approval.',
         body: '<div class="form-grid"><div class="field"><label for="a-name">Legal name</label><input class="input" id="a-name" value=""></div><div class="field"><label for="a-code">Company code</label><input class="input" id="a-code" value=""></div>' +
