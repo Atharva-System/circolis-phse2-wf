@@ -1049,6 +1049,7 @@ body.ds-b .main .tabs, body.ds-b .main .sub-seg, body.ds-b .main #dash-tabs { sc
 body.ds-b .main .tabs::-webkit-scrollbar, body.ds-b .main .sub-seg::-webkit-scrollbar, body.ds-b .main #dash-tabs::-webkit-scrollbar { display: none; }
 body.ds-b .tab-more { display: none !important; }
 body.ds-b .tabs .tab-extra { display: inline-flex !important; }
+body.ds-b .tabs [role="tab"][hidden] { display: none !important; }   /* a tab hidden on purpose stays hidden, even past the third */
 @media (max-width: 760px) {
   body.ds-b .main .tabs, body.ds-b .main .sub-seg, body.ds-b .main #dash-tabs, body.ds-b .main .seg-t[role="tablist"] { overflow-y: hidden; }
   body.ds-b .main .tabs .b-bar, body.ds-b .main .sub-seg .b-bar, body.ds-b .main #dash-tabs .b-bar, body.ds-b .main .seg-t[role="tablist"] .b-bar { bottom: 0; }
