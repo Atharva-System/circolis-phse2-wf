@@ -487,6 +487,8 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   }
   function renderGen() {
     var items = readiness(), allOk = items.every(function (i) { return i[0]; }), gen = RF.generated(), prep = UI.can('report.prepare');
+    /* 8 Dec 2026: the first draft can be created only when every datapoint is in (100%). Generating again stays open. */
+    var dsx = UI.dataState(), dataBlock = !gen && !!dsx.missing;
     paneEl.innerHTML = '<section class="card"><div class="card-h"><div class="t"><h2>' + (gen ? 'Draft ' + Store.get('reportVer', 1) + ' generated' : 'Ready to generate?') + '</h2><p>Tables come from approved data; contributor text waits for you to include it.</p></div>' +
         (gen ? '<span class="badge ok">Draft ' + Store.get('reportVer', 1) + '</span>' : '') + '</div>' +
       '<div class="ready-g">' + items.map(function (i) {
@@ -494,7 +496,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
         return '<div class="rd"><span class="ic-box ' + (i[0] ? 'ok' : 'warn') + '">' + icon(i[0] ? 'check' : 'alert', 'sm') + '</span><span class="grow"><strong>' + i[1] + '</strong><small>' + i[2] + '</small></span>' + link + '</div>';
       }).join('') + '</div>' +
       (prep ? '<div class="row">' + (RF.frozen() ? '<span class="lock-note">' + icon('lock', 'sm') + 'The report is frozen.</span>' :
-        '<button class="btn primary" type="button" id="generate">' + icon('file', 'sm') + (gen ? 'Generate again' : allOk ? 'Generate the draft' : 'Generate with gaps marked') + '</button>' + (gen ? '<a class="btn" href="report-editor.html">' + icon('edit', 'sm') + 'Open the editor</a>' : '')) + '</div>'
+        '<button class="btn primary" type="button" id="generate"' + (dataBlock ? ' disabled title="Available when all datapoints are collected"' : '') + '>' + icon('file', 'sm') + (gen ? 'Generate again' : 'Generate the draft') + '</button>' + (dataBlock ? '<span class="lock-note">' + icon('lock', 'sm') + 'You can create the report once every datapoint is in (' + dsx.collected + ' of ' + dsx.required + ' now, ' + Math.round(dsx.collected / dsx.required * 100) + '%).</span>' : '') + (gen ? '<a class="btn" href="report-editor.html">' + icon('edit', 'sm') + 'Open the editor</a>' : '')) + '</div>'
         : '<p class="lock-note">' + icon('lock', 'sm') + esc(RF.preparer()) + ' generates and edits the draft.</p>') +
     '</section><div id="gen-run"></div>';
   }
@@ -792,6 +794,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
       var q = RF.queries().filter(function (y) { return y.id === id; })[0]; RF.answer(id, t); UI.closeLayer(); moved(q && q.key, 'Answer sent to ' + (q ? q.by : 'assurance') + '.'); return;
     }
     if (e.target.closest('#generate')) {
+      if (!RF.generated() && UI.dataState().missing) { UI.toast('The report can be created once every datapoint is collected.'); return; }
       var busy = RF.chapters().some(function (c) { var s = RF.rec(c.key).st; return s === 'submitted' || s === 'approved'; });
       if (busy) { UI.openModal({ eyebrow: 'Generate again', title: 'Start a new draft?', sub: 'Chapter approvals so far are cleared and every chapter goes back to In progress. Your edits are kept.', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-regen>Generate again</button>' }); return; }
       runGenerate(); return;
