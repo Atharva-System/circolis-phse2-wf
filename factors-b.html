@@ -96,6 +96,15 @@ body.ds-b[data-page="factors"] .how li { border: 0; border-radius: 0; border-top
 body.ds-b[data-page="factors"] .how li:first-child { border-top: 0; }
 body.ds-b[data-page="factors"] .how li strong { color: var(--b-ink); font-size: 13.5px; font-weight: 600; }
 body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "; color: var(--b-faint); font: 500 12px var(--b-mono); margin-right: 4px; }
+/* Master library pointer, filter chips and the informational "In FY" column */
+body.ds-b[data-page="factors"] .ef-master { margin-top: 24px; align-items: center; }
+body.ds-b[data-page="factors"] .ef-master .grow p { font-size: 13px; margin-top: 2px; }
+body.ds-b[data-page="factors"] #f-body td .ef-in { display: block; margin-top: 3px; color: var(--b-sub); font-size: 12px; }
+body.ds-b[data-page="factors"] .main .seg { display: inline-flex; flex-wrap: nowrap; gap: 2px; padding: 3px; border: 1px solid var(--b-bd-2); border-radius: 9px; }
+body.ds-b[data-page="factors"] .main .seg > .chip { border: 0; border-radius: 6px; padding: 4px 11px; font-size: 12.5px; font-weight: 500; color: var(--b-sub); background: transparent; white-space: nowrap; cursor: pointer; }
+body.ds-b[data-page="factors"] .main .seg > .chip:hover { color: var(--b-ink); background: var(--b-hover); }
+body.ds-b[data-page="factors"] .main .seg > .chip[aria-pressed="true"] { background: var(--b-ink); color: var(--b-on-ink); font-weight: 600; }
+body.ds-b[data-page="factors"] .card-h .row { align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 </style><!-- /b-page-fix -->
 </head>
 <body data-page="factors" class="ds-b">
@@ -108,12 +117,16 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Settings · Library</div>
+          <div class="eyebrow">Settings · Master library · all years</div>
           <h1>Emission factor library</h1>
-          <p class="sub">Every factor used in a calculation, where it came from and who approved it.</p>
           <div data-reqs="FR-040,FR-026,FR-067"></div>
         </div>
         <div class="row"><button class="btn ghost" type="button" id="how" data-icon="info">How it works</button><button class="btn" type="button" id="import" data-icon="upload">Load a new factor set</button></div>
+      </div>
+
+      <div class="banner info ef-master" id="ef-master" data-icon="db">
+        <div class="grow"><strong>Master library: every factor Circolis offers, across all years</strong><p id="ef-pointer"></p></div>
+        <a class="btn sm" id="ef-used-link" href="collect-b.html?pillar=E&amp;view=factors">Factors used</a>
       </div>
 
       <div class="banner info detail" id="upd" data-icon="info">
@@ -127,8 +140,9 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
       </div>
 
       <div class="card pad-0">
-        <div class="card-h"><div class="t"><h2>Factors</h2><p>Open a factor for where it sits in the source document and every figure that uses it</p></div>
-          <label class="top-search fsearch"><span data-icon="search" data-icon-cls="sm"></span><input id="f-q" type="search" placeholder="Search factors" aria-label="Search factors"></label></div>
+        <div class="card-h"><div class="t"><h2>Factors</h2><p>Open a factor for where it sits in the source document and every result that uses it</p></div>
+          <div class="row" style="gap:10px"><span class="seg" role="group" aria-label="Show"><button class="chip" type="button" data-used="" aria-pressed="true">All</button><button class="chip" type="button" data-used="1" aria-pressed="false" id="f-used1">Used in FY2028</button><button class="chip" type="button" data-used="0" aria-pressed="false">Not used</button></span>
+          <label class="top-search fsearch"><span data-icon="search" data-icon-cls="sm"></span><input id="f-q" type="search" placeholder="Search factors" aria-label="Search factors"></label></div></div>
         <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>GHG scope</th><th>Region</th><th class="n">Value</th><th>Unit</th><th>Set</th><th>Published</th><th>Applies to</th><th class="n" title="How many datapoints use this factor">Datapoints</th></tr></thead><tbody id="f-body"></tbody></table></div>
         <p class="muted" style="font-size:12px;padding:10px 18px">Demo values. Real values are loaded from the publishers’ files.</p>
       </div>
@@ -140,33 +154,14 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/emission-factors-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store;
-  /* Factor sets: [id, name, publisher, document, web address, loaded (who, when, file), checks, approved, applies to, count, licence, published]
-     Published and applies-to are separate (Flavia, 25 Nov): a residual mix for one year is published the next. */
-  var SETS = [
-    ['desnz', 'UK conversion factors 2028', 'UK government (DESNZ)', 'Greenhouse gas reporting: conversion factors 2028, full set (.xlsx)', 'gov.uk, collection “Government conversion factors for company reporting”', ['Aisha Khan', '12 Jul 2028', 'ghg-conversion-factors-2028-full-set.xlsx', 'sha256 3b9e…c71a'], 'Units and completeness passed; 41 changes over 10% reviewed', 'Sarah Collins, 3 Jan 2029', 'FY2028', 402, 'Open Government Licence', 'Jun 2028'],
-    ['aib', 'European residual mix 2027', 'Association of Issuing Bodies (AIB)', 'European Residual Mixes 2027 (.pdf, table of country residual mixes), the latest available for FY2028', 'aib-net.org, “European Residual Mix” page', ['Aisha Khan', '20 Jun 2028', 'European-Residual-Mix-2027.pdf', 'sha256 77d0…19be'], 'All 4 EU site countries present', 'Sarah Collins, 3 Jan 2029', 'FY2028', 38, 'Free to use with attribution', 'May 2028'],
-    ['seai', 'Ireland grid factor 2028', 'Sustainable Energy Authority of Ireland (SEAI)', 'Conversion factors for Ireland, 2028 edition', 'seai.ie, “Conversion factors” page', ['Aisha Khan', '2 Sep 2028', 'seai-conversion-factors-2028.xlsx', 'sha256 c4a1…0e2f'], 'Matches the published value', 'Sarah Collins, 3 Jan 2029', 'FY2028', 6, 'Open', 'Aug 2028'],
-    ['supplier', 'Supplier fuel-mix disclosures 2028', 'Kestrel’s energy suppliers', 'Fuel-mix disclosure letters, one per supplier and site', 'Uploaded by Facilities as evidence', ['Tom Reid', '9 Jan 2029', '3 supplier letters (see Evidence)', 'linked to evidence'], 'Checked against the contract and the REGO certificate', 'Sarah Collins, 9 Jan 2029', 'FY2028', 7, 'Supplier documents', 'Jan 2029'],
-    ['ipcc', 'Global warming potentials (AR4)', 'Intergovernmental Panel on Climate Change (IPCC)', 'Fourth Assessment Report, Working Group I, table 2.14 (100-year values), as used by the EU and UK F-gas rules', 'ipcc.ch', ['Circolis content team', '4 Jan 2028', 'ipcc-ar4-gwp100.csv', 'sha256 0f6e…88a3'], 'Matches the DESNZ refrigerant table', 'Sarah Collins, 4 Jan 2028', 'All years until changed', 24, 'Open', '2007']
-  ];
-  /* Review cycle per set (Parul and Flavia, Figma 3 Dec: show when a set was loaded, last reviewed and how often). Demo values. */
-  var CYCLE = { desnz: 'Yearly, after the June release', aib: 'Yearly, after the AIB release', seai: 'Yearly', supplier: 'Yearly, with new supplier letters', ipcc: 'When the GWP rules change' };
-  var SM = {}; SETS.forEach(function (s) { SM[s[0]] = s; });
-  /* Factors: [id, activity, scope, region, value, unit, set, location in the source, period, used-by count, used-by list, change vs last year] */
-  var F = [
-    ['EF-DESNZ-ELEC-UK-28', 'Electricity, UK grid average (generation)', 'Scope 2', 'United Kingdom', '0.20705', 'kgCO₂e/kWh', 'desnz', 'Sheet “UK electricity” › row “Electricity: UK” › column kg CO₂e per kWh', '2028', 64, ['Scope 2 location-based · 1,236 t', 'SECR UK energy and carbon', '11 UK sites'], '−4.0% vs 2027'],
-    ['EF-SUP-RM-UK-28', 'Electricity, residual mix after certified renewables (market-based)', 'Scope 2', 'United Kingdom', '0.41280', 'kgCO₂e/kWh', 'supplier', 'London HQ supplier letter, section “Fuel mix and emissions”, residual figure', '2028', 12, ['Scope 2 market-based · 418 t', 'London HQ calculation · 142 t'], '−1.2% vs 2027'],
-    ['EF-SEAI-ELEC-IE-28', 'Electricity, Ireland grid average', 'Scope 2', 'Ireland', '0.29610', 'kgCO₂e/kWh', 'seai', 'Table “Electricity” › row “Grid average”', '2028', 12, ['Kestrel Europe DAC Scope 2 · 88 t'], '−6.3% vs 2027'],
-    ['EF-AIB-RM-NL-27', 'Electricity, Netherlands residual mix', 'Scope 2', 'Netherlands', '0.48900', 'kgCO₂e/kWh', 'aib', 'Table “Residual mixes 2027” › row “Netherlands” › emissions column', '2027', 8, ['Kestrel Benelux BV Scope 2 market-based · 24 t'], '+2.1% vs the 2026 mix'],
-    ['EF-DESNZ-GAS-28', 'Natural gas (gross calorific value)', 'Scope 1', 'United Kingdom', '0.18296', 'kgCO₂e/kWh', 'desnz', 'Sheet “Fuels” › “Gaseous fuels” › “Natural gas” › kWh (gross CV)', '2028', 72, ['Scope 1 · 412 t (gas 286 t)', 'Manchester gas check'], '0.0% vs 2027'],
-    ['EF-DESNZ-DSL-28', 'Diesel, average biofuel blend', 'Scope 1', 'United Kingdom', '2.51', 'kgCO₂e/litre', 'desnz', 'Sheet “Fuels” › “Liquid fuels” › “Diesel (average biofuel blend)” › litres', '2028', 18, ['Fleet fuel · 118 t', 'Iberia proxy Q4'], '−0.8% vs 2027'],
-    ['EF-DESNZ-FLT-LH-28', 'Flight, long-haul, economy, with radiative forcing', 'Scope 3', 'International', '0.14981', 'kgCO₂e/passenger-km', 'desnz', 'Sheet “Business travel – air” › “Long-haul, to/from UK” › “Economy class” › with RF', '2028', 1, ['Business travel · 6,210 t'], '−3.1% vs 2027'],
-    ['EF-DESNZ-HTL-UK-28', 'Hotel stay, UK', 'Scope 3', 'United Kingdom', '10.4', 'kgCO₂e/room-night', 'desnz', 'Sheet “Hotel stay” › row “UK”', '2028', 1, ['Business travel · 6,210 t'], '−2.9% vs 2027'],
-    ['EF-IPCC-R410A', 'Refrigerant R-410A', 'GWP', 'Global', '2,088', 'GWP, 100 years', 'ipcc', 'Table 2.14 › R-32 and R-125, blended 50/50 for R-410A', 'All', 3, ['Refrigerant leaks · 8 t'], 'No change']
-  ];
+  /* The master library lives in assets/emission-factors-b.js, shared with Data collection (factors used) and Carbon (visualisation only). */
+  var E = window.EFDATA, SETS = E.SETS, CYCLE = E.CYCLE, SM = E.SM, F = E.F, FYT = (UI.cycleFy ? UI.cycleFy() : 'FY2028').replace(/^FY/, 'FY ');
+  var USED = {}; E.used().forEach(function (id) { USED[id] = 1; });
+  var usedFilter = '';
   function renderSets() {
     document.getElementById('set-body').innerHTML = SETS.map(function (s) {
       return '<tr class="clickable" data-set="' + s[0] + '" tabindex="0"><td><strong>' + s[1] + '</strong></td><td>' + s[2] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td>' + s[5][1] + '</td><td>' + s[7].split(', ').slice(1).join(', ') + '<span class="sub">' + s[7].split(', ')[0] + '</span></td><td>' + (CYCLE[s[0]] || '') + '</td><td class="n">' + s[9] + '</td></tr>';
@@ -175,11 +170,12 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
   /* One search box instead of scope filters (Flavia, 25 Nov): matches factor, ID, scope, region and set. */
   function renderF() {
     var q = (document.getElementById('f-q').value || '').trim().toLowerCase();
-    var rows = F.filter(function (f) { var s = SM[f[6]]; return !q || [f[0], f[1], f[2], f[3], s[1], s[2]].join(' ').toLowerCase().indexOf(q) >= 0; });
+    var rows = F.filter(function (f) { var s = SM[f[6]]; return (!usedFilter || (usedFilter === '1') === !!USED[f[0]]) && (!q || [f[0], f[1], f[2], f[3], s[1], s[2]].join(' ').toLowerCase().indexOf(q) >= 0); });
     document.getElementById('f-body').innerHTML = rows.length ? rows.map(function (f) {
       var s = SM[f[6]];
-      return '<tr class="clickable" data-fac="' + f[0] + '" tabindex="0"><td><strong>' + f[1] + '</strong><span class="sub mono">' + f[0] + '</span></td><td>' + f[2] + '</td><td>' + f[3] + '</td><td class="n mono">' + f[4] + '</td><td>' + f[5] + '</td><td>' + s[1] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td class="n">' + f[9] + '</td></tr>';
-    }).join('') : '<tr><td colspan="9" class="muted">No factor matches “' + UI.esc(q) + '”.</td></tr>';
+      /* "In FY2028" is information only: it says whether a result in the year's Net Zero Cloud import used the factor. It changes nothing. */
+      return '<tr class="clickable" data-fac="' + f[0] + '" tabindex="0"><td><strong>' + f[1] + '</strong><span class="sub mono">' + f[0] + '</span>' + (USED[f[0]] ? '<span class="ef-in">Used in ' + FYT + '</span>' : '') + '</td><td>' + f[2] + '</td><td>' + f[3] + '</td><td class="n mono">' + f[4] + '</td><td>' + f[5] + '</td><td>' + s[1] + '</td><td>' + s[11] + '</td><td>' + s[8] + '</td><td class="n">' + f[9] + '</td></tr>';
+    }).join('') : '<tr><td colspan="9" class="muted">No factor matches the filter.</td></tr>';
   }
   function trail(s, extra) {
     var steps = [
@@ -202,15 +198,26 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
     UI.openDrawer({ eyebrow: 'Emission factor · ' + s[1], title: f[1], sub: '<span class="mono">' + f[0] + '</span> · <span class="mono">' + f[4] + ' ' + f[5] + '</span> · ' + f[11], wide: true,
       body: '<div class="box"><div class="kv"><span>Published</span><span>' + s[11] + '</span></div><div class="kv"><span>Data year in the source</span><span>' + f[8] + '</span></div><div class="kv"><span>Applies to</span><span>' + s[8] + '</span></div></div>' +
         '<h3>Where this value comes from</h3>' + trail(s, ['Found in the document', f[7], 'Region ' + f[3]]) +
-        '<h3>Where it is used</h3><div class="list">' + f[10].map(function (u) { return '<div class="list-item"><span class="ic-box">' + icon('calc') + '</span><div class="grow"><strong>' + u + '</strong><p>FY2028 · calculation run v12 stores this factor’s ID and version</p></div></div>'; }).join('') + '</div>',
-      foot: '<a class="btn" href="audit.html#reverse">' + icon('branch', 'sm') + 'Open trace both ways</a><button class="btn primary" type="button" data-close>Done</button>' });
+        '<h3>Where it is used</h3>' + (f[10].length ? '<div class="list">' + f[10].map(function (u) { return '<div class="list-item"><span class="ic-box">' + icon('calc') + '</span><div class="grow"><strong>' + u + '</strong><p>' + FYT + ' · result imported from Net Zero Cloud, with this factor’s ID and version</p></div></div>'; }).join('') + '</div>' : '<p class="muted" style="font-size:12.5px">Not used by any result in ' + FYT + '. It stays in the library for other years.</p>'),
+      foot: (f[10].length && UI.pageOk('collect') ? '<a class="btn" href="collect-b.html?pillar=E&amp;view=factors&amp;factor=' + encodeURIComponent(f[0]) + '">' + icon('list', 'sm') + 'Factors used in ' + FYT + '</a>' : '') + (UI.pageOk('audit') ? '<a class="btn" href="audit.html#reverse">' + icon('branch', 'sm') + 'Open trace both ways</a>' : '') + '<button class="btn primary" type="button" data-close>Done</button>' });
   }
   function approvedNote() { document.getElementById('upd').className = 'banner ok detail'; document.getElementById('upd').innerHTML = icon('check') + '<div class="grow"><strong>2029 UK set approved for FY2029</strong><p>FY2028 figures keep the 2028 factors.</p></div>'; }
   renderSets(); renderF();
+  /* Pointer to the year-specific view in Data collection (role-gated like every other link) */
+  (function () {
+    var ok = UI.pageOk('collect'), p = document.getElementById('ef-pointer'), a = document.getElementById('ef-used-link');
+    p.textContent = 'Factors used in ' + FYT + ' are in Data collection › Environmental, under Emission factors used.';
+    if (!ok) a.hidden = true;
+    a.textContent = 'Factors used in ' + FYT;
+    document.getElementById('f-used1').textContent = 'Used in ' + FYT;
+    var m = /[?&]factor=([^&]+)/.exec(location.search);
+    if (m && SM && E.FM[decodeURIComponent(m[1])]) openF(decodeURIComponent(m[1]));
+  })();
   if (Store.get('desnz29', false)) approvedNote();
   document.getElementById('f-q').addEventListener('input', renderF);
   document.addEventListener('click', function (e) {
     var t;
+    if ((t = e.target.closest('[data-used]'))) { usedFilter = t.getAttribute('data-used'); document.querySelectorAll('[data-used]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); }); renderF(); return; }
     if (e.target.closest('#how')) {
       UI.openDrawer({ eyebrow: 'Emission factors', title: 'How a factor gets into Circolis', sub: 'The same five steps for every factor set. Nobody types a factor in by hand.', wide: true,
         body: '<ol class="how" style="grid-template-columns:minmax(0,1fr)">' +
@@ -218,7 +225,7 @@ body.ds-b[data-page="factors"] .how li strong::before { content: counter(h) "  "
           '<li><strong>Loaded</strong>The Circolis content team loads the original file. The file, its web address and a fingerprint (hash) are kept.</li>' +
           '<li><strong>Checked</strong>Units and completeness are checked, and every change of more than 10% against the last set is listed for review.</li>' +
           '<li><strong>Approved</strong>A named person approves the set and the reporting year it applies to. Until then it cannot be used.</li>' +
-          '<li><strong>Used</strong>Each calculated figure stores the factor’s ID and version, so it can be traced back and re-run. Past years keep the factor they used.</li></ol>',
+          '<li><strong>Used</strong>Howden’s emissions are calculated in Net Zero Cloud. Each imported result shows the factor that was used, with its ID and version, in Data collection under Environmental. Past years keep the factor they used.</li></ol>',
         foot: '<button class="btn primary" type="button" data-close>Done</button>' });
       return;
     }

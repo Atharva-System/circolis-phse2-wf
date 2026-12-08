@@ -13,6 +13,7 @@
   if (isB()) {
     (D.STEPS || []).forEach(function (s) { if (s.key === 'org') { s.label = 'Reporting setup'; s.does = 'Confirm which entities count this year, name the section preparers and approvers, set the calendar'; } });
     if (D.TITLES) D.TITLES.company = /[?&]view=org\b/.test(location.search) ? 'Organisation' : 'Reporting setup';
+    if (D.TITLES) { D.TITLES.admin = 'Users and roles'; D.TITLES.sources = /[?&]view=dictionary\b/.test(location.search) ? 'Data dictionary' : /[?&]view=history\b/.test(location.search) ? 'Historical data' : 'Data sources'; }
   }
 
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
@@ -195,7 +196,7 @@
     Ad: ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'report-preview', 'audit', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'evidence', 'workflow'],
     P: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'factors', 'regulations', 'carbon', 'workflow'],
     Ap: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'regulations', 'carbon', 'workflow'],
-    C: ['dashboard', 'collect', 'datapoint', 'extract', 'evidence', 'workflow'],
+    C: ['dashboard', 'collect', 'datapoint', 'extract', 'evidence', 'workflow', 'report-editor'],
     As: ['dashboard', 'calculations', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
     R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
   };
@@ -768,9 +769,6 @@
     if (has('Ad')) STEPS.push(['Ad', 'Reopen frozen', 'key', 'Any section', true]);
     if (has('R')) STEPS.push(['R', 'Review', 'eye', 'All sections, read-only', true]);
     if (has('As')) STEPS.push(['As', 'Assure', 'shield', 'Read-only, queries', true]);
-    var flow = '<ol class="sp-flow" style="--n:' + STEPS.length + '">' + STEPS.map(function (s, i) {
-      return '<li class="' + (s[4] ? 'on' : '') + '" style="--i:' + i + '"><span class="sp-dot">' + icon(s[2], 'sm') + '</span><span class="sp-st">' + s[1] + '</span><span class="sp-sc">' + (s[4] ? esc(s[3]) : 'Not their role') + '</span></li>';
-    }).join('') + '</ol>';
     var table = '<table class="sp-tbl"><thead><tr><th>Role</th><th>Covers</th><th>Does</th><th>Cannot</th></tr></thead><tbody>' + rs.map(function (r) {
       var d = D.ROLE_DEFS[r.r], sum = ROLE_SUM[r.r];
       return '<tr><td>' + roleChip(r.r, null) + '</td><td class="sp-cov">' + esc(r.on.map(whereName).join(', ')) + '</td><td>' + esc(sum.does) + '</td><td class="sp-not">' + esc(sum.not) + '</td></tr>';
@@ -781,37 +779,46 @@
     var from = ro ? '<span class="sp-none">Reads; does not receive work</span>' : has('Ap') ? ppl(ho.from) : has('P') ? '<span class="sp-none">Contributors they invite</span>' : has('C') ? '<span class="sp-none">The preparer who invites them</span>' : '<span class="sp-none">—</span>';
     var to = ro ? '<span class="sp-none">Queries go to the approver</span>' : has('P') ? ppl(ho.to) : has('Ap') ? '<span class="sp-none">Freezes the section</span>' : has('C') ? '<span class="sp-none">The preparer who invited them</span>' : '<span class="sp-none">—</span>';
     return '<div class="sp" data-pane="' + p.id + '">' +
-      '<div class="sp-head">' + avatar(p, 'lg') + '<div class="grow"><div class="sp-name">' + esc(p.name) + (p.id === me().id ? '<span class="state k-approved">Signed in</span>' : '') + '</div><div class="sp-meta"><b class="sp-acc">' + esc(D.ACCESS[accessOf(p)].name) + '</b><span>·</span>' + esc(p.title) + '<span>·</span>' + esc(p.email) + (p.expires ? '<span>·</span>Access until ' + esc(p.expires) : '') + '</div></div></div>' +
-      '<section><h4>Roles and responsibilities</h4>' + table + '</section>' +
-      '<section><h4>Part in the flow</h4>' + flow + '</section>' +
-      '<section class="sp-kv"><div><h4>Gets work from</h4><div class="sp-ppl">' + from + '</div></div><div><h4>Hands work to</h4><div class="sp-ppl">' + to + '</div></div><div><h4>Starts on</h4><div class="sp-land">' + esc(D.TITLES[land] || land) + '</div></div></section>' +
+      '<div class="sp-head">' + avatar(p, 'lg') + '<div class="grow"><div class="sp-name">' + esc(p.name) + (p.id === me().id ? '<span class="sp-current">Currently signed in</span>' : '') + '</div><div class="sp-meta">' + esc(p.title) + '</div></div></div>' +
+      '<div class="sp-destination">' + icon('arrow', 'sm') + '<div><span>Opens on</span><strong>' + esc(D.TITLES[land] || land) + '</strong></div><span class="sp-access">' + esc(D.ACCESS[accessOf(p)].name) + '</span></div>' +
+      '<section class="sp-summary"><h4>What this person does</h4><div class="sp-role-cards">' + rs.map(function (r) {
+        var d = D.ROLE_DEFS[r.r], summary = ROLE_SUM[r.r];
+        return '<article class="sp-role-card"><span class="sp-role-icon">' + icon(d.icon, 'sm') + '</span><div><h5>' + esc(d.name) + '</h5><span class="sp-role-scope">' + esc(r.on.map(whereName).join(', ')) + '</span><p>' + esc(summary.does) + '</p></div></article>';
+      }).join('') + '</div></section>' +
+      '<details class="sp-details"><summary>Permissions and workflow</summary><div class="sp-detail-body"><section><h4>Role permissions</h4>' + table + '</section><section><h4>Active in these steps</h4>' +
+      '<div class="sp-active-steps">' + STEPS.filter(function (s) { return s[4]; }).map(function (s) { return '<span>' + icon(s[2], 'sm') + s[1] + '</span>'; }).join('') + '</div></section>' +
+      (has('Ad') && rs.length === 1 ? '' : '<section class="sp-kv"><div><h4>Gets work from</h4><div class="sp-ppl">' + from + '</div></div><div><h4>Hands work to</h4><div class="sp-ppl">' + to + '</div></div></section>') +
+      '<p class="sp-contact">' + esc(p.email) + (p.expires ? ' · Access until ' + esc(p.expires) : '') + '</p></div></details>' +
       '</div>';
   }
   function openSwitcher(pre) {
     var cur = me().id, seen = {};
-    var list = SW_GROUPS.map(function (g) {
+    function personRow(p) {
+      return '<button type="button" class="sw-row" role="option" data-pick="' + p.id + '" aria-selected="' + (p.id === cur) + '" data-q="' + esc((p.name + ' ' + p.title + ' ' + rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(' ')).toLowerCase()) + '">' + avatar(p, 'sm') +
+        '<span class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small><span class="sw-roles2">' + rolesOf(p).map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></span></button>';
+    }
+    seen[cur] = 1;
+    var list = '<div class="sw-group"><div class="label">Currently signed in</div>' + personRow(me()) + '</div>' + SW_GROUPS.map(function (g) {
       var ps = D.PEOPLE.filter(function (p) { return !seen[p.id] && rolesOf(p).some(function (r) { return r.r === g[0]; }); });
       ps.forEach(function (p) { seen[p.id] = 1; });
       if (!ps.length) return '';
-      return '<div class="sw-group"><div class="label">' + g[1] + '<span>' + ps.length + '</span></div>' + ps.map(function (p) {
-        return '<button type="button" class="sw-row" role="option" data-pick="' + p.id + '" aria-selected="' + (p.id === cur) + '" data-q="' + esc((p.name + ' ' + p.title + ' ' + rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(' ')).toLowerCase()) + '">' + avatar(p, 'sm') +
-          '<span class="grow"><strong>' + esc(p.name) + (p.id === cur ? ' <em>you</em>' : '') + '</strong><small>' + esc(p.title) + (isB() && window.DSB && DSB.invited && !DSB.invited(p.id) ? ' · not invited yet' : '') + '</small><span class="sw-roles2">' + rolesOf(p).map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></span></button>';
-      }).join('') + '</div>';
+      return '<div class="sw-group"><div class="label">' + g[1] + '<span>' + ps.length + '</span></div>' + ps.map(personRow).join('') + '</div>';
     }).join('');
-    var el = openModal({ eyebrow: 'Prototype · sign in as', title: 'Who do you want to be?', sub: 'Pick a person to see what they do. Each person sees only what their roles allow.',
-      body: '<div class="swp"><div class="sw-left"><label class="sw-search">' + icon('search', 'sm') + '<input type="search" placeholder="Search people or roles" data-sw-search data-autofocus aria-label="Search people"></label><div class="sw-list" role="listbox" aria-label="People">' + list + '</div></div><div class="sw-right" aria-live="polite">' + personPane(me()) + '</div></div>',
-      foot: '<span class="muted sw-hint">Enter or double-click to sign in</span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-person="' + cur + '" id="sw-go">' + (cur ? 'Stay as ' + esc(me().name.split(' ')[0]) : 'Sign in') + icon('arrow', 'sm') + '</button>' });
+    var el = openModal({ eyebrow: 'Prototype', title: 'Choose a person', sub: 'Explore the workspace through their role.',
+      body: '<div class="swp"><div class="sw-left"><label class="sw-search">' + icon('search', 'sm') + '<input type="search" placeholder="Search name or role" data-sw-search data-autofocus aria-label="Search people"></label><div class="sw-result-count" role="status">' + D.PEOPLE.length + ' people</div><div class="sw-list" role="listbox" aria-label="People">' + list + '<p class="sw-empty" hidden>No people found. Try another name or role.</p></div></div><div class="sw-right" aria-live="polite">' + personPane(me()) + '</div></div>',
+      foot: '<span class="muted sw-hint">Select a person, then continue.</span><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-person="' + cur + '" id="sw-go">Continue as ' + esc(me().name.split(' ')[0]) + icon('arrow', 'sm') + '</button>' });
     el.classList.add('switcher');
     var pick = function (id, focus) {
       var p = PBYID[id]; if (!p) return;
       el.querySelectorAll('[data-pick]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-pick') === id)); });
       var right = el.querySelector('.sw-right'); right.innerHTML = personPane(p);
-      var go = el.querySelector('#sw-go'); go.setAttribute('data-person', id); go.innerHTML = (id === me().id ? 'Stay as ' : 'Sign in as ') + esc(p.name.split(' ')[0]) + icon('arrow', 'sm');
+      var go = el.querySelector('#sw-go'); go.disabled = false; go.setAttribute('data-person', id); go.innerHTML = 'Continue as ' + esc(p.name.split(' ')[0]) + icon('arrow', 'sm');
       if (focus) { var b = el.querySelector('[data-pick="' + id + '"]'); if (b) b.focus(); }
     };
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-pick]'); if (b) pick(b.getAttribute('data-pick')); });
     el.addEventListener('dblclick', function (e) { var b = e.target.closest('[data-pick]'); if (b) switchTo(b.getAttribute('data-pick')); });
     el.addEventListener('keydown', function (e) {
+      if (!e.target.closest('[data-pick], [data-sw-search]')) return;
       var rows = Array.prototype.filter.call(el.querySelectorAll('[data-pick]'), function (b) { return !b.hidden; });
       var i = rows.indexOf(el.querySelector('[data-pick][aria-selected="true"]'));
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) pick(n.getAttribute('data-pick'), true); }
@@ -821,8 +828,17 @@
     el.querySelector('[data-sw-search]').addEventListener('input', function (e) {
       var q = e.target.value.trim().toLowerCase();
       el.querySelectorAll('[data-pick]').forEach(function (b) { b.hidden = q && b.getAttribute('data-q').indexOf(q) < 0; });
-      el.querySelectorAll('.sw-group').forEach(function (g) { g.hidden = !g.querySelector('[data-pick]:not([hidden])'); });
+      el.querySelectorAll('.sw-group').forEach(function (g) {
+        var count = g.querySelectorAll('[data-pick]:not([hidden])').length, badge = g.querySelector('.label span');
+        g.hidden = !count; if (badge) badge.textContent = count;
+      });
+      var matches = el.querySelectorAll('[data-pick]:not([hidden])');
+      el.querySelector('.sw-result-count').textContent = matches.length + (matches.length === 1 ? ' person' : ' people');
+      el.querySelector('.sw-empty').hidden = !!matches.length;
+      el.querySelector('#sw-go').disabled = !matches.length;
+      if (matches.length && !el.querySelector('[data-pick][aria-selected="true"]:not([hidden])')) pick(matches[0].getAttribute('data-pick'));
     });
+    requestAnimationFrame(function () { var selected = el.querySelector('[data-pick][aria-selected="true"]'); if (selected) selected.scrollIntoView({ block: 'nearest' }); });
   }
   function switchTo(id, to, msg) {
     var p = PBYID[id]; if (!p) return;

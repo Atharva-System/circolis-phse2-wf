@@ -276,6 +276,8 @@
   body.ds-b[data-page="scope"] .ms { color: var(--b-text); }
   body.ds-b[data-page="scope"] button.ms:hover { border-color: var(--b-bd-2); background: var(--b-panel); }
   body.ds-b[data-page="scope"] .ms.own { color: var(--b-ink); }
+  body.ds-b[data-page="scope"] .drawer .field .ms { border-color: var(--b-bd-2); padding: 6px 10px; }
+  body.ds-b[data-page="scope"] .drawer .field .ms.inh .avatar, body.ds-b[data-page="scope"] .drawer .field .ms.inh .n { opacity: 1; }
   body.ds-b[data-page="scope"] .ms.empty { color: var(--b-amber); border-color: color-mix(in srgb, var(--b-amber) 55%, transparent); }
   body.ds-b[data-page="scope"] .ms.clash { color: var(--b-red); }
   /* Drawer choice toggles: the outlined segmented control (the drawer sits outside .main) */
@@ -336,6 +338,7 @@
     body.ds-b[data-page="scope"] .tx-def .slot + .slot { border-left: 0; border-top: 1px solid var(--b-line); }
   }
 </style>
+<link rel="stylesheet" href="assets/reporting-simple.css">
 </head>
 <body data-page="scope" class="ds-b">
 <div class="app">
@@ -407,6 +410,8 @@
 <script src="assets/dma-data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/reporting-simple.js"></script>
+<script src="assets/reporting-tasks.js"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
@@ -818,7 +823,7 @@
       flashStd[stdOf(code).code] = 1;
       changed((ex ? 'Exception: ' : 'Back to the topic: ') + now2 + ' as ' + role + ' of ' + code, ex ? 'Differs from the topic' : 'Follows ' + stdOf(code).code, now2, old2,
         'You now ' + (ctx.kind === 'P' ? 'prepare ' : 'approve ') + code + ' ' + drOf(code)[1] + '.', code + ' moved to ' + now2 + '.');
-      render(); renderTopic(code);
+      render(); renderTopic(code); refreshWho(code);
       UI.toast(code + ': ' + now2 + (ex ? ' (exception).' : ', as the topic.'));
     }
   }
@@ -886,8 +891,9 @@
     var r = c.relief, h = (hist()[code] || []), APPR = D.SECTIONS.map(function (x) { return x.approver; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     var body =
       '<div class="form-grid">' +
+        '<div class="field"><label>Preparer</label><div id="ds-prep">' + ms('P', code, EDIT && !frozen(code)) + '</div></div>' +
+        '<div class="field"><label>Final approver</label><div id="ds-appr">' + ms('Ap', code, EDIT && !frozen(code)) + '</div></div>' +
         '<div class="field"><label class="switch"><input type="checkbox" id="ds-scope"' + (c.scope ? ' checked' : '') + (s.always || !EDIT ? ' disabled' : '') + '> In scope</label>' + (s.always ? '<span class="muted" style="font-size:12px">ESRS 2 is mandatory.</span>' : '') + '</div>' +
-        '<div class="field"><label>Preparer and approver</label><span style="font-size:12.5px">' + esc(drPrep(code) || 'Not assigned') + ' · ' + esc(drAppr(code) || 'Not assigned') + '</span></div>' +
         '<div class="field"><label for="ds-source">Source</label>' + sel_('ds-source', [['', 'To confirm']].concat(SOURCES), c.source) + '</div>' +
         '<div class="field"><label for="ds-due">Due date</label>' + sel_('ds-due', [['', 'Not set'], dueFor(), NEW ? '31 Jan 2030' : '31 Jan 2029', NEW ? '31 Mar 2030' : '31 Mar 2029'], c.due) + '</div>' +
         '<div class="field"><label for="ds-freq">Collection frequency</label>' + sel_('ds-freq', ['Annual', 'Quarterly', 'Monthly'], c.freq) + '</div>' +
@@ -910,6 +916,12 @@
       '<div class="stack tight"><h3>Change history</h3>' + (h.length ? '<ul class="hist">' + h.slice().reverse().map(function (x) { return '<li>' + x.at + ' · ' + esc(x.what) + ' · by ' + x.who + (x.approver ? ', approved by ' + x.approver : '') + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="font-size:12.5px">No changes yet.</p>') + '</div>';
     UI.openDrawer({ eyebrow: '<span class="code">' + s.code + '</span> ' + s.name + ' · settings', title: code + ' ' + d[1], sub: 'Catalogue ' + (s.always ? 'ESRS 2' : 'Article 40a') + ' 2028.1 · ' + plural(d[2], 'datapoint'), wide: true, body: body,
       foot: '<button class="btn" type="button" data-back="' + s.code + '">' + icon('back', 'sm') + 'Back to ' + s.code + '</button>' + (EDIT ? '<button class="btn primary" type="button" id="ds-save">Save</button>' : '') });
+  }
+  /* Preparer and approver in the settings drawer are changed here too, with the same picker as the table */
+  function refreshWho(code) {
+    var p = document.getElementById('ds-prep'), a = document.getElementById('ds-appr');
+    if (!p || !a || curDr !== code) return;
+    p.innerHTML = ms('P', code, EDIT && !frozen(code)); a.innerHTML = ms('Ap', code, EDIT && !frozen(code));
   }
   function readDrawer() {
     var g = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };

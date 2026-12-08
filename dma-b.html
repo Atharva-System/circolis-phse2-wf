@@ -368,6 +368,7 @@
   @media (max-width: 640px) { body.ds-b[data-page="dma"] .wi-row { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
+<link rel="stylesheet" href="assets/reporting-simple.css">
 </head>
 <body data-page="dma" class="ds-b">
 <div class="app">
@@ -401,6 +402,8 @@
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/reporting-simple.js"></script>
+<script src="assets/reporting-tasks.js"></script>
 <script src="assets/dma-data.js"></script>
 <script src="assets/xlsx-read.js"></script>
 <script src="assets/xlsx-write.js"></script>
@@ -1435,8 +1438,8 @@
         '<div class="kv"><span>Value chain stage</span><span>' + i.vc + '</span></div>' +
         (i.ss ? '<div class="kv"><span>Sub-subtopic</span><span>' + esc(i.ss) + '</span></div>' : '') +
         '<div class="kv"><span>Stable ID</span><span class="mono">' + i.id + '</span></div></div></div>' +
-      '<h3 class="dr-h3">Company score</h3><div class="tbl-wrap"><table class="tbl"><tbody>' + crit.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="sc">' + r[1] + '</td></tr>'; }).join('') +
-        '<tr class="total"><td>' + dn + ' – company</td><td class="sc">' + s.company.toFixed(1) + '</td></tr></tbody></table></div><div class="formula" style="margin-top:8px">' + DMA.formula(i, o) + ' = ' + s.company.toFixed(1) + '</div>' +
+      '<section class="iro-score" aria-labelledby="iro-company-score"><h3 class="dr-h3" id="iro-company-score">Company score</h3><div class="tbl-wrap"><table class="tbl"><tbody>' + crit.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="sc">' + r[1] + '</td></tr>'; }).join('') +
+        '<tr class="total"><td>' + dn + ' – company</td><td class="sc">' + s.company.toFixed(1) + '</td></tr></tbody></table></div><div class="iro-formula">' + DMA.formula(i, o) + ' = ' + s.company.toFixed(1) + '</div></section>' +
       '<h3 class="dr-h3">Result</h3><div class="trace"><div class="box">' +
         (s.stake != null ? '<div class="kv"><span>' + dn + ' – stakeholders</span><span>' + s.stake.toFixed(1) + '</span></div><div class="kv"><span>' + dn + ' – combined</span><span>' + s.company.toFixed(1) + ' × ' + settings.calib + '% + ' + s.stake.toFixed(1) + ' × ' + (100 - settings.calib) + '% = ' + s.final.toFixed(1) + '</span></div>' : '') +
         '<div class="kv"><span>Threshold</span><span>' + thr + '</span></div>' +

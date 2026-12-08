@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Carbon accounting (B) · Circolis</title>
-<!-- Design B only (4 Dec 2026, for the Howden demo). Footprint from the same approved data as E1-6, plus carbon credits and removals (E1-7). Figures match data.js TRACE (S1 412, S2 market 418, S3 cat 1–7 21,552, cat 15 148,300). -->
+<!-- Design B only (4 Dec 2026, for the Howden demo). Footprint from the same approved data as E1-6, plus carbon credits and removals (E1-7). A visualisation of Environmental (E1) data: emissions are calculated in Net Zero Cloud and imported; factors are not managed here. Figures match data.js TRACE (S1 412, S2 market 418, S3 cat 1–7 21,552, cat 15 148,300). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
@@ -17,6 +17,14 @@
 body.ds-b[data-page="carbon"] { --s1: #16856a; --s2: #4f7fd8; --s3: #c0841a; --s15: #9aa3ad; }
 html.b-dark body.ds-b[data-page="carbon"] { --s1: #2fa284; --s2: #6b93e4; --s3: #d4952c; --s15: #6b737c; }
 body.ds-b[data-page="carbon"] main.page > .page-head + * { margin-top: 24px; }
+/* Source label: quiet, one line. The footprint is a picture of Environmental (E1) data; factors are not managed here. */
+body.ds-b[data-page="carbon"] .cb-src { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 14px 0 0; font-size: 12.5px; color: var(--b-faint); }
+body.ds-b[data-page="carbon"] .cb-src .ic { width: 13px; height: 13px; color: var(--b-faint); }
+body.ds-b[data-page="carbon"] .cb-src a { color: var(--b-sub); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+body.ds-b[data-page="carbon"] .cb-src a:hover { color: var(--b-ink); }
+body.ds-b[data-page="carbon"] .cb-src a + a::before { content: "·"; margin-right: 10px; color: var(--b-faint); display: inline-block; text-decoration: none; }
+body.ds-b[data-page="carbon"] main.page > .cb-src + * { margin-top: 18px; }
+
 body.ds-b[data-page="carbon"] main.page > [role="tabpanel"] { margin-top: 24px; }
 body.ds-b[data-page="carbon"] main.page > .tabs { margin-top: 28px; }
 body.ds-b[data-page="carbon"] .stack { display: grid; gap: 20px; }
@@ -120,11 +128,12 @@ body.ds-b[data-page="carbon"] .tbl td .sub { color: var(--b-faint); font-size: 1
         <div class="titles">
           <div class="eyebrow">Carbon accounting · <span id="cb-fy">FY2028</span></div>
           <h1>Carbon footprint</h1>
-          <p class="sub">The group’s emissions from the same approved data as the statement, with credits kept apart.</p>
           <div data-reqs="FR-019,FR-065,FR-067,FR-068"></div>
         </div>
-        <div class="row"><a class="btn ghost" href="factors-b.html" data-icon="db">Emission factors</a><button class="btn" type="button" id="cb-report" data-icon="download">Calculation report</button></div>
+        <div class="row"><button class="btn" type="button" id="cb-report" data-icon="download">Download report</button></div>
       </div>
+
+      <p class="cb-src" id="cb-src"><span data-icon="plug" data-icon-cls="sm"></span><span id="cb-src-t">Calculated in Net Zero Cloud</span><a id="cb-used" href="collect-b.html?pillar=E&amp;view=factors">Factors used</a></p>
 
       <section class="cb-kpis" aria-label="Summary">
         <div><span class="l">Gross emissions, Scopes 1–3</span><span class="v" data-n="22382">22,382<small>tCO₂e</small></span><span class="d">Excludes investments (category 15), shown apart</span></div>
@@ -159,7 +168,7 @@ body.ds-b[data-page="carbon"] .tbl td .sub { color: var(--b-faint); font-size: 1
       <!-- By entity -->
       <section id="t-ent" role="tabpanel" aria-labelledby="tb-ent" class="stack" hidden>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Scope 1 and 2 by entity</h2><p>Mapped to entity and site in the reporting hierarchy, from Net Zero Cloud and Circolis uploads.</p></div>
+          <div class="card-h"><div class="t"><h2>Scope 1 and 2 by entity</h2><p>Calculated in Net Zero Cloud and imported, mapped to entity and site in the reporting hierarchy.</p></div>
             <div class="leg"><span><i class="sw s1"></i>Scope 1</span><span><i class="sw s2"></i>Scope 2, market-based</span></div></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Entity</th><th class="n">Sites</th><th class="n">Scope 1</th><th class="n">Scope 2 market</th><th class="n">Scope 2 location</th><th style="width:26%">Share of Scope 1 and 2</th><th>Data</th></tr></thead><tbody id="cb-ent"></tbody></table></div>
         </div>
@@ -213,6 +222,7 @@ body.ds-b[data-page="carbon"] .tbl td .sub { color: var(--b-faint); font-size: 1
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/emission-factors-b.js"></script>
 <script>
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -241,10 +251,10 @@ body.ds-b[data-page="carbon"] .tbl td .sub { color: var(--b-faint); font-size: 1
   ];
   var ENT = [
     { id: 'ukb', sites: 9, s1: 168, s2: 214, s2l: 612, st: 'Approved' },
-    { id: 'ukw', sites: 2, s1: 52, s2: 38, s2l: 120, st: 'Approved' },
+    { id: 'ukw', sites: 2, s1: 52, s2: 61, s2l: 120, st: 'Approved' },
     { id: 'ie', sites: 3, s1: 96, s2: 88, s2l: 236, st: 'Approved' },
-    { id: 'es', sites: 2, s1: 44, s2: 41, s2l: 142, st: 'In review' },
-    { id: 'nl', sites: 2, s1: 52, s2: 37, s2l: 126, st: 'Approved' }
+    { id: 'es', sites: 2, s1: 44, s2: 31, s2l: 142, st: 'In review' },
+    { id: 'nl', sites: 2, s1: 52, s2: 24, s2l: 126, st: 'Approved' }
   ];
   var YOY = [
     { k: 's1', t: 'Scope 1', sub: 'Gas, fleet and refrigerants', v: [488, 455, 412] },
@@ -361,10 +371,16 @@ body.ds-b[data-page="carbon"] .tbl td .sub { color: var(--b-faint); font-size: 1
     }
     var f = e.target.closest('[data-crf]');
     if (f) { FILT = f.getAttribute('data-crf'); document.querySelectorAll('[data-crf]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); }); credits(); return; }
-    if (e.target.closest('#cb-report')) UI.toast('Calculation report downloaded: every figure from source input to tCO₂e, with factors and versions (FR-067).');
+    if (e.target.closest('#cb-report')) UI.toast('Report downloaded: each result as imported from Net Zero Cloud, with the emission factor and version it used (FR-067).');
   });
   $('#cb-c15').addEventListener('change', comp);
   if (UI.fyLabel) $('#cb-fy').textContent = UI.fyLabel();
+  /* Source label and the way to the factors used (role-gated like every other link). Nothing here changes a factor. */
+  (function () {
+    var I = window.EFDATA.current() || window.EFDATA.IMPORT, imported = !!window.EFDATA.current() || Store.get('dataIn', false);
+    $('#cb-src-t').textContent = 'Calculated in ' + I.source + (imported ? ' · imported ' + I.on : '');
+    var a = $('#cb-used'); if (!UI.pageOk('collect')) a.hidden = true;
+  })();
   comp(); yoy(); hot(); entities(); scope3(); path(); credits();
 })();
 </script>

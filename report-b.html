@@ -244,9 +244,6 @@
     body.ds-b[data-page="report"] .tp-pages { padding: 14px; }
     body.ds-b[data-page="report"] .tp-deck { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
   }
-/* Previous reports card (Flavia, 4 Dec 2026), moved from Reporting setup */
-body.ds-b[data-page="report"] #previous { margin-top: 24px; scroll-margin-top: 24px; }
-body.ds-b[data-page="report"] #previous .card-h .row { flex-wrap: wrap; }
 </style>
 <style id="b-fonts-report">
 /* Design B fonts (3 Dec 2026): suggested pairs, then a Headings and a Body text picker; every option in its own typeface.
@@ -281,6 +278,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] { background: rgba
 body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weight: 600; }
 @media (max-width: 760px) { body.ds-b[data-page="report"] .fp { grid-template-columns: minmax(0, 1fr); } body.ds-b[data-page="report"] .fp-menu { left: 0; } }
 </style>
+<link rel="stylesheet" href="assets/reporting-simple.css">
 </head>
 <body data-page="report" class="ds-b">
 <div class="app">
@@ -303,13 +301,6 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
       <ol class="stepper" id="rsteps" aria-label="Report steps"></ol>
       <div id="pane"></div>
 
-      <!-- Previous reports (Flavia, 4 Dec 2026): moved here from Reporting setup (company.html, was #pastyears).
-           Reports from earlier years, read-only for comparatives, and the historical data template. -->
-      <section id="previous" class="card pad-0 prev-reports" aria-labelledby="prev-h" data-gate-keep>   <!-- data-gate-keep: earlier years stay visible when this year's step is locked (app.js) -->
-        <div class="card-h"><div class="t"><h2 id="prev-h">Previous reports</h2><p>Reports from earlier years, kept read-only for comparatives.</p></div><div class="row" data-can="report.files"><button class="btn sm" type="button" id="past-data" data-icon="upload">Upload historical data</button><button class="btn sm" type="button" id="past-up" data-icon="upload">Upload a past report</button></div></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>Report</th><th>Published</th><th>Added</th></tr></thead><tbody id="past-body"></tbody></table></div>
-      </section>
-
       <nav id="page-foot" aria-label="Previous and next step"></nav>
     </main>
   </div>
@@ -317,37 +308,20 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/reporting-simple.js"></script>
+<script src="assets/reporting-tasks.js"></script>
 <script src="assets/report-flow.js"></script>
 <script src="assets/report-fonts-b.js"></script>
 <script>
-/* Previous reports (Flavia, 4 Dec 2026): moved from company-b.html (#pastyears) with its logic. Its own script, so it
-   works whichever report step is open. Store: pastReports, pastData (same keys as before). */
+/* 8 Dec 2026: Previous reports moved to Settings > Historical data (sources-b.html?view=history). Old links land there. */
+if (location.hash === '#previous' || location.hash === '#pastyears') location.replace('sources-b.html?view=history#previous');
+/* The Report step ends the flow here: no "Next: Audit trail" (the audit trail stays in the menu). The Back link stays.
+   The foot is built by app.js, so the next button is removed from here and kept off if the foot is rebuilt. */
 (function () {
-  var UI = window.UI; if (!UI || !document.getElementById('past-body')) return;
-  var Store = UI.Store, esc = UI.esc, D = UI.D;
-  function renderPast() {
-    var rows = [['FY2027', 'Kestrel_Sustainability_Report_2027.pdf', '28 Jun 2028', 'Uploaded by Sarah Collins']].concat(Store.get('pastReports', []), Store.get('pastData', []));
-    document.getElementById('past-body').innerHTML = rows.map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td><a href="evidence.html">' + esc(r[1]) + '</a></td><td class="num">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; }).join('');
-  }
-  document.getElementById('past-up').addEventListener('click', function () {
-    var list = Store.get('pastReports', []);
-    if (list.length) { UI.toast('FY2026 report already uploaded.'); return; }
-    list.push(['FY2026', 'Kestrel_Sustainability_Report_2026.pdf', '30 Jun 2027', 'Uploaded by ' + D.USER.name + ', ' + D.TENANT.today]);
-    Store.set('pastReports', list); renderPast();
-    UI.log('Report', 'Uploaded a past report', 'FY2026, read-only');
-    UI.toast('FY2026 report uploaded, read-only.');
-  });
-  document.getElementById('past-data').addEventListener('click', function () {
-    var list = Store.get('pastData', []);
-    if (list.length) { UI.toast('Historical data for FY2026 and earlier already uploaded.'); return; }
-    list.push(['FY2025–FY2026', 'Circolis_Historical_Data_FY2026.xlsx', '—', 'Uploaded by ' + D.USER.name + ', ' + D.TENANT.today]);
-    Store.set('pastData', list); renderPast();
-    UI.log('Report', 'Uploaded historical data', 'Template for FY2026 and earlier: summary figures for year-on-year comparison');
-    UI.toast('Historical data uploaded for FY2026 and earlier. Year-on-year comparison is available.');
-  });
-  renderPast();
-  /* Deep link report.html#previous (old company.html#pastyears links land here) */
-  if (location.hash === '#previous') window.addEventListener('load', function () { setTimeout(function () { var el = document.getElementById('previous'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); });
+  var f = document.getElementById('page-foot'); if (!f) return;
+  function trim() { var n = f.querySelector('.next'); if (n) n.remove(); }
+  trim();
+  if (window.MutationObserver) new MutationObserver(trim).observe(f, { childList: true });
 })();
 </script>
 <script>
@@ -509,7 +483,7 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
       [dma, 'Double materiality', dma ? 'Approved' : 'Not approved yet', 'dma.html'],
       [sent, 'Disclosures confirmed', sent ? RF.inScope().length + ' standards in scope' : 'Not confirmed yet', 'scope.html'],
       [!ds.missing, 'Data collected', ds.collected + ' of ' + ds.required + ' datapoints', 'review.html'],
-      [!ds.checksOpen, 'Values checked', ds.checksOpen ? ds.checksOpen + ' to check' : 'All checked', 'review.html'],
+      [!ds.checksOpen, 'Unusual values reviewed', ds.checksOpen ? ds.checksOpen + ' still to review by the preparer' : 'All reviewed by the preparer', 'review.html'],
       [ap >= 18, 'Figures approved', ap >= 18 ? 'All approved' : (18 - ap) + ' waiting', 'approvals.html']
     ];
   }
@@ -571,6 +545,8 @@ body.ds-b[data-page="report"] .fp-menu [aria-selected="true"] .fp-n { font-weigh
     if (RF.mayDecide(k)) b.push('<button class="btn sm" type="button" data-act="approve" data-key="' + k + '">' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-act="sendback" data-key="' + k + '">Return</button>');
     if (RF.mayReopenChapter(k)) b.push('<button class="btn sm ghost" type="button" data-act="reopen" data-key="' + k + '">Reopen</button>' + RF.PROP);
     if (RF.mayQuery()) b.push('<button class="btn sm ghost" type="button" data-act="query" data-key="' + k + '">' + icon('chat', 'sm') + 'Query</button>');
+    /* Trace to evidence (Parul, 7 Dec): from the chapter back to its disclosure requirements, datapoints and evidence, read-only. Contract: audit-b.html?from=report&ch=<chapter key> */
+    if (UI.pageOk('audit') && RF.generated()) b.push('<a class="btn sm ghost" href="audit-b.html?from=report&ch=' + encodeURIComponent(k) + '" title="Trace this chapter to its evidence (read-only)">' + icon('branch', 'sm') + 'Trace</a>');
     if (!inDrawer) b.push('<button class="btn sm ghost" type="button" data-open-ch="' + k + '" aria-label="History of ' + esc(c.name) + '" title="History">' + icon('history', 'sm') + '</button>');
     return b.join('');
   }

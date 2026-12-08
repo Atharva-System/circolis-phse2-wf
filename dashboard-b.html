@@ -514,6 +514,8 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   function actions() {
     var A = [];
     var QS = UI.queries();
+    /* 7 Dec 2026 (T16): a report chapter the preparer asked this person to help with */
+    (Store.get('reportInvites', []) || []).filter(function (v) { return v.to === UI.me().id && !v.reply; }).forEach(function (v) { A.push({ ic: 'file', t: v.task + ' · chapter ' + v.chap, s: 'Asked by the report preparer · due ' + v.due, href: 'report-editor.html#' + v.chap, btn: 'Open', tone: 'amber' }); });
     if (ASSUR) {
       var fz = SECS.filter(function (s) { return s.st.k === 'frozen'; });
       if (fz.length) A.push({ n: fz.length, t: 'frozen section' + (fz.length > 1 ? 's' : '') + ' to read', s: fz.map(function (s) { return s.short; }).join(', ') + ' · read-only', href: fz[0].key === 'DMA' ? 'dma.html' : fz[0].key === 'Report' ? 'report-preview.html' : 'collect.html', cp: fz[0].key, btn: 'Read', tone: 'sage' });

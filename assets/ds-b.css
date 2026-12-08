@@ -1290,3 +1290,28 @@ body.ds-b .rchain .rc-more { margin-left: auto; color: var(--b-faint); display: 
 body.ds-b .rchain .rc-more:hover { color: var(--b-ink); }
 body.ds-b .dpx-work > .rchain { border-width: 0 0 1px; border-radius: 0; background: transparent; }
 body.ds-b .dpx-dummy { margin-bottom: 10px; font-size: 12.5px; }
+
+/* One reporting menu on every page, including the dashboard flyout. */
+body.ds-b { --bx-panel-width: 230px; }
+body.ds-b .bx-panel > .bx-reporting { border-radius: 12px; padding: 16px 10px; }
+body.ds-b .bx-reporting .bx-h { padding: 4px 8px 18px; margin-bottom: 14px; }
+body.ds-b .bx-reporting .bx-h strong { font-size: 14px; }
+body.ds-b .bx-reporting .bx-h small { font: 400 12px/1.5 var(--font); margin-top: 3px; }
+body.ds-b .bx-reporting .bx-steps { gap: 8px; }
+body.ds-b .bx-reporting .bx-s > a { height: 64px; padding: 12px 10px; gap: 12px; border: 1px solid transparent; border-radius: 8px; }
+body.ds-b .bx-reporting .bx-s.on > a { opacity: 1; background: var(--b-green-soft); border-color: color-mix(in srgb, var(--b-green) 24%, transparent); }
+body.ds-b .bx-reporting .bx-s.on .bx-l b { color: var(--b-green); }
+body.ds-b .bx-reporting .bx-l { gap: 4px; }
+body.ds-b .bx-reporting .bx-l b { font-size: 13px; white-space: normal; line-height: 1.4; overflow: visible; }
+body.ds-b .bx-reporting .bx-l small { font-size: 11px; color: var(--b-sub); }
+body.ds-b:not(#_) .bx-reporting .bx-s .bx-c { background: var(--b-hover) !important; color: var(--b-sub) !important; border: 0 !important; box-shadow: none !important; font-family: var(--font); width: 26px; height: 26px; }
+body.ds-b:not(#_) .bx-reporting .bx-s.on .bx-c { background: var(--b-green) !important; color: #fff !important; }
+body.ds-b .bx-reporting .bx-steps > .bx-ind, body.ds-b .bx-reporting .bx-steps > .bx-hov { display: none; }
+body.ds-b .bx-reporting .bx-related { border-top: 1px solid var(--b-line); margin: 18px 8px 0; padding-top: 14px; }
+body.ds-b .bx-related-label { font-size: 11px; color: var(--b-faint); }
+body.ds-b .bx-reporting .bx-sub { margin: 8px 0 0; padding: 0; border: 0; }
+body.ds-b .bx-reporting .bx-s > a:focus-visible { outline: 2px solid var(--b-green); outline-offset: 3px; }
+@media (min-width: 961px) {
+  body.ds-b:not(.bx-slim) .app { grid-template-columns: calc(86px + var(--bx-panel-width)) minmax(0, 1fr); }
+  body.ds-b.bx-slim .bx-panel { left: 86px; width: var(--bx-panel-width); }
+}

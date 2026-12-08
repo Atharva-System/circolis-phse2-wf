@@ -5,157 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Data sources (B) · Circolis</title>
-<!-- Design B fork of sources.html (same logic and data). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
+<!-- Design B page with three views, chosen by ?view= : (default) Data sources, "dictionary" = Data dictionary, "history" = Historical data.
+     The Settings menu switches between them (no tab bar on the page). Styles: assets/ds-b.css (scoped to body.ds-b); shell and motion: assets/ds-b.js. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/styles.css">
-<style>
-  .nzc-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-  .nzc-steps li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px; color: var(--muted); background: var(--surface); cursor: pointer; }
-  .nzc-steps li strong { font-size: 12.5px; color: var(--ink-strong); }
-  .nzc-steps li.on { border: 2px solid var(--brand); }
-  .nzc-steps li.done strong::before { content: "✓ "; color: var(--ok); }
-  .src-list { display: grid; gap: 8px; font-size: 12.5px; }
-  .src-list div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; }
-  .src-list div span:first-child { color: var(--muted); }
-  dl.kv { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 12px; font-size: 13px; margin: 0; }
-  dl.kv dt { color: var(--muted); }
-  dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-  .foot-note { padding: 10px 18px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); }
-  .pipe .stg.bad { background: var(--bad-soft); color: var(--bad); }
-  .lookup { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 18px; padding: 0 18px 18px; align-items: start; }
-  .lookup .res { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 12px; }
-  .conv { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line); font-size: 13px; }
-  .conv .input { width: 120px; }
-  .conv .select { width: auto; }
-  .erd rect { fill: var(--surface); stroke: var(--line-strong); }
-  .erd rect.hub { stroke: var(--brand); stroke-width: 1.5; }
-  .erd line { stroke: var(--line-strong); stroke-width: 1.2; }
-  .erd .nm { fill: var(--ink-strong); font-size: 12px; font-weight: 600; }
-  .erd .ky { fill: var(--muted); font-size: 9.5px; }
-  .erd .card-l { fill: var(--muted); font-size: 9.5px; }
-  @media (max-width: 900px) {
-    .nzc-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .src-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-    .lookup { grid-template-columns: minmax(0, 1fr); }
-    dl.kv { grid-template-columns: 100px minmax(0, 1fr); }
-  }
-</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style id="b-page-fix">
-/* Design B fixes for this page (2 Dec 2026). Every selector is scoped to this page; tokens only. */
-/* Rhythm: the page grid has no gap in design B, so space the blocks here */
+/* Design B styles for this page. Every selector is scoped to this page; tokens only, so dark mode follows. */
 body.ds-b[data-page="sources"] main.page > .page-head + * { margin-top: 28px; }
-body.ds-b[data-page="sources"] main.page > .tabs + [role="tabpanel"], body.ds-b[data-page="sources"] main.page > [role="tabpanel"] { margin-top: 24px; }
-body.ds-b[data-page="sources"] main.page > .tabs { margin-top: 28px; }
-body.ds-b[data-page="sources"] main.page > [role="tabpanel"].stack, body.ds-b[data-page="sources"] main.page > .stack { gap: 20px; }
-/* Banners: a white panel with a coloured edge, no washes */
-body.ds-b[data-page="sources"] .banner { background: var(--b-panel) !important; border: 1px solid var(--b-bd); border-left: 3px solid var(--b-bd-2); border-radius: 12px; padding: 14px 18px; gap: 12px 14px; flex-wrap: wrap; color: var(--b-text); }
-body.ds-b[data-page="sources"] .banner > .grow { flex: 1 1 280px; min-width: 0; }
-body.ds-b[data-page="sources"] .banner .grow strong { color: var(--b-ink); font-weight: 600; }
-body.ds-b[data-page="sources"] .banner .grow p { color: var(--b-sub); }
-body.ds-b[data-page="sources"] .banner > .ic { color: var(--b-ink); flex: none; }
-body.ds-b[data-page="sources"] .banner.info { border-left-color: var(--b-ink); }
-body.ds-b[data-page="sources"] .banner.warn { border-left-color: var(--b-amber); }
-body.ds-b[data-page="sources"] .banner.warn > .ic { color: var(--b-amber); }
-body.ds-b[data-page="sources"] .banner.ok { border-left-color: var(--b-green); }
-body.ds-b[data-page="sources"] .banner.ok > .ic { color: var(--b-green); }
-body.ds-b[data-page="sources"] .banner.bad { border-left-color: var(--b-red); }
-body.ds-b[data-page="sources"] .banner.bad > .ic { color: var(--b-red); }
-/* Status pills: only ok, warn and error are tinted; info is neutral */
-body.ds-b[data-page="sources"] .badge.info, body.ds-b[data-page="sources"] .badge:not(.ok):not(.warn):not(.bad) { background: var(--b-track); color: var(--b-sub); border-color: transparent; }
-body.ds-b[data-page="sources"] .badge.bad { background: var(--b-red-soft); color: var(--b-red); }
-/* Tables: numbers right-aligned in tabular figures, codes and sub-lines quiet */
-body.ds-b[data-page="sources"] .tbl td.n, body.ds-b[data-page="sources"] .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-body.ds-b[data-page="sources"] .tbl td .sub { color: var(--b-faint); font-size: 12px; margin-top: 2px; }
-body.ds-b[data-page="sources"] .tbl tr.total td { font-weight: 600; color: var(--b-ink); border-top: 1px solid var(--b-bd-2); border-bottom: 0; background: var(--b-head); }
-body.ds-b[data-page="sources"] .tbl tr.total td .sub { font-weight: 400; }
-/* AI marks are a violet outline, never a fill */
-body.ds-b[data-page="sources"] .ic-box.ai { background: transparent; border: 1px solid var(--b-violet-line); color: var(--b-violet); }
-body.ds-b[data-page="sources"] .ai-panel .ai-h, body.ds-b[data-page="sources"] .ai-panel .ai-h .ic { color: var(--b-violet); }
-body.ds-b[data-page="sources"] .ai-tag { color: var(--b-violet); border-color: var(--b-violet-line); }
-/* Switch: on is a neutral ink state, not green */
-body.ds-b[data-page="sources"] .switch input { background: var(--b-track); }
-body.ds-b[data-page="sources"] .switch input:checked { background: var(--b-ink); }
-body.ds-b[data-page="sources"] .switch input::after { background: var(--b-panel); }
-/* Drawers and modals: steps and summaries without boxes or green labels */
-body.ds-b[data-page="sources"] .trace .tn { background: transparent; box-shadow: inset 0 0 0 1.5px var(--b-bd-2); color: var(--b-sub); font: 500 11.5px/1 var(--b-mono); }
-body.ds-b[data-page="sources"] .trace > li::before { background: var(--b-line); width: 1px; left: 13.5px; }
-body.ds-b[data-page="sources"] .trace .tb .label { color: var(--b-faint); font-size: 11.5px; letter-spacing: .02em; }
-body.ds-b[data-page="sources"] .trace .box { background: transparent; border: 1px solid var(--b-bd); border-radius: 10px; padding: 12px 14px; gap: 6px; }
-body.ds-b[data-page="sources"] .trace .kv span:first-child { color: var(--b-sub); }
-body.ds-b[data-page="sources"] .trace .kv span:last-child { color: var(--b-ink); font-weight: 500; }
-body.ds-b[data-page="sources"] .drawer-b > .box { background: transparent; border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
-body.ds-b[data-page="sources"] .drawer-b > .box .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
-body.ds-b[data-page="sources"] .drawer-b > .box .kv span:first-child { color: var(--b-sub); }
-body.ds-b[data-page="sources"] .drawer-b > .box .kv span:last-child { color: var(--b-ink); font-weight: 500; text-align: right; }
-body.ds-b[data-page="sources"] .drawer-b h3 { font-size: 14px; font-weight: 600; color: var(--b-ink); margin: 0; }
-body.ds-b[data-page="sources"] .drawer-b .tbl-wrap { border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
-body.ds-b[data-page="sources"] .drawer-b .tbl th { border-top: 0; }
-body.ds-b[data-page="sources"] .drawer-b .tbl td:first-child, body.ds-b[data-page="sources"] .drawer-b .tbl th:first-child { padding-left: 16px; }
-body.ds-b[data-page="sources"] .drawer-b .tbl td:last-child, body.ds-b[data-page="sources"] .drawer-b .tbl th:last-child { padding-right: 16px; }
-body.ds-b[data-page="sources"] .drawer-b .list-item:first-child { padding-top: 0; }
+/* One view at a time, chosen by ?view= (body[data-v] is set before the first paint) */
+body.ds-b[data-page="sources"]:not([data-v="sources"]) [data-vw="sources"],
+body.ds-b[data-page="sources"]:not([data-v="dictionary"]) [data-vw="dictionary"],
+body.ds-b[data-page="sources"]:not([data-v="history"]) [data-vw="history"] { display: none !important; }
+body.ds-b[data-page="sources"] .vw { display: grid; gap: 20px; }
 
-/* Pipeline steps: a quiet trail with a status dot per step (done, failed, not run), no pills */
-body.ds-b[data-page="sources"] .pipe { gap: 4px 12px; }
-body.ds-b[data-page="sources"] .pipe .stg, body.ds-b[data-page="sources"] .pipe .stg.wait, body.ds-b[data-page="sources"] .pipe .stg.bad { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 12.5px; font-weight: 500; color: var(--b-text); white-space: nowrap; }
-body.ds-b[data-page="sources"] .pipe .stg::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--b-green); flex: none; }
-body.ds-b[data-page="sources"] .pipe .stg.wait { color: var(--b-faint); font-weight: 400; }
-body.ds-b[data-page="sources"] .pipe .stg.wait::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--b-bd-2); }
-body.ds-b[data-page="sources"] .pipe .stg.bad { color: var(--b-red); }
-body.ds-b[data-page="sources"] .pipe .stg.bad::before { background: var(--b-red); }
-body.ds-b[data-page="sources"] #run-body td:first-child { white-space: nowrap; font-family: var(--b-mono); font-size: 12.5px; color: var(--b-ink); }
-body.ds-b[data-page="sources"] #run-body td:nth-child(2) small { color: var(--b-faint); font-size: 12px; }
-body.ds-b[data-page="sources"] #run-body td:nth-child(3) { min-width: 230px; }
-body.ds-b[data-page="sources"] #run-body td:last-child, body.ds-b[data-page="sources"] #rec-body td:last-child, body.ds-b[data-page="sources"] #mig-body td:nth-child(6) { white-space: nowrap; }
-body.ds-b[data-page="sources"] .foot-note { background: var(--b-head); border-top: 1px solid var(--b-line); color: var(--b-sub); padding: 12px 22px; }
-/* Data dictionary: result beside the picker, divided by a hairline, not a box inside the panel */
-body.ds-b[data-page="sources"] .lookup { padding: 0 22px 22px; gap: 24px; }
-body.ds-b[data-page="sources"] .lookup .res { border: 0; border-left: 1px solid var(--b-line); border-radius: 0; padding: 2px 0 2px 24px; gap: 14px; }
-body.ds-b[data-page="sources"] .lookup .res > .label { font-size: 12px; font-weight: 600; color: var(--b-sub); text-transform: none; letter-spacing: 0; padding-top: 14px; border-top: 1px solid var(--b-line); }
-body.ds-b[data-page="sources"] dl.kv { font-size: 13px; gap: 8px 16px; }
+/* Tables: quiet sub-lines, mono codes, right-aligned actions */
+body.ds-b[data-page="sources"] .tbl td .sub { display: block; color: var(--b-faint); font-size: 12px; margin-top: 2px; }
+body.ds-b[data-page="sources"] .tbl td.n, body.ds-b[data-page="sources"] .tbl th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.ds-b[data-page="sources"] .tbl td.nw, body.ds-b[data-page="sources"] .tbl th.nw { white-space: nowrap; }
+body.ds-b[data-page="sources"] .tbl td .code, body.ds-b[data-page="sources"] .tbl td.mono { font-family: var(--b-mono); font-size: 12px; color: var(--b-text); }
+body.ds-b[data-page="sources"] .tbl td .none { color: var(--b-faint); }
+body.ds-b[data-page="sources"] .tbl td .acts { display: flex; gap: 6px; justify-content: flex-end; }
+body.ds-b[data-page="sources"] .tbl tr.empty td { color: var(--b-sub); padding: 22px; }
+body.ds-b[data-page="sources"] .card-h + .line { margin-top: -8px; }
+body.ds-b[data-page="sources"] .line { padding: 0 22px 16px; margin: 0; font-size: 13px; color: var(--b-sub); }
+body.ds-b[data-page="sources"] .foot-note { padding: 12px 22px; font-size: 13px; color: var(--b-sub); background: var(--b-head); border-top: 1px solid var(--b-line); }
+body.ds-b[data-page="sources"] .foot-note a { color: var(--b-ink); text-decoration: underline; text-underline-offset: 2px; }
+body.ds-b[data-page="sources"] .card-h .row { gap: 8px; }
+body.ds-b[data-page="sources"] #previous { scroll-margin-top: 24px; }
+body.ds-b[data-page="sources"] .tbl td .fl { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--b-ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--b-bd-2); }
+body.ds-b[data-page="sources"] .tbl td .fl:hover { text-decoration-color: var(--b-ink); }
+body.ds-b[data-page="sources"] .tbl td .fl:focus-visible { outline: 2px solid var(--b-ink); outline-offset: 2px; border-radius: 4px; }
+
+/* Data dictionary: toolbar, then the catalogue */
+body.ds-b[data-page="sources"] .dd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 22px 16px; }
+body.ds-b[data-page="sources"] .dd-bar .top-search { margin: 0; width: min(320px, 100%); background: var(--b-panel); border: 1px solid var(--b-bd-2); border-radius: var(--b-rc); }
+body.ds-b[data-page="sources"] .dd-bar .top-search input { color: var(--b-ink); }
+body.ds-b[data-page="sources"] .dd-bar .dd-count { margin-left: auto; font-size: 12.5px; color: var(--b-faint); }
+body.ds-b[data-page="sources"] #dd-body tr { cursor: pointer; }
+body.ds-b[data-page="sources"] #dd-body td { vertical-align: top; }
+body.ds-b[data-page="sources"] #dd-tbl th, body.ds-b[data-page="sources"] #dd-tbl td { padding-left: 9px; padding-right: 9px; }
+body.ds-b[data-page="sources"] #dd-tbl th:first-child, body.ds-b[data-page="sources"] #dd-tbl td:first-child { padding-left: 22px; }
+body.ds-b[data-page="sources"] #dd-tbl th:last-child, body.ds-b[data-page="sources"] #dd-tbl td:last-child { padding-right: 22px; }
+body.ds-b[data-page="sources"] #dd-body td.def { min-width: 190px; color: var(--b-sub); }
+body.ds-b[data-page="sources"] #dd-body td.ref-c { min-width: 110px; }
+body.ds-b[data-page="sources"] #dd-body td.def span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.ds-b[data-page="sources"] #dd-body td.code-c { white-space: nowrap; }
+body.ds-b[data-page="sources"] #dd-body td.name-c { min-width: 150px; }
+body.ds-b[data-page="sources"] #dd-body td.dr-c { min-width: 170px; }
+body.ds-b[data-page="sources"] #dd-body td.dr-c .dn { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+body.ds-b[data-page="sources"] .ext { display: inline-flex; align-items: center; gap: 4px; color: var(--b-ink); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; font-size: 12.5px; }
+body.ds-b[data-page="sources"] .ext svg { width: 13px; height: 13px; }
+
+/* Drawer and dialog */
+body.ds-b[data-page="sources"] dl.kv { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px 16px; font-size: 13px; margin: 0; }
 body.ds-b[data-page="sources"] dl.kv dt { color: var(--b-sub); }
-body.ds-b[data-page="sources"] dl.kv dd { color: var(--b-ink); }
+body.ds-b[data-page="sources"] dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--b-ink); }
 body.ds-b[data-page="sources"] dl.kv dd.mono { font-family: var(--b-mono); font-size: 12.5px; }
-/* Glossary conflict: an amber edge inside the panel, not a second box */
-body.ds-b[data-page="sources"] #gl-conflict { padding: 0 !important; border-top: 1px solid var(--b-line); }
-body.ds-b[data-page="sources"] #gl-conflict .banner { border: 0; border-left: 3px solid var(--b-amber); border-radius: 0; padding: 14px 22px 14px 19px; }
-body.ds-b[data-page="sources"] #gl-conflict .banner.ok { border-left-color: var(--b-green); }
-body.ds-b[data-page="sources"] #dom-body td.mono, body.ds-b[data-page="sources"] #gl-body td.mono { font-family: var(--b-mono); font-size: 12px; color: var(--b-text); }
-body.ds-b[data-page="sources"] .conv { padding: 14px 22px; border-top: 1px solid var(--b-line); color: var(--b-sub); }
-body.ds-b[data-page="sources"] .conv .input, body.ds-b[data-page="sources"] .conv .select { padding: 7px 12px; font-size: 13px; }
-body.ds-b[data-page="sources"] #cv-out { color: var(--b-text); }
-/* Net Zero Cloud steps: one strip with hairline dividers; the current step is ink, done steps carry a green check */
-body.ds-b[data-page="sources"] .nzc-steps { gap: 0; border: 1px solid var(--b-bd); border-radius: 12px; overflow: hidden; }
-body.ds-b[data-page="sources"] .nzc-steps li { border: 0; border-left: 1px solid var(--b-line); border-radius: 0; background: transparent; padding: 12px 14px; color: var(--b-faint); transition: background .2s; }
-body.ds-b[data-page="sources"] .nzc-steps li:first-child { border-left: 0; }
-body.ds-b[data-page="sources"] .nzc-steps li:hover { background: var(--b-hover); }
-body.ds-b[data-page="sources"] .nzc-steps li strong { color: var(--b-sub); font-weight: 500; }
-body.ds-b[data-page="sources"] .nzc-steps li.on { border: 0; border-left: 1px solid var(--b-line); background: var(--b-hover); box-shadow: inset 0 -2px 0 var(--b-ink); }
-body.ds-b[data-page="sources"] .nzc-steps li.on:first-child { border-left: 0; }
-body.ds-b[data-page="sources"] .nzc-steps li.on strong, body.ds-b[data-page="sources"] .nzc-steps li.done strong { color: var(--b-ink); font-weight: 600; }
-body.ds-b[data-page="sources"] .nzc-steps li.done strong::before { color: var(--b-green); }
-body.ds-b[data-page="sources"] .drop { background: transparent; border: 1.5px dashed var(--b-bd-2); color: var(--b-sub); }
-body.ds-b[data-page="sources"] .drop .ic { color: var(--b-ink); }
-body.ds-b[data-page="sources"] .drop strong { color: var(--b-ink); }
-body.ds-b[data-page="sources"] .src-list div span:first-child { color: var(--b-sub); }
-/* Model diagram in the drawer */
-body.ds-b[data-page="sources"] .erd rect { fill: var(--b-panel); stroke: var(--b-bd-2); }
-body.ds-b[data-page="sources"] .erd rect.hub { stroke: var(--b-ink); }
-body.ds-b[data-page="sources"] .erd line { stroke: var(--b-bd-2); }
-body.ds-b[data-page="sources"] .erd .nm { fill: var(--b-ink); }
-body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .card-l { fill: var(--b-faint); }
+body.ds-b[data-page="sources"] dl.kv dd.links { display: grid; gap: 6px; justify-items: start; }
+body.ds-b[data-page="sources"] .picked { font-size: 13px; color: var(--b-sub); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body.ds-b[data-page="sources"] .picked strong { color: var(--b-ink); font-weight: 500; overflow-wrap: anywhere; }
+body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
+
 @media (max-width: 900px) {
-  body.ds-b[data-page="sources"] .lookup { padding: 0 16px 18px; }
-  body.ds-b[data-page="sources"] .lookup .res { border-left: 0; padding: 16px 0 0; border-top: 1px solid var(--b-line); }
-  body.ds-b[data-page="sources"] .nzc-steps li { border-left: 0; border-top: 1px solid var(--b-line); }
-  body.ds-b[data-page="sources"] .nzc-steps li:nth-child(even) { border-left: 1px solid var(--b-line); }
-  body.ds-b[data-page="sources"] .nzc-steps li:nth-child(-n+2) { border-top: 0; }
+  body.ds-b[data-page="sources"] dl.kv { grid-template-columns: 110px minmax(0, 1fr); }
+  body.ds-b[data-page="sources"] .dd-bar .dd-count { margin-left: 0; width: 100%; }
 }
-</style><!-- /b-page-fix -->
+</style>
 </head>
 <body data-page="sources" class="ds-b">
 <div class="app">
@@ -167,114 +87,50 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Settings · Used in Data collection</div>
-          <h1>Data sources</h1>
-          <p class="sub">One golden source per datapoint, with a named owner and an agreed route. Every load follows the same steps and keeps its lineage.</p>
-          <div data-reqs="FR-027,TR-011,FR-023,TR-016,TR-018,TR-017,TR-013,FR-036,FR-071,FR-072,FR-073,FR-039,FR-040,FR-041,TR-014,TR-012,FR-063,TR-008,TR-015,FR-068"></div>
+          <div class="eyebrow">Settings</div>
+          <h1 id="pg-title">Data sources</h1>
+          <div data-vw="sources" data-reqs="FR-027,TR-011,FR-023,TR-016,TR-018,TR-017,TR-015"></div>
+          <div data-vw="dictionary" data-reqs="FR-039,FR-041,FR-063,TR-012"></div>
+          <div data-vw="history" data-reqs="TR-008"></div>
         </div>
       </div>
 
-      <div class="tabs" role="tablist" data-tabs>
-        <button role="tab" aria-controls="t-sys" id="tb-sys" type="button">Golden sources</button>
-        <button role="tab" aria-controls="t-runs" id="tb-runs" type="button">Data loads</button>
-        <button role="tab" aria-controls="t-rec" id="tb-rec" type="button">Reconciliation <span class="badge warn" id="rec-count">2</span></button>
-        <button role="tab" aria-controls="t-model" id="tb-model" type="button">Glossary and data model</button>
-        <button role="tab" aria-controls="t-hist" id="tb-hist" type="button">Opening baseline and prior years</button>
-        <button role="tab" aria-controls="t-nzc" id="tb-nzc" type="button">Net Zero Cloud export</button>
-      </div>
-
-      <!-- Golden sources: FR-027, FR-023, TR-011, TR-016, TR-017, TR-018 -->
-      <section id="t-sys" role="tabpanel" aria-labelledby="tb-sys" class="stack">
+      <!-- Data sources: golden source per kind of data, uploads, upload history -->
+      <section class="vw" data-vw="sources">
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Golden sources</h2><p>Set once and kept across reporting periods. No system is connected: each one exports a file that is uploaded here. Click a row for its route, alerts and the datapoints it feeds.</p></div><button class="btn sm primary" type="button" data-gs-add data-icon="plus">Add golden source</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Golden source</th><th>Topic</th><th>Disclosure requirements</th><th>Route</th><th>Refresh</th><th>Owner</th></tr></thead><tbody id="sys-body"></tbody></table></div>
-          <div class="foot-note">Only these systems, or a controlled upload through a registered route, can load data. A load from any other source is rejected.</div>
+          <div class="card-h"><div class="t"><h2>Golden data sources</h2></div><button class="btn sm" type="button" data-gs-add data-icon="plus">Add golden source</button></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Golden source</th><th>Owner</th><th>Provided as</th><th>Latest file</th><th></th></tr></thead><tbody id="gs-body"></tbody></table></div>
         </div>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Third-party services, data sources and licences</h2><p>What the platform relies on, who owns it, and what happens if it is unavailable</p></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Service</th><th>Used for</th><th>Licence</th><th>Renews</th><th>Owner</th><th>If unavailable</th></tr></thead><tbody>
-            <tr><td><strong>Salesforce Net Zero Cloud</strong></td><td>Howden’s carbon tool; yearly CSV export uploaded and mapped (TR-015)</td><td>Howden’s licence</td><td>Howden contract</td><td>Aisha Khan</td><td>The last approved load stays in place</td></tr>
-            <tr><td><strong>DESNZ conversion factors</strong></td><td>UK factors for Scope 1 and 2</td><td>Open Government Licence</td><td>Annual, June</td><td>Circolis content team</td><td>Keep the last approved version</td></tr>
-            <tr><td><strong>AI model provider</strong></td><td>Mapping suggestions and AI checks from the one-pagers</td><td>Circolis API account</td><td>Monthly</td><td>Circolis</td><td>AI helpers pause; manual entry continues</td></tr>
-            <tr><td><strong>Open-source libraries</strong></td><td>Application code</td><td>Licences checked at each release (software bill of materials)</td><td>Each release</td><td>Circolis</td><td>Pinned versions; patched in maintenance</td></tr>
-          </tbody></table></div>
+          <div class="card-h"><div class="t"><h2>Uploaded documents</h2></div></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>File name</th><th>Source</th><th>Uploaded by</th><th>Date</th><th>Reporting year</th><th class="n">Size</th></tr></thead><tbody id="up-body"></tbody></table></div>
         </div>
       </section>
 
-      <!-- Pipeline runs: TR-013, TR-011, FR-036, FR-023 -->
-      <section id="t-runs" role="tabpanel" aria-labelledby="tb-runs" class="stack" hidden>
-        <div id="gs-conflict"></div>
+      <!-- Data dictionary: definitions only -->
+      <section class="vw" data-vw="dictionary">
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Data loads</h2><p>Every upload follows the same six steps, each logged. A failed step stops the run with an error report. Click a run for its lineage.</p></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Run</th><th>Source</th><th>Steps</th><th class="n">Records</th><th>Result</th></tr></thead><tbody id="run-body"></tbody></table></div>
-        </div>
-      </section>
-
-      <!-- Reconciliation: FR-071, FR-072, FR-073 -->
-      <section id="t-rec" role="tabpanel" aria-labelledby="tb-rec" class="stack" hidden>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Reconciliation with source systems</h2><p id="rec-sub">Runs automatically after each load. Totals must match the source system, or the difference is explained and signed off.</p></div><button class="btn sm" type="button" data-rec-run data-icon="refresh">Run checks now</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Check</th><th class="n">Source total</th><th class="n">Circolis total</th><th class="n">Difference</th><th>Explanation</th><th>Status</th></tr></thead><tbody id="rec-body"></tbody></table></div>
-        </div>
-      </section>
-
-      <!-- Data model: FR-039, FR-040, FR-041, TR-014, TR-012, FR-063 -->
-      <section id="t-model" role="tabpanel" aria-labelledby="tb-model" class="stack" hidden>
-        <!-- Order (Parul and Flavia, Figma 3 Dec): glossary first, then the data dictionary; the technical data model last -->
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Glossary</h2><p>One definition per term across HR, Finance, Risk and Sustainability. Not tied to a year or an upload.</p></div>
-            <label class="top-search" style="margin:0;width:min(260px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="gl-q" type="search" placeholder="Search terms" aria-label="Search the glossary"></label></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Term</th><th>Definition</th><th>Used in</th><th>Version</th></tr></thead><tbody id="gl-body"></tbody></table></div>
-          <div id="gl-conflict" style="padding:12px 18px"></div>
-        </div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Data dictionary</h2><p>Look up a datapoint: its domain, key, agreed definition, golden source and lineage</p></div></div>
-          <div class="lookup">
-            <div class="field"><label for="dp-pick">Datapoint</label><select class="select" id="dp-pick"></select></div>
-            <div class="res" id="dp-res"></div>
+          <div class="dd-bar">
+            <label class="top-search"><span data-icon="search" data-icon-cls="sm"></span><input id="dd-q" type="search" placeholder="Search by code or name" aria-label="Search datapoints by code or name"></label>
+            <div class="seg-t" id="dd-std" aria-label="Filter by standard"></div>
+            <span class="dd-count" id="dd-count" aria-live="polite"></span>
           </div>
-        </div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Data model</h2><p>Key domains and the keys that stay the same across periods</p></div><div class="row"><button class="btn sm" type="button" data-erd data-icon="tree">Model diagram</button><button class="btn sm" type="button" data-keys data-icon="check">Check keys</button><button class="btn sm" type="button" data-dom data-icon="plus">Add domain</button></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Domain</th><th>Key</th><th>Key check</th></tr></thead><tbody id="dom-body"></tbody></table></div>
-        </div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Reference data</h2><p>Governed tables used across reporting and GHG calculations. Each has an owner, versions and effective dates; changes need approval.</p></div><a class="btn sm" href="factors.html" data-icon="db">Emission factor library</a></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Dataset</th><th>Owner</th><th>Current version</th><th>Effective from</th><th>Status</th></tr></thead><tbody id="ref-body"></tbody></table></div>
-        </div>
-        <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Unit conversions</h2><p>Kestrel’s own conversions are used first; Circolis defaults fill the gaps. The conversion used shows in every calculation.</p></div><button class="btn sm" type="button" data-conv-add data-icon="plus">Add conversion</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>From</th><th>To</th><th class="n">Factor</th><th>Set by</th><th>Used</th></tr></thead><tbody id="conv-body"></tbody></table></div>
-          <div class="conv"><label for="cv-val">Try a conversion</label><input class="input" id="cv-val" type="number" value="1000" aria-label="Value"><select class="select" id="cv-pair" aria-label="Conversion"></select><span id="cv-out"></span></div>
+          <div class="tbl-wrap"><table class="tbl" id="dd-tbl"><thead><tr><th>Code</th><th>Name</th><th>What it means</th><th>Standard and disclosure requirement</th><th>Type and unit</th><th>Regulatory reference</th><th>Guidance</th></tr></thead><tbody id="dd-body"></tbody></table></div>
+          <div class="foot-note">Definitions only. Values and evidence are in <a href="collect-b.html">Data collection</a>.</div>
         </div>
       </section>
 
-      <!-- Historical data: TR-008 -->
-      <section id="t-hist" role="tabpanel" aria-labelledby="tb-hist" class="stack" hidden>
-        <div id="hist-note"></div>
+      <!-- Historical data: published reports, then source files used as inputs -->
+      <section class="vw" data-vw="history">
+        <div class="card pad-0" id="previous">
+          <div class="card-h"><div class="t"><h2>Previous reports</h2></div><div class="row" data-can="report.files"><button class="btn sm primary" type="button" data-rep-add data-icon="upload">Upload past report</button></div></div>
+          <p class="line">Reports from earlier years (PDF or Excel), kept read-only for comparatives. Select a file name to read it.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>Report</th><th>Published on</th><th>Added by</th><th></th></tr></thead><tbody id="rep-body"></tbody></table></div>
+        </div>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Opening baseline and prior years</h2><p>Agreed scope: base year 2025, comparatives for 2026 and 2027, 2027 disclosures and evidence, entity mappings 2025 to 2028. Migrated records carry a “Migrated” flag and a source reference.</p></div><button class="btn sm" type="button" data-toast="Migration template downloaded (prototype)." data-icon="download">Migration template</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>What</th><th>Periods</th><th>Source</th><th>Reference</th><th class="n">Records</th><th>Status</th><th></th></tr></thead><tbody id="mig-body"></tbody></table></div>
-          <div class="foot-note row between" id="mig-sign"></div>
-        </div>
-      </section>
-
-      <!-- Net Zero Cloud: TR-015, FR-068 -->
-      <section id="t-nzc" role="tabpanel" aria-labelledby="tb-nzc" class="stack" hidden>
-        <div class="banner" data-icon="info"><div class="grow"><strong>No direct integration: a yearly export, uploaded and mapped</strong><p>Howden exports a CSV of the year’s data from Net Zero Cloud. Circolis uploads it, maps each field to its datapoint and each record to the reporting hierarchy, and reconciles the totals. Release 3 (TR-015).</p></div></div>
-        <div class="card" id="nzc-card">
-          <div class="card-h"><div class="t"><h2 id="nzc-title">Load the Net Zero Cloud export</h2><p>Business travel, commuting and purchased goods and services, with Net Zero Cloud’s factors and workings</p></div><span id="nzc-badge" class="badge">Not loaded</span></div>
-          <ol class="nzc-steps" id="nzc-steps"></ol>
-          <div id="nzc-body" class="stack"></div>
-        </div>
-        <div class="card detail">
-          <div class="card-h"><div class="t"><h2>Where this comes from</h2><p>The documents behind the Net Zero Cloud import</p></div></div>
-          <div class="src-list">
-            <div><span>Scope list, 16 Nov 2026</span><span><a class="code" href="coverage.html#TR-015">TR-015</a> “Import activity and emissions data from Salesforce Net Zero Cloud (business travel, commuting, purchased goods and services), with factors and workings.” Release 3.</span></div>
-            <div><span>Scope list, 16 Nov 2026</span><span><a class="code" href="coverage.html#FR-068">FR-068</a> Imported data mapped to entity, function, site, cost centre and/or reporting boundary. Release 3.</span></div>
-            <div><span>Call, 25 Nov 2026</span><span>Not a direct integration. Howden downloads the yearly data as a CSV; Circolis uploads the same CSV, maps the fields and allocates the data to the relevant datapoints. Howden’s export files are being shared; the column names shown here are illustrative until then.</span></div>
-            <div><span>Requirements_Specs v1.3</span><span><a class="code" href="coverage.html#FR-040">FR-040</a> reference data “in this phase inherited from NZC”. <a class="code" href="coverage.html#FR-043">FR-043</a> E1 data “inherited in this phase from NZC”.</span></div>
-          </div>
+          <div class="card-h"><div class="t"><h2>Historical source data</h2></div><button class="btn sm" type="button" data-src-add data-icon="upload">Upload source file</button></div>
+          <p class="line">Baseline files used as inputs for comparatives, such as a prior-year emissions export or headcount file, with the same columns as the current year.</p>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reporting year</th><th>What it covers</th><th>File name</th><th>Used for</th><th>Added by</th><th></th></tr></thead><tbody id="hs-body"></tbody></table></div>
         </div>
       </section>
 
@@ -283,534 +139,328 @@ body.ds-b[data-page="sources"] .erd .ky, body.ds-b[data-page="sources"] .erd .ca
   </div>
 </div>
 <script src="assets/data.js"></script>
+<script>
+/* Which view this is (?view=), set before the shell is built so the title, crumb and first paint are right. Old deep links (#t-hist, #t-model) land on the matching view. */
+(function () {
+  var m = /[?&]view=(\w+)/.exec(location.search), v = m ? m[1] : '';
+  if (!v) v = (location.hash === '#t-hist' || location.hash === '#previous' || location.hash === '#pastyears') ? 'history' : location.hash === '#t-model' ? 'dictionary' : 'sources';
+  if (v !== 'dictionary' && v !== 'history') v = 'sources';
+  var T = { sources: 'Data sources', dictionary: 'Data dictionary', history: 'Historical data' };
+  document.body.setAttribute('data-v', v);
+  document.getElementById('pg-title').textContent = T[v];
+  document.title = T[v] + ' (B) · Circolis';
+  if (window.CIRCOLIS && CIRCOLIS.TITLES) CIRCOLIS.TITLES.sources = T[v];
+})();
+</script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/doc-viewer.js"></script>
 <script>
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store, D = UI.D || window.CIRCOLIS, esc = UI.esc;
-  var NEW = !!(UI.isNew && UI.isNew());
-  var FY = UI.cycleFy ? UI.cycleFy() : 'FY2028';
-  var TODAY = (D && D.TENANT && D.TENANT.today) || '18 Feb 2029';
-  var ME = (D && D.USER && D.USER.name) || 'Sarah Collins';
+  var VIEW = document.body.getAttribute('data-v');
+  var BLANK = !!(UI.isBlank && UI.isBlank());
+  var TODAY = (D.TENANT && D.TENANT.today) || '18 Feb 2029';
+  var ME = (D.USER && D.USER.name) || 'Sarah Collins';
+  var CYCLE = parseInt(String(UI.cycleFy ? UI.cycleFy() : 'FY2028').replace(/\D/g, ''), 10) || 2028;
+  function fy(n) { return 'FY' + n; }
+  function yearOptions(sel, from) {
+    var o = ''; for (var y = from; y >= 2024; y--) o += '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>' + fy(y) + '</option>';
+    return o;
+  }
+  function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; }
+  function fmtDate(iso) {   // yyyy-mm-dd to "29 Apr 2028", no time zone maths
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
+    return (+m[3]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m[2] - 1] + ' ' + m[1];
+  }
+  var PEOPLE = ['Sarah Collins', 'Tom Reid', 'Priya Shah', 'Leah Grant', 'Niamh Byrne', 'Daniel Moore', 'Aisha Khan'];
 
-  /* ---------- Golden sources (FR-027, TR-016, TR-018). Systems named in Howden's documents only. ---------- */
-  // topic code, golden source, route, refresh, owner, last load, load status, datapoints it feeds, where the system is named, reconciliation check, disclosure requirements
-  // Topic codes and official disclosure requirement names only, no invented topic areas (Flavia, 25 Nov 2026).
-  var DRN = { 'E1-5': 'Energy consumption and mix', 'E1-6': 'Gross Scopes 1, 2, 3 and Total GHG emissions', 'S1-6': 'Characteristics of the undertaking’s employees',
-    'G1-1': 'Business conduct policies and corporate culture', 'G1-2': 'Management of relationships with suppliers', 'G1-3': 'Prevention and detection of corruption and bribery', 'G1-4': 'Incidents of corruption or bribery' };
-  var SYS = [
-    ['S1', 'Workday', 'Controlled upload of a Workday export', 'Monthly', 'Priya Shah', '10 Feb', 'ok', ['S1-6 employee headcount by gender and country', 'Other S1 metrics that apply under Article 40a'], 'FR-009', 'Record count agrees to Workday', ['S1-6']],
-    ['E1', 'Facilities utility bills', 'Controlled upload (template)', 'Monthly', 'Tom Reid', '12 Feb', 'ok', ['E1-5 energy consumption by site', 'E1-6 Scope 1 and 2 activity data'], 'Parul’s technical pack (illustrative)', 'Facilities utility file vs Circolis energy total', ['E1-5', 'E1-6']],
-    ['E1', 'Salesforce Net Zero Cloud', 'Controlled upload of the yearly CSV export', 'Yearly', 'Aisha Khan', '', 'nzc', ['E1-6 Scope 3 categories 1, 6 and 7, with factors and workings'], 'TR-015 (Release 3); call of 25 Nov 2026: no direct integration', 'Export totals by category', ['E1-6']],
-    ['E1', 'NetSuite', 'Controlled upload', 'Monthly', 'Daniel Moore', '5 Feb', 'ok', ['E1-6 net revenue for the GHG intensity ratio', 'Travel and utility spend for reconciliation'], 'TR-018', 'Travel spend and utility bills vs NetSuite', ['E1-6']],
-    ['E1', 'Ariba and Coupa', 'Controlled upload', 'Monthly', 'Niamh Byrne', '1 Feb', 'fail', ['E1-6 Scope 3 category 1: purchased goods and services spend, for reconciliation'], 'TR-018', 'Purchased goods spend vs NetSuite', ['E1-6']],
-    ['G1', 'SafeCall and ComplyAdvantage', 'Reference only; they stay the systems of record', 'Each cycle', 'Leah Grant', '31 Jan', 'ok', ['G1-1 to G1-4, captured with governed templates and evidence'], 'FR-045', 'Not applicable: reference only', ['G1-1', 'G1-2', 'G1-3', 'G1-4']],
-    ['E1', 'Not named yet', '—', '—', 'To assign', '', 'none', ['E1-5 site list and floor area, used where a site has no meter of its own'], 'TR-016 lists real-estate feeds; Howden has not named a system', 'To set once the system is named', ['E1-5']]
-  ];
-  Store.get('gsCustom', []).forEach(function (g) { SYS.push(g); });
-  function drName(code) {
-    if (DRN[code]) return DRN[code];
-    var hit = null; (D.STDS || []).forEach(function (s) { s.drs.forEach(function (d) { if (d[0] === code) hit = d[1]; }); });
-    return hit || '';
-  }
-  function drList(s) { return (s[10] || []).map(function (c) { return '<span class="sub" style="color:inherit"><span class="code">' + c + '</span> ' + esc(drName(c)) + '</span>'; }).join(''); }
-  function alerts(s) {
-    if (s[6] === 'none') return 'Set once the system is named';
-    if (/^Reference/.test(s[2])) return 'None: the records stay in the source system';
-    if (s[3] === 'Yearly') return 'Reminder to the owner when the reporting year closes; alert if the load fails';
-    return 'Reminder to the owner 5 days before the monthly upload is due; alert if a load fails';
-  }
-  function nzcState() { return { step: Store.get('nzcStep', 0), done: Store.get('nzcDone', false), approved: Store.get('nzcApproved', false) }; }
-  function lastLoad(s) {
-    if (s[6] === 'none') return '<span class="badge">To confirm</span>';
-    if (s[6] === 'new') return '<span class="badge">No load yet</span>';
-    if (NEW) return '<span class="badge">No ' + FY + ' load yet</span>';
-    if (s[6] === 'nzc') { var n = nzcState(); return n.done ? '<span class="badge ' + (n.approved ? 'ok' : 'info') + '">18 Feb' + (n.approved ? '' : ' · waiting for approval') + '</span>' : '<span class="badge">FY2028 export not loaded</span>'; }
-    if (s[6] === 'fail') return '<span class="badge bad">' + s[5] + ' · 14 rows failed</span>';
-    return '<span class="badge ok">' + s[5] + '</span>';
-  }
-  /* Settings that hold across reporting periods: no last-load column here (loads are on Data loads). */
-  function renderSys() {
-    document.getElementById('sys-body').innerHTML = SYS.map(function (s, i) {
-      var named = s[6] !== 'none';
-      return '<tr class="clickable" data-gs="' + i + '"><td>' + (named ? '<strong>' + esc(s[1]) + '</strong>' : '<span class="badge">To confirm</span><span class="sub">Real estate system not named yet</span>') + (s[6] === 'new' ? ' <span class="badge">New</span>' : '') + '</td><td><span class="code">' + s[0] + '</span></td><td style="min-width:220px">' + drList(s) + '</td><td>' + esc(s[2]) + '</td><td>' + esc(s[3]) + '</td><td>' + esc(s[4]) + '</td></tr>';
-    }).join('');
-  }
-  // FR-027 AC-3: two sources for the same datapoint are flagged. FR-009 names both Workday and Azure Databricks for S1 data.
-  function renderConflict() {
-    var el = document.getElementById('gs-conflict');
-    if (NEW) { el.innerHTML = ''; return; }
-    var pick = Store.get('gsConflict', '');
-    el.innerHTML = pick
-      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Conflict resolved</strong><p>' + pick + ' is the golden source for headcount (S1-6). The other value was not loaded.</p></div></div>'
-      : '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Conflict: two sources for one datapoint</strong><p>Headcount (S1-6) arrived from both Workday and Azure Databricks in the last load. Choose the golden source.</p></div><div class="row"><button class="btn sm primary" type="button" data-gs-pick="Workday">Keep Workday</button><button class="btn sm" type="button" data-gs-pick="Azure Databricks">Keep Azure Databricks</button></div></div>';
-  }
-
-  /* ---------- Pipeline runs (TR-013): ingest, validate, map, transform, calculate, publish ---------- */
-  var STG = ['Ingest', 'Validate', 'Map', 'Transform', 'Calculate', 'Publish'];
-  // id, source, route, step states, records, result class, result, owner, loaded by / file, step notes, extracted at, evidence, reconciliation, step times
-  var RUNS = [
-    ['R-2029-0214-02', 'Unregistered: Energy_tracker_v2.xlsx', 'Not a registered route', 'bad wait wait wait wait wait', '—', 'bad', 'Rejected: source not registered', 'Marta López', 'Attempted by Marta López · Energy_tracker_v2.xlsx',
-      ['Rejected before reading. The file does not come from a golden source or a registered upload template, so nothing was loaded. Marta López was told to use the Facilities template.', 'Not run', 'Not run', 'Not run', 'Not run', 'Not run'], '14 Feb 2029 09:12', 'Rejected file kept for the audit trail; not loaded', 'Not applicable: nothing loaded', ['09:12', '', '', '', '', '']],
-    ['R-2029-0212-01', 'Facilities utility bills', 'Controlled upload', 'ok ok ok ok ok ok', '4,826', 'ok', 'Published', 'Tom Reid', 'Uploaded by Tom Reid · Kestrel_utilities_Jan2029.xlsx',
-      ['4,826 rows read; file hash stored.', 'Mandatory fields, ranges and duplicates checked. 0 rejected.', 'Mapped to entity, site and period (mapping v3).', '1,204 values converted to kWh (therm → kWh, Circolis default).', 'Scope 1 and 2 by entity and site; factor set DESNZ 2028.', 'Published after approval.'], '12 Feb 2029 10:05', 'Kestrel_utilities_Jan2029.xlsx · SHA-256 4f1c…9a2e', 'Agrees to the Facilities file: 7,533 MWh, difference 0.0%', ['10:05', '10:05', '10:06', '10:06', '10:07', '11:40']],
-    ['R-2029-0210-03', 'Workday export', 'Controlled upload', 'ok ok ok ok ok ok', '6,412', 'ok', 'Published', 'Priya Shah', 'Uploaded by Priya Shah · Workday_headcount_Feb2029.csv',
-      ['6,412 records read.', '0 rejected.', 'Mapped to entity and country.', 'No conversion needed.', 'Headcount totals by entity, gender and country.', 'Published after approval.'], '10 Feb 2029 03:00', 'Workday_headcount_Feb2029.csv · SHA-256 b7d2…11c0', 'Record count agrees to Workday: 6,412', ['03:00', '03:01', '03:01', '03:01', '03:02', '09:15']],
-    ['R-2029-0205-02', 'NetSuite', 'Controlled upload', 'ok ok ok ok ok wait', '1,180', 'info', 'Waiting for approval', 'Daniel Moore', 'Uploaded by Daniel Moore · NetSuite_FY2028_close.csv',
-      ['1,180 rows read.', '0 rejected.', 'Mapped to entity and cost centre.', '38 values converted EUR → GBP (Kestrel rate 0.85).', 'Net revenue and spend totals.', 'Waiting for approval.'], '5 Feb 2029 16:30', 'NetSuite_FY2028_close.csv · SHA-256 2a90…c4d7', 'Travel spend −0.9% (explained); utility bills −10.9% (to explain)', ['16:30', '16:30', '16:31', '16:31', '16:32', '']],
-    ['R-2029-0201-01', 'Coupa', 'Controlled upload', 'ok bad wait wait wait wait', '922', 'bad', 'Stopped: 14 rows failed', 'Niamh Byrne', 'Uploaded by Niamh Byrne · Coupa_spend_Jan2029.xlsx',
-      ['922 rows read.', '14 rows failed: 9 without an entity code, 5 with a negative amount. The run stopped and an error report went to Niamh Byrne.', 'Not run', 'Not run', 'Not run', 'Not run'], '1 Feb 2029 11:20', 'Coupa_spend_Jan2029.xlsx · SHA-256 77e1…0b35', 'Not run: the load stopped at validation', ['11:20', '11:21', '', '', '', '']]
-  ];
-  var NZC_RUN = ['R-2029-0218-01', 'Salesforce Net Zero Cloud export', 'Controlled upload of the yearly CSV export', 'ok ok ok ok ok wait', '6,140', 'info', 'Waiting for approval', 'Aisha Khan', 'Uploaded by Aisha Khan · NZC_Export_FY2028.csv',
-    ['6,140 rows read; file hash stored.', 'Mandatory columns, dates and amounts checked. 0 rejected.', 'Fields mapped to datapoints (field mapping v1); org units mapped to entity, site and cost centre (hierarchy mapping v1).', 'kgCO₂e converted to tCO₂e (Circolis default).', 'Scope 3 categories 1, 6 and 7 taken with Net Zero Cloud’s factors and workings.', 'Waiting for approval.'], '18 Feb 2029 14:20', 'NZC_Export_FY2028.csv · SHA-256 c03b…5e18', 'Agrees to the export totals for categories 1, 6 and 7: difference 0.0%', ['14:20', '14:20', '14:21', '14:21', '14:22', '']];
-  function runs() {
-    var list = NEW ? [] : RUNS.slice();
-    var n = nzcState();
-    if (!NEW && n.done) {
-      var r = NZC_RUN.slice();
-      if (n.approved) { r[3] = 'ok ok ok ok ok ok'; r[5] = 'ok'; r[6] = 'Published'; r[9] = r[9].slice(0, 5).concat(['Published after approval by ' + ME + '.']); r[13] = r[13].slice(0, 5).concat(['15:05']); }
-      list.unshift(r);
-    }
-    return list;
-  }
-  function findRun(id) { return runs().filter(function (x) { return x[0] === id; })[0]; }
-  function renderRuns() {
-    var list = runs();
-    document.getElementById('run-body').innerHTML = list.length ? list.map(function (r) {
-      var p = r[3].split(' ').map(function (s, i) { return '<span class="stg' + (s === 'ok' ? '' : ' ' + s) + '">' + STG[i] + '</span>'; }).join('');
-      return '<tr class="clickable" data-run="' + r[0] + '"><td class="mono">' + r[0] + '</td><td>' + r[1] + '<br><small class="muted">' + r[2] + '</small></td><td><div class="pipe">' + p + '</div></td><td class="n">' + r[4] + '</td><td><span class="badge ' + r[5] + '">' + r[6] + '</span></td></tr>';
-    }).join('') : '<tr><td colspan="5" class="muted">No loads for reporting year ' + FY.slice(2) + ' yet. Golden sources and their routes carry over from 2028.</td></tr>';
-  }
-  function lineageHtml(r) {
-    return '<dl class="kv"><dt>Source</dt><dd>' + r[1] + ' · ' + r[2] + '</dd><dt>Extracted</dt><dd>' + r[10] + '</dd><dt>Loaded</dt><dd>' + r[8] + '</dd><dt>Owner</dt><dd>' + r[7] + '</dd><dt>Method</dt><dd>Actual data</dd><dt>Evidence</dt><dd>' + r[11] + '</dd><dt>Reconciliation</dt><dd>' + r[12] + '</dd></dl>' +
-      '<ol class="trace" style="margin-top:14px">' + STG.map(function (st, i) { return '<li><span class="tn">' + (i + 1) + '</span><div class="tb"><div class="label">' + st + (r[13][i] ? ' · logged ' + r[13][i] : '') + '</div><p style="font-size:13px">' + r[9][i] + '</p></div></li>'; }).join('') + '</ol>';
-  }
-  function openRun(id) {
-    var r = findRun(id); if (!r) return;
-    UI.openDrawer({ eyebrow: 'Pipeline run · lineage', title: r[0], sub: r[1] + ' · ' + r[2], wide: true,
-      body: lineageHtml(r) + '<p class="muted" style="font-size:12px">Lineage is recorded automatically on load and cannot be edited.</p>',
-      foot: (r[5] === 'bad' ? '<button class="btn" type="button" data-toast="Error report downloaded (prototype)." data-icon="download">Error report</button>' : '<a class="btn" href="audit.html#reverse">Trace where it is used</a>') +
-        '<button class="btn" type="button" data-lin-edit>' + icon('lock', 'sm') + 'Edit lineage</button><button class="btn" type="button" data-lin-export="' + r[0] + '">' + icon('download', 'sm') + 'Export lineage</button><button class="btn primary" type="button" data-close>Done</button>' });
-  }
-
-  /* ---------- Reconciliation (FR-071, FR-073) ---------- */
-  var REC = [
-    ['Facilities utility file vs Circolis energy total', '7,533 MWh', '7,533 MWh', '0.0%', 'Matches'],
-    ['Business travel spend vs Finance (NetSuite)', '£3.41m', '£3.38m', '−0.9%', 'Two refunded flights booked in December'],
-    ['Utility bills vs accounts payable (NetSuite)', '£1.92m', '£1.71m', '−10.9%', ''],
-    ['Purchased goods spend (Ariba, Coupa) vs Finance (NetSuite)', '£184.0m', '£181.6m', '−1.3%', '']
-  ];
-  var SUG = { 2: 'Accounts payable includes £0.21m of service charges with no energy in them (London HQ landlord invoices).', 3: 'Coupa includes £2.4m of purchase orders not yet invoiced; NetSuite counts invoiced spend only.' };
-  function renderRec() {
-    var ex = Store.get('recExplained', {}), open = 0, last = Store.get('recRun', '12 Feb 2029, after the Facilities load');
-    document.getElementById('rec-sub').textContent = NEW ? 'Runs automatically after each load. Nothing has loaded for ' + FY + ' yet.' : 'Runs automatically after each load. Last run: ' + last + '. Totals must match the source system, or the difference is explained and signed off.';
-    if (NEW) {
-      document.getElementById('rec-body').innerHTML = '<tr><td colspan="6" class="muted">The checks carry over from 2028 and run after the first ' + FY + ' loads.</td></tr>';
-    } else {
-      document.getElementById('rec-body').innerHTML = REC.map(function (r, i) {
-        var expl = r[4] || ex[i], match = r[3] === '0.0%';
-        if (!expl) open++;
-        return '<tr><td>' + r[0] + '</td><td class="n">' + r[1] + '</td><td class="n">' + r[2] + '</td><td class="n">' + r[3] + '</td><td>' + (expl && !match ? esc(expl) : match ? '—' : '<button class="btn sm" type="button" data-rec="' + i + '">Explain</button>') + '</td><td>' + (match ? '<span class="badge ok">Matches</span>' : expl ? '<span class="badge ok">Signed off</span>' : '<span class="badge warn">Needs explanation</span>') + '</td></tr>';
-      }).join('');
-    }
-    var c = document.getElementById('rec-count'); c.textContent = open; c.hidden = !open;
-  }
-
-  /* ---------- Data dictionary (FR-039 AC-3, FR-041 AC-1, FR-027 AC-2, FR-036 AC-1, TR-011 AC-1, TR-008 migrated flag) ---------- */
-  var GLOSS = [
-    { term: 'Employee', def: 'Person on the payroll on 31 Dec, counted as headcount (not FTE)', used: 'S1-6', ver: 'v2 · HR' },
-    { term: 'Site', def: 'A building in the reporting boundary, linked to one legal entity', used: 'Entities', ver: 'v1 · Sustainability' },
-    { term: 'Energy consumption', def: 'Fuel and electricity used at sites in the boundary, in MWh', used: 'E1-5', ver: 'v1 · Sustainability' },
-    { term: 'Business travel', def: 'Travel by employees for work in vehicles not owned by the group, including hotel stays', used: 'E1-6 (Scope 3, category 6)', ver: 'v1 · Finance, Sustainability' },
-    { term: 'Net revenue', def: '', used: 'E1-6 (GHG intensity)', ver: '', conflict: true }
-  ];
-  var NR = { Finance: 'Revenue as reported in the group accounts (NetSuite), net of commission paid to other intermediaries', Risk: 'Revenue excluding investment income, as used in the risk register' };
-  function glossDef(term) {
-    var g = GLOSS.filter(function (x) { return x.term === term; })[0], agreed = Store.get('nrAgreed', '');
-    if (g.conflict) return agreed ? { def: NR[agreed], ver: 'v2 · agreed by Finance and Risk', ok: true } : { def: 'Two definitions (Finance and Risk). Decision pending.', ver: '', ok: false };
-    return { def: g.def, ver: g.ver, ok: true };
-  }
+  /* ======================================================================
+     DATA DICTIONARY: replace with Flavia's mapping.
+     One entry per datapoint. This array is the only place the catalogue is defined; the table, search, filter and side panel read from it.
+     code   datapoint code as used in Data collection (disclosure requirement + running number)
+     name   short name          def     what it means (plain definition)
+     std    standard (ESRS 2, E1, S1, G1...)        dr / drName   disclosure requirement code and title
+     type   Number, Text, Choice, Date ...         unit   unit, or '' where none
+     level  Group or Entity (the level it is reported at)
+     ref    regulatory reference                    guide  optional guidance link; falls back to the standard's EFRAG link below
+     ====================================================================== */
+  var STD_NAME = { 'ESRS 2': 'ESRS 2 General disclosures', E1: 'ESRS E1 Climate change', S1: 'ESRS S1 Own workforce', G1: 'ESRS G1 Business conduct' };
+  var GUIDE = { efrag: 'https://www.efrag.org/', esrs: 'https://eur-lex.europa.eu/eli/reg_del/2023/2772/oj' };
   var DICT = [
-    { name: 'Energy consumption, UK Broking · FY2028', dr: 'E1-5', key: 'E1-5.EC · ukb · FY2028', term: 'Energy consumption', unit: 'MWh', gs: 1, run: 'R-2029-0212-01', trans: 'therm → kWh (Circolis default 29.3071), then kWh → MWh' },
-    { name: 'Employee headcount, group · FY2028', dr: 'S1-6', key: 'S1-6.HC · grp · FY2028', term: 'Employee', unit: 'headcount', gs: 0, run: 'R-2029-0210-03', trans: 'None' },
-    { name: 'Net revenue for the GHG intensity ratio · FY2028', dr: 'E1-6', key: 'E1-6.NR · grp · FY2028', term: 'Net revenue', unit: '£m', gs: 3, run: 'R-2029-0205-02', trans: 'EUR → GBP (Kestrel rate 0.85, takes priority)' },
-    { name: 'Scope 3 category 6, business travel · FY2028', dr: 'E1-6', key: 'E1-6.S3C6 · grp · FY2028', term: 'Business travel', unit: 'tCO₂e', gs: 2, run: 'R-2029-0218-01', trans: 'kgCO₂e → tCO₂e (Circolis default)', nzc: true },
-    { name: 'Energy consumption, UK Broking · FY2027 (comparative)', dr: 'E1-5', key: 'E1-5.EC · ukb · FY2027', term: 'Energy consumption', unit: 'MWh', gs: 1, migrated: 'MIG-02', trans: 'None' }
+    { code: 'BP-1_01', name: 'General basis for preparation', def: 'States whether the sustainability statement is prepared on a consolidated or an individual basis, and which subsidiaries are included.', std: 'ESRS 2', dr: 'BP-1', drName: 'General basis for preparation of the sustainability statement', type: 'Text', unit: '', level: 'Group', ref: 'ESRS 2 BP-1 para 5' },
+    { code: 'GOV-1_01', name: 'Executive and non-executive board members', def: 'Number of members of the administrative, management and supervisory bodies, split between executive and non-executive members.', std: 'ESRS 2', dr: 'GOV-1', drName: 'The role of the administrative, management and supervisory bodies', type: 'Number', unit: 'members', level: 'Group', ref: 'ESRS 2 GOV-1 para 21 (a)' },
+    { code: 'GOV-1_04', name: 'Gender diversity of the board', def: 'Share of board members of each gender, as a percentage of all members at the end of the reporting year.', std: 'ESRS 2', dr: 'GOV-1', drName: 'The role of the administrative, management and supervisory bodies', type: 'Number', unit: '%', level: 'Group', ref: 'ESRS 2 GOV-1 para 21 (d)' },
+    { code: 'GOV-1_05', name: 'Independent board members', def: 'Share of board members who are independent, as a percentage of all members.', std: 'ESRS 2', dr: 'GOV-1', drName: 'The role of the administrative, management and supervisory bodies', type: 'Number', unit: '%', level: 'Group', ref: 'ESRS 2 GOV-1 para 21 (e)' },
+    { code: 'SBM-3_01', name: 'Material impacts, risks and opportunities', def: 'Describes each material impact, risk and opportunity and how it relates to the strategy and business model.', std: 'ESRS 2', dr: 'SBM-3', drName: 'Material impacts, risks and opportunities and their interaction with strategy and business model', type: 'Text', unit: '', level: 'Group', ref: 'ESRS 2 SBM-3 para 48' },
+    { code: 'E1-1_01', name: 'Transition plan adopted', def: 'Whether a transition plan for climate change mitigation has been adopted: yes, no, or in preparation.', std: 'E1', dr: 'E1-1', drName: 'Transition plan for climate change mitigation', type: 'Choice', unit: '', level: 'Group', ref: 'ESRS E1-1 para 16' },
+    { code: 'E1-4_04', name: 'Base year of the target', def: 'The year against which progress towards the emission reduction target is measured.', std: 'E1', dr: 'E1-4', drName: 'Targets related to climate change mitigation and adaptation', type: 'Date', unit: 'year', level: 'Group', ref: 'ESRS E1-4 para 34 (b)' },
+    { code: 'E1-4_13', name: 'Scope 1 and 2 reduction target', def: 'Target reduction in gross Scope 1 and 2 emissions against the base year, as a percentage.', std: 'E1', dr: 'E1-4', drName: 'Targets related to climate change mitigation and adaptation', type: 'Number', unit: '%', level: 'Group', ref: 'ESRS E1-4 para 34 (a)' },
+    { code: 'E1-5_01', name: 'Electricity consumed from purchased sources', def: 'Electricity bought from the grid or suppliers and consumed in own operations during the year.', std: 'E1', dr: 'E1-5', drName: 'Energy consumption and mix', type: 'Number', unit: 'MWh', level: 'Entity', ref: 'ESRS E1-5 para 37' },
+    { code: 'E1-5_02', name: 'Natural gas consumed', def: 'Natural gas used in own buildings and operations during the year, converted to energy units.', std: 'E1', dr: 'E1-5', drName: 'Energy consumption and mix', type: 'Number', unit: 'MWh', level: 'Entity', ref: 'ESRS E1-5 para 37 (a)' },
+    { code: 'E1-5_16', name: 'Total energy consumption', def: 'All energy consumed in own operations: fossil, nuclear and renewable sources together. Calculated from the energy datapoints.', std: 'E1', dr: 'E1-5', drName: 'Energy consumption and mix', type: 'Number', unit: 'MWh', level: 'Group', ref: 'ESRS E1-5 para 37' },
+    { code: 'E1-6_01', name: 'Gross Scope 1 GHG emissions', def: 'Direct greenhouse gas emissions from sources owned or controlled by the group, before any removals or offsets.', std: 'E1', dr: 'E1-6', drName: 'Gross Scopes 1, 2, 3 and Total GHG emissions', type: 'Number', unit: 'tCO₂e', level: 'Entity', ref: 'ESRS E1-6 para 44 (a)' },
+    { code: 'E1-6_03', name: 'Gross location-based Scope 2 emissions', def: 'Indirect emissions from purchased electricity, heat, steam and cooling, using the average emission factor of the local grid.', std: 'E1', dr: 'E1-6', drName: 'Gross Scopes 1, 2, 3 and Total GHG emissions', type: 'Number', unit: 'tCO₂e', level: 'Entity', ref: 'ESRS E1-6 para 44 (b)' },
+    { code: 'E1-6_10', name: 'Scope 3 category 6: business travel', def: 'Emissions from employee travel for work in vehicles not owned by the group, including hotel stays.', std: 'E1', dr: 'E1-6', drName: 'Gross Scopes 1, 2, 3 and Total GHG emissions', type: 'Number', unit: 'tCO₂e', level: 'Group', ref: 'ESRS E1-6 para 44 (c)' },
+    { code: 'E1-6_20', name: 'Gross Scope 3 GHG emissions', def: 'All other indirect emissions in the value chain, the sum of the Scope 3 categories that are significant for the group.', std: 'E1', dr: 'E1-6', drName: 'Gross Scopes 1, 2, 3 and Total GHG emissions', type: 'Number', unit: 'tCO₂e', level: 'Group', ref: 'ESRS E1-6 para 44 (c)' },
+    { code: 'E1-6_21', name: 'Total GHG emissions, location-based', def: 'Gross Scope 1, location-based Scope 2 and gross Scope 3 emissions added together.', std: 'E1', dr: 'E1-6', drName: 'Gross Scopes 1, 2, 3 and Total GHG emissions', type: 'Number', unit: 'tCO₂e', level: 'Group', ref: 'ESRS E1-6 para 44 (d)' },
+    { code: 'E1-6_23', name: 'GHG intensity per net revenue', def: 'Total GHG emissions divided by net revenue, so emissions can be compared across years and with peers.', std: 'E1', dr: 'E1-6', drName: 'Gross Scopes 1, 2, 3 and Total GHG emissions', type: 'Number', unit: 'tCO₂e per £m', level: 'Group', ref: 'ESRS E1-6 para 53' },
+    { code: 'S1-6_01', name: 'Employees by gender', def: 'Number of employees at the end of the reporting year, counted as headcount, by gender as reported by the employee.', std: 'S1', dr: 'S1-6', drName: 'Characteristics of the undertaking’s employees', type: 'Number', unit: 'headcount', level: 'Entity', ref: 'ESRS S1-6 para 50 (a)' },
+    { code: 'S1-6_02', name: 'Employees by country', def: 'Number of employees in each country where the group has 50 or more employees.', std: 'S1', dr: 'S1-6', drName: 'Characteristics of the undertaking’s employees', type: 'Number', unit: 'headcount', level: 'Group', ref: 'ESRS S1-6 para 50 (b)' },
+    { code: 'S1-6_09', name: 'Employee turnover rate', def: 'Employees who left during the year as a percentage of the average number of employees.', std: 'S1', dr: 'S1-6', drName: 'Characteristics of the undertaking’s employees', type: 'Number', unit: '%', level: 'Group', ref: 'ESRS S1-6 para 50 (c)' },
+    { code: 'S1-1_04', name: 'Date the main policy was adopted or last reviewed', def: 'Date on which the main policy for the own workforce was adopted, or last reviewed and approved.', std: 'S1', dr: 'S1-1', drName: 'Policies related to own workforce', type: 'Date', unit: '', level: 'Group', ref: 'ESRS S1-1 para 19' },
+    { code: 'S1-13_02', name: 'Average training hours per employee', def: 'Total training hours in the year divided by the average number of employees.', std: 'S1', dr: 'S1-13', drName: 'Training and skills development metrics', type: 'Number', unit: 'hours', level: 'Group', ref: 'ESRS S1-13 para 83 (b)' },
+    { code: 'G1-3_06', name: 'Staff in at-risk functions trained', def: 'Share of employees in functions most at risk of corruption and bribery who completed anti-corruption training in the year.', std: 'G1', dr: 'G1-3', drName: 'Prevention and detection of corruption and bribery', type: 'Number', unit: '%', level: 'Entity', ref: 'ESRS G1-3 para 21 (b)' },
+    { code: 'G1-4_01', name: 'Confirmed incidents of corruption or bribery', def: 'Number of incidents confirmed during the year, after investigation, as corruption or bribery.', std: 'G1', dr: 'G1-4', drName: 'Incidents of corruption or bribery', type: 'Number', unit: 'incidents', level: 'Group', ref: 'ESRS G1-4 para 24 (a)' },
+    { code: 'G1-4_02', name: 'Fines for anti-corruption and anti-bribery violations', def: 'Total value of fines imposed in the year for violations of anti-corruption and anti-bribery laws.', std: 'G1', dr: 'G1-4', drName: 'Incidents of corruption or bribery', type: 'Number', unit: '£', level: 'Group', ref: 'ESRS G1-4 para 24 (a)' },
+    { code: 'G1-6_01', name: 'Average days to pay an invoice', def: 'Average number of days between the start of the contractual payment term and the date of payment.', std: 'G1', dr: 'G1-6', drName: 'Payment practices', type: 'Number', unit: 'days', level: 'Group', ref: 'ESRS G1-6 para 33 (a)' }
   ];
+  /* ====================== end of data dictionary mapping ====================== */
+
+  /* ---------- Golden data sources: the authoritative source for each kind of data, provided as a file ---------- */
+  var GOLDEN = [
+    { id: 'hr', data: 'Headcount and workforce', drs: 'S1-6', source: 'HR system', note: 'Headcount export', owner: 'Priya Shah', how: 'Manual upload', fmt: 'CSV or Excel', accept: '.csv,.xlsx,.xls' },
+    { id: 'energy', data: 'Energy and utilities', drs: 'E1-5, E1-6', source: 'Facility records', note: 'Utility bills by site', owner: 'Tom Reid', how: 'Manual upload', fmt: 'Excel template', accept: '.xlsx,.xls,.csv' },
+    { id: 'nzc', data: 'Emissions, Scope 3', drs: 'E1-6', source: 'Net Zero Cloud', note: 'Yearly emissions export file', owner: 'Aisha Khan', how: 'Manual upload', fmt: 'CSV', accept: '.csv,.xlsx' },
+    { id: 'fin', data: 'Finance and net revenue', drs: 'E1-6', source: 'Finance records', note: 'Year-end close file', owner: 'Daniel Moore', how: 'Manual upload', fmt: 'CSV or Excel', accept: '.csv,.xlsx,.xls' },
+    { id: 'proc', data: 'Purchasing and supplier spend', drs: 'E1-6, G1-2', source: 'Procurement records', note: 'Spend by supplier', owner: 'Niamh Byrne', how: 'Manual upload', fmt: 'Excel or CSV', accept: '.xlsx,.xls,.csv' },
+    { id: 'gov', data: 'Business conduct', drs: 'G1-1 to G1-4', source: 'Compliance records', note: 'Policy and training evidence', owner: 'Leah Grant', how: 'Manual upload', fmt: 'PDF or Excel', accept: '.pdf,.xlsx,.xls' }
+  ];
+  // Seed upload history (newest first). Hidden on a blank day-one workspace.
+  var SEED_UP = [
+    { file: 'Kestrel_utilities_Jan2029.xlsx', src: 'energy', by: 'Tom Reid', date: '12 Feb 2029', year: 2028, size: '1.4 MB' },
+    { file: 'HR_headcount_Feb2029.csv', src: 'hr', by: 'Priya Shah', date: '10 Feb 2029', year: 2028, size: '640 KB' },
+    { file: 'Finance_FY2028_close.csv', src: 'fin', by: 'Daniel Moore', date: '5 Feb 2029', year: 2028, size: '212 KB' },
+    { file: 'Purchasing_spend_Jan2029.xlsx', src: 'proc', by: 'Niamh Byrne', date: '1 Feb 2029', year: 2028, size: '388 KB' },
+    { file: 'Anti-bribery_training_2028.pdf', src: 'gov', by: 'Leah Grant', date: '31 Jan 2029', year: 2028, size: '2.1 MB' },
+    { file: 'NZC_Export_FY2027.csv', src: 'nzc', by: 'Aisha Khan', date: '9 Feb 2028', year: 2027, size: '1.8 MB' }
+  ];
+  function goldens() { return GOLDEN.concat(Store.get('gsCustom2', [])); }
+  function goldenById(id) { return goldens().filter(function (g) { return g.id === id; })[0]; }
+  function uploads() { return Store.get('srcUploads', []).concat(BLANK ? [] : SEED_UP); }
+  function latestFor(id) { return uploads().filter(function (u) { return u.src === id; })[0]; }
+
+  function renderGolden() {
+    document.getElementById('gs-body').innerHTML = goldens().map(function (g) {
+      var u = latestFor(g.id);
+      return '<tr><td><strong>' + esc(g.data) + '</strong>' + (g.drs ? '<span class="sub">' + esc(g.drs) + '</span>' : '') + '</td>' +
+        '<td>' + esc(g.source) + (g.note ? '<span class="sub">' + esc(g.note) + '</span>' : '') + '</td>' +
+        '<td class="nw">' + esc(g.owner) + '</td>' +
+        '<td>' + esc(g.how) + '<span class="sub">' + esc(g.fmt) + '</span></td>' +
+        '<td>' + (u ? esc(u.file) + '<span class="sub">' + esc(u.date) + ' · ' + fy(u.year) + '</span>' : '<span class="none">No file uploaded yet</span>') + '</td>' +
+        '<td class="n"><button class="btn sm" type="button" data-up="' + esc(g.id) + '">' + icon('upload', 'sm') + 'Upload file</button></td></tr>';
+    }).join('');
+  }
+  function renderUploads() {
+    var list = uploads();
+    document.getElementById('up-body').innerHTML = list.length ? list.map(function (u) {
+      var g = goldenById(u.src);
+      return '<tr><td>' + icon('file', 'sm') + ' ' + esc(u.file) + '</td><td>' + esc(g ? g.source : '') + '</td><td>' + esc(u.by) + '</td><td class="nw">' + esc(u.date) + '</td><td class="nw">' + fy(u.year) + '</td><td class="n">' + esc(u.size) + '</td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="6">No documents uploaded yet.</td></tr>';
+  }
+
+  /* ---------- Upload dialog (shared): a file, plus the fields the caller asks for ---------- */
+  var PICK = null;       // { name, size } of the file chosen in the open dialog
+  var UPCFG = null;
+  function openUpload(cfg) {
+    PICK = null; UPCFG = cfg;
+    UI.openModal({ eyebrow: cfg.eyebrow, title: cfg.title,
+      body: '<div class="stack">' + (cfg.fields || '') +
+        '<div class="field"><label for="up-file">File</label><input class="input" id="up-file" type="file" accept="' + cfg.accept + '"></div>' +
+        '<div class="picked" id="up-picked">No file chosen. <button class="btn sm ghost" type="button" data-up-sample>Use a sample file</button></div></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-up-ok>' + esc(cfg.cta) + '</button>' });
+  }
+  function showPick() {
+    var el = document.getElementById('up-picked'); if (!el) return;
+    el.innerHTML = PICK ? '<strong>' + esc(PICK.name) + '</strong> <span>' + esc(PICK.size) + '</span>' : 'No file chosen. <button class="btn sm ghost" type="button" data-up-sample>Use a sample file</button>';
+  }
+
+  /* ---------- Data dictionary ---------- */
+  var DD = { q: '', std: 'All' };
+  function stds() { var s = []; DICT.forEach(function (d) { if (s.indexOf(d.std) < 0) s.push(d.std); }); return s; }
+  function ddMatch(d) {
+    if (DD.std !== 'All' && d.std !== DD.std) return false;
+    var q = DD.q.trim().toLowerCase(); if (!q) return true;
+    return (d.code + ' ' + d.name).toLowerCase().indexOf(q) >= 0;
+  }
+  function guideLink(d) { return d.guide || GUIDE.efrag; }
+  function extLink(href, label) { return '<a class="ext" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + icon('ext', 'sm') + '<span class="sr"> (opens in a new tab)</span></a>'; }
+  function renderDictFilter() {
+    document.getElementById('dd-std').innerHTML = ['All'].concat(stds()).map(function (s) { return '<button type="button" data-dd-std="' + esc(s) + '" aria-pressed="' + (DD.std === s) + '">' + esc(s) + '</button>'; }).join('');
+  }
   function renderDict() {
-    var sel = document.getElementById('dp-pick');
-    if (!sel.options.length) sel.innerHTML = DICT.map(function (d, i) { return '<option value="' + i + '">' + d.dr + ' · ' + d.name.replace(/ · FY\d{4} \(comparative\)$/, ', prior years (migrated)').replace(/ · FY\d{4}$/, '') + '</option>'; }).join('');
-    var d = DICT[+sel.value || 0], g = glossDef(d.term), s = SYS[d.gs];
-    var h = '<dl class="kv"><dt>Domain</dt><dd>Datapoints</dd><dt>Key</dt><dd class="mono">' + d.key + '</dd><dt>Definition</dt><dd><strong>' + d.term + '</strong>: ' + g.def + (g.ver ? ' <span class="muted">(' + g.ver + ')</span>' : ' <span class="badge warn">Conflicting definitions</span>') + '</dd><dt>Unit</dt><dd>' + d.unit + '</dd>' +
-      '<dt>Golden source</dt><dd>' + s[1] + ' (' + s[0] + ') <span class="badge ok">Maps to the golden source</span></dd></dl>';
-    var lin = '';
-    if (d.migrated) {
-      var m = MIG[1];
-      lin = '<dl class="kv"><dt>Source</dt><dd>' + m[2] + ' · migrated at go-live</dd><dt>Flag</dt><dd><span class="badge">Migrated</span> source reference ' + d.migrated + '</dd><dt>Owner</dt><dd>' + s[4] + '</dd><dt>Method</dt><dd>Actual data</dd><dt>Transformation</dt><dd>' + d.trans + '</dd><dt>Evidence</dt><dd>Kestrel_history_2025-2027.xlsx and its reconciliation report</dd></dl>';
-    } else if (NEW) {
-      lin = '<p class="muted" style="font-size:13px">No ' + FY + ' value loaded yet. The definition, key and golden source carry over.</p>';
-    } else if (d.nzc && !nzcState().done) {
-      lin = '<p class="muted" style="font-size:13px">No value loaded yet: it comes from the Net Zero Cloud export, which has not been loaded for FY2028.</p>';
-    } else {
-      var r = findRun(d.run);
-      lin = '<dl class="kv"><dt>Source</dt><dd>' + r[1] + ' · ' + r[2] + '</dd><dt>Extracted</dt><dd>' + r[10] + '</dd><dt>Loaded</dt><dd>' + r[8] + '</dd><dt>Owner</dt><dd>' + r[7] + '</dd><dt>Method</dt><dd>Actual data</dd><dt>Transformation</dt><dd>' + d.trans + '</dd><dt>Evidence</dt><dd>' + r[11] + '</dd><dt>Status</dt><dd><span class="badge ' + r[5] + '">' + r[6] + '</span></dd></dl>' +
-        '<div class="row"><button class="btn sm" type="button" data-run="' + r[0] + '">Open run ' + r[0] + '</button><button class="btn sm" type="button" data-lin-export="' + r[0] + '">' + icon('download', 'sm') + 'Export lineage</button><button class="btn sm" type="button" data-lin-edit>' + icon('lock', 'sm') + 'Edit lineage</button></div>';
-    }
-    document.getElementById('dp-res').innerHTML = h + '<div class="label">Lineage</div>' + lin;
+    var list = DICT.filter(ddMatch);
+    document.getElementById('dd-body').innerHTML = list.length ? list.map(function (d) {
+      return '<tr tabindex="0" data-dd="' + esc(d.code) + '"><td class="code-c"><span class="code">' + esc(d.code) + '</span></td><td class="name-c"><strong>' + esc(d.name) + '</strong></td><td class="def"><span>' + esc(d.def) + '</span></td>' +
+        '<td class="dr-c"><span class="dn"><span class="code">' + esc(d.dr) + '</span> ' + esc(d.drName) + '</span><span class="sub">' + esc(STD_NAME[d.std] || d.std) + '</span></td>' +
+        '<td class="nw">' + esc(d.type) + (d.unit ? '<span class="sub">' + esc(d.unit) + '</span>' : '') + '</td><td class="ref-c">' + esc(d.ref) + '</td><td class="nw">' + extLink(guideLink(d), 'EFRAG') + '</td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="7">No datapoint matches your search.</td></tr>';
+    document.getElementById('dd-count').textContent = list.length + (list.length === 1 ? ' datapoint' : ' datapoints');
+  }
+  function openDict(code) {
+    var d = DICT.filter(function (x) { return x.code === code; })[0]; if (!d) return;
+    UI.openDrawer({ eyebrow: 'Data dictionary · ' + esc(d.code), title: esc(d.name), wide: true,
+      body: '<dl class="kv"><dt>Code</dt><dd class="mono">' + esc(d.code) + '</dd><dt>What it means</dt><dd>' + esc(d.def) + '</dd>' +
+        '<dt>Standard</dt><dd>' + esc(STD_NAME[d.std] || d.std) + '</dd><dt>Disclosure requirement</dt><dd><span class="mono">' + esc(d.dr) + '</span> ' + esc(d.drName) + '</dd>' +
+        '<dt>Type</dt><dd>' + esc(d.type) + '</dd><dt>Unit</dt><dd>' + (d.unit ? esc(d.unit) : 'None') + '</dd><dt>Reported at</dt><dd>' + esc(d.level) + ' level</dd>' +
+        '<dt>Regulatory reference</dt><dd>' + esc(d.ref) + '</dd>' +
+        '<dt>Guidance</dt><dd class="links">' + extLink(guideLink(d), 'EFRAG guidance') + extLink(GUIDE.esrs, 'ESRS text, EUR-Lex') + '</dd></dl>',
+      foot: '<button class="btn primary" type="button" data-close>Close</button>' });
   }
 
-  /* ---------- Data model (FR-039, TR-014) ---------- */
-  var DOMS = [['Entities', 'entity ID · effective date'], ['Datapoints', 'DP ID · entity · period'], ['Sources', 'system ID · load ID'], ['Evidence', 'evidence ID · file hash'], ['Methodologies', 'method ID · version'], ['Factors', 'source · version · activity · region']];
-  function renderDom() {
-    var checked = Store.get('keyCheck', ''), added = Store.get('domAdded', []);
-    document.getElementById('dom-body').innerHTML = DOMS.map(function (d) {
-      return '<tr><td>' + d[0] + '</td><td class="mono">' + d[1] + '</td><td>' + (checked ? '<span class="badge ok">Unique · stable FY2026–FY2028</span>' : '<span class="badge">Not checked this year</span>') + '</td></tr>';
-    }).join('') + added.map(function (d, i) {
-      return '<tr><td>' + esc(d.name) + '<span class="sub">Attributes: ' + esc(d.attrs) + '</span></td><td class="mono">' + esc(d.key) + '</td><td>' + (d.loaded ? '<span class="badge ok">Sample loaded · other domains unchanged</span>' : '<span class="badge info">Added in test · no core schema change</span> <button class="btn sm" type="button" data-dom-load="' + i + '">Load sample data</button>') + '</td></tr>';
-    }).join('');
-  }
-  var ERD = '<svg class="erd" viewBox="0 0 520 270" role="img" aria-label="Data model: entities, datapoints, sources, evidence, methodologies and factors">' +
-    '<line x1="80" y1="60" x2="260" y2="135"/><line x1="440" y1="60" x2="260" y2="135"/><line x1="440" y1="215" x2="260" y2="135"/><line x1="80" y1="215" x2="260" y2="135"/><line x1="80" y1="215" x2="260" y2="240"/>' +
-    '<text class="card-l" x="160" y="88">1 : n</text><text class="card-l" x="340" y="88">1 : n</text><text class="card-l" x="340" y="190">n : n</text><text class="card-l" x="150" y="168">n : 1</text><text class="card-l" x="160" y="238">n : n</text>' +
-    '<rect x="20" y="38" width="120" height="44" rx="8"/><text class="nm" x="80" y="57" text-anchor="middle">Entities</text><text class="ky" x="80" y="72" text-anchor="middle">entity ID · effective date</text>' +
-    '<rect class="hub" x="195" y="113" width="130" height="44" rx="8"/><text class="nm" x="260" y="132" text-anchor="middle">Datapoints</text><text class="ky" x="260" y="147" text-anchor="middle">DP ID · entity · period</text>' +
-    '<rect x="380" y="38" width="120" height="44" rx="8"/><text class="nm" x="440" y="57" text-anchor="middle">Sources</text><text class="ky" x="440" y="72" text-anchor="middle">system ID · load ID</text>' +
-    '<rect x="380" y="193" width="120" height="44" rx="8"/><text class="nm" x="440" y="212" text-anchor="middle">Evidence</text><text class="ky" x="440" y="227" text-anchor="middle">evidence ID · file hash</text>' +
-    '<rect x="20" y="193" width="120" height="44" rx="8"/><text class="nm" x="80" y="212" text-anchor="middle">Methodologies</text><text class="ky" x="80" y="227" text-anchor="middle">method ID · version</text>' +
-    '<rect x="200" y="222" width="120" height="44" rx="8"/><text class="nm" x="260" y="241" text-anchor="middle">Factors</text><text class="ky" x="260" y="256" text-anchor="middle">source · version · activity</text></svg>';
-
-  /* ---------- Glossary (FR-041) ---------- */
-  function renderGloss() {
-    var agreed = Store.get('nrAgreed', '');
-    var q = ((document.getElementById('gl-q') || {}).value || '').trim().toLowerCase();
-    var list = GLOSS.filter(function (g) { return !q || (g.term + ' ' + glossDef(g.term).def + ' ' + g.used).toLowerCase().indexOf(q) >= 0; });
-    document.getElementById('gl-body').innerHTML = !list.length ? '<tr><td colspan="4" class="muted">No term matches “' + esc(q) + '”.</td></tr>' : list.map(function (g) {
-      var d = glossDef(g.term);
-      return '<tr><td><strong>' + g.term + '</strong></td><td>' + (g.conflict && !agreed ? '<span class="muted">Finance and Risk differ</span>' : d.def) + '</td><td class="mono">' + g.used + '</td><td>' + (g.conflict && !agreed ? '<span class="badge warn">2 definitions</span>' : d.ver) + '</td></tr>';
-    }).join('');
-    document.getElementById('gl-conflict').innerHTML = agreed
-      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>“Net revenue” agreed</strong><p>The ' + agreed + ' definition was chosen by Daniel Moore and applies to every function from FY2028.</p></div></div>'
-      : '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Conflicting definition</strong><p>Finance and Risk define “net revenue” differently. Daniel Moore decides which applies.</p></div><button class="btn sm" type="button" data-gl-resolve>Resolve</button></div>';
-  }
-
-  /* ---------- Reference data (FR-040) ---------- */
-  // dataset, what it holds, owner, versions [version, effective from, approved by, change]
-  var REF = [
-    ['Metric definitions', 'Definitions, units and calculation rules for each in-scope datapoint', 'Sarah Collins', [['v3', '1 Jan 2027', 'Daniel Moore', 'FY2027 definitions'], ['v4', '1 Jan 2028', 'Daniel Moore', 'S1 headcount counted at 31 Dec, not as an average']]],
-    ['Units and conversions', 'Standard units and conversion rules (below)', 'Aisha Khan', [['v2', '1 Jan 2027', 'Sarah Collins', 'Circolis defaults adopted'], ['v3', '1 Jan 2028', 'Sarah Collins', 'Kestrel EUR → GBP rate for FY2028 added']]],
-    ['Entity mappings', 'Legal entities to reporting units, from Finance’s entity list', 'Daniel Moore', [['v2', '1 Jan 2027', 'Sarah Collins', 'Kestrel Benelux BV added'], ['v3', '1 Jan 2028', 'Sarah Collins', 'Two UK entities merged into Kestrel UK Broking Ltd']]],
-    ['Emission factor identifiers', 'Factor sets and IDs: DESNZ for Scope 1 and 2; Net Zero Cloud’s factors for Scope 3 (inherited in this phase)', 'Aisha Khan', [['DESNZ 2027', '1 Jan 2027', 'Sarah Collins', 'Annual update'], ['DESNZ 2028 v1', '1 Jan 2028', 'Sarah Collins', 'Annual update'], ['DESNZ 2028 v2', '1 Jul 2028', 'Sarah Collins', 'Corrected UK grid factor. Applies to activity from 1 Jul 2028 only; earlier months keep v1.']]],
-    ['Controlled lists', 'Countries, currencies, value chain stages, time horizons', 'Aisha Khan', [['v1', '1 Jan 2026', 'Sarah Collins', 'Initial lists'], ['v2', '1 Jan 2027', 'Sarah Collins', 'Value chain stages aligned with the DMA template']]]
+  /* ---------- Historical data ---------- */
+  // Published reports: year, name, published on, added by, added on, file, size
+  var SEED_REP = [
+    { year: 2027, name: 'Kestrel Sustainability Statement 2027', pub: '29 Apr 2028', by: 'Sarah Collins', added: '3 Jan 2029', file: 'Kestrel_Sustainability_Statement_2027.pdf', size: '4.2 MB' },
+    { year: 2026, name: 'Kestrel Sustainability Report 2026', pub: '30 Apr 2027', by: 'Sarah Collins', added: '3 Jan 2029', file: 'Kestrel_Sustainability_Report_2026.pdf', size: '3.6 MB' }
   ];
-  function refState() { return Store.get('refChanges', {}); } // index -> { text, eff, status: 'pending'|'approved' }
-  function versionsOf(i) {
-    var v = REF[i][3].slice(), c = refState()[i];
-    if (c && c.status === 'approved') v.push(['v' + (v.length + 1) + ' (new)', c.eff, 'Daniel Moore', c.text]);
-    return v;
+  // Historical source data: baseline files used as inputs for comparatives
+  var SEED_SRC = [
+    { year: 2027, cov: 'Emissions export', file: 'Emissions_FY2027.csv', by: 'Aisha Khan', added: '3 Jan 2029', size: '1.8 MB' },
+    { year: 2027, cov: 'Headcount file', file: 'Headcount_FY2027.csv', by: 'Priya Shah', added: '3 Jan 2029', size: '610 KB' },
+    { year: 2026, cov: 'Emissions export', file: 'Emissions_FY2026.csv', by: 'Aisha Khan', added: '3 Jan 2029', size: '1.6 MB' },
+    { year: 2026, cov: 'Headcount file', file: 'Headcount_FY2026.csv', by: 'Priya Shah', added: '3 Jan 2029', size: '588 KB' },
+    { year: 2025, cov: 'Emissions export', file: 'Emissions_FY2025.csv', by: 'Aisha Khan', added: '3 Jan 2029', size: '1.4 MB' }
+  ];
+  /* Rows saved by the old Previous reports card on the Report page (Store keys pastReports and pastData, kept so nothing is lost):
+     [year label, file, published on, 'Uploaded by Name, date']. Shown here in the same lists. */
+  function legacy(key, kind) {
+    return Store.get(key, []).map(function (r) {
+      var yrs = String(r[0]).match(/\d{4}/g) || [], by = String(r[3] || '').replace(/^Uploaded by /, ''), k = by.lastIndexOf(', ');
+      var o = { year: +yrs[yrs.length - 1] || CYCLE - 1, by: k > 0 ? by.slice(0, k) : by, added: k > 0 ? by.slice(k + 2) : '', file: r[1], size: '' };
+      if (kind === 'rep') { o.name = String(r[1]).replace(/\.[a-z0-9]+$/i, '').replace(/_/g, ' '); o.pub = r[2] === '—' ? '' : r[2]; } else o.cov = 'Historical data template';
+      return o;
+    });
   }
-  function renderRef() {
-    var ch = refState();
-    document.getElementById('ref-body').innerHTML = REF.map(function (r, i) {
-      var v = versionsOf(i), cur = v[v.length - 1], c = ch[i];
-      var st = c && c.status === 'pending' ? '<span class="badge info">Change waiting for approval</span> <button class="btn sm" type="button" data-ref-approve="' + i + '">Approve (demo as Daniel Moore)</button>' : '<span class="badge ok">Approved</span>';
-      return '<tr class="clickable" data-ref="' + i + '"><td><strong>' + r[0] + '</strong><span class="sub">' + r[1] + '</span></td><td>' + r[2] + '</td><td>' + cur[0] + '</td><td>' + cur[1] + '</td><td>' + st + '</td></tr>';
-    }).join('');
+  function dedupe(list) { var seen = {}; return list.filter(function (x) { if (seen[x.file]) return false; seen[x.file] = 1; return true; }); }
+  function reports() { return dedupe(Store.get('histReports', []).concat(BLANK ? [] : SEED_REP, legacy('pastReports', 'rep'))).sort(function (a, b) { return b.year - a.year; }); }
+  function srcData() { return dedupe(Store.get('histSource', []).concat(BLANK ? [] : SEED_SRC, legacy('pastData', 'src'))).sort(function (a, b) { return b.year - a.year; }); }
+  /* The stored file, drawn by the document viewer (assets/doc-viewer.js): a cover page and, for FY2027, the headline emissions that report-preview shows as the prior year. */
+  function viewFile(f, info) {
+    if (!window.DocView) { UI.toast('The viewer is not available.'); return; }
+    DocView.open(f, { info: info });
   }
-  function openRef(i) {
-    var r = REF[i], v = versionsOf(i), c = refState()[i];
-    UI.openDrawer({ eyebrow: 'Reference data · owner ' + r[2], title: r[0], sub: r[1], wide: true,
-      body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Effective from</th><th>Approved by</th><th>Change</th></tr></thead><tbody>' +
-        v.slice().reverse().map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + x[1] + '</td><td>' + x[2] + '</td><td>' + esc(x[3]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
-        (c && c.status === 'pending' ? '<div class="banner info">' + icon('clock') + '<div class="grow"><strong>Proposed change, effective ' + esc(c.eff) + '</strong><p>' + esc(c.text) + ' Waiting for approval by Daniel Moore.</p></div></div>' : '') +
-        '<p class="muted" style="font-size:12.5px">A calculation uses the version in force on the activity date, so a change applies only from its effective date. Every change is in the audit log.</p>',
-      foot: '<button class="btn" type="button" data-close>Close</button>' + (c && c.status === 'pending' ? '' : '<button class="btn primary" type="button" data-ref-change="' + i + '">Propose a change</button>') });
+  function openReport(r) {
+    var pages = [{ org: 'Kestrel Group plc', title: r.name, meta: [['Reporting year', fy(r.year)], ['Published on', r.pub || '—'], ['Standard', 'CSRD / ESRS']],
+      lines: [['Chapters', 'General, Environment, Social, Governance'], ['Status', 'Published, read-only'], ['File', r.file]], fine: 'Stored copy. Page 1 of ' + (r.year === CYCLE - 1 ? 2 : 1) + '.' }];
+    if (r.year === CYCLE - 1) pages.push({ org: 'Kestrel Group plc', title: 'Greenhouse gas emissions', meta: [['Reporting year', fy(r.year)], ['Unit', 'tCO₂e']],
+      lines: [['Scope 1', '455'], ['Scope 2, location-based', '1,301'], ['Scope 2, market-based', '602'], ['Total, market-based', '181,057']], fine: 'Page 2 of 2. Shown as the prior-year column in the FY' + CYCLE + ' report.' });
+    DocView.DOCS[r.file] = { type: 'Published report', by: r.by, on: r.added, hash: '', acc: '#2f7a52', pages: pages, cites: [], links: [] };
+    viewFile(r.file);
+  }
+  function renderHistory() {
+    var rs = reports();
+    document.getElementById('rep-body').innerHTML = rs.length ? rs.map(function (r, i) {
+      return '<tr><td class="nw"><strong>' + fy(r.year) + '</strong></td><td><button class="fl" type="button" data-rep-open="' + i + '">' + icon('file', 'sm') + esc(r.file) + '</button><span class="sub">' + esc(r.name) + (r.size ? ' · ' + esc(r.size) : '') + '</span></td><td class="nw">' + (esc(r.pub) || '<span class="none">—</span>') + '</td><td>' + esc(r.by) + '<span class="sub">' + esc(r.added) + '</span></td>' +
+        '<td class="n"><div class="acts"><button class="btn sm ghost" type="button" data-rep-dl="' + i + '" aria-label="Download ' + esc(r.file) + '">' + icon('download', 'sm') + '</button></div></td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="5">No past reports yet. Upload a report from an earlier year to keep it here.</td></tr>';
+    var ss = srcData();
+    document.getElementById('hs-body').innerHTML = ss.length ? ss.map(function (s, i) {
+      return '<tr><td class="nw"><strong>' + fy(s.year) + '</strong></td><td>' + esc(s.cov) + '</td><td><button class="fl" type="button" data-hs-open="' + i + '">' + icon('file', 'sm') + esc(s.file) + '</button>' + (s.size ? '<span class="sub">' + esc(s.size) + '</span>' : '') + '</td><td>' + (s.year <= 2025 ? 'Base year' : 'Comparatives') + '</td><td>' + esc(s.by) + '<span class="sub">' + esc(s.added) + '</span></td>' +
+        '<td class="n"><div class="acts"><button class="btn sm ghost" type="button" data-hs-dl="' + i + '" aria-label="Download ' + esc(s.file) + '">' + icon('download', 'sm') + '</button></div></td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="6">No historical source files yet.</td></tr>';
   }
 
-  /* ---------- Unit conversions (TR-012, FR-063) ---------- */
-  var CONV = [
-    ['EUR', 'GBP', 0.85, 'Kestrel', 'FY2028 average rate'],
-    ['EUR', 'GBP', 0.86, 'Circolis default', 'Annual average rate'],
-    ['therm', 'kWh', 29.3071, 'Circolis default', ''],
-    ['mile', 'km', 1.609344, 'Circolis default', ''],
-    ['MWh', 'kWh', 1000, 'Circolis default', ''],
-    ['kgCO₂e', 'tCO₂e', 0.001, 'Circolis default', '']
-  ];
-  function allConv() { return Store.get('customConv', []).map(function (c) { return [c.from, c.to, c.f, 'Kestrel', c.why]; }).concat(CONV); }
-  function ruleFor(from, to) {
-    var list = allConv().filter(function (c) { return c[0] === from && c[1] === to; });
-    return list.filter(function (c) { return c[3] === 'Kestrel'; })[0] || list[0];
-  }
-  function renderConv() {
-    var list = allConv();
-    document.getElementById('conv-body').innerHTML = list.map(function (c) {
-      var r = ruleFor(c[0], c[1]), used = r[2] === c[2] && r[3] === c[3];
-      return '<tr><td>' + esc(c[0]) + '</td><td>' + esc(c[1]) + '</td><td class="n">' + Number(c[2]).toLocaleString('en-GB', { maximumFractionDigits: 6 }) + '</td><td>' + (c[3] === 'Kestrel' ? '<strong>Kestrel</strong>' : 'Circolis default') + (c[4] ? '<span class="sub">' + esc(c[4]) + '</span>' : '') + '</td><td>' + (used ? '<span class="badge ok">Used</span>' : '<span class="badge">Not used: Kestrel’s rule takes priority</span>') + '</td></tr>';
-    }).join('');
-    var pairs = [], seen = {};
-    list.forEach(function (c) { var k = c[0] + '|' + c[1]; if (!seen[k]) { seen[k] = 1; pairs.push(k); } });
-    var sel = document.getElementById('cv-pair'), was = sel.value;
-    sel.innerHTML = pairs.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k.replace('|', ' → ')) + '</option>'; }).join('');
-    if (was && pairs.indexOf(was) >= 0) sel.value = was;
-    renderTry();
-  }
-  function renderTry() {
-    var k = document.getElementById('cv-pair').value.split('|'), v = parseFloat(document.getElementById('cv-val').value);
-    var r = ruleFor(k[0], k[1]), out = document.getElementById('cv-out');
-    if (!r || isNaN(v)) { out.textContent = ''; return; }
-    var hasDefault = CONV.some(function (c) { return c[0] === k[0] && c[1] === k[1]; });
-    out.innerHTML = '= <strong>' + (v * r[2]).toLocaleString('en-GB', { maximumFractionDigits: 3 }) + ' ' + esc(k[1]) + '</strong> <span class="muted">· rule used: ' + (r[3] === 'Kestrel' ? 'Kestrel ' + r[2] + (hasDefault ? ' (takes priority over the Circolis default)' : '') : 'Circolis default ' + r[2] + ' (no Kestrel rule)') + '</span>';
-  }
+  /* ---------- Render the active view ---------- */
+  if (VIEW === 'sources') { renderGolden(); renderUploads(); }
+  if (VIEW === 'dictionary') { renderDictFilter(); renderDict(); }
+  if (VIEW === 'history') { renderHistory(); }
 
-  /* ---------- Historical data (TR-008) ---------- */
-  // what, periods, source, reference, records, status, source total, loaded total, difference explanation
-  var MIG = [
-    ['Emissions baseline (base year 2025)', 'FY2025', 'Facilities records, Net Zero Cloud export', 'MIG-01', '1,204', 'Migrated, reconciled', '1,204 records · 9,412 tCO₂e', '1,204 records · 9,412 tCO₂e', 'No difference'],
-    ['Prior-year figures for comparison', 'FY2026, FY2027', 'Facilities records, Workday', 'MIG-02', '3,874', 'Migrated, reconciled', '3,880 records', '3,874 records', '6 duplicate meter reads in the 2026 Facilities file were removed; they are listed in the report'],
-    ['Prior disclosures and evidence', 'FY2027', 'Controlled upload', 'MIG-03', '212 files', 'Referenced as evidence', '212 files', '212 files referenced', 'No difference'],
-    ['Entity mappings over time', '2025 to 2028', 'Finance entity list', 'MIG-04', '31', 'Migrated with effective dates', '31 mappings', '31 mappings', 'No difference']
-  ];
-  function renderMig() {
-    document.getElementById('mig-body').innerHTML = MIG.map(function (m, i) {
-      return '<tr><td>' + m[0] + '</td><td>' + m[1] + '</td><td>' + m[2] + '</td><td class="mono">' + m[3] + '</td><td class="n">' + m[4] + '</td><td><span class="badge ok">' + m[5] + '</span></td><td class="n"><button class="btn sm" type="button" data-mig-rec="' + i + '">Reconciliation report</button></td></tr>';
-    }).join('');
-    var s = Store.get('migSigned', '');
-    document.getElementById('mig-sign').innerHTML = s
-      ? '<span>' + icon('check', 'sm') + ' Migration signed off by ' + s + ', before the dry run.</span>'
-      : '<span>Migration must be signed off before the dry run.</span><button class="btn sm primary" type="button" data-mig>Sign off migration</button>';
-    document.getElementById('hist-note').innerHTML = NEW ? '<div class="banner">' + icon('info') + '<div class="grow"><strong>Nothing to migrate for ' + FY + '</strong><p>FY2028 figures are already in Circolis and are used as comparatives directly. The migrated history below stays as it was signed off.</p></div></div>' : '';
-  }
-
-  /* ---------- Net Zero Cloud export (TR-015, FR-068): upload and map, no direct integration ---------- */
-  var NZ = [['Upload the export', 'The yearly CSV'], ['Choose data', 'What to load'], ['Map fields', 'To datapoints'], ['Map hierarchy', 'Entity, site, cost centre'], ['Test and reconcile', 'Match the export totals']];
-  // TR-015: business travel, commuting, purchased goods and services, with factors and workings
-  var OBJ = [
-    ['Business travel (flights, hotels, rail, taxis)', 'Scope 3 category 6', '2,311 trips'],
-    ['Employee commuting', 'Scope 3 category 7', 'Survey-based'],
-    ['Purchased goods and services', 'Scope 3 category 1', '£184m spend'],
-    ['Emission factors and calculation workings', 'Emission factor library', '312 factors']
-  ];
-  // Field mapping: export column -> Circolis field. Column names are illustrative until Howden's export files arrive.
-  var FIELDS = [
-    ['Activity Date', 'Activity date (reporting period)'],
-    ['Emission Category', 'Scope 3 category (1, 6 or 7)'],
-    ['Travel Mode / Spend Category', 'Activity type'],
-    ['Quantity, Unit', 'Activity amount and unit (converted on load)'],
-    ['Emissions (kgCO2e)', 'Emissions, converted to tCO₂e'],
-    ['Emission Factor ID, Factor Value', 'Factor reference and workings'],
-    ['Org Unit, Building, Cost Center', 'Reporting hierarchy (next step)']
-  ];
-  // FR-068: entity, function, site, cost centre, reporting boundary
-  var MAP = [
-    ['NZC organisation “Kestrel UK”', 'Kestrel UK Broking Ltd', 'Entity', 'ok'],
-    ['NZC organisation “Kestrel Underwriting”', 'Kestrel Underwriting Ltd', 'Entity', 'ok'],
-    ['NZC organisation “Kestrel EU”', 'Kestrel Europe DAC, Kestrel Benelux BV, Kestrel Iberia SL (by country)', 'Entity', 'ai'],
-    ['NZC department field', 'Circolis function', 'Function', 'ok'],
-    ['NZC building “LON-HQ-01”', 'London HQ', 'Site', 'ok'],
-    ['NZC cost centre field', 'Circolis cost centre', 'Cost centre', 'ok'],
-    ['NZC reporting year 2028', 'FY2028, Kestrel group boundary', 'Reporting boundary', 'ok']
-  ];
-  function renderNzc() {
-    var badge = document.getElementById('nzc-badge'), n = nzcState(), nz = n.step;
-    if (NEW) {
-      document.getElementById('nzc-title').textContent = 'Load the Net Zero Cloud export for ' + FY;
-      badge.className = 'badge'; badge.textContent = 'Not due yet';
-      document.getElementById('nzc-steps').innerHTML = '';
-      document.getElementById('nzc-body').innerHTML = '<div class="empty-state" style="padding:8px 0"><h3>Nothing to load yet for ' + FY + '</h3><p>The export covers a full year, so it is loaded after the year closes. The field and hierarchy mappings carry over from 2028.</p></div>';
-      return;
-    }
-    badge.className = 'badge ' + (n.done ? (n.approved ? 'ok' : 'info') : nz > 0 ? 'info' : '');
-    badge.textContent = n.done ? (n.approved ? 'FY2028 loaded' : 'Waiting for approval') : nz > 0 ? 'In progress' : 'Not loaded';
-    document.getElementById('nzc-steps').innerHTML = NZ.map(function (s, i) {
-      return '<li class="' + (i === nz && !n.done ? 'on' : '') + (i < nz || n.done ? ' done' : '') + '" data-nz="' + i + '"><strong>' + (i + 1) + '. ' + s[0] + '</strong><span>' + s[1] + '</span></li>';
-    }).join('');
-    var b = '';
-    if (n.done) {
-      b = '<div class="banner ' + (n.approved ? 'ok' : 'info') + '">' + icon(n.approved ? 'check' : 'clock') + '<div class="grow"><strong>Net Zero Cloud export loaded</strong><p>FY2028 export: 6,140 rows in run ' + NZC_RUN[0] + '. Totals agree to the export (difference 0.0%). ' + (n.approved ? 'Approved by ' + ME + ' and published.' : 'Waiting for approval before it is published.') + '</p></div></div>' +
-        '<div class="row">' + (n.approved ? '' : '<button class="btn sm primary" type="button" data-nz-approve>Approve and publish (demo as ' + ME + ')</button>') + '<button class="btn sm" type="button" data-run="' + NZC_RUN[0] + '">Open the run</button><button class="btn sm" type="button" data-nz-reset>Load a corrected export</button></div>';
-    } else if (nz === 0) {
-      b = '<label class="drop" for="nzc-file" style="cursor:pointer;padding:16px">' + icon('upload') + '<strong>Upload the Net Zero Cloud export</strong><span>CSV, as downloaded from Net Zero Cloud for the reporting year</span><input id="nzc-file" type="file" accept=".csv" class="sr"></label>' +
-        '<div class="row end"><button class="btn primary" type="button" data-nz-next>Use the sample export (NZC_Export_FY2028.csv)</button></div>';
-    } else if (nz === 1) {
-      b = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>Data in the export</th><th>Used for</th><th>Volume (FY2028)</th></tr></thead><tbody>' +
-        OBJ.map(function (o) { return '<tr><td><label class="switch"><input type="checkbox" checked aria-label="Load ' + o[0] + '"></label></td><td>' + o[0] + '</td><td>' + o[1] + '</td><td>' + o[2] + '</td></tr>'; }).join('') +
-        '</tbody></table></div><div class="row end"><button class="btn" type="button" data-nz-back>Back</button><button class="btn primary" type="button" data-nz-next>Continue</button></div>';
-    } else if (nz === 2) {
-      b = '<p class="muted" style="font-size:13px">Each column in the export is mapped once to a Circolis field. The mapping is saved and reused for the next export.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Column in the export</th><th>Circolis field</th><th></th></tr></thead><tbody>' +
-        FIELDS.map(function (f) { return '<tr><td class="mono">' + f[0] + '</td><td>' + f[1] + '</td><td><span class="badge ok">Mapped</span></td></tr>'; }).join('') +
-        '</tbody></table></div><p class="detail muted" style="font-size:12px">Column names are illustrative until Howden’s export files arrive.</p><div class="row end"><button class="btn" type="button" data-nz-back>Back</button><button class="btn primary" type="button" data-nz-next>Confirm 7 field mappings</button></div>';
-    } else if (nz === 3) {
-      b = '<p class="muted" style="font-size:13px">Each mapping is versioned with an effective date, so past reports can be reproduced.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>In Net Zero Cloud</th><th>In Circolis</th><th>Level</th><th></th></tr></thead><tbody>' +
-        MAP.map(function (m) { return '<tr><td>' + m[0] + '</td><td>' + m[1] + '</td><td>' + m[2] + '</td><td>' + (m[3] === 'ai' ? '<span class="ai-tag">' + icon('spark') + 'Suggested by AI · confirm</span>' : '<span class="badge ok">Matched</span>') + '</td></tr>'; }).join('') +
-        '</tbody></table></div><div class="row end"><button class="btn" type="button" data-nz-back>Back</button><button class="btn primary" type="button" data-nz-next>Confirm 7 mappings, including 1 suggested by AI</button></div>';
-    } else {
-      b = '<div class="pipe"><span class="stg">Ingest 6,140</span><span class="arr">›</span><span class="stg">Validate</span><span class="arr">›</span><span class="stg">Map 7 fields, 7 rules</span><span class="arr">›</span><span class="stg">Transform</span><span class="arr">›</span><span class="stg">Calculate</span><span class="arr">›</span><span class="stg wait">Publish (after approval)</span></div>' +
-        '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Total, tCO₂e</th><th class="n">In the export</th><th class="n">Circolis</th><th class="n">Difference</th></tr></thead><tbody>' +
-        '<tr><td>Category 1, purchased goods and services</td><td class="n">16,240.0</td><td class="n">16,240.0</td><td class="n"><span class="badge ok">0.0%</span></td></tr>' +
-        '<tr><td>Category 6, business travel</td><td class="n">2,870.0</td><td class="n">2,870.0</td><td class="n"><span class="badge ok">0.0%</span></td></tr>' +
-        '<tr><td>Category 7, employee commuting</td><td class="n">1,615.0</td><td class="n">1,615.0</td><td class="n"><span class="badge ok">0.0%</span></td></tr></tbody></table></div>' +
-        '<div class="row end"><button class="btn" type="button" data-nz-back>Back</button><button class="btn primary" type="button" data-nz-finish>Load and send for approval</button></div>';
-    }
-    document.getElementById('nzc-body').innerHTML = b;
-  }
-
-  function renderAll() { renderConflict(); renderSys(); renderRuns(); renderRec(); renderDict(); renderDom(); renderGloss(); renderRef(); renderConv(); renderMig(); renderNzc(); }
-  renderAll();
-
-  function nzStep(v) { Store.set('nzcStep', v); }
+  /* ---------- Events ---------- */
   document.addEventListener('change', function (e) {
-    if (e.target.id === 'dp-pick') renderDict();
-    if (e.target.id === 'cv-pair') renderTry();
-    if (e.target.id === 'nzc-file' && e.target.files.length) { UI.toast(esc(e.target.files[0].name) + ' read.'); UI.log('Data sources', 'Uploaded a Net Zero Cloud export', e.target.files[0].name); nzStep(1); renderNzc(); }
+    if (e.target.id === 'up-file') { var f = e.target.files && e.target.files[0]; PICK = f ? { name: f.name, size: fmtSize(f.size) } : null; showPick(); }
   });
-  document.addEventListener('input', function (e) { if (e.target.id === 'cv-val') renderTry(); if (e.target.id === 'gl-q') renderGloss(); });
+  document.addEventListener('input', function (e) { if (e.target.id === 'dd-q') { DD.q = e.target.value; renderDict(); } });
+  document.addEventListener('keydown', function (e) {
+    var tr = e.target.closest && e.target.closest('[data-dd]');
+    if (tr && e.target === tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDict(tr.getAttribute('data-dd')); }
+  });
 
   document.addEventListener('click', function (e) {
     var t;
-    if ((t = e.target.closest('[data-gs-pick]'))) {
-      var pick = t.getAttribute('data-gs-pick'); Store.set('gsConflict', pick); renderConflict();
-      UI.log('Data sources', 'Resolved a golden source conflict', 'Headcount (S1-6): kept ' + pick); UI.toast(pick + ' kept as the golden source.'); return;
+    /* Data dictionary */
+    if ((t = e.target.closest('[data-dd-std]'))) { DD.std = t.getAttribute('data-dd-std'); renderDictFilter(); renderDict(); return; }
+    if (e.target.closest('a.ext')) return;     // guidance links open in a new tab, not the panel
+    if ((t = e.target.closest('[data-dd]'))) { openDict(t.getAttribute('data-dd')); return; }
+
+    /* Shared upload dialog */
+    if (e.target.closest('[data-up-sample]')) { PICK = { name: UPCFG.sample, size: UPCFG.sampleSize || '1.1 MB' }; showPick(); return; }
+    if (e.target.closest('[data-up-ok]')) {
+      if (!PICK) { UI.toast('Choose a file first.'); return; }
+      if (UPCFG.save(PICK) !== false) UI.closeLayer();
+      return;
     }
+
+    /* Data sources: upload a file against a golden source */
+    if ((t = e.target.closest('[data-up]'))) {
+      var g = goldenById(t.getAttribute('data-up')); if (!g) return;
+      openUpload({ eyebrow: 'Data sources · ' + esc(g.source), title: 'Upload file', cta: 'Upload', accept: g.accept,
+        fields: '<div class="field"><label for="up-year">Reporting year</label><select class="select" id="up-year">' + yearOptions(CYCLE, CYCLE) + '</select></div>',
+        sample: (g.source.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')) + '_' + CYCLE + (/pdf/i.test(g.accept.split(',')[0]) ? '.pdf' : /xlsx/.test(g.accept.split(',')[0]) ? '.xlsx' : '.csv'), sampleSize: '1.1 MB',
+        save: function (f) {
+          var year = parseInt(document.getElementById('up-year').value, 10) || CYCLE;
+          var list = Store.get('srcUploads', []); list.unshift({ file: f.name, src: g.id, by: ME, date: TODAY, year: year, size: f.size }); Store.set('srcUploads', list.slice(0, 100));
+          UI.log('Data sources', 'Uploaded a file for ' + g.source, f.name + ' · ' + fy(year) + ' · ' + g.data);
+          renderGolden(); renderUploads(); UI.toast(esc(f.name) + ' uploaded for ' + esc(g.source) + '.');
+        } });
+      return;
+    }
+    /* Data sources: add a golden source */
     if (e.target.closest('[data-gs-add]')) {
-      var drOpts = (D.STDS || []).filter(function (x) { return ['ESRS 2', 'E1', 'S1', 'S4', 'G1'].indexOf(x.code) >= 0; }).map(function (x) {
-        return '<optgroup label="' + x.code + '">' + x.drs.map(function (d) { return '<option value="' + d[0] + '">' + d[0] + ' ' + esc(drName(d[0])) + '</option>'; }).join('') + '</optgroup>'; }).join('');
-      UI.openModal({ eyebrow: 'Settings · data sources', title: 'Add golden source', sub: 'Kept across reporting periods. Each datapoint has one golden source.',
-        body: '<div class="form-grid"><div class="field"><label for="ga-n">System</label><input class="input" id="ga-n" placeholder="For example Concur" data-autofocus></div>' +
-          '<div class="field"><label for="ga-dr">Disclosure requirement</label><select class="select" id="ga-dr">' + drOpts + '</select></div>' +
-          '<div class="field"><label for="ga-r">Route</label><select class="select" id="ga-r"><option>Controlled upload</option><option>Reference only; it stays the system of record</option></select></div>' +
-          '<div class="field"><label for="ga-f">Refresh</label><select class="select" id="ga-f"><option>Monthly</option><option>Weekly</option><option>Yearly</option></select></div>' +
-          '<div class="field"><label for="ga-o">Owner</label><select class="select" id="ga-o">' + ['Sarah Collins', 'Tom Reid', 'Priya Shah', 'Leah Grant', 'Niamh Byrne', 'Daniel Moore', 'Aisha Khan'].map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div></div>',
+      UI.openModal({ eyebrow: 'Data sources', title: 'Add golden source',
+        body: '<div class="form-grid"><div class="field"><label for="ga-d">Data</label><input class="input" id="ga-d" placeholder="For example Business travel" data-autofocus></div>' +
+          '<div class="field"><label for="ga-s">Golden source</label><input class="input" id="ga-s" placeholder="For example Travel booking records"></div>' +
+          '<div class="field"><label for="ga-o">Owner</label><select class="select" id="ga-o">' + PEOPLE.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field"><label for="ga-f">Provided as</label><select class="select" id="ga-f"><option value="csv">CSV or Excel</option><option value="pdf">PDF</option></select></div></div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-gs-save>Add golden source</button>' });
       return;
     }
     if (e.target.closest('[data-gs-save]')) {
-      var gn = document.getElementById('ga-n').value.trim(), gdr = document.getElementById('ga-dr').value;
-      if (!gn) { UI.toast('Name the system first.'); document.getElementById('ga-n').focus(); return; }
-      var gstd = /^(GOV|SBM|IRO|BP)/.test(gdr) ? 'ESRS 2' : gdr.split('-')[0];
-      var row = [gstd, gn, document.getElementById('ga-r').value, document.getElementById('ga-f').value, document.getElementById('ga-o').value, '', 'new', [gdr + ' ' + drName(gdr)], 'Added in Circolis by ' + ME, 'Set after the first load', [gdr]];
-      var gl = Store.get('gsCustom', []); gl.push(row); Store.set('gsCustom', gl); SYS.push(row);
-      var others = SYS.filter(function (x) { return x !== row && (x[10] || []).indexOf(gdr) >= 0; }).map(function (x) { return x[1]; });
-      UI.closeLayer(); renderSys();
-      UI.log('Data sources', 'Added a golden source: ' + gn, gdr + ' · ' + row[2] + ' · owner ' + row[4]);
-      UI.toast(gn + ' added for ' + gdr + '.' + (others.length ? ' ' + others.join(' and ') + ' also feed ' + gdr + ': each datapoint keeps one golden source.' : ''));
+      var gd = document.getElementById('ga-d').value.trim(), gs = document.getElementById('ga-s').value.trim();
+      if (!gd || !gs) { UI.toast('Name the data and its golden source first.'); return; }
+      var pdf = document.getElementById('ga-f').value === 'pdf';
+      var row = { id: 'c' + Date.now(), data: gd, drs: '', source: gs, note: '', owner: document.getElementById('ga-o').value, how: 'Manual upload', fmt: pdf ? 'PDF' : 'CSV or Excel', accept: pdf ? '.pdf' : '.csv,.xlsx,.xls' };
+      var gl = Store.get('gsCustom2', []); gl.push(row); Store.set('gsCustom2', gl);
+      UI.closeLayer(); renderGolden();
+      UI.log('Data sources', 'Added a golden source: ' + gs, gd + ' · ' + row.how + ' · owner ' + row.owner);
+      UI.toast(esc(gs) + ' added as the golden source for ' + esc(gd) + '.');
       return;
     }
-    if ((t = e.target.closest('[data-gs]'))) {
-      var s = SYS[+t.getAttribute('data-gs')];
-      UI.openDrawer({ eyebrow: 'Golden source · ' + s[0], title: s[1], sub: 'Owner ' + s[4],
-        body: '<dl class="kv"><dt>Disclosure requirements</dt><dd>' + (s[10] || []).map(function (c) { return c + ' ' + esc(drName(c)); }).join('<br>') + '</dd><dt>Route</dt><dd>' + s[2] + (s[6] === 'none' ? '' : ' <span class="badge ok">Agreed with the owner</span>') + '</dd><dt>Refresh</dt><dd>' + s[3] + '</dd><dt>Alerts</dt><dd>' + alerts(s) + '</dd><dt>Latest load</dt><dd>' + lastLoad(s) + '</dd><dt>Reconciles to</dt><dd>' + s[9] + '</dd></dl>' +
-          '<h3 style="font-size:14px;margin:16px 0 6px">Datapoints mapped to this source</h3><ul style="margin:0;padding-left:18px;font-size:13px">' + s[7].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
-          '<p class="muted detail" style="font-size:12px;margin-top:14px">Named in: ' + s[8] + '</p>',
-        foot: '<button class="btn primary" type="button" data-close>Done</button>' });
+
+    /* Historical data: upload a past report */
+    if (e.target.closest('[data-rep-add]')) {
+      openUpload({ eyebrow: 'Historical data', title: 'Upload past report', cta: 'Upload report', accept: '.pdf,.xlsx', sample: 'Sustainability_Report_' + (CYCLE - 2) + '.pdf', sampleSize: '3.4 MB',
+        fields: '<div class="form-grid"><div class="field"><label for="rp-y">Reporting year</label><select class="select" id="rp-y">' + yearOptions(CYCLE - 1, CYCLE - 1) + '</select></div>' +
+          '<div class="field"><label for="rp-d">Published on</label><input class="input" id="rp-d" type="date"></div></div>' +
+          '<div class="field"><label for="rp-n">Report name</label><input class="input" id="rp-n" placeholder="For example Kestrel Sustainability Report" data-autofocus></div>',
+        save: function (f) {
+          var name = document.getElementById('rp-n').value.trim(), year = parseInt(document.getElementById('rp-y').value, 10);
+          if (!name) { UI.toast('Name the report first.'); return false; }
+          var list = Store.get('histReports', []); list.unshift({ year: year, name: name, pub: fmtDate(document.getElementById('rp-d').value), by: ME, added: TODAY, file: f.name, size: f.size }); Store.set('histReports', list.slice(0, 50));
+          UI.log('Historical data', 'Uploaded a past report: ' + name, fy(year) + ' · ' + f.name);
+          renderHistory(); UI.toast(esc(name) + ' added to the published reports.');
+        } });
       return;
     }
-    if (e.target.closest('[data-mig]')) { var who = ME + ' on 3 Jan 2029'; Store.set('migSigned', who); renderMig(); UI.log('Data sources', 'Signed off the historical data migration', 'Before the dry run'); UI.toast('Migration signed off.'); return; }
-    if ((t = e.target.closest('[data-mig-rec]'))) {
-      var m = MIG[+t.getAttribute('data-mig-rec')];
-      UI.openDrawer({ eyebrow: 'Migration reconciliation · ' + m[3], title: m[0], sub: m[1] + ' · ' + m[2],
-        body: '<dl class="kv"><dt>In the source</dt><dd>' + m[6] + '</dd><dt>Loaded</dt><dd>' + m[7] + '</dd><dt>Difference</dt><dd>' + m[8] + '</dd><dt>Flag</dt><dd>Every record is flagged “Migrated” with source reference ' + m[3] + '</dd></dl>',
-        foot: '<button class="btn" type="button" data-toast="Reconciliation report downloaded (prototype)." data-icon="download">Download report</button><button class="btn primary" type="button" data-close>Done</button>' });
+    /* Historical data: upload a baseline source file */
+    if (e.target.closest('[data-src-add]')) {
+      openUpload({ eyebrow: 'Historical data', title: 'Upload source file', cta: 'Upload file', accept: '.csv,.xlsx,.xls', sample: 'Emissions_FY' + (CYCLE - 1) + '.csv', sampleSize: '1.5 MB',
+        fields: '<div class="form-grid"><div class="field"><label for="hs-y">Reporting year</label><select class="select" id="hs-y">' + yearOptions(CYCLE - 1, CYCLE - 1) + '</select></div>' +
+          '<div class="field"><label for="hs-c">What it covers</label><select class="select" id="hs-c"><option>Emissions export</option><option>Headcount file</option><option>Energy consumption file</option><option>Finance file</option><option>Other</option></select></div></div>',
+        save: function (f) {
+          var year = parseInt(document.getElementById('hs-y').value, 10), cov = document.getElementById('hs-c').value;
+          var list = Store.get('histSource', []); list.unshift({ year: year, cov: cov, file: f.name, by: ME, added: TODAY, size: f.size }); Store.set('histSource', list.slice(0, 50));
+          UI.log('Historical data', 'Uploaded historical source data: ' + cov, fy(year) + ' · ' + f.name);
+          renderHistory(); UI.toast(esc(f.name) + ' added to the historical source data.');
+        } });
       return;
     }
-    if ((t = e.target.closest('[data-lin-export]'))) { UI.log('Data sources', 'Exported lineage for assurance', t.getAttribute('data-lin-export')); UI.toast('Lineage exported for the assurance pack (CSV, prototype).'); return; }
-    if (e.target.closest('[data-lin-edit]')) { UI.log('Data sources', 'Attempt to edit lineage blocked', 'Lineage is recorded on load and cannot be changed'); UI.toast('Lineage can’t be edited. It is recorded automatically when data loads. To correct a value, load a corrected file; both loads stay in the history.'); return; }
-    if (e.target.closest('[data-rec-run]')) {
-      if (NEW) { UI.toast('Nothing to reconcile for ' + FY + ' yet.'); return; }
-      Store.set('recRun', TODAY + ', run by hand'); renderRec(); UI.log('Data sources', 'Ran the reconciliation checks', REC.length + ' checks against source systems'); UI.toast('Reconciliation checks run: ' + REC.length + ' checks.'); return;
-    }
-    if (e.target.closest('[data-keys]')) { Store.set('keyCheck', TODAY); renderDom(); UI.log('Data sources', 'Checked the data model keys', '6 domains: keys unique and stable across FY2026 to FY2028'); UI.toast('Keys checked: unique in every domain and stable across periods.'); return; }
-    if (e.target.closest('[data-erd]')) { UI.openDrawer({ eyebrow: 'Data model', title: 'Model diagram', sub: 'Key domains, their keys and how they relate. The data dictionary above shows each datapoint.', wide: true, body: ERD + '<p class="muted" style="font-size:12.5px">The glossary is linked to the datapoints domain: each datapoint has one agreed definition.</p>', foot: '<button class="btn" type="button" data-toast="Model and data dictionary exported (prototype)." data-icon="download">Export</button><button class="btn primary" type="button" data-close>Done</button>' }); return; }
-    if (e.target.closest('[data-dom]')) {
-      UI.openModal({ eyebrow: 'Data model', title: 'Add a data domain', sub: 'Configured through settings, not code. It is added in the test environment first.',
-        body: '<div class="form-grid"><div class="field"><label for="dm-n">Domain</label><input class="input" id="dm-n" value="Water"></div><div class="field"><label for="dm-k">Key</label><input class="input" id="dm-k" value="meter ID · site · period"></div></div>' +
-          '<div class="field"><label for="dm-a">Attributes</label><input class="input" id="dm-a" value="withdrawal m³, discharge m³, water source"></div><div class="field"><label for="dm-h">Linked to</label><select class="select" id="dm-h"><option>Site</option><option>Entity</option></select></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-dom-add>Add in test</button>' });
-      return;
-    }
-    if (e.target.closest('[data-dom-add]')) {
-      var nm = document.getElementById('dm-n').value.trim();
-      if (!nm) { UI.toast('Name the domain first.'); return; }
-      var list = Store.get('domAdded', []); list.push({ name: nm, key: document.getElementById('dm-k').value.trim() || 'ID · period', attrs: document.getElementById('dm-a').value.trim() || '—' }); Store.set('domAdded', list);
-      UI.closeLayer(); renderDom(); UI.log('Data sources', 'Added a data domain in test', nm + ': configured, no core schema change'); UI.toast(esc(nm) + ' added in test. No core tables changed.'); return;
-    }
-    if ((t = e.target.closest('[data-dom-load]'))) {
-      var dl = Store.get('domAdded', []), di = +t.getAttribute('data-dom-load'); dl[di].loaded = true; Store.set('domAdded', dl);
-      renderDom(); UI.log('Data sources', 'Loaded sample data into ' + dl[di].name, '12 records; the 6 existing domains are unchanged'); UI.toast('12 records loaded into ' + esc(dl[di].name) + '. Record counts in the 6 existing domains are unchanged.'); return;
-    }
-    if (e.target.closest('[data-gl-resolve]')) {
-      UI.openModal({ eyebrow: 'Glossary · decision by Daniel Moore', title: 'Which definition of “net revenue” applies?', sub: 'The chosen definition applies to every function and is linked to the datapoints that use it.',
-        body: '<div class="radio-cards">' + Object.keys(NR).map(function (k, i) { return '<button class="radio-card" type="button" aria-pressed="' + (i === 0) + '" data-nr="' + k + '"><strong>' + k + '</strong><span>' + NR[k] + '</span></button>'; }).join('') + '</div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-gl-ok>Record the decision</button>' });
-      return;
-    }
-    if (e.target.closest('[data-gl-ok]')) {
-      var on = document.querySelector('.modal [data-nr][aria-pressed="true"]'), k = on ? on.getAttribute('data-nr') : 'Finance';
-      Store.set('nrAgreed', k); UI.closeLayer(); renderGloss(); renderDict(); UI.log('Data sources', 'Resolved a conflicting glossary definition', '“Net revenue”: ' + k + ' definition agreed', 'Daniel Moore'); UI.toast('“Net revenue” agreed: ' + k + ' definition.'); return;
-    }
-    if ((t = e.target.closest('[data-ref-approve]'))) {
-      var ai = +t.getAttribute('data-ref-approve'), rc = refState(); rc[ai].status = 'approved'; Store.set('refChanges', rc);
-      renderRef(); UI.log('Data sources', 'Approved a reference data change', REF[ai][0] + ', effective ' + rc[ai].eff, 'Daniel Moore'); UI.toast(REF[ai][0] + ': new version approved, effective ' + esc(rc[ai].eff) + '.'); return;
-    }
-    if ((t = e.target.closest('[data-ref-change]'))) {
-      var ci = +t.getAttribute('data-ref-change');
-      UI.openModal({ eyebrow: 'Reference data · ' + REF[ci][0], title: 'Propose a change', sub: 'Daniel Moore approves it. It applies from its effective date only.',
-        body: '<div class="field"><label for="rf-t">Change</label><textarea class="input" id="rf-t" rows="3" placeholder="What changes and why"></textarea></div><div class="field"><label for="rf-e">Effective from</label><select class="select" id="rf-e"><option>1 Jan 2029</option><option>1 Jul 2028</option><option>1 Jan 2028</option></select></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ref-submit="' + ci + '">Submit for approval</button>' });
-      return;
-    }
-    if ((t = e.target.closest('[data-ref-submit]'))) {
-      var si = +t.getAttribute('data-ref-submit'), txt = document.getElementById('rf-t').value.trim(), eff = document.getElementById('rf-e').value;
-      if (!txt) { UI.toast('Describe the change first.'); return; }
-      var rs = refState(); rs[si] = { text: txt, eff: eff, status: 'pending' }; Store.set('refChanges', rs);
-      UI.closeLayer(); renderRef(); UI.log('Data sources', 'Proposed a reference data change', REF[si][0] + ', effective ' + eff + ': waiting for approval'); UI.toast('Change submitted. Daniel Moore is asked to approve it.'); return;
-    }
-    if ((t = e.target.closest('[data-ref]'))) { openRef(+t.getAttribute('data-ref')); return; }
-    if (e.target.closest('[data-conv-add]')) {
-      UI.openModal({ eyebrow: 'Unit conversions', title: 'Add a Kestrel conversion', sub: 'Kestrel’s conversions take priority over the Circolis defaults.',
-        body: '<div class="form-grid"><div class="field"><label for="ca-f">From</label><input class="input" id="ca-f" value="mile"></div><div class="field"><label for="ca-t">To</label><input class="input" id="ca-t" value="km"></div><div class="field"><label for="ca-x">Factor</label><input class="input" id="ca-x" type="number" value="1.61"></div><div class="field"><label for="ca-w">Reason</label><input class="input" id="ca-w" value="Rounded factor used in the travel policy"></div></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-conv-ok>Add conversion</button>' });
-      return;
-    }
-    if (e.target.closest('[data-conv-ok]')) {
-      var cf = document.getElementById('ca-f').value.trim(), ct = document.getElementById('ca-t').value.trim(), cx = parseFloat(document.getElementById('ca-x').value);
-      if (!cf || !ct || !(cx > 0)) { UI.toast('Enter both units and a factor above zero.'); return; }
-      var cl = Store.get('customConv', []); cl.unshift({ from: cf, to: ct, f: cx, why: document.getElementById('ca-w').value.trim() }); Store.set('customConv', cl);
-      UI.closeLayer(); renderConv(); document.getElementById('cv-pair').value = cf + '|' + ct; renderTry();
-      UI.log('Data sources', 'Added a Kestrel unit conversion', cf + ' → ' + ct + ' × ' + cx); UI.toast('Conversion added. It takes priority over any Circolis default.'); return;
-    }
-    if ((t = e.target.closest('.radio-card'))) { t.parentNode.querySelectorAll('.radio-card').forEach(function (x) { x.setAttribute('aria-pressed', x === t ? 'true' : 'false'); }); return; }
-    if (e.target.closest('[data-nz-next]')) {
-      var nz = nzcState().step;
-      var msg = ['NZC_Export_FY2028.csv read: 6,140 rows.', '4 data sets selected.', '7 field mappings confirmed.', '7 hierarchy mappings confirmed, versioned from 1 Jan 2028.'][nz];
-      UI.log('Data sources', ['Uploaded the Net Zero Cloud export', 'Chose the Net Zero Cloud data to load', 'Confirmed the Net Zero Cloud field mappings', 'Confirmed the Net Zero Cloud mappings to the reporting hierarchy'][nz], msg);
-      nzStep(nz + 1); renderNzc(); UI.toast(msg); return;
-    }
-    if (e.target.closest('[data-nz-back]')) { nzStep(Math.max(0, nzcState().step - 1)); renderNzc(); return; }
-    if (e.target.closest('[data-nz-finish]')) {
-      Store.set('nzcDone', true); Store.set('nzcApproved', false); renderAll();
-      UI.log('Data sources', 'Loaded the Net Zero Cloud export', 'Run ' + NZC_RUN[0] + ': 6,140 rows, totals agree to the export; waiting for approval'); UI.toast('Export loaded. It is published once approved.'); return;
-    }
-    if (e.target.closest('[data-nz-approve]')) {
-      Store.set('nzcApproved', true); renderAll();
-      UI.log('Data sources', 'Approved and published the Net Zero Cloud export', 'Run ' + NZC_RUN[0]); UI.toast('Net Zero Cloud export published.'); return;
-    }
-    if (e.target.closest('[data-nz-reset]')) { Store.set('nzcDone', false); Store.set('nzcApproved', false); nzStep(0); renderAll(); return; }
-    if ((t = e.target.closest('[data-nz]')) && (+t.getAttribute('data-nz') <= nzcState().step || nzcState().done)) { Store.set('nzcDone', false); nzStep(+t.getAttribute('data-nz')); renderAll(); return; }
-    if ((t = e.target.closest('[data-run]'))) { openRun(t.getAttribute('data-run')); return; }
-    if ((t = e.target.closest('[data-rec]'))) {
-      var i = +t.getAttribute('data-rec');
-      UI.openModal({ eyebrow: 'Reconciliation', title: REC[i][0], sub: 'Difference ' + REC[i][3] + '. Explain it and sign off.',
-        body: '<div class="field"><label for="rec-why">Explanation</label><textarea class="input" id="rec-why" rows="3" placeholder="Why do the totals differ?"></textarea></div>' +
-          '<div class="row"><button class="btn sm ai" type="button" data-rec-ai="' + i + '">' + icon('spark', 'sm') + 'Suggest a reason</button></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-rec-ok="' + i + '">Save and sign off</button>' });
-      return;
-    }
-    if ((t = e.target.closest('[data-rec-ai]'))) { document.getElementById('rec-why').value = SUG[+t.getAttribute('data-rec-ai')] || ''; return; }
-    if ((t = e.target.closest('[data-rec-ok]'))) {
-      var k2 = +t.getAttribute('data-rec-ok'), why = document.getElementById('rec-why').value.trim();
-      if (!why) { UI.toast('Add an explanation first.'); return; }
-      var ex = Store.get('recExplained', {}); ex[k2] = why; Store.set('recExplained', ex);
-      UI.log('Data sources', 'Explained and signed off a reconciliation difference', REC[k2][0] + ': ' + REC[k2][3]); UI.closeLayer(); renderRec(); UI.toast('Explanation saved and signed off.');
-    }
+    /* Historical data: open or download a stored file */
+    if ((t = e.target.closest('[data-rep-open]'))) { var r = reports()[+t.getAttribute('data-rep-open')]; if (r) openReport(r); return; }
+    if ((t = e.target.closest('[data-hs-open]'))) { var so = srcData()[+t.getAttribute('data-hs-open')]; if (so) { if (window.DocView && !DocView.DOCS[so.file]) DocView.DOCS[so.file] = { type: 'Historical source data', by: so.by, on: so.added, hash: '', acc: '#2f7a52', cites: [], links: [],
+        sheets: [{ name: fy(so.year), head: ['Item', 'Entity', 'Period', 'Value'], hd: [3], rows: [['Line 1', 'Group', fy(so.year), '1,240'], ['Line 2', 'Group', fy(so.year), '860'], ['Line 3', 'Group', fy(so.year), '312'], ['Total', '', '', '2,412']] }] }; viewFile(so.file); } return; }
+    if ((t = e.target.closest('[data-rep-dl]'))) { var rd = reports()[+t.getAttribute('data-rep-dl')]; if (rd) { UI.log('Historical data', 'Downloaded a past report', rd.file); UI.toast(esc(rd.file) + ' downloaded.'); } return; }
+    if ((t = e.target.closest('[data-hs-dl]'))) { var sd = srcData()[+t.getAttribute('data-hs-dl')]; if (sd) { UI.log('Historical data', 'Downloaded historical source data', sd.file); UI.toast(esc(sd.file) + ' downloaded.'); } return; }
   });
 })();
 </script>

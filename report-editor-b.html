@@ -289,6 +289,22 @@
   body.ds-b[data-page="report-editor"] button.lnk:hover, body.ds-b[data-page="report-editor"] button.lnk.on { border-color: var(--b-ink); background: transparent; }
   body.ds-b[data-page="report-editor"] .cell-box dl.lk dt { font-size: 11.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--b-faint); }
 
+  /* T16, 7 Dec 2026: the preparer invites a contributor to a chapter; invites show as chips and in the Contributors tab */
+  body.ds-b[data-page="report-editor"] .ch-bar .invs { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  body.ds-b[data-page="report-editor"] .inv-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--b-sub); padding: 3px 10px 3px 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--b-bd); }
+  body.ds-b[data-page="report-editor"] .inv-chip .avatar { width: 20px; height: 20px; font-size: 9px; }
+  body.ds-b[data-page="report-editor"] .inv-chip b { font-weight: 500; }
+  body.ds-b[data-page="report-editor"] .inv-chip b.w, body.ds-b[data-page="report-editor"] .iv-row b.w { color: var(--b-amber); }
+  body.ds-b[data-page="report-editor"] .inv-chip b.ok, body.ds-b[data-page="report-editor"] .iv-row b.ok { color: var(--b-green); }
+  body.ds-b[data-page="report-editor"] .iv-list { display: grid; margin-bottom: 8px; }
+  body.ds-b[data-page="report-editor"] .iv-row { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--b-line); font-size: 12.5px; color: var(--b-text); }
+  body.ds-b[data-page="report-editor"] .iv-row .t { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  body.ds-b[data-page="report-editor"] .iv-row .t span { display: inline-flex; align-items: center; gap: 8px; color: var(--b-ink); font-weight: 500; }
+  body.ds-b[data-page="report-editor"] .iv-row small { color: var(--b-faint); font-size: 12px; }
+  body.ds-b[data-page="report-editor"] .iv-row .input { font-size: 12.5px; }
+  body.ds-b[data-page="report-editor"] .iv-row .row { gap: 8px; justify-content: flex-start; }
+  body.ds-b[data-page="report-editor"] .iv-row .lnk-b { justify-self: start; font: inherit; font-size: 12px; color: var(--b-sub); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
   @media (max-width: 1280px) { body.ds-b[data-page="report-editor"] .ed { grid-template-columns: 196px minmax(0, 1fr); } }
   @media (max-width: 900px) {
     body.ds-b[data-page="report-editor"] .ed { grid-template-columns: minmax(0, 1fr); }
@@ -410,8 +426,20 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   };
   function picks() { return Store.get('reportPicks', {}); }
   function ctbHtml(p) {
-    return '<div class="ctb" data-pick="' + p.id + '"><div class="ctb-h" contenteditable="false"><span class="role-chip tone-sky sm">Contributor</span>' + esc(p.by) + ' · ' + p.kind.toLowerCase() + ' · ' + p.dr + '</div><p>' + esc(p.text) + '</p></div>';
+    return '<div class="ctb" data-pick="' + p.id + '"><div class="ctb-h" contenteditable="false"><span class="role-chip tone-sky sm">Contributor</span>' + [esc(p.by), p.kind.toLowerCase(), p.dr].filter(Boolean).join(' · ') + '</div><p>' + esc(p.text) + '</p></div>';
   }
+
+  /* ---------- Invite a contributor to a chapter (Flavia, 4 Dec; Tejas list 7 Dec 2026) ----------
+     Only the report preparer invites. The contributor answers with a suggestion; it shows in the Contributors tab and goes
+     into the text only if the preparer includes it. Store "reportInvites": [{id, chap, std, to, by, task, note, due, at, reply, rat}] */
+  var TASKS = { wording: 'Review wording', infographic: 'Add an infographic', other: 'Other' };
+  var DUES = ['28 Feb 2029', '7 Mar 2029', '14 Mar 2029'];
+  function invites() { return Store.get('reportInvites', []); }
+  function chapInv(k) { return invites().filter(function (v) { return v.chap === k; }); }
+  function myInv() { return invites().filter(function (v) { return v.to === ME; }); }
+  function taskOf(v) { return v.task === 'other' && v.note ? v.note : TASKS[v.task]; }
+  function invPicks(std) { return invites().filter(function (v) { return v.reply && v.std === std; }).map(function (v) { return { id: 'inv-' + v.id, dr: '', kind: TASKS[v.task], by: v.to, text: v.reply }; }); }
+  function picksOf(std) { return (PICKS[std] || []).concat(invPicks(std)); }
 
   /* ---------- Sections: one per standard in scope, with a heading per disclosure requirement ---------- */
   var BASE_AU = { 'ESRS 2': 'Sarah Collins', E1: 'Sarah Collins', S1: 'Sarah Collins', S4: 'Sarah Collins', G1: 'Sarah Collins' };   // the report preparer writes every chapter
@@ -451,6 +479,13 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
 
   // Chapters are the sections ESRS 2, E, S, G; each holds the standards in scope after the DMA.
   var CHAPS = RF.chapters();
+  /* An invited contributor (not the preparer or an approver) sees only the chapters they are invited to, read only, and answers there */
+  var CONTRIB = !UI.can('report.prepare') && !UI.hasRole('Ap') && !UI.hasRole('R') && !UI.hasRole('As') && UI.hasRole('C');
+  if (CONTRIB) CHAPS = CHAPS.filter(function (c) { return invites().some(function (v) { return v.to === ME && v.chap === c.key; }); });
+  if (CONTRIB) {
+    document.getElementById('head-actions').hidden = true;
+    if (!CHAPS.length) { root.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('users') + '</span><h2>No invitations yet</h2><p>When ' + esc(RF.preparer()) + ' invites you to a chapter of the statement, it appears here.</p></section>'; return; }
+  }
   var CODES = RF.inScope();
   function slug(c) { return c.replace(/\s+/g, ''); }
   function chapOf(code) { return RF.chapterOf(code); }
@@ -495,6 +530,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   function readOnlyWhy(key) {
     var s = RF.st(key);
     if (s === 'frozen') return 'The report is frozen. ' + RF.finalApprover() + ' or the administrator can reopen it.';
+    if (CONTRIB) return 'Read only. Add your input in the Contributors tab.';
     if (!prep()) return RF.mayDecide(key) ? 'You approve this chapter; ' + RF.preparer() + ' edits it.' : 'Read-only. ' + RF.preparer() + ' edits the report.';
     if (s === 'submitted') return 'With ' + RF.approverOf(key) + ' for approval. Withdraw it to edit.';
     if (s === 'approved') return 'Approved and locked.';
@@ -506,7 +542,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   }
   function sectionHtml(code) {
     var body = docs[code] || (DRAFT[code] ? DRAFT[code](true) : '<p>Write the text for this disclosure, or include contributor text.</p>');
-    (PICKS[code] || []).forEach(function (p) { if (picks()[p.id] === 'in' && body.indexOf('data-pick="' + p.id + '"') < 0) body += ctbHtml(p); });
+    picksOf(code).forEach(function (p) { if (picks()[p.id] === 'in' && body.indexOf('data-pick="' + p.id + '"') < 0) body += ctbHtml(p); });
     return '<section class="sec' + (editable(code) ? '' : ' locked') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
       '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div></div>' +
       flagBanner(code) +
@@ -520,9 +556,16 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     }).join('') +
       '<div class="rail-f">' + (RF.frozen() ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '<span>' + RF.counts().approved + ' of ' + RF.counts().total + ' approved · ' + esc(RF.finalApprover()) + ' freezes</span>') + '</div>';
   }
+  function invChips(k) {
+    var l = chapInv(k).filter(function (v) { return !CONTRIB || v.to === ME; });
+    return l.length ? '<div class="invs" aria-label="Invited contributors">' + l.map(function (v) {
+      return '<span class="inv-chip" title="Invited by ' + esc(v.by) + ' · ' + esc(v.at) + '">' + UI.avatar(v.to, 'sm') + esc(v.to) + ' · ' + esc(taskOf(v)) + ' · due ' + esc(v.due) + ' · ' + (v.reply ? '<b class="ok">Replied</b>' : '<b class="w">Waiting</b>') + '</span>';
+    }).join('') + '</div>' : '';
+  }
   function chapBar() {
     var c = RF.chapter(chap), k = chap, r = RF.rec(k), s = RF.st(k), a = [];
     if (RF.maySubmit(k) || RF.mayDecide(k)) a.push('<a class="btn sm" href="report-preview.html#' + (k === 'E' || /^E\d/.test(k) ? 'climate' : 'contents') + '" title="See the chapter as it will be printed, before you ' + (RF.maySubmit(k) ? 'submit' : 'approve') + '">' + icon('eye', 'sm') + 'Preview</a>');   // preview before submit or approve (Tejas, 3 Dec)
+    if (RF.mayEdit(k)) a.push('<button class="btn sm" type="button" data-inv-open>' + icon('users', 'sm') + 'Invite contributor</button>');
     if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
     if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
     var nf = openFix(k);
@@ -532,7 +575,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     var why = readOnlyWhy(k);
     return '<div class="card ch-bar' + (flashChap ? ' flash' : '') + '" id="ch-bar"><span class="role-chip tone-' + c.tone + '">' + esc(c.short) + '</span><h2>' + esc(c.name) + '</h2>' + RF.pill(k) +
       '<span class="who-ap">' + UI.avatar(c.approver, 'sm') + esc(c.approver) + ' approves' + (c.conflict ? ' ' + RF.PROP : '') + '</span>' +
-      '<span class="acts">' + a.join('') + '</span>' +
+      '<span class="acts">' + a.join('') + '</span>' + invChips(k) +
       (r.st === 'returned' && r.note ? '<div class="note"><strong>Returned:</strong> ' + esc(r.note) + '</div>' : '') +
       (why ? '<div class="ro">' + icon('lock', 'sm') + esc(why) + '</div>' : '') + '</div>';
   }
@@ -546,6 +589,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     Review: [['tg:track', 'Track changes'], ['cmd:comment', 'Comment'], ['acceptall', 'Accept all changes in this chapter'], ['submit', 'Submit this chapter']]
   };
   if (!prep()) { MENUS = { File: [['history', 'Version history'], ['preview', 'Preview']], View: MENUS.View, Data: [['cell', 'Linked figures in this chapter'], ['picks', 'Contributor text']] }; }
+  if (CONTRIB) MENUS = { View: MENUS.View };
   function toggleOn(k) { return k === 'track' ? track() : k === 'marks' ? showMarks : authorship; }
   function menubar() {
     return '<div class="menubar" role="menubar" aria-label="Editor menu">' + Object.keys(MENUS).map(function (m) {
@@ -579,10 +623,11 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       '<aside class="card pad-0 ed-side" aria-label="Contributor text, cell, comments and changes">' +
         '<div class="tabs" role="tablist">' +
           '<button role="tab" type="button" data-pan="pick" aria-selected="false">Contributors <span class="badge plain" id="n-pick">0</span></button>' +
+          (CONTRIB ? '<span hidden><span id="n-cmt"></span><span id="n-chg"></span></span>' :
           '<button role="tab" type="button" data-pan="cell" aria-selected="false">Cell</button>' +
           '<button role="tab" type="button" data-pan="cmt" aria-selected="false">Comments <span class="badge plain" id="n-cmt">0</span></button>' +
           '<button role="tab" type="button" data-pan="chg" aria-selected="false">Changes <span class="badge plain" id="n-chg">0</span></button>' +
-          '<button role="tab" type="button" data-pan="doc" aria-selected="false">History</button>' +
+          '<button role="tab" type="button" data-pan="doc" aria-selected="false">History</button>') +
         '</div><div class="pan" id="pan"></div></aside>' +
     '</div>';
     UI.hydrate(root);
@@ -591,16 +636,57 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     flashChap = false;
     styleChip(); renderPanel();
   }
-  function chapPicks() { var c = RF.chapter(chap), out = []; c.stds.forEach(function (s) { (PICKS[s] || []).forEach(function (p) { out.push(Object.assign({ std: s }, p)); }); }); return out; }
+  function chapPicks() { var c = RF.chapter(chap), out = []; c.stds.forEach(function (s) { picksOf(s).forEach(function (p) { out.push(Object.assign({ std: s }, p)); }); }); return out; }
+  function ivRow(v) {
+    var mine = v.to === ME, st = v.reply ? '<b class="ok">Replied</b>' : '<b class="w">Waiting</b>', first = String(v.by).split(' ')[0];
+    var what = '<div class="t"><span>' + UI.avatar(mine ? v.by : v.to, 'sm') + esc(mine ? v.by : v.to) + '</span>' + st + '</div><small>' + esc(taskOf(v)) + ' · due ' + esc(v.due) + '</small>';
+    if (v.reply) return '<div class="iv-row">' + what + (mine ? '<div>' + esc(v.reply) + '</div>' : '') + '</div>';
+    if (!mine) return '<div class="iv-row">' + what + (RF.mayEdit(chap) ? '<button class="lnk-b" type="button" data-inv-sample="' + v.id + '">Use a sample reply</button>' : '') + '</div>';
+    return '<div class="iv-row" data-iv="' + v.id + '">' + what + '<label class="sr" for="iv-reply-' + v.id + '">Your input</label><textarea class="input" id="iv-reply-' + v.id + '" rows="3" placeholder="' + (v.task === 'infographic' ? 'What the infographic shows' : v.task === 'wording' ? 'Your suggested wording' : 'Your input') + '"></textarea>' +
+      (v.task === 'infographic' ? '<input class="input" type="file" id="iv-file-' + v.id + '" accept="image/*,.pdf,.svg" aria-label="Infographic file">' : '') +
+      '<div class="row"><button class="btn sm primary" type="button" data-inv-reply="' + v.id + '">' + icon('send', 'sm') + 'Send to ' + esc(first) + '</button></div></div>';
+  }
   function pickPanel() {
-    var list = chapPicks(), st = picks(), w = editable(cur) || (RF.mayEdit(chap)), und = list.filter(function (p) { return !st[p.id]; }).length;
-    if (!list.length) return '<p class="muted" style="font-size:12.5px">No contributor text for this chapter.</p>';
-    return '<p class="pk-sum">' + list.length + ' from data collection · ' + (und ? '<strong>' + und + ' to decide</strong>' : 'all decided') + '. Nothing is published unless you include it.</p>' + list.map(function (p) {
+    var list = chapPicks(), st = picks(), w = editable(cur) || (RF.mayEdit(chap)), und = list.filter(function (p) { return !st[p.id]; }).length, iv = chapInv(chap).filter(function (v) { return !CONTRIB || v.to === ME; });
+    var h = iv.length ? '<div class="label">Invited to this chapter</div><div class="iv-list">' + iv.map(ivRow).join('') + '</div>' : '';
+    if (CONTRIB) return h || '<p class="muted" style="font-size:12.5px">No invitations in this chapter.</p>';
+    if (!list.length) return h || '<p class="muted" style="font-size:12.5px">No contributor text for this chapter.' + (RF.mayEdit(chap) ? ' Use Invite contributor to ask for input.' : '') + '</p>';
+    return h + '<p class="pk-sum">' + list.length + ' suggestion' + (list.length > 1 ? 's' : '') + ' from contributors · ' + (und ? '<strong>' + und + ' to decide</strong>' : 'all decided') + '. Nothing is published unless you include it.</p>' + list.map(function (p) {
       var v = st[p.id] || '';
-      return '<div class="pk ' + v + '" data-pk="' + p.id + '"><div class="row between"><span class="k">' + p.kind + ' · ' + p.dr + '</span>' +
+      return '<div class="pk ' + v + '" data-pk="' + p.id + '"><div class="row between"><span class="k">' + [p.kind, p.dr].filter(Boolean).join(' · ') + '</span>' +
         '<span class="seg-t" role="group" aria-label="Include or leave out"><button type="button" data-pick-set="' + p.id + '|in" aria-pressed="' + (v === 'in') + '"' + (w ? '' : ' disabled') + '>Include</button><button type="button" data-pick-set="' + p.id + '|out" aria-pressed="' + (v === 'out') + '"' + (w ? '' : ' disabled') + '>Leave out</button></span></div>' +
         '<div class="t">' + esc(p.text) + '</div><div class="by">' + UI.avatar(p.by, 'sm') + esc(p.by) + ' · contributor</div></div>';
     }).join('');
+  }
+  /* The invite dialog, the reply and the sample reply (demo: the contributor is not signed in here) */
+  function openInvite() {
+    var c = RF.chapter(chap), people = UI.eligible('C', ME);
+    UI.openModal({ eyebrow: 'Invite contributor · ' + c.name, title: 'Ask someone to help with this chapter', sub: 'They send you a suggestion. Only you decide what goes into the text.',
+      body: '<div class="form-grid">' +
+        '<div class="field"><label for="iv-who">Person</label><select class="select" id="iv-who">' + people.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' · ' + esc(p.title) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="iv-task">What should they do?</label><select class="select" id="iv-task">' + Object.keys(TASKS).map(function (k) { return '<option value="' + k + '">' + TASKS[k] + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field" id="iv-note-f" hidden><label for="iv-note">Describe the task</label><input class="input" id="iv-note" placeholder="For example: check the figures against the finance close"></div>' +
+        '<div class="field"><label for="iv-due">Due</label><select class="select" id="iv-due">' + DUES.map(function (d) { return '<option>' + d + '</option>'; }).join('') + '</select></div></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-inv-send>' + icon('send', 'sm') + 'Send invite</button>' });
+  }
+  function sendInvite() {
+    var c = RF.chapter(chap), to = document.getElementById('iv-who').value, task = document.getElementById('iv-task').value, note = (document.getElementById('iv-note').value || '').trim(), due = document.getElementById('iv-due').value;
+    if (!to) { UI.toast('Pick a person first.'); return; }
+    if (task === 'other' && !note) { UI.toast('Say what they should do.'); return; }
+    var v = { id: 'i' + Date.now().toString(36), chap: chap, std: c.stds[0], to: to, by: ME, task: task, note: task === 'other' ? note : '', due: due, at: now(), reply: '' };
+    Store.set('reportInvites', invites().concat([v]));
+    UI.notify([to], esc(ME.split(' ')[0]) + ' invited you to the ' + esc(c.name) + ' chapter of the statement: ' + esc(taskOf(v).toLowerCase()) + ', due ' + esc(due) + '.', 'report-editor.html#' + encodeURIComponent(chap));
+    UI.log('Report', 'Invited ' + to + ' to ' + c.name, taskOf(v) + ', due ' + due);
+    addHistory('Invited ' + to + ' to ' + c.name + ': ' + taskOf(v).toLowerCase());
+    UI.closeLayer(); pan = 'pick'; redrawBar(); renderPanel(); UI.toast(to.split(' ')[0] + ' is invited. They get a task in Circolis.');
+  }
+  function saveReply(id, text, file) {
+    var all = invites(), v = all.filter(function (x) { return x.id === id; })[0]; if (!v || v.reply) return;
+    v.reply = text; v.rat = now(); Store.set('reportInvites', all);
+    UI.notify([v.by], esc(v.to.split(' ')[0]) + ' replied for the ' + esc(RF.chapter(v.chap) ? RF.chapter(v.chap).name : v.chap) + ' chapter: ' + esc(taskOf(v).toLowerCase()) + '. Include it or leave it out.', 'report-editor.html#' + encodeURIComponent(v.chap), v.to);
+    UI.log('Report', v.to + ' replied to the invitation to ' + v.chap, taskOf(v) + (file ? ' · file ' + file : ''), v.to);
+    addHistory(v.to + ' sent a suggestion for ' + v.chap);
+    redrawBar(); renderPanel();
   }
   function setPick(id, v) {
     var p = chapPicks().filter(function (x) { return x.id === id; })[0]; if (!p || !RF.mayEdit(chap)) return;
@@ -617,7 +703,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     }
     if (v === 'out' && had) had.remove();
     st[id] = v; Store.set('reportPicks', st);
-    UI.log('Report', (v === 'in' ? 'Included' : 'Left out') + ' contributor text in ' + p.std, p.by + ' · ' + p.kind.toLowerCase() + ' · ' + p.dr);
+    UI.log('Report', (v === 'in' ? 'Included' : 'Left out') + ' contributor text in ' + p.std, [p.by, p.kind.toLowerCase(), p.dr].filter(Boolean).join(' · '));
     addHistory((v === 'in' ? 'Included ' : 'Left out ') + p.by + '’s ' + p.kind.toLowerCase() + ' in ' + p.std);
     if (v === 'in') UI.toast('Included. Rephrase it in the text.');
     markEdited(p.std); saveNow(); renderPanel();
@@ -1076,6 +1162,18 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       if (history.replaceState) history.replaceState(null, '', '#' + encodeURIComponent(chap));
       render(); var pg = document.getElementById('ed-page'); if (pg) { pg.classList.add('rise'); } window.scrollTo({ top: 0, behavior: 'smooth' }); return;
     }
+    if (e.target.closest('[data-inv-open]')) { if (RF.mayEdit(chap)) openInvite(); return; }
+    if (e.target.closest('[data-inv-send]')) { sendInvite(); return; }
+    if ((t = e.target.closest('[data-inv-sample]'))) {
+      var sv = invites().filter(function (x) { return x.id === t.getAttribute('data-inv-sample'); })[0]; if (!sv) return;
+      var SAMPLE = { wording: 'Suggested wording: lead with the change on last year in one plain sentence, then give the main reason in the next.', infographic: 'Infographic: the change on last year at a glance (infographic-2028.png). Text alternative: bar chart of the totals for 2027 and 2028.', other: 'Done as asked. Details are in the note.' };
+      saveReply(sv.id, SAMPLE[sv.task], sv.task === 'infographic' ? 'infographic-2028.png' : ''); UI.toast('Sample reply added as if ' + sv.to.split(' ')[0] + ' had answered.'); return;
+    }
+    if ((t = e.target.closest('[data-inv-reply]'))) {
+      var rid = t.getAttribute('data-inv-reply'), tx = (document.getElementById('iv-reply-' + rid).value || '').trim(), fi = document.getElementById('iv-file-' + rid), fn = fi && fi.files && fi.files[0] ? fi.files[0].name : '';
+      if (!tx && !fn) { UI.toast('Add your input first.'); return; }
+      saveReply(rid, (fn ? 'File: ' + fn + '. ' : '') + tx, fn); UI.toast('Sent. Only the preparer decides what goes into the text.'); return;
+    }
     if ((t = e.target.closest('[data-pick-set]'))) { var pv = t.getAttribute('data-pick-set').split('|'); setPick(pv[0], pv[1]); return; }
     if (e.target.closest('#export')) { exportDocx(); return; }
     var lockedBody = e.target.closest('.sec-body[contenteditable="false"]');
@@ -1134,6 +1232,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-ms-save>Save milestone</button>'
     });
   }
+  document.addEventListener('change', function (e) { if (e.target.id === 'iv-task') document.getElementById('iv-note-f').hidden = e.target.value !== 'other'; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
 
   render();

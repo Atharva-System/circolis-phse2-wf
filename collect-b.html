@@ -283,6 +283,65 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   body.ds-b[data-page="collect"] .cx-dpa { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
 }
 </style>
+<style id="b-ev-collect">
+/* 7 Dec 2026: section views (Datapoints | Emission factors used | Supporting evidence). Tokens only; scoped to this page. */
+body.ds-b[data-page="collect"] .sv-tabs { display: flex; gap: 24px; }
+body.ds-b[data-page="collect"] .sv-tabs > button[hidden] { display: none; }
+body.ds-b[data-page="collect"] .sv-n { font: 500 11px var(--b-mono); color: var(--b-faint); margin-left: 4px; }
+body.ds-b[data-page="collect"] #sv-factors, body.ds-b[data-page="collect"] #sv-evidence { display: grid; gap: 16px; align-content: start; }
+body.ds-b[data-page="collect"] #sv-factors[hidden], body.ds-b[data-page="collect"] #sv-evidence[hidden], body.ds-b[data-page="collect"] #by-topic[hidden] { display: none; }
+/* Summary strip: one bordered panel, hairlines between cells */
+body.ds-b[data-page="collect"] .ef-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--b-bd); border-radius: var(--b-r); background: var(--b-panel); overflow: hidden; }
+body.ds-b[data-page="collect"] .ef-strip4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1.4fr); }
+body.ds-b[data-page="collect"] .ef-strip > div { display: grid; gap: 4px; align-content: start; padding: 14px 20px; min-width: 0; }
+body.ds-b[data-page="collect"] .ef-strip > div + div { border-left: 1px solid var(--b-line); }
+body.ds-b[data-page="collect"] .ef-strip .l { font-size: 12px; color: var(--b-faint); }
+body.ds-b[data-page="collect"] .ef-strip b { font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--b-ink); font-variant-numeric: tabular-nums; }
+body.ds-b[data-page="collect"] .ef-strip b.t { font-size: 15px; letter-spacing: 0; line-height: 1.5; }
+body.ds-b[data-page="collect"] .ef-strip b small { font-size: 12.5px; font-weight: 400; color: var(--b-sub); letter-spacing: 0; }
+body.ds-b[data-page="collect"] .ef-strip .m { font: 400 12px var(--b-mono); color: var(--b-sub); overflow-wrap: anywhere; }
+body.ds-b[data-page="collect"] .ef-strip .m a { font-family: var(--font); }
+/* Tables */
+body.ds-b[data-page="collect"] .ef-tbl td { vertical-align: top; font-size: 13px; }
+body.ds-b[data-page="collect"] .ef-tbl td .sub { display: block; color: var(--b-faint); font-size: 12px; margin-top: 2px; font-weight: 400; }
+body.ds-b[data-page="collect"] .ef-tbl td .sub.mono { font-family: var(--b-mono); font-size: 11.5px; }
+body.ds-b[data-page="collect"] .ef-tbl td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.ds-b[data-page="collect"] .ef-tbl td.n.num { font-family: var(--b-mono); font-size: 12.5px; color: var(--b-ink); }
+body.ds-b[data-page="collect"] .ef-tbl td.n.num strong { font-weight: 600; }
+body.ds-b[data-page="collect"] .ef-tbl th.n { text-align: right; }
+body.ds-b[data-page="collect"] .ef-tbl td strong { font-weight: 500; color: var(--b-ink); }
+body.ds-b[data-page="collect"] .ef-tbl td:first-child { min-width: 200px; }
+body.ds-b[data-page="collect"] .ef-tbl td.ef-date { white-space: nowrap; color: var(--b-sub); font-size: 12.5px; }
+body.ds-b[data-page="collect"] .ef-tbl td.ef-links { white-space: nowrap; }
+body.ds-b[data-page="collect"] .ef-tbl td.ef-nzc { white-space: nowrap; }
+body.ds-b[data-page="collect"] .ef-tbl td.ef-links .dpid { margin: 0; }
+body.ds-b[data-page="collect"] .ef-tbl tr.ef-row.hl td { background: var(--b-hover); }
+body.ds-b[data-page="collect"] .ef-tbl .code { margin-right: 4px; }
+body.ds-b[data-page="collect"] .ef-file { display: inline-flex; align-items: center; gap: 8px; }
+body.ds-b[data-page="collect"] .ef-file .ic { color: var(--b-faint); flex: none; }
+body.ds-b[data-page="collect"] .ef-a { color: var(--b-ink); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; }
+body.ds-b[data-page="collect"] .ef-a:hover { text-decoration-color: var(--b-ink); }
+body.ds-b[data-page="collect"] .ef-quiet { font-size: 12.5px; color: var(--b-sub); text-decoration: underline; text-decoration-color: var(--b-bd-2); text-underline-offset: 3px; white-space: nowrap; }
+body.ds-b[data-page="collect"] .ef-quiet:hover { color: var(--b-ink); }
+body.ds-b[data-page="collect"] .nzc-act { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.ds-b[data-page="collect"] .nzc-act label.btn { cursor: pointer; }
+body.ds-b[data-page="collect"] .nzc-act:focus-within label.btn { outline: 2px solid var(--b-ink); outline-offset: 2px; }
+body.ds-b[data-page="collect"] .ef-foot { margin: 0; padding: 12px 22px; border-top: 1px solid var(--b-line); font-size: 12.5px; color: var(--b-faint); }
+body.ds-b[data-page="collect"] .ef-strip .m a, body.ds-b[data-page="collect"] .ef-strip .m a:hover { color: var(--b-sub); }
+@media (max-width: 1100px) {
+  body.ds-b[data-page="collect"] .ef-strip4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.ds-b[data-page="collect"] .ef-strip4 > div:nth-child(3) { border-left: 0; }
+  body.ds-b[data-page="collect"] .ef-strip4 > div:nth-child(n+3) { border-top: 1px solid var(--b-line); }
+}
+@media (max-width: 760px) {
+  body.ds-b[data-page="collect"] .ef-strip, body.ds-b[data-page="collect"] .ef-strip4 { grid-template-columns: minmax(0, 1fr); }
+  body.ds-b[data-page="collect"] .ef-strip > div + div { border-left: 0; border-top: 1px solid var(--b-line); }
+  body.ds-b[data-page="collect"] .sv-tabs { gap: 16px; overflow-x: auto; scrollbar-width: none; }
+  body.ds-b[data-page="collect"] .sv-tabs > button { flex: none; white-space: nowrap; }
+  body.ds-b[data-page="collect"] .ef-tbl { min-width: 880px; }
+}
+</style>
+<link rel="stylesheet" href="assets/reporting-simple.css">
 </head>
 <body data-page="collect" class="ds-b">
 <div class="app">
@@ -318,7 +377,15 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       </div>
 
       <!-- Flavia, 4 Dec 2026: "less is more". The By person / By topic / By entity tabs are gone; the page shows one view, by topic. -->
+      <!-- 7 Dec 2026: every section has Datapoints and Supporting evidence; Environmental (E1) also has Emission factors used -->
+      <div class="tabs sv-tabs" id="sv-tabs" role="tablist" aria-label="Section view">
+        <button type="button" role="tab" id="sv-t-dp" data-view="dp" aria-selected="true">Datapoints</button>
+        <button type="button" role="tab" id="sv-t-factors" data-view="factors" aria-selected="false" hidden>Emission factors used <span class="sv-n"></span></button>
+        <button type="button" role="tab" id="sv-t-evidence" data-view="evidence" aria-selected="false">Supporting evidence <span class="sv-n"></span></button>
+      </div>
       <section id="by-topic" class="stack" data-dim="topic"></section>
+      <section id="sv-factors" class="stack" hidden></section>
+      <section id="sv-evidence" class="stack" hidden></section>
 
       <!-- Governed templates: kept for later as a shortcut to the datapoints that need a template upload (Flavia, 30 Nov 2026) -->
       <section id="templates" class="stack" hidden>
@@ -336,7 +403,10 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
+<script src="assets/reporting-simple.js"></script>
+<script src="assets/reporting-tasks.js"></script>
 <script src="assets/collection-model.js"></script>
+<script src="assets/emission-factors-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc, CM = window.CM;
@@ -367,6 +437,10 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   var modeSel = Store.get('collectMode', {});
   var entSel = {};
   var flt = { type: '', open: false };
+  /* Deep links: collect-b.html?pillar=E&view=factors (Settings, Carbon) */
+  var qs = {}; location.search.replace(/^\?/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) qs[p[0]] = decodeURIComponent((p[1] || '').replace(/\+/g, ' ')); });
+  if (qs.pillar && CM.pillar(qs.pillar)) { pk = qs.pillar; Store.set('collectPillar', pk); }
+  var view = qs.view === 'factors' || qs.view === 'evidence' ? qs.view : 'dp';
 
   function entName(id) { return id === 'grp' ? 'Group' : ENT[id].short; }
   function drsIn(p) { return cat.drs.filter(function (d) { return d.pillar === p; }); }
@@ -915,9 +989,136 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     if (!CM.blankNow()) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace.<span class="demo-only"> For the demo, you can simulate their answers.</span></p></div><button class="btn primary demo-only" type="button" id="sim-all">Simulate contributors answering</button></div>';
   }
+  /* ---------- 7 Dec 2026 (Flavia, Parul): section views ----------
+     Every section: Datapoints | Supporting evidence (documents used in the reporting year).
+     Environmental (E1) also: Emission factors used. Howden's emissions are calculated in Net Zero Cloud and exported; Circolis imports the
+     results and shows which factor each one used. Circolis does not calculate Howden's activity data in this pilot. Read-only for everyone. */
+  var EF = window.EFDATA, efScope = '', efHl = qs.factor || '';
+  function fyTxt() { return UI.cycleFy ? UI.cycleFy() : 'FY2028'; }
+  /* 7 Dec 2026 (T12): Howden's carbon figures arrive as a Net Zero Cloud export, so the preparer of E1 (and the administrator) uploads it here.
+     Demo level: the file is not read; its name, the date and the uploader are kept, and the 15 demo result lines appear. */
+  function canNzc() { return UI.can('dp.prepare', 'E') || UI.can('dp.prepare', 'E1') || CM.preparer('E1-6') === me || UI.hasRole('Ad'); }
+  function nzcActions() {
+    return '<span class="nzc-act"><label class="btn sm" for="nzc-file" id="nzc-pick">' + icon('upload', 'sm') + 'Upload Net Zero Cloud export</label>' +
+      '<input class="sr" type="file" id="nzc-file" accept=".csv,.xlsx" aria-label="Net Zero Cloud export (CSV or XLSX)"><button class="btn ghost sm" type="button" id="nzc-sample">Use a sample file</button></span>';
+  }
+  function nzcImport(name) {
+    var had = !!EF.current(), I = EF.record(name, me);
+    UI.log('Data collection', 'Net Zero Cloud export imported', name + ' · ' + I.lines + ' emission results' + (had ? ' (replaces the earlier import)' : ''), me);
+    UI.toast('Imported ' + I.lines + ' emission results from ' + name + '.'); renderAll();
+  }
+  function isRO() { return !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C'); }
+  function pageLink(page, url, text, cls) { return UI.pageOk(page) ? '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="' + url + '">' + text + '</a>' : ''; }
+  function emptyView(ic, title, text) { return '<section class="card empty-state"><span class="ic-box">' + icon(ic) + '</span><h2>' + title + '</h2><p>' + text + '</p></section>'; }
+  function viewOk(v) { return v === 'dp' || (v === 'evidence') || (v === 'factors' && pk === 'E' && role() !== 'contributor'); }
+
+  /* Documents behind the values: same demo documents as the Evidence library (evidence-b.html), plus any attached in this session. */
+  var EVD = [
+    { f: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', ent: 'UK Broking', per: 'FY2028', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '12 Jan 2029' },
+    { f: 'REGO_Certificate_2028_LondonHQ.pdf', ent: 'UK Broking', per: 'FY2028', dps: ['E1-6'], by: 'Tom Reid', on: '12 Jan 2029' },
+    { f: 'Facilities_meter_reads_FY2028.xlsx', ent: 'Group', per: 'FY2028', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '12 Feb 2029' },
+    { f: 'Workday_headcount_31Dec2028.xlsx', ent: 'Group', per: 'FY2028', dps: ['S1-6', 'S1-9', 'S1-16'], by: 'Priya Shah', on: '8 Jan 2029' },
+    { f: 'Anti-bribery_training_UK_2028.xlsx', ent: 'UK Broking', per: 'FY2028', dps: ['G1-3'], by: 'Tom Reid', on: '20 Jan 2029' },
+    { f: 'Board_minutes_Sustainability_Nov2028.pdf', ent: 'Group', per: 'FY2028', dps: ['GOV-1', 'GOV-2'], by: 'Leah Grant', on: '4 Jan 2029' },
+    { f: 'Fuel_cards_Q3_2028_Iberia.pdf', ent: 'Iberia', per: 'FY2028', dps: ['E1-6'], by: 'Marta López', on: '15 Jan 2029' },
+    { f: 'NZC_export_FY2028_travel.csv', ent: 'Group', per: 'FY2028', dps: ['E1-6'], by: 'Aisha Khan', on: '6 Feb 2029' },
+    { f: 'DMA_FY2028_approved_v3.xlsx', ent: 'Group', per: 'FY2028', dps: ['IRO-1', 'SBM-3'], by: 'Sarah Collins', on: '3 Jan 2029' },
+    { f: 'Facilities_meter_reads_FY2027.xlsx', ent: 'Group', per: 'FY2027', dps: ['E1-5', 'E1-6'], by: 'Tom Reid', on: '14 Feb 2028' },
+    { f: 'People_policy_Board_pack_2028.pptx', ent: 'Group', per: 'FY2028', dps: ['S1-1'], by: 'Grace Lee', on: '20 Jan 2029' },
+    { f: 'Whistleblowing_register_2028.xlsx', ent: 'Group', per: 'FY2028', dps: ['G1-4'], by: 'Owen Hughes', on: '24 Jan 2029' },
+    { f: 'Workday_headcount_31Dec2027.xlsx', ent: 'Group', per: 'FY2027', dps: ['S1-6'], by: 'Priya Shah', on: '9 Jan 2028' }
+  ];
+  function evidenceFor(pillarKey) {
+    var links = Store.get('evLinks', {}), fy = UI.cycleFy ? UI.cycleFy() : 'FY2028', all = EVD.concat(Store.get('evAdded', [])).map(function (e) {
+      var x = Object.assign({}, e); x.dps = (e.dps || []).concat((links[e.f] || []).filter(function (d) { return (e.dps || []).indexOf(d) < 0; })); return x; });
+    var inSec = function (e) { return e.dps.filter(function (c) { return CM.pillarOf(c) === pillarKey; }); };
+    var mineOnly = role() === 'contributor';   // a contributor sees only what they uploaded themselves
+    var yr = all.filter(function (e) { return e.per === fy && inSec(e).length && (!mineOnly || e.by === me); }).map(function (e) { return Object.assign({}, e, { secDps: inSec(e) }); });
+    yr.sort(function (a, b) { return new Date(b.on) - new Date(a.on); });
+    return { yr: yr, earlier: all.filter(function (e) { return e.per !== fy && inSec(e).length; }).length };
+  }
+  function drName(code) { var d = CM.dr(code); if (d) return d.name; for (var i = 0; i < D.STDS.length; i++) for (var j = 0; j < D.STDS[i].drs.length; j++) if (D.STDS[i].drs[j][0] === code) return D.STDS[i].drs[j][1]; return ''; }
+  function dpLinkFor(code) { var t = '<span class="code">' + esc(code) + '</span> ' + esc(drName(code)); return UI.pageOk('datapoint') ? '<a class="ef-a" href="datapoint.html?dr=' + encodeURIComponent(code) + (isRO() ? '&ro=1' : '') + '">' + t + '</a>' : t; }
+  function evidenceView() {
+    var P = CM.pillar(pk), fy = fyTxt();
+    var quiet = pageLinkQuiet('evidence', 'evidence-b.html', 'All years: Evidence library in Settings');
+    if (CM.blankNow()) return emptyView('file', 'No evidence uploaded yet', 'Documents appear here as contributors attach them to datapoints in ' + esc(P.long) + '.');
+    var E = evidenceFor(pk), n = E.yr.length;
+    var covered = {}, people = {}; E.yr.forEach(function (e) { e.secDps.forEach(function (c) { covered[c] = 1; }); people[e.by] = 1; });
+    var totalDr = drsIn(pk).filter(function (d) { return !d.relief; }).length;
+    var strip = '<div class="ef-strip" role="group" aria-label="Evidence summary"><div><span class="l">Documents used in ' + fy + '</span><b>' + n + '</b></div><div><span class="l">Disclosures with evidence</span><b>' + Object.keys(covered).length + '<small> of ' + totalDr + '</small></b></div><div><span class="l">Uploaded by</span><b>' + Object.keys(people).length + '<small> ' + (Object.keys(people).length === 1 ? 'person' : 'people') + '</small></b></div></div>';
+    var rows = E.yr.map(function (e) {
+      return '<tr><td><span class="ef-file">' + icon('file', 'sm') + '<strong>' + esc(e.f) + '</strong></span></td><td>' + e.secDps.map(dpLinkFor).join('<br>') + '</td><td>' + esc(e.ent) + '</td><td>' + esc(e.by) + '</td><td class="ef-date">' + esc(e.on) + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">No document has been used in ' + fy + ' for ' + esc(P.long) + ' yet.</td></tr>';
+    return strip + '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Evidence used in ' + fy + '</h2></div>' + quiet + '</div>' +
+      '<div class="tbl-wrap"><table class="tbl ef-tbl"><thead><tr><th>File</th><th>Datapoint</th><th>Entity</th><th>Uploaded by</th><th>Date</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="ef-foot">' + (role() === 'contributor' ? 'Only documents you uploaded are shown. ' : '') + (E.earlier ? E.earlier + ' document' + (E.earlier > 1 ? 's' : '') + ' from earlier years ' + (E.earlier > 1 ? 'are' : 'is') + ' not counted here. ' + (E.earlier > 1 ? 'They stay' : 'It stays') + ' in the Evidence library.' : 'Documents from earlier years stay in the Evidence library.') + '</p></div>';
+  }
+  function pageLinkQuiet(page, url, text) { return UI.pageOk(page) ? '<a class="ef-quiet" href="' + url + '">' + text + '</a>' : ''; }
+
+  function efDp(key) { var rx = EF.DPKEY[key], d = cat.byDr['E1-6']; return d ? d.dps.filter(function (x) { return rx.test(x.label); })[0] : null; }
+  function factorsView() {
+    var fy = fyTxt(), I = EF.current(), up = canNzc();
+    if (!I) {
+      var ev = emptyView('upload', 'No emission results imported yet', 'Howden’s emissions are calculated in Net Zero Cloud. When the export is imported, each result is listed here with the emission factor it used.' + (up ? '' : ' The preparer for Environmental imports it.'));
+      return up ? ev.replace('</p></section>', '</p>' + nzcActions() + '</section>') : ev;
+    }
+    var usedN = EF.used().length, master = EF.masterCount(), libLink = pageLinkQuiet('factors', 'factors-b.html', 'Master library');
+    var strip = '<div class="ef-strip ef-strip4" role="group" aria-label="Calculation source">' +
+      '<div><span class="l">Calculation source</span><b class="t">' + esc(I.source) + ' export</b></div>' +
+      '<div><span class="l">Imported</span><b class="t">' + esc(I.on) + '</b><span class="m">' + esc(I.file) + '</span><span class="m">by ' + esc(I.by) + '</span></div>' +
+      '<div><span class="l">Emission results</span><b>' + I.lines + '<small> lines</small></b></div>' +
+      '<div><span class="l">Factors used</span><b>' + usedN + '<small> of ' + EF.fmt(master) + ' in the master library</small></b>' + (libLink ? '<span class="m">' + libLink + '</span>' : '') + '</div></div>';
+    var scopes = ['Scope 1', 'Scope 2', 'Scope 3'];
+    var chips = '<span class="seg" role="group" aria-label="Scope"><button class="chip" type="button" data-efs="" aria-pressed="' + (!efScope) + '">All</button>' + scopes.map(function (x) { return '<button class="chip" type="button" data-efs="' + x + '" aria-pressed="' + (efScope === x) + '">' + x + '</button>'; }).join('') + '</span>';
+    var ro = isRO(), last = '', rows = '';
+    EF.RESULTS.filter(function (r) { return !efScope || r[1].indexOf(efScope) === 0; }).forEach(function (r) {
+      var f = EF.FM[r[5]], s = EF.SM[f[6]], dp = efDp(r[6]);
+      if (r[1] !== last) { rows += '<tr class="grp"><td colspan="8">' + esc(r[1]) + '</td></tr>'; last = r[1]; }
+      var dpCell = dp ? (UI.pageOk('datapoint') ? '<a class="ef-a" href="' + href(dp) + (ro ? '&ro=1' : '') + '" title="' + esc(dp.label) + '"><span class="dpid">' + dp.id + '</span></a>' : '<span class="dpid" title="' + esc(dp.label) + '">' + dp.id + '</span>') : '<span class="muted">E1-6</span>';
+      var fid = UI.pageOk('factors') ? '<a class="ef-a" href="factors-b.html?factor=' + encodeURIComponent(f[0]) + '" title="Open in the master library">' + f[0] + '</a>' : f[0];
+      rows += '<tr class="ef-row' + (efHl === f[0] ? ' hl' : '') + '" data-ef="' + f[0] + '"><td><strong>' + esc(r[2]) + '</strong><span class="sub">' + esc(r[3]) + '</span></td><td class="n num"><strong>' + EF.fmt(r[4]) + '</strong></td>' +
+        '<td><strong>' + esc(f[1]) + '</strong><span class="sub mono">' + fid + '</span></td><td class="n num">' + f[4] + '<span class="sub">' + esc(f[5]) + '</span></td>' +
+        '<td>' + esc(s[1]) + '<span class="sub">' + esc(s[2]) + ' · published ' + esc(s[11]) + '</span></td><td class="ef-date">' + esc(f[8]) + '</td>' +
+        '<td class="ef-nzc">' + esc(I.source) + '<span class="sub">imported ' + esc(I.on) + '</span></td><td class="ef-links">' + dpCell + '</td></tr>';
+    });
+    return strip + '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Emission factors used in ' + fy + '</h2></div><div class="row" style="gap:12px">' + (up ? nzcActions() : '') + chips + '</div></div>' +
+      '<div class="tbl-wrap"><table class="tbl ef-tbl"><thead><tr><th>Emission result</th><th class="n">tCO₂e</th><th>Emission factor used</th><th class="n">Value</th><th>Source and version</th><th>Year</th><th>Calculated in</th><th>Datapoint</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="ef-foot">Results are imported from ' + esc(I.source) + ' as calculated there. Circolis shows the factor each result used; it does not calculate the activity data.</p></div>';
+  }
+  function renderViews() {
+    if (!viewOk(view)) view = 'dp';
+    var tf = document.getElementById('sv-t-factors'), te = document.getElementById('sv-t-evidence'), td = document.getElementById('sv-t-dp');
+    tf.hidden = !(pk === 'E' && role() !== 'contributor');
+    var blank = CM.blankNow();
+    tf.querySelector('.sv-n').textContent = EF.current() ? EF.RESULTS.length : '';
+    te.querySelector('.sv-n').textContent = blank ? '' : evidenceFor(pk).yr.length;
+    [td, tf, te].forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-view') === view)); });
+    document.getElementById('by-topic').hidden = view !== 'dp';
+    document.getElementById('sv-factors').hidden = view !== 'factors';
+    document.getElementById('sv-evidence').hidden = view !== 'evidence';
+    var rl = document.getElementById('roles'); if (rl) rl.style.display = view === 'dp' ? '' : 'none';
+    if (view === 'factors') document.getElementById('sv-factors').innerHTML = factorsView();
+    if (view === 'evidence') document.getElementById('sv-evidence').innerHTML = evidenceView();
+    if (view === 'factors' && efHl) { var hl = document.querySelector('#sv-factors tr.hl'); if (hl && !hl.getAttribute('data-seen')) { hl.setAttribute('data-seen', '1'); hl.scrollIntoView({ block: 'center' }); } }
+  }
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('#sv-tabs [data-view]'))) { view = t.getAttribute('data-view'); if (view !== 'factors') efHl = ''; renderAll(); return; }
+    if ((t = e.target.closest('[data-efs]'))) { efScope = t.getAttribute('data-efs'); renderAll(); return; }
+    if (e.target.closest('#nzc-sample')) { if (canNzc()) nzcImport(EF.SAMPLE_FILE); return; }
+  });
+  document.addEventListener('change', function (e) {
+    var f = e.target.closest && e.target.closest('#nzc-file'); if (!f || !f.files.length) return;
+    var file = f.files[0]; f.value = '';
+    if (!canNzc()) return;
+    if (!/\.(csv|xlsx)$/i.test(file.name)) { UI.toast('Choose a CSV or XLSX file exported from Net Zero Cloud.'); return; }
+    nzcImport(file.name);
+  });
+
   function renderAll() {
     cxSave();
-    renderSim(); renderPillars(); renderViewbar();
+    renderSim(); renderPillars(); renderViewbar(); renderViews();
     document.querySelectorAll('[data-dim]').forEach(renderTab);
     cxRestore();
     var a = document.getElementById('go-checks'), ds = UI.dataState(), n = CM.blankNow() ? 0 : ds.issues;
@@ -1008,7 +1209,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   });
   /* Design B: the view tabs and "Working as" share one row; the name line above them goes (the person is in the profile menu) */
   (function () {
-    var tb = document.querySelector('main .tabs[data-tabs]'), rl = document.getElementById('roles'), vb = document.querySelector('main .viewbar');
+    var tb = document.getElementById('sv-tabs'), rl = document.getElementById('roles'), vb = document.querySelector('main .viewbar');
     var at = tb || document.getElementById('by-topic');   /* Flavia, 4 Dec 2026: no view tabs any more; "Working as" keeps its row above the list */
     if (!at || !rl) return;
     var ctl = document.createElement('div'); ctl.className = 'cx-ctl';

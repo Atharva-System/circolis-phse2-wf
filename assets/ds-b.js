@@ -52,6 +52,7 @@ window.DSB = (function () {
 
   /* ---------- Scrollspy (Organisation) and progress line ---------- */
   function spy() {
+    if (document.body.hasAttribute('data-setup-step')) return;
     if (Date.now() < lock || !$('#org-rail')) return;
     var line = topH() + railH() + 80, cur = STAGES[0];
     STAGES.forEach(function (k) { var el = document.getElementById('st-' + k); if (el && el.getBoundingClientRect().top <= line) cur = k; });
@@ -66,7 +67,10 @@ window.DSB = (function () {
   function onScroll() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(function () {
-      var h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight), bar = $('.b-prog');
+      /* At Windows display scaling, scrollTop can be fractional while scrollHeight/clientHeight
+         are rounded. An unclamped ratio can exceed 1 at the bottom, widening the progress line
+         enough to toggle the horizontal scrollbar and repeatedly change the viewport height. */
+      var h = document.documentElement, p = Math.max(0, Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))), bar = $('.b-prog');
       if (bar) bar.style.setProperty('--p', p.toFixed(4));
       spy(); ticking = false;
     });
@@ -166,6 +170,7 @@ window.DSB = (function () {
       var l = e.target.closest && e.target.closest('a[href]'); if (!l || l.closest('.b-ab') || l.target === '_blank') return;
       var h0 = l.getAttribute('href'), h1 = toB(h0); if (h1 !== h0) l.setAttribute('href', h1);
     }, true);
+    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-start]'); if (t) { e.preventDefault(); startApply(t.getAttribute('data-start')); } });
     /* "See an example in progress" / blank start: same Store changes as app.js setDemo(), but land on the B dashboard */
     document.addEventListener('click', function (e) {
       var dm = e.target.closest && e.target.closest('[data-demo]'), S = window.UI && window.UI.Store;
@@ -227,9 +232,8 @@ window.DSB = (function () {
   /* Profile menu: the demo controls live here (switch person, example or blank state) */
   function sideExtras() {
     var menu = $('#side .sb-menu'); if (!menu || $('[data-demo]', menu)) return;
-    var blank = window.UI && UI.isBlank && UI.isBlank(), b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('data-demo', blank ? 'example' : 'blank'); b.textContent = blank ? 'See an example in progress' : 'Start a new report from scratch';   /* Flavia, 4 Dec 2026: say what it does */
-    var sw = $('[data-switch-person]', menu); if (sw) menu.insertBefore(b, sw.nextSibling); else menu.insertBefore(b, menu.firstChild);
+    var sw = $('[data-switch-person]', menu), at = sw ? sw.nextSibling : menu.firstChild;
+    STARTS.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-start', x[0]); b.title = x[2]; b.textContent = x[1]; menu.insertBefore(b, at); });
     if (!$('.b-menu-l', menu)) { var l = document.createElement('div'); l.className = 'b-menu-l'; l.textContent = 'Demo'; menu.insertBefore(l, menu.firstChild); }
     if (!$('[data-live]', menu)) { var lv = document.createElement('button'); lv.type = 'button'; lv.setAttribute('data-live', ''); lv.className = 'b-live-t'; lv.setAttribute('aria-pressed', String(isLive())); lv.innerHTML = '<span>Live view</span><small>' + (isLive() ? 'On: demo controls hidden' : 'Hide the demo controls') + '</small>'; var lb = $('.b-menu-l', menu); menu.insertBefore(lv, lb ? lb.nextSibling : menu.firstChild); }
     /* Who is signed in, and what each of their roles covers (3 Dec 2026: the role was hard to see) */
@@ -277,6 +281,23 @@ window.DSB = (function () {
       out.settings.unshift({ href: 'company-b.html?view=org', label: 'Organisation', on: orgView });
       if (orgView) { out.settings.forEach(function (x, i) { if (i) x.on = false; }); out.steps.forEach(function (st) { st.on = false; st.subs.forEach(function (x) { x.on = false; }); }); }
     }
+    /* 7 Dec 2026 (Flavia, Parul): Settings holds the company-level things only, in this order. Data dictionary and Historical data
+       are views of the data-sources page (?view=dictionary, ?view=history). Only the entries the signed-in role may open are kept. */
+    if (out.settings.length) {
+      var by = {}; out.settings.forEach(function (x) { var m = /^([a-z-]+?)(?:-b)?\.html/.exec(x.href); if (m) by[m[1]] = x; });
+      var pg = document.body.getAttribute('data-page'), vw = (/[?&]view=([a-z]+)/.exec(location.search) || [])[1] || '';
+      var list = [];
+      if (by.company) list.push(by.company);
+      if (by.admin) list.push({ href: by.admin.href, label: 'Users and roles', on: by.admin.on, ic: 'key' });
+      if (by.sources) {
+        list.push({ href: by.sources.href, label: 'Data sources', on: pg === 'sources' && vw !== 'dictionary' && vw !== 'history', ic: 'plug' });
+        list.push({ href: 'sources-b.html?view=dictionary', label: 'Data dictionary', on: pg === 'sources' && vw === 'dictionary', ic: 'book' });
+        list.push({ href: 'sources-b.html?view=history', label: 'Historical data', on: pg === 'sources' && vw === 'history', ic: 'history' });
+      }
+      if (by.factors) list.push({ href: by.factors.href, label: 'Emission factors', on: by.factors.on, ic: 'db' });
+      if (by.evidence) list.push({ href: by.evidence.href, label: 'Evidence library', on: by.evidence.on, ic: 'book' });
+      out.settings = list;
+    }
     return out;
   }
   function panelHtml(S, view) {
@@ -286,21 +307,25 @@ window.DSB = (function () {
     var COL = '<button type="button" class="bx-col" data-bx-col aria-label="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '" title="' + (colp ? 'Keep the menu open' : 'Hide the menu') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="' + (colp ? 'M14 10l2 2-2 2' : 'M16 10l-2 2 2 2') + '"/></svg></button>';
     if (view === 'set') {
       return '<section class="bx-card"><header class="bx-h"><button type="button" class="bx-back" data-bx="rep" aria-label="Back to reporting">' + I('back', 'sm') + '</button><div><strong>Settings</strong><small>Workspace</small></div>' + COL + '</header>' +
-        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul></section>';
+        '<ul class="bx-list">' + S.settings.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + (x.ic ? I(x.ic, 'sm') : subIcon(x.href)) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul></section>';
     }
     var done = S.steps.filter(function (s) { return s.st === 'done'; }).length, next = S.steps.filter(function (s) { return s.st !== 'done'; })[0];
     var steps = S.steps.map(function (s) {
       var curIn = s.on || s.subs.some(function (x) { return x.on; });
       var mark = s.n;   /* Parul, Figma 3 Dec: keep the step number when done; the colour says done */
-      return '<li class="bx-s st-' + s.st + (curIn ? ' on' : '') + '"><a href="' + s.href + '"' + (s.on ? ' aria-current="page"' : '') + '><span class="bx-c">' + mark + '</span><span class="bx-l"><b>' + esc(s.label) + '</b><small>' + esc(s.status) + '</small></span></a>' +
-        (s.subs.length && curIn ? '<ul class="bx-sub">' + s.subs.map(function (x) { return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>'; }).join('') + '</ul>' : '') + '</li>';
+      return '<li class="bx-s st-' + s.st + (curIn ? ' on' : '') + '"><a href="' + s.href + '"' + (s.on ? ' aria-current="page"' : curIn ? ' aria-current="step"' : '') + '><span class="bx-c">' + mark + '</span><span class="bx-l"><b>' + esc(s.label) + '</b><small>' + esc(s.status) + '</small></span></a></li>';
+    }).join('');
+    var related = S.steps.filter(function (s) { return s.on || s.subs.some(function (x) { return x.on; }); }).map(function (s) {
+      return s.subs.length ? '<div class="bx-related"><div class="bx-related-label">On this step</div><ul class="bx-sub">' + s.subs.map(function (x) {
+        return '<li><a href="' + x.href + '"' + (x.on ? ' aria-current="page" class="on"' : '') + '>' + subIcon(x.href) + '<span>' + esc(x.label) + '</span></a></li>';
+      }).join('') + '</ul></div>' : '';
     }).join('');
     var pct = S.steps.length ? Math.round(done / S.steps.length * 100) : 0;
     var card = next
       ? '<section class="bx-card bx-next"><div class="bx-ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9155" class="t"/><circle cx="18" cy="18" r="15.9155" pathLength="100" class="v" style="--off:' + (100 - pct) + '"/></svg><span>' + done + '<small>/' + S.steps.length + '</small></span></div>' +
         '<div class="bx-nt"><small>Next step</small><strong>' + esc(next.label) + '</strong><em>' + esc(next.status) + '</em></div><a class="bx-go" href="' + next.href + '" aria-label="Open ' + esc(next.label) + '">' + I('arrow', 'sm') + '</a></section>'
       : '<section class="bx-card bx-next"><div class="bx-nt"><small>Reporting</small><strong>All steps done</strong></div></section>';
-    return '<section class="bx-card"><header class="bx-h"><span class="bx-mk">' + I('layers', 'sm') + '</span><div><strong>Reporting</strong><small>' + esc(fy) + '</small></div>' + COL + '</header><ol class="bx-steps">' + steps + '</ol></section>';   // Figma 3 Dec 2026 (Flavia): the "Next step" card repeated the list above
+    return '<section class="bx-card bx-reporting"><header class="bx-h"><div><strong>Reporting</strong><small>' + esc(fy) + '</small></div>' + COL + '</header><ol class="bx-steps" aria-label="Reporting steps">' + steps + '</ol>' + related + '</section>';
   }
   /* Settings cog (B only). The shared "gear" icon is a circle with rays and reads as a sun. */
   var COG = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -493,7 +518,7 @@ window.DSB = (function () {
         },
         sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles.' },
           { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose the roles. Click to try it.' },
-          { p: 'admin-b.html', tab: '#tb-who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
+          { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five roles, apart from the access levels. Rename them to your own terms.' }] },
       { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Name who prepares and approves each section, with dates', href: 'company-b.html#resp',
         done: function () { return !!S.get('setupDone', false); },
         run: function () {
@@ -856,6 +881,19 @@ window.DSB = (function () {
     if (path === (location.pathname.split("/").pop() || "index-b.html")) { if (hash) history.replaceState(null, "", hash); location.reload(); } else location.href = to;
   }
 
+  /* ---------- Three ways to start the demo (7 Dec 2026, Tejas' list T8): From scratch, Midway, Complete. All open as James, the company administrator. ---------- */
+  var STARTS = [['new', 'From scratch', 'Empty workspace, day one'], ['progress', 'Midway', 'Data coming in, some approved'], ['done', 'Complete', 'Every step done, ready for assurance']];
+  function startApply(k) {
+    var U = window.UI, keep = U.Store.get('dockMin', false);
+    U.Store.reset(); U.Store.set('dockMin', keep);
+    if (k === 'progress') { U.Store.set('demoMode', 'example'); EXAMPLE.forEach(function (kv) { U.Store.set(kv[0], kv[1]); }); }
+    U.Store.set('me', 'james');
+    if (k === 'done') { var L = FLOWSTEPS(); for (var i = 0; i < L.length; i++) { L = FLOWSTEPS(); if (!L[i].done()) runStep(L[i]); } }
+    U.Store.set('me', 'james');
+    U.Store.set('flash', STARTS.filter(function (x) { return x[0] === k; })[0][1] + '. You are ' + U.person('james').name + '.');
+    go('dashboard-b.html');
+  }
+
   /* ---------- Guided tour (3 Dec 2026): one tour per role, on the real pages, like a product tour.
      It runs on the example workspace and puts the visitor's own demo back when it ends. ---------- */
   var TOUR_BAK = 'circolis-tour-backup', EXAMPLE = [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]];
@@ -864,7 +902,7 @@ window.DSB = (function () {
       { p: 'dashboard-b.html', t: 'You are James, the company administrator', d: 'Circolis created the workspace and invited you. You bring in the team and set up the year. You do not enter or approve data.' },
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
-      { p: 'admin-b.html', sel: '#role-card', tab: '#tb-who', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
+      { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five roles, apart from the access levels. Rename them to your own terms; what each may do stays fixed.' },
       { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Planner', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
       { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
     ] },
