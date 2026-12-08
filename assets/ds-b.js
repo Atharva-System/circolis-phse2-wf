@@ -700,7 +700,7 @@ window.DSB = (function () {
       var t = e.target.closest && e.target.closest('[data-live]'); if (!t) return;
       e.preventDefault(); setLive(!isLive());
       if (window.UI) UI.Store.set('flash', isLive() ? 'Live view: demo controls are hidden. The page is what the developed app shows. Turn it off from your profile menu.' : 'Demo controls are back.');
-      location.reload();
+      window.softReload();
     }, true);
   }
   function dock() {
@@ -758,7 +758,7 @@ window.DSB = (function () {
       }
       if (t.hasAttribute('data-sim-to')) {
         var k = t.getAttribute('data-sim-to'), n = simulateUntil(function () { return k === 'calculations' ? U.stepDone('collect') : U.stepOpen(k); });
-        U.toast(n + ' step' + (n === 1 ? '' : 's') + ' simulated. The page opens now.'); setTimeout(function () { location.reload(); }, navigator.webdriver ? 0 : 500); return;
+        U.toast(n + ' step' + (n === 1 ? '' : 's') + ' simulated. The page opens now.'); setTimeout(function () { window.softReload(); }, navigator.webdriver ? 0 : 500); return;
       }
       var nx = nextStep(); if (!nx || !nx.s) return;
       runStep(nx.s); if (U.rebuild) U.rebuild();
@@ -874,7 +874,7 @@ window.DSB = (function () {
   /* Open a page; when it is the page already open, reload it (a changed #hash alone would not) */
   function go(to) {
     var i = to.indexOf("#"), path = i < 0 ? to : to.slice(0, i), hash = i < 0 ? "" : to.slice(i);
-    if (path === (location.pathname.split("/").pop() || "index-b.html")) { if (hash) history.replaceState(null, "", hash); location.reload(); } else location.href = to;
+    if (path === (location.pathname.split("/").pop() || "index-b.html")) { if (hash) history.replaceState(null, "", hash); window.softReload(); } else location.href = to;
   }
 
   /* ---------- Guided tour (3 Dec 2026): one tour per role, on the real pages, like a product tour.

@@ -359,7 +359,7 @@
     }
     if (ev.target.closest('#bor-check')) { borCheck(); return; }
     var as = ev.target.closest('[data-assign]');
-    if (as) { Store.set('borFixed', true); UI.log('Evidence', 'Assigned basis-of-reporting references to E1-9 and G1-6', 'Methods M-08 and M-09 v1, approved by Daniel Moore'); UI.toast('References assigned. Run the check again.'); location.reload(); return; }
+    if (as) { Store.set('borFixed', true); UI.log('Evidence', 'Assigned basis-of-reporting references to E1-9 and G1-6', 'Methods M-08 and M-09 v1, approved by Daniel Moore'); UI.toast('References assigned. Run the check again.'); window.softReload(); return; }
     var inp = ev.target.closest('[data-inp]'); if (inp) { openInputs(+inp.getAttribute('data-inp')); return; }
     if (ev.target.closest('#m-new')) { UI.toast('New method: name, type, assumptions, effective date; it needs a preparer and an approver before use (prototype).'); return; }
     if (ev.target.closest('#rs-new')) { openRs(); return; }

@@ -357,6 +357,9 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
 .ed-side figure { margin:12px 0; }
 .ed-side figcaption { font-size:12px; color:#647067; margin-top:6px; }
 </style>
+<style id="step-roles">
+#rsteps .rl { font-weight: 600; color: var(--b-ink, inherit); }
+</style>
 </head>
 <body data-page="report-editor" class="ds-b">
 <div class="app">
@@ -415,12 +418,14 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
     if (k === 'board') return RF.frozen() ? 'Frozen' : RF.generated() ? c.approved + ' of ' + c.total + ' approved' : 'After the draft';
     return RF.frozen() ? 'Open' : 'After the freeze';
   }
+  /* The role that does each step (role names as in User roles) */
+  function stepRole(k) { return { tpl: 'Preparer', gen: 'Preparer', edit: UI.can('report.prepare') ? 'Preparer' : 'Preparer edits', board: 'Approver', export: 'Preparer, Approver' }[k]; }
   function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'edit' ? RF.allApproved() : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
   function renderSteps() {
     var el = document.getElementById('rsteps'); if (!el) return;
     el.innerHTML = STEPS.filter(function (x) { return x.show(); }).map(function (x, i) {
       var d = stepDone(x.k);
-      return '<li class="' + (d ? 'st-done' : '') + '"><button type="button" data-href="' + x.href + '"' + (x.k === 'edit' ? ' aria-current="step"' : '') + '><span class="n">' + (d ? '✓' : i + 1) + '</span><span>' + x.label + '<small>' + stepSub(x.k) + '</small></span></button></li>';
+      return '<li class="' + (d ? 'st-done' : '') + '"><button type="button" data-href="' + x.href + '"' + (x.k === 'edit' ? ' aria-current="step"' : '') + '><span class="n">' + (d ? '✓' : i + 1) + '</span><span>' + x.label + '<small><b class="rl">' + stepRole(x.k) + '</b> · ' + stepSub(x.k) + '</small></span></button></li>';
     }).join('');
   }
   document.getElementById('rsteps').addEventListener('click', function (e) { var b = e.target.closest('[data-href]'); if (b) location.href = DSB.toB(b.getAttribute('data-href')); });

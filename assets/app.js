@@ -28,6 +28,20 @@
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
   var mem = {};
   var PREFIX = 'circolis-demo:';
+  /* A browser refresh (F5, the reload button) puts the demo back to its start: every saved choice is cleared and you are the default person again.
+     Reloads the app does itself (switching person, generating a draft) call softReload(), which keeps the state. Moving between pages is not a refresh. */
+  window.softReload = function () { try { sessionStorage.setItem('circolis-keep', '1'); } catch (e) {} location.reload(); };
+  (function () {
+    var keep = false, nav = null;
+    try { keep = sessionStorage.getItem('circolis-keep') === '1'; sessionStorage.removeItem('circolis-keep'); } catch (e) {}
+    try { nav = (performance.getEntriesByType('navigation')[0] || {}).type; } catch (e) {}
+    if (nav !== 'reload' || keep) return;
+    try {
+      var ks = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(PREFIX) === 0) ks.push(k); }
+      ks.forEach(function (k) { localStorage.removeItem(k); });
+      localStorage.setItem(PREFIX + 'me', JSON.stringify('james'));
+    } catch (e) {}
+  })();
   var YEAR_KEYS = ['annualRoles', 'drCfg', 'dpOwners', 'reportStyle', 'reportGenerated', 'reportChapters', 'reportFrozen', 'reportVer', 'reportGaps', 'stmtDocs', 'collectSim', 'secLock', 'secApprovers', 'secPreparers', 'secDue', 'secOpen', 'stdOwners', 'drOwners', 'stdApprovers', 'drApprovers'];
   function storageKey(k) {
     if (k.indexOf('fy2028:') === 0) return k.slice(7);
@@ -493,7 +507,7 @@
       try { localStorage.setItem(PREFIX + key, next[key]); } catch (e) {}
     });
     Store.set('demoMode', mode === 'dummy' ? 'example' : 'blank');
-    location.reload();
+    window.softReload();
   }
   function dataModeToggle() {
     var dummy = demoMode() === 'example';
@@ -507,7 +521,7 @@
       Store.set('demoMode', 'example');
       [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]].forEach(function (kv) { Store.set(kv[0], kv[1]); });
     }
-    if (here) { Store.set('me', 'sarah'); location.reload(); return; }   /* stay on this page, signed in as Sarah (approver and preparer) */
+    if (here) { Store.set('me', 'sarah'); window.softReload(); return; }   /* stay on this page, signed in as Sarah (approver and preparer) */
     location.href = nav('dashboard.html');
   }
   var PRE = { org: null, dma: 'org', scope: 'dma', collect: 'scope', report: 'collect' };
@@ -959,7 +973,7 @@
     toast('Signed in as ' + p.name + '.');
     var stay = (function () { var rs = rolesOf(p); return APP_PAGES.indexOf(page) < 0 || rs.some(function (r) { return ROLE_PAGES[r.r].indexOf(page) >= 0; }); })();
     /* Same page: reload. Setting href to the same URL with a #hash only scrolls and the old person stayed on screen (3 Dec 2026). */
-    setTimeout(function () { if (stay) location.reload(); else location.href = nav(landing(p)); }, navigator.webdriver ? 0 : 350);
+    setTimeout(function () { if (stay) window.softReload(); else location.href = nav(landing(p)); }, navigator.webdriver ? 0 : 350);
   }
   /* A page outside the signed-in person's roles shows why, and where to go instead. */
   function applyRoleGate() {
@@ -1130,7 +1144,7 @@
     if (t.hasAttribute('data-go')) { location.href = nav(t.getAttribute('data-go')); return; }
     /* Design B: log out ends the session only. The shared demo workspace keeps everyone's work, so the next person who signs in carries on from there. */
     if (t.hasAttribute('data-logout')) { if (isB()) Store.set('me', null); else Store.reset(); location.href = nav(isB() ? 'index.html' : 'signin.html'); return; }
-    if (t.hasAttribute('data-reset')) { Store.reset(); if (isB()) Store.set('me', 'james'); toast('Demo reset. Reporting year 2028 starts blank again.'); setTimeout(function () { location.reload(); }, 700); }
+    if (t.hasAttribute('data-reset')) { Store.reset(); if (isB()) Store.set('me', 'james'); toast('Demo reset. Reporting year 2028 starts blank again.'); setTimeout(function () { window.softReload(); }, 700); }
   });
   document.addEventListener('submit', function (e) {
     var f = e.target.closest('[data-chat-form]');

@@ -396,6 +396,9 @@ body.ds-b[data-page="report"] .rpage.t-editorial { padding: 2.6em 3.6em; }
 body.ds-b[data-page="report"] .rpage.t-compact { padding: 1.8em 1.6em; }
 body.ds-b[data-page="report"] .rpage.t-compact .rp-h { font-size: calc(1.3em * var(--rs-hs, 1)); }
 </style>
+<style id="step-roles">
+#rsteps .rl { font-weight: 600; color: var(--b-ink, inherit); }
+</style>
 </head>
 <body data-page="report" class="ds-b">
 <div class="app">
@@ -472,6 +475,8 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
     if (k === 'board') { var ra = Store.get('reportApproval', null); return RF.frozen() ? 'Approved and locked' : !RF.generated() ? 'After the draft' : ra && ra.st === 'requested' ? 'Waiting for ' + ra.to.split(' ')[0] : ra && ra.st === 'returned' ? 'Returned' : 'Read the whole report'; }
     return RF.frozen() ? 'Open' : 'After approval';
   }
+  /* The role that does each step (role names as in User roles) */
+  function stepRole(k) { return { tpl: 'Preparer', gen: 'Preparer', edit: UI.can('report.prepare') ? 'Preparer' : 'Preparer edits', board: 'Approver', export: 'Preparer, Approver' }[k]; }
   function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'edit' ? RF.allApproved() : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
   function defaultPane() {
     var h = (location.hash || '').slice(1), v = visible().filter(function (s) { return !s.href; }).map(function (s) { return s.k; });
@@ -495,7 +500,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   function renderSteps() {
     var v = visible();
     document.getElementById('rsteps').innerHTML = v.map(function (s, i) {
-      return '<li class="' + (stepDone(s.k) ? 'st-done' : '') + '"><button type="button" ' + (s.href ? 'data-href="' + s.href + '"' : 'data-pane="' + s.k + '"') + (pane === s.k ? ' aria-current="step"' : '') + '><span class="n">' + (stepDone(s.k) ? '✓' : i + 1) + '</span><span>' + s.label + '<small>' + stepSub(s.k) + '</small></span></button></li>';
+      return '<li class="' + (stepDone(s.k) ? 'st-done' : '') + '"><button type="button" ' + (s.href ? 'data-href="' + s.href + '"' : 'data-pane="' + s.k + '"') + (pane === s.k ? ' aria-current="step"' : '') + '><span class="n">' + (stepDone(s.k) ? '✓' : i + 1) + '</span><span>' + s.label + '<small><b class="rl">' + stepRole(s.k) + '</b> · ' + stepSub(s.k) + '</small></span></button></li>';
     }).join('');
   }
   document.getElementById('rsteps').addEventListener('click', function (e) { var b = e.target.closest('[data-href]'); if (b) location.href = DSB.toB(b.getAttribute('data-href')); });

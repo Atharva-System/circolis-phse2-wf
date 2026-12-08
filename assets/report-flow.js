@@ -139,7 +139,7 @@ window.RF = (function () {
   /* "Use dummy data" on the empty editor, preview and review (Tejas, 7 Dec 2026): a first draft without going through step 2 */
   function dummyDraft() {
     Store.set('reportGenerated', true); Store.set('reportVer', 1); Store.set('reportGaps', UI.dataState().missing); if (!style().ok) Store.set('reportStyle', Object.assign(style(), { ok: true, by: preparer(), at: now() }));
-    onGenerate(); UI.log('Report', 'Generated report draft 1', 'Dummy data', preparer()); location.reload();
+    onGenerate(); UI.log('Report', 'Generated report draft 1', 'Dummy data', preparer()); window.softReload();
   }
   /* Only the report preparer makes a draft; anyone else gets a demo shortcut to that person */
   var PP = UI.person(preparer());

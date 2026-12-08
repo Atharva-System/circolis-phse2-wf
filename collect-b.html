@@ -946,7 +946,7 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
     if ((t = e.target.closest('[data-pillar]'))) { pk = t.getAttribute('data-pillar'); Store.set('collectPillar', pk); renderAll(); return; }
     if ((t = e.target.closest('[data-role]'))) { roleSel[me] = t.getAttribute('data-role'); Store.set('collectRole', roleSel); renderAll(); return; }
     if ((t = e.target.closest('[data-mode]'))) { modeSel[role()] = t.getAttribute('data-mode'); Store.set('collectMode', modeSel); renderAll(); return; }
-    if ((t = e.target.closest('[data-as]'))) { var who = UI.person(t.getAttribute('data-as')); Store.set('me', t.getAttribute('data-as')); UI.toast('You are now ' + (who ? who.name : '') + '.'); var g = t.getAttribute('data-go'); setTimeout(function () { if (g) location.href = g; else location.reload(); }, 300); return; }
+    if ((t = e.target.closest('[data-as]'))) { var who = UI.person(t.getAttribute('data-as')); Store.set('me', t.getAttribute('data-as')); UI.toast('You are now ' + (who ? who.name : '') + '.'); var g = t.getAttribute('data-go'); setTimeout(function () { if (g) location.href = g; else window.softReload(); }, 300); return; }
     if ((t = e.target.closest('[data-type]'))) { flt.type = t.getAttribute('data-type'); renderAll(); return; }
     if ((t = e.target.closest('[data-open-dr]'))) { openDr(t.getAttribute('data-open-dr')); return; }
     if ((t = e.target.closest('[data-open-person]'))) { openPerson(t.getAttribute('data-open-person')); return; }
