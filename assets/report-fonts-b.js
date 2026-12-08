@@ -41,10 +41,47 @@
     { k: 'corporate', name: 'Corporate', h: 'plex', b: 'plex' },
     { k: 'contrast', name: 'Serif and sans', h: 'serif', b: 'ssans' }
   ];
-  RF.bfontOf = function (s) { return RF.pickOf(RF.BFONTS, (s || RF.style()).bfont || 'serif'); };
+  RF.bfontOf = function (s) { return RF.pickOf(RF.BFONTS, (s || RF.style()).bfont || 'inter'); };
   RF.fontLabel = function (s) { s = s || RF.style(); return RF.pickOf(RF.FONTS, s.font).name + ' / ' + RF.bfontOf(s).name; };
 
   /* Every statement surface reads --rs-bf for body text and tables, next to --rs-hf for headings */
   var vars0 = RF.vars;
-  RF.vars = function (s) { s = s || RF.style(); return vars0(s) + '--rs-bf:' + RF.bfontOf(s).css.replace(/"/g, '&quot;') + ';'; };
+  /* Sizes and colours (reportStyle: hsize pt, bsize pt, c = { a, b, text, chart, th }).
+     --rs-hs / --rs-bs scale heading and body text against the defaults (28 pt and 11 pt); --rs-a headings and cover, --rs-b accents,
+     --rs-text body text, --rs-chart charts, --rs-th table headers. A colour that was not changed follows the chosen theme. */
+  RF.DEF_HS = 28; RF.DEF_BS = 11; RF.DEF_TEXT = '#1c2a23';
+  RF.colours = function (s) {
+    s = s || RF.style(); var c = s.c || {}, p = RF.pickOf(RF.PALS, s.pal), a = c.a || p.a;
+    return { a: a, b: c.b || p.b, text: c.text || RF.DEF_TEXT, chart: c.chart || a, th: c.th || a };
+  };
+  RF.vars = function (s) {
+    s = s || RF.style(); var k = RF.colours(s);
+    return vars0(s) + '--rs-bf:' + RF.bfontOf(s).css.replace(/"/g, '&quot;') + ';--rs-a:' + k.a + ';--rs-b:' + k.b + ';--rs-text:' + k.text + ';--rs-chart:' + k.chart + ';--rs-th:' + k.th +
+      ';--rs-hs:' + ((s.hsize || RF.DEF_HS) / RF.DEF_HS).toFixed(3) + ';--rs-bs:' + ((s.bsize || RF.DEF_BS) / RF.DEF_BS).toFixed(3) + ';';
+  };
+
+  /* Fonts uploaded by the preparer (woff2, woff, ttf, otf): saved in the style as data URLs, registered here on every report page */
+  RF.customFonts = function () { return (RF.style().customFonts || []); };
+  function registerFonts() {
+    var list = RF.customFonts(), st = document.getElementById('rs-custom-fonts');
+    if (!st) { st = document.createElement('style'); st.id = 'rs-custom-fonts'; document.head.appendChild(st); }
+    st.textContent = list.map(function (f) { return '@font-face{font-family:"' + f.name.replace(/"/g, '') + '";src:url(' + f.src + ');font-display:swap}'; }).join(' ');
+    list.forEach(function (f) {
+      var css = '"' + f.name.replace(/"/g, '') + '", system-ui, sans-serif';
+      [RF.FONTS, RF.BFONTS].forEach(function (arr) { if (!arr.some(function (x) { return x.k === f.k; })) arr.push({ k: f.k, name: f.name, css: css, kind: 'Uploaded by you', custom: true }); });
+    });
+  }
+  RF.addCustomFont = function (name, src) {
+    var list = RF.customFonts().slice(), k = 'cf' + Date.now().toString(36);
+    list.push({ k: k, name: name, src: src });
+    RF.setStyle({ customFonts: list }); registerFonts(); return k;
+  };
+  RF.removeCustomFont = function (k) {
+    var s = RF.style(), patch = { customFonts: RF.customFonts().filter(function (f) { return f.k !== k; }) };
+    if (s.font === k) patch.font = 'sans'; if (s.bfont === k) patch.bfont = 'inter';
+    RF.setStyle(patch);
+    [RF.FONTS, RF.BFONTS].forEach(function (arr) { var i = arr.findIndex(function (x) { return x.k === k; }); if (i >= 0) arr.splice(i, 1); });
+    registerFonts();
+  };
+  registerFonts();
 })();

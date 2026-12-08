@@ -313,6 +313,11 @@ window.CIRCOLIS = (function () {
       roles: [{ r: 'Ap', on: ['DMA', 'ESRS 2', 'G', 'Report'] }] },
     { id: 'hannah', name: 'Hannah Price', title: 'Chief People Officer', initials: 'HP', email: 'hannah.price@kestrel-demo.co.uk', av: 'alt2',
       roles: [{ r: 'Ap', on: ['S'] }] },
+    /* Two people who both prepare and approve (each approves the other's topic, so nobody signs their own work) */
+    { id: 'maya', name: 'Maya Patel', title: 'Sustainability reporting manager', initials: 'MP', email: 'maya.patel@kestrel-demo.co.uk', av: 'alt3',
+      roles: [{ r: 'P', on: ['E1'] }, { r: 'Ap', on: ['S1'] }] },
+    { id: 'arjun', name: 'Arjun Rao', title: 'Group reporting lead', initials: 'AR', email: 'arjun.rao@kestrel-demo.co.uk', av: 'alt4',
+      roles: [{ r: 'P', on: ['S1'] }, { r: 'Ap', on: ['E1'] }] },
     { id: 'tom', name: 'Tom Reid', title: 'Facilities lead, UK', initials: 'TR', email: 'tom.reid@kestrel-demo.co.uk', av: 'alt4',
       roles: [{ r: 'P', on: ['E1'] }, { r: 'C', on: ['ukb', 'ukw'] }] },
     { id: 'priya', name: 'Priya Shah', title: 'HR director', initials: 'PS', email: 'priya.shah@kestrel-demo.co.uk', av: 'alt3',

@@ -186,7 +186,7 @@ body.ds-b[data-page="signin"] .auth-card .card { padding: 16px !important; borde
     UI.log('Platform', 'Signed in', how + ' · ' + UI.rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(', '), p.name);
     return UI.landing(p);
   }
-  var order = ['sarah', 'daniel', 'hannah', 'tom', 'priya', 'marta', 'niamh', 'james', 'eva'];
+  var order = ['sarah', 'daniel', 'maya', 'arjun', 'hannah', 'tom', 'priya', 'marta', 'niamh', 'james', 'eva'];
   document.getElementById('who-grid').innerHTML = order.map(function (id, i) {
     var p = UI.person(id);
     return '<button type="button" class="who-btn" data-who="' + p.id + '" style="--i:' + i + '" aria-pressed="false">' + UI.avatar(p, 'sm') + '<span class="grow"><strong>' + UI.esc(p.name) + '</strong><span class="chips">' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join('') + '</span></span></button>';

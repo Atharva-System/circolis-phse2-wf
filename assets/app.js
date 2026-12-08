@@ -347,6 +347,24 @@
     return null;
   }
   /* Where the data stands: missing datapoints, values to check, what is ready for the report. */
+  /* Dummy data (Design B, example mode) always has data collection at 100%: every missing value counts as received and every check as accepted,
+     so the report can be drafted straight away. Empty mode is untouched: it counts the datapoints the team really submits. */
+  (function seedDummyComplete() {
+    try {
+      if (!isB() || isBlank()) return;
+      var gs = {}, cs = {};
+      D.GAPS.forEach(function (g) { if (!g.relief) gs[g.id] = 'received'; });
+      D.CHECKS.forEach(function (c) { cs[c.id] = 'accepted'; });
+      Store.set('gapState', gs); Store.set('checkState', cs);
+      /* Two example people who both prepare and approve, each approving the other's disclosures (set once; the Disclosures page can change it) */
+      if (!Store.get('dummyPairSeeded', false)) {
+        var dro = Store.get('drOwners', {}), dra = Store.get('drApprovers', {});
+        ['E1-7', 'E1-8'].forEach(function (c) { dro[c] = 'Maya Patel'; dra[c] = 'Arjun Rao'; });
+        ['S1-2', 'S1-3'].forEach(function (c) { dro[c] = 'Arjun Rao'; dra[c] = 'Maya Patel'; });
+        Store.set('drOwners', dro); Store.set('drApprovers', dra); Store.set('dummyPairSeeded', true);
+      }
+    } catch (e) {}
+  })();
   function dataState() {
     var gs = Store.get('gapState', {});   // gap id -> 'notified' | 'received'
     var cs = Store.get('checkState', {}); // check id -> 'asked' | 'accepted'
@@ -371,9 +389,9 @@
     st.collected = D.TOTAL_DP - st.relief - st.missing;
     st.ready = st.collected - st.checksOpen;
     st.required = D.TOTAL_DP - st.relief;
-    st.pct = Math.round(st.collected / D.TOTAL_DP * 100);
     st.issues = st.gapRows + st.checksOpen;
     st.complete = st.issues === 0;
+    st.pct = st.complete ? 100 : Math.round(st.collected / D.TOTAL_DP * 100);   // nothing missing and nothing to check: data collection is 100%, relief items are not counted against it
     st.toNotify = Object.keys(st.owners);
     return st;
   }

@@ -128,7 +128,9 @@ window.CM = (function () {
     var sim = Store.get('collectSim', { all: false, owners: {} });
     return !(sim.all || Store.get('dataIn', false));
   }
-  function seed(dp, ent) {
+  /* Dummy data: data collection is always 100%, so nothing is left as not started or in progress */
+  function seed(dp, ent) { var r = seed0(dp, ent); return (!(UI.isBlank && UI.isBlank()) && (r === 'draft' || r === 'none')) ? 'submitted' : r; }
+  function seed0(dp, ent) {
     var x = dr(dp.dr);
     if (x.relief) return 'relief';
     if (blankNow()) return 'none';
