@@ -614,8 +614,7 @@ window.DSB = (function () {
         run: function () { var c = chs(); KEYS4.forEach(function (k) { var r = c[k] || { hist: [] }; if (['approved'].indexOf(r.st) < 0) { r.st = 'submitted'; r.by = rp; r.at = now; r.hist = (r.hist || []).concat([{ st: 'submitted', by: rp, at: now, note: 'Demo simulation' }]); } c[k] = r; }); S.set('reportChapters', c); },
         sub: [{ p: 'report-editor-b.html', sel: '#ed-rail', t: 'The chapters', d: 'One per section, with its status.' },
           { p: 'report-editor-b.html', sel: '#ed-page', t: 'Edit the text', d: 'Figures stay linked to approved data. Track changes records who changed what.' },
-          { p: 'report-editor-b.html', sel: '[data-pan="pick"]', t: 'Contributor text', d: 'Take in or leave out what contributors wrote.' },
-          { p: 'report-editor-b.html', sel: '[data-ch-submit]', t: 'Submit the chapter', d: 'Goes to the section approver.' }] },
+          { p: 'report-editor-b.html', sel: '[data-pan="pick"]', t: 'Contributor text', d: 'Take in or leave out what contributors wrote.' }] },
       { ph: 'Report', k: 'reportReview', who: rv('E'), many: 3, role: 'Section approvers', what: 'Review the chapters: comment, and ask for corrections', href: 'report-editor-b.html',
         done: function () { var c = chs(); return !!S.get('reportFrozen', null) || cmts().some(function (x) { return x.to; }) || KEYS4.every(function (k) { return c[k] && c[k].st === 'approved'; }); },
         run: function () {
@@ -624,8 +623,7 @@ window.DSB = (function () {
           var c = chs(); if (c.E) { c.E.st = 'returned'; c.E.note = 'One correction asked in the comments.'; c.E.hist = (c.E.hist || []).concat([{ st: 'returned', by: rv('E'), at: now, note: 'Correction asked' }]); S.set('reportChapters', c); }
         },
         sub: [{ p: 'report-editor-b.html', sel: '#ed-page', t: 'Read the chapter', d: 'With the figures and their sources.' },
-          { p: 'report-editor-b.html', sel: '.rv-bar [data-cmd="comment"],[data-cmd="comment"]', t: 'Comment and ask for a correction', d: 'Select text, choose Comment, then pick who should correct it. They are notified.' },
-          { p: 'report-editor-b.html', sel: '[data-ch-back],[data-ch-approve]', t: 'Send back or approve', d: 'Approve waits until the corrections are made.' }] },
+          { p: 'report-editor-b.html', sel: '.rv-bar [data-cmd="comment"],[data-cmd="comment"]', t: 'Comment and ask for a correction', d: 'Select text, choose Comment, then pick who should correct it. They are notified.' }] },
       { ph: 'Report', k: 'reportFix', who: rp, role: 'Report preparer', what: 'Make the corrections, resolve the comments and submit again', href: 'report-editor-b.html#E1',
         done: function () { var c = chs(); return !cmts().some(function (x) { return !x.res; }) && !KEYS4.some(function (k) { return c[k] && c[k].st === 'returned'; }); },
         run: function () {
@@ -634,8 +632,7 @@ window.DSB = (function () {
         },
         sub: [{ p: 'report-editor-b.html#E1', sel: '[data-pan="cmt"]', t: 'Open comments', d: 'Corrections asked of you are marked with your name.' },
           { p: 'report-editor-b.html#E1', sel: '#ed-page', t: 'Make the correction', d: 'Edit the text where the comment points.' },
-          { p: 'report-editor-b.html#E1', sel: '[data-cmt-done],[data-cmt-res],[data-pan="cmt"]', t: 'Mark corrected and resolve', d: 'The person who asked is told.' },
-          { p: 'report-editor-b.html#E1', sel: '[data-ch-submit]', t: 'Submit again', d: 'Back to the approver.' }] },
+          { p: 'report-editor-b.html#E1', sel: '[data-cmt-done],[data-cmt-res],[data-pan="cmt"]', t: 'Mark corrected and resolve', d: 'The person who asked is told.' }] },
       { ph: 'Report', k: 'chapters', who: rv('E'), many: 3, role: 'Section approvers', what: 'Approve the report chapters', href: 'report-b.html#board',
         done: function () { var c = chs(); return KEYS4.every(function (k) { return c[k] && c[k].st === 'approved'; }); },
         run: function () { var c = chs(); KEYS4.forEach(function (k) { var by = rv(k); c[k] = { st: 'approved', by: by, at: now, note: '', hist: ((c[k] || {}).hist || []).concat([{ st: 'approved', by: by, at: now, note: 'Demo simulation' }]) }; }); S.set('reportChapters', c); },
@@ -650,8 +647,6 @@ window.DSB = (function () {
         done: function () { return (S.get('exRecent', []) || []).length > 0; },
         run: function () { var r = S.get('exRecent', []) || []; r.unshift({ f: 'Kestrel_Sustainability_Statement_2028.docx', who: rp, at: now, tpl: 'Frozen report' }); S.set('exRecent', r); },
         sub: [{ p: 'report-b.html#export', sel: '#out-body', t: 'Files', d: 'The statement, the ESRS index and the data tables.' },
-          { p: 'report-b.html#export', sel: '[data-out-tab="tags"]', t: 'XBRL tagging', d: 'Each figure tagged to the ESRS taxonomy.' },
-          { p: 'report-b.html#export', sel: '[data-out-tab="claims"]', t: 'Impact claims', d: 'Claims checked against their datapoints.' },
           { p: 'report-preview-b.html', sel: '#pv-root', t: 'Read the frozen report', d: 'Page by page, as it will be published.' }] },
       { ph: 'Assurance', k: 'assure', who: asr ? asr.name : 'Eva Lindqvist', role: 'External assurance', what: 'Check the trail and the evidence, and raise any query', href: 'audit-b.html',
         done: function () { return !!S.get('assureDone', false); },

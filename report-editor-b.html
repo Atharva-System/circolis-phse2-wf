@@ -432,7 +432,7 @@ body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size
     if (k === 'tpl') return RF.style().ok ? RF.pickOf(RF.TPLS, RF.style().tpl).name + ', ' + RF.pickOf(RF.PALS, RF.style().pal).name.toLowerCase() : 'Template, cover, colours';
     if (k === 'edit') return UI.can('report.prepare') ? 'Report editor' : 'Read and comment';
     if (k === 'gen') return RF.generated() ? 'Draft ' + Store.get('reportVer', 1) : 'Not generated';
-    if (k === 'board') return RF.frozen() ? 'Frozen' : RF.generated() ? c.approved + ' of ' + c.total + ' approved' : 'After the draft';
+    if (k === 'board') { var ra = Store.get('reportApproval', null); return RF.frozen() ? 'Approved and locked' : !RF.generated() ? 'After the draft' : ra && ra.st === 'requested' ? 'Waiting for ' + ra.to.split(' ')[0] : ra && ra.st === 'returned' ? 'Returned' : 'Read the whole report'; }
     return RF.frozen() ? 'Open' : 'After the freeze';
   }
   /* The role that does each step (role names as in User roles) */
@@ -657,7 +657,7 @@ body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size
   function readOnlyWhy(key) {
     var s = RF.st(key);
     if (s === 'frozen') return 'The report is frozen. ' + RF.finalApprover() + ' or the administrator can reopen it.';
-    if (!prep()) return RF.mayDecide(key) ? 'You approve this chapter; ' + RF.preparer() + ' edits it.' : 'Read-only. ' + RF.preparer() + ' edits the report.';
+    if (!prep()) return 'Read-only. ' + RF.preparer() + ' edits the report.' + (UI.hasRole('Ap') ? ' You approve the whole report in Review.' : '');
     if (s === 'submitted') return 'With ' + RF.approverOf(key) + ' for approval. Withdraw it to edit.';
     if (s === 'approved') return 'Approved and locked.';
     return '';
@@ -683,26 +683,21 @@ body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size
           '<strong>' + STATIC[o[1]][0] + '</strong><small>Not editable for now</small></button>';
       }
       var c = RF.chapter(o[1]); if (!c) return '';
-      var mine = RF.mayDecide(c.key);
       return '<button type="button" class="pick-item" data-chap="' + c.key + '" aria-selected="' + (!view && c.key === chap) + '"><span class="row"><span class="role-chip tone-' + c.tone + ' sm">' + n + '</span>' + RF.pill(c.key) + '</span>' +
-        '<strong>' + esc(o[2]) + '</strong><small>' + c.stds.join(' · ') + ' · ' + esc(c.approver.split(' ')[0]) + ' approves</small>' + (mine ? '<span class="yours">Yours to approve</span>' : '') + '</button>';
+        '<strong>' + esc(o[2]) + '</strong><small>' + c.stds.join(' · ') + '</small></button>';
     }).join('');
     return '<div class="label" style="padding:2px 4px">Chapters</div>' + items +
-      '<div class="rail-f">' + (RF.frozen() ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '<span>' + RF.counts().approved + ' of ' + RF.counts().total + ' approved · ' + esc(RF.finalApprover()) + ' freezes</span>') + '</div>';
+      '<div class="rail-f">' + (RF.frozen() ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '<span>' + esc(RF.finalApprover()) + ' approves the whole report in Review</span>') + '</div>';
   }
   function chapBar() {
     var c = RF.chapter(chap), k = chap, r = RF.rec(k), s = RF.st(k), a = [];
-    if (RF.maySubmit(k) || RF.mayDecide(k)) a.push('<a class="btn sm" href="report-preview.html#' + (k === 'E' || /^E\d/.test(k) ? 'climate' : 'contents') + '" title="See the chapter as it will be printed, before you ' + (RF.maySubmit(k) ? 'submit' : 'approve') + '">' + icon('eye', 'sm') + 'Preview</a>');   // preview before submit or approve (Tejas, 3 Dec)
-    if (RF.maySubmit(k)) a.push('<button class="btn sm primary" type="button" data-ch-submit>' + icon('send', 'sm') + 'Submit to ' + esc(c.approver.split(' ')[0]) + '</button>');
-    if (RF.mayWithdraw(k)) a.push('<button class="btn sm" type="button" data-ch-withdraw>Withdraw</button>' + RF.PROP);
+    if (RF.mayEdit(k)) a.push('<a class="btn sm" href="report-preview.html#' + (k === 'E' || /^E\d/.test(k) ? 'climate' : 'contents') + '" title="See the chapter as it will be printed">' + icon('eye', 'sm') + 'Preview</a>');   // preview before submit or approve (Tejas, 3 Dec)
     if (UI.pageOk('audit')) a.push('<a class="btn sm" href="audit-b.html?from=report&fy=' + encodeURIComponent(UI.cycleFy()) + '&ch=' + encodeURIComponent(k) + '">' + icon('branch', 'sm') + 'Trace to evidence</a>');
     var nf = openFix(k);
-    if (RF.mayDecide(k)) a.push('<button class="btn sm primary" type="button" data-ch-approve' + (nf ? ' disabled title="' + nf + ' correction' + (nf > 1 ? 's' : '') + ' still open"' : '') + '>' + icon('check', 'sm') + 'Approve</button><button class="btn sm" type="button" data-ch-back>Return</button>');
     if (nf) a.push('<button class="btn sm ghost" type="button" data-pan="cmt">' + icon('flag', 'sm') + nf + ' open correction' + (nf > 1 ? 's' : '') + '</button>');
     if (s === 'approved' || s === 'frozen') a.push('<span class="stamp' + (s === 'frozen' ? ' frozen' : '') + (flashChap ? '' : ' still') + '">' + icon(s === 'frozen' ? 'lock' : 'check') + (s === 'frozen' ? 'Frozen' : 'Approved') + '</span>');
     var why = readOnlyWhy(k);
     return '<div class="card ch-bar' + (flashChap ? ' flash' : '') + '" id="ch-bar"><span class="role-chip tone-' + c.tone + '">' + esc(c.short) + '</span><h2>' + esc(c.name) + '</h2>' + RF.pill(k) + '<span class="sec-prog" id="ch-prog" hidden></span>' +
-      '<span class="who-ap">' + UI.avatar(c.approver, 'sm') + esc(c.approver) + ' approves' + (c.conflict ? ' ' + RF.PROP : '') + '</span>' +
       '<span class="acts">' + a.join('') + '</span>' +
       (r.st === 'returned' && r.note ? '<div class="note"><strong>Returned:</strong> ' + esc(r.note) + '</div>' : '') +
       (why ? '<div class="ro">' + icon('lock', 'sm') + esc(why) + '</div>' : '') + '</div>';

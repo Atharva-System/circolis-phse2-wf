@@ -15,7 +15,7 @@ window.CM = (function () {
   var OPS = ['ukb', 'ukw', 'ie', 'es', 'nl'];                       // operating entities that send entity-level values
   var UNASSIGNED = { 'E1-9': true };                                // no preparer by default, as on the Disclosures page
   /* Section approvers: approve and lock a whole section (set in Organization, step 1). One person can hold several roles. */
-  var SEC_APPROVER = { 'ESRS 2': 'Daniel Moore', E: 'Sarah Collins', S: 'Hannah Price', G: 'Daniel Moore' };   // fallback; the live values come from UI.section() (Step 1)
+  var SEC_APPROVER = { 'ESRS 2': 'Daniel Moore', E: 'Daniel Moore', S: 'Daniel Moore', G: 'Daniel Moore' };   // fallback; the live values come from UI.section() (Step 1)
   var GROUP_CONTRIB = { 'ESRS 2': 'Aisha Khan', E1: 'Aisha Khan', S1: 'Grace Lee', S4: 'Grace Lee', G1: 'Owen Hughes' };
   var ROLE_OF = { 'Sarah Collins': 'Head of Sustainability', 'Daniel Moore': 'Chief Financial Officer', 'Tom Reid': 'Facilities lead, UK', 'Priya Shah': 'HR director', 'Leah Grant': 'Compliance lead',
     'Niamh Byrne': 'Finance, Ireland and Benelux', 'Marta López': 'Office manager, Iberia', 'Aisha Khan': 'Sustainability analyst', 'Grace Lee': 'People data analyst', 'Owen Hughes': 'Compliance analyst', 'Hannah Price': 'Chief People Officer' };

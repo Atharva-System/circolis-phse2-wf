@@ -299,8 +299,8 @@ window.CIRCOLIS = (function () {
   var SECTIONS = [
     { key: 'DMA', name: 'Double materiality', short: 'DMA', approver: 'Daniel Moore', preparer: 'Sarah Collins', due: '20 Jan 2029', tone: 'sand' },
     { key: 'ESRS 2', name: 'ESRS 2 General disclosures', short: 'ESRS 2', approver: 'Daniel Moore', stds: ['ESRS 2'], due: '21 Mar 2029', tone: 'sand' },
-    { key: 'E', name: 'Environment', short: 'E', approver: 'Sarah Collins', stds: ['E1', 'E2', 'E3', 'E4', 'E5'], due: '21 Mar 2029', tone: 'sage' },
-    { key: 'S', name: 'Social', short: 'S', approver: 'Hannah Price', stds: ['S1', 'S2', 'S3', 'S4'], due: '21 Mar 2029', tone: 'peach' },
+    { key: 'E', name: 'Environment', short: 'E', approver: 'Daniel Moore', stds: ['E1', 'E2', 'E3', 'E4', 'E5'], due: '21 Mar 2029', tone: 'sage' },
+    { key: 'S', name: 'Social', short: 'S', approver: 'Daniel Moore', stds: ['S1', 'S2', 'S3', 'S4'], due: '21 Mar 2029', tone: 'peach' },
     { key: 'G', name: 'Governance', short: 'G', approver: 'Daniel Moore', stds: ['G1'], due: '21 Mar 2029', tone: 'lilac' },
     { key: 'Report', name: 'Report draft', short: 'Report', approver: 'Daniel Moore', preparer: 'Sarah Collins', due: '31 Mar 2029', tone: 'sky' }
   ];
@@ -308,9 +308,9 @@ window.CIRCOLIS = (function () {
   /* People and their roles. on = sections, standards or entity ids the role covers. */
   var PEOPLE = [
     { id: 'sarah', name: 'Sarah Collins', title: 'Head of Sustainability', initials: 'SC', email: 'sarah.collins@kestrel-demo.co.uk', av: '',
-      roles: [{ r: 'P', on: ['DMA', 'ESRS 2', 'Report'] }, { r: 'Ap', on: ['E'] }] },
+      roles: [{ r: 'P', on: ['DMA', 'ESRS 2', 'Report'] }] },
     { id: 'daniel', name: 'Daniel Moore', title: 'Chief Financial Officer', initials: 'DM', email: 'daniel.moore@kestrel-demo.co.uk', av: 'alt1',
-      roles: [{ r: 'Ap', on: ['DMA', 'ESRS 2', 'G', 'Report'] }] },
+      roles: [{ r: 'Ap', on: ['DMA', 'ESRS 2', 'E', 'S', 'G', 'Report'] }] },
     { id: 'hannah', name: 'Hannah Price', title: 'Chief People Officer', initials: 'HP', email: 'hannah.price@kestrel-demo.co.uk', av: 'alt2',
       roles: [{ r: 'Ap', on: ['S'] }] },
     /* Two people who both prepare and approve (each approves the other's topic, so nobody signs their own work) */

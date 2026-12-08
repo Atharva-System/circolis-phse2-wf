@@ -229,7 +229,14 @@
   body.ds-b[data-page="report"] .qa .a { border-left-color: var(--b-green); }
 
   /* 4 Export */
-  body.ds-b[data-page="report"] #out-body { margin-top: -4px; }
+  body.ds-b[data-page="report"] #out-body { display: grid; gap: 20px; }
+  body.ds-b[data-page="report"] #out-body:empty, body.ds-b[data-page="report"] #out-files:empty { display: none; }
+  body.ds-b[data-page="report"] .out-stack { display: grid; gap: 20px; }
+  body.ds-b[data-page="report"] .out-deck { gap: 20px; align-items: stretch; }
+  body.ds-b[data-page="report"] .out { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; gap: 14px; padding: 20px; }
+  body.ds-b[data-page="report"] .out .btn { width: 100%; justify-content: center; }
+  @media (max-width: 1100px) { body.ds-b[data-page="report"] .out-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { body.ds-b[data-page="report"] .out-deck { grid-template-columns: minmax(0, 1fr); } }
   body.ds-b[data-page="report"] #tagging > .card-h, body.ds-b[data-page="report"] #claims > .card-h { padding: 18px 22px 16px !important; }
   body.ds-b[data-page="report"] .out .ic-box { background: transparent; color: var(--b-ink); }
   body.ds-b[data-page="report"] .out strong, body.ds-b[data-page="report"] .claim-q { color: var(--b-ink); }
@@ -841,17 +848,15 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   /* =================== 4 Export =================== */
   var OUTS = [
     { k: 'stmt', name: 'Sustainability statement', fmt: 'Word (.doc), in your style', ic: 'file', ext: 'doc' },
-    { k: 'xbrl', opt: 1, name: 'XBRL tag-ready data', fmt: 'ESRS taxonomy, for the filing tool', ic: 'grid', ext: 'xml' },
-    { k: 'index', name: 'ESRS content index', fmt: 'Word (.doc)', ic: 'list', ext: 'doc' },
-    { k: 'tables', name: 'Data tables', fmt: 'Word (.doc), with prior year', ic: 'db', ext: 'doc' }
+    { k: 'xbrl', hide: 1, opt: 1, name: 'XBRL tag-ready data', fmt: 'ESRS taxonomy, for the filing tool', ic: 'grid', ext: 'xml' },
+    { k: 'index', hide: 1, name: 'ESRS content index', fmt: 'Word (.doc)', ic: 'list', ext: 'doc' },
+    { k: 'tables', hide: 1, name: 'Data tables', fmt: 'Word (.doc), with prior year', ic: 'db', ext: 'doc' }
   ];
-  var outTab = 'files';
+  /* Hidden for now (8 Dec 2026): only the statement is offered. Remove hide: 1 above to bring a file back. */
+  function shownOuts() { return OUTS.filter(function (o) { return !o.hide; }); }
   function renderExport() {
-    var tabs = [['files', 'Files'], ['tags', 'XBRL tagging'], ['claims', 'Impact claims']];
-    paneEl.innerHTML = '<div class="row between"><div class="seg-t" role="group">' + tabs.map(function (t) { return '<button type="button" data-out-tab="' + t[0] + '" aria-pressed="' + (outTab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div></div><div id="out-body"></div>';
-    var el = document.getElementById('out-body');
-    if (outTab === 'tags') { el.innerHTML = '<section class="card pad-0" id="tagging"></section>'; renderTags(); return; }
-    if (outTab === 'claims') { el.innerHTML = '<section class="card pad-0" id="claims"></section>'; renderClaims(); return; }
+    paneEl.innerHTML = '<div id="out-body"><div id="out-files"></div></div>';
+    var el = document.getElementById('out-files');
     if (!RF.frozen()) {
       var c = RF.counts();
       el.innerHTML = '<section class="card empty-state"><span class="ic-box">' + icon('lock') + '</span><h2>Export opens after approval</h2><p>' + esc(RF.finalApprover()) + ' approves the whole report, which locks it and opens Export.</p>' +
@@ -859,8 +864,9 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
       return;
     }
     var recent = Store.get('exRecent', []);
+    el.className = 'out-stack';
     el.innerHTML = '<section class="card rv-lock done rise"><span class="ic-box ok">' + icon('lock') + '</span><div class="grow"><strong>' + (justLocked ? 'Report approved and locked. Download your files.' : 'Report approved and locked ' + esc(RF.frozen().at)) + '</strong><p>Each file is checked first, then downloaded. They are built from the locked report in the style you chose.</p></div><button class="btn primary" type="button" data-out-all data-can="export" data-can-mode="disable">' + icon('download', 'sm') + 'Download all</button></section>' +
-      '<div class="out-deck">' + OUTS.map(function (o, i) {
+      '<div class="out-deck">' + shownOuts().map(function (o, i) {
       return '<section class="card out rise" style="--i:' + i + '"><span class="ic-box info">' + icon(o.ic) + '</span><div><strong>' + o.name + '' + '</strong><small>' + o.fmt + '</small></div>' +
         '<button class="btn sm primary" type="button" data-out="' + o.k + '" data-can="export" data-can-mode="disable">' + icon('download', 'sm') + 'Export</button></section>';
     }).join('') + '</div>' +
@@ -944,7 +950,8 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   function curEl(t) { var s = tagState()[t.id]; return s && s.el ? s.el : t.el; }
   function tagsValid() { return TAGS.every(function (t) { return t.alt.indexOf(curEl(t)) >= 0; }); }
   function renderTags() {
-    var el = document.getElementById('tagging'), st = tagState(), canProp = UI.can('report.prepare') && !RF.frozen(), canOk = RF.isFinal() && !RF.frozen();
+    var el = document.getElementById('tagging'); if (!el) return;
+    var st = tagState(), canProp = UI.can('report.prepare') && !RF.frozen(), canOk = RF.isFinal() && !RF.frozen();
     el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>XBRL tagging</h2><p>Tag-ready output; final tagging happens in the filing tool. ' + TAXO + ' · sample shown.</p></div>' +
       '<div class="row"><button class="btn" type="button" id="tag-hist">' + icon('history', 'sm') + 'History</button><button class="btn" type="button" id="tag-val">' + icon('check', 'sm') + 'Validate</button></div></div>' +
       '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Value</th><th>Taxonomy element</th><th>Decision</th><th></th></tr></thead><tbody>' +
@@ -976,7 +983,8 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   function dpName(id) { var d = DPS.filter(function (x) { return x[0] === id; })[0]; return d ? d[1] : ''; }
   function canClaims() { return UI.can('report.prepare') || UI.hasRole('Ap'); }
   function renderClaims() {
-    var el = document.getElementById('claims'), list = claimList(), flagged = list.filter(function (c) { return claimStatus(c)[0] !== 'ok'; }), checked = Store.get('claimsChecked', null), w = canClaims();
+    var el = document.getElementById('claims'); if (!el) return;
+    var list = claimList(), flagged = list.filter(function (c) { return claimStatus(c)[0] !== 'ok'; }), checked = Store.get('claimsChecked', null), w = canClaims();
     el.innerHTML = '<div class="card-h" style="padding:18px 18px 12px"><div class="t"><h2>Impact report claims</h2><p>Kestrel_Impact_Report_2028_draft.pdf. Each claim links to a governed datapoint and has a Green Claims Code review.</p></div>' +
       (w ? '<div class="row"><button class="btn ai" type="button" id="claims-check">' + icon('spark', 'sm') + 'Check claims with AI</button></div>' : '') + '</div>' +
       (checked ? '<div class="card-b"><div class="banner ' + (flagged.length ? 'warn' : 'ok') + '">' + icon(flagged.length ? 'alert' : 'check') + '<div class="grow"><strong>' + (flagged.length ? flagged.length + ' of ' + list.length + ' claims flagged' : 'Every claim is linked and reviewed') + '</strong><p>' + (checked.ai ? 'Checked by Circolis AI for ' : 'Checked by ') + esc(checked.by) + ' · ' + esc(checked.at) + (checked.ai ? ' · advisory: a person reviews each claim (FR-020)' : '') + '</p></div></div></div>' : '') +
@@ -1114,14 +1122,14 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
       }
     }
     /* Exports */
-    if ((x = e.target.closest('[data-out-tab]'))) { outTab = x.getAttribute('data-out-tab'); renderPane(false); return; }
     if ((x = e.target.closest('[data-out]'))) { if (!RF.mayExport()) { UI.toast('Export opens after the freeze.'); return; } openExport(x.getAttribute('data-out')); return; }
     if ((x = e.target.closest('[data-out-all]'))) {
       if (!RF.mayExport()) { UI.toast('Export opens after the lock.'); return; }
-      var bad = OUTS.filter(function (o) { return !checks(o.k).every(function (c) { return c[0]; }); });
+      var bad = shownOuts().filter(function (o) { return !checks(o.k).every(function (c) { return c[0]; }); });
       if (bad.length) { UI.toast('A check failed for ' + bad[0].name + '. Open it from the list to see which.'); return; }
-      OUTS.forEach(function (o, i) { setTimeout(function () { downloadOut(o, true); }, i * 350); });
-      setTimeout(function () { renderSteps(); renderPane(false); UI.toast(OUTS.length + ' files downloaded.'); }, OUTS.length * 350);
+      var go1 = shownOuts();
+      go1.forEach(function (o, i) { setTimeout(function () { downloadOut(o, true); }, i * 350); });
+      setTimeout(function () { renderSteps(); renderPane(false); UI.toast(go1.length + (go1.length === 1 ? ' file' : ' files') + ' downloaded.'); }, go1.length * 350);
       return;
     }
     if ((x = e.target.closest('[data-produce]'))) {
