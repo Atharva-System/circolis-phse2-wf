@@ -183,6 +183,9 @@
   body.ds-b[data-page="report"] .rd .ic-box.warn { background: var(--b-amber-soft); color: var(--b-amber); }
   body.ds-b[data-page="report"] .rd strong { color: var(--b-ink); font-weight: 500; }
   body.ds-b[data-page="report"] .rd small { color: var(--b-faint); }
+  /* Not ready yet: the icon and the waiting text are yellow (--b-wait, the design's "waiting" colour) */
+  body.ds-b:not(#_)[data-page="report"] .rd.wait .ic-box { background: var(--b-wait-soft) !important; color: var(--b-wait) !important; border: 0 !important; }
+  body.ds-b:not(#_)[data-page="report"] .rd.wait small { color: var(--b-wait) !important; font-weight: 500; }
   body.ds-b[data-page="report"] .run li, body.ds-b[data-page="report"] .run li p { color: var(--b-sub); }
   body.ds-b[data-page="report"] .run li.doing, body.ds-b[data-page="report"] .run li.done { color: var(--b-ink); }
   body.ds-b[data-page="report"] .run .dot { background: var(--b-panel); border-color: var(--b-bd-2); }
@@ -676,7 +679,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
         (gen ? '<span class="badge ok">Draft ' + Store.get('reportVer', 1) + '</span>' : '') + '</div>' +
       '<div class="ready-g">' + items.map(function (i) {
         var link = i[0] || !prep ? '' : (i[3].charAt(0) === '#' ? '<button class="btn sm ghost" type="button" data-pane="' + i[3].slice(1) + '">Open</button>' : '<a class="btn sm ghost" href="' + i[3] + '">Open</a>');
-        return '<div class="rd"><span class="ic-box ' + (i[0] ? 'ok' : 'warn') + '">' + icon(i[0] ? 'check' : 'alert', 'sm') + '</span><span class="grow"><strong>' + i[1] + '</strong><small>' + i[2] + '</small></span>' + link + '</div>';
+        return '<div class="rd' + (i[0] ? '' : ' wait') + '"><span class="ic-box ' + (i[0] ? 'ok' : 'warn') + '">' + icon(i[0] ? 'check' : 'alert', 'sm') + '</span><span class="grow"><strong>' + i[1] + '</strong><small>' + i[2] + '</small></span>' + link + '</div>';
       }).join('') + '</div>' +
       (prep ? '<div class="row">' + (RF.frozen() ? '<span class="lock-note">' + icon('lock', 'sm') + 'The report is frozen.</span>' :
         '<button class="btn primary" type="button" id="generate"' + (dataBlock ? ' disabled title="Available when all datapoints are collected"' : '') + '>' + icon('file', 'sm') + (gen ? 'Generate again' : 'Generate the draft') + '</button>' + (dataBlock ? '<span class="lock-note">' + icon('lock', 'sm') + 'You can create the report once every datapoint is in (' + dsx.collected + ' of ' + dsx.required + ' now, ' + Math.round(dsx.collected / dsx.required * 100) + '%).</span>' : '') + (gen ? '<a class="btn" href="report-editor.html">' + icon('edit', 'sm') + 'Open the editor</a>' : '')) + '</div>'
@@ -707,8 +710,8 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
         Store.set('reportGenerated', true); Store.set('reportVer', ver); Store.set('reportGaps', ds.missing);
         RF.onGenerate();
         UI.log('Report', 'Generated report draft ' + ver, stds.length + ' standards in ' + RF.counts().total + ' chapters; ' + ds.ready + ' datapoints' + (ds.missing ? '; ' + ds.missing + ' missing values marked' : '') + '; no AI text');
-        UI.rebuild(); UI.toast('Draft ' + ver + ' is ready. Choose contributor text in the editor.');
-        renderHead(); go('board');
+        UI.rebuild(); Store.set('flash', 'Draft ' + ver + ' is ready. Choose contributor text in the editor.');
+        location.href = DSB.toB('report-editor.html');   /* the next step after Draft is Edit, not Review */
       }
     }, 550);
   }
