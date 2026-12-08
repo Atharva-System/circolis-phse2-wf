@@ -479,7 +479,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
     return [
       [RF.style().ok, 'Template chosen', RF.style().ok ? RF.pickOf(RF.TPLS, RF.style().tpl).name + ' · ' + RF.pickOf(RF.PALS, RF.style().pal).name : 'Pick it in step 1', '#tpl'],
       [dma, 'Double materiality', dma ? 'Approved' : 'Not approved yet', 'dma.html'],
-      [sent, 'Disclosures confirmed', sent ? RF.inScope().length + ' standards in scope' : 'Not confirmed yet', 'scope.html'],
+      [sent, 'Disclosures confirmed', sent ? RF.inScope().length + (RF.inScope().length === 1 ? ' topic' : ' topics') + ' in scope' : 'Not confirmed yet', 'scope.html'],
       [!ds.missing, 'Data collected', ds.collected + ' of ' + ds.required + ' datapoints', 'review.html'],
       [!ds.checksOpen, 'Unusual values reviewed', ds.checksOpen ? ds.checksOpen + ' still to review by the preparer' : 'All reviewed by the preparer', 'review.html'],
       [ap >= 18, 'Figures approved', ap >= 18 ? 'All approved' : (18 - ap) + ' waiting', 'approvals.html']
