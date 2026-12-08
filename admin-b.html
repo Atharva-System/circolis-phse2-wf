@@ -386,13 +386,13 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   /* Local wording (data.js is shared): Contributor now also covers report drafting (7 Dec call) */
   var RX = {
     P: { desc: 'Prepares disclosures and the report, invites contributors, submits to the approver.', def: 'Prepares the disclosures of the sections and standards they are assigned to for a financial year.',
-      does: ['Drafts quantitative and qualitative disclosures', 'Invites contributors to datapoints, and to review narrative or prepare an infographic for a report section', 'Returns contributor work, or accepts it', 'Submits to the approver; can withdraw until the approver acts', 'Exports the report, data and evidence'],
+      does: ['Drafts quantitative and qualitative disclosures', 'Invites contributors to datapoints, and to review qualitative information or prepare an infographic for a report section', 'Returns contributor work, or accepts it', 'Submits to the approver; can withdraw until the approver acts', 'Exports the report, data and evidence'],
       not: ['Approve their own work', 'Freeze a section'] },
     Ap: { desc: 'Signs off or returns, freezes the section, invites contributors and preparers.', def: 'Signs off the work of preparers, and approves and freezes the sections they are named for.',
       does: D.ROLE_DEFS.Ap.does.concat(['Exports the report, data and evidence']),
       not: D.ROLE_DEFS.Ap.not },
-    C: { desc: 'Enters values, narrative or design work for the tasks they are invited to.', def: 'Gives input to the datapoints and report sections they are invited to, one financial year at a time. Never assigned permanently.',
-      does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer; can withdraw until the preparer acts', 'In report drafting, can be invited to review or edit narrative text (for example communications checking the tone of voice) or to prepare an infographic for a section', 'Sees only what they are invited to'],
+    C: { desc: 'Enters quantitative data, qualitative information or design work for the tasks they are invited to.', def: 'Gives input to the datapoints and report sections they are invited to, one financial year at a time. Never assigned permanently.',
+      does: ['Enters quantitative data, qualitative information and evidence for the datapoints they are invited to', 'Sends them to the preparer; can withdraw until the preparer acts', 'In report drafting, can be invited to review or edit qualitative text (for example communications checking the tone of voice) or to prepare an infographic for a section', 'Sees only what they are invited to'],
       not: ['Sign off', 'Export documents', 'See anything not assigned to them'] },
     R: { desc: 'Reads every section at any stage. Raises queries to the approver.', def: 'A colleague who reads every section for oversight, for example top management.',
       does: D.ROLE_DEFS.R.does, not: D.ROLE_DEFS.R.not },

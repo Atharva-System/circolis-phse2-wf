@@ -450,7 +450,7 @@
   var iroWhy = Store.get(K('IroWhy'), {});             // IRO id -> rationale (default: the rationale in the file)
   var edits = Store.get(K('Edits'), {});
   var rationale = Store.get(K('Rationale'), {});       // topic code -> non-materiality rationale
-  var phase = Store.get(K('Phase'), NEW ? 'start' : 'setup');
+  var phase = Store.get(K('Phase'), NEW && !BLANK ? 'start' : 'setup');
   if (phase === 'score') phase = source ? 'review' : 'load';
   Store.get(K('Added'), []).forEach(function (i) { if (!DMA.IROS.some(function (x) { return x.id === i.id; })) DMA.IROS.push(i); });
   if (Store.get(K('Submitted'), false) || Store.get(K('Approved'), false)) phase = 'review';
@@ -560,7 +560,7 @@
 
   /* ---------- Header, stepper ---------- */
   function workStage() { if (locked()) return 4; if (phase === 'start' || phase === 'setup') return 1; if (phase === 'load') return 2; return 3; }
-  function maxStage() { if (source) return 4; return IS_P && phase === 'load' ? 2 : 1; }
+  function maxStage() { if (BLANK) return 4; if (source) return 4; return IS_P && phase === 'load' ? 2 : 1; }
   function initialView() {
     var h = (location.hash || '').slice(1), hs = h.split(':');
     if (hs[0] === 'matrix' && hs[1]) { h = 'matrix'; sel = hs[1]; }   // deep link to a point: #matrix:E1.1-01
@@ -617,7 +617,7 @@
       cur.push(['FY2028 v2', source ? repl : '<span class="state k-draft">In progress</span>', '2.5 / 2.5', '—', file('Kestrel_DMA_FY2028_v2.xlsx')]);
       cur.push(['FY2028 v1', repl, '2.5 / 2.5', '—', '']);
     }
-    prev.push(['FY2027 v1', locked2, '2.5 / 2.5', 'Daniel Moore, 21 Jan 2028', '<button class="btn ghost sm" type="button" data-ver="FY2027" style="padding:0 4px">View</button>']);
+    if (!BLANK) prev.push(['FY2027 v1', locked2, '2.5 / 2.5', 'Daniel Moore, 21 Jan 2028', '<button class="btn ghost sm" type="button" data-ver="FY2027" style="padding:0 4px">View</button>']);
     var tbl = function (rows) { return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Status</th><th>Thresholds</th><th>Approved</th><th></th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td class="mono nowrap">' + r[0] + '</td><td>' + r[1] + '</td><td class="nowrap">' + r[2] + '</td><td>' + r[3] + '</td><td class="nowrap">' + r[4] + '</td></tr>'; }).join('') + '</tbody></table></div>'; };
     document.getElementById('versions').innerHTML = '<div class="ver-year"><div class="label">Reporting year ' + YR + '</div>' + (cur.length ? tbl(cur) : '<p class="muted" style="font-size:13px">No version yet. The first upload becomes ' + FY + ' v1.</p>') + '</div>' +
@@ -786,7 +786,7 @@
     var scale = '<div class="dk" id="dk-scale"><div class="dk-h">' + k(1, true) + 'Scoring formula<span class="grow"><button class="btn ghost sm mini" type="button" data-why>Why</button><button class="btn ghost sm mini" type="button" id="fx-conf">' + (canEdit() && !source ? 'Configure' : 'View') + '</button></span></div>' +
       '<div class="fx"><div class="fx-r"><span>Impact</span><code>' + fxText()[0] + '</code></div><div class="fx-r"><span>Risk or opportunity</span><code>' + fxText()[1] + '</code></div></div>' +
       '<span class="dk-n">a scale, b scope, c remediability (negative impacts), x magnitude: ' + sc().crit[0] + ' to ' + sc().crit[1] + '. l and y likelihood: ' + sc().lk[0] + ' to ' + sc().lk[1] + '; actual impacts score ' + sc().lk[1] + '. Set for this assessment.</span></div>';
-    var thrRow = function (t) { return '<div class="thr-r"><span>' + t[1] + '</span><input type="range" min="0" max="' + t[2] + '" step="1" value="' + settings[t[0]] + '" data-thr-r="' + t[0] + '" aria-label="' + t[1] + ' threshold"' + dis + '><span class="thr-v" id="v-' + t[0] + '">' + settings[t[0]] + '<small> /' + t[2] + '</small></span></div>'; };
+    var thrRow = function (t) { return '<div class="thr-r"><span>' + t[1] + '</span><input type="' + (BLANK ? 'number' : 'range') + '" min="0" max="' + t[2] + '" step="1" value="' + (BLANK && !settings.thrOk && !(settings.thrEntered || {})[t[0]] ? '' : settings[t[0]]) + '" data-thr-r="' + t[0] + '" aria-label="' + t[1] + ' threshold"' + dis + '><span class="thr-v" id="v-' + t[0] + '">' + (BLANK && !settings.thrOk && !(settings.thrEntered || {})[t[0]] ? 'Not set' : settings[t[0]]) + '<small> /' + t[2] + '</small></span></div>'; };
     var thr = '<div class="dk' + (thrConfirmed() ? '' : ' todo') + '" id="dk-thr"><div class="dk-h">' + k(2, thrConfirmed()) + 'Thresholds<span class="grow">' + (thrConfirmed() ? '<span class="tag ok-t">' + icon('check', 'sm') + 'Confirmed</span>' : ro ? '<span class="tag tbc">Not confirmed</span>' : '<button class="btn sm mini" type="button" id="thr-confirm">Confirm</button>') + '</span></div>' +
       THRS().map(thrRow).join('') + '<span class="dk-n">An IRO at or above its threshold is material.' + (thrConfirmed() ? ' Confirmed by ' + esc(settings.thrOk.by) + ', ' + esc(settings.thrOk.at) + '.' : ' Confirm them before Assess; the confirmation goes in the audit trail.') + '</span></div>';
     var app = '<div class="dk" id="dk-app"><div class="dk-h">' + k(3, !appMissing().length) + 'Applicable subtopics<span class="grow"><button class="btn ghost sm mini" type="button" data-app-open>' + (ro ? 'View' : 'Select') + '</button></span></div>' +
@@ -1509,6 +1509,7 @@
     if (tg('#fx-save')) { saveFx(); return; }
     if (tg('#tpl-dl')) { downloadTpl(); return; }
     if (tg('#thr-confirm') && canEdit()) {
+      if (BLANK && !settings.thrOk && THRS().some(function (threshold) { return !(settings.thrEntered || {})[threshold[0]]; })) { UI.toast('Enter all three thresholds first.'); return; }
       settings.thrOk = { by: ME, at: TODAY, v: thrNow() }; save(); drawPrep();
       UI.log('Materiality', 'Confirmed the materiality thresholds for reporting year ' + YR, 'Positive impact ' + settings.thrPos + ', negative impact ' + settings.thrNeg + ', risk or opportunity ' + settings.thrRO + '; ' + DMA.fxOf(settings)[0]);
       UI.toast('Thresholds confirmed.'); return;
@@ -1680,7 +1681,7 @@
     if (t.hasAttribute && t.hasAttribute('data-ch-thr')) thrDelta();
     if (t.hasAttribute && t.hasAttribute('data-wi-thr')) wiDraw();   // Flavia, 4 Dec 2026: what-if before approval
     var k = t.getAttribute && t.getAttribute('data-thr-r');
-    if (k && canEdit()) { settings[k] = Math.round(parseFloat(t.value)); var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k] + '<small> /' + thrMax(k) + '</small>'; save(); }
+    if (k && canEdit()) { settings.thrEntered = settings.thrEntered || {}; settings.thrEntered[k] = t.value !== ''; if (t.value === '') { settings.thrOk = null; save(); return; } settings[k] = Math.round(parseFloat(t.value)); var v = document.getElementById('v-' + k); if (v) v.innerHTML = settings[k] + '<small> /' + thrMax(k) + '</small>'; save(); }
     var w = t.getAttribute && t.getAttribute('data-app-why');
     if (w) { settings.excluded[w] = t.value.trim(); t.classList.toggle('miss', !settings.excluded[w]); save(); var f = document.getElementById('prep-foot'); if (f) { f.innerHTML = prepFoot(!canEdit()); UI.hydrate(f); } }
   });

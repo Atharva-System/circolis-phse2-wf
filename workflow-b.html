@@ -116,7 +116,7 @@
   .rv { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .rv li { position: relative; display: grid; gap: 8px; align-content: start; grid-template-rows: auto auto auto 1fr auto auto; padding: 16px; border: 1px solid var(--b-bd-2); border-radius: 14px; background: var(--surface); }
   .rv li:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; width: 14px; text-align: center; color: var(--b-faint); font-size: 13px; }
-  .rv li.now { border-color: var(--b-green); } .rv li.done { border-color: var(--b-blue); }
+  .rv li.now { border-color: var(--b-wait); } .rv li.done { border-color: var(--b-blue); }
   .rv h3 { font-size: 14.5px; } .rv p { font-size: 12.5px; color: var(--b-sub); margin: 0; }
   .rv .rv-b { display: flex; gap: 6px; align-items: flex-start; color: var(--b-red); }
   .rv .rv-n { font-size: 12px; color: var(--b-faint); } .rv .rv-p { grid-row: 5; display: flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; color: var(--b-ink); } .rv li > .btn { grid-row: 6; justify-self: start; }
@@ -408,7 +408,7 @@
     var at = lk ? 3 : st === 'approved' ? 3 : st === 'reviewed' ? 2 : st === 'submitted' ? 1 : 0, go = dp ? 'datapoint-b.html?dr=E1-5&dp=' + x.id : '';
     var C4 = [
       ['C', 'Contributor', 'Enters the value and evidence', 'Sends it to the preparer', '', who.C],
-      ['P', 'Preparer', 'Checks it, adds the narrative', 'Invites the contributors, submits to the approver', 'Not ready: returns it to the contributor', who.P],
+      ['P', 'Preparer', 'Checks it, adds the qualitative information', 'Invites the contributors, submits to the approver', 'Not ready: returns it to the contributor', who.P],
       ['Ap', 'Approver', 'Reviews and signs off', 'Never edits the data', 'Not ready: returns it to the preparer', who.Ap],
       ['lock', 'Frozen', 'The approver freezes the section', 'Nothing can change', 'Reopened by the approver, with a logged reason', who.Ap]];
     var readers = [['R', 'Reviewer (top management)', 'Catherine Ward'], ['As', 'External assurance', 'Eva Lindqvist']];
@@ -615,7 +615,7 @@
     (function step() {
       var s = seq[i], c = center(s[0]);
       tok.style.left = c.x + 'px'; tok.style.top = c.y + 'px';
-      tok.style.background = s[0] === 'returned' ? 'var(--bad)' : s[0] === 'frozen' || s[0] === 'approved' ? 'var(--b-blue)' : s[0] === 'none' ? 'var(--b-faint)' : 'var(--b-green)';
+      tok.style.background = s[0] === 'returned' ? 'var(--bad)' : s[0] === 'frozen' || s[0] === 'approved' ? 'var(--b-blue)' : s[0] === 'none' ? 'var(--b-faint)' : 'var(--b-wait)';
       document.getElementById('caption').textContent = s[1];
       lanes.querySelectorAll('.fnode').forEach(function (n) { n.classList.toggle('on', n.getAttribute('data-node') === s[0]); });
       drawArrows(prev ? [edgeKey(prev, s[0])] : []);

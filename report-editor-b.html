@@ -390,21 +390,21 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
   /* ---------- Contributor text pulled in from data collection (FFD v1.8: never published unless the preparer includes it) ---------- */
   var PICKS = {
     'ESRS 2': [
-      { id: 'p-gov1', dr: 'GOV-1', kind: 'Narrative', by: 'Aisha Khan', text: 'The Risk Committee added a standing sustainability item to its agenda in 2028 and received four climate and conduct risk reports during the year.' },
+      { id: 'p-gov1', dr: 'GOV-1', kind: 'Qualitative', by: 'Aisha Khan', text: 'The Risk Committee added a standing sustainability item to its agenda in 2028 and received four climate and conduct risk reports during the year.' },
       { id: 'p-iro1', dr: 'IRO-1', kind: 'Methodology', by: 'Aisha Khan', text: 'Impacts were scored on scale, scope, how hard they are to undo and likelihood; financial effects on size and likelihood. A topic is material at 2.5 or more on either.' }
     ],
     E1: [
       { id: 'p-e1m', dr: 'E1-6', kind: 'Methodology', by: 'Tom Reid', text: 'Scope 1 and 2 follow the GHG Protocol under financial control, with DESNZ factors and IPCC AR5 warming potentials. Scope 2 is shown on both methods.' },
-      { id: 'p-e1n', dr: 'E1-6', kind: 'Narrative', by: 'Aisha Khan', text: 'Three long-haul trips to Singapore for the reinsurance renewal explain 22% of the rise in business travel.' },
+      { id: 'p-e1n', dr: 'E1-6', kind: 'Qualitative', by: 'Aisha Khan', text: 'Three long-haul trips to Singapore for the reinsurance renewal explain 22% of the rise in business travel.' },
       { id: 'p-e1i', dr: 'E1-6', kind: 'Methodology', by: 'Marta López', text: 'Iberia fleet fuel for Q4 is estimated from Q1 to Q3 because the fuel card data arrived after the close.' }
     ],
     S1: [
-      { id: 'p-s1n', dr: 'S1-6', kind: 'Narrative', by: 'Grace Lee', text: 'Headcount grew by 3% as the claims team in Dublin moved in-house; voluntary turnover fell to 11%.' },
+      { id: 'p-s1n', dr: 'S1-6', kind: 'Qualitative', by: 'Grace Lee', text: 'Headcount grew by 3% as the claims team in Dublin moved in-house; voluntary turnover fell to 11%.' },
       { id: 'p-s1m', dr: 'S1-6', kind: 'Methodology', by: 'Grace Lee', text: 'Headcount is taken from Workday at 31 December and counts people, not full-time equivalents.' }
     ],
-    S4: [{ id: 'p-s4n', dr: 'S4-5', kind: 'Narrative', by: 'Grace Lee', text: 'Complaints fell after the claims portal relaunch in May; median handling time dropped from 9 to 6 days.' }],
+    S4: [{ id: 'p-s4n', dr: 'S4-5', kind: 'Qualitative', by: 'Grace Lee', text: 'Complaints fell after the claims portal relaunch in May; median handling time dropped from 9 to 6 days.' }],
     G1: [
-      { id: 'p-g1n', dr: 'G1-6', kind: 'Narrative', by: 'Owen Hughes', text: 'Supplier payment terms were cut to 30 days for small suppliers from April 2028.' },
+      { id: 'p-g1n', dr: 'G1-6', kind: 'Qualitative', by: 'Owen Hughes', text: 'Supplier payment terms were cut to 30 days for small suppliers from April 2028.' },
       { id: 'p-g1m', dr: 'G1-6', kind: 'Methodology', by: 'Niamh Byrne', text: 'Average payment days are calculated from NetSuite invoice and payment dates across all entities, weighted by invoice count.' }
     ]
   };
@@ -505,7 +505,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
     return '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>A linked figure changed</strong><p>Employees at year end: 4,812 → 4,826 after the Workday load on 10 Feb.</p></div><button class="btn sm" type="button" data-open-links="S1">Review</button></div>';
   }
   function sectionHtml(code) {
-    var body = docs[code] || (DRAFT[code] ? DRAFT[code](true) : '<p>Write the text for this disclosure, or include contributor text.</p>');
+    var body = docs[code] || (!UI.isBlank() && DRAFT[code] ? DRAFT[code](true) : '<p>Write the text for this disclosure, or include contributor text.</p>');
     (PICKS[code] || []).forEach(function (p) { if (picks()[p.id] === 'in' && body.indexOf('data-pick="' + p.id + '"') < 0) body += ctbHtml(p); });
     return '<section class="sec' + (editable(code) ? '' : ' locked') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
       '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div></div>' +
@@ -568,7 +568,7 @@ body.ds-b[data-page="report-editor"] .ed-page .sec-body { font-family: var(--rs-
           (prep() ? '<div class="ribbon" role="toolbar" aria-label="Formatting">' +
             '<div class="grp">' + rb('undo', icon('back', 'sm'), 'Undo') + rb('redo', icon('arrow', 'sm'), 'Redo') + '</div>' +
             '<div class="grp"><label class="rb rb-sel"><select class="select" id="tb-style" aria-label="Paragraph style"><option value="p">Body text</option><option value="h3">Heading</option><option value="h4">Subheading</option></select><span>Style</span></label>' +
-              rb('bold', '<b class="gl">B</b>', 'Bold') + rb('italic', '<i class="gl">I</i>', 'Italic') + rb('insertUnorderedList', icon('list', 'sm'), 'Bullets', 'Bulleted list') + rb('insertOrderedList', '<b class="gl">1.</b>', 'Numbers', 'Numbered list') + '</div>' +
+              rb('bold', '<b class="gl">B</b>', 'Bold') + rb('italic', '<i class="gl">I</i>', 'Italic') + rb('insertUnorderedList', icon('list', 'sm'), 'Bullets', 'Bulleted list') + rb('insertOrderedList', '<b class="gl">1.</b>', 'Numbered list', 'Numbered list') + '</div>' +
             '<div class="grp">' + rb('table', icon('grid', 'sm'), 'Table', 'Insert table') + rb('field', icon('link', 'sm'), 'Datapoint', 'Insert a figure linked to approved data') + '</div>' +
             '<div class="grp">' + rb('comment', icon('chat', 'sm'), 'Comment', 'Comment on the selected text') +
               '<label class="rb rb-sw" title="Record every insertion and deletion with name and time"><input type="checkbox" id="track"' + (track() ? ' checked' : '') + '><span>Track changes</span></label>' +

@@ -14,6 +14,8 @@
     D.ROLE_DEFS.Ad.name = 'Company Administrator';
     D.ROLE_DEFS.R.name = 'Internal Reviewer';
     D.ROLE_DEFS.As.name = 'External Assurance';
+    D.ROLE_DEFS.C.does[0] = 'Enters quantitative data, qualitative information and evidence for invited tasks or across all sections when declared for the year';
+    D.ROLE_DEFS.C.not = ['Sign off', 'Re-map entities', 'Download or export documents', 'Work outside the declared year or task scope'];
     D.TITLES.admin = 'Users and roles';
     D.TITLES.sources = /[?&]view=dictionary\b/.test(location.search) ? 'Data dictionary' : /[?&]view=history\b/.test(location.search) ? 'Historical data' : 'Data sources';
   }
@@ -26,10 +28,10 @@
   /* ---------- Storage (per-viewer demo state; works without it) ---------- */
   var mem = {};
   var PREFIX = 'circolis-demo:';
-  var YEAR_KEYS = ['secApprovers', 'secPreparers', 'secDue', 'secOpen', 'stdOwners', 'drOwners', 'stdApprovers', 'drApprovers'];
+  var YEAR_KEYS = ['annualRoles', 'drCfg', 'dpOwners', 'reportStyle', 'reportGenerated', 'reportChapters', 'reportFrozen', 'reportVer', 'reportGaps', 'stmtDocs', 'collectSim', 'secLock', 'secApprovers', 'secPreparers', 'secDue', 'secOpen', 'stdOwners', 'drOwners', 'stdApprovers', 'drApprovers'];
   function storageKey(k) {
     if (k.indexOf('fy2028:') === 0) return k.slice(7);
-    if (YEAR_KEYS.indexOf(k) < 0) return k;
+    if (YEAR_KEYS.indexOf(k) < 0 && !/^(dpwB:|dpcB:)/.test(k)) return k;
     var fy = mem.cycle || 'FY2028';
     try { fy = JSON.parse(localStorage.getItem(PREFIX + 'cycle')) || fy; } catch (e) {}
     return fy === 'FY2029' ? 'ny:' + k : k;
@@ -130,12 +132,18 @@
   function sections() {
     // Step 1 (company.html): named people, due dates, and slots deliberately left open (secOpen: {key: {approver, preparer}}).
     var a = Store.get('secApprovers', {}), pr = Store.get('secPreparers', {}), due = Store.get('secDue', {}), open = Store.get('secOpen', {});
-    return D.SECTIONS.map(function (s) { var o = open[s.key] || {}, fresh = isNew(); return Object.assign({}, s, { approver: o.approver || Array.isArray(open) && open.indexOf(s.key + ':ap') >= 0 ? '' : a[s.key] || (fresh ? '' : s.approver), preparer: o.preparer || Array.isArray(open) && open.indexOf(s.key + ':pr') >= 0 ? '' : pr[s.key] || (fresh ? '' : s.preparer || ''), due: due[s.key] || s.due }); });
+    return D.SECTIONS.map(function (s) { var o = open[s.key] || {}, fresh = isNew() || isBlank(); return Object.assign({}, s, { approver: o.approver || Array.isArray(open) && open.indexOf(s.key + ':ap') >= 0 ? '' : a[s.key] || (fresh ? '' : s.approver), preparer: o.preparer || Array.isArray(open) && open.indexOf(s.key + ':pr') >= 0 ? '' : pr[s.key] || (fresh ? '' : s.preparer || ''), due: due[s.key] || s.due }); });
   }
   function section(key) { return sections().filter(function (s) { return s.key === key; })[0]; }
   function person(x) { return PBYID[x] || PBYNAME[x] || null; }
+  function yearRole(p) {
+    p = typeof p === 'string' ? person(p) : p;
+    return p ? (Store.get('annualRoles', {})[p.id] || '') : '';
+  }
   function rolesOf(p) {
     p = typeof p === 'string' ? person(p) : p; if (!p) return [];
+    var declared = yearRole(p);
+    if (declared === 'R') return [{ r: 'R', on: ['*'], annual: true }];
     var base = (Store.get('peopleRoles', {})[p.id] || p.roles).map(function (r) {
       // Section-level approver and preparer roles always follow Step 1, so drop the defaults on section keys.
       // (Preparers of ESRS 2 prepare the standard, so only DMA and Report count as section preparers.)
@@ -158,6 +166,10 @@
     if (addP.length) base.push({ r: 'P', on: addP });
     if (addAp.length) base.push({ r: 'Ap', on: addAp });
     base = base.filter(function (r) { return r.on.length || (r.r !== 'Ap' && r.r !== 'P'); });
+    if (declared === 'C') {
+      base = base.filter(function (r) { return r.r !== 'R' && r.r !== 'As'; });
+      base.push({ r: 'C', on: ['*'], annual: true });
+    }
     // Merge entries of the same role
     var out = {}; base.forEach(function (r) { out[r.r] = out[r.r] || { r: r.r, on: [] }; r.on.forEach(function (o) { if (out[r.r].on.indexOf(o) < 0) out[r.r].on.push(o); }); });
     return ['Ad', 'P', 'Ap', 'C', 'R', 'As'].filter(function (k) { return out[k]; }).map(function (k) { return out[k]; });
@@ -169,7 +181,8 @@
     codes = [].concat(codes); not = [].concat(not || []);
     return D.PEOPLE.filter(function (p) {
       if (not.indexOf(p.name) >= 0 || (window.DSB && DSB.invited && !DSB.invited(p.id))) return false;
-      var has = (Store.get('peopleRoles', {})[p.id] || p.roles).concat(rolesOf(p)).map(function (r) { return r.r; });
+      var effective = rolesOf(p);
+      var has = (yearRole(p) === 'R' ? effective : (Store.get('peopleRoles', {})[p.id] || p.roles).concat(effective)).map(function (r) { return r.r; });
       return codes.some(function (c) { return has.indexOf(c) >= 0; });
     });
   }
@@ -187,6 +200,8 @@
   }
   /* What the signed-in person may do. on = a section key (DMA, ESRS 2, E, S, G, Report), standard or entity. */
   function can(action, on) {
+    // Empty-mode administrators can enter drafts; approval and freezing still require assigned approvers.
+    if (isB() && isBlank() && hasRole('Ad') && ['dma.prepare', 'report.prepare', 'dp.answer'].indexOf(action) >= 0) return true;
     switch (action) {
       case 'admin': case 'edit.org': case 'edit.users': return hasRole('Ad');
       /* One-pagers roles table (p. 50): the approver permits a controlled reopening, with a reason; the administrator can too */
@@ -221,6 +236,7 @@
   var APP_PAGES = ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'workflow'];
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-example-here]')) setDemo('example', true); });
   function pageOk(p) {
+    if (isB() && isBlank() && hasRole('Ad') && ['datapoint', 'report-editor', 'report-preview'].indexOf(p) >= 0) return true;
     if (APP_PAGES.indexOf(p) < 0) return true;
     return myRoles().some(function (r) { return ROLE_PAGES[r.r].indexOf(p) >= 0; });
   }
@@ -335,6 +351,16 @@
     var gs = Store.get('gapState', {});   // gap id -> 'notified' | 'received'
     var cs = Store.get('checkState', {}); // check id -> 'asked' | 'accepted'
     var st = { missing: 0, relief: 0, received: 0, gapRows: 0, notified: 0, checksOpen: 0, owners: {} };
+    if (isB() && isBlank()) {
+      var received = 0, checked = 0;
+      D.STDS.forEach(function (std) { std.drs.forEach(function (dr) {
+        var rows = Store.get('dpwB:' + dr[0], { rows: {} }).rows || {};
+        Object.keys(rows).forEach(function (id) { var status = rows[id].st; if (['submitted', 'reviewed', 'approved'].indexOf(status) >= 0) received++; if (['reviewed', 'approved'].indexOf(status) >= 0) checked++; });
+      }); });
+      st.required = D.TOTAL_DP; st.collected = Math.min(st.required, received); st.ready = Math.min(st.collected, checked);
+      st.missing = st.required - st.collected; st.checksOpen = st.collected - st.ready; st.pct = Math.round(st.collected / st.required * 100); st.issues = st.missing + st.checksOpen;
+      st.complete = !st.issues; st.toNotify = []; return st;
+    }
     D.GAPS.forEach(function (g) {
       if (g.relief) { st.relief += g.n; return; }
       if (gs[g.id] === 'received') { st.received += g.n; return; }
@@ -402,11 +428,12 @@
   /* Step pages that have nothing to show on day zero of a new year. */
   var NEW_EMPTY = { calculations: 'Data collection', review: 'Data collection', approvals: 'Data collection', report: 'Approval', 'report-preview': 'Approval', audit: '', extract: 'Data collection', datapoint: 'Data collection' };
   function applyNewYear() {
+    if (isB() && isBlank()) return;
     if (!isNew()) return;
     document.body.classList.add('new-year');
     var main = document.querySelector('main.page');
     if (!main || !Object.prototype.hasOwnProperty.call(NEW_EMPTY, page)) return;
-    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && c.id !== 'page-back' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
     var after = NEW_EMPTY[page];
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state"><span class="ic-box">' + icon('cal') + '</span><h2>Nothing here yet for ' + cycleFy() + '</h2>' +
@@ -419,7 +446,7 @@
      blank (default): FY2028 starts empty and each step opens when the one before it is done, so data appears as you go.
      example: the work-in-progress example with every step already under way. "Reset demo" goes back to blank. */
   function demoMode() { return Store.get('demoMode', 'blank') === 'example' ? 'example' : 'blank'; }
-  function isBlank() { return !isNew() && demoMode() === 'blank'; }
+  function isBlank() { return demoMode() === 'blank'; }
   /* Keep the example and own-entry workflows separate when switching data mode. */
   function switchDataMode(mode) {
     var current = demoMode() === 'example' ? 'dummy' : 'real';
@@ -484,6 +511,7 @@
     }
   }
   function stepOpen(k) {
+    if (isB() && demoMode() === 'blank') return true;
     if (!isBlank()) return true;
     var p = PRE[k];
     return !p || stepDone(p);
@@ -491,6 +519,7 @@
   function stepByKey(k) { return D.STEPS.filter(function (s) { return s.key === k; })[0]; }
 
   function stepStatus(s) {
+    if (isB() && demoMode() === 'blank' && isNew()) return { status: stepDone(s.key) ? 'done' : 'progress', st: stepDone(s.key) ? 'Done' : 'To do' };
     if (isNew()) {
       var ny = function (k) { return Store.get('ny:' + k, false); };
       switch (s.key) {
@@ -530,6 +559,7 @@
 
   /* Blank start: a step page stays empty until the step before it is done. */
   function applyGate() {
+    if (isB() && demoMode() === 'blank') return;
     if (!isBlank()) return;
     var s = stepOf(page), need = null;
     if (s && !stepOpen(s.key)) need = stepByKey(PRE[s.key]);
@@ -538,7 +568,7 @@
     var main = document.querySelector('main.page');
     if (!main) return;
     document.body.classList.add('gated');
-    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && c.id !== 'page-back' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
     var p = need;
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state" id="gate"><span class="ic-box">' + icon('lock') + '</span><h2>' + (s ? 'Step ' + s.n + ' opens after step ' + p.n + ': ' + p.label : 'This fills in after step ' + p.n + ': ' + p.label) + '</h2>' +
@@ -619,8 +649,30 @@
       foot.className = 'page-foot';
       foot.innerHTML =
         (prev ? '<a href="' + prev + '.html">' + icon('back', 'sm') + (parent ? 'Back to ' : '') + D.TITLES[prev] + '</a>' : '<a href="index.html">' + icon('back', 'sm') + 'Demo guide</a>') +
-        (next ? '<a class="next btn primary" href="' + next + '.html">Next: ' + D.TITLES[next] + icon('arrow', 'sm') + '</a>' : '<a class="next btn primary" href="index.html">Back to demo guide' + icon('arrow', 'sm') + '</a>');
+        (next ? '<a class="next btn primary" href="' + next + '.html">Next: ' + D.TITLES[next] + icon('arrow', 'sm') + '</a>' : '<a class="next btn primary" href="index.html">Demo guide' + icon('arrow', 'sm') + '</a>');
+      pageBack(foot, prev);
     }
+  }
+
+  /* One Back link, in the same place above every application page title. */
+  function pageBack(foot, prev) {
+    if (APP_PAGES.indexOf(page) < 0) return;
+    var main = foot.closest('main.page'), head = main && main.querySelector('.page-head'); if (!head) return;
+    var existing = main.querySelector('#page-back'), back = head.querySelector('.dp-back, #ed-close');
+    var footerBack = foot.querySelector('a:not(.next)');
+    if (!back && existing) back = existing.querySelector('a');
+    if (!back) back = footerBack;
+    if (!back) return;
+    var custom = back.id === 'ed-close';
+    // A custom close target (such as the chapter review board) stays intact.
+    if (!custom) back.setAttribute('href', (prev || 'index') + '.html');
+    back.className = 'page-back-link'; back.removeAttribute('data-icon');
+    back.innerHTML = icon('back', 'sm') + '<span>Back to ' + esc(custom ? 'Report' : prev ? D.TITLES[prev] || prev : 'demo guide') + '</span>';
+    if (!existing) { existing = document.createElement('nav'); existing.id = 'page-back'; existing.className = 'page-back'; existing.setAttribute('aria-label', 'Back navigation'); existing.setAttribute('data-gate-keep', ''); }
+    existing.replaceChildren(back); main.insertBefore(existing, head);
+    if (footerBack && footerBack !== back) footerBack.remove();
+    head.querySelectorAll('.dp-back').forEach(function (duplicate) { duplicate.remove(); });
+    foot.setAttribute('aria-label', 'Next step');
   }
 
   /* ---------- Toasts ---------- */
@@ -811,7 +863,7 @@
     Ad: { does: 'Users and roles; names section approvers; reopens a frozen section, with a reason', not: 'Approve data, unless also named approver for that scope' },
     P: { does: 'Drafts answers; invites contributors; accepts or returns their work; submits to the approver (can withdraw until they act)', not: 'Approve own work; freeze a section' },
     Ap: { does: 'Approves or returns; as section approver, freezes the section; answers assurance queries', not: 'Edit data directly; approve own work' },
-    C: { does: 'Answers the datapoints they are invited to; sends them to the preparer (can withdraw until the preparer acts)', not: 'Sign off; export; see work not assigned to them' },
+    C: { does: 'Answers invited datapoints, or contributes across sections when declared for the year; sends input to the preparer', not: 'Sign off; export; work outside their year or task scope' },
     As: { does: 'Views frozen data, evidence, calculations and the audit trail; raises queries to the approver', not: 'Change anything' },
     R: { does: 'Reviews every section at any stage; raises queries to the approver', not: 'Change, approve or sign off anything' }
   };
@@ -896,7 +948,7 @@
     if (pageOk(page)) return;
     var main = document.querySelector('main.page'); if (!main) return;
     document.body.classList.add('gated');
-    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && c.id !== 'page-back') c.classList.add('ny-hide'); });
     var head = main.querySelector('.page-head');
     var box = '<section class="card empty-state rise" id="role-gate"><span class="ic-box">' + icon('lock') + '</span><h2>Not part of your role</h2>' +
       '<p>' + esc(me().name) + ' works as ' + myRoles().map(function (r) { return D.ROLE_DEFS[r.r].name.toLowerCase(); }).join(' and ') + '. ' + (D.TITLES[page] || 'This page') + ' is for other roles.</p>' +
@@ -1100,7 +1152,7 @@
   // Demo link: #switch opens Switch person; #switch=tom preselects a person.
   (function () { var m = /(?:^#|&)switch(?:=([a-z]+))?/.exec(location.hash || ''); if (m) setTimeout(function () { openSwitcher(m[1]); }, 60); })();
 
-  window.UI = { eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
+  window.UI = { eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, yearRole: yearRole, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
     Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, yearSet: yearSet, fyLabel: fyLabel, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
 })();
 

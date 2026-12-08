@@ -283,6 +283,13 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   body.ds-b[data-page="collect"] .cx-dpa { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
 }
 </style>
+<style>
+/* The type filter belongs to the selected datapoints, not the disclosure list. */
+body.ds-b[data-page="collect"] .cx-dp-filter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--b-line); flex: none; }
+body.ds-b[data-page="collect"] .cx-dp-filter > span:first-child { font-size: 12px; font-weight: 500; color: var(--b-sub); }
+body.ds-b[data-page="collect"] .cx-dp-filter .seg { flex-wrap: nowrap; }
+body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size: 12px; }
+</style>
 </head>
 <body data-page="collect" class="ds-b">
 <div class="app">
@@ -340,7 +347,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc, CM = window.CM;
-  if (UI.isNew()) {
+  if (UI.isNew() && !UI.isBlank()) {
     var main = document.querySelector('main.page'), sent = Store.get('ny:scopeSent', false);
     Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot') c.classList.add('ny-hide'); });
     main.querySelector('.page-head').insertAdjacentHTML('afterend', '<section class="card empty-state"><span class="ic-box">' + icon('upload') + '</span><h2>' + (sent ? 'Requests sent for 2029, nothing received yet' : 'Data collection for 2029 has not started') + '</h2><p>' + (sent ? 'Contributors and preparers see their 2029 requests. Values appear here as they come in.' : 'It opens when the 2029 disclosures, preparers and approvers are confirmed and the data requests are sent.') + '</p><div class="row"><a class="btn primary" href="' + (sent ? 'dashboard.html' : 'scope.html') + '">' + (sent ? '2029 checklist' : 'Disclosures and owners') + icon('arrow', 'sm') + '</a></div></section>');
@@ -351,7 +358,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
      - Three tabs, one structure: at the top what I need to do; underneath the people one level below me, with progress.
        Approver: disclosures to approve, then their preparers. Preparer: disclosures to prepare, then their contributors.
        Contributor: only the datapoints they were invited to. Nobody sees peers at their own level.
-     - ESRS 2, Environment, Social and Governance stay separate; narrative and numbers can be filtered.
+     - ESRS 2, Environment, Social and Governance stay separate; qualitative and quantitative datapoints can be filtered.
      - Every datapoint is visible and opens in its disclosure workspace; approve and lock per section, as for the DMA. */
   var ENT = {}; D.ENTITIES.forEach(function (e) { ENT[e.id] = e; });
   var cat = CM.catalogue();
@@ -372,9 +379,10 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   function drsIn(p) { return cat.drs.filter(function (d) { return d.pillar === p; }); }
   function pairs(list) { var out = []; list.forEach(function (d) { d.dps.forEach(function (dp) { dp.ents.forEach(function (e) { out.push({ dp: dp, ent: e }); }); }); }); return out; }
   function contribPairs(person, p) {
-    return pairs(drsIn(p).filter(function (d) { return CM.preparer(d.code) !== person; })).filter(function (x) { return CM.contributor(x.dp, x.ent) === person; });
+    return pairs(drsIn(p).filter(function (d) { return CM.preparer(d.code) !== person; })).filter(function (x) { return UI.yearRole(person) === 'C' || CM.contributor(x.dp, x.ent) === person; });
   }
   function rolesOf(person, p) {
+    if (UI.yearRole(person) === 'R') return [];
     var ds = drsIn(p), r = [];
     if (ds.some(function (d) { return CM.approver(d.code) === person; })) r.push('approver');
     if (ds.some(function (d) { return CM.preparer(d.code) === person; })) r.push('preparer');
@@ -425,7 +433,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   }
   function mini(a, b, bad) { var p = b ? Math.round(a / b * 100) : 0; return '<div class="mini"><div class="bar' + (bad ? ' bad' : '') + '"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + a + '/' + b + '</span></div>'; }
   function href(dp) { return 'datapoint.html?dr=' + encodeURIComponent(dp.dr) + '&dp=' + encodeURIComponent(dp.id); }
-  function typeLabel(dp) { return dp.calc ? 'Calculated' : dp.num ? 'Number' : 'Narrative'; }
+  function typeLabel(dp) { return dp.calc ? 'Calculated' : dp.num ? 'Quantitative' : 'Qualitative'; }
 
   /* ---------- Sections (pillars) ---------- */
   function sectionStats(p) {
@@ -473,15 +481,16 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         rows += '<tr><td class="muted num" style="font-size:12px">' + esc(dp.id) + '</td><td>' + esc(dp.label) + '</td><td><span class="tag">' + typeLabel(dp) + (dp.unit ? ' · ' + esc(dp.unit) : '') + '</span></td><td>' + badgeFor(s.key, null, true) + '</td><td class="muted" style="font-size:12px">' + dp.ents.length + ' entit' + (dp.ents.length > 1 ? 'ies' : 'y') + '</td><td><a class="btn sm ghost" href="' + href(dp) + '">View</a></td></tr>';
       });
     });
-    return '<section class="card"><div class="card-h"><div class="t"><h2>All datapoints · ' + esc(P.long) + '</h2><p>Read-only for the administrator. Narrative and number datapoints are entered differently: open one as its preparer to see the entry form.</p></div>' +
-      '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative ' + nN + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers ' + nQ + '</button></span></div>' +
+    return '<section class="card"><div class="card-h"><div class="t"><h2>All datapoints · ' + esc(P.long) + '</h2><p>Read-only for the administrator. Qualitative and quantitative datapoints are entered differently: open one as its preparer to see the entry form.</p></div>' +
+      '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Qualitative ' + nN + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Quantitative ' + nQ + '</button></span></div>' +
       '<div class="tbl-wrap"><table class="tbl ad-tbl"><thead><tr><th>ID</th><th>Datapoint</th><th>Type</th><th>Status</th><th>Preparer · entities</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
   }
   function adminEntry() {
+    if (UI.isBlank()) return '<section class="card ad-entry"><div class="card-h"><div class="t"><h2>Enter your data</h2><p>Choose a datapoint below to enter a quantitative value, qualitative information and evidence. Nothing is pre-filled.</p></div></div><div class="row" style="padding:0 22px 18px"><a class="btn primary" href="datapoint-b.html?dr=E1-5">Enter a value</a><a class="btn" href="datapoint-b.html?dr=S1-1">Write a qualitative response</a></div></section>';
     var go = function (id, url, t, d) { return '<button class="ad-go" type="button" data-as="' + id + '" data-go="' + url + '"><strong>' + t + '</strong><span>' + d + '</span>' + icon('arrow', 'sm') + '</button>'; };
     return '<section class="card ad-entry"><div class="card-h"><div class="t"><h2>See data entry</h2><p>You are the company administrator: you see every datapoint, but data is entered by preparers and contributors. Open the entry form as one of them (demo).</p></div></div><div class="ad-gos">' +
       go('marta', 'datapoint-b.html?dr=E1-5&dp=E1-5_01', 'Enter a number', 'E1-5 Energy consumption, as Marta López, contributor for Spain: value, unit, actual or estimate, evidence') +
-      go('priya', 'datapoint-b.html?dr=S1-1&dp=S1-1_02', 'Write a narrative', 'S1-1 Own workforce policies, as Priya Shah, preparer: text answer, minimum length, evidence') +
+      go('priya', 'datapoint-b.html?dr=S1-1&dp=S1-1_02', 'Write a qualitative response', 'S1-1 Own workforce policies, as Priya Shah, preparer: text answer, minimum length, evidence') +
       go('tom', '', 'Work through a list', 'Data collection as Tom Reid, preparer for E1 and contributor for the UK') +
       go('sarah', '', 'Review and approve', 'Data collection as Sarah Collins, approver for Environment') +
       '</div></section>';
@@ -513,7 +522,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     var ent = null;
     if (dim === 'entity') { ent = ents.indexOf(entSel[me]) >= 0 ? entSel[me] : ents[0]; items = items.filter(function (x) { return x.ent === ent; }); }
     var M = mode(R), perPair = R === 'contributor' || dim === 'entity';
-    var vis = items.filter(function (x) { return typeOk(x.dp) && cxStatusOk(x, R) && cxMatch(x); });
+    var vis = items.filter(function (x) { return cxStatusOk(x, R) && cxMatch(x); });
     var all = roll(items), nAll = countDps(items), nNarr = countDps(items.filter(function (x) { return !x.dp.num; }));
     var verb = { approver: 'To approve', preparer: 'To prepare', contributor: 'To answer' }[R];
     var drsMine = []; items.forEach(function (x) { var d = CM.dr(x.dp.dr); if (drsMine.indexOf(d) < 0) drsMine.push(d); });
@@ -529,7 +538,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       (readyN ? '<button class="btn sm primary" type="button" data-approve-all>Approve all ready (' + readyN + ')</button>' : '') + '</div></div>' +
       lockBar(R) +
       '<div class="fbar">' + (dim === 'entity' ? '<label class="muted" for="ent-pick" style="font-size:12.5px">Entity</label><select class="select sm" id="ent-pick">' + ents.map(function (e) { return '<option value="' + e + '"' + (e === ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select><span class="sep"></span>' : '') +
-      '<button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All ' + nAll + '</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative ' + nNarr + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers ' + (nAll - nNarr) + '</button>' +
+      '<button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All ' + nAll + '</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Qualitative ' + nNarr + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Quantitative ' + (nAll - nNarr) + '</button>' +
       '<label class="switch" style="margin-left:8px"><input type="checkbox" id="open-only"' + (flt.open ? ' checked' : '') + '>' + (R === 'approver' ? 'Ready to approve only' : 'Open only') + '</label></div>' +
       (M === 'dr' ? drTable(vis, R, dim) : dpTable(vis, R, dim, perPair)) + '</div>';
     if (R !== 'contributor') h += teamCard(items, R, dim, ent);
@@ -554,7 +563,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         var d = CM.dr(b.key), r = roll(b.items), nn = countDps(b.items.filter(function (x) { return !x.dp.num; })), nq = countDps(b.items) - nn;
         var who = R === 'approver' ? 'Preparer: ' + (CM.preparer(d.code) || 'not assigned') : 'Approver: ' + CM.approver(d.code);
         return '<tr><td><span class="code">' + d.code + '</span> ' + esc(d.name) + '<span class="sub">' + esc(who) + ' · due ' + d.due + '</span></td>' +
-          '<td class="type">' + (nn ? nn + ' narrative' : '') + (nn && nq ? ', ' : '') + (nq ? nq + ' number' + (nq > 1 ? 's' : '') : '') + '</td>' +
+          '<td class="type">' + (nn ? nn + ' qualitative' : '') + (nn && nq ? ', ' : '') + (nq ? nq + ' quantitative' : '') + '</td>' +
           '<td>' + (d.relief ? '<span class="muted" style="font-size:12px">Optional this year</span>' : mini(r.inN, r.need)) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, R, true) + '</td>' +
           '<td class="n"><button class="btn sm" type="button" data-open-dr="' + d.code + '">' + (R === 'approver' && r.ready ? 'Review ' + r.ready : 'Datapoints') + '</button></td></tr>';
       }).join('');
@@ -676,7 +685,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     }, 160);
   });
   document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-cx-st]')) { flt.st = e.target.value; renderAll(); } });
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cx-clear]')) { flt.q = ''; flt.st = ''; flt.type = ''; renderAll(); } });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-cx-clear]')) { flt.q = ''; flt.st = ''; renderAll(); } });
   function cxKey(dim, R) { return pk + '|' + dim + '|' + R + '|' + me; }
   function cxWho(R) { return function (x) { return R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent); }; }
   function cxDp(o, R, who, entCell, act) {
@@ -759,35 +768,43 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         '<label class="cx-q">' + icon('search', 'sm') + '<span class="sr">Search</span><input type="search" class="cx-qi" data-cx-q placeholder="Search code, disclosure or datapoint" value="' + esc(flt.q || '') + '" autocomplete="off"></label>' +
         (dim === 'entity' ? '<select class="select sm cx-ent" id="ent-pick" aria-label="Entity">' + c.ents.map(function (e) { return '<option value="' + e + '"' + (e === c.ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select>' : '') +
         '<select class="select sm cx-st" data-cx-st aria-label="Status">' + cxStatusOpts(c.items, R) + '</select>' +
-        '<span class="seg" role="group" aria-label="Type"><button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers</button></span>' +
-        (flt.q || flt.st || flt.type ? '<button class="btn sm ghost cx-clear" type="button" data-cx-clear>Clear</button>' : '') + '</div>' : '') +
+        (flt.q || flt.st ? '<button class="btn sm ghost cx-clear" type="button" data-cx-clear>Clear</button>' : '') + '</div>' : '') +
       '<div class="cx-rows" data-cx-rows>' + rowsH + '</div></div>';
     sec.innerHTML = flowStrip(c.items, R) + lockBar(R) + '<div class="cx-split">' + left + cxPane(sel, c, team, whoOf) + '</div>';
+  }
+  function cxTypeFilter() {
+    return '<div class="cx-dp-filter"><span>Datapoints</span><span class="seg" role="group" aria-label="Filter selected datapoints by type">' +
+      [['', 'All'], ['narr', 'Qualitative'], ['num', 'Quantitative']].map(function (option) {
+        return '<button class="chip" type="button" data-type="' + option[0] + '" aria-pressed="' + (flt.type === option[0]) + '">' + option[1] + '</button>';
+      }).join('') + '</span></div>';
   }
   function cxPane(sel, c, team, whoOf) {
     var R = c.R;
     if (!sel) return '<section class="cx-pane"><div class="cx-empty"><p class="muted">Pick a row on the left.</p></div></section>';
     var head, body, foot = '';
     if (sel.indexOf('dr:') === 0) {
-      var code = sel.slice(3), d = CM.dr(code), list = c.vis.filter(function (x) { return x.dp.dr === code; }), r = roll(c.items.filter(function (x) { return x.dp.dr === code; }));
+      var code = sel.slice(3), d = CM.dr(code), list = c.vis.filter(function (x) { return x.dp.dr === code && typeOk(x.dp); }), r = roll(c.items.filter(function (x) { return x.dp.dr === code; }));
       var readyN = list.filter(function (x) { return ready(st(x)) && CM.contributor(x.dp, x.ent) !== me; }).map(function (x) { return x.dp.id; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
       var first = list.filter(function (x) { return isOpenFor(R === 'approver' ? 'preparer' : R, st(x)); })[0];
       head = '<div class="cx-ph"><div class="cx-pt"><span class="code">' + d.code + '</span><h2>' + esc(d.name) + '</h2>' +
         '<p>' + esc(R === 'approver' ? 'Preparer ' + (CM.preparer(code) || 'not assigned') : 'Approver ' + CM.approver(code)) + ' · due ' + d.due + '</p></div>' +
-        '<div class="cx-pa">' + (R === 'approver' && readyN && !frozen() ? '<button class="btn sm primary" type="button" data-approve-dr="' + code + '">Approve all ready (' + readyN + ')</button>' : '') +
+        '<div class="cx-pa">' + (R === 'approver' && readyN && !frozen() ? '<button class="btn sm primary" type="button" data-approve-dr="' + code + '" data-pane-dps="' + esc(uniq(list.map(function (x) { return x.dp.id; })).join(',')) + '">Approve all ready (' + readyN + ')</button>' : '') +
         (R !== 'approver' && first ? '<a class="btn sm primary" href="' + href(first.dp) + '">Answer next: ' + esc(first.dp.id) + icon('arrow', 'sm') + '</a>' : '<a class="btn sm" href="datapoint.html?dr=' + encodeURIComponent(code) + '">Open workspace' + icon('arrow', 'sm') + '</a>') + '</div></div>' +
-        '<div class="cx-stats"><span><b>' + r.inN + '</b>/' + r.need + ' answered</span><span><b>' + r.app + '</b> approved</span>' + (R === 'approver' ? '<span><b>' + r.ready + '</b> ready to approve</span>' : '<span><b>' + r.open + '</b> open</span>') +
+        '<div class="cx-stats">' +
+        /* Hidden for now: disclosure completion counts. Uncomment to restore.
+        '<span><b>' + r.inN + '</b>/' + r.need + ' answered</span><span><b>' + r.app + '</b> approved</span>' + (R === 'approver' ? '<span><b>' + r.ready + '</b> ready to approve</span>' : '<span><b>' + r.open + '</b> open</span>') +
+        */
         '<i class="cx-bar wide"><span style="width:' + (r.need ? Math.round(r.inN / r.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (r.need ? Math.round(r.app / r.need * 100) : 0) + '%"></span></i></div>';
       body = cxDps(list, R, c.dim === 'entity' || R === 'contributor') || '<p class="cx-none">Nothing matches the filter.</p>';
     } else {
-      var name = sel.slice(2), mine = team.filter(function (x) { return whoOf(x) === name; }), rr = roll(mine), reminded = Store.get('remindedPeople', {})[name];
+      var name = sel.slice(2), mine = team.filter(function (x) { return whoOf(x) === name && typeOk(x.dp); }), rr = roll(mine), reminded = Store.get('remindedPeople', {})[name];
       head = '<div class="cx-ph"><div class="cx-pt cx-person">' + UI.avatar(name) + '<div><h2>' + esc(name) + '</h2><p>' + esc(CM.ROLE_OF[name] || (R === 'approver' ? 'Preparer' : 'Contributor')) + '</p></div></div>' +
         '<div class="cx-pa">' + (rr.open ? (reminded ? '<span class="muted" style="font-size:12.5px">Reminded ' + esc(reminded) + '</span>' : '<button class="btn sm" type="button" data-remind-people="' + esc(name) + '">Send a reminder</button>') : '') + '</div></div>' +
         '<div class="cx-stats"><span><b>' + rr.inN + '</b>/' + rr.need + ' answered</span><span><b>' + rr.app + '</b> approved</span><span><b>' + rr.open + '</b> open</span>' +
         '<i class="cx-bar wide"><span style="width:' + (rr.need ? Math.round(rr.inN / rr.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (rr.need ? Math.round(rr.app / rr.need * 100) : 0) + '%"></span></i></div>';
       body = groupBy(mine, function (x) { return x.dp.dr; }).map(function (g) { var d = CM.dr(g.key); return '<div class="cx-sub"><span class="code">' + d.code + '</span>' + esc(d.name) + '</div>' + cxDps(g.items, R, R === 'preparer'); }).join('');
     }
-    return '<section class="cx-pane" aria-label="Selected">' + head + '<div class="cx-pb" data-cx-pane>' + body + '</div>' + foot + '</section>';
+    return '<section class="cx-pane" aria-label="Selected">' + head + cxTypeFilter() + '<div class="cx-pb" data-cx-pane>' + (body || '<p class="cx-none">No datapoints match this type.</p>') + '</div>' + foot + '</section>';
   }
   /* Keep both panes where they were when the page re-renders after an action */
   var cxScroll = {};
@@ -900,7 +917,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
     UI.openDrawer({ eyebrow: 'Request data · ' + CM.pillar(pk).long, title: 'Ask someone for datapoints', sub: ap ? 'Contributors and preparers are listed. Answers go to the preparer first, then to you.' : 'Only contributors are listed. They see only the datapoints you give them.', wide: true,
       body: '<div class="stack">' + sentBox + '<div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + tag(p) + '</button>'; }).join('') + '</div>' +
         '<div class="label">Disclosures</div><div class="row" id="inv-dr" style="gap:6px">' + mine.map(function (d) { return '<button type="button" class="chip" data-inv-dr="' + d.code + '" aria-pressed="false"><span class="code">' + d.code + '</span>' + esc(d.name) + '</button>'; }).join('') + '</div>' +
-        '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Numbers</button><button type="button" data-inv-type="narr" aria-pressed="false">Narrative</button></span>' +
+        '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Quantitative</button><button type="button" data-inv-type="narr" aria-pressed="false">Qualitative</button></span>' +
         '<p class="muted" id="inv-sum" style="font-size:12.5px">Pick at least one disclosure.</p></div>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="inv-ok" disabled>Send request</button>' });
   }
@@ -912,7 +929,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
   }
   function renderSim() {
     var box = document.getElementById('sim');
-    if (!CM.blankNow()) { box.innerHTML = ''; return; }
+    if (UI.isBlank() || !CM.blankNow()) { box.innerHTML = ''; return; }
     box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace.<span class="demo-only"> For the demo, you can simulate their answers.</span></p></div><button class="btn primary demo-only" type="button" id="sim-all">Simulate contributors answering</button></div>';
   }
   function renderAll() {
@@ -974,7 +991,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       var n = approvePairs((p[1] === '*' ? dp.ents : [p[1]]).map(function (en) { return { dp: dp, ent: en }; }));
       UI.toast(n ? dp.id + ' approved.' : 'Nothing to approve.'); renderAll(); refreshDrawer(); return;
     }
-    if ((t = e.target.closest('[data-approve-dr]'))) { var n2 = approvePairs(pairs([CM.dr(t.getAttribute('data-approve-dr'))])); UI.toast(n2 + ' approved.'); renderAll(); refreshDrawer(); return; }
+    if ((t = e.target.closest('[data-approve-dr]'))) { var allowed = t.hasAttribute('data-pane-dps') ? t.getAttribute('data-pane-dps').split(',') : null; var n2 = approvePairs(pairs([CM.dr(t.getAttribute('data-approve-dr'))]).filter(function (item) { return !allowed || allowed.indexOf(item.dp.id) >= 0; })); UI.toast(n2 + ' approved.'); renderAll(); refreshDrawer(); return; }
     if (e.target.closest('[data-approve-all]')) {
       var sec = e.target.closest('[data-dim]'), items = scope('approver', pk);
       if (sec && sec.getAttribute('data-dim') === 'entity') { var ents = ENT_ORDER.filter(function (en) { return items.some(function (x) { return x.ent === en; }); }); var en0 = ents.indexOf(entSel[me]) >= 0 ? entSel[me] : ents[0]; items = items.filter(function (x) { return x.ent === en0; }); }
@@ -1040,7 +1057,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
         { k: 'eng', l: 'How Kestrel engages with clients about these impacts (S4-2)', type: 'textarea', req: 1, min: 60, help: 'Channels used and how often. At least 60 characters.', ex: 'An annual client survey and a client panel that meets every quarter.' },
         { k: 'act', l: 'Actions taken in the year (S4-4)', type: 'textarea', req: 0, help: 'Optional.' }
       ] },
-    { id: 't2', name: 'S4 Consumers: complaints and data breaches', drs: 'S4-5', n: 1, who: 'Grace Lee', ent: 'Kestrel UK Broking Ltd', checks: 'Whole numbers; data privacy not more than the total; ±25% vs FY2027 needs a reason',
+    { id: 't2', name: 'S4 Consumers: complaints and data breaches', drs: 'S4-5', n: 1, who: 'Grace Lee', ent: 'Kestrel UK Broking Ltd', checks: 'Whole-number values; data privacy not more than the total; ±25% vs FY2027 needs a reason',
       init: { total: '1,284', priv: '96' },
       fields: [
         { k: 'total', l: 'Customer complaints received in FY2028', type: 'int', req: 1, prior: 980, help: 'Count every complaint logged in the complaints system, including ones resolved the same day. Exclude internal staff complaints.', ex: '1,200' },
@@ -1200,7 +1217,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       var used = TPL.map(function (t) { return t.drs; }).join(' ');
       UI.openModal({ eyebrow: 'Governed templates', title: 'Create a template', sub: 'For an in-scope disclosure that has no system of record.',
         body: '<div class="form-grid"><div class="field" style="grid-column:1/-1"><label for="nt-dr">Disclosure</label><select class="select" id="nt-dr">' + NO_SOURCE.filter(function (d) { return used.indexOf(d[0]) < 0; }).map(function (d) { return '<option value="' + d[0] + '">' + d[0] + ' · ' + d[1] + '</option>'; }).join('') + '</select></div>' +
-          '<div class="field"><label for="nt-type">Type</label><select class="select" id="nt-type"><option value="text">Narrative</option><option value="int">Metric (whole number)</option></select></div><div class="field"><label for="nt-who">Filled in by</label><select class="select" id="nt-who">' + PEOPLE.filter(function (p) { return p !== APPROVER; }).map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div></div>' +
+          '<div class="field"><label for="nt-type">Type</label><select class="select" id="nt-type"><option value="text">Qualitative</option><option value="int">Quantitative (whole number)</option></select></div><div class="field"><label for="nt-who">Filled in by</label><select class="select" id="nt-who">' + PEOPLE.filter(function (p) { return p !== APPROVER; }).map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div></div>' +
           '<p class="muted" style="font-size:12.5px">Every template has mandatory fields, validation, evidence and approval by ' + APPROVER + '. Fields and checks can be edited before it is published.</p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="nt-ok">Create template</button>' });
       return;
@@ -1212,7 +1229,7 @@ body.ds-b[data-page="collect"] .cx-empty { display: grid; place-items: center; f
       var c = { id: 'c' + Date.now(), name: dr + ' ' + nm, drs: dr, n: 1, who: who, ent: 'Group', checks: ty === 'text' ? 'Mandatory text of at least 60 characters, evidence, approver' : 'Whole number, evidence, approver',
         fields: [ty === 'text' ? { k: 'desc', l: nm, type: 'textarea', req: 1, min: 60, help: 'At least 60 characters.' } : { k: 'val', l: nm, type: 'int', req: 1 }] };
       var list = Store.get('tplCustom', []); list.push(c); Store.set('tplCustom', list); TPL.push(c);
-      UI.log('Data collection', 'Created a governed template for ' + dr, ty === 'text' ? 'Narrative' : 'Metric');
+      UI.log('Data collection', 'Created a governed template for ' + dr, ty === 'text' ? 'Qualitative' : 'Quantitative');
       UI.closeLayer(); renderTable(); UI.toast('Template created for ' + dr + '. ' + who + ' is asked to fill it in.');
       return;
     }

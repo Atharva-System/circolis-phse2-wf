@@ -147,6 +147,7 @@ body.ds-b[data-page="company"] .plan-tl { margin-top: 16px; padding: 18px 26px 1
 body.ds-b[data-page="company"] .plan-tl-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
 body.ds-b[data-page="company"] .plan-tl-h h3 { font-size: 14px; margin: 0; }
 body.ds-b[data-page="company"] .plan-tl-h small { color: var(--b-sub); font-size: 12px; }
+
 </style>
 <link rel="stylesheet" href="assets/ds-b.css">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
@@ -313,15 +314,52 @@ body.ds-b .rb-tabs button:focus-visible { outline: 2px solid var(--b-green); out
 body.ds-b .rb-tools { padding: 0 22px 16px; display: flex; align-items: center; gap: 14px; }
 body.ds-b .rb-tools label { font-size: 12px; color: var(--b-sub); }
 body.ds-b .rb-tools input { width: min(340px, 100%); height: 36px; }
-body.ds-b #roles-card .tbl { min-width: 760px; }
-body.ds-b #roles-card th:first-child { width: 24%; }
-body.ds-b #roles-card th:nth-child(2) { width: 18%; }
-body.ds-b #roles-card th:last-child { width: 21%; }
+body.ds-b #roles-card .tbl { min-width: 960px; }
+body.ds-b #roles-card th:first-child { width: 20%; }
+body.ds-b #roles-card th:nth-child(2) { width: 15%; }
+body.ds-b #roles-card th:nth-child(3) { width: 20%; }
+body.ds-b #roles-card th:last-child { width: 18%; }
+body.ds-b .rb-year-select { width: 100%; min-width: 150px; font-size: 12px; }
+body.ds-b .rb-year-scope { display: block; font-size: 11px; color: var(--b-sub); margin-top: 5px; }
+body.ds-b .rb-scope-note { margin: 0 22px 16px; padding: 12px 14px; background: var(--b-hover); border-radius: 8px; color: var(--b-sub); font-size: 12px; line-height: 1.6; }
+body.ds-b .rb-scope-note strong { color: var(--b-ink); }
 body.ds-b #roles-body .rl-chips { display: grid; gap: 7px; }
 body.ds-b .rb-backup { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 body.ds-b .rb-backup .ic { color: var(--b-green); width: 14px; height: 14px; }
 body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
 @media (max-width: 760px) { body.ds-b .rb-summary { grid-template-columns: 1fr; } body.ds-b .rb-summary > div + div { border-left: 0; border-top: 1px solid var(--b-line); } body.ds-b .rb-tools { align-items: stretch; flex-direction: column; } }
+</style>
+<style id="planner-team-layout">
+/* Planner and Team roles have one purpose each. */
+body.ds-b[data-page="company"] #st-cal > .b-sh { opacity: 1; transform: none; }
+body.ds-b[data-page="company"] #st-cal > .b-sh p { display: block !important; }
+body.ds-b[data-page="company"] .plan-context { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid var(--b-bd); border-radius: 8px; background: var(--b-panel); color: var(--b-sub); font-size: 12px; }
+body.ds-b[data-page="company"] .plan-context .btn { flex: none; }
+body.ds-b[data-page="company"] .planner-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--b-bd); margin-bottom: 16px; }
+body.ds-b[data-page="company"] .planner-tabs button { padding: 12px 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--b-sub); font: 500 13px/1.5 var(--font); cursor: pointer; }
+body.ds-b[data-page="company"] .planner-tabs button[aria-selected="true"] { color: var(--b-green); border-bottom-color: var(--b-green); }
+body.ds-b[data-page="company"] .planner-tabs button:focus-visible { outline: 2px solid var(--b-green); outline-offset: -2px; }
+body.ds-b[data-page="company"] #resp .b-rh, body.ds-b[data-page="company"] #resp .sec-card { grid-template-columns: minmax(220px, 1.2fr) minmax(180px, 1fr) minmax(180px, 1fr); }
+body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .b-rh, body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .sec-card { grid-template-columns: 140px minmax(250px, 1.5fr) minmax(180px, 1fr); }
+body.ds-b[data-page="company"] #resp .sec-card header, body.ds-b[data-page="company"] #resp .c-rem { grid-column: auto; }
+body.ds-b[data-page="company"] #resp .sec-note { grid-column: 1 / -1; }
+body.ds-b[data-page="company"] #resp .sec-card { animation: none !important; opacity: 1; transform: none; }
+body.ds-b[data-page="company"] .planner-disclosure { font-size: 12px; line-height: 1.5; color: var(--b-sub); }
+body.ds-b[data-page="company"] .plan-help { margin-top: 16px; border: 1px solid var(--b-bd); border-radius: 8px; background: var(--b-panel); padding: 12px 16px; }
+body.ds-b[data-page="company"] .plan-help[hidden] { display: none !important; }
+body.ds-b[data-page="company"] .plan-help summary { color: var(--b-sub); font-size: 12px; cursor: pointer; }
+body.ds-b[data-page="company"] .plan-help .plan-rules { display: block; border: 0; margin: 10px 0 0; }
+body.ds-b[data-page="company"] #roles-card .tbl { min-width: 660px; }
+body.ds-b[data-page="company"] #roles-card th:first-child { width: 30%; }
+body.ds-b[data-page="company"] #roles-card th:nth-child(2) { width: 30%; }
+body.ds-b[data-page="company"] #roles-card th:last-child { width: 40%; }
+body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-size: 12px; line-height: 1.6; }
+@media (max-width: 1000px) {
+  body.ds-b[data-page="company"] #resp .b-rh { display: none; }
+  body.ds-b[data-page="company"] #resp .sec-card, body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .sec-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  body.ds-b[data-page="company"] #resp .slot-l { display: block; width: 90px; flex: none; }
+  body.ds-b[data-page="company"] .plan-context { align-items: flex-start; flex-direction: column; }
+}
 </style>
 </head>
 <body data-page="company" class="ds-b">
@@ -489,7 +527,12 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       </div>
 
       <div class="stage" id="st-cal">
-        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Planner</h2><span class="b-st" id="bs-cal"></span></div><p>The year's plan: each deadline, who prepares and who approves it, and when reminders go out.</p></div></header>
+        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Work and deadlines</h2><span class="b-st" id="bs-cal"></span></div><p>Assign who prepares and approves each part of the report, then set the dates.</p></div></header>
+        <div class="plan-context"><span>Assign work here. To give someone access across the reporting year, use Team roles.</span><button class="btn sm" type="button" data-goto="confirm">Open Team roles</button></div>
+        <nav class="planner-tabs" role="tablist" aria-label="Planner">
+          <button type="button" role="tab" id="planner-work-tab" data-planner-tab="work" aria-selected="true" aria-controls="resp">Work assignments</button>
+          <button type="button" role="tab" id="planner-dates-tab" data-planner-tab="dates" aria-selected="false" tabindex="-1" aria-controls="resp">Dates and reminders</button>
+        </nav>
         <!-- Flavia, 4 Dec 2026: the title is Planner, so the single "Plan" switch is not needed -->
         <div class="seg-t sub-seg" role="group" aria-label="Planner views" hidden style="display:none">
           <button type="button" id="tab-resp" data-sub="resp">Plan <span class="badge plain" id="resp-count"></span></button>
@@ -499,11 +542,11 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
 
         <!-- People and dates (3 Dec 2026; FFD v1.8 R1, FR-008, FR-046): one plan for the year. Each row is a date, who acts on it,
              and when reminders go. The administrator sets it; reminders follow the dates; each person sees their own rows as deadlines. -->
-        <section id="resp" class="sub-panel">
-          <div class="plan-rules" id="plan-rules"></div>
+        <section id="resp" class="sub-panel" role="tabpanel" aria-labelledby="planner-work-tab" data-planner-view="work">
+          <details class="plan-help" id="plan-help" hidden><summary>How reminders work</summary><div class="plan-rules" id="plan-rules"></div></details>
           <div class="resp-top" id="resp-top"></div>
           <div class="resp-grid" id="resp-grid"></div>
-          <div class="bd-p plan-tl in" id="plan-tl"></div>
+          <details class="plan-help" id="timeline-help" hidden><summary>View reporting timeline</summary><div class="bd-p plan-tl in" id="plan-tl"></div></details>
           <details class="plan-hist" id="plan-hist" hidden><summary>Date changes <span id="hist-n"></span></summary><ul class="hist" id="cal-hist"></ul></details>
         </section>
 
@@ -543,9 +586,10 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
             </div>
           </div>
           <div class="card pad-0" id="roles-card" data-rb-panel="team" role="tabpanel" aria-labelledby="rb-tab-team">
-            <div class="card-h"><div class="t"><h2 id="roles-h">Roles in FY2028</h2><p>See each person's responsibilities and backup for the selected year.</p></div><div class="row"><button class="btn sm" type="button" data-rb-tab="backups">Manage backups</button><a class="btn sm" href="admin-b.html">Manage people</a></div></div>
-            <div class="rb-tools"><label for="rb-search">Find a team member</label><input class="input" id="rb-search" type="search" placeholder="Search name, role or section"></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Access level</th><th>Roles in this year</th><th>Backup</th></tr></thead><tbody id="roles-body"></tbody></table></div>
+            <div class="card-h"><div class="t"><h2 id="roles-h">Roles in FY2028</h2><p>Choose who can contribute or review across all sections for this reporting year.</p></div><div class="row"><button class="btn sm" type="button" data-goto="cal:resp">Assign specific work</button><a class="btn sm" href="admin-b.html">Manage people</a></div></div>
+            <div class="rb-scope-note"><strong>One declaration for the whole reporting year.</strong> Contributor can enter data across sections. Reviewer can read and raise queries. Preparation and approval responsibilities are assigned in Planner.</div>
+            <div class="rb-tools"><label for="rb-search">Find a team member</label><input class="input" id="rb-search" type="search" placeholder="Search name or role"></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Year-wide role</th><th>What this allows</th></tr></thead><tbody id="roles-body"></tbody></table></div>
             <p class="muted foot-n" id="roles-foot"></p>
           </div>
 
@@ -645,14 +689,14 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     { id: 'R-011', kind: 'Offboard', title: 'Offboard Kestrel Re Malta Ltd', ent: 'Kestrel Re Malta Ltd', sub: 'Disposed', eff: '1 Feb 2028', incl: { upTo: 'Q4 FY2027' }, status: 'closed',
       hist: [['Submitted', 'Sarah Collins', '20 Jan 2028 09:30', 'Sale completed 31 Jan 2028.'], ['Reviewed', 'Aisha Khan', '24 Jan 2028 11:05', 'Disposal date matches the finance entity list.'], ['Approved', 'Daniel Moore', '28 Jan 2028 16:40', ''], ['Closed', 'Circolis', '1 Feb 2028 00:00', 'Counted up to Q4 FY2027. Data requests stopped; history kept.']] }
   ];
-  var reqs = Store.get('entReqs', null) || JSON.parse(JSON.stringify(SEED));
+  var reqs = Store.get('entReqs', null) || (UI.isBlank() ? [] : JSON.parse(JSON.stringify(SEED)));
   if (Store.get('nordicOk', false)) { var r14 = reqs.filter(function (r) { return r.id === 'R-014'; })[0]; if (r14 && r14.status !== 'closed') { r14.status = 'closed'; r14.hist.push(['Approved', 'Daniel Moore', stamp(), ''], ['Closed', 'Circolis', stamp(), 'Structure, owners and data requests updated.']); } }
   function saveReqs() { Store.set('entReqs', reqs); }
   function reqById(id) { return reqs.filter(function (r) { return r.id === id; })[0]; }
   function nextId() { return 'R-0' + (15 + reqs.filter(function (r) { return +r.id.slice(2) >= 15; }).length); }
 
   function allEntities(includeInactive) {
-    var list = BASE.concat(Store.get('nordicOk', false) ? [Object.assign({}, NORDIC, { ru: Store.get('nordicMapped', false) ? 'RU-03 Europe' : '', owner: Store.get('nordicOwner', '') })] : []).concat(fx.added || []);
+    var list = (UI.isBlank() && !Store.get('orgLoaded', false) ? [] : BASE).concat(Store.get('nordicOk', false) ? [Object.assign({}, NORDIC, { ru: Store.get('nordicMapped', false) ? 'RU-03 Europe' : '', owner: Store.get('nordicOwner', '') })] : []).concat(fx.added || []);
     return list.map(function (e) {
       var c = Object.assign({}, e);
       if (fx.rename[c.code]) { c.oldName = c.name; c.name = fx.rename[c.code]; }
@@ -872,6 +916,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
   function msDate(k) {
     var ch = calChanges().filter(function (c) { return c.ms === k; });
     if (ch.length) return ch[ch.length - 1].to;
+    if (UI.isBlank()) return '';
     if (k.indexOf('sec:') === 0) return SEC_DUE0[k.slice(4)];
     var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[2] : '';
   }
@@ -932,7 +977,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
   /* One row of the plan: date, what is due, who prepares, who approves, when reminders go */
   function dateCell(r) {
     var key = r.sec ? r.sec.key : r.k, attr = r.sec ? 'data-due="' + esc(key) + '"' : 'data-cal-ms="' + esc(key) + '"';
-    var inner = '<strong>' + r.d + '</strong><small>' + rel(r.d) + '</small>';
+    var inner = r.d ? '<strong>' + r.d + '</strong><small>' + rel(r.d) + '</small>' : '<strong>Choose date</strong>';
     return ADMIN ? '<button type="button" class="due-pick c-date" ' + attr + ' aria-label="Date ' + esc(r.name) + ': ' + r.d + '. Change">' + inner + '</button>' : '<span class="due-pick ro c-date">' + inner + '</span>';
   }
   function whoText(n) { var p = n && UI.person(n); return p ? '<span class="who-inline">' + UI.avatar(p, 'sm') + esc(p.name) + '</span>' : '<span class="muted">' + esc(n || '—') + '</span>'; }
@@ -953,33 +998,43 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       '<div class="c-who">' + (r.k === 'due' ? '<span class="muted">Contributors and preparers, named per disclosure in step 3</span>' : whoText(r.owner)) + '</div>' +
       '<div class="c-rem">' + rem + '</div></article>';
   }
-  var respDrawn = false;
+  var respDrawn = false, plannerView = 'work';
   function gapOf(s) { return !s.approver || (s.hasPrep && !s.preparer); }
   function renderResp(flashKey, flashSlot) {
-    var list = secs(), gaps = gapList(), me = UI.me().name, rows = DSB.plan();
-    var mineA = list.filter(function (s) { return s.approver === me; }).map(function (s) { return s.name; }), mineP = list.filter(function (s) { return s.preparer === me; }).map(function (s) { return s.name; });
-    var invitedN = DSB.team().length;
-    /* Who sets it, who it reaches, who sees it: one line each */
-    document.getElementById('plan-rules').innerHTML =
-      '<div>' + icon('key', 'sm') + '<span><b>Set by</b>' + esc(adminName()) + ', company administrator. Everyone else sees it read-only.</span></div>' +
-      '<div>' + icon('bell', 'sm') + '<span><b>Reminders</b>Sent automatically before and after each date in the plan below, in-app and by email, to whoever still has open work. Preparers can also remind their contributors.</span></div>' +
-      '<div>' + icon('cal', 'sm') + '<span><b>Deadlines</b>Each person sees the rows that name them on their own dashboard.</span></div>';
-    var you = mineA.length || mineP.length
-      ? (mineP.length ? '<span class="you-line">' + icon('edit', 'sm') + 'You prepare <strong>' + mineP.join(', ') + '</strong></span>' : '') + (mineA.length ? '<span class="you-line">' + icon('check', 'sm') + 'You approve <strong>' + mineA.join(', ') + '</strong></span>' : '')
-      : ADMIN ? '<span class="you-line muted">' + icon('key', 'sm') + 'You name the people and set the dates.</span>' : '<span class="you-line muted">No section role for you. Disclosure roles are set in step 3.</span>';
-    var lead = ADMIN
-      ? (invitedN <= 1 ? '<a class="chip warn-chip" href="admin-b.html">' + icon('users', 'sm') + 'Invite your team first</a>' : gaps.length ? '<button type="button" class="chip warn-chip" data-gap-go>' + icon('alert', 'sm') + gaps.length + ' section roles to name</button>' : '<span class="chip ok-chip">' + icon('check', 'sm') + 'All roles named</span>') +
-        '<button class="btn sm" type="button" id="cal-change">' + icon('edit', 'sm') + 'Change a date</button>'
-      : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
-    document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + you + '</div><div class="resp-lead">' + lead + '</div>';
+    var list = secs(), gaps = gapList(), rows = DSB.plan(), isDates = plannerView === 'dates';
+    var resp = document.getElementById('resp');
+    resp.setAttribute('data-planner-view', plannerView);
+    resp.setAttribute('aria-labelledby', isDates ? 'planner-dates-tab' : 'planner-work-tab');
+    document.querySelectorAll('[data-planner-tab]').forEach(function (tab) { var active = tab.getAttribute('data-planner-tab') === plannerView; tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1; });
+    document.getElementById('plan-help').hidden = !isDates;
+    document.getElementById('timeline-help').hidden = !isDates;
+    document.getElementById('plan-rules').innerHTML = '<div>' + icon('bell', 'sm') + '<span>Reminders follow these dates and go to people with open work. Preparers can also remind their contributors.</span></div>';
+    var total = list.length + list.filter(function (section) { return section.hasPrep; }).length;
+    var status = isDates ? 'Click a date to change it. Previous dates stay in history.' : (total - gaps.length) + ' of ' + total + ' work assignments complete';
+    var action = !ADMIN ? '<span class="ro-note">Read only</span>' : isDates ? '<button class="btn sm" type="button" id="cal-change">Change a date</button>' : DSB.team().length <= 1 ? '<a class="btn sm" href="admin-b.html">Invite people</a>' : gaps.length ? '<button type="button" class="btn sm" data-gap-go>Assign missing people</button>' : '<span class="badge ok">All assigned</span>';
+    document.getElementById('resp-top').innerHTML = '<div class="resp-you">' + status + '</div><div class="resp-lead">' + action + '</div>';
     var grid = document.getElementById('resp-grid');
-    grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Date</span><span>What</span><span>Preparer</span><span>Approver</span><span>Reminders</span></div>' + rows.map(planRow).join('');
-    if (!respDrawn) grid.querySelectorAll('.sec-card').forEach(function (c) { c.classList.add('rise'); });
-    respDrawn = true;
-    planTimeline(rows);
-    if (flashKey) { var c = cardEl(flashKey); if (c) { c.classList.remove('rise'); var t = c.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (t) { t.classList.add('flash-soft'); } } }
-    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' section roles to name' : ''; rc.className = 'badge ' + (gaps.length ? 'warn' : 'plain'); rc.hidden = !gaps.length;
+    if (isDates) {
+      grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Deadline</span><span>Milestone</span><span>Reminders</span></div>' + rows.map(function (r) {
+        return '<article class="sec-card planner-date-row"' + (r.sec ? ' data-card="' + esc(r.sec.key) + '"' : ' data-ms="' + esc(r.k) + '"') + '>' + dateCell(r) + '<header><strong>' + esc(r.name) + '</strong></header><div class="c-rem">' + DSB.remText(r.rem) + '</div><p class="sec-note" role="status" hidden></p></article>';
+      }).join('');
+    } else {
+      grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Work</span><span>Prepared by</span><span>Final approver</span></div>' + list.map(function (section) {
+        var prep = section.hasPrep ? slot('pr', section) : '<div class="slot"><span class="slot-l">Prepared by</span><span class="planner-disclosure">Assigned per disclosure in step 3</span></div>';
+        return '<article class="sec-card' + (gapOf(section) ? ' has-gap' : '') + '" data-card="' + esc(section.key) + '"><header><span class="sec-mark">' + SEC_MARK[section.key] + '</span><div class="grow"><strong>' + esc(section.name) + '</strong>' + (gapOf(section) ? '<small>Choose the missing people</small>' : '') + '</div></header>' + prep + slot('ap', section) + '<p class="sec-note" role="status" hidden></p></article>';
+      }).join('');
+    }
+    respDrawn = true; planTimeline(rows);
+    if (flashKey) { var card = cardEl(flashKey); if (card) { var target = card.querySelector(flashSlot ? '[data-slot="' + flashSlot + '"]' : '.due-pick'); if (target) target.classList.add('flash-soft'); } }
+    var rc = document.getElementById('resp-count'); rc.textContent = gaps.length ? gaps.length + ' assignments missing' : ''; rc.hidden = !gaps.length;
   }
+  function setPlannerView(view) { if (view !== 'work' && view !== 'dates') return; closePop(); plannerView = view; renderResp(); }
+  document.addEventListener('click', function (e) { var tab = e.target.closest('[data-planner-tab]'); if (tab) setPlannerView(tab.getAttribute('data-planner-tab')); });
+  document.addEventListener('keydown', function (e) {
+    if (!e.target.matches('[data-planner-tab]') || ['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
+    e.preventDefault(); var view = e.key === 'Home' ? 'work' : e.key === 'End' ? 'dates' : plannerView === 'work' ? 'dates' : 'work';
+    setPlannerView(view); document.querySelector('[data-planner-tab="' + view + '"]').focus();
+  });
   /* Flavia, 4 Dec 2026: the same timeline as the dashboard, under the list, so you see each date land on it */
   function planTimeline(rows) {
     var el = document.getElementById('plan-tl'); if (!el) return;
@@ -987,6 +1042,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     var day = function (x) { var p = String(x).split(' '); return Date.UTC(+(p[2] || 2029), MON[p[1]], +p[0]); };
     var SHORT = { 'sec:DMA': 'DMA approved', due: 'Data due', 'sec:Report': 'Report draft approved', approve: 'Board approval', publish: 'Statement published', close: 'Period locked' };
     var ds = rows.filter(function (r) { return SHORT[r.k] && r.d; }).map(function (r) { return [r.d, SHORT[r.k]]; });
+    if (!ds.length) { el.innerHTML = '<p class="muted">No deadlines set yet.</p>'; return; }
     var start = day('1 Dec 2028'), end = day('31 Aug 2029'), span = end - start, pos = function (t) { return Math.max(0, Math.min(100, (t - start) / span * 100)); };
     var T = day(D.TENANT.today), today = pos(T), MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'], months = '';
     for (var m = 0; m <= 7; m += 2) months += '<span class="mo" style="left:' + pos(Date.UTC(2029, m, 1)).toFixed(2) + '%">' + MO[m] + (m === 0 ? ' 29' : '') + '</span>';
@@ -1003,7 +1059,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === sel ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('');
     UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a date', sub: 'The previous date stays in history. Reminders follow the new date.',
       body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + opts + '</select></div>' +
-        '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + addDays(msDate(sel || 'due'), 7) + '"></div>' +
+        '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + (msDate(sel || 'due') ? addDays(msDate(sel || 'due'), 7) : '') + '"></div>' +
         '<div class="field"><label for="cc-reason">Reason</label><textarea class="input" id="cc-reason" rows="2" placeholder="For example: Finance close moved by one week"></textarea><span class="err" id="cc-err" hidden>Give a reason. It is kept with the change.</span></div>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="cc-ok">Save change</button>' });
   }
@@ -1066,7 +1122,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     UI.toast(p.name + ' now ' + (kind === 'ap' ? 'approves' : 'prepares') + ' ' + s.name + '. ' + first(p.name) + ' is notified.');
     refresh(); renderResp(key, kind); UI.rebuild();
   }
-  function isoOf(s) { var d = pd(s); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function isoOf(s) { if (!s) return ''; var d = pd(s); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function fromIso(v) { var p = v.split('-'); return fd(new Date(+p[0], +p[1] - 1, +p[2])); }
   function dueHtml(key) {
     var s = secByKey(key);
@@ -1147,7 +1203,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     var incN = includedCodes().length, elN = eligible(fyNum()).length, bk = bkStat();
     /* Entities: two separate tags, never one combined status. "N entities" (approved, blue with a check) and, only while a request is open, "N change waiting for approval" (amber). */
     var entTxt = ORGVIEW ? entN(ents) : incN + ' of ' + entN(elN) + ' included';
-    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, entTxt], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' section roles to name' : 'All roles named'],
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, entTxt], cal: [!gaps.length, DSB.team().length <= 1 ? 'Invite the team first' : gaps.length ? gaps.length + ' work assignments missing' : 'All work assigned'],
       confirm: [bk.n > 0 && !bk.missing.length, !bk.n ? 'Nobody to cover yet' : bk.missing.length ? bk.named + ' of ' + bk.n + ' have a backup' : 'All have a backup'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
@@ -1193,7 +1249,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     document.getElementById('bf-due').textContent = due || '—';
     var nx = list.filter(function (s) { return s.due === due; })[0];
     document.getElementById('bf-due-l').textContent = nx ? 'Next due · ' + nx.name : 'Next due';
-    if (window.DSB) { DSB.count('ents', ents); DSB.count('ap', nAp); DSB.count('ppl', D.PEOPLE.length); }
+    if (window.DSB) { DSB.count('ents', ents); DSB.count('ap', nAp); DSB.count('ppl', UI.isBlank() ? DSB.team().length : D.PEOPLE.length); }
   }
   /* ---------- Reporting setup (Step 1, one financial year; 7 Dec 2026) ----------
      Settings = permanent company information. Reporting setup = what changes each year.
@@ -1233,16 +1289,16 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       var e = x.e, on = inc.indexOf(e.code) >= 0, top = !e.parent;
       return '<tr class="' + (on ? 'inc' : 'off') + '"><td class="ck"><input type="checkbox" data-incl="' + e.code + '"' + (on ? ' checked' : '') + (ADMIN && !top ? '' : ' disabled') + ' aria-label="Include ' + esc(e.name) + ' in ' + FYS + '"></td>' +
         '<td>' + (top ? '<strong>' : '') + esc(e.name) + (top ? '</strong>' : '') + (pendingFor(e.code) ? ' <span class="tag pend">Change pending</span>' : '') + (top ? '<span class="sub">Parent company, always included</span>' : '') + '</td>' +
-        '<td>' + esc(e.country) + '</td><td class="mono">' + e.code + '</td><td>' + esc(x.t) + '</td><td class="n">' + e.own + '</td></tr>';
+        '<td>' + esc(e.country) + '</td><td class="mono">' + e.code + '</td><td class="n">' + e.own + '</td></tr>';
     }).concat(adds.map(function (x) {
       return '<tr class="pending"><td class="ck"><input type="checkbox" disabled aria-label="' + esc(x.e.name) + ' cannot be included until approved"></td><td>' + esc(x.e.name) + '<span class="tag pend">' + icon('clock', 'sm') + 'Waiting for approval</span></td>' +
-        '<td>' + esc(x.e.country) + '</td><td class="mono">' + x.e.code + '</td><td>Can be included once approved</td><td class="n">' + x.e.own + '</td></tr>';
+        '<td>' + esc(x.e.country) + '</td><td class="mono">' + x.e.code + '</td><td class="n">' + x.e.own + '</td></tr>';
     }));
-    box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FYS) + '</h2><p>Tick the entities that report this year. Only approved entities can be included.</p></div>' +
-      '<div class="row"><a class="link-q" href="company-b.html?view=org#entities">Entity directory in Settings</a></div></div>' +
+    box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Entities that count in ' + esc(FYS) + '</h2><p>Set up the entities that report this year here: add one, and tick the ones that count. Only approved entities can be included.</p></div>' +
+      '<div class="row"><a class="link-q" href="company-b.html?view=org#entities">Historical entity directory in Settings</a><button class="btn sm primary" type="button" id="add-ent-year"' + (ADMIN ? '' : ' disabled title="Only the company administrator can add an entity"') + '>' + icon('plus', 'sm') + 'Add entity</button></div></div>' +
       '<div class="ent-bar"><span class="b-tags">' + tagsHtml(inc.length + ' of ' + entN(el.length) + ' included', pend) + '</span>' +
       (ADMIN && inc.length < el.length ? '<span class="row"><button class="btn sm" type="button" id="ent-all">Include all</button></span>' : '') + '</div>' +
-      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="ck"><span class="sr">Included</span></th><th>Entity</th><th>Country</th><th>Code</th><th>Counts in ' + esc(FYS) + '</th><th class="n">Ownership</th></tr></thead><tbody>' + rows.join('') + '</tbody></table></div></div>';
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th class="ck"><span class="sr">Included</span></th><th>Entity</th><th>Country</th><th>Code</th><th class="n">Ownership</th></tr></thead><tbody>' + (rows.length ? rows.join('') : '<tr><td colspan="5" class="muted">No entities added yet. Use Add entity to set up this year’s entities.</td></tr>') + '</tbody></table></div></div>';
   }
   function setIncluded(code, on) {
     var e = allEntities(true).filter(function (x) { return x.code === code; })[0]; if (!e) return;
@@ -1266,12 +1322,34 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     var query = (document.getElementById('rb-search').value || '').trim().toLowerCase();
     var ppl = team().filter(function (p) { return !query || (p.name + ' ' + p.title + ' ' + UI.rolesOf(p).map(function (r) { return RN(r.r) + ' ' + scopeText(r); }).join(' ')).toLowerCase().indexOf(query) >= 0; });
     body.innerHTML = ppl.map(function (p) {
-      var rs = UI.rolesOf(p).filter(function (r) { return r.r !== 'Ad'; });
-      var chips = rs.length ? '<div class="rl-chips">' + rs.map(function (r) { var sc = scopeText(r); return '<span>' + UI.roleChip(r.r, null, false) + (sc ? '<span class="rl-on">' + esc(sc) + '</span>' : '') + '</span>'; }).join('') + '</div>' : '<span class="muted">No role this year</span>';
-      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></span></td><td>' + esc(ACC_NAME[UI.accessOf(p)] || 'User') + '</td><td>' + chips + '</td><td>' + backupLabel(p) + '</td></tr>';
-    }).join('') || '<tr><td colspan="4" class="muted">No team members match your search.</td></tr>';
-    document.getElementById('roles-foot').textContent = 'Assign section roles in Planner and disclosure roles in step 3. Invite contributors from their tasks.';
+      var declared = UI.yearRole(p);
+      var effect = declared === 'C' ? 'Can enter data and evidence across all reporting sections.' : declared === 'R' ? 'Can read all sections and raise queries. Cannot edit or approve.' : 'Keeps existing permissions and work assignments.';
+      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></span></td><td>' + annualRoleCell(p) + '</td><td><span class="year-role-effect">' + effect + '</span></td></tr>';
+    }).join('') || '<tr><td colspan="3" class="muted">No team members match your search.</td></tr>';
+    document.getElementById('roles-foot').textContent = 'Changes save automatically for ' + FYS + '. Specific preparation and approval work is assigned in Planner.';
   }
+
+  function annualRoleCell(p) {
+    var value = UI.yearRole(p), label = value === 'R' ? RN('R') : value === 'C' ? RN('C') : 'No additional year-wide access';
+    if (!ADMIN) return '<span>' + esc(label) + '</span>' + (value ? '<small class="rb-year-scope">All sections in ' + esc(FYS) + '</small>' : '');
+    return '<select class="select rb-year-select" data-year-role="' + p.id + '" aria-label="Year-wide role for ' + esc(p.name) + ' in ' + esc(FYS) + '">' +
+      [['', 'No additional year-wide access'], ['C', RN('C')], ['R', RN('R')]].map(function (option) { return '<option value="' + option[0] + '"' + (value === option[0] ? ' selected' : '') + '>' + esc(option[1]) + '</option>'; }).join('') + '</select>' +
+      '<small class="rb-year-scope">' + (value ? 'All sections in ' + esc(FYS) : 'No year-wide role declared') + '</small>';
+  }
+  document.addEventListener('change', function (e) {
+    var select = e.target.closest('[data-year-role]'); if (!select || !ADMIN) return;
+    var p = UI.person(select.getAttribute('data-year-role')), value = select.value;
+    if (!p || ['', 'R', 'C'].indexOf(value) < 0) return;
+    if (value === 'R' && codesOf(p).some(function (code) { return ['Ad', 'P', 'Ap'].indexOf(code) >= 0; })) {
+      UI.toast("Reassign this person's administrator, preparer or approver responsibilities before declaring a read-only Reviewer."); renderRoles(); return;
+    }
+    var map = Object.assign({}, Store.get('annualRoles', {}));
+    if (value) map[p.id] = value; else delete map[p.id];
+    Store.set('annualRoles', map);
+    UI.log('Reporting setup', (value ? 'Declared ' + RN(value) : 'Removed year-wide role') + ' for ' + p.name, FYS + ', across all sections');
+    renderRoles(); renderBk(); renderPerm(); renderResp(); railState(); UI.rebuild();
+    UI.toast(value ? p.name + ' is a year-wide ' + RN(value) + ' for ' + FYS + '.' : 'Year-wide role removed for ' + p.name + '. Task assignments stay in place.');
+  });
 
   /* ---------- Roles and permissions (moved from Settings › Users and roles, 7 Dec 2026; FR-046, FR-050) ----------
      Table 1: access levels. Table 2: roles. They are never one list. Counts are for the selected reporting year.
@@ -1282,20 +1360,20 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
   /* Local wording (data.js is shared): Contributor also covers report drafting (7 Dec call) */
   var RX = {
     P: { def: 'Prepares the disclosures of the sections and standards they are assigned to for a financial year.',
-      does: ['Drafts quantitative and qualitative disclosures', 'Invites contributors to datapoints, and to review narrative or prepare an infographic for a report section', 'Returns contributor work, or accepts it', 'Submits to the approver; can withdraw until the approver acts', 'Exports the report, data and evidence'],
+      does: ['Drafts quantitative and qualitative disclosures', 'Invites contributors to datapoints, and to review qualitative information or prepare an infographic for a report section', 'Returns contributor work, or accepts it', 'Submits to the approver; can withdraw until the approver acts', 'Exports the report, data and evidence'],
       not: ['Approve their own work', 'Freeze a section'], desc: 'Prepares disclosures and the report, invites contributors, submits to the approver.' },
     Ap: { def: 'Signs off the work of preparers, and approves and freezes the sections they are named for.',
       does: D.ROLE_DEFS.Ap.does.concat(['Exports the report, data and evidence']), not: D.ROLE_DEFS.Ap.not, desc: 'Signs off or returns, freezes the section, invites contributors and preparers.' },
-    C: { def: 'Gives input to the datapoints and report sections they are invited to, one financial year at a time. Never assigned permanently.',
-      does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer; can withdraw until the preparer acts', 'In report drafting, can be invited to review or edit narrative text (for example communications checking the tone of voice) or to prepare an infographic for a section', 'Sees only what they are invited to'],
-      not: ['Sign off', 'Export documents', 'See anything not assigned to them'], desc: 'Enters values, narrative or design work for the tasks they are invited to.' },
+    C: { def: 'Contributes across all sections when declared for a reporting year, or to individual tasks when invited.',
+      does: ['Enters quantitative data, qualitative information and evidence within the declared year or invited task scope', 'Sends them to the preparer; can withdraw until the preparer acts', 'In report drafting, can be invited to review or edit qualitative text (for example communications checking the tone of voice) or to prepare an infographic for a section', 'A year-wide declaration covers all sections for that reporting year'],
+      not: ['Sign off', 'Export documents', 'Work outside the declared year or task scope'], desc: 'Enters quantitative data, qualitative information or design work for the tasks they are invited to.' },
     R: { def: 'A colleague who reads every section for oversight, for example top management.', does: D.ROLE_DEFS.R.does, not: D.ROLE_DEFS.R.not, desc: 'Reads every section at any stage. Raises queries to the approver.' },
     As: { def: 'An independent assurance provider. Reads for one engagement; access ends on a set date.', does: D.ROLE_DEFS.As.does, not: D.ROLE_DEFS.As.not, desc: 'Reads frozen sections for one engagement, until an end date.' }
   };
   function fa(k) { return D.FLOW.actions.filter(function (a) { return a.k === k; })[0]; }
   var MX = [
-    { t: 'Answer a datapoint', by: { C: 'Invited datapoints', P: 'Own disclosures' }, d: 'Values, narrative and evidence' },
-    { t: 'Review or edit report narrative', by: { C: 'When invited to a section', P: 'Own sections' }, d: 'For example communications checking the tone of voice' },
+    { t: 'Answer a datapoint', by: { C: 'Invited datapoints', P: 'Own disclosures' }, d: 'Quantitative data, qualitative information and evidence' },
+    { t: 'Review or edit qualitative report content', by: { C: 'When invited to a section', P: 'Own sections' }, d: 'For example communications checking the tone of voice' },
     { t: 'Prepare an infographic', by: { C: 'When invited to a section', P: 'Own sections' }, d: 'A visual for a section of the report' },
     { t: fa('send').name, by: { C: '' }, d: fa('send').what },
     { t: 'Withdraw', by: { C: 'Until the preparer acts', P: 'Until the approver acts' }, d: fa('withdrawP').what, prop: true },
@@ -1343,7 +1421,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     var people = function (n) { return n + (n === 1 ? ' person' : ' people') + ' in ' + esc(FYS); };
     var ACC_ROWS = [
       ['Ad', ['Invites people and sets their access level and roles', 'Sets up the organisation, entities and company settings', 'Sets up each reporting year in Reporting setup', 'Reopens a frozen section, with a reason', 'Can also be a Preparer, Approver or Contributor; approves only where named as the approver'], 'Circolis creates the first company administrator. A company administrator can add others.'],
-      ['U', ['Works in Circolis in the roles they are given: Preparer, Approver and Contributor are all open to a User', 'Sees only the sections and tasks assigned to them'], 'A company administrator, from Add member.'],
+      ['U', ['Works in Circolis in the roles they are given: Preparer, Approver and Contributor are all open to a User', 'Works within year-wide declarations or assigned sections and tasks'], 'A company administrator, from Add member.'],
       ['V', ['Reads only and raises queries', 'Is either an Internal reviewer or External assurance, never both', 'Changes, signs off or exports nothing'], 'A company administrator, from Add member.']
     ];
     document.getElementById('acc-tbl').innerHTML = '<colgroup><col style="width:18%"><col style="width:44%"><col style="width:22%"><col style="width:16%"></colgroup><thead><tr><th>Access level</th><th>What it can do</th><th>Who creates it</th><th class="num">People</th></tr></thead><tbody>' +
@@ -1464,11 +1542,11 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       D.SECTIONS.forEach(function (s) { if (s.approver) ap[s.key] = s.approver; if ((s.key === 'DMA' || s.key === 'Report') && s.preparer) pr[s.key] = s.preparer; });
       ent = eligibleCodes(fyNum() - 1); bk = Object.assign({}, BK0);
     }
-    return { ap: ap, pr: pr, ent: ent, bk: bk };
+    return { ap: ap, pr: pr, ent: ent, bk: bk, annual: NEW ? Store.forYear('annualRoles', 'FY2028', {}) : {} };
   }
   /* What copying would change, and what it cannot (people not yet in the workspace) */
   function copyPlan() {
-    var pv = prevSetup(), out = { ent: { add: [], drop: [] }, roles: [], bk: [], skipped: [] };
+    var pv = prevSetup(), out = { ent: { add: [], drop: [] }, roles: [], bk: [], annual: [], skipped: [] };
     var inc = includedCodes(), want = eligibleCodes(fyNum()).filter(function (c) { return pv.ent.indexOf(c) >= 0; });
     var top = allEntities(false).filter(function (e) { return !e.parent; })[0]; if (top && want.indexOf(top.code) < 0) want.push(top.code);
     want.forEach(function (c) { if (inc.indexOf(c) < 0) out.ent.add.push(c); });
@@ -1488,7 +1566,12 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       var bp = UI.person(b); if (!bp || !DSB.invited(bp.id)) { skip(b); return; }
       out.bk.push({ id: p.id, name: b });
     });
-    out.total = out.ent.add.length + out.ent.drop.length + out.roles.length + out.bk.length;
+    Object.keys(pv.annual).forEach(function (id) {
+      var p = UI.person(id), role = pv.annual[id];
+      if (!p || !DSB.invited(id)) { if (p) skip(p.name); return; }
+      if (UI.yearRole(p) !== role) out.annual.push({ id: id, name: p.name, role: role });
+    });
+    out.total = out.ent.add.length + out.ent.drop.length + out.roles.length + out.bk.length + out.annual.length;
     return out;
   }
   function renderCopy() {
@@ -1496,8 +1579,8 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     if (ORGVIEW || !ADMIN) { box.innerHTML = ''; return; }
     var done = Store.get(COPY_KEY, null);
     box.innerHTML = done
-      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Copied from ' + esc(done.from) + '</strong><p>' + esc(done.by) + ', ' + esc(done.at) + '. Entities, preparers, approvers and backups were pre-filled. Change only what differs in ' + esc(FYS) + '.</p></div><button class="btn sm" type="button" id="copy-open">Copy again</button></div>'
-      : '<div class="banner">' + icon('refresh') + '<div class="grow"><strong>Copy the setup from ' + esc(PREV_FYS) + '?</strong><p>Pre-fills entities, preparers, approvers and backups from ' + esc(PREV_FYS) + '. Dates are not copied. Then change only what differs in ' + esc(FYS) + '.</p></div><button class="btn sm' + (NEW ? ' primary' : '') + '" type="button" id="copy-open">Copy from ' + esc(PREV_FYS) + '</button></div>';
+      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Copied from ' + esc(done.from) + '</strong><p>' + esc(done.by) + ', ' + esc(done.at) + '. Entities, preparers, approvers, backups and year-wide roles were pre-filled. Change only what differs in ' + esc(FYS) + '.</p></div><button class="btn sm" type="button" id="copy-open">Copy again</button></div>'
+      : '<div class="banner">' + icon('refresh') + '<div class="grow"><strong>Copy the setup from ' + esc(PREV_FYS) + '?</strong><p>Pre-fills entities, preparers, approvers, backups and year-wide roles from ' + esc(PREV_FYS) + '. Dates are not copied. Then change only what differs in ' + esc(FYS) + '.</p></div><button class="btn sm' + (NEW ? ' primary' : '') + '" type="button" id="copy-open">Copy from ' + esc(PREV_FYS) + '</button></div>';
   }
   function openCopy() {
     var pl = copyPlan(), nm = function (c) { return nameOf(c); };
@@ -1505,6 +1588,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     rows.push(['Entities', pl.ent.add.length || pl.ent.drop.length ? (pl.ent.add.length ? 'Include ' + pl.ent.add.map(nm).map(esc).join(', ') : '') + (pl.ent.add.length && pl.ent.drop.length ? '; ' : '') + (pl.ent.drop.length ? 'leave out ' + pl.ent.drop.map(nm).map(esc).join(', ') : '') : 'No change']);
     rows.push(['Preparers and approvers', pl.roles.length ? pl.roles.map(function (x) { var s = secByKey(x.key); return esc(x.name) + ' ' + (x.kind === 'ap' ? 'approves ' : 'prepares ') + esc(SEC_NAME[x.key] || x.key); }).join('<br>') : 'No change']);
     rows.push(['Backups', pl.bk.length ? pl.bk.map(function (x) { return esc(UI.person(x.id).name) + ' → ' + esc(x.name); }).join('<br>') : 'No change']);
+    rows.push(['Year-wide roles', pl.annual.length ? pl.annual.map(function (x) { return esc(x.name) + ': ' + esc(RN(x.role)) + ' across all sections'; }).join('<br>') : 'No change']);
     rows.push(['Not copied', 'Dates, and disclosure owners (set after the DMA)']);
     if (pl.skipped.length) rows.push(['Not in the workspace yet', pl.skipped.map(esc).join(', ')]);
     UI.openModal({ eyebrow: 'Reporting setup · ' + FYS, title: 'Copy the setup from ' + PREV_FYS + '?',
@@ -1518,8 +1602,9 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     pl.roles.forEach(function (x) { (x.kind === 'ap' ? a : r)[x.key] = x.name; open = open.filter(function (o) { return o !== x.key + ':' + x.kind; }); });
     Store.set('secApprovers', a); Store.set('secPreparers', r); Store.set('secOpen', open);
     var map = Object.assign({}, bkMap()); pl.bk.forEach(function (x) { map[x.id] = x.name; }); Store.set(BK_KEY, map);
+    var annual = Object.assign({}, Store.get('annualRoles', {})); pl.annual.forEach(function (x) { annual[x.id] = x.role; }); Store.set('annualRoles', annual);
     Store.set(COPY_KEY, { from: PREV_FYS, by: D.USER.name, at: stamp() });
-    var txt = (pl.ent.add.length + pl.ent.drop.length) + ' entity changes, ' + pl.roles.length + ' section roles, ' + pl.bk.length + ' backups';
+    var txt = (pl.ent.add.length + pl.ent.drop.length) + ' entity changes, ' + pl.roles.length + ' section roles, ' + pl.bk.length + ' backups, ' + pl.annual.length + ' year-wide roles';
     UI.log('Reporting setup', 'Copied the setup from ' + PREV_FYS + ' into ' + FYS, txt + '. Dates not copied.');
     UI.closeLayer(); UI.toast('Copied from ' + PREV_FYS + ': ' + txt + '. Dates were not copied.');
     renderAll(); UI.rebuild();
@@ -1545,7 +1630,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       var hd = { ent: 'Entities this year', cal: 'Planner for ' + FYS, confirm: 'Roles and backups for ' + FYS };
       Object.keys(hd).forEach(function (k) { var h = document.querySelector('#st-' + k + ' .b-sh h2'); if (h) h.textContent = hd[k]; });
       var rl = document.querySelector('[data-stage="ent"] > span:last-child'); if (rl && rl.firstChild) rl.firstChild.textContent = 'Entities this year';
-      [['roles-h', 'Roles in ' + FYS], ['bk-h', 'Backups and delegation for ' + FYS], ['rev-h', 'Periodic access review for ' + FYS]].forEach(function (x) { var h = document.getElementById(x[0]); if (h) h.textContent = x[1]; });
+      [['roles-h', 'Year-wide roles in ' + FYS], ['bk-h', 'Backups and delegation for ' + FYS], ['rev-h', 'Periodic access review for ' + FYS]].forEach(function (x) { var h = document.getElementById(x[0]); if (h) h.textContent = x[1]; });
       var rp = document.getElementById('rev-p'); if (rp) rp.textContent = NEW ? 'Managers attest every user’s roles. First review of ' + FYS + ' due 2 Apr ' + (2029 + Y) + '.' : 'Managers attest every user’s roles. Last done 2 Jan 2029, next due 2 Apr 2029.';
       var ent = document.getElementById('st-ent');
       if (ent && !document.getElementById('ent-year')) ent.querySelector('.b-sh').insertAdjacentHTML('afterend', '<section id="ent-year" class="stack"></section>');
@@ -1571,9 +1656,14 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
     document.querySelectorAll('#profile .input, #profile .select').forEach(function (x) { x.disabled = true; });
   }
 
-  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: Store.get('nace', ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); renderSec(); } });
+  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: Store.get('nace', UI.isBlank() ? [] : ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); renderSec(); } });
+  if (UI.isBlank()) {
+    var savedProfile = Store.get('orgProfile', {});
+    document.querySelectorAll('#profile input[id^="f-"]').forEach(function (field) { field.value = savedProfile[field.id] || ''; });
+  }
   document.getElementById('prof-save').addEventListener('click', function () {
     if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); document.getElementById('nace-q').focus(); return; }
+    var profile = {}; document.querySelectorAll('#profile input[id^="f-"]').forEach(function (field) { profile[field.id] = field.value; }); Store.set('orgProfile', profile);
     UI.log('Organisation', 'Saved the organisation profile', 'Parent ' + document.getElementById('f-name').value + '; NACE ' + nace.labels().join(', '));
     UI.toast('Profile saved.');
   });
@@ -1623,7 +1713,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       if (gk) setTimeout(function () { var c = cardEl(gk); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { shake(c); }, 450); } }, 200);
       return;
     }
-    if (e.target.closest('[data-gap-go]')) { var g0 = gapList()[0]; if (g0) { var c0 = cardEl(g0.s.key); shake(c0); var b0 = c0 && c0.querySelector('[data-slot="' + g0.kind + '"] .av-pick'); if (b0) b0.click(); } return; }
+    if (e.target.closest('[data-gap-go]')) { if (plannerView !== 'work') setPlannerView('work'); var g0 = gapList()[0]; if (g0) { var c0 = cardEl(g0.s.key); shake(c0); var b0 = c0 && c0.querySelector('[data-slot="' + g0.kind + '"] .av-pick'); if (b0) b0.click(); } return; }
     var pk = e.target.closest('[data-pick][data-sec]');
     if (pk) { e.stopPropagation(); if (pop && pop.getAttribute('data-anchor') === pk.getAttribute('data-sec') + pk.getAttribute('data-pick')) { closePop(); return; } openPop(pk, pickHtml(pk.getAttribute('data-pick'), pk.getAttribute('data-sec')), { kind: pk.getAttribute('data-pick'), key: pk.getAttribute('data-sec'), anchor: pk.getAttribute('data-sec') + pk.getAttribute('data-pick') }); return; }
     var ch0 = e.target.closest('[data-choose]');
@@ -1691,7 +1781,7 @@ body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
       UI.toast('Request ' + made.map(function (x) { return x.id; }).join(' and ') + ' sent for review, effective ' + eff + '.');
       return;
     }
-    if (e.target.closest('#add-ent')) {
+    if (e.target.closest('#add-ent') || e.target.closest('#add-ent-year')) {
       var blankForm = addAnother; addAnother = false;
       UI.openDrawer({ eyebrow: 'Onboarding request', title: 'Add an entity', sub: 'Subsidiaries can be in any country. The request goes through review and approval.',
         body: '<div class="form-grid"><div class="field"><label for="a-name">Legal name</label><input class="input" id="a-name" value=""></div><div class="field"><label for="a-code">Company code</label><input class="input" id="a-code" value=""></div>' +

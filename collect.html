@@ -121,7 +121,7 @@
      - Three tabs, one structure: at the top what I need to do; underneath the people one level below me, with progress.
        Approver: disclosures to approve, then their preparers. Preparer: disclosures to prepare, then their contributors.
        Contributor: only the datapoints they were invited to. Nobody sees peers at their own level.
-     - ESRS 2, Environment, Social and Governance stay separate; narrative and numbers can be filtered.
+     - ESRS 2, Environment, Social and Governance stay separate; qualitative and quantitative datapoints can be filtered.
      - Every datapoint is visible and opens in its disclosure workspace; approve and lock per section, as for the DMA. */
   var ENT = {}; D.ENTITIES.forEach(function (e) { ENT[e.id] = e; });
   var cat = CM.catalogue();
@@ -192,7 +192,7 @@
   }
   function mini(a, b, bad) { var p = b ? Math.round(a / b * 100) : 0; return '<div class="mini"><div class="bar' + (bad ? ' bad' : '') + '"><span style="width:' + p + '%"></span></div><span class="num muted" style="font-size:12px">' + a + '/' + b + '</span></div>'; }
   function href(dp) { return 'datapoint.html?dr=' + encodeURIComponent(dp.dr) + '&dp=' + encodeURIComponent(dp.id); }
-  function typeLabel(dp) { return dp.calc ? 'Calculated' : dp.num ? 'Number' : 'Narrative'; }
+  function typeLabel(dp) { return dp.calc ? 'Calculated' : dp.num ? 'Quantitative' : 'Qualitative'; }
 
   /* ---------- Sections (pillars) ---------- */
   function sectionStats(p) {
@@ -262,7 +262,7 @@
       (readyN ? '<button class="btn sm primary" type="button" data-approve-all>Approve all ready (' + readyN + ')</button>' : '') + '</div></div>' +
       lockBar(R) +
       '<div class="fbar">' + (dim === 'entity' ? '<label class="muted" for="ent-pick" style="font-size:12.5px">Entity</label><select class="select sm" id="ent-pick">' + ents.map(function (e) { return '<option value="' + e + '"' + (e === ent ? ' selected' : '') + '>' + esc(e === 'grp' ? 'Group level' : ENT[e].name) + '</option>'; }).join('') + '</select><span class="sep"></span>' : '') +
-      '<button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All ' + nAll + '</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Narrative ' + nNarr + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Numbers ' + (nAll - nNarr) + '</button>' +
+      '<button class="chip" type="button" data-type="" aria-pressed="' + (!flt.type) + '">All ' + nAll + '</button><button class="chip" type="button" data-type="narr" aria-pressed="' + (flt.type === 'narr') + '">Qualitative ' + nNarr + '</button><button class="chip" type="button" data-type="num" aria-pressed="' + (flt.type === 'num') + '">Quantitative ' + (nAll - nNarr) + '</button>' +
       '<label class="switch" style="margin-left:8px"><input type="checkbox" id="open-only"' + (flt.open ? ' checked' : '') + '>' + (R === 'approver' ? 'Ready to approve only' : 'Open only') + '</label></div>' +
       (M === 'dr' ? drTable(vis, R, dim) : dpTable(vis, R, dim, perPair)) + '</div>';
     if (R !== 'contributor') h += teamCard(items, R, dim, ent);
@@ -287,7 +287,7 @@
         var d = CM.dr(b.key), r = roll(b.items), nn = countDps(b.items.filter(function (x) { return !x.dp.num; })), nq = countDps(b.items) - nn;
         var who = R === 'approver' ? 'Preparer: ' + (CM.preparer(d.code) || 'not assigned') : 'Approver: ' + CM.approver(d.code);
         return '<tr><td><span class="code">' + d.code + '</span> ' + esc(d.name) + '<span class="sub">' + esc(who) + ' · due ' + d.due + '</span></td>' +
-          '<td class="type">' + (nn ? nn + ' narrative' : '') + (nn && nq ? ', ' : '') + (nq ? nq + ' number' + (nq > 1 ? 's' : '') : '') + '</td>' +
+          '<td class="type">' + (nn ? nn + ' qualitative' : '') + (nn && nq ? ', ' : '') + (nq ? nq + ' quantitative' : '') + '</td>' +
           '<td>' + (d.relief ? '<span class="muted" style="font-size:12px">Optional this year</span>' : mini(r.inN, r.need)) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, R, true) + '</td>' +
           '<td class="n"><button class="btn sm" type="button" data-open-dr="' + d.code + '">' + (R === 'approver' && r.ready ? 'Review ' + r.ready : 'Datapoints') + '</button></td></tr>';
       }).join('');
@@ -442,7 +442,7 @@
     UI.openDrawer({ eyebrow: 'Invite contributors · ' + CM.pillar(pk).long, title: 'Who helps you, and with what', sub: 'Contributors see only the datapoints you give them.', wide: true,
       body: '<div class="stack"><div class="label">Person</div><div class="row" id="inv-who" style="gap:6px">' + cands.map(function (p, i) { return '<button type="button" class="chip" data-inv-who="' + esc(p.name) + '" aria-pressed="' + (i === 0) + '">' + UI.avatar(p, 'sm') + esc(p.name) + '</button>'; }).join('') + '</div>' +
         '<div class="label">Disclosures</div><div class="row" id="inv-dr" style="gap:6px">' + mine.map(function (d) { return '<button type="button" class="chip" data-inv-dr="' + d.code + '" aria-pressed="false"><span class="code">' + d.code + '</span>' + esc(d.name) + '</button>'; }).join('') + '</div>' +
-        '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Numbers</button><button type="button" data-inv-type="narr" aria-pressed="false">Narrative</button></span>' +
+        '<div class="label">Which datapoints</div><span class="seg-t" id="inv-type"><button type="button" data-inv-type="all" aria-pressed="true">All</button><button type="button" data-inv-type="num" aria-pressed="false">Quantitative</button><button type="button" data-inv-type="narr" aria-pressed="false">Qualitative</button></span>' +
         '<p class="muted" id="inv-sum" style="font-size:12.5px">Pick at least one disclosure.</p></div>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="inv-ok" disabled>Invite</button>' });
   }
@@ -570,7 +570,7 @@
         { k: 'eng', l: 'How Kestrel engages with clients about these impacts (S4-2)', type: 'textarea', req: 1, min: 60, help: 'Channels used and how often. At least 60 characters.', ex: 'An annual client survey and a client panel that meets every quarter.' },
         { k: 'act', l: 'Actions taken in the year (S4-4)', type: 'textarea', req: 0, help: 'Optional.' }
       ] },
-    { id: 't2', name: 'S4 Consumers: complaints and data breaches', drs: 'S4-5', n: 1, who: 'Grace Lee', ent: 'Kestrel UK Broking Ltd', checks: 'Whole numbers; data privacy not more than the total; ±25% vs FY2027 needs a reason',
+    { id: 't2', name: 'S4 Consumers: complaints and data breaches', drs: 'S4-5', n: 1, who: 'Grace Lee', ent: 'Kestrel UK Broking Ltd', checks: 'Whole-number values; data privacy not more than the total; ±25% vs FY2027 needs a reason',
       init: { total: '1,284', priv: '96' },
       fields: [
         { k: 'total', l: 'Customer complaints received in FY2028', type: 'int', req: 1, prior: 980, help: 'Count every complaint logged in the complaints system, including ones resolved the same day. Exclude internal staff complaints.', ex: '1,200' },
@@ -730,7 +730,7 @@
       var used = TPL.map(function (t) { return t.drs; }).join(' ');
       UI.openModal({ eyebrow: 'Governed templates', title: 'Create a template', sub: 'For an in-scope disclosure that has no system of record.',
         body: '<div class="form-grid"><div class="field" style="grid-column:1/-1"><label for="nt-dr">Disclosure</label><select class="select" id="nt-dr">' + NO_SOURCE.filter(function (d) { return used.indexOf(d[0]) < 0; }).map(function (d) { return '<option value="' + d[0] + '">' + d[0] + ' · ' + d[1] + '</option>'; }).join('') + '</select></div>' +
-          '<div class="field"><label for="nt-type">Type</label><select class="select" id="nt-type"><option value="text">Narrative</option><option value="int">Metric (whole number)</option></select></div><div class="field"><label for="nt-who">Filled in by</label><select class="select" id="nt-who">' + PEOPLE.filter(function (p) { return p !== APPROVER; }).map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div></div>' +
+          '<div class="field"><label for="nt-type">Type</label><select class="select" id="nt-type"><option value="text">Qualitative</option><option value="int">Quantitative (whole number)</option></select></div><div class="field"><label for="nt-who">Filled in by</label><select class="select" id="nt-who">' + PEOPLE.filter(function (p) { return p !== APPROVER; }).map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div></div>' +
           '<p class="muted" style="font-size:12.5px">Every template has mandatory fields, validation, evidence and approval by ' + APPROVER + '. Fields and checks can be edited before it is published.</p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="nt-ok">Create template</button>' });
       return;
@@ -742,7 +742,7 @@
       var c = { id: 'c' + Date.now(), name: dr + ' ' + nm, drs: dr, n: 1, who: who, ent: 'Group', checks: ty === 'text' ? 'Mandatory text of at least 60 characters, evidence, approver' : 'Whole number, evidence, approver',
         fields: [ty === 'text' ? { k: 'desc', l: nm, type: 'textarea', req: 1, min: 60, help: 'At least 60 characters.' } : { k: 'val', l: nm, type: 'int', req: 1 }] };
       var list = Store.get('tplCustom', []); list.push(c); Store.set('tplCustom', list); TPL.push(c);
-      UI.log('Data collection', 'Created a governed template for ' + dr, ty === 'text' ? 'Narrative' : 'Metric');
+      UI.log('Data collection', 'Created a governed template for ' + dr, ty === 'text' ? 'Qualitative' : 'Quantitative');
       UI.closeLayer(); renderTable(); UI.toast('Template created for ' + dr + '. ' + who + ' is asked to fill it in.');
       return;
     }

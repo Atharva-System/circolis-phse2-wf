@@ -641,10 +641,10 @@
   seed('S1-1_02', 'grp', [
     ['9 Jan 2029 10:00', 'Priya Shah', 'P', 'invite', 'Invited Grace Lee to draft the answer'],
     ['20 Jan 2029 16:40', 'Grace Lee', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
-    ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the narrative (412 words)', { val: 'Narrative, 412 words' }],
+    ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the qualitative response (412 words)', { val: 'Qualitative, 412 words' }],
     ['21 Jan 2029 09:10', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
     ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Returned to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
-    ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the narrative (468 words)', { val: 'Narrative, 468 words' }],
+    ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the qualitative response (468 words)', { val: 'Qualitative, 468 words' }],
     ['27 Jan 2029 14:06', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
     ['28 Jan 2029 09:20', 'Priya Shah', 'P', 'submit', 'Submitted for approval to Hannah Price'],
     ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Returned to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
@@ -777,7 +777,7 @@
      One bar per day, stacked by what happened, in the prototype's status colours: in progress green, completed blue,
      sent back, changed or denied red, everything else grey. It follows the topic and disclosure filters;
      selecting a day shows only that day's entries. Legend with counts and a tooltip, so colour is never the only cue. */
-  var AG = [['prog', 'In progress', 'var(--b-green)'], ['done', 'Completed', 'var(--b-blue)'], ['back', 'Returned, changed or denied', 'var(--b-red)'], ['other', 'Views, queries and other', 'var(--b-faint)']];
+  var AG = [['prog', 'In progress', 'var(--b-wait)'], ['done', 'Completed', 'var(--b-blue)'], ['back', 'Returned, changed or denied', 'var(--b-red)'], ['other', 'Views, queries and other', 'var(--b-faint)']];
   var MONN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], ACT_DAYS = 47, ACT_H = 76;
   function agOf(k) { var c = (KIND[k] || KIND.system)[1]; return /^(draft|ready|submitted)$/.test(c) ? 'prog' : /^(approved|frozen)$/.test(c) ? 'done' : c === 'returned' ? 'back' : 'other'; }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -911,7 +911,7 @@
     if (!ent || dp.ents.indexOf(ent) < 0) ent = firstEnt(id);
     TLC = { dp: id, ent: ent };
     var std = CM.stdOf(dp.dr);
-    UI.openDrawer({ eyebrow: esc(std + ' ' + (TOPIC[std] || '') + ' · ' + subOf(dp.dr) + ' · ' + dp.dr), title: '<span class="code" style="font-size:13px;vertical-align:3px">' + id + '</span> ' + esc(dp.label), sub: (dp.num ? 'Quantitative' : 'Narrative') + (dp.unit ? ' · ' + esc(dp.unit) : '') + ' · ' + (dp.level === 'entity' ? 'one value per entity' : 'group'), wide: true,
+    UI.openDrawer({ eyebrow: esc(std + ' ' + (TOPIC[std] || '') + ' · ' + subOf(dp.dr) + ' · ' + dp.dr), title: '<span class="code" style="font-size:13px;vertical-align:3px">' + id + '</span> ' + esc(dp.label), sub: (dp.num ? 'Quantitative' : 'Qualitative') + (dp.unit ? ' · ' + esc(dp.unit) : '') + ' · ' + (dp.level === 'entity' ? 'one value per entity' : 'group'), wide: true,
       body: '<div class="stack" id="tl-body">' + tlBody(id, ent) + '</div>',
       foot: '<a class="btn" href="' + roLink(id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a><button class="btn" type="button" data-raise data-can="query">' + icon('chat', 'sm') + 'Raise query</button><button class="btn primary" type="button" data-close>Close</button>' });
   }
@@ -1016,7 +1016,7 @@
       src: [['Gas meter reads, 18 sites', 'Meter-read file'], ['Fleet fuel cards', 'Statements; Iberia Q4 by proxy M-07'], ['Refrigerant service logs', 'Entered by Facilities']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Fuel_cards_Q3_2028_Iberia.pdf'], full: 's1' },
     'E1-6_04': { val: '418 tCO2e', calc: ['Market-based, method M-02 v3', '(1,284,000 − 940,000 kWh) × 0.41280 = 142.0 t London HQ|+ 4 other entities = 418 t'],
       src: [['London HQ electricity · 1,284,000 kWh', 'Three quarters from the meter-read file, Q3 from the invoice'], ['Renewable certificates · 940,000 kWh', 'REGO, London HQ'], ['UK residual mix factor', 'EF-SUP-RM-UK-28']], docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'REGO_Certificate_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx'], full: 's2m' },
-    'S1-1_02': { val: 'Narrative, 468 words', calc: null, src: [['Draft by Grace Lee', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
+    'S1-1_02': { val: 'Qualitative, 468 words', calc: null, src: [['Draft by Grace Lee', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
     'G1-4_01': { val: '0 incidents', calc: ['Count of confirmed cases', 'Cases marked “Confirmed corruption = Yes” in the 2028 register = 0'], src: [['Whistleblowing register', 'Compliance · 6 cases, 1 under legal review']], docs: ['Whistleblowing_register_2028.xlsx'] }
   };
   var REPORT = { 'E1-5': 'E1 › Energy consumption and mix table', 'E1-6': 'E1 › GHG emissions table', 'S1-1': 'S1 › Policies', 'S1-6': 'S1 › Employee table', 'G1-4': 'G1 › Corruption and bribery', 'GOV-1': 'ESRS 2 › Governance' };
@@ -1061,7 +1061,7 @@
       var val = L ? L.val : (evs.filter(function (e) { return e.val; }).pop() || {}).val;
       flow.innerHTML =
         fcol(1, 'Datapoint', fnode('<span class="code">' + p.id + '</span>' + esc(p.dr), esc(p.label), esc(val || (p.num ? 'No value yet' : 'No answer yet')), 'data-tl="' + p.id + '" data-ent="' + ent + '"', '<div class="row">' + stPill(stateOf(p.id, ent, tlEvents(p.id, ent))) + '<span class="s" style="color:var(--brand)">' + icon('history', 'sm') + ' Timeline</span></div>', true)) +
-        fcol(2, 'Calculation', L && L.calc ? fnode('Method', esc(L.calc[0]), '', '', L.calc[1].split('|').map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('')) : fnode(p.calc ? 'Calculated' : 'Entered', p.calc ? 'From the other datapoints of ' + p.dr : p.num ? 'Entered value, no calculation' : 'Narrative, no calculation', '')) +
+        fcol(2, 'Calculation', L && L.calc ? fnode('Method', esc(L.calc[0]), '', '', L.calc[1].split('|').map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('')) : fnode(p.calc ? 'Calculated' : 'Entered', p.calc ? 'From the other datapoints of ' + p.dr : p.num ? 'Entered value, no calculation' : 'Qualitative, no calculation', '')) +
         fcol(3, 'Sources', src.length ? src.map(function (s) { return fnode('Source', s[0], s[1]); }).join('') : fnode('Source', 'Nothing recorded yet', 'Lineage builds as values arrive')) +
         fcol(4, 'Documents', docs.length ? docs.map(function (f) { var m2 = DV.meta(f); return fnode(DV.chip(f) + esc(m2.type || ''), esc(f), esc((m2.by ? m2.by + ', ' : '') + (m2.on || '')), 'data-view="' + esc(f) + '" data-dp="' + p.id + '" data-ent="' + ent + '"', '<span class="s" style="color:var(--brand)">' + icon('eye', 'sm') + ' View</span>'); }).join('') : fnode('Evidence', 'No document attached', ''));
       foot.innerHTML = icon('branch', 'sm') + '<span>Built from <strong>' + src.length + ' source' + (src.length === 1 ? '' : 's') + '</strong> and <strong>' + docs.length + ' document' + (docs.length === 1 ? '' : 's') + '</strong>.</span>' +
@@ -1077,14 +1077,14 @@
      (ch is a chapter key: ESRS 2, E, S or G; a disclosure code such as E1-6 is also accepted. item ids are the trace ids s1, s2l, s2m, s3c6, total, plus gov1, e15, s11, g14.)
      Values come from the same models as the report and Data collection: D.TRACE (reported figures), CM (datapoints, roles, status), TL and LIN (records, evidence) and EVLIB (the master library). */
   var REP = [
-    { id: 'gov1', ch: 'ESRS 2', dr: 'GOV-1', title: 'Role of the administrative, management and supervisory bodies', kind: 'Statement', where: 'Governance and strategy', val: 'Narrative statement', dps: ['GOV-1_06'], page: 'about' },
+    { id: 'gov1', ch: 'ESRS 2', dr: 'GOV-1', title: 'Role of the administrative, management and supervisory bodies', kind: 'Statement', where: 'Governance and strategy', val: 'Qualitative statement', dps: ['GOV-1_06'], page: 'about' },
     { id: 'e15', ch: 'E', dr: 'E1-5', title: 'Electricity consumed from purchased sources', kind: 'Table row', where: 'Climate change · energy table', val: '3,327.7 MWh', dps: ['E1-5_01', 'E1-5_03'], page: 'climate' },
     { id: 's1', ch: 'E', dr: 'E1-6', title: 'Gross Scope 1 GHG emissions', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's1', dps: ['E1-6_01', 'E1-5_02'], page: 'climate' },
     { id: 's2l', ch: 'E', dr: 'E1-6', title: 'Scope 2 GHG emissions, location-based', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's2l', dps: ['E1-6_03'], page: 'climate' },
     { id: 's2m', ch: 'E', dr: 'E1-6', title: 'Scope 2 GHG emissions, market-based', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's2m', dps: ['E1-6_04', 'E1-5_03'], page: 'climate' },
     { id: 's3c6', ch: 'E', dr: 'E1-6', title: 'Scope 3, category 6: business travel', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 's3c6', dps: ['E1-6_10'], page: 'climate' },
     { id: 'total', ch: 'E', dr: 'E1-6', title: 'Total GHG emissions, market-based', kind: 'Figure', where: 'Climate change · GHG emissions table', trace: 'total', dps: ['E1-6_22', 'E1-6_01', 'E1-6_04'], page: 'climate' },
-    { id: 's11', ch: 'S', dr: 'S1-1', title: 'Policies for our own workforce', kind: 'Statement', where: 'Our people · policies', val: 'Narrative, 468 words', dps: ['S1-1_02', 'S1-1_04'], page: 'contents' },
+    { id: 's11', ch: 'S', dr: 'S1-1', title: 'Policies for our own workforce', kind: 'Statement', where: 'Our people · policies', val: 'Qualitative, 468 words', dps: ['S1-1_02', 'S1-1_04'], page: 'contents' },
     { id: 'g14', ch: 'G', dr: 'G1-4', title: 'Confirmed incidents of corruption or bribery', kind: 'Figure', where: 'Business conduct', val: '0 incidents', dps: ['G1-4_01'], page: 'contents' }
   ];
   /* Values the earlier years' reports gave for the same figures (the report's comparative column) */
@@ -1096,7 +1096,7 @@
     'E1-6_03': { val: '1,236 tCO₂e', calc: ['All electricity × grid factor', '5,970,000 kWh × 0.20705 kgCO₂e/kWh = 1,236.1 t'], src: [['Meter-read file, template upload', '64 quarterly records, 18 sites'], ['Invoices, entered by the owners', '8 records']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'UKPower_Invoice_Q3_2028_LondonHQ.pdf'] },
     'E1-6_10': { val: '6,210 tCO₂e', calc: ['Distance-based method, M-03 v2', 'Σ (passenger-km × class factor × 1.7 uplift for radiative forcing)'], src: [['Travel booking feed', '2,311 trips imported from 12 monthly CSV files'], ['Flag: +34% on 2027', 'Explanation accepted by Aisha Khan']], docs: ['NZC_export_FY2028_travel.csv'] },
     'E1-6_22': { val: '170,682 tCO₂e', calc: ['Scope 1 + Scope 2 (market) + Scope 3', '412 + 418 + 21,552 + 148,300 = 170,682 t'], src: [['Scope 1 · 412 t', 'Approved, E1-6_01'], ['Scope 2, market-based · 418 t', 'Approved, E1-6_04'], ['Scope 3, categories 1 to 7 · 21,552 t', 'Calculated from approved inputs'], ['Scope 3, category 15 · 148,300 t (estimate)', 'PCAF estimate, method M-04; approved exception, no source document']], docs: [] },
-    'GOV-1_06': { val: 'Narrative statement', calc: null, src: [['Board minutes, 21 Nov 2028', 'Item 7: the CFO is accountable for CSRD reporting; the sustainability committee meets quarterly']], docs: ['Board_minutes_Sustainability_Nov2028.pdf'] },
+    'GOV-1_06': { val: 'Qualitative statement', calc: null, src: [['Board minutes, 21 Nov 2028', 'Item 7: the CFO is accountable for CSRD reporting; the sustainability committee meets quarterly']], docs: ['Board_minutes_Sustainability_Nov2028.pdf'] },
     'S1-1_04': { val: '14 Nov 2028', calc: null, src: [['People Committee, 14 Nov 2028', 'Review date of the people policy framework']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] }
   };
   function lin(id) { return LIN[id] || EXTRA[id] || null; }

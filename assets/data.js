@@ -284,7 +284,7 @@ window.CIRCOLIS = (function () {
       does: ['Gives final sign-off and freezes the data for the period', 'Returns what is not ready', 'Invites contributors and preparers to enter data', 'Reopens a frozen section, with a logged reason', 'Answers queries'],
       not: ['Edit data or report content directly', 'Approve their own work'] },
     C: { name: 'Contributor', short: 'Contributor', tone: 'sky', icon: 'upload',
-      does: ['Enters values, narrative and evidence for the datapoints they are invited to', 'Sends them to the preparer'],
+      does: ['Enters quantitative data, qualitative information and evidence for the datapoints they are invited to', 'Sends them to the preparer'],
       not: ['Sign off', 'Re-map entities', 'Download or export documents', 'Edit anything not assigned to them'] },
     As: { name: 'External assurance', short: 'Assurance', tone: 'lilac', icon: 'shield',
       does: ['Views frozen data, evidence, calculations and the audit trail', 'Raises queries to the approver'],

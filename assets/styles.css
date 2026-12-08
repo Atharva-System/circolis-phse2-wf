@@ -1473,3 +1473,12 @@ body .banner.info, body .banner.ok { background: #ffffff; border: 1px solid var(
 :focus-visible { outline: 2px solid #9ca3af; outline-offset: 2px; }
 
 .sp-flow li { align-content: start; }
+
+/* Shared page-level Back navigation: always aligned above the title. */
+main.page > .page-back { display: flex; align-items: center; min-height: 28px; margin: 0 0 16px; padding: 0; }
+.page-back-link { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 20px; text-decoration: none; }
+.page-back-link:hover { color: var(--ink-strong); }
+.page-back-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 3px; }
+.page-back-link .ic { width: 16px; height: 16px; flex: none; }
+main.page > #page-back.ny-hide { display: flex !important; }
+.page-foot:empty { display: none; }

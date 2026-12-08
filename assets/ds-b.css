@@ -1204,22 +1204,24 @@ body.ds-b .ai-panel.rule .ai-h, body.ds-b .ai-panel.rule .ai-h .ic { color: var(
 body.ds-b [data-open-assistant], body.ds-b .bd-ai { display: none !important; }
 
 /* =====================================================================
-   Status colours (Parul, 4 Dec 2026): one scheme on every page.
-   grey = not started · green = in progress · red = overdue (and returned) ·
-   blue = completed (approved, frozen, done) · neutral = any extra tag.
-   Green is still the primary button. Amber is no longer a status colour.
+   Status colours: one scheme on every page.
+   Changed 8 Dec 2026 (waiting = yellow, complete = green; was green = in progress, blue = completed):
+   grey = not started · yellow = waiting / in progress · green = completed (approved, frozen, done) ·
+   red = overdue (and returned) · neutral = any extra tag.
+   Green is still the primary button. Yellow is --b-wait; the --b-blue names below now point at green.
    :not(#_) gives this layer ID weight, so it wins over page-scoped rules.
    ===================================================================== */
 body.ds-b:not(#_) {
-  --b-blue: #2563a8; --b-blue-soft: #e8f0fa;
+  --b-blue: var(--b-green); --b-blue-soft: var(--b-green-soft);   /* completed = green (name kept so every page follows) */
+  --b-wait: #b07000; --b-wait-soft: #fbf0db;                      /* waiting / in progress = yellow */
   --b-amber: var(--b-sub); --b-amber-soft: var(--b-track);
   --warn: var(--b-sub); --warn-soft: var(--b-track);
   --ok: var(--b-blue); --ok-soft: var(--b-blue-soft);
   --ice: var(--b-blue); --ice-soft: var(--b-blue-soft);
 }
-html.b-dark body.ds-b:not(#_) { --b-blue: #86b5e8; --b-blue-soft: rgba(134, 181, 232, .15); }
+html.b-dark body.ds-b:not(#_) { --b-wait: #e0a43c; --b-wait-soft: rgba(224, 164, 60, .16); }
 
-/* Completed: blue */
+/* Completed: green */
 body.ds-b:not(#_) .state.k-approved, body.ds-b:not(#_) .state.k-frozen, body.ds-b:not(#_) .badge.ok,
 body.ds-b:not(#_) .ok-chip, body.ds-b:not(#_) .ok-chip:hover, body.ds-b:not(#_) .b-st.ok, body.ds-b:not(#_) .cx-cnt.ok, body.ds-b:not(#_) .tstate.ok,
 body.ds-b:not(#_) .chk-row.ok .chk-ic, body.ds-b:not(#_) .bx-s.st-done .bx-c, body.ds-b:not(#_) .st-ok .evb-c, body.ds-b:not(#_) .evb-tn.ok,
@@ -1239,18 +1241,18 @@ body.ds-b:not(#_) .banner.ok { border-left-color: var(--b-blue) !important; }
 body.ds-b:not(#_) .kc.done { background: color-mix(in srgb, var(--b-blue-soft) 45%, var(--b-panel)) !important; }
 body.ds-b:not(#_) .tl-i[data-tone="sage"] { --tc: var(--b-blue); --ts: var(--b-blue-soft); }
 
-/* In progress: green */
+/* Waiting / in progress: yellow */
 body.ds-b:not(#_) .state.k-draft, body.ds-b:not(#_) .state.k-ready, body.ds-b:not(#_) .state.k-submitted, body.ds-b:not(#_) .state.k-open,
 body.ds-b:not(#_) .state.k-answer, body.ds-b:not(#_) .badge.info, body.ds-b:not(#_) .b-st.warn {
-  background: var(--b-green-soft) !important; color: var(--b-green) !important; border-color: transparent !important;
+  background: var(--b-wait-soft) !important; color: var(--b-wait) !important; border-color: transparent !important;
 }
 body.ds-b:not(#_) .state.k-draft::before, body.ds-b:not(#_) .state.k-ready::before, body.ds-b:not(#_) .state.k-submitted::before,
-body.ds-b:not(#_) .state.k-open::before, body.ds-b:not(#_) .state.k-answer::before { background: var(--b-green) !important; box-shadow: none !important; }
-body.ds-b:not(#_) .b-st.warn i { background: var(--b-green); animation: none; }
-body.ds-b:not(#_) .c-sub, body.ds-b:not(#_) .dpx-st.k-submitted i, body.ds-b:not(#_) .dpx-st.k-progress i, body.ds-b:not(#_) .dpx-st.k-reviewed i { background: var(--b-green) !important; box-shadow: none !important; }
-body.ds-b:not(#_) .evb-seg i.part { background: color-mix(in srgb, var(--b-green) 55%, transparent) !important; }
-body.ds-b:not(#_) .bx-s.st-progress .bx-c, body.ds-b:not(#_) .bx-s.st-review .bx-c, body.ds-b:not(#_) .st-part .evb-c { box-shadow: inset 0 0 0 1.5px var(--b-green) !important; color: var(--b-green) !important; }
-body.ds-b:not(#_) .fnode.k-draft, body.ds-b:not(#_) .fnode.k-ready, body.ds-b:not(#_) .fnode.k-submitted { color: var(--b-green) !important; }
+body.ds-b:not(#_) .state.k-open::before, body.ds-b:not(#_) .state.k-answer::before { background: var(--b-wait) !important; box-shadow: none !important; }
+body.ds-b:not(#_) .b-st.warn i { background: var(--b-wait); animation: none; }
+body.ds-b:not(#_) .c-sub, body.ds-b:not(#_) .dpx-st.k-submitted i, body.ds-b:not(#_) .dpx-st.k-progress i, body.ds-b:not(#_) .dpx-st.k-reviewed i { background: var(--b-wait) !important; box-shadow: none !important; }
+body.ds-b:not(#_) .evb-seg i.part { background: color-mix(in srgb, var(--b-wait) 55%, transparent) !important; }
+body.ds-b:not(#_) .bx-s.st-progress .bx-c, body.ds-b:not(#_) .bx-s.st-review .bx-c, body.ds-b:not(#_) .st-part .evb-c { box-shadow: inset 0 0 0 1.5px var(--b-wait) !important; color: var(--b-wait) !important; }
+body.ds-b:not(#_) .fnode.k-draft, body.ds-b:not(#_) .fnode.k-ready, body.ds-b:not(#_) .fnode.k-submitted { color: var(--b-wait) !important; }
 
 /* Overdue and returned: red (unchanged); not started: grey (unchanged) */
 body.ds-b:not(#_) .state.k-returned { background: var(--b-red-soft) !important; color: var(--b-red) !important; }
@@ -1270,8 +1272,8 @@ body.ds-b:not(#_) .kc.mine, body.ds-b:not(#_) .kc.mine.r-Ap { border-left-color:
 body.ds-b .bx-rail a.bx-i[href*="calculations"]:not(.on), body.ds-b .bx-rail a.bx-i[href*="regulations"]:not(.on), body.ds-b .bx-rail a.bx-i[href*="carbon"]:not(.on) { opacity: .38; }
 body.ds-b .bx-rail a.bx-i[href*="calculations"]:hover, body.ds-b .bx-rail a.bx-i[href*="regulations"]:hover, body.ds-b .bx-rail a.bx-i[href*="carbon"]:hover { opacity: .7; }
 body.b-live #top.top .as-chip { display: none !important; }
-/* Flavia, 4 Dec 2026: in progress is green, never black (approved stays blue) */
-body.ds-b:not(#_) .r-val:not(.ok) { stroke: var(--b-green); }
+/* In progress is yellow, never black (8 Dec 2026; approved is green) */
+body.ds-b:not(#_) .r-val:not(.ok) { stroke: var(--b-wait); }
 
 /* ---------- Review flow strip: Contributor > Preparer > Approver > Frozen (7 Dec 2026) ---------- */
 body.ds-b .rchain { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--b-bd); border-radius: 12px; background: var(--surface); }
@@ -1298,3 +1300,10 @@ body.ds-b .data-mode-toggle button[aria-pressed="true"] { background: var(--b-gr
 body.ds-b .data-mode-toggle button:hover:not([aria-pressed="true"]) { background: var(--b-hover); color: var(--b-ink); }
 body.ds-b .data-mode-toggle button:focus-visible { outline: 2px solid var(--b-green); outline-offset: 1px; }
 @media (max-width: 760px) { body.ds-b .data-mode-toggle button { padding: 5px 8px; font-size: 11px; } }
+
+body.ds-b main.page > .page-back { margin: 0 0 16px; }
+body.ds-b .page-back-link { color: var(--b-sub); font: 500 13px/20px var(--font); }
+body.ds-b .page-back-link:hover { color: var(--b-ink); }
+body.ds-b .page-back-link:focus-visible { outline-color: var(--b-green); }
+body.ds-b #page-back + .page-head { margin-top: 0; }
+body.ds-b .page-foot:empty { display: none; }

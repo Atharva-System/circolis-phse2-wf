@@ -440,7 +440,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   function anyRev(dp) { return dp.ents.some(function (e) { return CM.status(dp, e) === 'reviewed'; }); }   // at least one value waits for the approver
   function withPrep(dp) { return dp.ents.some(function (e) { return CM.status(dp, e) === 'submitted'; }); }
   /* ---------- My work: datapoints grouped by disclosure, by FFD status ---------- */
-  var COLS = [['todo', 'To do', 'var(--line-strong)'], ['sub', 'Submitted', 'var(--b-green)'], ['ret', 'Returned', 'var(--bad)'], ['app', 'Approved', 'var(--b-blue)']];
+  var COLS = [['todo', 'To do', 'var(--line-strong)'], ['sub', 'Submitted', 'var(--b-wait)'], ['ret', 'Returned', 'var(--bad)'], ['app', 'Approved', 'var(--b-blue)']];
   function work() {
     var W = { todo: [], sub: [], ret: [], app: [] }, agg = {}, sums = { P: { todo: {}, ret: {} }, Ap: { sub: {} } }, drsPA = 0;
     if (DR_OPEN) CAT.drs.forEach(function (d) {

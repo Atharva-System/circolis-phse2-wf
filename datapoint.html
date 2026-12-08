@@ -166,7 +166,7 @@
     },
     'S1-1': {
       backup: 'Aisha Khan', approver: 'Daniel Moore', ai: 'Kestrel_People_Policy_2028.pdf',
-      bor: { ref: 'BoR-S1-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Narrative from the current Board-approved policy documents. Each statement is supported by a policy document in the evidence library.' },
+      bor: { ref: 'BoR-S1-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Qualitative information from the current Board-approved policy documents. Each statement is supported by a policy document in the evidence library.' },
       dps: [
         { id: 'S1-1_01', q: 'Does Kestrel have policies that manage its material impacts, risks and opportunities related to its own workforce?', kind: 'qual', type: 'select', opts: ['Yes', 'No', 'In development'],
           def: 'Answer for the group as a whole.', example: 'Yes, with the policy document attached.',
@@ -188,7 +188,7 @@
     },
     'S4-1': {
       backup: 'Aisha Khan', approver: 'Daniel Moore', ai: 'Customer_Data_Policy_2028.pdf',
-      bor: { ref: 'BoR-S4-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Narrative from the current approved customer and data policies, each referenced in the evidence library.' },
+      bor: { ref: 'BoR-S4-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Qualitative information from the current approved customer and data policies, each referenced in the evidence library.' },
       dps: [
         { id: 'S4-1_01', q: 'Policies for consumers and end-users: what they cover, including data privacy and fair treatment of clients', kind: 'qual', type: 'textarea', min: 120,
           def: 'Scope, accountable person, how the policy is communicated and reviewed.', example: 'The Customer Data Policy covers how client data is collected, stored and shared across all entities, with the Data Protection Officer accountable and an annual review by the Risk Committee.',
@@ -474,11 +474,8 @@
 
   /* One question card (a datapoint) */
   function card(q, i) {
-    /* Datapoint characteristics (Flavia #73): qualitative or quantitative, and the kind of field */
-    function fieldType(q) {
-      if (q.kind === 'quant') return 'Quantitative · ' + (q.unit === '£' ? 'monetary, £' : q.unit === '%' ? 'percentage' : (q.int ? 'whole number' : 'decimal') + (q.unit ? ', ' + q.unit : ''));
-      return 'Qualitative · ' + ({ select: 'choice', textarea: 'text', date: 'date' }[q.type] || 'text');
-    }
+    /* Show only the data category in the badge. */
+    function fieldType(q) { return q.kind === 'quant' ? 'Quantitative' : 'Qualitative'; }
     var s = qState(q), rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }), id = esc(q.id), cm = (C[q.id] || []).length;
     var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num">' + (i + 1) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
       '<div class="q-meta"><span class="badge plain">' + fieldType(q) + '</span>' + chgTag(q) + (q.level === 'entity' ? '<span>Per entity, consolidated</span>' : '<span>Group</span>') + '<span>' + esc(rs.map(function (r) { return r.who; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ')) + '</span>' +

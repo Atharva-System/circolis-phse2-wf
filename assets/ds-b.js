@@ -75,7 +75,7 @@ window.DSB = (function () {
     });
   }
 
-  /* ---------- Numbers ---------- */
+  /* ---------- Quantitative ---------- */
   function fmt(v, dec) { return Number(v).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
   function tweenEl(el, to, dec) {
     dec = dec || 0;
@@ -444,7 +444,7 @@ window.DSB = (function () {
     var NEW = U.isNew && U.isNew(), Y = NEW ? 1 : 0, FY = NEW ? 'FY2029' : 'FY2028';
     var yr = function (s) { var p = s.split(' '); return p[0] + ' ' + p[1] + ' ' + (+p[2] + Y); };
     var ch = (U.Store.get('calChanges', []) || []).filter(function (c) { return c.fy === FY; });
-    var cur = function (k, d0) { var m = ch.filter(function (c) { return c.ms === k; }); return m.length ? m[m.length - 1].to : yr(d0); };
+    var cur = function (k, d0) { var m = ch.filter(function (c) { return c.ms === k; }); return m.length ? m[m.length - 1].to : U.isBlank() ? '' : yr(d0); };
     var secs = U.sections(), open = openSlots();
     var rep = secs.filter(function (s) { return s.key === 'Report'; })[0] || {};
     var rows = secs.map(function (s) {
@@ -581,7 +581,7 @@ window.DSB = (function () {
         /* Flavia, 4 Dec 2026: show the two entry paths, quantitative and qualitative, one datapoint each (FR-034, FR-030, FR-088) */
         sub: [{ p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Your datapoints', d: 'Everything you were invited to, with its due date.' },
           { p: 'datapoint-b.html?dr=E1-5&dp=E1-5_01', as: 'Marta López', sel: '.dp-entry,.q-card', t: 'A number: quantitative datapoint', d: 'Electricity for Iberia. Enter the value and unit, tag it actual, estimate or proxy (estimates name their method), and attach the bill. Each entity answers its own row; the group total adds up.' },
-          { p: 'datapoint-b.html?dr=S1-1&dp=S1-1_02', as: 'Priya Shah', sel: '.dp-entry,.q-card', t: 'A narrative: qualitative datapoint', d: 'The workforce policy. Write the answer for the group (choice, text or date), attach the policy as evidence, and submit. The guidance tab shows what the ESRS asks for.' },
+          { p: 'datapoint-b.html?dr=S1-1&dp=S1-1_02', as: 'Priya Shah', sel: '.dp-entry,.q-card', t: 'A qualitative datapoint', d: 'The workforce policy. Write the answer for the group (choice, text or date), attach the policy as evidence, and submit. The guidance tab shows what the ESRS asks for.' },
           { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Files stay with the datapoint and the audit trail.' }] },
       { ph: 'Disclosures and data', k: 'dataValidate', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Validate the data: run the checks and fix or explain each issue', href: 'review-b.html',
         done: function () { return !!(S.get('dataValidated', false) || S.get('dataSubmitted', false) || S.get('dataIn', false)); },
@@ -705,6 +705,7 @@ window.DSB = (function () {
   }
   function dock() {
     var old = $('#b-dock'); if (old) old.remove();
+    if (window.UI && UI.isBlank()) return;
     document.body.classList.remove('has-dock');
     if (isLive()) return;
     if (!window.UI || !UI.isBlank || !UI.isBlank() || !$('#side')) return;
@@ -894,7 +895,7 @@ window.DSB = (function () {
       { p: 'dma-b.html', sel: '#stage', t: 'Double materiality', d: 'Upload or assess the topics, score impact and financial materiality, then submit.' },
       { p: 'scope-b.html', sel: '#board', t: 'Disclosures and roles', d: 'Material topics become the disclosures to report. Each has a preparer and an approver.' },
       { p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Collect the data', d: 'Invite contributors to the datapoints and entities they know.' },
-      { p: 'datapoint-b.html', sel: '#ws', t: 'Answer each datapoint', d: 'A value, the narrative and the evidence. Every requirement links to its ESRS source.' },
+      { p: 'datapoint-b.html', sel: '#ws', t: 'Answer each datapoint', d: 'Quantitative data, qualitative information and evidence. Every requirement links to its ESRS source.' },
       { p: 'report-b.html', sel: '#rsteps,#pane', t: 'The report', d: 'Chapters are drafted from approved data, then go to the approvers.' }
     ] },
     Ap: { as: 'daniel', name: 'Approver', steps: [

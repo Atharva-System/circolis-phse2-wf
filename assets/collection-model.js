@@ -107,13 +107,14 @@ window.CM = (function () {
   function preparer(code) {
     var x = dr(code), so = Store.get('stdOwners', {}), dro = Store.get('drOwners', {});
     var s = D.STDS.filter(function (t) { return t.code === x.std; })[0];
-    var p = dro[code] || (UNASSIGNED[code] ? '' : so[x.std] || s.owner);
+    var p = dro[code] || (UNASSIGNED[code] ? '' : so[x.std] || (UI.isBlank() ? '' : s.owner));
     return p === 'To assign' ? '' : p;
   }
   function secApprover(pk) { var s = UI.section && UI.section(pk); return s ? s.approver : (Store.get('secApprovers', {})[pk] || SEC_APPROVER[pk]); }
   function approver(code) { var a = Store.get('drApprovers', {})[code] || secApprover(pillarOf(code)); return a; }
   function contributor(dp, ent) {
     var o = Store.get('dpOwners', {})[dp.id]; if (o) return o;
+    if (UI.isBlank()) return '';
     if (dp.calc) return '';
     if (dp.level === 'entity') { var e = D.ENTITIES.filter(function (x) { return x.id === ent; })[0]; return e ? e.owner : ''; }
     if (dp.who0) return dp.who0;

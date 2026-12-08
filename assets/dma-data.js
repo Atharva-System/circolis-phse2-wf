@@ -537,7 +537,7 @@ window.DMA = (function () {
   }
 
   /* Uploaded IROs replace the built-in example for the year in view (kept in the Store until a new upload) */
-  function useIros(list) { IROS.splice.apply(IROS, [0, IROS.length].concat(list && list.length ? list : BUILTIN)); }
+  function useIros(list) { IROS.splice.apply(IROS, [0, IROS.length].concat(list && list.length ? list : window.UI && UI.isBlank() ? [] : BUILTIN)); }
   function upload() { return get('Upload', null); }
   function applyUpload() { var u = upload(); useIros(u && u.iros); return u; }
 

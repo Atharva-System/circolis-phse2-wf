@@ -471,7 +471,7 @@
   /* ---------- Who can do what (roles × actions, from D.FLOW) ---------- */
   function fa(k) { return D.FLOW.actions.filter(function (a) { return a.k === k; })[0]; }
   var MX = [
-    { t: 'Answer a datapoint', by: { C: 'Invited datapoints', P: 'Own disclosures' }, d: 'Values, narrative and evidence' },
+    { t: 'Answer a datapoint', by: { C: 'Invited datapoints', P: 'Own disclosures' }, d: 'Quantitative data, qualitative information and evidence' },
     { t: fa('send').name, by: { C: '' }, d: fa('send').what },
     { t: 'Withdraw', by: { C: 'Until the preparer acts', P: 'Until the approver acts' }, d: fa('withdrawP').what, prop: true },
     { t: fa('submit').name, by: { P: '' }, d: fa('submit').what },

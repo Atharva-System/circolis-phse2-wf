@@ -459,12 +459,12 @@
   function dueFor() { return NEW ? '28 Feb 2030' : '28 Feb 2029'; }
   function cfg(code) {
     var d = drOf(code), s = stdOf(code), c = drCfg[code] || {};
-    var rel = d[3] ? { taken: true, type: 'Phase-in (ESRS 1, Appendix C)', first: 2028, years: parseInt(d[3], 10), approver: 'Daniel Moore' } : { taken: false, type: 'Phase-in (ESRS 1, Appendix C)', first: 2028, years: 1, approver: 'Daniel Moore' };
+    var rel = !UI.isBlank() && d[3] ? { taken: true, type: 'Phase-in (ESRS 1, Appendix C)', first: 2028, years: parseInt(d[3], 10), approver: 'Daniel Moore' } : { taken: false, type: 'Phase-in (ESRS 1, Appendix C)', first: 2028, years: 1, approver: 'Daniel Moore' };
     return {
       scope: s.always ? true : c.scope !== false,
-      source: c.source !== undefined ? c.source : defSource(code),
-      due: c.due !== undefined ? c.due : dueFor(),
-      freq: c.freq || (/^E1-[56]$/.test(code) ? 'Monthly' : 'Annual'),
+      source: c.source !== undefined ? c.source : UI.isBlank() ? '' : defSource(code),
+      due: c.due !== undefined ? c.due : UI.isBlank() ? '' : dueFor(),
+      freq: c.freq || (UI.isBlank() ? '' : /^E1-[56]$/.test(code) ? 'Monthly' : 'Annual'),
       relief: Object.assign(rel, c.relief || {})
     };
   }
@@ -482,7 +482,7 @@
      The approver defaults to the section approver set in Step 1. A DR override is an exception. */
   function clean(n) { return n && n !== 'To assign' ? n : ''; }
   function secAppr(code) { var s = UI.section(secKey(code)); return s ? s.approver : ''; }
-  function topicPrep(s) { return clean(owners[s.code] || s.owner); }
+  function topicPrep(s) { return clean(owners[s.code] || (UI.isBlank() ? '' : s.owner)); }
   function topicAppr(s) { return clean(stdAppr[s.code]) || secAppr(s.code); }
   function apprInherited(s) { return !clean(stdAppr[s.code]); }
   var apprEx = (function () {   // DR approver exceptions, read back from the materialised drApprovers
@@ -565,6 +565,7 @@
   function thrStr(t) { return 'positive impact ' + t[0] + ', negative impact ' + t[1] + ', risk or opportunity ' + t[2]; }
   function topicResults(thr) {
     var res = {};
+    if (UI.isBlank() && !isApproved()) { D.TOPICS.forEach(function (topic) { res[topic.code] = { imp: 0, fin: 0, mat: false, subs: [] }; }); return res; }
     if (window.DMA && window.DMA.topics) {
       var o = Object.assign({}, window.DMA.current ? window.DMA.current() : {}, thr && thr.length === 3 ? { thr: thr } : {});
       window.DMA.topics(o).forEach(function (t) {
@@ -611,9 +612,9 @@
     var c = compute(), approved = isApproved(), sent = isSent(), rd = readiness(c);
     var st = document.getElementById('sc-status');
     st.className = 'badge ' + (sent ? 'ok' : approved ? 'info' : '');
-    st.textContent = sent ? 'Requests sent' : approved ? (rd.bad.length ? 'Assigning' : 'Ready to send') : NEW ? 'Not started' : 'Waiting for DMA approval';
-    document.getElementById('sc-main').hidden = NEW && !approved;
-    document.getElementById('dma-note').innerHTML = NEW && !approved ?
+    st.textContent = sent ? 'Requests sent' : approved ? (rd.bad.length ? 'Assigning' : 'Ready to send') : NEW ? 'Not started' : UI.isBlank() ? 'Not started' : 'Waiting for DMA approval';
+    document.getElementById('sc-main').hidden = NEW && !approved && !UI.isBlank();
+    document.getElementById('dma-note').innerHTML = NEW && !approved && !UI.isBlank() ?
       '<section class="card empty-state"><span class="ic-box">' + icon('target') + '</span><h2>Waiting for the 2029 DMA</h2><p>The disclosures for reporting year 2029 appear here once its double materiality assessment is approved. Preparers, approvers and catalogue settings carry over from 2028.</p><div class="row"><a class="btn primary" href="dma.html">Open the 2029 DMA' + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">2029 checklist</a></div></section>' : '';
     var o = thrOverride(); if (o && o.pos == null) o = null;
     document.getElementById('thr-note').innerHTML = o ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Thresholds changed to ' + thrStr([o.pos, o.neg, o.ro]) + '</strong><p>Applied ' + o.at + ' by ' + o.by + '. Locked: ' + (o.locked.length ? o.locked.join(', ') : 'none') + '. Logged in the audit trail.</p></div>' + (EDIT ? '<button class="btn sm" type="button" id="thr-restore">Restore the DMA thresholds</button>' : '') + '</div>' : '';
@@ -638,7 +639,7 @@
     var assigner = (UI.section('DMA') || {}).preparer || 'Sarah Collins';
     var byP = group(c, drPrep).filter(function (g) { return g.who !== 'To assign'; });
     var line = sent ? 'Requests went to ' + plural(byP.length, 'preparer') + '. Due ' + dueFor() + '.' :
-      !approved ? 'Opens once the DMA is approved.' :
+      !approved ? (UI.isBlank() ? 'Choose the people and settings below. Send requests after the DMA is approved.' : 'Opens once the DMA is approved.') :
       rd.bad.length ? '<span class="warn-t">' + gapTxt + '</span>' + (EDIT ? ' · <button class="lnk" type="button" data-fix="' + rd.bad[0].std + '">Fix</button>' : '') :
       'Every requirement has a preparer and an approver. ' + plural(c.relief, 'requirement') + ' wait under relief.';
     var actions = sent ? '<span class="stamp">' + icon('send') + 'Requests sent</span><a class="btn primary" href="collect.html">Data collection' + icon('arrow', 'sm') + '</a>' :
@@ -698,7 +699,7 @@
     document.getElementById('board').innerHTML = '<section class="card pad-0" id="dr-card"><div class="card-h"><div class="t"><h2>Material disclosure requirements</h2><p>' + plural(total, 'requirement') + ' · a preparer and a final approver for each' + (!EDIT && mineN ? ' · ' + mineN + ' with you' : '') + '</p></div></div>' +
       '<div class="tbl-wrap"><table class="tbl dr-tbl"><thead><tr><th>Disclosure requirement</th><th>Preparer</th><th>Final approver</th><th>Status</th><th></th></tr></thead><tbody>' +
       (rows || '<tr><td colspan="5" class="muted">No material disclosure requirements yet.</td></tr>') + '</tbody></table></div>' +
-      (c.off.length ? '<div class="dr-foot">Not material, so not reported: ' + c.off.map(function (x) { return x.s.code; }).join(', ') + ' · <a class="lnk" href="dma.html#approval">How disclosures unlock</a></div>' : '') + '</section>';
+      (c.off.length && !(UI.isBlank() && !isApproved()) ? '<div class="dr-foot">Not material, so not reported: ' + c.off.map(function (x) { return x.s.code; }).join(', ') + ' · <a class="lnk" href="dma.html#approval">How disclosures unlock</a></div>' : '') + '</section>';
     flashStd = {};
   }
 

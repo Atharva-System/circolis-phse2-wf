@@ -358,10 +358,10 @@
   seed('S1-1_02', 'grp', [
     ['9 Jan 2029 10:00', 'Priya Shah', 'P', 'invite', 'Invited Grace Lee to draft the answer'],
     ['20 Jan 2029 16:40', 'Grace Lee', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
-    ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the narrative (412 words)', { val: 'Narrative, 412 words' }],
+    ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the qualitative response (412 words)', { val: 'Qualitative, 412 words' }],
     ['21 Jan 2029 09:10', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
     ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Returned to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
-    ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the narrative (468 words)', { val: 'Narrative, 468 words' }],
+    ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the qualitative response (468 words)', { val: 'Qualitative, 468 words' }],
     ['27 Jan 2029 14:06', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
     ['28 Jan 2029 09:20', 'Priya Shah', 'P', 'submit', 'Submitted for approval to Hannah Price'],
     ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Returned to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
@@ -568,7 +568,7 @@
     if (!ent || dp.ents.indexOf(ent) < 0) ent = firstEnt(id);
     TLC = { dp: id, ent: ent };
     var std = CM.stdOf(dp.dr);
-    UI.openDrawer({ eyebrow: esc(std + ' ' + (TOPIC[std] || '') + ' · ' + subOf(dp.dr) + ' · ' + dp.dr), title: '<span class="code" style="font-size:13px;vertical-align:3px">' + id + '</span> ' + esc(dp.label), sub: (dp.num ? 'Quantitative' : 'Narrative') + (dp.unit ? ' · ' + esc(dp.unit) : '') + ' · ' + (dp.level === 'entity' ? 'one value per entity' : 'group'), wide: true,
+    UI.openDrawer({ eyebrow: esc(std + ' ' + (TOPIC[std] || '') + ' · ' + subOf(dp.dr) + ' · ' + dp.dr), title: '<span class="code" style="font-size:13px;vertical-align:3px">' + id + '</span> ' + esc(dp.label), sub: (dp.num ? 'Quantitative' : 'Qualitative') + (dp.unit ? ' · ' + esc(dp.unit) : '') + ' · ' + (dp.level === 'entity' ? 'one value per entity' : 'group'), wide: true,
       body: '<div class="stack" id="tl-body">' + tlBody(id, ent) + '</div>',
       foot: '<a class="btn" href="' + roLink(id) + '">' + icon('eye', 'sm') + 'Open datapoint (read-only)</a><button class="btn" type="button" data-raise data-can="query">' + icon('chat', 'sm') + 'Raise query</button><button class="btn primary" type="button" data-close>Close</button>' });
   }
@@ -673,7 +673,7 @@
       src: [['Gas meter reads, 18 sites', 'Meter-read file'], ['Fleet fuel cards', 'Statements; Iberia Q4 by proxy M-07'], ['Refrigerant service logs', 'Entered by Facilities']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Fuel_cards_Q3_2028_Iberia.pdf'], full: 's1' },
     'E1-6_04': { val: '418 tCO2e', calc: ['Market-based, method M-02 v3', '(1,284,000 − 940,000 kWh) × 0.41280 = 142.0 t London HQ|+ 4 other entities = 418 t'],
       src: [['London HQ electricity · 1,284,000 kWh', 'Three quarters from the meter-read file, Q3 from the invoice'], ['Renewable certificates · 940,000 kWh', 'REGO, London HQ'], ['UK residual mix factor', 'EF-SUP-RM-UK-28']], docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'REGO_Certificate_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx'], full: 's2m' },
-    'S1-1_02': { val: 'Narrative, 468 words', calc: null, src: [['Draft by Grace Lee', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
+    'S1-1_02': { val: 'Qualitative, 468 words', calc: null, src: [['Draft by Grace Lee', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
     'G1-4_01': { val: '0 incidents', calc: ['Count of confirmed cases', 'Cases marked “Confirmed corruption = Yes” in the 2028 register = 0'], src: [['Whistleblowing register', 'Compliance · 6 cases, 1 under legal review']], docs: ['Whistleblowing_register_2028.xlsx'] }
   };
   var REPORT = { 'E1-5': 'E1 › Energy consumption and mix table', 'E1-6': 'E1 › GHG emissions table', 'S1-1': 'S1 › Policies', 'S1-6': 'S1 › Employee table', 'G1-4': 'G1 › Corruption and bribery', 'GOV-1': 'ESRS 2 › Governance' };
@@ -708,7 +708,7 @@
       var val = L ? L.val : (evs.filter(function (e) { return e.val; }).pop() || {}).val;
       flow.innerHTML =
         fcol(1, 'Datapoint', fnode('<span class="code">' + p.id + '</span>' + esc(p.dr), esc(p.label), esc(val || (p.num ? 'No value yet' : 'No answer yet')), 'data-tl="' + p.id + '" data-ent="' + ent + '"', '<div class="row">' + stPill(stateOf(p.id, ent, tlEvents(p.id, ent))) + '<span class="s" style="color:var(--brand)">' + icon('history', 'sm') + ' Timeline</span></div>', true)) +
-        fcol(2, 'Calculation', L && L.calc ? fnode('Method', esc(L.calc[0]), '', '', L.calc[1].split('|').map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('')) : fnode(p.calc ? 'Calculated' : 'Entered', p.calc ? 'From the other datapoints of ' + p.dr : p.num ? 'Entered value, no calculation' : 'Narrative, no calculation', '')) +
+        fcol(2, 'Calculation', L && L.calc ? fnode('Method', esc(L.calc[0]), '', '', L.calc[1].split('|').map(function (f) { return '<div class="formula">' + esc(f) + '</div>'; }).join('')) : fnode(p.calc ? 'Calculated' : 'Entered', p.calc ? 'From the other datapoints of ' + p.dr : p.num ? 'Entered value, no calculation' : 'Qualitative, no calculation', '')) +
         fcol(3, 'Sources', src.length ? src.map(function (s) { return fnode('Source', s[0], s[1]); }).join('') : fnode('Source', 'Nothing recorded yet', 'Lineage builds as values arrive')) +
         fcol(4, 'Documents', docs.length ? docs.map(function (f) { var m2 = DV.meta(f); return fnode(DV.chip(f) + esc(m2.type || ''), esc(f), esc((m2.by ? m2.by + ', ' : '') + (m2.on || '')), 'data-view="' + esc(f) + '" data-dp="' + p.id + '" data-ent="' + ent + '"', '<span class="s" style="color:var(--brand)">' + icon('eye', 'sm') + ' View</span>'); }).join('') : fnode('Evidence', 'No document attached', ''));
       foot.innerHTML = icon('branch', 'sm') + '<span>Built from <strong>' + src.length + ' source' + (src.length === 1 ? '' : 's') + '</strong> and <strong>' + docs.length + ' document' + (docs.length === 1 ? '' : 's') + '</strong>.</span>' +

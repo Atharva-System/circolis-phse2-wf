@@ -392,7 +392,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
-  if (UI.isNew()) return; // app.js shows the FY2029 empty state
+  if (UI.isNew() && !UI.isBlank()) return; // app.js shows the FY2029 empty state
 
   var ENT = {}; D.ENTITIES.forEach(function (e) { ENT[e.id] = e; });
   var STD = {}; D.STDS.forEach(function (s) { STD[s.code] = s; });
@@ -460,7 +460,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     },
     'S1-1': {
       backup: 'Aisha Khan', approver: 'Daniel Moore', ai: 'Kestrel_People_Policy_2028.pdf',
-      bor: { ref: 'BoR-S1-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Narrative from the current Board-approved policy documents. Each statement is supported by a policy document in the evidence library.' },
+      bor: { ref: 'BoR-S1-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Qualitative information from the current Board-approved policy documents. Each statement is supported by a policy document in the evidence library.' },
       dps: [
         { id: 'S1-1_01', q: 'Does Kestrel have policies that manage its material impacts, risks and opportunities related to its own workforce?', kind: 'qual', type: 'select', opts: ['Yes', 'No', 'In development'],
           def: 'Answer for the group as a whole.', example: 'Yes, with the policy document attached.',
@@ -482,7 +482,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     },
     'S4-1': {
       backup: 'Aisha Khan', approver: 'Daniel Moore', ai: 'Customer_Data_Policy_2028.pdf',
-      bor: { ref: 'BoR-S4-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Narrative from the current approved customer and data policies, each referenced in the evidence library.' },
+      bor: { ref: 'BoR-S4-1.1', ver: 'v1', eff: '1 Jan 2028', by: 'Daniel Moore', text: 'Qualitative information from the current approved customer and data policies, each referenced in the evidence library.' },
       dps: [
         { id: 'S4-1_01', q: 'Policies for consumers and end-users: what they cover, including data privacy and fair treatment of clients', kind: 'qual', type: 'textarea', min: 120,
           def: 'Scope, accountable person, how the policy is communicated and reviewed.', example: 'The Customer Data Policy covers how client data is collected, stored and shared across all entities, with the Data Protection Officer accountable and an annual review by the Risk Committee.',
@@ -552,7 +552,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         def: c.calc ? 'Calculated from the other datapoints of ' + drId + '.' : c.level === 'entity' ? 'One value per entity for the reporting year.' : 'One answer for the group.',
         example: qual ? 'A short answer, with the supporting document attached.' : 'One value for the reporting year, with the document it comes from attached.',
         rows: c.ents.map(function (e) {
-          var s = CM.status(c, e), who = CM.contributor(c, e) || CM.preparer(drId) || 'Aisha Khan', a = ans(s);
+          var s = CM.status(c, e), who = CM.contributor(c, e) || CM.preparer(drId) || (UI.isBlank() ? '' : 'Aisha Khan'), a = ans(s);
           return { k: e, ent: e, who: who, st: a || s === 'returned' ? s : 'draft', v: a && !qual ? (c.unit === '%' ? CM.hash(c.id + e) % 100 : (CM.hash(c.id + e) % 900) + 100) : null, a: a && qual ? c.label + ': see the attached document.' : undefined,
             by: a ? who : undefined, at: a ? '10 Feb 2029 10:00' : undefined, app: s === 'approved' ? CM.approver(drId) : undefined, m: a && !qual ? 'actual' : undefined, ev: [] };
         }), hist: [] });
@@ -563,7 +563,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   DR.dps.forEach(function (q) { var o = dpOwners[q.id]; if (o) q.rows.forEach(function (r) { if (r.st === 'draft' || r.st === 'none' || r.st === 'returned') r.who = o; }); });
   DR.code = drId;
   var info = drInfo(drId), STDX = STD[stdOf(drId)] || {}, CFG = drCfg[drId] || {};
-  DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || STDX.owner || '');
+  DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || (UI.isBlank() ? '' : STDX.owner) || '');
   if (DR.owner === 'To assign') DR.owner = '';
   DR.inScope = STDX.always ? true : CFG.scope !== false;
   DR.due = CFG.due || '28 Feb 2029';
@@ -576,9 +576,10 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   /* Blank start (default demo): the requests have just gone out, so nothing is answered yet, unless the demo control on
      Data collection has simulated this owner's contributors. Blank mode keeps its own Store keys (dpwB:, dpcB:). */
   var BLANK = !!(UI.isBlank && UI.isBlank());
+  if (BLANK) DR.backup = '';
   var SIM = Store.get('collectSim', { all: false, owners: {} });
   if (BLANK && !(SIM.all || (SIM.owners || {})[DR.owner || 'Unassigned'])) {
-    DR.dps.forEach(function (q) { q.hist = []; q.rows = q.rows.map(function (r) { return { k: r.k, ent: r.ent, who: r.who, prior: r.prior, v: null, st: 'draft', ev: [] }; }); });
+    DR.dps.forEach(function (q) { q.hist = []; q.rows = q.rows.map(function (r) { return { k: r.k, ent: r.ent, who: r.who, prior: null, v: null, st: 'draft', ev: [] }; }); });
   }
   var NS = BLANK ? 'B:' : ':';
   var SK = 'dpw' + NS + drId;
@@ -618,7 +619,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   var FROZEN = window.CM && CM.lock(CM.pillarOf(drId));
   var ASSURER = UI.can('read.all') && !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C');
   var view = RO_LINK || FROZEN || ASSURER ? 'assurer' : UI.me().name;
-  var CONLY = view !== 'assurer' && view !== DR.owner && view !== DR.approver;
+  var YEAR_CONTRIBUTOR = UI.yearRole(UI.me()) === 'C' || UI.isBlank() && UI.hasRole('Ad');
+  var CONLY = !YEAR_CONTRIBUTOR && view !== 'assurer' && view !== DR.owner && view !== DR.approver;
   var drill = {}, errors = {}, ptab = 'overview', flt = Store.get('dpFlt', { st: '', mine: false });
 
   /* ---------- Status ---------- */
@@ -679,7 +681,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   }
   function err(id, f) { var e = (errors[id] || []).filter(function (x) { return x[0] === f; })[0]; return e ? '<span class="err" role="alert">' + esc(e[1]) + '</span>' : ''; }
   function bad(id, f) { return (errors[id] || []).some(function (x) { return x[0] === f; }) ? ' bad' : ''; }
-  function editable(r) { return DR.inScope !== false && view === r.who && (r.st === 'draft' || r.st === 'returned'); }
+  function editable(r) { return DR.inScope !== false && view !== 'assurer' && (view === r.who || YEAR_CONTRIBUTOR) && (r.st === 'draft' || r.st === 'returned'); }
 
   /* ---------- Pieces ---------- */
   function evBlock(q, r, edit) {
@@ -725,7 +727,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var d = draftOf(q, r.k), id = rk(q, r.k), e = esc(id);
     var units = q.units ? Object.keys(q.units) : null;
     var tolNote = q.tol && r.prior != null ? 'FY2027: ' + fmtV(q, r.prior) + '. A change of more than ' + Math.round(q.tol * 100) + '% needs an explanation.' : '';
-    return '<div class="dp-entry" data-kind="Your answer · a number (quantitative)" id="entry-' + e + '">' + retBanner(r) + dummyBtn(e) +
+    return '<div class="dp-entry" data-kind="Your answer · Quantitative" id="entry-' + e + '">' + retBanner(r) + dummyBtn(e) +
       '<div class="form-grid">' +
         '<div class="field"><label for="v-' + e + '">Value' + (r.ent !== 'grp' ? ' · ' + esc(ENT[r.ent].short) : '') + ' <span class="req">Required</span></label><div class="val-unit"><input class="input' + bad(id, 'v') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="v-' + e + '" data-d="' + e + '|v" inputmode="decimal" value="' + esc(d.v) + '" placeholder="' + (q.int ? '0' : '0.0') + '">' +
           (units ? '<select class="select" id="u-' + e + '" data-d="' + e + '|u" aria-label="Unit">' + units.map(function (u) { return '<option' + (u === d.u ? ' selected' : '') + '>' + u + '</option>'; }).join('') + '</select>' : '<span class="muted" style="align-self:center;font-size:12.5px">' + q.unit + '</span>') + '</div>' +
@@ -747,7 +749,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var ctl = q.type === 'select' ? '<select class="select' + bad(id, 'a') + '" id="a-' + e + '" data-a="' + e + '"><option value="">Choose…</option>' + q.opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' :
       q.type === 'date' ? '<input class="input' + bad(id, 'a') + '" type="date" id="a-' + e + '" data-a="' + e + '" value="' + esc(v) + '">' :
       '<textarea class="input' + bad(id, 'a') + (r.ai === 'draft' ? ' ai-draft' : '') + '" id="a-' + e + '" data-a="' + e + '" rows="5">' + esc(v) + '</textarea>';
-    return '<div class="dp-entry" data-kind="Your answer · ' + (q.type === 'select' ? 'a choice' : q.type === 'date' ? 'a date' : 'a narrative') + ' (qualitative)" id="entry-' + e + '">' + retBanner(r) + dummyBtn(e) +
+    return '<div class="dp-entry" data-kind="Your answer · ' + (q.type === 'select' ? 'a choice' : q.type === 'date' ? 'a date' : 'a qualitative response') + ' (qualitative)" id="entry-' + e + '">' + retBanner(r) + dummyBtn(e) +
       '<div class="field"><label for="a-' + e + '">Answer <span class="req">Required</span></label>' + ctl + (q.min ? '<span class="why">' + icon('info', 'sm') + 'At least ' + q.min + ' characters. See Guidance for what good looks like.</span>' : '') + aiNote(q, r) + err(id, 'a') + '</div>' +
       evBlock(q, r, true) + submitRow(q, r) + '</div>';
   }
@@ -783,11 +785,8 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
 
   /* One question card (a datapoint) */
   function card(q, i) {
-    /* Datapoint characteristics (Flavia #73): qualitative or quantitative, and the kind of field */
-    function fieldType(q) {
-      if (q.kind === 'quant') return 'Quantitative · ' + (q.unit === '£' ? 'monetary, £' : q.unit === '%' ? 'percentage' : (q.int ? 'whole number' : 'decimal') + (q.unit ? ', ' + q.unit : ''));
-      return 'Qualitative · ' + ({ select: 'choice', textarea: 'text', date: 'date' }[q.type] || 'text');
-    }
+    /* Show only the data category in the badge. */
+    function fieldType(q) { return q.kind === 'quant' ? 'Quantitative' : 'Qualitative'; }
     var s = qState(q), rs = rows(q).filter(function (r) { return !CONLY || r.who === view; }), id = esc(q.id), cm = (C[q.id] || []).length;
     var h = '<section class="card q-card" data-q="' + id + '" aria-current="' + (q.id === selId) + '"><div class="q-h"><span class="num dpx-code">' + esc(q.code || q.id.replace(/^gap:/, '')) + '</span><div class="grow"><button class="qt" type="button" data-sel="' + id + '" style="all:unset;cursor:pointer;font-weight:600;color:var(--ink-strong);font-size:13.5px">' + esc(q.q) + '</button>' +
       '<div class="q-meta"><span class="badge plain">' + fieldType(q) + '</span>' + chgTag(q) + (q.level === 'entity' ? '<span>Per entity, consolidated</span>' : '<span>Group</span>') + '<span>' + esc(rs.map(function (r) { return r.who; }).filter(function (x, j, a) { return a.indexOf(x) === j; }).join(', ')) + '</span>' +
@@ -907,7 +906,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   }
   /* Who I am here: my role on this disclosure, and the chain preparer → approver (no separate reviewer). */
   function roleBar() {
-    var me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me; }); });
+    var me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me || YEAR_CONTRIBUTOR; }); });
     var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
     var can = { As: 'Read-only: values, evidence, basis of reporting and history. Raise a query from the audit trail.', link: 'Read-only, opened from the audit trail.', frozen: 'The section is frozen: nothing here can change.',
       Ap: 'You approve submitted values or send them back to the preparer. Never your own.', P: 'You prepare ' + drId + ': accept or send back what contributors send, answer the rest, and submit to ' + (DR.approver || 'the approver') + '.',
@@ -974,7 +973,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   }
   function ctxBar(p) {
     var drs = ['E1-5', 'S1-1', 'S4-1', 'G1-4']; if (drs.indexOf(drId) < 0) drs.unshift(drId);
-    var pct = p.n ? Math.round(p.ans / p.n * 100) : 100, me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me; }); });
+    var pct = p.n ? Math.round(p.ans / p.n * 100) : 100, me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me || YEAR_CONTRIBUTOR; }); });
     var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
     var chip = role === 'As' || role === 'R' || role === 'Ap' || role === 'P' || role === 'C' ? UI.roleChip(role, null) : '<span class="state k-' + (role === 'frozen' ? 'frozen">Frozen' : 'none">Read-only') + '</span>';
     return '<div class="dpx-ctx">' +
@@ -993,11 +992,11 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       if (!visible(q)) return '';
       var s = qState(q), me = needsMe(q);
       return '<button type="button" class="dpx-row" data-sel="' + esc(q.id) + '" aria-current="' + (q.id === selId) + '">' +
-        '<span class="dpx-n dpx-code">' + esc(q.code || q.id.replace(/^gap:/, '')) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small><em class="dpx-ty">' + (q.kind === 'quant' ? 'Quantitative' : 'Narrative') + '</em> · ' + esc(preview(q)) + '</small></span>' +
+        '<span class="dpx-n dpx-code">' + esc(q.code || q.id.replace(/^gap:/, '')) + '</span><span class="dpx-t"><b>' + esc(q.q) + '</b><small><em class="dpx-ty">' + (q.kind === 'quant' ? 'Quantitative' : 'Qualitative') + '</em> · ' + esc(preview(q)) + '</small></span>' +
         '<span class="dpx-st k-' + s.key + (s.od ? ' k-overdue' : '') + '" title="' + s.b[1] + '"><i></i>' + s.b[1] + (me ? '<span class="dpx-me-tag">Your turn</span>' : '') + '</span></button>';
     }).join('');
     return '<nav class="dpx-list" aria-label="Datapoints in ' + drId + '"><div class="dpx-lh"><strong>' + (CONLY ? 'Assigned to me · ' + DR.dps.filter(function (q) { return rows(q).some(function (r) { return r.who === view; }); }).length : p.n + ' datapoints') + '</strong><span>↑ ↓ to move</span></div>' +
-      '<div class="dpx-tf" role="group" aria-label="Type">' + [['', 'All'], ['narr', 'Narrative'], ['num', 'Quantitative']].map(function (x) { return '<button type="button" class="chip" data-dtype="' + x[0] + '" aria-pressed="' + ((flt.ty || '') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
+      '<div class="dpx-tf" role="group" aria-label="Type">' + [['', 'All'], ['narr', 'Qualitative'], ['num', 'Quantitative']].map(function (x) { return '<button type="button" class="chip" data-dtype="' + x[0] + '" aria-pressed="' + ((flt.ty || '') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' + '<div class="dpx-rows" id="dpx-rows">' + (h || '<p class="muted dpx-none">No datapoints match the filter.</p>') + '</div></nav>';
   }
   /* Where this datapoint is now: Contributor > Preparer > Approver > Approved or frozen */
   function dpFlow(q) {

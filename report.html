@@ -299,7 +299,7 @@
     var ds = UI.dataState(), stds = RF.inScope(), off = D.STDS.length - stds.length;
     var steps = [
       ['Building tables from ' + ds.ready + ' checked datapoints', stds.join(', ')],
-      ['Pulling in contributor narrative and methodology', 'Left out until you include it'],
+      ['Pulling in contributor qualitative information and methodology', 'Left out until you include it'],
       ['Adding reasons for the ' + off + ' topics not material', 'One line each, from the DMA'],
       ['Tagging datapoints for the digital format', 'XBRL tag-ready, ESRS taxonomy'],
       ['Checking consistency', 'Figures in the text match the data']
@@ -464,7 +464,7 @@
     { id: 't3', dp: 'E1-6', label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', el: 'esrs:TotalGHGEmissionsMarketBased', alt: ['esrs:TotalGHGEmissionsMarketBased', 'esrs:TotalGHGEmissionsLocationBased'], why: 'Total reported on the market-based method' },
     { id: 't4', dp: 'S1-6', label: 'Employees at year end (head count)', v: '4,812', el: 'esrs:NumberOfEmployeesHeadCount', alt: ['esrs:NumberOfEmployeesHeadCount', 'esrs:AverageNumberOfEmployeesHeadCount'], why: 'Year-end head count, as reported' },
     { id: 't5', dp: 'G1-6', label: 'Average time to pay invoices', v: '31 days', el: 'esrs:AverageNumberOfDaysToPayInvoice', alt: ['esrs:AverageNumberOfDaysToPayInvoice'], why: 'Direct match to the datapoint definition' },
-    { id: 't6', dp: 'GOV-1', label: 'Role of the board (narrative block)', v: 'Text block', el: 'esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory', alt: ['esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory'], why: 'Narrative text block for GOV-1' }
+    { id: 't6', dp: 'GOV-1', label: 'Role of the board (qualitative block)', v: 'Text block', el: 'esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory', alt: ['esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory'], why: 'Qualitative text block for GOV-1' }
   ];
   function tagState() { return Store.get('tagState', {}); }
   function tagHist() { return Store.get('tagHist', TAGS.map(function (t) { return { dp: t.dp + ' ' + t.label, to: t.el, why: t.why, by: RF.preparer(), appr: RF.finalApprover(), at: '12 Feb 2029' }; })); }

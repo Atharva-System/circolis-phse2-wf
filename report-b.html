@@ -334,7 +334,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
       Array.prototype.forEach.call(document.querySelectorAll('main.page > .ny-hide'), function (c) { c.classList.remove('ny-hide'); });
     }
   })();
-  if (document.body.classList.contains('gated') || (UI.isNew && UI.isNew())) return;
+  if (document.body.classList.contains('gated') || (UI.isNew && UI.isNew() && !UI.isBlank())) return;
 
   var paneEl = document.getElementById('pane');
   var STEPS = [
@@ -406,12 +406,13 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
       '<table class="rp-tbl"><thead><tr><th>tCO₂e</th><th>2028</th><th>2027</th></tr></thead><tbody><tr><td>Scope 1</td><td>412</td><td>455</td></tr><tr><td>Scope 2, market</td><td>418</td><td>602</td></tr><tr class="tot"><td>Total</td><td>170,682</td><td>181,057</td></tr></tbody></table></div>';
   }
   function acmeCover(s) { return RF.coverHtml(s, { co: 'ACME Group', letter: 'A', title: 'ACME Group plc', sub: 'Group sustainability statement for the year ended 31 December 2028', foot: 'Prepared under ESRS · Draft' }); }
+  document.addEventListener('input', function (e) { if (e.target.id === 'empty-report-title') RF.setStyle({ title: e.target.value }); if (e.target.id === 'empty-report-description') RF.setStyle({ description: e.target.value }); });
   function renderTpl() {
     var s = RF.style(), lk = tplLocked(), dis = lk ? ' disabled' : '';
     var seg = function (list, cur, attr, extra) { return '<div class="seg-t" role="group">' + list.map(function (x) { return '<button type="button" ' + attr + '="' + x.k + '" aria-pressed="' + (x.k === cur) + '"' + dis + (extra ? extra(x) : '') + '>' + (attr === 'data-font' ? '<span class="aa" style="font-family:' + x.css.replace(/"/g, '&quot;') + '">Aa</span>' : '') + x.name + '</button>'; }).join('') + '</div>'; };
     paneEl.innerHTML = '<section class="tp">' +
       '<div class="card tp-ctl">' +
-        '<div class="tp-g"><div class="label">Template</div><div class="tp-deck">' + RF.TPLS.map(function (t) { return '<button type="button" class="tp-card" data-tpl="' + t.k + '" aria-pressed="' + (t.k === s.tpl) + '"' + dis + '>' + thumb(t.k) + '<strong>' + t.name + '</strong><small>' + t.d + '</small></button>'; }).join('') + '</div></div>' +
+        (UI.isBlank() ? '<div class="tp-g"><label for="empty-report-title" class="label">Report title</label><input class="input" id="empty-report-title" placeholder="Enter your report title" value="' + esc(s.title || '') + '"><label for="empty-report-description" class="label" style="margin-top:12px">Description</label><textarea class="input" id="empty-report-description" rows="3" placeholder="Describe your report">' + esc(s.description || '') + '</textarea></div>' : '') + '<div class="tp-g"><div class="label">Template</div><div class="tp-deck">' + RF.TPLS.map(function (t) { return '<button type="button" class="tp-card" data-tpl="' + t.k + '" aria-pressed="' + (t.k === s.tpl) + '"' + dis + '>' + thumb(t.k) + '<strong>' + t.name + '</strong><small>' + t.d + '</small></button>'; }).join('') + '</div></div>' +
         '<div class="tp-g"><div class="label">Cover</div>' + seg(RF.COVERS, s.cover, 'data-cover') + '</div>' +
         fontsGroup(s, dis) +
         '<div class="tp-g"><div class="label">Colours</div><div class="sw-row">' + RF.PALS.map(function (p) { return '<button type="button" class="sw" data-pal="' + p.k + '" aria-pressed="' + (p.k === s.pal) + '" title="' + p.name + '" aria-label="' + p.name + '"' + dis + '><span style="background:' + p.a + '"></span><span style="background:' + p.b + '"></span></button>'; }).join('') + '</div></div>' +
@@ -420,8 +421,8 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
         (lk ? '<p class="lock-note">' + icon('lock', 'sm') + (RF.frozen() ? 'Locked: the report is frozen.' : 'Set by the report preparer, ' + esc(RF.preparer()) + '.') + '</p>'
           : '<div class="row"><button class="btn primary" type="button" id="tp-ok">' + icon('check', 'sm') + (s.ok ? 'Style saved · next' : 'Use this style') + '</button><span class="muted" style="font-size:12px" id="tp-saved">' + (s.at ? 'Saved ' + esc(s.at.split(' ').pop()) : '') + '</span></div>') +
       '</div>' +
-      '<div class="tp-prev"><div class="row between"><span class="label">Preview · example company</span><span class="muted" style="font-size:12px">Your statement uses the same style</span></div>' +
-        '<div class="tp-pages"><div class="tp-pg" id="pv-cover">' + acmeCover(s) + '</div><div class="tp-pg" id="pv-page">' + samplePage(s) + '</div></div></div>' +
+      '<div class="tp-prev"><div class="row between"><span class="label">Report preview</span><span class="muted" style="font-size:12px">Your statement uses the same style</span></div>' +
+        '<div class="tp-pages">' + (UI.isBlank() ? '<div class="tp-pg" id="pv-cover"><h2>Your report</h2><p>Add your data to build the report preview.</p></div><div class="tp-pg" id="pv-page"></div>' : '<div class="tp-pg" id="pv-cover">' + acmeCover(s) + '</div><div class="tp-pg" id="pv-page">' + samplePage(s) + '</div>') + '</div></div>' +
     '</section>';
   }
   /* Design B: fonts for headings and body text, with suggested pairs; every option is shown in its own typeface */
@@ -501,7 +502,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
     var ds = UI.dataState(), stds = RF.inScope(), off = D.STDS.length - stds.length;
     var steps = [
       ['Building tables from ' + ds.ready + ' checked datapoints', stds.join(', ')],
-      ['Pulling in contributor narrative and methodology', 'Left out until you include it'],
+      ['Pulling in contributor qualitative information and methodology', 'Left out until you include it'],
       ['Adding reasons for the ' + off + ' topics not material', 'One line each, from the DMA'],
       ['Tagging datapoints for the digital format', 'XBRL tag-ready, ESRS taxonomy'],
       ['Checking consistency', 'Figures in the text match the data']
@@ -674,7 +675,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
     { id: 't3', dp: 'E1-6', label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', el: 'esrs:TotalGHGEmissionsMarketBased', alt: ['esrs:TotalGHGEmissionsMarketBased', 'esrs:TotalGHGEmissionsLocationBased'], why: 'Total reported on the market-based method' },
     { id: 't4', dp: 'S1-6', label: 'Employees at year end (head count)', v: '4,812', el: 'esrs:NumberOfEmployeesHeadCount', alt: ['esrs:NumberOfEmployeesHeadCount', 'esrs:AverageNumberOfEmployeesHeadCount'], why: 'Year-end head count, as reported' },
     { id: 't5', dp: 'G1-6', label: 'Average time to pay invoices', v: '31 days', el: 'esrs:AverageNumberOfDaysToPayInvoice', alt: ['esrs:AverageNumberOfDaysToPayInvoice'], why: 'Direct match to the datapoint definition' },
-    { id: 't6', dp: 'GOV-1', label: 'Role of the board (narrative block)', v: 'Text block', el: 'esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory', alt: ['esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory'], why: 'Narrative text block for GOV-1' }
+    { id: 't6', dp: 'GOV-1', label: 'Role of the board (qualitative block)', v: 'Text block', el: 'esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory', alt: ['esrs:DescriptionOfRoleOfAdministrativeManagementAndSupervisoryBodiesExplanatory'], why: 'Qualitative text block for GOV-1' }
   ];
   function tagState() { return Store.get('tagState', {}); }
   function tagHist() { return Store.get('tagHist', TAGS.map(function (t) { return { dp: t.dp + ' ' + t.label, to: t.el, why: t.why, by: RF.preparer(), appr: RF.finalApprover(), at: '12 Feb 2029' }; })); }

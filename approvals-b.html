@@ -153,7 +153,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
             <select class="select" id="q-st" aria-label="Filter by status"><option value="">All statuses</option><option value="wait">Waiting for approval</option><option value="ok">Approved</option><option value="back">Returned</option></select>
           </div>
           <div id="q-msg"></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Datapoint</th><th>Entity</th><th>Contributor</th><th>Preparer</th><th>Checks</th><th>Approver</th><th>Status</th><th></th></tr></thead><tbody id="q-body"></tbody></table></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th><input type="checkbox" id="all" aria-label="Select all shown"></th><th>Datapoint</th><th>Entity</th><th>Contributor</th><th>Preparer</th><th>Checks</th><th>Status</th><th></th></tr></thead><tbody id="q-body"></tbody></table></div>
         </div>
       </section>
 
@@ -252,13 +252,22 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
   /* Role-wise (FFD v1.8): the queue shows the datapoints of the sections the signed-in person approves; anything they
      submitted themselves (or prepared) is blocked for them (segregation of duties). */
   var ME = UI.me().name, PIL = { E1: 'E', S1: 'S', S4: 'S', G1: 'G', 'ESRS 2': 'ESRS 2' };
-  Q = Q.filter(function (r) { return (UI.section(PIL[r[3]]) || {}).approver === ME; });
-  Q.forEach(function (r) { r[7] = r[5] === ME || r[6] === ME ? 'sod' : (r[7] === 'sod' ? 'ok' : r[7]); });
+  function assignedApprover(r) {
+    return Store.get('drApprovers', {})[r[1]] || Store.get('stdApprovers', {})[r[3]] || (UI.section(PIL[r[3]]) || {}).approver || '';
+  }
+  function assignedToMe(r) {
+    if (!r || UI.me().name !== ME || !UI.hasRole('Ap') || assignedApprover(r) !== ME) return false;
+    var owner = Store.get('drOwners', {})[r[1]] || Store.get('stdOwners', {})[r[3]];
+    return r[5] !== ME && r[6] !== ME && owner !== ME;
+  }
+  // Keep only this approver's work; self-submitted or self-prepared items belong outside this personal queue.
+  Q = Q.filter(assignedToMe);
+  Q.forEach(function (r) { if (r[7] === 'sod') r[7] = 'ok'; });
   var NAMES = {}; UI.D.STDS.forEach(function (s) { s.drs.forEach(function (d) { NAMES[d[0]] = d[1]; }); });
   var st = Store.get('apState', {}), meta = Store.get('apMeta', {}), sel = {}, F = { std: '', ent: '', who: '', flag: '', st: '' };
   function q(id) { return Q.filter(function (x) { return x[0] === id; })[0]; }
   function excOpen(r) { return r[7] === 'exc' && (Store.get('checkState', {}).c3 !== 'accepted'); }
-  function approvable(r) { return r[7] !== 'sod'; }
+  function approvable(r) { return assignedToMe(r) && r[7] !== 'sod'; }
   function done(r) { return st[r[0]] === 'ok'; }
   function stKey(r) { return st[r[0]] === 'ok' ? 'ok' : st[r[0]] === 'back' ? 'back' : 'wait'; }
   function shown(r) {
@@ -281,15 +290,14 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
   }
   function render() {
     var left = Q.filter(function (r) { return !done(r) && approvable(r); }).length;
-    Store.set('approvedCount', 18 - left);
-    var b = document.getElementById('ap-status'); b.className = 'badge ' + (left ? 'info' : 'ok'); b.textContent = left ? left + ' waiting for approval' : 'All approved';
+    var b = document.getElementById('ap-status'); b.className = 'badge ' + (left ? 'info' : 'ok'); b.textContent = !Q.length ? 'Nothing waiting for you' : left ? left + ' waiting for approval' : 'All approved';
     document.getElementById('q-body').innerHTML = Q.filter(shown).map(function (r) {
       var s = st[r[0]];
       var chk = r[7] === 'flag' ? '<span class="badge info">1 flag explained</span>' : excOpen(r) ? '<a class="badge bad" href="review.html#t-issues">1 open exception</a>' : '<span class="badge ok">Passed</span>';
       var action = s === 'ok' ? '' : s === 'back' ? '<button class="btn ghost sm demo-only" type="button" data-resub="' + r[0] + '">Contributor resubmitted (demo)</button>' : '<button class="btn sm" type="button" data-open="' + r[0] + '">Open</button>';
       var box = s === 'ok' || r[7] === 'sod' ? '<input type="checkbox" disabled aria-label="Not selectable">' : '<input type="checkbox" data-sel="' + r[0] + '"' + (sel[r[0]] ? ' checked' : '') + ' aria-label="Select ' + r[1] + ' ' + r[2] + '">';
-      return '<tr' + (s === 'ok' ? ' class="dim"' : '') + '><td>' + box + '</td><td><a href="' + dpHref(r[1], r[10]) + '"><strong>' + r[2] + '</strong></a><span class="sub"><span class="code">' + r[1] + '</span> ' + (NAMES[r[1]] || '') + (r[8] ? ' · ' + r[8] : '') + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + chk + '<span class="sub">Quality ' + r[9] + '</span></td><td>' + (r[7] === 'sod' ? 'Another approver' : 'You') + '</td><td>' + statusCell(r) + '</td><td class="act">' + action + '</td></tr>';
-    }).join('') || '<tr><td colspan="9" class="muted">No items match these filters.</td></tr>';
+      return '<tr' + (s === 'ok' ? ' class="dim"' : '') + '><td>' + box + '</td><td><a href="' + dpHref(r[1], r[10]) + '"><strong>' + r[2] + '</strong></a><span class="sub"><span class="code">' + r[1] + '</span> ' + (NAMES[r[1]] || '') + (r[8] ? ' · ' + r[8] : '') + '</span></td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + chk + '<span class="sub">Quality ' + r[9] + '</span></td><td>' + statusCell(r) + '</td><td class="act">' + action + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="muted">No datapoints waiting for your approval match these filters.</td></tr>';
     var n = Object.keys(sel).filter(function (k) { return sel[k]; }).length;
     var bb = document.getElementById('bulk'); bb.disabled = !n; bb.lastChild.textContent = n ? 'Approve ' + n + ' selected' : 'Approve selected';
     var rb = document.getElementById('bulk-back'); rb.disabled = !n; rb.textContent = n ? 'Return ' + n + ' selected' : 'Return selected';
@@ -308,7 +316,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
       var stx, act = '';
       if (so[dr]) { signed++; stx = '<span class="badge ok">Signed off</span><span class="sub">' + so[dr].by + ', ' + so[dr].at + '</span>'; }
       else if (all) { stx = '<span class="badge info">Ready to sign off</span>'; act = '<button class="btn sm primary' + (sod ? ' demo-only' : '') + '" type="button" data-sign="' + dr + '">' + (sod ? 'Another approver signs off (demo)' : 'Sign off') + '</button>'; }
-      else { stx = back ? '<span class="badge warn">Rework</span>' : '<span class="badge plain">Waiting for approvals</span>'; act = '<button class="btn sm" type="button" disabled title="All datapoints must be approved first">Sign off</button>'; }
+      else { stx = back ? '<span class="badge warn">Rework</span>' : '<span class="badge info">Waiting for approvals</span>'; act = '<button class="btn sm" type="button" disabled title="All datapoints must be approved first">Sign off</button>'; }
       return '<tr><td><span class="code">' + dr + '</span> ' + (NAMES[dr] || '') + '</td><td class="n">' + ok + ' of ' + items.length + '</td><td>' + signer + '</td><td>' + stx + '</td><td class="act">' + act + '</td></tr>';
     }).join('');
     document.getElementById('sign-sub').textContent = signed + ' of ' + drs.length + ' disclosures signed off. Sign-off opens once every datapoint in the disclosure is approved.';
@@ -318,7 +326,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
   var OV0 = [
     { id: 'o1', item: 'E1-6 Scope 1, Kestrel Iberia', type: 'Value', ch: '33.0 → 35.4 tCO₂e', why: 'Q4 fleet fuel received; replaces the proxy', ev: 'Fuel card statement Q4', by: 'Marta López' },
     { id: 'o2', item: 'S1-6 Employees, Kestrel Benelux', type: 'Value', ch: '412 → 409', why: 'Three contractors were counted as employees', ev: 'Workday correction ticket', by: 'Niamh Byrne' },
-    { id: 'o3', item: 'S4-1 Policies, group', type: 'Narrative', ch: '“2026 complaints policy” → “2028 complaints policy”', why: 'The policy was re-issued in 2028', ev: 'Complaints_Policy_2028.pdf', by: 'Leah Grant' }
+    { id: 'o3', item: 'S4-1 Policies, group', type: 'Qualitative', ch: '“2026 complaints policy” → “2028 complaints policy”', why: 'The policy was re-issued in 2028', ev: 'Complaints_Policy_2028.pdf', by: 'Leah Grant' }
   ];
   function ovList() { return OV0.concat(Store.get('ovExtra', [])); }
   function renderOv() {
@@ -368,12 +376,15 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
 
   function err(id, msg) { var el = document.getElementById(id); if (el) el.innerHTML = '<p class="err-msg" role="alert">' + msg + '</p>'; }
   function approveOne(id, cm) {
-    var r = q(id); st[id] = 'ok'; meta[id] = { by: ME, at: now(), cm: cm || '' }; Store.set('apState', st); Store.set('apMeta', meta);
+    var r = q(id); if (!approvable(r) || done(r) || excOpen(r)) return;
+    Store.set('approvedCount', Store.get('approvedCount', 0) + 1);
+    st[id] = 'ok'; meta[id] = { by: ME, at: now(), cm: cm || '' }; Store.set('apState', st); Store.set('apMeta', meta);
     reg('Approval', r[1] + ' ' + r[2] + ' (' + r[4] + ')', (cm ? '“' + cm + '” · ' : '') + 'Value confirmed and locked; reviewed by ' + r[6]);
     mail(r[5], 'Approval and lock confirmation', r[1] + ' ' + r[2] + ' approved');
   }
   function returnOne(id, cm, bulk) {
-    var r = q(id); st[id] = 'back'; meta[id] = { by: ME, at: now(), cm: cm }; Store.set('apState', st); Store.set('apMeta', meta);
+    var r = q(id); if (!approvable(r) || done(r)) return;
+    st[id] = 'back'; meta[id] = { by: ME, at: now(), cm: cm }; Store.set('apState', st); Store.set('apMeta', meta);
     reg('Send-back', r[1] + ' ' + r[2] + ' (' + r[4] + ')', '“' + cm + '”' + (bulk ? ' · bulk send-back' : '') + '; ' + r[5] + ' notified');
     mail(r[5], 'Revision request', r[1] + ': ' + cm);
   }
@@ -388,7 +399,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
     var t;
     /* Bulk approve (FR-014): items with an open exception are excluded, each approval is logged on its own. */
     if (e.target.closest('#bulk')) {
-      var ids = Object.keys(sel).filter(function (k) { return sel[k]; });
+      var ids = Object.keys(sel).filter(function (k) { return sel[k] && approvable(q(k)) && !done(q(k)); });
       var skip = ids.filter(function (k) { return excOpen(q(k)); }), go = ids.filter(function (k) { return skip.indexOf(k) < 0; });
       go.forEach(function (k) { approveOne(k, ''); }); sel = {};
       UI.log('Approval', 'Bulk approval of ' + go.length + ' datapoints', 'Filter: ' + (F.std || 'all topics') + '; each datapoint logged separately');
@@ -461,7 +472,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
     if (e.target.closest('#ov-new')) {
       UI.openModal({ eyebrow: 'Change to an approved datapoint', title: 'Request a change', sub: 'It goes to the approver of the original value and takes effect only once approved.',
         body: '<div class="form-grid"><div class="field"><label for="ov-i">Datapoint</label><select class="select" id="ov-i"><option>E1-6 Gross Scope 1 GHG emissions, group</option><option>S1-9 Gender distribution in top management, group</option><option>G1-6 Average number of days to pay an invoice, group</option></select></div>' +
-          '<div class="field"><label for="ov-t">Type</label><select class="select" id="ov-t"><option>Value</option><option>Metadata</option><option>Narrative</option></select></div>' +
+          '<div class="field"><label for="ov-t">Type</label><select class="select" id="ov-t"><option>Value</option><option>Metadata</option><option>Qualitative</option></select></div>' +
           '<div class="field"><label for="ov-b">Before</label><input class="input" id="ov-b" value="412 tCO₂e" disabled></div><div class="field"><label for="ov-a">After</label><input class="input" id="ov-a" value="415 tCO₂e"></div></div>' +
           '<div class="field"><label for="ov-r">Reason (required)</label><textarea class="input" id="ov-r" rows="2"></textarea></div>' +
           '<div class="field"><label for="ov-e">Evidence (required)</label><select class="select" id="ov-e"><option value="">Choose…</option><option>Corrected meter read (PDF)</option><option>Supplier statement</option><option>Upload a file…</option></select></div><div id="ov-err"></div>',
