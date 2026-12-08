@@ -127,7 +127,7 @@ body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inhe
   if (document.body.classList.contains('gated') || (UI.isNew && UI.isNew())) return;
 
   var root = document.getElementById('pv-root'), acts = document.getElementById('pv-acts');
-  var PAGES = [['cover', 'Cover'], ['contents', 'Contents'], ['about', 'About this report'], ['climate-intro', '4 Climate change'], ['climate', 'Climate: emissions'], ['people', '5 Our people']];
+  var PAGES = RF.PAGES;
   var tpl = RF.pagesTpl;
   var cur = (function () { var h = (location.hash || '').slice(1); return PAGES.some(function (p) { return p[0] === h; }) ? h : 'cover'; })();   // #climate from the editor's Preview link
 
@@ -158,6 +158,7 @@ body.ds-b[data-page="report-preview"] .paper.st { font-family: var(--rs-bf, inhe
     if (kick && ch) kick.insertAdjacentHTML('afterend', traceA('ev-trace-l', 'ch=' + encodeURIComponent(ch), 'Trace this chapter to its evidence', ic + 'Trace to evidence'));
   }
   function pageHtml(k) {
+    var edited = RF.editedPageHtml(k); if (edited) return edited;
     var f = RF.frozen(), s = RF.style();
     if (k === 'cover') {
       return RF.coverHtml(s, { co: D.TENANT.name, letter: 'K', kicker: D.TENANT.name, title: 'Sustainability Report 2028', sub: 'Group sustainability statement for the year ended 31 December 2028, prepared under Article 40a of the CSRD.',

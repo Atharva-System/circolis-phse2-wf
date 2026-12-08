@@ -360,6 +360,22 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
 <style id="step-roles">
 #rsteps .rl { font-weight: 600; color: var(--b-ink, inherit); }
 </style>
+<style id="ed-static">
+/* Read-only pages in the chapter list: cover, contents, introduction, appendix */
+body.ds-b[data-page="report-editor"] .ed-page.st-static { padding: 20px; background: transparent; border: 1px solid var(--b-bd); border-radius: var(--b-r); gap: 0; }
+body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov { max-width: 520px; margin: 0 auto; font-size: 14px; }
+body.ds-b[data-page="report-editor"] .ed-page.st-static .paper, body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov { box-shadow: 0 0 0 1px var(--b-bd), 0 12px 32px rgba(var(--b-a), .08); }
+body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size: .6em; color: #fff; border-color: rgba(255, 255, 255, .85); }
+</style>
+<style id="report-page-editing">
+#ed-page .page-part { min-width:1ch; min-height:1em; outline:none; }
+#ed-page .page-part:not(.num):not(.pn):not(.kicker) { font-family:inherit; }
+#ed-page .page-part[contenteditable="true"] { cursor:text; }
+#ed-page .page-part[contenteditable="true"]:hover { outline:1px dashed #8cb59d; outline-offset:4px; }
+#ed-page .page-part[contenteditable="true"]:focus { outline:2px solid #84b69a; outline-offset:4px; }
+#ed-page .lb-top .page-part, #ed-page .lb-foot .page-part { font-family:var(--font); }
+#ed-page .lb-hero h2.page-part { font-family:var(--rs-hf, var(--font)); }
+</style>
 </head>
 <body data-page="report-editor" class="ds-b">
 <div class="app">
@@ -397,6 +413,7 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
 <script src="assets/ds-b.js"></script>
 <script src="assets/report-flow.js"></script>
 <script src="assets/report-fonts-b.js"></script>
+<script src="assets/report-pages-b.js"></script>
 <script>
 (function () {
   var UI = window.UI, RF = window.RF, Store = UI.Store, icon = UI.icon, esc = UI.esc, D = UI.D;
@@ -586,10 +603,18 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
   var CHAPS = RF.chapters();
   var CODES = RF.inScope();
   function slug(c) { return c.replace(/\s+/g, ''); }
-  function chapOf(code) { return RF.chapterOf(code); }
+  function chapOf(code) { return RF.chapterOf(partStandard(code)); }
+  function partStandard(code) { return code && code.indexOf('@') === 0 ? code.split(':')[1] : code; }
 
   /* ---------- Demo state ---------- */
   var docs = Store.get('stmtDoc', {});
+  var pagePartsKey = 'reportPageParts:' + UI.cycleFy();
+  var pageParts = Store.get(pagePartsKey, {});
+  function pagePart(tag, id, text, standard, cls) {
+    var code = '@:' + standard + ':' + id;
+    var html = Object.prototype.hasOwnProperty.call(pageParts, code) ? pageParts[code] : esc(text);
+    return '<' + tag + ' class="sec-body page-part ' + (cls || '') + '" data-layout="' + code + '" data-body="' + code + '" contenteditable="' + editable(standard) + '" spellcheck="true" role="textbox" aria-label="' + esc(id.replace(/-/g, ' ')) + '">' + html + '</' + tag + '>';
+  }
   // Older demo state may still hold AI draft blocks: keep the text, drop the AI wrapper (no AI text in the pilot).
   Object.keys(docs).forEach(function (k) { docs[k] = String(docs[k]).replace(/<div class="ai-bar"[\s\S]*?<\/button><\/div>/g, '').replace(/<div class="ai-para"[^>]*>/g, '<div>'); });
   var comments = Store.get('stmtComments', [
@@ -604,6 +629,10 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
   var chap = chapOf(h0) || (CHAPS.filter(function (c) { return RF.mayDecide(c.key) || RF.mayEdit(c.key); })[0] || CHAPS[0]).key;
   var cur = (RF.chapter(chap).stds.indexOf(h0) >= 0 ? h0 : RF.chapter(chap).stds[0]), showMarks = true, flashChap = false;
 
+  /* The chapter list (Dec 2026): eight entries in report order. Cover, contents, introduction and appendix are shown read-only for now; the four ESRS chapters are edited as before. */
+  var STATIC = { cover: ['Cover', 'cover'], contents: ['Table of contents', 'contents'], intro: ['Introduction', 'about'], appendix: ['Appendix', 'appendix'] };
+  var OUTLINE = [['s', 'cover'], ['s', 'contents'], ['s', 'intro'], ['c', 'ESRS 2', 'General Disclosures'], ['c', 'E', 'Environment'], ['c', 'S', 'Social'], ['c', 'G', 'Governance'], ['s', 'appendix']];
+  var view = STATIC[h0] ? h0 : null;
   function now() { return RF.now(); }
   function addHistory(what) { history.unshift({ at: now(), who: ME, what: what }); Store.set('stmtHistory', history.slice(0, 60)); }
   function track() { return Store.get('stmtTrack', true); }
@@ -642,16 +671,23 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
     var body = docs[code] || (!UI.isBlank() && DRAFT[code] ? DRAFT[code](true) : blankBody(code));
     (PICKS[code] || []).forEach(function (p) { if (picks()[p.id] === 'in' && body.indexOf('data-pick="' + p.id + '"') < 0) body += ctbHtml(p); });
     return '<section class="sec' + (editable(code) ? '' : ' locked') + '" id="sec-' + slug(code) + '" data-code="' + code + '">' +
-      '<div class="sec-h"><div><div class="kicker">' + (code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code) + '</div><h2>' + (TITLE[code] || code) + '</h2></div><span class="sec-prog" data-prog hidden></span></div>' +
+      '<div class="sec-h"><div>' + pagePart('div', 'section-label', code === 'ESRS 2' ? 'ESRS 2' : 'ESRS ' + code, code, 'kicker') + pagePart('h2', 'section-title', TITLE[code] || code, code) + '</div><span class="sec-prog" data-prog hidden></span></div>' +
       flagBanner(code) +
       '<div class="sec-body" data-body="' + code + '" data-au="' + (BASE_AU[code] || '') + '" contenteditable="' + editable(code) + '" spellcheck="true" aria-label="' + esc((TITLE[code] || code) + ' text') + '">' + body + '</div></section>';
   }
   function rail() {
-    return '<div class="label" style="padding:2px 4px">Chapters</div>' + CHAPS.map(function (c) {
+    var items = OUTLINE.map(function (o, i) {
+      var n = i + 1;
+      if (o[0] === 's') {
+        return '<button type="button" class="pick-item" data-chap="static:' + o[1] + '" aria-selected="' + (view === o[1]) + '"><span class="row"><span class="role-chip sm">' + n + '</span><span class="state k-none">Read-only</span></span>' +
+          '<strong>' + STATIC[o[1]][0] + '</strong><small>Not editable for now</small></button>';
+      }
+      var c = RF.chapter(o[1]); if (!c) return '';
       var mine = RF.mayDecide(c.key);
-      return '<button type="button" class="pick-item" data-chap="' + c.key + '" aria-selected="' + (c.key === chap) + '"><span class="row"><span class="role-chip tone-' + c.tone + ' sm">' + esc(c.short) + '</span>' + RF.pill(c.key) + '</span>' +
-        '<strong>' + esc(c.name) + '</strong><small>' + c.stds.join(' · ') + ' · ' + esc(c.approver.split(' ')[0]) + ' approves</small>' + (mine ? '<span class="yours">Yours to approve</span>' : '') + '</button>';
-    }).join('') +
+      return '<button type="button" class="pick-item" data-chap="' + c.key + '" aria-selected="' + (!view && c.key === chap) + '"><span class="row"><span class="role-chip tone-' + c.tone + ' sm">' + n + '</span>' + RF.pill(c.key) + '</span>' +
+        '<strong>' + esc(o[2]) + '</strong><small>' + c.stds.join(' · ') + ' · ' + esc(c.approver.split(' ')[0]) + ' approves</small>' + (mine ? '<span class="yours">Yours to approve</span>' : '') + '</button>';
+    }).join('');
+    return '<div class="label" style="padding:2px 4px">Chapters</div>' + items +
       '<div class="rail-f">' + (RF.frozen() ? '<span class="stamp frozen still">' + icon('lock') + 'Frozen</span>' : '<span>' + RF.counts().approved + ' of ' + RF.counts().total + ' approved · ' + esc(RF.finalApprover()) + ' freezes</span>') + '</div>';
   }
   function chapBar() {
@@ -698,15 +734,18 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
   function pageHead(c) {
     var blurb = { E: 'Cutting our own footprint while the bigger impact sits in what we insure and invest in.', S: 'A fair place to work, where pay, wellbeing and development are measured and reported openly.', G: 'How we run the business: ethics, anti-corruption and supplier payments.', 'ESRS 2': 'Governance, strategy and the basis for this statement.' }[c.key] || '';
     var art = CH_ART[c.key] || 'wind';
-    return '<div class="lb-top"><span>' + esc(D.TENANT.name) + ' · ' + esc(D.TENANT.report) + '</span><span>Draft ' + Store.get('reportVer', 1) + '</span></div>' +
-      '<div class="lb-hero"><div class="lb-art" data-art="' + art + '">' + RF.art(art) + '</div><span class="num">' + (CH_NO[c.key] || '00') + '</span><div><h2>' + esc(c.name) + '</h2><p>' + esc(blurb) + '</p></div></div>' + howTo(c);
+    var standard = c.stds[0];
+    return '<div class="lb-top">' + pagePart('span', 'running-header', D.TENANT.name + ' \u00b7 ' + D.TENANT.report, standard) + pagePart('span', 'draft-label', 'Draft ' + Store.get('reportVer', 1), standard) + '</div>' +
+      '<div class="lb-hero"><div class="lb-art" data-art="' + art + '">' + RF.art(art) + '</div>' + pagePart('span', 'chapter-number', CH_NO[c.key] || '00', standard, 'num') + '<div>' + pagePart('h2', 'cover-title', c.name, standard) + pagePart('p', 'cover-description', blurb, standard) + '</div></div>' + howTo(c);
   }
   function howTo(c) {
     if (!UI.isBlank() || !RF.mayEdit(c.key)) return '';
     return '<div class="lb-how"><b>How to fill in this chapter</b><ol><li><span>Click into a grey prompt below and write the disclosure in your own words.</span></li><li><span>Use <b>Datapoint</b> in the toolbar to add a figure that stays linked to approved data, or <b>Table</b> for a table.</span></li><li><span>When every disclosure shows as written, press <b>Submit</b> and ' + esc(c.approver.split(' ')[0]) + ' reviews it.</span></li></ol></div>';
   }
-  function pageFoot(c) { return '<footer class="lb-foot"><span class="pn">' + (CH_PG[c.key] || 1) + '</span><span>' + esc(D.TENANT.name) + ' · ' + esc(D.TENANT.report) + '</span></footer>'; }
-  function render() {
+  function pageFoot(c) { return '<footer class="lb-foot">' + pagePart('span', 'page-number', String(CH_PG[c.key] || 1), c.stds[0], 'pn') + pagePart('span', 'running-footer', D.TENANT.name + ' \u00b7 ' + D.TENANT.report, c.stds[0]) + '</footer>'; }
+
+  function render() { return view ? renderStatic() : renderEditor(); }
+  function renderEditor() {
     var c = RF.chapter(chap);
     root.innerHTML = '<div class="ed" id="ed">' +
       '<nav class="ed-rail" id="ed-rail" aria-label="Statement chapters">' + rail() + '</nav>' +
@@ -858,7 +897,7 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
   /* ---------- Side panel ---------- */
   var pan = 'pick', draftCmt = null, cellSel = null, histAll = false, authorship = Store.get('stmtAuthorship', false);
   function inSec(el) { return secOf(el) === cur; }
-  function changes() { var b = bodyOf(cur); return b ? Array.prototype.slice.call(b.querySelectorAll('ins.tc, del.tc')) : []; }
+  function changes() { var page = document.getElementById('ed-page'); return page ? Array.from(page.querySelectorAll('ins.tc, del.tc')) : []; }
   function fieldsIn(code) {
     var b = bodyOf(code), seen = {}, out = [];
     if (!b) return out;
@@ -939,6 +978,7 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
   function refreshChrome() { var o = document.getElementById('ed-rail'); if (o) o.innerHTML = rail(); }
   function setCur(code, scroll) {
     if (!code) return;
+    code = partStandard(code);
     var changed = code !== cur; cur = code;
     if (changed) { draftCmt = null; renderPanel(); }
     if (scroll) { var s = document.getElementById('sec-' + slug(code)); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -946,7 +986,21 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
 
   /* ---------- Saving, history and undo ---------- */
   var saveTimer, edited = {}, undoStack = [], redoStack = [], lastSnap = 0, lastSnapCode = null;
-  function collect() { CODES.forEach(function (c) { var b = bodyOf(c); if (b) docs[c] = b.innerHTML; }); }
+  function collect() {
+    CODES.forEach(function (c) { var b = bodyOf(c); if (b) docs[c] = b.innerHTML; });
+    document.querySelectorAll('[data-layout]').forEach(function (el) { pageParts[el.getAttribute('data-layout')] = el.innerHTML; });
+    Store.set(pagePartsKey, pageParts);
+    var page = document.getElementById('ed-page');
+    if (page) {
+      var copy = page.cloneNode(true);
+      copy.querySelectorAll('.lb-how, .sec-prog, .banner').forEach(function (el) { el.remove(); });
+      copy.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); el.removeAttribute('role'); el.removeAttribute('tabindex'); });
+      copy.querySelectorAll('del.tc').forEach(function (el) { el.remove(); });
+      copy.querySelectorAll('ins.tc').forEach(function (el) { el.replaceWith.apply(el, Array.from(el.childNodes)); });
+      copy.removeAttribute('id'); copy.classList.add('paper', 'st', 'lb');
+      var pages = Store.get('reportEditedPages:' + UI.cycleFy(), {}); pages[chap] = copy.outerHTML; Store.set('reportEditedPages:' + UI.cycleFy(), pages);
+    }
+  }
   function saveNow() {
     collect(); Store.set('stmtDoc', docs);
     var d = new Date(), s = document.getElementById('saved');
@@ -962,7 +1016,9 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
     }
   }
   function afterEdit(code) { setTimeout(function () { markEdited(code); scheduleSave(); refreshSoon(); updateProgress(); }, 0); }
-  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('.sec-body')) updateProgress(); });
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('.sec-body')) { updateProgress(); scheduleSave(); } });
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('click', function (e) { if (e.target.closest('a[href], [data-href]')) saveNow(); }, true);
   function snapshot(code, force) {
     var b = bodyOf(code); if (!b) return;
     var t = Date.now();
@@ -1213,7 +1269,7 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
     if ((t = e.target.closest('[data-ch-acc],[data-ch-rej]'))) {
       var acc3 = t.hasAttribute('data-ch-acc'), el = document.querySelector('[data-chid="' + (t.getAttribute('data-ch-acc') || t.getAttribute('data-ch-rej')) + '"]');
       if (!el) return;
-      snapshot(cur, true);
+      snapshot(secOf(el) || cur, true);
       var isIns = el.tagName === 'INS';
       if (isIns === acc3) unwrap(el); else el.remove();
       UI.log('Report', (acc3 ? 'Accepted' : 'Rejected') + ' a tracked ' + (isIns ? 'insertion' : 'deletion') + ' in ' + cur, '“' + el.textContent.slice(0, 60) + '”');
@@ -1221,7 +1277,8 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
       return;
     }
     if ((t = e.target.closest('[data-ch-all]'))) {
-      var all = t.getAttribute('data-ch-all') === 'acc', list = changes(); snapshot(cur, true);
+      var all = t.getAttribute('data-ch-all') === 'acc', list = changes();
+      Array.from(new Set(list.map(function (x) { return secOf(x); }))).forEach(function (code) { snapshot(code, true); });
       list.forEach(function (x) { var ins = x.tagName === 'INS'; if (ins === all) unwrap(x); else x.remove(); });
       UI.log('Report', (all ? 'Accepted' : 'Rejected') + ' all ' + list.length + ' tracked changes in ' + cur, ''); addHistory((all ? 'Accepted' : 'Rejected') + ' all tracked changes in ' + cur); saveNow(); renderPanel();
       return;
@@ -1306,8 +1363,16 @@ body.ds-b[data-page="report-editor"] #ch-bar .sec-prog[hidden] { display: none; 
       flashChap = true; rerender(); UI.toast('Returned to ' + RF.preparer() + '.'); return;
     }
     if ((t = e.target.closest('[data-chap]'))) {
-      var nk = t.getAttribute('data-chap'); if (nk === chap) return;
-      collect(); saveNow(); chap = nk; cur = RF.chapter(chap).stds[0]; cellSel = null; draftCmt = null;
+      var nk = t.getAttribute('data-chap');
+      if (nk.indexOf('static:') === 0) {
+        var sv = nk.slice(7); if (view === sv) return;
+        if (!view) { collect(); saveNow(); }
+        view = sv; if (history.replaceState) history.replaceState(null, '', '#' + sv);
+        render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+      }
+      if (nk === chap && !view) return;
+      if (!view) { collect(); saveNow(); }
+      view = null; chap = nk; cur = RF.chapter(chap).stds[0]; cellSel = null; draftCmt = null;
       if (history.replaceState) history.replaceState(null, '', '#' + encodeURIComponent(chap));
       render(); var pg = document.getElementById('ed-page'); if (pg) { pg.classList.add('rise'); } window.scrollTo({ top: 0, behavior: 'smooth' }); return;
     }
