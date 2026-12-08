@@ -259,12 +259,13 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
         </div>
       </div>
 
+      <!-- Hidden for now (remove the hidden attribute to show again): Sign-in and security, Data protection, Assurance access, Go-live readiness. Kept in the page because the script and old links point at them. -->
       <div class="tabs" role="tablist" data-tabs>
         <button role="tab" aria-controls="users" id="tb-users" type="button">People <span class="badge plain" id="ppl-count"></span></button>
-        <button role="tab" aria-controls="signin" id="tb-signin" type="button">Sign-in and security</button>
-        <button role="tab" aria-controls="data" id="tb-data" type="button">Data protection</button>
-        <button role="tab" aria-controls="auditor" id="tb-auditor" type="button">Assurance access</button>
-        <button role="tab" aria-controls="golive" id="tb-golive" type="button">Go-live readiness</button>
+        <button role="tab" aria-controls="signin" id="tb-signin" type="button" hidden>Sign-in and security</button>
+        <button role="tab" aria-controls="data" id="tb-data" type="button" hidden>Data protection</button>
+        <button role="tab" aria-controls="auditor" id="tb-auditor" type="button" hidden>Assurance access</button>
+        <button role="tab" aria-controls="golive" id="tb-golive" type="button" hidden>Go-live readiness</button>
       </div>
 
       <!-- People: access level and the roles a person may perform. Roles for the year are set in Reporting setup and shown here read-only (7 Dec call) -->
