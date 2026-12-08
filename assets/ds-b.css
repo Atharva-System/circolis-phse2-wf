@@ -1290,3 +1290,11 @@ body.ds-b .rchain .rc-more { margin-left: auto; color: var(--b-faint); display: 
 body.ds-b .rchain .rc-more:hover { color: var(--b-ink); }
 body.ds-b .dpx-work > .rchain { border-width: 0 0 1px; border-radius: 0; background: transparent; }
 body.ds-b .dpx-dummy { margin-bottom: 10px; font-size: 12.5px; }
+
+/* Data mode stays visible beside the header controls. */
+body.ds-b .data-mode-toggle { display: inline-flex; align-items: center; flex: none; gap: 2px; padding: 3px; border: 1px solid var(--b-bd); border-radius: 9px; background: var(--b-panel); }
+body.ds-b .data-mode-toggle button { border: 0; border-radius: 6px; padding: 6px 12px; background: transparent; color: var(--b-sub); font: 500 12px/1.5 var(--font); cursor: pointer; }
+body.ds-b .data-mode-toggle button[aria-pressed="true"] { background: var(--b-green); color: #fff; }
+body.ds-b .data-mode-toggle button:hover:not([aria-pressed="true"]) { background: var(--b-hover); color: var(--b-ink); }
+body.ds-b .data-mode-toggle button:focus-visible { outline: 2px solid var(--b-green); outline-offset: 1px; }
+@media (max-width: 760px) { body.ds-b .data-mode-toggle button { padding: 5px 8px; font-size: 11px; } }

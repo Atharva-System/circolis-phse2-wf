@@ -52,7 +52,7 @@ window.DSB = (function () {
 
   /* ---------- Scrollspy (Organisation) and progress line ---------- */
   function spy() {
-    if (Date.now() < lock || !$('#org-rail')) return;
+    if (document.body.getAttribute('data-section-navigation') === 'tabs' || Date.now() < lock || !$('#org-rail')) return;
     var line = topH() + railH() + 80, cur = STAGES[0];
     STAGES.forEach(function (k) { var el = document.getElementById('st-' + k); if (el && el.getBoundingClientRect().top <= line) cur = k; });
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = STAGES[STAGES.length - 1];

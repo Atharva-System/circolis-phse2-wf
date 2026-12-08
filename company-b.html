@@ -291,6 +291,37 @@ body.ds-b[data-page="company"] .cp-list > div:first-child { border-top: 0; }
 body.ds-b[data-page="company"] .cp-list span:first-child { color: var(--b-sub); }
 body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; color: var(--b-ink); }
 @media (max-width: 900px) { body.ds-b[data-page="company"] .rl-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } body.ds-b[data-page="company"] .rl-strip > div:nth-child(4) { border-left: 0; } body.ds-b[data-page="company"] .rl-strip > div:nth-child(n+4) { border-top: 1px solid var(--b-line); } }
+
+/* Focused Roles and backups workspace. */
+body.ds-b #st-confirm [data-rb-panel][hidden] { display: none !important; }
+body.ds-b #st-confirm { gap: 20px; }
+body.ds-b #st-confirm .b-sh { opacity: 1; transform: none; }
+body.ds-b #st-confirm .b-sh p { display: block !important; max-width: 70ch; }
+body.ds-b .rb-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-panel); overflow: hidden; }
+body.ds-b .rb-summary > div { padding: 18px 22px; display: grid; align-content: start; gap: 6px; }
+body.ds-b .rb-summary > div + div { border-left: 1px solid var(--b-line); }
+body.ds-b .rb-summary span { color: var(--b-sub); font-size: 12px; }
+body.ds-b .rb-summary strong { color: var(--b-ink); font-size: 26px; line-height: 1.3; font-weight: 600; }
+body.ds-b .rb-summary small { font-size: 13px; font-weight: 400; color: var(--b-sub); }
+body.ds-b .rb-summary p { margin: 0; font-size: 12px; color: var(--b-sub); }
+body.ds-b .rb-summary .link-q { justify-self: start; border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; }
+body.ds-b .rb-summary .rb-attention { background: color-mix(in srgb, var(--cat2) 7%, var(--b-panel)); }
+body.ds-b .rb-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--b-bd); overflow-x: auto; }
+body.ds-b .rb-tabs button { flex: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 0; background: transparent; color: var(--b-sub); font: 500 13px/1.5 var(--font); cursor: pointer; }
+body.ds-b .rb-tabs button[aria-selected="true"] { color: var(--b-green); border-bottom-color: var(--b-green); }
+body.ds-b .rb-tabs button:focus-visible { outline: 2px solid var(--b-green); outline-offset: -2px; }
+body.ds-b .rb-tools { padding: 0 22px 16px; display: flex; align-items: center; gap: 14px; }
+body.ds-b .rb-tools label { font-size: 12px; color: var(--b-sub); }
+body.ds-b .rb-tools input { width: min(340px, 100%); height: 36px; }
+body.ds-b #roles-card .tbl { min-width: 760px; }
+body.ds-b #roles-card th:first-child { width: 24%; }
+body.ds-b #roles-card th:nth-child(2) { width: 18%; }
+body.ds-b #roles-card th:last-child { width: 21%; }
+body.ds-b #roles-body .rl-chips { display: grid; gap: 7px; }
+body.ds-b .rb-backup { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+body.ds-b .rb-backup .ic { color: var(--b-green); width: 14px; height: 14px; }
+body.ds-b .rb-na { font-size: 12px; color: var(--b-faint); }
+@media (max-width: 760px) { body.ds-b .rb-summary { grid-template-columns: 1fr; } body.ds-b .rb-summary > div + div { border-left: 0; border-top: 1px solid var(--b-line); } body.ds-b .rb-tools { align-items: stretch; flex-direction: column; } }
 </style>
 </head>
 <body data-page="company" class="ds-b">
@@ -410,9 +441,11 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
         </div>
 
       <!-- Hierarchies and mapping rules: part of Structure since 7 Dec 2026 (the separate Hierarchies tab was removed; nothing else changed) -->
-      <div id="hier" class="stack loose hier-block">
+      <div id="hier" class="stack loose hier-block" hidden>
+        <!-- Hidden for now: uncomment this heading and notice, and remove hidden from #hier to restore.
         <h2 class="blk-h">Hierarchies and mapping rules</h2>
         <div class="banner" data-icon="info"><div class="grow"><strong>Parked</strong><p>Reporting hierarchies depend on how granular each datapoint is collected. They are defined once datapoint-level collection is agreed.</p></div></div>
+        -->
         <!-- Hidden for now (remove the hidden attribute to show again): Reporting hierarchies and Mapping rule versions. Kept in the page, not commented out, because the script fills them. -->
         <div class="card" hidden>
           <div class="card-h"><div class="t"><h2>Reporting hierarchies</h2><p>One set of entities, several ways to group them.</p></div><button class="btn sm" type="button" id="rule-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a mapping rule</button></div>
@@ -483,10 +516,17 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
       </div>
 
       <div class="stage" id="st-confirm">
-        <header class="b-sh" data-reveal><div class="b-no">04</div><div class="b-t"><div class="b-h"><h2>Roles and backups</h2><span class="b-st" id="bs-confirm"></span></div><p>What each access level and role may do, who holds a role this year, who covers for them, and the periodic access review.</p></div></header>
+        <header class="b-sh" data-reveal><div class="b-no">04</div><div class="b-t"><div class="b-h"><h2>Roles and backups</h2><span class="b-st" id="bs-confirm"></span></div><p>Review your reporting team, assign cover and manage access for this reporting year.</p></div></header>
+        <div class="rb-summary" id="rb-summary" aria-label="Team and backup coverage"></div>
+        <nav class="rb-tabs" role="tablist" aria-label="Roles and backups">
+          <button type="button" role="tab" id="rb-tab-team" data-rb-tab="team" aria-controls="roles-card" aria-selected="true">Team roles</button>
+          <button type="button" role="tab" id="rb-tab-backups" data-rb-tab="backups" aria-controls="backups" aria-selected="false" tabindex="-1">Backups and delegation</button>
+          <button type="button" role="tab" id="rb-tab-permissions" data-rb-tab="permissions" aria-controls="perm-sec" aria-selected="false" tabindex="-1">Permissions</button>
+          <button type="button" role="tab" id="rb-tab-review" data-rb-tab="review" aria-controls="review-box" aria-selected="false" tabindex="-1">Access review</button>
+        </nav>
         <section id="roles-sec" class="stack loose">
           <!-- Roles and permissions: moved here from Settings (7 Dec 2026, FR-050). Two separate tables, then who can do what. -->
-          <div id="perm-sec" class="stack loose">
+          <div id="perm-sec" data-rb-panel="permissions" role="tabpanel" aria-labelledby="rb-tab-permissions" hidden class="stack loose">
             <h2 class="blk-h">Roles and permissions</h2>
             <div class="card pad-0" id="acc-card">
               <div class="card-h"><div class="t"><h2>Access levels</h2></div></div>
@@ -502,20 +542,21 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
               <div id="sep-out"></div>
             </div>
           </div>
-          <div class="card pad-0" id="roles-card">
-            <div class="card-h"><div class="t"><h2 id="roles-h">Roles in FY2028</h2><p>Each person's access level and the roles they hold this year. Section roles follow the planner above.</p></div><div class="row"><a class="link-q" href="admin-b.html">People and access levels in Settings</a></div></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Access level</th><th>Roles in this year</th></tr></thead><tbody id="roles-body"></tbody></table></div>
+          <div class="card pad-0" id="roles-card" data-rb-panel="team" role="tabpanel" aria-labelledby="rb-tab-team">
+            <div class="card-h"><div class="t"><h2 id="roles-h">Roles in FY2028</h2><p>See each person's responsibilities and backup for the selected year.</p></div><div class="row"><button class="btn sm" type="button" data-rb-tab="backups">Manage backups</button><a class="btn sm" href="admin-b.html">Manage people</a></div></div>
+            <div class="rb-tools"><label for="rb-search">Find a team member</label><input class="input" id="rb-search" type="search" placeholder="Search name, role or section"></div>
+            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Access level</th><th>Roles in this year</th><th>Backup</th></tr></thead><tbody id="roles-body"></tbody></table></div>
             <p class="muted foot-n" id="roles-foot"></p>
           </div>
 
           <!-- Backups, delegation and the periodic access review: moved here from Settings › Users and roles (7 Dec 2026), tied to the reporting year -->
-          <div class="card pad-0" id="backups">
+          <div class="card pad-0" id="backups" data-rb-panel="backups" role="tabpanel" aria-labelledby="rb-tab-backups" hidden>
             <div class="card-h"><div class="t"><h2 id="bk-h">Backups and delegation for FY2028</h2><p>Every preparer and approver has a named backup. A delegate never approves what they prepared.</p></div>
               <div class="row"><button class="btn sm" type="button" id="bk-check" data-icon="check">Run backup check</button><button class="btn sm primary" type="button" id="bk-delegate" data-can="edit.org" data-can-mode="disable">Delegate approvals</button></div></div>
             <div id="bk-res"></div>
             <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Roles</th><th>Backup</th><th>Delegation</th></tr></thead><tbody id="bk-body"></tbody></table></div>
           </div>
-          <div class="card" id="review-box">
+          <div class="card" id="review-box" data-rb-panel="review" role="tabpanel" aria-labelledby="rb-tab-review" hidden>
             <div class="card-h"><div class="t"><h2 id="rev-h">Periodic access review for FY2028</h2><p id="rev-p">Managers attest every user’s roles. Last done 2 Jan 2029, next due 2 Apr 2029.</p></div>
               <div class="row"><label class="sr" for="rev-freq">Review frequency</label><select class="select" id="rev-freq" style="width:auto"><option>Every quarter</option><option>Every 6 months</option><option>Every year</option></select><button class="btn sm primary" type="button" id="rev-btn" data-can="edit.org" data-can-mode="disable">Start access review</button></div></div>
             <div id="rev-out"></div>
@@ -543,6 +584,7 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
        the calendar and reminders, past years. Not in Functional Flow v1.8: shown as a Proposal. */
   var ORGVIEW = /[?&]view=org\b/.test(location.search);
   document.body.classList.add(ORGVIEW ? 'org-view' : 'year-view');
+  document.body.setAttribute('data-section-navigation', 'tabs');
   var STAGE_KEYS = ORGVIEW ? ['group', 'ent'] : ['ent', 'cal', 'confirm'];
   var PROPOSAL = '<span class="prop-tag" title="Our proposal: Functional Flow v1.8 keeps the organisation set-up inside step 1">Proposal</span>';
   function stamp() { var d = new Date(); return D.TENANT.today + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -1064,7 +1106,8 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
   var HASH = { profile: ['group'], entities: ['ent', 'entities'], history: ['ent', 'history'], hier: ['ent', 'entities'], 'year-entities': ['ent'], resp: ['cal', 'resp'], people: ['cal', 'resp'], calendar: ['cal', 'resp'], remind: ['cal', 'resp'], pastyears: ['cal', 'pastyears'], confirm: ['confirm'], controls: ['confirm'], backups: ['confirm'], roles: ['confirm'], who: ['confirm'], permissions: ['confirm'], 'role-card': ['confirm'], 'acc-card': ['confirm'] };
   /* Where the page scrolls to for an address that names a part (the old admin-b.html#who, #controls and #backups land here) */
   var HASH_TO = { hier: 'hier', backups: 'backups', controls: 'backups', who: 'perm-sec', permissions: 'perm-sec', 'role-card': 'role-card', 'acc-card': 'acc-card', roles: 'roles-card' };
-  HASH.year = ['ent']; HASH_TO.year = 'yr-card';
+  HASH['access-review'] = ['confirm'];
+  HASH.year = ['ent']; HASH['yr-card'] = ['ent']; HASH_TO.year = 'yr-card';
   var curStage = null, curSub = { ent: 'entities', cal: 'resp' };
   function setCurrent(st) {
     curStage = st;
@@ -1074,9 +1117,11 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
     if (window.DSB) DSB.rail();
   }
   function goStage(st, sub, push, noScroll) {
+    if (ORGVIEW && st !== 'group' && st !== 'ent') st = 'group';
+    if (!ORGVIEW && st === 'group') st = 'ent';
     var subChanged = sub && SUBS[st] && curSub[st] !== sub;
     if (sub && SUBS[st]) curSub[st] = sub;
-    ['group', 'ent', 'cal', 'confirm'].forEach(function (k) { document.getElementById('st-' + k).hidden = false; });
+    ['group', 'ent', 'cal', 'confirm'].forEach(function (k) { document.getElementById('st-' + k).hidden = k !== st; });
     Object.keys(SUBS).forEach(function (s) {
       SUBS[s].forEach(function (id) {
         document.getElementById(id).hidden = id !== curSub[s];
@@ -1087,8 +1132,13 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
     if (st === 'cal' && curSub.cal === 'resp' && sub) renderResp();
     renderConfirm(false);
     setCurrent(st);
+    if (st === 'confirm' && push !== false) rbView('team');
     if (window.DSB) DSB.tabs();
-    if (!noScroll && push !== false && window.DSB) DSB.scrollTo('st-' + st);
+    if (!noScroll && push !== false) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        var heading = document.querySelector('#st-' + st + ' h2');
+        if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus({ preventScroll: true }); }
+    }
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + (SUBS[st] ? curSub[st] : st === 'group' ? 'profile' : st));
   }
 
@@ -1213,13 +1263,14 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
   function scopeText(r) { return (r.on || []).filter(function (o) { return o !== '*'; }).map(function (o) { return SEC_NAME[o] || entShort(o); }).join(', '); }
   function renderRoles() {
     var body = document.getElementById('roles-body'); if (!body) return;
-    var ppl = team();
+    var query = (document.getElementById('rb-search').value || '').trim().toLowerCase();
+    var ppl = team().filter(function (p) { return !query || (p.name + ' ' + p.title + ' ' + UI.rolesOf(p).map(function (r) { return RN(r.r) + ' ' + scopeText(r); }).join(' ')).toLowerCase().indexOf(query) >= 0; });
     body.innerHTML = ppl.map(function (p) {
       var rs = UI.rolesOf(p).filter(function (r) { return r.r !== 'Ad'; });
       var chips = rs.length ? '<div class="rl-chips">' + rs.map(function (r) { var sc = scopeText(r); return '<span>' + UI.roleChip(r.r, null, false) + (sc ? '<span class="rl-on">' + esc(sc) + '</span>' : '') + '</span>'; }).join('') + '</div>' : '<span class="muted">No role this year</span>';
-      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></span></td><td>' + esc(ACC_NAME[UI.accessOf(p)] || 'User') + '</td><td>' + chips + '</td></tr>';
-    }).join('') || '<tr><td colspan="3" class="muted">Only the company administrator is in the workspace. People are added in Settings › Users and roles.</td></tr>';
-    document.getElementById('roles-foot').textContent = 'Section roles follow the planner above. Preparers and approvers of individual disclosures are set in step 3, after the DMA. Contributors are invited from tasks.';
+      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></span></td><td>' + esc(ACC_NAME[UI.accessOf(p)] || 'User') + '</td><td>' + chips + '</td><td>' + backupLabel(p) + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" class="muted">No team members match your search.</td></tr>';
+    document.getElementById('roles-foot').textContent = 'Assign section roles in Planner and disclosure roles in step 3. Invite contributors from their tasks.';
   }
 
   /* ---------- Roles and permissions (moved from Settings › Users and roles, 7 Dec 2026; FR-046, FR-050) ----------
@@ -1341,6 +1392,7 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
   function renderBk() {
     var body = document.getElementById('bk-body'); if (!body) return;
     var d = dels(), map = bkMap();
+    renderRbSummary();
     body.innerHTML = workers().map(function (p) {
       var mine = d.filter(function (x) { return x.who === p.name; }).pop(), cur = map[p.id] || '', bp = cur && UI.person(cur);
       var isAp = codesOf(p).indexOf('Ap') >= 0, note = isAp && bp && codesOf(bp).indexOf('P') >= 0 ? '<span class="sub">Does not approve what they prepared</span>' : '';
@@ -1352,6 +1404,37 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
     }).join('') || '<tr><td colspan="4" class="muted">Nobody holds a preparer or approver role yet. Invite the team in Settings › Users and roles.</td></tr>';
   }
   function bkStat() { var ws = workers(), map = bkMap(), named = ws.filter(function (p) { return map[p.id]; }); return { n: ws.length, named: named.length, missing: ws.filter(function (p) { return !map[p.id]; }) }; }
+
+  function backupLabel(p) {
+    var required = codesOf(p).some(function (c) { return c === 'P' || c === 'Ap'; }), name = bkMap()[p.id];
+    return !required ? '<span class="rb-na">Not required</span>' : name ? '<span class="rb-backup">' + icon('check', 'sm') + esc(name) + '</span>' : '<span class="badge warn">Needs backup</span>';
+  }
+  function renderRbSummary() {
+    var stats = bkStat(), host = document.getElementById('rb-summary'); if (!host) return;
+    host.innerHTML = '<div><span>Reporting team</span><strong>' + team().length + '<small> ' + (team().length === 1 ? 'person' : 'people') + '</small></strong><p>' + esc(FYS) + ' assignments</p></div>' +
+      '<div><span>Backup coverage</span><strong>' + stats.named + '<small> / ' + stats.n + ' people</small></strong><p>' + (stats.n ? stats.missing.length ? stats.missing.length + ' still need a backup' : 'Everyone who needs cover has a backup' : 'Assign preparers and approvers in Planner') + '</p></div>' +
+      '<div class="' + (stats.missing.length ? 'rb-attention' : '') + '"><span>Needs attention</span><strong>' + stats.missing.length + '<small> missing backups</small></strong>' +
+      (stats.missing.length ? '<button type="button" class="link-q" data-rb-tab="backups">Assign missing backups</button>' : '<p>No backup gaps</p>') + '</div>';
+  }
+  function rbView(key, sync) {
+    var button = document.querySelector('.rb-tabs [data-rb-tab="' + key + '"]'); if (!button) return;
+    document.querySelectorAll('[data-rb-panel]').forEach(function (panel) { panel.hidden = panel.getAttribute('data-rb-panel') !== key; });
+    document.querySelectorAll('.rb-tabs [data-rb-tab]').forEach(function (tab) { var selected = tab === button; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; });
+    if (sync && history.replaceState) history.replaceState(null, '', '#' + ({ team: 'roles', backups: 'backups', permissions: 'permissions', review: 'access-review' })[key]);
+  }
+  function rbFromHash() {
+    var hash = location.hash.slice(1);
+    rbView(['backups', 'controls'].indexOf(hash) >= 0 ? 'backups' : ['who', 'permissions', 'role-card', 'acc-card'].indexOf(hash) >= 0 ? 'permissions' : hash === 'access-review' ? 'review' : 'team');
+  }
+  document.addEventListener('click', function (e) { var tab = e.target.closest('[data-rb-tab]'); if (tab) rbView(tab.getAttribute('data-rb-tab'), true); });
+  document.addEventListener('input', function (e) { if (e.target.id === 'rb-search') renderRoles(); });
+  document.addEventListener('keydown', function (e) {
+    if (!e.target.matches('.rb-tabs [role="tab"]') || ['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(e.key) < 0) return;
+    e.preventDefault(); var tabs = Array.from(document.querySelectorAll('.rb-tabs [role="tab"]')), index = tabs.indexOf(e.target);
+    index = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    rbView(tabs[index].getAttribute('data-rb-tab'), true); tabs[index].focus();
+  });
+  window.addEventListener('hashchange', rbFromHash);
 
   /* ---------- Periodic access review (FR-053) ---------- */
   function reviewReport() {
@@ -1472,13 +1555,12 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
 
   function renderAll() { renderHead(); renderYearEnts(); renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); renderPerm(); renderRoles(); renderBk(); renderCopy(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
   window.DSB_ready = function () { renderFigs(); };
-  renderAll();
-  /* Open the part named in the address (#calendar from the dashboard, #resp from notifications) and scroll to it;
-     otherwise the page starts at the top with the first part current. */
+  renderAll(); rbFromHash();
+  /* Open only the section named in the address; otherwise show the first section. */
   (function () {
     if ((location.hash || '') === '#pastyears') { location.replace('sources-b.html?view=history#previous'); return; }   /* 4 Dec 2026: Previous reports now on the Report page */
     var h = HASH[(location.hash || '').slice(1)];
-    if (h) { goStage(h[0], h[1], false); var tgt = HASH_TO[(location.hash || '').slice(1)] || 'st-' + h[0]; window.addEventListener('load', function () { setTimeout(function () { if (window.DSB) DSB.scrollTo(tgt, true); }, 60); }); }
+    if (h) goStage(h[0], h[1], false);
     else goStage(ORGVIEW ? 'group' : 'ent', null, false);
   })();
   window.addEventListener('hashchange', function () {
@@ -1529,6 +1611,7 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
     var gt = e.target.closest('[data-go-tab]');
     if (gt) { e.preventDefault(); document.getElementById(gt.getAttribute('data-go-tab')).click(); return; }
     /* Parts of step 1, responsibilities and confirm */
+    if (e.target.closest('[data-yr-go]')) { goStage('ent', null, true, true); return; }
     var sg = e.target.closest('[data-stage]');
     if (sg) { goStage(sg.getAttribute('data-stage')); return; }
     var sb = e.target.closest('[data-sub]');
@@ -1777,7 +1860,7 @@ body.ds-b[data-page="company"] .cp-list span:last-child { text-align: right; col
       UI.log('Reporting setup', (bk0.value ? 'Named ' + bk0.value + ' backup of ' + p0.name : 'Removed the backup of ' + p0.name) + ' (' + FYS + ')', '');
       if (bk0.value) UI.notify(bk0.value, 'You are now the backup of <strong>' + esc(p0.name) + '</strong> for ' + esc(FYS) + '.', 'company.html#backups');
       UI.toast(bk0.value ? bk0.value + ' is now the backup of ' + p0.name + ' for ' + FYS + '.' : 'Backup removed.');
-      renderBk(); railState(); return;
+      renderBk(); renderRoles(); railState(); return;
     }
     var op = e.target.closest && e.target.closest('[data-owner-pick]');
     if (op && op.value) { Store.set('nordicOwner', op.value); UI.log('Organisation', 'Named the mapping owner of Kestrel Nordic AB', op.value); UI.toast(op.value + ' is now the mapping owner.'); renderAll(); op.closest('td').textContent = op.value; }

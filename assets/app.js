@@ -420,6 +420,42 @@
      example: the work-in-progress example with every step already under way. "Reset demo" goes back to blank. */
   function demoMode() { return Store.get('demoMode', 'blank') === 'example' ? 'example' : 'blank'; }
   function isBlank() { return !isNew() && demoMode() === 'blank'; }
+  /* Keep the example and own-entry workflows separate when switching data mode. */
+  function switchDataMode(mode) {
+    var current = demoMode() === 'example' ? 'dummy' : 'real';
+    if (mode === current || ['dummy', 'real'].indexOf(mode) < 0) return;
+    var bankKey = 'circolis-workspace-modes:v1', banks, snapshot = {}, next;
+    try {
+      banks = JSON.parse(localStorage.getItem(bankKey) || '{}');
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (key && key.indexOf(PREFIX) === 0) snapshot[key.slice(PREFIX.length)] = localStorage.getItem(key);
+      }
+      banks[current] = snapshot;
+      next = banks[mode];
+      if (!next) {
+        var seed = { me: 'james', cycle: 'FY2028', demoMode: mode === 'dummy' ? 'example' : 'blank' };
+        if (mode === 'dummy') Object.assign(seed, { setupDone: true, orgLoaded: true, dmaSource: 'upload', dmaPhase: 'review', dmaSubmitted: true, dmaApproved: true, scopeSent: true });
+        next = {}; Object.keys(seed).forEach(function (key) { next[key] = JSON.stringify(seed[key]); });
+      }
+      // Validate the saved state before replacing the current workspace.
+      Object.keys(next).forEach(function (key) { JSON.parse(next[key]); });
+      localStorage.setItem(bankKey, JSON.stringify(banks));
+    } catch (e) { toast('Unable to save the current workspace. The data mode has not changed.'); return; }
+    Store.reset();
+    Object.keys(next).forEach(function (key) {
+      mem[key] = JSON.parse(next[key]);
+      try { localStorage.setItem(PREFIX + key, next[key]); } catch (e) {}
+    });
+    Store.set('demoMode', mode === 'dummy' ? 'example' : 'blank');
+    location.reload();
+  }
+  function dataModeToggle() {
+    var dummy = demoMode() === 'example';
+    return '<div class="data-mode-toggle" role="group" aria-label="Data mode">' +
+      '<button type="button" data-data-mode="dummy" aria-pressed="' + dummy + '" title="Use example data">Dummy</button>' +
+      '<button type="button" data-data-mode="real" aria-pressed="' + !dummy + '" title="Start with an empty workflow and enter your own data">Empty</button></div>';
+  }
   function setDemo(m, here) {
     Store.reset();
     if (m === 'example') {
@@ -566,7 +602,7 @@
       top.innerHTML =
         '<button class="icon-btn menu-btn" type="button" data-menu aria-label="Open menu">' + icon('menu') + '</button>' +
         '<div class="crumbs"><span>' + esc(D.TENANT.short) + '</span><span>/</span><button class="year-btn" type="button" data-years title="The year you are reporting on. Today\'s date is on the dashboard."><small class="yr-l">Reporting on</small>' + fyLabel() + '<span class="chev">▾</span></button><span>/</span><strong>' + (D.TITLES[page] || '') + '</strong></div>' +
-        '<span class="top-gap"></span>' +
+        '<span class="top-gap"></span>' + (isB() ? dataModeToggle() : '') +
         '<label class="switch details-switch" title="Show explanations and requirement codes"><input type="checkbox" id="details-toggle"' + (Store.get('showDetails', false) ? ' checked' : '') + '> Details</label>' +
         '<a class="icon-btn mkt-link" href="' + D.MARKETPLACE.url + '" target="_blank" rel="noopener" data-marketplace title="Open the Circolis Marketplace in a new tab" aria-label="Open the Circolis Marketplace">' + icon('cart') + '</a>' +
         '<button class="icon-btn" type="button" data-notifications aria-label="Notifications">' + icon('bell') + (inbox().filter(function (m) { return m.unread; }).length ? '<span class="dot-n">' + inbox().filter(function (m) { return m.unread; }).length + '</span>' : '<span class="dot"></span>') + '</button>' +
@@ -995,6 +1031,8 @@
     if (e.target.closest('[data-years]')) { openYears(); return; }
     var hb = e.target.closest('[data-hist]');
     if (hb) { uploadHistory(hb.getAttribute('data-hist')); return; }
+    var modeButton = e.target.closest('[data-data-mode]');
+    if (modeButton) { switchDataMode(modeButton.getAttribute('data-data-mode')); return; }
     var dm = e.target.closest('[data-demo]');
     if (dm) { setDemo(dm.getAttribute('data-demo')); return; }
     var yb = e.target.closest('[data-year]');
