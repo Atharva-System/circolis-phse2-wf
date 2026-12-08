@@ -475,7 +475,7 @@ window.DMA = (function () {
     out.checks.splice(4, 0, ['No duplicate IROs', !dup, dup === 1 ? '1 duplicate' : dup ? dup + ' duplicates' : 'None']);
     return out;
   }
-  function fxOf(o) { return o && o.mode === 'avg' ? ['average(a, b, c) × l', 'x × y'] : ['(a + b + c) × l', 'x × y']; }
+  function fxOf(o) { return o && o.mode === 'avg' ? ['average(Scale, Scope, Irremediability) × Likelihood', 'Magnitude × Likelihood'] : ['(Scale + Scope + Irremediability) × Likelihood', 'Magnitude × Likelihood']; }
   var TPL_COLS = ['ESG', 'TOPIC CODE', 'TOPIC', 'SUBTOPIC CODE', 'SUBTOPIC', 'IRO', 'IRO DESCRIPTION', 'TIME HORIZON', 'VALUE CHAIN STAGE', 'POSITIVE/NEGATIVE', 'ACTUAL/POTENTIAL',
     'SCALE', 'SCOPE', 'REMEDIABILITY', 'LIKELIHOOD', 'IMPACT SCORE', 'MAGNITUDE', 'LIKELIHOOD', 'RISK/OPPORTUNITY SCORE',
     'STAKEHOLDER IMPACT SCORE', 'STAKEHOLDER RISK/OPPORTUNITY SCORE', 'EVIDENCE FILE NAME', 'RATIONALE', 'IRO ID'];
@@ -507,8 +507,8 @@ window.DMA = (function () {
     var rows = [['Circolis DMA template' + (info && info.year ? ', reporting year ' + info.year : ''), ''],
       ['What it is', 'One row per impact, risk or opportunity (IRO). Circolis reads the sheet, recalculates every score and checks the rows before anything is saved.'],
       ['Built from', info && info.subs != null ? info.subs + ' applicable subtopics and the scoring set in Prepare' + (info.at ? ' on ' + info.at : '') + '. Download it again if the settings change.' : 'The default settings.'],
-      ['Impact score', fxOf(o)[0] + '. a = scale, b = scope, c = remediability (negative impacts only' + (o.mode === 'avg' ? '' : '; 0 for positive impacts') + '), l = likelihood (actual impacts count ' + sc.lk[1] + ').'],
-      ['Risk or opportunity score', fxOf(o)[1] + '. x = magnitude of the financial effect, y = likelihood.'],
+      ['Impact score', fxOf(o)[0] + '. Irremediability is scored for negative impacts only' + (o.mode === 'avg' ? '' : ' (0 for positive impacts)') + '; actual impacts count likelihood as ' + sc.lk[1] + '.'],
+      ['Risk or opportunity score', fxOf(o)[1] + '. Magnitude of the financial effect times its likelihood.'],
       ['Highest scores', 'Positive impact ' + m.pos + ', negative impact ' + m.neg + ', risk or opportunity ' + m.ro + '.'],
       ['Thresholds', 'Positive impact ' + o.thrPos + ', negative impact ' + o.thrNeg + ', risk or opportunity ' + o.thrRO + '. A score at or above its threshold is material.'],
       ['Scales', 'Scale, scope, remediability and magnitude: ' + sc.crit[0] + ' to ' + sc.crit[1] + '. Likelihood: levels ' + sc.lk[0] + ' to ' + sc.lk[1] + ' (see below).'],

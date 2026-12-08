@@ -362,7 +362,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
   var SHORT = { 'sec:DMA': 'DMA approved', due: 'Data due', 'sec:Report': 'Report draft approved', approve: 'Board approval', publish: 'Statement published', close: 'Period locked' };
   PLAN.forEach(function (r) {
     var key = r.k === 'sec:DMA' ? 'dma' : r.k === 'due' ? 'collect' : r.k === 'sec:Report' ? 'report' : '';
-    if (!SHORT[r.k]) return;   // the four section freeze dates stay in Step 1 and in each approver's own dates
+    if (!SHORT[r.k] || !r.d) return;   // the four section freeze dates stay in Step 1 and in each approver's own dates; a date not set yet (blank start) is left out, not drawn as NaN
     DATES.push([r.d, SHORT[r.k], key]);
   });
   /* A milestone the work has already reached counts as done, whatever its date (Parul, 4 Dec 2026: the top must match the bottom) */
@@ -374,7 +374,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     return false;
   }
   /* The signed-in person's own dates: rows that name them, and Data due for anyone who contributes or prepares */
-  var MINE = PLAN.filter(function (r) { return DSB.planPeople(r).indexOf(UI.me().name) >= 0 || (r.k === 'due' && (UI.hasRole('C') || UI.hasRole('P'))); });
+  var MINE = PLAN.filter(function (r) { return r.d && (DSB.planPeople(r).indexOf(UI.me().name) >= 0 || (r.k === 'due' && (UI.hasRole('C') || UI.hasRole('P')))); });
 
   /* ---------- Status of every datapoint, once (same rules as Data collection) ---------- */
   var ST = {};
@@ -859,7 +859,7 @@ body.ds-b[data-page="dashboard"] .bd-mine-n { margin: 14px 0 0; font-size: 12px;
     var today = pos(TODAY);
     var cal = '<section class="bd-sec">' + head('', 'Reporting calendar', 'Set by the company administrator in Reporting setup. Reminders follow these dates.', link('company.html#resp', 'Planner')) +
       '<div class="bd-p" data-bd style="padding:26px 30px 18px"><div class="bd-tl" style="--w:' + today.toFixed(2) + '%"><div class="axis"></div><div class="done"></div>' + months +
-        '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>' + mineDates() + '</div></section>';
+        '<div class="today" style="left:' + today.toFixed(2) + '%"><span>Today · ' + esc(D.TENANT.today.replace(/ 20\d\d$/, '')) + '</span></div>' + ms + '</div>' + (DATES.length ? '' : '<p class="bd-mine-n">Dates are not set yet. They appear here once the company administrator sets them in Reporting setup.</p>') + mineDates() + '</div></section>';
 
     var work = '<section class="bd-sec" style="margin-bottom:0">' + head('', ADMIN ? 'Workspace setup' : 'Your work', ADMIN ? 'What still needs a decision before the next step.' : 'Datapoints in your name, by status. Notifications on the right.') + '</section>';
     /* ---- AI summary: written from the figures above; suggestions only, the questions open the assistant ---- */

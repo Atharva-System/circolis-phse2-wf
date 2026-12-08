@@ -347,7 +347,13 @@
   /* 3 Dec 2026: scoring formula card and the why note */
   .fx { display: grid; gap: 6px; }
   .fx-r { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-size: 13px; color: var(--muted); }
-  .fx-r code { font-family: var(--mono); font-size: 13.5px; color: var(--ink-strong); }
+  .fx-r code { font-family: var(--font); font-size: 13.5px; color: var(--ink-strong); text-align: left; }
+  .fx-r { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .fx-l { display: inline-flex; align-items: center; gap: 7px; }
+  .fx-i { position: relative; display: inline-grid; place-items: center; width: 17px; height: 17px; padding: 0; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--muted); font: italic 600 10.5px/1 var(--font); cursor: help; }
+  .fx-i:hover, .fx-i:focus-visible { color: var(--brand); border-color: var(--brand); outline: none; }
+  .fx-i:hover::after, .fx-i:focus-visible::after { content: attr(data-tip); position: absolute; left: -6px; top: calc(100% + 8px); width: 280px; max-width: 70vw; padding: 9px 11px; border-radius: 8px; background: var(--ink-strong); color: #fff; font: 400 12.5px/1.45 var(--font); font-style: normal; text-align: left; z-index: 60; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); white-space: normal; }
+  body.ds-b .fx-i:hover::after, body.ds-b .fx-i:focus-visible::after { background: var(--b-ink); color: var(--b-on-ink); }
   .why-f { display: grid; gap: 8px; margin-top: 18px; }
   .why-f h3 { font-size: 14px; margin-top: 6px; }
   .why-f p { font-size: 13px; line-height: 1.6; }
@@ -536,13 +542,18 @@
   function lkName(v) { var l = DMA.GUIDE.lk.levels[Math.max(1, Math.min(5, Math.round(v))) - 1]; return l ? l[0] : ''; }
   /* 3 Dec 2026: Howden's workbook formula (27 Nov): three thresholds, one per IRO type, because the highest scores differ */
   function THRS() { var m = DMA.maxes(settings); return [['thrPos', 'Positive impact', m.pos], ['thrNeg', 'Negative impact', m.neg], ['thrRO', 'Risk or opportunity', m.ro]]; }
-  function fxText() { return settings.mode === 'avg' ? ['average(a, b, c) × l', 'x × y'] : ['(a + b + c) × l', 'x × y']; }
+  /* Terms inside the formulas (Flavia, Figma 8 Dec 2026); the explanation moved into the info buttons below */
+  function fxText() { return settings.mode === 'avg' ? ['average(Scale, Scope, Irremediability) × Likelihood', 'Magnitude × Likelihood'] : ['(Scale + Scope + Irremediability) × Likelihood', 'Magnitude × Likelihood']; }
+  var FX_TIP = [
+    'The formula varies depending on the positive vs negative and actual vs potential selections. For actual impacts the scores for scale, scope and irremediability are added and then multiplied by a likelihood that is scored as 5 as a default. For potential impacts the same formula is valid but the likelihood will be as per your selection. Lastly, irremediability only gets scored if the impact is negative.',
+    'To obtain the Risk/Opportunity final score, magnitude score is always multiplied by the likelihood score.'];
+  function fxInfo(i, label) { return '<button type="button" class="fx-i" aria-label="About the ' + label + ' formula" data-tip="' + esc(FX_TIP[i]) + '">i</button>'; }
   function thrText(o) { o = o || settings; return o.thrPos + ' / ' + o.thrNeg + ' / ' + o.thrRO; }
   function thrMax(k) { return (THRS().filter(function (t) { return t[0] === k; })[0] || [0, 0, 75])[2]; }
   function whyHtml() {
     return '<div class="why-f"><h3>Why this formula</h3>' +
       '<p>ESRS 1 names what to assess: for impacts, scale, scope, how far a negative impact can be remediated, and the likelihood of a potential impact. For risks and opportunities, the size of the financial effect and its likelihood. It does not prescribe the arithmetic: each company sets its own method and describes it in ESRS 2 IRO-1.</p>' +
-      '<p>So Circolis uses the customer’s own method. For Howden that is the DMA workbook revised on 27 Nov 2026: <b>I = (a + b + c) × l</b> and <b>R/O = x × y</b>, with a, b, c and x scored 0 to 5 and l and y scored 1 to 5 (actual impacts score 5).</p>' +
+      '<p>So Circolis uses the customer’s own method. For Howden that is the DMA workbook revised on 27 Nov 2026: <b>Impact = (Scale + Scope + Irremediability) × Likelihood</b> and <b>Risk or opportunity = Magnitude × Likelihood</b>, with scale, scope, irremediability and magnitude scored 0 to 5 and likelihood scored 1 to 5 (actual impacts score 5).</p>' +
       '<h3>Why three thresholds</h3><p>Adding the criteria gives each IRO type a different highest score: 50 for a positive impact (no remediability), 75 for a negative impact and 25 for a risk or opportunity. One threshold cannot serve all three, so each type has its own: <b>35, 50 and 15</b> (Flavia, 30 Nov; to be confirmed with Howden).</p>' +
       '<h3>Why there is no scale picker</h3><p>Howden’s scales are fixed by its workbook, so the screen does not offer a choice. The formula mode (sum or average) and the scales are still settings of each year’s assessment, kept with it for audit, so other customers can use their own.</p>' +
       '<h3>If Howden changes the method</h3><p>If Howden moves from the sum to an average, only the formula mode and the thresholds change: each threshold keeps the same share of its highest score. The screens and the workflow stay the same.</p>' +
@@ -746,7 +757,7 @@
     var opt = function (name, val, on, label, sub) { return '<label class="fx-o"><input type="radio" name="' + name + '" value="' + val + '"' + (on ? ' checked' : '') + dis + '><span><b>' + label + '</b><small>' + sub + '</small></span></label>'; };
     UI.openDrawer({ eyebrow: 'Prepare · reporting year ' + YR, title: 'Scoring method', sub: 'How the template and Circolis calculate each score. Set once per assessment, before the DMA is imported.',
       body: '<div class="stack fx-conf">' +
-        '<div class="field"><span class="label">Impact formula</span>' + opt('fx-mode', 'sum', settings.mode !== 'avg', '(a + b + c) × l', 'Sum of the criteria. Highest 50 for positive, 75 for negative impacts.') + opt('fx-mode', 'avg', settings.mode === 'avg', 'average(a, b, c) × l', 'Average of the criteria. Highest 25 for every impact.') + '</div>' +
+        '<div class="field"><span class="label">Impact formula</span>' + opt('fx-mode', 'sum', settings.mode !== 'avg', '(Scale + Scope + Irremediability) × Likelihood', 'Sum of the criteria. Highest 50 for positive, 75 for negative impacts.') + opt('fx-mode', 'avg', settings.mode === 'avg', 'average(Scale, Scope, Irremediability) × Likelihood', 'Average of the criteria. Highest 25 for every impact.') + '</div>' +
         '<div class="field"><span class="label">Scale, scope, remediability, magnitude</span>' + opt('fx-crit', '0', sc().crit[0] === 0, '0 to 5', '0 means no effect.') + opt('fx-crit', '1', sc().crit[0] === 1, '1 to 5', 'Every criterion scores at least 1.') + '</div>' +
         '<div class="field"><span class="label">Likelihood</span><p class="muted" style="font-size:13px">Levels 1 to 5. Actual impacts count 5.</p></div>' +
         '<div class="fx-prev" id="fx-prev">' + fxPrev(settings.mode) + '</div>' +
@@ -777,15 +788,14 @@
     UI.toast(tplName() + ' downloaded.');
   }
   function tplStrip() {
-    return '<div class="tpl-strip">' + icon('file', 'sm') + '<span class="grow"><b>The template for this year</b><small>Built from the settings below: ' + DMA.counts(O()).subtopics + ' applicable subtopics, ' + DMA.fxOf(settings)[0] + ' and ' + DMA.fxOf(settings)[1] + ', dropdowns for every list.</small></span>' +
+    return '<div class="tpl-strip">' + icon('file', 'sm') + '<span class="grow"><b>The template for this year</b><small>Built from the settings below: ' + DMA.counts(O()).subtopics + ' applicable subtopics, the scoring formulas, dropdowns for every list.</small></span>' +
       '<button class="btn sm" type="button" id="tpl-dl">' + icon('download', 'sm') + 'Download .xlsx</button></div>';
   }
   function prepCards(ro) {
     var dis = ro ? ' disabled' : '', c = DMA.counts(O());
     var k = function (n, done) { return '<span class="k">' + (done ? icon('check', 'sm') : n) + '</span>'; };
     var scale = '<div class="dk" id="dk-scale"><div class="dk-h">' + k(1, true) + 'Scoring formula<span class="grow"><button class="btn ghost sm mini" type="button" data-why>Why</button><button class="btn ghost sm mini" type="button" id="fx-conf">' + (canEdit() && !source ? 'Configure' : 'View') + '</button></span></div>' +
-      '<div class="fx"><div class="fx-r"><span>Impact</span><code>' + fxText()[0] + '</code></div><div class="fx-r"><span>Risk or opportunity</span><code>' + fxText()[1] + '</code></div></div>' +
-      '<span class="dk-n">a scale, b scope, c remediability (negative impacts), x magnitude: ' + sc().crit[0] + ' to ' + sc().crit[1] + '. l and y likelihood: ' + sc().lk[0] + ' to ' + sc().lk[1] + '; actual impacts score ' + sc().lk[1] + '. Set for this assessment.</span></div>';
+      '<div class="fx"><div class="fx-r"><span class="fx-l">Impact' + fxInfo(0, 'impact') + '</span><code>' + fxText()[0] + '</code></div><div class="fx-r"><span class="fx-l">Risk or opportunity' + fxInfo(1, 'risk and opportunity') + '</span><code>' + fxText()[1] + '</code></div></div></div>';
     var thrRow = function (t) { return '<div class="thr-r"><span>' + t[1] + '</span><input type="' + (BLANK ? 'number' : 'range') + '" min="0" max="' + t[2] + '" step="1" value="' + (BLANK && !settings.thrOk && !(settings.thrEntered || {})[t[0]] ? '' : settings[t[0]]) + '" data-thr-r="' + t[0] + '" aria-label="' + t[1] + ' threshold"' + dis + '><span class="thr-v" id="v-' + t[0] + '">' + (BLANK && !settings.thrOk && !(settings.thrEntered || {})[t[0]] ? 'Not set' : settings[t[0]]) + '<small> /' + t[2] + '</small></span></div>'; };
     var thr = '<div class="dk' + (thrConfirmed() ? '' : ' todo') + '" id="dk-thr"><div class="dk-h">' + k(2, thrConfirmed()) + 'Thresholds<span class="grow">' + (thrConfirmed() ? '<span class="tag ok-t">' + icon('check', 'sm') + 'Confirmed</span>' : ro ? '<span class="tag tbc">Not confirmed</span>' : '<button class="btn sm mini" type="button" id="thr-confirm">Confirm</button>') + '</span></div>' +
       THRS().map(thrRow).join('') + '<span class="dk-n">An IRO at or above its threshold is material.' + (thrConfirmed() ? ' Confirmed by ' + esc(settings.thrOk.by) + ', ' + esc(settings.thrOk.at) + '.' : ' Confirm them before Assess; the confirmation goes in the audit trail.') + '</span></div>';
@@ -802,7 +812,7 @@
     var calTodo = settings.stakeSet ? (settings.stake && settings.calib == null) : true;
     var calib = '<div class="dk' + (calTodo ? ' todo' : '') + '" id="dk-cal"><div class="dk-h">' + k(5, !calTodo) + 'Calibration<span class="grow"><span class="dk-n">Company / stakeholders</span></span></div>' + cal +
       '<div class="cal-leg"><span>Company %</span><span>Stakeholders %</span></div><div class="cal-stops" role="group" aria-label="Company and stakeholder weighting">' + [50, 60, 70, 80, 90].map(function (v) { return '<button type="button" data-calib="' + v + '" title="Company ' + v + '%, stakeholders ' + (100 - v) + '%" aria-pressed="' + (calSet && settings.calib === v) + '"' + (ro || !settings.stakeSet || !settings.stake ? ' disabled' : '') + '>' + v + '/' + (100 - v) + '</button>'; }).join('') + '</div>' +
-      '<span class="dk-n">' + (settings.stakeSet ? (settings.stake ? 'Combined score = company × company share + stakeholder × stakeholder share. No default.' : 'Not needed without stakeholders.') : 'Answer “Stakeholders involved” first.') + '</span></div>';
+      '<span class="dk-n">' + (settings.stakeSet ? (settings.stake ? (settings.calib != null ? 'Combined score = company × ' + settings.calib + '% + stakeholder × ' + (100 - settings.calib) + '%. No default.' : 'Combined score = company × company share + stakeholder × stakeholder share. No default.') : 'Not needed without stakeholders.') : 'Answer “Stakeholders involved” first.') + '</span></div>';
     var who = '<div class="dk" id="dk-who"><div class="dk-h">' + k(icon('users', 'sm'), true).replace('<span class="k">' + icon('users', 'sm') + '</span>', '<span class="k">' + icon('users', 'sm') + '</span>') + 'Who signs off</div>' +
       '<div class="who-r">' + UI.avatar(PREP || '?', 'sm') + '<span class="grow"><b>' + esc(PREP || 'Not set') + '</b><small>Preparer</small></span>' + UI.roleChip('P', null, true) + '</div>' +
       '<div class="who-r">' + UI.avatar(APPR || '?', 'sm') + '<span class="grow"><b>' + esc(APPR || 'Not set') + '</b><small>Approver · approves and freezes</small></span>' + UI.roleChip('Ap', null, true) + '</div>' +
@@ -848,7 +858,7 @@
     ];
   }
   function fileName(n) { return 'Kestrel_DMA_' + FY + (n === 2 ? '_corrected' : '') + '.xlsx'; }
-  function tplLine() { return 'thresholds ' + thrText() + ' · (a + b + c) × l and x × y · ' + calLine().toLowerCase(); }
+  function tplLine() { return 'thresholds ' + thrText() + ' · ' + calLine().toLowerCase(); }
   function passed() { return !!run && (run.real ? !run.real.errors.length : run.file === 2) && run.step >= steps().length; }
   function issueRows(list) { return list.slice(0, 60).map(function (e) { return '<tr><td class="n">' + esc(String(e.row)) + '</td><td>' + esc(e.col) + '</td><td>' + esc(e.msg) + '</td></tr>'; }).join('') + (list.length > 60 ? '<tr><td colspan="3" class="muted">' + (list.length - 60) + ' more in the error report.</td></tr>' : ''); }
   function realHtml() {
@@ -864,7 +874,7 @@
         '<div class="row"><label class="btn primary" for="xls-file">' + icon('upload', 'sm') + 'Upload the corrected file</label>' + (run.sample ? '<button class="btn" type="button" id="xls-fixed">Use the corrected sample</button>' : '') + '</div>';
     } else {
       var cc = DMA.counts(O());
-      h += '<div class="banner ok pop">' + icon('check') + '<div class="grow"><strong>All checks passed</strong><p>' + cc.iros + ' IROs in ' + cc.subtopicsWithIros + ' subtopics, scored with ' + (settings.mode === 'avg' ? 'average(a, b, c) × l' : '(a + b + c) × l') + ' and x × y. Next: evidence and rationale below. Nothing is saved until you import.</p></div></div>';
+      h += '<div class="banner ok pop">' + icon('check') + '<div class="grow"><strong>All checks passed</strong><p>' + cc.iros + ' IROs in ' + cc.subtopicsWithIros + ' subtopics, scored with the formulas set in Prepare. Next: evidence and rationale below. Nothing is saved until you import.</p></div></div>';
     }
     if (r.warns.length) h += '<details class="xls-w"><summary>' + r.warns.length + ' note' + (r.warns.length > 1 ? 's' : '') + ' to read (not blocking)</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th class="n">Row</th><th>Column</th><th>Note</th></tr></thead><tbody>' + issueRows(r.warns) + '</tbody></table></div></details>';
     return h + '</div>';
@@ -1558,6 +1568,7 @@
       if (bar && was != null) {
         bar.style.width = settings.calib + '%'; bar.textContent = 'Company ' + settings.calib + '%'; bar.nextSibling.textContent = (100 - settings.calib) + '% Stakeholders';
         document.querySelectorAll('[data-calib]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === cb)); });
+        var fn = document.querySelector('#dk-cal > .dk-n:last-child'); if (fn) fn.textContent = 'Combined score = company × ' + settings.calib + '% + stakeholder × ' + (100 - settings.calib) + '%. No default.';
         var f = document.getElementById('prep-foot'); if (f) { f.innerHTML = prepFoot(false); UI.hydrate(f); }
       } else drawPrep();
       return;
