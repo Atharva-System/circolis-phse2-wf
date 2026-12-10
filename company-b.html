@@ -418,12 +418,27 @@ body.ds-b[data-page="company"] .px-panel > header p { margin: 4px 0 0; font-size
 body.ds-b[data-page="company"] .px-lanes { display: grid; gap: 16px; margin-top: 20px; }
 body.ds-b[data-page="company"] .px-lanes.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 body.ds-b[data-page="company"] .px-lanes.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-body.ds-b[data-page="company"] .lane { display: flex; flex-direction: column; border-radius: 14px; background: var(--rs); border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent); padding: 14px; min-height: 210px; }
+body.ds-b[data-page="company"] .lane { display: flex; flex-direction: column; border-radius: 14px; background: var(--rs); border: 1px solid color-mix(in srgb, var(--rc) 45%, transparent); padding: 14px; height: 290px; min-width: 0; }
 body.ds-b[data-page="company"] .lane > header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
 body.ds-b[data-page="company"] .lane .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rc); align-self: center; flex: none; }
 body.ds-b[data-page="company"] .lane > header strong { font-size: 14px; color: var(--b-ink); font-weight: 600; }
 body.ds-b[data-page="company"] .lane > header small { margin-left: auto; font-size: 11.5px; color: var(--b-sub); }
-body.ds-b[data-page="company"] .lane-body { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+body.ds-b[data-page="company"] .lane-body { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 2px 0; margin-right: -4px; scrollbar-width: thin; }
+body.ds-b[data-page="company"] .px-row { flex: none; border-radius: 12px; background: var(--b-panel); border: 1.5px solid var(--b-bd); overflow: hidden; transition: border-color .15s; }
+body.ds-b[data-page="company"] .px-row.on { border-color: var(--rc); }
+body.ds-b[data-page="company"] .px-pick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+body.ds-b[data-page="company"] .px-pick.ro { cursor: default; }
+body.ds-b[data-page="company"] button.px-pick:hover { background: var(--b-hover); }
+body.ds-b[data-page="company"] .px-pick:focus-visible { outline: 2px solid var(--b-green); outline-offset: -2px; }
+body.ds-b[data-page="company"] .px-pick > :first-child { flex: none; width: 30px; height: 30px; border-radius: 50%; }
+body.ds-b[data-page="company"] .px-pick .pn { flex: 1; min-width: 0; }
+body.ds-b[data-page="company"] .px-pick .pn b { display: block; font-size: 13px; font-weight: 600; color: var(--b-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="company"] .px-pick .pn small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--b-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.ds-b[data-page="company"] .px-pick .pk { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--b-bd-2); color: #fff; }
+body.ds-b[data-page="company"] .px-row.on .pk { background: var(--b-ink); border-color: var(--b-ink); }
+body.ds-b[data-page="company"] .px-pick .pk svg { width: 12px; height: 12px; }
+body.ds-b[data-page="company"] .px-row .px-sec { display: block; padding: 0 10px 9px 50px; font-size: 11.5px; }
+body.ds-b[data-page="company"] .px-row .px-sec.ro { font-style: normal; color: var(--b-faint); }
 body.ds-b[data-page="company"] .px-chip { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 12px; background: var(--b-panel); border: 1px solid var(--b-bd); }
 body.ds-b[data-page="company"] .px-chip .n { flex: 1; min-width: 0; }
 body.ds-b[data-page="company"] .px-chip .n strong { display: block; font-size: 13px; font-weight: 600; color: var(--b-ink); }
@@ -432,7 +447,7 @@ body.ds-b[data-page="company"] .px-sec { padding: 0; border: 0; background: tran
 body.ds-b[data-page="company"] .px-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--b-faint); cursor: pointer; display: inline-grid; place-items: center; }
 body.ds-b[data-page="company"] .px-x:hover { background: var(--b-hover); color: var(--b-ink); }
 body.ds-b[data-page="company"] .px-x svg { width: 14px; height: 14px; }
-body.ds-b[data-page="company"] .px-empty { margin: 0; padding: 18px 10px; border: 1.5px dashed color-mix(in srgb, var(--rc) 60%, transparent); border-radius: 12px; text-align: center; font-size: 13px; color: var(--b-sub); }
+body.ds-b[data-page="company"] .px-empty { margin: 0; padding: 18px 12px; display: grid; gap: 8px; justify-items: center; border: 1.5px dashed color-mix(in srgb, var(--rc) 60%, transparent); border-radius: 12px; text-align: center; font-size: 13px; color: var(--b-sub); }
 body.ds-b[data-page="company"] .px-foot { position: relative; margin-top: 12px; }
 body.ds-b[data-page="company"] .px-add { display: inline-flex; align-items: center; gap: 6px; width: 100%; justify-content: center; height: 36px; border-radius: 10px; border: 1px solid var(--b-bd-2); background: var(--b-panel); color: var(--b-ink); font-size: 13px; font-weight: 500; cursor: pointer; }
 body.ds-b[data-page="company"] .px-add:hover { border-color: var(--b-ink); }
@@ -443,7 +458,8 @@ body.ds-b[data-page="company"] .px-menu > button:hover { background: var(--b-hov
 body.ds-b[data-page="company"] .px-menu strong { display: block; font-size: 13px; color: var(--b-ink); }
 body.ds-b[data-page="company"] .px-menu small { display: block; font-size: 11.5px; color: var(--b-faint); }
 body.ds-b[data-page="company"] .px-menu p { margin: 0; padding: 8px 10px 4px; font-size: 12.5px; color: var(--b-sub); line-height: 1.45; }
-body.ds-b[data-page="company"] .px-menu .px-link { justify-content: flex-start; color: var(--b-green); font-size: 12.5px; font-weight: 600; }
+body.ds-b[data-page="company"] .px-link { padding: 0; border: 0; background: transparent; cursor: pointer; }
+body.ds-b[data-page="company"] .px-empty .px-link, body.ds-b[data-page="company"] .px-menu .px-link { justify-content: flex-start; color: var(--b-green); font-size: 12.5px; font-weight: 600; }
 body.ds-b[data-page="company"] .px-note { display: flex; gap: 8px; align-items: center; margin: 16px 0 0; font-size: 12.5px; color: var(--b-faint); }
 body.ds-b[data-page="company"] .px-note svg { flex: none; }
 body.ds-b[data-page="company"] .px-none { display: flex; align-items: center; gap: 16px; padding: 22px; border: 1.5px dashed var(--b-bd-2); border-radius: 16px; }
@@ -491,6 +507,9 @@ body.ds-b[data-page="company"] .tm-who small { display: block; font-size: 11.5px
 .al-opt .t strong { font-size: 13px; color: var(--b-ink); font-weight: 500; }
 .al-opt .t small { font-size: 12px; color: var(--b-faint); line-height: 1.4; }
 @media (max-width: 1000px) { body.ds-b[data-page="company"] .ta-add-f { grid-template-columns: minmax(0, 1fr); } body.ds-b[data-page="company"] .ro-head { display: none; } body.ds-b[data-page="company"] .ro-row { grid-template-columns: minmax(0, 1fr); } }
+/* People list: fixed height, scrolls when the team grows */
+body.ds-b[data-page="company"] .ro-list { max-height: 330px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+body.ds-b[data-page="company"] .ro-list .ro-head { position: sticky; top: 0; z-index: 2; }
 body.ds-b[data-page="company"] .ta-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--b-bd-2); border-radius: 12px; font-size: 12.5px; color: var(--b-faint); }
 /* add-a-person popup */
 .ad-tabs { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--b-hover); gap: 4px; margin-bottom: 14px; }
@@ -1386,18 +1405,18 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   var ACC_PART = 'report', OPEN_LANE = '';
   function laneHtml(def, role, list, ros) {
     var mine = list.filter(function (a) { return a.p === def.k && a.r === role; }), one = def.one.indexOf(role) >= 0;
-    var chips = mine.length ? mine.map(function (a) {
-      var pe = UI.person(a.u), sc = def.scoped ? (ADMIN ? '<button type="button" class="px-sec" data-tm-scope data-u="' + esc(a.u) + '" data-p="' + def.k + '" title="Choose sections">' + esc(scopeOf(a.u, def.k)) + '</button>' : '<em>' + esc(scopeOf(a.u, def.k)) + '</em>') : '';
-      return '<div class="px-chip">' + (pe ? UI.avatar(pe, 'sm') : '') + '<div class="n"><strong>' + esc(a.u) + '</strong>' + sc + '</div>' +
-        (ADMIN ? '<button type="button" class="px-x" data-px-del data-u="' + esc(a.u) + '" data-r="' + role + '" data-p="' + def.k + '" aria-label="Remove ' + esc(a.u) + ' as ' + ROLE_NAME[role].toLowerCase() + '">' + icon('x', 'sm') + '</button>' : '') + '</div>';
-    }).join('') : '<p class="px-empty">Nobody yet</p>';
-    var key = def.k + ':' + role, open = OPEN_LANE === key;
-    var cands = ros.filter(function (m) { return m.rs.indexOf(role) >= 0 && !mine.some(function (a) { return a.u === m.u; }); });
-    var menu = open ? '<div class="px-menu" role="menu">' + (cands.length ? cands.map(function (m) {
-      var pe = UI.person(m.u); return '<button type="button" role="menuitem" data-px-pick data-u="' + esc(m.u) + '" data-r="' + role + '" data-p="' + def.k + '">' + (pe ? UI.avatar(pe, 'sm') : '') + '<span><strong>' + esc(m.u) + '</strong><small>' + esc(pe ? pe.title : '') + '</small></span></button>';
-    }).join('') : '<p>Nobody in the team holds the ' + ROLE_NAME[role].toLowerCase() + ' role yet.</p><button type="button" class="px-link" data-goto="cal">Give someone this role</button>') + '</div>' : '';
-    var foot = ADMIN ? '<div class="px-foot"><button type="button" class="px-add" data-px-add data-r="' + role + '" data-p="' + def.k + '" aria-expanded="' + open + '">' + icon('plus', 'sm') + (one && mine.length ? 'Change' : 'Add') + '</button>' + menu + '</div>' : '';
-    return '<div class="lane r-' + role + '"><header><span class="dot"></span><strong>' + ROLE_NAME[role] + 's</strong><small>' + (one ? 'One person' : 'Any number') + '</small></header><div class="lane-body">' + chips + '</div>' + foot + '</div>';
+    var held = function (u) { return mine.some(function (a) { return a.u === u; }); };
+    /* Everyone who holds this role in Team allocation is listed; the ones switched on hold it on this page */
+    var pool = ros.filter(function (m) { return m.rs.indexOf(role) >= 0; });
+    var rows = pool.length ? pool.map(function (m) {
+      var pe = UI.person(m.u), on = held(m.u), av = pe ? UI.avatar(pe, 'sm') : '';
+      var sc = def.scoped && on ? (ADMIN ? '<button type="button" class="px-sec" data-tm-scope data-u="' + esc(m.u) + '" data-p="' + def.k + '" title="Choose sections">' + esc(scopeOf(m.u, def.k)) + '</button>' : '<em class="px-sec ro">' + esc(scopeOf(m.u, def.k)) + '</em>') : '';
+      var inner = av + '<span class="pn"><b>' + esc(m.u) + '</b><small>' + esc(pe ? pe.title : '') + '</small></span><span class="pk">' + (on ? icon('check', 'sm') : '') + '</span>';
+      var btn = ADMIN ? '<button type="button" class="px-pick" data-px-toggle data-u="' + esc(m.u) + '" data-r="' + role + '" data-p="' + def.k + '" aria-pressed="' + on + '" aria-label="' + esc(m.u) + ' as ' + ROLE_NAME[role].toLowerCase() + ' of ' + esc(def.name) + '">' + inner + '</button>' : '<div class="px-pick ro">' + inner + '</div>';
+      return (ADMIN || on) ? '<div class="px-row' + (on ? ' on' : '') + '">' + btn + sc + '</div>' : '';
+    }).join('') : '<div class="px-empty">Nobody holds the ' + ROLE_NAME[role].toLowerCase() + ' role yet.' + (ADMIN ? '<button type="button" class="px-link" data-goto="cal">Give someone this role</button>' : '') + '</div>';
+    var n = mine.length;
+    return '<div class="lane r-' + role + '"><header><span class="dot"></span><strong>' + ROLE_NAME[role] + 's</strong><small>' + (one ? 'Choose one' : n + ' of ' + pool.length) + '</small></header><div class="lane-body">' + rows + '</div></div>';
   }
   function accessHtml() {
     var ros = UI.roster(), list = UI.alloc(), gaps = gapList();
@@ -1412,7 +1431,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     return '<nav class="px-tabs" role="tablist" aria-label="Pages">' + tabs + '</nav>' +
       '<section class="px-panel"><header><div><h3>' + esc(def.name) + '</h3><p>' + esc(def.note) + '</p></div></header>' +
       '<div class="px-lanes n' + def.roles.length + '">' + lanes + '</div>' +
-      (def.scoped ? '<p class="px-note">' + icon('info', 'sm') + 'Tap the sections under a name (for example “All sections”) to limit that person to ESRS 2, E, S or G.</p>' : '<p class="px-note">' + icon('info', 'sm') + 'One preparer and one approver. Picking someone new replaces the current holder.</p>') +
+      '<p class="px-note">' + icon('info', 'sm') + 'Everyone who holds the role in Team allocation is listed. Tap a name to put them on this page or take them off.' + (def.scoped ? ' Tap the sections under a name (for example “All sections”) to limit them to ESRS 2, E, S or G.' : '') +(def.roles.some(function (r) { return def.one.indexOf(r) >= 0; }) ? ' Where only one person can hold a role, picking someone new replaces the current holder.' : '') + '</p>' +
       (gp.length ? '<div class="tm-gaps">' + icon('alert', 'sm') + '<span><strong>Still needed here:</strong> ' + gp.map(function (g) { return esc(g.t); }).join(' · ') + '</span></div>' : '') + '</section>';
   }
   function renderResp(flashKey, flashSlot) {
@@ -1442,6 +1461,23 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
 
   /* ---------- Actions ---------- */
+  /* A role given in Team allocation puts the person straight into the matching boxes of Page access:
+     every page for the shared roles, and the single preparer/approver slots that are still open. */
+  function autoPlace(u, roles) {
+    var placed = [];
+    (roles || []).forEach(function (r) {
+      UI.ALLOC_PARTS.forEach(function (def) {
+        if (def.roles.indexOf(r) < 0) return;
+        if (UI.alloc().some(function (a) { return a.u === u && a.r === r && a.p === def.k; })) return;
+        if (def.one.indexOf(r) >= 0 && UI.team(def.k, r).length) return;
+        var res = UI.allocAdd(u, r, [def.k], []);
+        if (!res.error && placed.indexOf(def.name) < 0) placed.push(def.name);
+      });
+    });
+    if (placed.length) UI.log('Team allocation', 'Placed ' + u + ' on ' + placed.join(', '), FY);
+    return placed;
+  }
+  function placedText(p) { return p.length ? ' Placed on ' + p.join(', ') + '.' : ''; }
   function afterAlloc() { refresh(); renderResp(); UI.rebuild(); }
   function addToTeam() {
     var who = document.getElementById('ro-u').value, roles = [].slice.call(document.querySelectorAll('#ro-r [data-add-r][aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-add-r'); });
@@ -1455,7 +1491,8 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var names = roles.map(function (r) { return ROLE_NAME[r].toLowerCase(); }).join(' and ');
     UI.log('Team allocation', 'Added ' + who + ' to the team as ' + names, FY);
     UI.notify(who, 'You are on the ' + esc(FY) + ' team as <strong>' + names + '</strong>. Your pages come next.', 'dashboard.html');
-    UI.toast(first(who) + ' added as ' + names + '. Now choose their pages.');
+    var placed = autoPlace(who, roles);
+    UI.toast(first(who) + ' added as ' + names + '.' + placedText(placed) + ' Check their pages next.');
     afterAlloc();
   }
   function toggleRole(btn) {
@@ -1466,7 +1503,8 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var cleared = res.dropped && res.dropped.length ? res.dropped.map(function (a) { return UI.allocPart(a.p).name; }).join(', ') : '';
     UI.log('Team allocation', (on ? 'Took the ' : 'Gave the ') + ROLE_NAME[r].toLowerCase() + ' role ' + (on ? 'from ' : 'to ') + u, FY + (cleared ? '. Pages cleared: ' + cleared : ''));
     UI.notify(u, 'Your roles in ' + esc(FY) + ': <strong>' + next.map(function (x) { return ROLE_NAME[x]; }).join(', ') + '</strong>.', 'dashboard.html');
-    UI.toast(first(u) + (on ? ' is no longer ' : ' is now ') + ROLE_NAME[r].toLowerCase() + '.' + (cleared ? ' Switched off on ' + cleared + '.' : ''));
+    var placed = on ? [] : autoPlace(u, [r]);
+    UI.toast(first(u) + (on ? ' is no longer ' : ' is now ') + ROLE_NAME[r].toLowerCase() + '.' + (cleared ? ' Switched off on ' + cleared + '.' : '') + placedText(placed));
     afterAlloc();
   }
   function removeFromTeam(u) {
@@ -1615,12 +1653,9 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var am = t.closest('[data-ad-mode]'); if (am && ADD) { ADD.mode = am.getAttribute('data-ad-mode'); drawAddMode(); return; }
     if (t.closest('#ad-ok') && ADD) { saveAdd(); return; }
     var tab = t.closest('[data-px-tab]'); if (tab) { ACC_PART = tab.getAttribute('data-px-tab'); OPEN_LANE = ''; renderResp(); return; }
-    var ad = t.closest('[data-px-add]'); if (ad) { var k = ad.getAttribute('data-p') + ':' + ad.getAttribute('data-r'); OPEN_LANE = OPEN_LANE === k ? '' : k; renderResp(); return; }
-    var pk = t.closest('[data-px-pick]'); if (pk) { OPEN_LANE = ''; grant(pk.getAttribute('data-u'), pk.getAttribute('data-r'), pk.getAttribute('data-p')); return; }
-    var px = t.closest('[data-px-del]'); if (px) { revoke(px.getAttribute('data-u'), px.getAttribute('data-r'), px.getAttribute('data-p')); return; }
+    var pt = t.closest('[data-px-toggle]'); if (pt) { var f = pt.getAttribute('aria-pressed') === 'true' ? revoke : grant; f(pt.getAttribute('data-u'), pt.getAttribute('data-r'), pt.getAttribute('data-p')); return; }
     var sc = t.closest('[data-tm-scope]'); if (sc) { openScope(sc.getAttribute('data-u'), sc.getAttribute('data-p')); return; }
     if (t.closest('#sc-ok')) { saveScope(); return; }
-    if (OPEN_LANE && !t.closest('.px-foot')) { OPEN_LANE = ''; renderResp(); }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
