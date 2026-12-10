@@ -452,6 +452,45 @@ body.ds-b[data-page="company"] .px-none p { margin: 3px 0 0; font-size: 13px; co
 body.ds-b[data-page="company"] .px-none .btn { margin-left: auto; flex: none; }
 body.ds-b[data-page="company"] .tm-gaps { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; padding: 11px 14px; border-radius: 10px; background: var(--amber-soft); font-size: 12.5px; color: var(--b-sub); line-height: 1.5; }
 body.ds-b[data-page="company"] .tm-gaps strong { color: var(--b-ink); font-weight: 600; }
+/* Team allocation: list view (the earlier look) */
+body.ds-b[data-page="company"] .ta-add { display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) auto; gap: 12px; align-items: end; padding: 14px 16px; border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-panel); margin-bottom: 12px; }
+body.ds-b[data-page="company"] .ta-add .field { margin: 0; }
+body.ds-b[data-page="company"] .ta-add label { display: block; font-size: 12px; color: var(--b-sub); margin-bottom: 5px; }
+body.ds-b[data-page="company"] .ro-list { border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-panel); overflow: hidden; }
+body.ds-b[data-page="company"] .ro-row { display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) minmax(0, 1.6fr) auto; gap: 14px; align-items: center; padding: 11px 16px; }
+body.ds-b[data-page="company"] .ro-row + .ro-row { border-top: 1px solid var(--b-line); }
+body.ds-b[data-page="company"] .ta-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 12.5px; color: var(--b-faint); }
+body.ds-b[data-page="company"] .ta-add { display: block; padding: 16px 18px 18px; }
+body.ds-b[data-page="company"] .ta-add-h { margin-bottom: 14px; }
+body.ds-b[data-page="company"] .ta-add-h strong { display: block; font-size: 14px; color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="company"] .ta-add-h span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--b-faint); }
+body.ds-b[data-page="company"] .ta-add-f { display: grid; grid-template-columns: minmax(220px, 1fr) auto auto; gap: 14px; align-items: end; }
+body.ds-b[data-page="company"] .ta-add .lbl { display: block; font-size: 12px; color: var(--b-sub); margin-bottom: 5px; }
+body.ds-b[data-page="company"] .rq-group { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+body.ds-b[data-page="company"] .rq { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--b-bd-2); background: var(--b-panel); color: var(--b-sub); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s, border-color .15s; white-space: nowrap; }
+body.ds-b[data-page="company"] .rq .ic, body.ds-b[data-page="company"] .rq svg { width: 13px; height: 13px; }
+body.ds-b[data-page="company"] .rq:hover:not(:disabled) { border-color: var(--b-ink); color: var(--b-ink); }
+body.ds-b[data-page="company"] .rq.on, body.ds-b[data-page="company"] .rq[aria-pressed="true"] { background: var(--b-ink); border-color: var(--b-ink); color: var(--b-panel); }
+body.ds-b[data-page="company"] .rq:disabled { cursor: default; opacity: .65; }
+body.ds-b[data-page="company"] .rq:focus-visible { outline: 2px solid var(--b-green); outline-offset: 2px; }
+body.ds-b[data-page="company"] .ro-head { display: grid; grid-template-columns: minmax(200px, 1fr) 340px minmax(0, 1.4fr) 76px; gap: 14px; padding: 10px 18px; background: var(--b-hover); border-bottom: 1px solid var(--b-line); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--b-faint); }
+body.ds-b[data-page="company"] .ro-row { grid-template-columns: minmax(200px, 1fr) 340px minmax(0, 1.4fr) 76px; padding: 13px 18px; }
+body.ds-b[data-page="company"] .ro-pages { display: flex; flex-wrap: wrap; gap: 5px; }
+body.ds-b[data-page="company"] .ro-pages .pg { padding: 2px 9px; border-radius: 999px; background: var(--b-hover); font-size: 11.5px; color: var(--b-sub); }
+body.ds-b[data-page="company"] .ro-pages { font-size: 12.5px; color: var(--b-sub); }
+body.ds-b[data-page="company"] .ro-pages.none { color: var(--b-faint); }
+body.ds-b[data-page="company"] .tm-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.ds-b[data-page="company"] .tm-who strong { display: block; font-size: 13px; color: var(--b-ink); font-weight: 600; }
+body.ds-b[data-page="company"] .tm-who small { display: block; font-size: 11.5px; color: var(--b-faint); font-weight: 400; margin-top: 1px; }
+.al-opts { display: grid; border: 1px solid var(--b-bd); border-radius: 10px; overflow: hidden; }
+.al-opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; cursor: pointer; transition: background .2s; }
+.al-opt + .al-opt { border-top: 1px solid var(--b-line); }
+.al-opt:hover, .al-opt.on { background: var(--b-hover); }
+.al-opt input { width: 16px; height: 16px; accent-color: var(--b-ink); }
+.al-opt .t { display: grid; gap: 2px; }
+.al-opt .t strong { font-size: 13px; color: var(--b-ink); font-weight: 500; }
+.al-opt .t small { font-size: 12px; color: var(--b-faint); line-height: 1.4; }
+@media (max-width: 1000px) { body.ds-b[data-page="company"] .ta-add-f { grid-template-columns: minmax(0, 1fr); } body.ds-b[data-page="company"] .ro-head { display: none; } body.ds-b[data-page="company"] .ro-row { grid-template-columns: minmax(0, 1fr); } }
 body.ds-b[data-page="company"] .ta-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--b-bd-2); border-radius: 12px; font-size: 12.5px; color: var(--b-faint); }
 /* add-a-person popup */
 .ad-tabs { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--b-hover); gap: 4px; margin-bottom: 14px; }
@@ -687,7 +726,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       </div>
 
       <div class="stage" id="st-cal">
-        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Team allocation</h2><span class="b-st" id="bs-cal"></span></div><p>Everyone who works on the report this year, and the roles they hold. One person can hold several roles.</p></div></header>
+        <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Team allocation</h2><span class="b-st" id="bs-cal"></span></div><p>Select a user and tick every role they hold: Preparer, Approver, Contributor. One person can hold several. Then give each person their pages in Page access.</p></div></header>
         <!-- Hidden for now (remove the comment markers to show again): Allocation / Dates and reminders tabs
         <nav class="planner-tabs" role="tablist" aria-label="Team allocation">
           <button type="button" role="tab" id="planner-work-tab" data-planner-tab="work" aria-selected="true" aria-controls="resp">Allocation</button>
@@ -1317,23 +1356,30 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var inTeam = UI.roster().map(function (m) { return m.u; });
     return D.PEOPLE.filter(function (p) { return inTeam.indexOf(p.name) < 0 && UI.accessOf(p) === 'U'; });
   }
-  function rolePill(r, on, attrs) { return '<button type="button" class="rp r-' + r + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-ro-r="' + r + '" ' + attrs + '>' + (on ? icon('check', 'sm') : '') + ROLE_NAME[r] + '</button>'; }
-
-  /* ================= Team allocation: one card per person, tap the roles they hold ================= */
+  function pill(r, on, attrs, label) {
+    return '<button type="button" class="rq' + (on ? ' on' : '') + '" data-role="' + r + '" aria-pressed="' + (on ? 'true' : 'false') + '" ' + attrs + '>' + (on ? icon('check', 'sm') : '') + (label || ROLE_NAME[r]) + '</button>';
+  }
   function teamHtml() {
-    var ros = UI.roster();
-    var cards = ros.map(function (m) {
+    var ros = UI.roster(), pool = candidates();
+    var count = function (r) { return ros.filter(function (m) { return m.rs.indexOf(r) >= 0; }).length; };
+    var stats = '<div class="ta-stats"><div><strong>' + ros.length + '</strong><span>In the team</span></div><div><strong>' + count('P') + '</strong><span>Preparers</span></div><div><strong>' + count('Ap') + '</strong><span>Approvers</span></div><div><strong>' + count('C') + '</strong><span>Contributors</span></div></div>';
+    var add = ADMIN ? '<div class="ta-add"><div class="ta-add-h"><strong>Add to the team</strong><span>Select a user and tick every role they hold in ' + esc(FY) + '. One person can hold several.</span></div>' +
+      '<div class="ta-add-f"><div class="field"><label for="ro-u">User</label><select class="select" id="ro-u"><option value="">Select a user</option>' +
+      pool.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' · ' + esc(p.title) + '</option>'; }).join('') +
+      '<option value="__new">+ Invite someone new…</option></select></div>' +
+      '<div class="field"><span class="lbl" id="ro-r-l">Roles</span><div class="rq-group" id="ro-r" role="group" aria-labelledby="ro-r-l">' + ['P', 'Ap', 'C'].map(function (r) { return '<button type="button" class="rq" data-add-r="' + r + '" aria-pressed="false">' + ROLE_NAME[r] + '</button>'; }).join('') + '</div></div>' +
+      '<button class="btn primary" type="button" id="ro-add">' + icon('plus', 'sm') + 'Add to team</button></div></div>' : '';
+    var rows = ros.length ? '<div class="ro-list"><div class="ro-head" aria-hidden="true"><span>Person</span><span>Roles</span><span>Pages</span><span></span></div>' + ros.map(function (m) {
       var pe = UI.person(m.u), pages = UI.allocOf(m.u).map(function (a) { return UI.allocPart(a.p).name; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
-      var pills = ADMIN ? ['P', 'Ap', 'C'].map(function (r) { return rolePill(r, m.rs.indexOf(r) >= 0, 'data-ro-toggle data-u="' + esc(m.u) + '" aria-label="' + ROLE_NAME[r] + ' for ' + esc(m.u) + '"'); }).join('') :
-        m.rs.map(function (r) { return '<span class="rp r-' + r + ' on ro">' + ROLE_NAME[r] + '</span>'; }).join('');
-      return '<article class="tp-card"><header>' + (pe ? UI.avatar(pe) : '') + '<div><strong>' + esc(m.u) + '</strong><small>' + esc(pe ? pe.title : '') + '</small></div></header>' +
-        '<div class="tp-l">Roles</div><div class="tp-pills">' + pills + '</div>' +
-        '<div class="tp-l">Works on</div><div class="tp-pages">' + (pages.length ? pages.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') : '<em>No page yet</em>') + '</div>' +
-        (ADMIN ? '<footer><button type="button" class="tp-rm" data-ro-del data-u="' + esc(m.u) + '">Remove from team</button></footer>' : '') + '</article>';
-    }).join('');
-    var tile = ADMIN ? '<button type="button" class="tp-card tp-new" data-add-person><span class="tp-plus">' + icon('plus') + '</span><strong>' + (ros.length ? 'Add a person' : 'Add your first person') + '</strong><small>Someone in the workspace, or invite a new user</small></button>' : '';
-    var next = ros.length ? '<div class="tp-next"><span>Roles set? Now choose which pages each person works on.</span><button type="button" class="btn primary" data-goto="access">Next: Page access' + icon('arrow', 'sm') + '</button></div>' : '';
-    return '<section class="tp"><div class="tp-grid">' + cards + tile + '</div>' + next + '</section>';
+      var roles = ADMIN ? '<span class="rq-group">' + ['P', 'Ap', 'C'].map(function (r) { return pill(r, m.rs.indexOf(r) >= 0, 'data-ro-toggle data-u="' + esc(m.u) + '" aria-label="' + ROLE_NAME[r] + ' for ' + esc(m.u) + '"'); }).join('') + '</span>' :
+        m.rs.map(function (r) { return '<span class="role-chip">' + ROLE_NAME[r] + '</span>'; }).join(' ');
+      return '<div class="ro-row"><span class="tm-who">' + (pe ? UI.avatar(pe) : '') + '<span><strong>' + esc(m.u) + '</strong><small>' + esc(pe ? pe.title : '') + '</small></span></span>' + roles +
+        '<span class="ro-pages' + (pages.length ? '' : ' none') + '">' + (pages.length ? pages.map(function (n) { return '<span class="pg">' + esc(n) + '</span>'; }).join('') : 'No page yet') + '</span>' +
+        (ADMIN ? '<button type="button" class="btn sm ghost" data-ro-del data-u="' + esc(m.u) + '">Remove</button>' : '<span></span>') + '</div>';
+    }).join('') + '</div>' : '<p class="ta-empty">Nobody in the team yet. Select a user and tick their roles above.</p>';
+    var next = ros.length ? '<div class="ta-next"><span>Next, choose the pages each person works on.</span><button type="button" class="btn primary" data-goto="access">Next: Page access' + icon('arrow', 'sm') + '</button></div>' : '';
+    /* Hidden for now: count tiles (stats) */
+    return '<section class="ta-step">' + add + rows + next + '</section>';
   }
 
   /* ================= Page access: pick a page, then see who holds each role on it ================= */
@@ -1397,8 +1443,23 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 
   /* ---------- Actions ---------- */
   function afterAlloc() { refresh(); renderResp(); UI.rebuild(); }
+  function addToTeam() {
+    var who = document.getElementById('ro-u').value, roles = [].slice.call(document.querySelectorAll('#ro-r [data-add-r][aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-add-r'); });
+    if (who === '__new') { openInvite(roles); return; }
+    if (!who) { shake(document.getElementById('ro-u')); UI.toast('Select a user first.'); return; }
+    if (!roles.length) { shake(document.getElementById('ro-r')); UI.toast('Tick at least one role for ' + first(who) + '.'); return; }
+    var p = UI.person(who), tm = DSB.team();
+    if (!DSB.invited(p.id)) { tm.push(p.id); Store.set('team', tm); UI.notify(p.name, 'You are invited to the ' + esc(D.TENANT.short || 'company') + ' workspace.', 'dashboard.html'); UI.log('Users', 'Invited ' + p.name, p.email + ' · User'); }
+    var res = UI.rosterAdd(who, roles);
+    if (res.error) { UI.toast(res.error); return; }
+    var names = roles.map(function (r) { return ROLE_NAME[r].toLowerCase(); }).join(' and ');
+    UI.log('Team allocation', 'Added ' + who + ' to the team as ' + names, FY);
+    UI.notify(who, 'You are on the ' + esc(FY) + ' team as <strong>' + names + '</strong>. Your pages come next.', 'dashboard.html');
+    UI.toast(first(who) + ' added as ' + names + '. Now choose their pages.');
+    afterAlloc();
+  }
   function toggleRole(btn) {
-    var u = btn.getAttribute('data-u'), r = btn.getAttribute('data-ro-r') || btn.className.match(/r-(Ap|P|C)\b/)[1], has = UI.rosterRoles(u), on = has.indexOf(r) >= 0;
+    var u = btn.getAttribute('data-u'), r = btn.getAttribute('data-role'), has = UI.rosterRoles(u), on = has.indexOf(r) >= 0;
     var next = on ? has.filter(function (x) { return x !== r; }) : has.concat([r]);
     var res = on ? UI.rosterSetRoles(u, next) : UI.rosterAdd(u, [r]);
     if (res.error) { shake(btn); UI.toast(res.error); return; }
@@ -1505,6 +1566,47 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     window.softReload();   /* the new person joins the people list on load */
   }
 
+  /* ---------- Invite someone new, with their role, without leaving the page ---------- */
+  var INV_ROLES = [];
+  function openInvite(roles) {
+    INV_ROLES = [].concat(roles || []);
+    UI.openModal({ eyebrow: 'Team allocation · ' + FY, title: 'Invite a new user', sub: 'They join with User access and are added to the ' + esc(FY) + ' team with the roles you tick.',
+      body: '<div class="stack"><div class="form-grid"><div class="field"><label for="au-name">Full name</label><input class="input" id="au-name" autocomplete="off" placeholder="For example Jan de Vries"></div><div class="field"><label for="au-email">Work email</label><input class="input" id="au-email" type="email" autocomplete="off" placeholder="name@company.com"></div></div>' +
+        '<div class="field"><span class="label">Roles in ' + esc(FY) + ' <small class="muted">tick any</small></span><div class="al-opts" id="au-roles"></div></div>' +
+        '<p class="al-err" id="au-err" role="alert" hidden></p></div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="au-ok">' + icon('send', 'sm') + 'Send invitation</button>' });
+    drawInviteRoles();
+    var nm = document.getElementById('au-name'); if (nm) nm.focus();
+  }
+  function drawInviteRoles() {
+    var box = document.getElementById('au-roles'); if (!box) return;
+    box.innerHTML = ['P', 'Ap', 'C'].map(function (r) { var on = INV_ROLES.indexOf(r) >= 0; return '<label class="al-opt' + (on ? ' on' : '') + '"><input type="checkbox" data-au-r="' + r + '"' + (on ? ' checked' : '') + '><span class="t"><strong>' + ROLE_NAME[r] + '</strong><small>' + ROLE_HELP[r] + '</small></span><span></span></label>'; }).join('');
+  }
+  function saveInvite() {
+    var err = document.getElementById('au-err'), bad = function (m) { err.textContent = m; err.hidden = false; err.classList.remove('shake'); void err.offsetWidth; err.classList.add('shake'); };
+    var name = document.getElementById('au-name').value.trim(), email = document.getElementById('au-email').value.trim();
+    if (!name) return bad('Enter the full name.');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) return bad('Use a work email address.');
+    if (!INV_ROLES.length) return bad('Tick at least one role.');
+    var inv = Store.get('invites', []);
+    if (inv.concat(D.PEOPLE).some(function (x) { return String(x.email || '').toLowerCase() === email.toLowerCase(); })) return bad('That email is already in the workspace.');
+    inv.push({ id: 'inv' + Date.now().toString(36), name: name, email: email, acc: 'U', eligible: [], until: '', roles: [], custom: [], at: D.TENANT.today });
+    Store.set('invites', inv);
+    UI.rosterSave(UI.roster().concat([{ u: name, rs: INV_ROLES.slice() }]));
+    UI.log('Users', 'Invited ' + name + ' (' + email + ')', 'User · ' + INV_ROLES.map(function (r) { return ROLE_NAME[r]; }).join(', ') + ' in ' + FY);
+    UI.closeLayer(); UI.toast('Invitation sent to ' + email + '. Choose their pages next.');
+    window.softReload();   /* the new person joins the people list on load */
+  }
+  document.addEventListener('click', function (e) {
+    var ar = e.target.closest('[data-add-r]'); if (ar) { ar.setAttribute('aria-pressed', ar.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); ar.classList.toggle('on'); return; }
+    if (e.target.closest('#ro-add')) { addToTeam(); return; }
+    if (e.target.closest('#au-ok')) { saveInvite(); return; }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'ro-u' && t.value === '__new') { var picked = [].slice.call(document.querySelectorAll('#ro-r [data-add-r][aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-add-r'); }); t.value = ''; openInvite(picked); return; }
+    var au = t.closest && t.closest('[data-au-r]'); if (au) { var k = au.getAttribute('data-au-r'), i = INV_ROLES.indexOf(k); if (au.checked && i < 0) INV_ROLES.push(k); if (!au.checked && i >= 0) INV_ROLES.splice(i, 1); drawInviteRoles(); }
+  });
   document.addEventListener('click', function (e) {
     var t = e.target;
     var rt = t.closest('[data-ro-toggle]'); if (rt) { toggleRole(rt); return; }
