@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script data-site-cache src="assets/build-info.js?v=c2efc1491e760b8b"></script>
+<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Report (B) · Circolis</title>
@@ -9,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
 <style>
   #rsteps .st-done .n { background: var(--brand); border-color: var(--brand); color: #fff; }
   #rsteps li[hidden] { display: none; }
@@ -133,7 +136,7 @@
   @media (max-width: 640px) { .tp-pages { grid-template-columns: minmax(0, 1fr); padding: 12px; } .tp-pg { font-size: 9px; } .tp-deck { grid-template-columns: repeat(3, minmax(90px, 1fr)); overflow-x: auto; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/ds-b.css">
+<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style>
   /* Design B fixes for this page (2 Dec 2026): neutral selections, no boxes inside panels, calm kanban, token colours only */
@@ -435,12 +438,15 @@ body.ds-b[data-page="report"] .rpage.t-compact .rp-h { font-size: calc(1.3em * v
     </main>
   </div>
 </div>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/ds-b.js"></script>
-<script src="assets/report-flow.js"></script>
-<script src="assets/report-fonts-b.js"></script>
-<script src="assets/report-pages-b.js"></script>
+<script src="assets/data.js?v=55618a11f6c8ffab"></script>
+<script src="assets/app.js?v=0ebd3f89a0ab3379"></script>
+<script src="assets/ds-b.js?v=d2319730cf7444af"></script>
+<script src="assets/dma-data.js?v=e298865374fd438d"></script>
+<script src="assets/collection-model.js?v=7972641171eab9a1"></script>
+<script src="assets/demo-fill-b.js?v=919039320bcb2699"></script>
+<script src="assets/report-flow.js?v=a3cf51be08ff999c"></script>
+<script src="assets/report-fonts-b.js?v=d4f82c15b9015036"></script>
+<script src="assets/report-pages-b.js?v=33f3cb210cc0f629"></script>
 <script>
 /* 8 Dec 2026: Previous reports moved to Settings > Historical data (sources-b.html?view=history). Old links land there. */
 if (location.hash === '#previous' || location.hash === '#pastyears') location.replace('sources-b.html?view=history#previous');
@@ -487,7 +493,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   }
   /* The role that does each step (role names as in User roles) */
   function stepRole(k) { return { tpl: 'Preparer', gen: 'Preparer', edit: UI.can('report.prepare') ? 'Preparer' : 'Preparer edits', board: 'Approver', export: 'Preparer, Approver' }[k]; }
-  function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'edit' ? RF.allApproved() : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
+  function stepDone(k) { return k === 'tpl' ? RF.style().ok : k === 'gen' ? RF.generated() : k === 'edit' ? (UI.isBlank() ? RF.generated() && RF.chapters().every(function (c) { return ['submitted', 'approved', 'frozen'].indexOf(RF.st(c.key)) >= 0; }) : RF.allApproved()) : k === 'board' ? !!RF.frozen() : Store.get('exRecent', []).length > 0; }
   function defaultPane() {
     var h = (location.hash || '').slice(1), v = visible().filter(function (s) { return !s.href; }).map(function (s) { return s.k; });
     if (v.indexOf(h) >= 0) return h;
@@ -515,6 +521,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   }
   document.getElementById('rsteps').addEventListener('click', function (e) { var b = e.target.closest('[data-href]'); if (b) location.href = DSB.toB(b.getAttribute('data-href')); });
   function go(k) {
+    if (UI.isBlank() && window.DemoFillB) DemoFillB.priorReport({ tpl: 1, gen: 2, board: 4, export: 4 }[k] || 1);
     pane = k; if (history.replaceState) history.replaceState(null, '', '#' + k);
     renderSteps(); renderPane(true);
   }
@@ -1229,6 +1236,7 @@ if (location.hash === '#previous' || location.hash === '#pastyears') location.re
   });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h !== pane && visible().some(function (s) { return s.k === h; })) go(h); });
 
+  if (UI.isBlank() && window.DemoFillB) DemoFillB.priorReport({ tpl: 1, gen: 2, board: 4, export: 4 }[pane] || 1);
   all();
 })();
 </script>

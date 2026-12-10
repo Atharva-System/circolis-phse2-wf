@@ -1067,7 +1067,7 @@ window.DSB = (function () {
     for (var j = 0; j < idx; j++) { L = D.flow(); if (!L[j].done()) { D.runStep(L[j]); n++; } }
     if (n) {   /* the shell and the role gate were drawn before this ran: draw the page again with the filled-in steps */
       var t0 = +sessionStorage.getItem('circolis-prefill') || 0;
-      if (Date.now() - t0 > 4000) { sessionStorage.setItem('circolis-prefill', String(Date.now())); location.reload(); return; }
+      if (Date.now() - t0 > 4000) { sessionStorage.setItem('circolis-prefill', String(Date.now())); window.softReload(); return; }
       if (U.rebuild) U.rebuild();
     }
   } catch (e) { /* the page works without the filled-in steps */ }

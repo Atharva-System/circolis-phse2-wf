@@ -439,7 +439,7 @@
     Ad: ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'report-preview', 'audit', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'evidence', 'workflow'],
     P: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'factors', 'regulations', 'carbon', 'workflow'],
     Ap: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'regulations', 'carbon', 'workflow'],
-    C: ['dashboard', 'collect', 'datapoint', 'extract', 'evidence', 'workflow'],
+    C: ['dashboard', 'dma', 'collect', 'datapoint', 'extract', 'evidence', 'workflow'],
     As: ['dashboard', 'calculations', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
     R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
   };
@@ -856,7 +856,7 @@
         '<div class="side-foot">' +
           '<div class="sb-roles">' + myRoles().map(function (r) { return roleChip(r.r, r.on, true); }).join('') + '</div>' +
           '<div class="sb-user-wrap"><button class="sb-user" type="button" data-usermenu aria-expanded="false" aria-haspopup="true">' + avatar(me()) + '<span class="grow"><strong>' + D.USER.name + '</strong></span><span class="chev">▴</span></button>' +
-          '<div class="sb-menu" hidden><button type="button" data-switch-person>Switch person (demo)</button><button type="button" data-guide-on>Show who acts here</button><a href="workflow.html">User roles</a><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
+          '<div class="sb-menu" hidden><button type="button" data-switch-person>Switch person (demo)</button><button type="button" data-guide-on>Show who acts here</button><a href="workflow.html">User roles</a><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-clear-site-cache title="Refresh app files while keeping your entered data">Clear cache</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
         '</div>';
     }
 
