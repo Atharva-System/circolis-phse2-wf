@@ -1648,7 +1648,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN && !UI.yearSet()
-        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Circolis has created your company</strong><p>First, confirm the company details Circolis set up, check your entities and choose the reporting year. Then invite your team with their roles, name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="#yr-card" data-yr-go>Set the reporting year' + icon('arrow', 'sm') + '</a></div>'
+        ? ''   /* Hidden for now: "Circolis has created your company" banner */
       : ADMIN && DSB.team().length <= 1
         ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Reporting year set</strong><p>Next, invite your team with their roles. Then name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN
