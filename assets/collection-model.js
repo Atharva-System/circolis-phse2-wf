@@ -16,23 +16,22 @@ window.CM = (function () {
   var UNASSIGNED = { 'E1-9': true };                                // no preparer by default, as on the Disclosures page
   /* Section approvers: approve and lock a whole section (set in Organization, step 1). One person can hold several roles. */
   var SEC_APPROVER = { 'ESRS 2': 'Daniel Moore', E: 'Daniel Moore', S: 'Daniel Moore', G: 'Daniel Moore' };   // fallback; the live values come from UI.section() (Step 1)
-  var GROUP_CONTRIB = { 'ESRS 2': 'Aisha Khan', E1: 'Aisha Khan', S1: 'Grace Lee', S4: 'Grace Lee', G1: 'Owen Hughes' };
-  var ROLE_OF = { 'Sarah Collins': 'Head of Sustainability', 'Daniel Moore': 'Chief Financial Officer', 'Tom Reid': 'Facilities lead, UK', 'Priya Shah': 'HR director', 'Leah Grant': 'Compliance lead',
-    'Niamh Byrne': 'Finance, Ireland and Benelux', 'Marta López': 'Office manager, Iberia', 'Aisha Khan': 'Sustainability analyst', 'Grace Lee': 'People data analyst', 'Owen Hughes': 'Compliance analyst', 'Hannah Price': 'Chief People Officer' };
+  var GROUP_CONTRIB = { 'ESRS 2': 'Aisha Khan', E1: 'Aisha Khan', S1: 'Aisha Khan', S4: 'Aisha Khan', G1: 'Aisha Khan' };
+  var ROLE_OF = { 'Sarah Collins': 'Head of Sustainability', 'Daniel Moore': 'Chief Financial Officer', 'Aisha Khan': 'Sustainability analyst' };
 
   /* Datapoints already detailed in the disclosure workspace (datapoint.html): same ids, labels and seeded statuses. */
   var DETAIL = {
     'E1-5_01': { l: 'Electricity consumed from purchased sources', num: 1, unit: 'MWh', lvl: 'entity', st: { ukb: 'approved', ukw: 'reviewed', ie: 'submitted', es: 'draft', nl: 'submitted' } },
     'E1-5_02': { l: 'Natural gas consumed', num: 1, unit: 'MWh', lvl: 'entity', st: { ukb: 'approved', ukw: 'approved', ie: 'approved', es: 'approved', nl: 'approved' } },
-    'E1-5_03': { l: 'Purchased electricity backed by renewable energy certificates', num: 1, unit: 'MWh', lvl: 'group', who: 'Tom Reid', st: { grp: 'submitted' } },
+    'E1-5_03': { l: 'Purchased electricity backed by renewable energy certificates', num: 1, unit: 'MWh', lvl: 'group', who: 'Sarah Collins', st: { grp: 'submitted' } },
     'S1-1_01': { l: 'Policies that manage material impacts, risks and opportunities for the own workforce', st: { grp: 'approved' } },
     'S1-1_02': { l: 'Describe the policies: coverage, accountability, communication, review', st: { grp: 'draft' } },
     'S1-1_03': { l: 'Alignment with the UN Guiding Principles and ILO core conventions', st: { grp: 'submitted' } },
     'S1-1_04': { l: 'Date the main policy was adopted or last reviewed', st: { grp: 'approved' } },
     'S4-1_01': { l: 'Policies for consumers and end-users, incl. data privacy and fair treatment', st: { grp: 'draft' } },
     'S4-1_02': { l: 'Human rights commitments relevant to consumers and end-users', st: { grp: 'draft' } },
-    'G1-4_01': { l: 'Confirmed incidents of corruption or bribery', num: 1, unit: 'incidents', lvl: 'group', who: 'Leah Grant', st: { grp: 'draft' } },
-    'G1-4_02': { l: 'Fines for violations of anti-corruption and anti-bribery laws', num: 1, unit: '£', lvl: 'group', who: 'Leah Grant', st: { grp: 'approved' } },
+    'G1-4_01': { l: 'Confirmed incidents of corruption or bribery', num: 1, unit: 'incidents', lvl: 'group', who: 'Sarah Collins', st: { grp: 'draft' } },
+    'G1-4_02': { l: 'Fines for violations of anti-corruption and anti-bribery laws', num: 1, unit: '£', lvl: 'group', who: 'Sarah Collins', st: { grp: 'approved' } },
     'G1-4_03': { l: 'Actions taken to address breaches of anti-corruption procedures', st: { grp: 'draft' } }
   };
 
@@ -106,20 +105,26 @@ window.CM = (function () {
   /* ---------- Roles ---------- */
   function preparer(code) {
     var x = dr(code), so = Store.get('stdOwners', {}), dro = Store.get('drOwners', {});
-    var s = D.STDS.filter(function (t) { return t.code === x.std; })[0];
-    var p = dro[code] || (UNASSIGNED[code] ? '' : so[x.std] || (UI.isBlank() ? '' : s.owner));
+    var p = dro[code] || (UNASSIGNED[code] ? '' : so[x.std] || UI.topicDefault(x.std));
     return p === 'To assign' ? '' : p;
   }
-  function secApprover(pk) { var s = UI.section && UI.section(pk); return s ? s.approver : (Store.get('secApprovers', {})[pk] || SEC_APPROVER[pk]); }
-  function approver(code) { var a = Store.get('drApprovers', {})[code] || secApprover(pillarOf(code)); return a; }
+  function secApprover(pk) { var s = UI.section && UI.section(pk); return s ? s.approver : ''; }
+  /* DR exception first, then the topic's approver (Disclosures), then the section approver (Reporting setup): a later change at any level shows here */
+  function approver(code) { var x = dr(code), a = Store.get('drApprovers', {})[code] || (x && Store.get('stdApprovers', {})[x.std]) || secApprover(pillarOf(code)); return a || ''; }
+  /* Who answers a datapoint: the person named for it, else the usual owner. Only people allocated to Data collection in Team allocation
+     can hold it; if the usual owner is not in the team, the first allocated contributor takes it. */
   function contributor(dp, ent) {
     var o = Store.get('dpOwners', {})[dp.id]; if (o) return o;
     if (UI.isBlank()) return '';
     if (dp.calc) return '';
-    if (dp.level === 'entity') { var e = D.ENTITIES.filter(function (x) { return x.id === ent; })[0]; return e ? e.owner : ''; }
-    if (dp.who0) return dp.who0;
-    if (!dp.num) return preparer(dp.dr) || GROUP_CONTRIB[dr(dp.dr).std];
-    return GROUP_CONTRIB[dr(dp.dr).std];
+    var c;
+    if (dp.level === 'entity') { var e = D.ENTITIES.filter(function (x) { return x.id === ent; })[0]; c = e ? e.owner : ''; }
+    else if (dp.who0) c = dp.who0;
+    else if (!dp.num) c = preparer(dp.dr) || GROUP_CONTRIB[dr(dp.dr).std];
+    else c = GROUP_CONTRIB[dr(dp.dr).std];
+    if (!c) return '';
+    var cs = UI.team('collect', 'C'), ps = UI.team('collect', 'P');
+    return (cs.indexOf(c) >= 0 || ps.indexOf(c) >= 0) ? c : (cs[0] || '');
   }
 
   /* ---------- Status per datapoint and entity ---------- */

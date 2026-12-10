@@ -567,102 +567,102 @@
   function seed(dp, ent, list) { list.forEach(function (x) { TL.push(Object.assign({ dp: dp, dr: dp.split('_')[0], ent: ent, t: x[0], who: x[1], role: x[2], k: x[3], what: x[4] }, x[5] || {})); }); }
   var INV = 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', MRF = 'Facilities_meter_reads_FY2028.xlsx';
   seed('E1-5_01', 'ukb', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
-    ['12 Jan 2029 10:42', 'Tom Reid', 'C', 'evidence', 'Uploaded the Q3 London HQ invoice', { doc: INV }],
-    ['12 Jan 2029 10:44', 'Tom Reid', 'C', 'value', 'Entered 284,000 kWh from page 1', { note: 'Night units entered as 3,150 kWh.' }],
-    ['12 Jan 2029 10:46', 'Tom Reid', 'C', 'value', 'Corrected the night units', { before: '3,150 kWh', after: '3,450 kWh', note: 'The first figure was the estimated read. Page 2 shows an actual read.' }],
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Sarah Collins'],
+    ['12 Jan 2029 10:42', 'Sarah Collins', 'C', 'evidence', 'Uploaded the Q3 London HQ invoice', { doc: INV }],
+    ['12 Jan 2029 10:44', 'Sarah Collins', 'C', 'value', 'Entered 284,000 kWh from page 1', { note: 'Night units entered as 3,150 kWh.' }],
+    ['12 Jan 2029 10:46', 'Sarah Collins', 'C', 'value', 'Corrected the night units', { before: '3,150 kWh', after: '3,450 kWh', note: 'The first figure was the estimated read. Page 2 shows an actual read.' }],
     ['12 Feb 2029 02:14', 'System', null, 'import', 'Loaded Q1, Q2 and Q4 from the meter-read file', { doc: MRF }],
-    ['13 Feb 2029 09:30', 'Tom Reid', 'C', 'value', 'Entered 2,140.6 MWh', { val: '2,140.6 MWh' }],
-    ['13 Feb 2029 09:31', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
-    ['13 Feb 2029 11:05', 'Tom Reid', 'P', 'comment', 'Checked against the meter-read file', { note: 'Totals agree with the file. Certificate volumes sit in E1-5_03.' }],
-    ['13 Feb 2029 11:06', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['13 Feb 2029 09:30', 'Sarah Collins', 'C', 'value', 'Entered 2,140.6 MWh', { val: '2,140.6 MWh' }],
+    ['13 Feb 2029 09:31', 'Sarah Collins', 'C', 'send', 'Sent to the preparer'],
+    ['13 Feb 2029 11:05', 'Sarah Collins', 'P', 'comment', 'Checked against the meter-read file', { note: 'Totals agree with the file. Certificate volumes sit in E1-5_03.' }],
+    ['13 Feb 2029 11:06', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
     ['16 Feb 2029 09:18', 'Sarah Collins', 'Ap', 'approve', 'Approved 2,140.6 MWh']
   ]);
   seed('E1-5_01', 'ukw', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Sarah Collins'],
     ['12 Feb 2029 02:14', 'System', null, 'import', 'Loaded 4 quarters for 2 sites from the meter-read file', { doc: MRF }],
-    ['12 Feb 2029 16:20', 'Tom Reid', 'C', 'value', 'Entered 412.8 MWh', { val: '412.8 MWh' }],
-    ['12 Feb 2029 16:21', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
-    ['14 Feb 2029 10:02', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
+    ['12 Feb 2029 16:20', 'Sarah Collins', 'C', 'value', 'Entered 412.8 MWh', { val: '412.8 MWh' }],
+    ['12 Feb 2029 16:21', 'Sarah Collins', 'C', 'send', 'Sent to the preparer'],
+    ['14 Feb 2029 10:02', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore']
   ]);
   seed('E1-5_01', 'ie', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Niamh Byrne'],
-    ['9 Feb 2029 15:10', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the annual ESB Networks statement', { doc: 'ESB_Networks_statement_2028.pdf' }],
-    ['10 Feb 2029 09:40', 'Niamh Byrne', 'C', 'value', 'Entered 305.6 MWh', { val: '305.6 MWh' }],
-    ['10 Feb 2029 09:41', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['11 Feb 2029 14:25', 'Tom Reid', 'P', 'sendback', 'Returned to Niamh Byrne', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
-    ['12 Feb 2029 10:15', 'Niamh Byrne', 'C', 'value', 'Changed the value', { before: '305.6 MWh', after: '401.9 MWh', val: '401.9 MWh' }],
-    ['12 Feb 2029 10:16', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['17 Feb 2029 16:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Aisha Khan'],
+    ['9 Feb 2029 15:10', 'Aisha Khan', 'C', 'evidence', 'Uploaded the annual ESB Networks statement', { doc: 'ESB_Networks_statement_2028.pdf' }],
+    ['10 Feb 2029 09:40', 'Aisha Khan', 'C', 'value', 'Entered 305.6 MWh', { val: '305.6 MWh' }],
+    ['10 Feb 2029 09:41', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['11 Feb 2029 14:25', 'Sarah Collins', 'P', 'sendback', 'Returned to Aisha Khan', { note: 'The Dublin move was in April. Add January to March at the old office.' }],
+    ['12 Feb 2029 10:15', 'Aisha Khan', 'C', 'value', 'Changed the value', { before: '305.6 MWh', after: '401.9 MWh', val: '401.9 MWh' }],
+    ['12 Feb 2029 10:16', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['17 Feb 2029 16:30', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore']
   ]);
   seed('E1-5_01', 'es', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Marta López'],
-    ['9 Feb 2029 11:00', 'Marta López', 'C', 'value', 'Entered 118.4 MWh', { val: '118.4 MWh' }],
-    ['9 Feb 2029 11:02', 'Marta López', 'C', 'send', 'Sent to the preparer'],
-    ['10 Feb 2029 08:50', 'Marta López', 'C', 'withdraw', 'Withdrew it before the preparer acted', { note: 'Wrong invoice period. Replacing the Q4 file.' }],
-    ['10 Feb 2029 09:05', 'Marta López', 'C', 'evidence', 'Uploaded the Q4 Iberdrola invoice', { doc: 'Iberdrola_Factura_Q4_2028.pdf' }]
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Aisha Khan'],
+    ['9 Feb 2029 11:00', 'Aisha Khan', 'C', 'value', 'Entered 118.4 MWh', { val: '118.4 MWh' }],
+    ['9 Feb 2029 11:02', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['10 Feb 2029 08:50', 'Aisha Khan', 'C', 'withdraw', 'Withdrew it before the preparer acted', { note: 'Wrong invoice period. Replacing the Q4 file.' }],
+    ['10 Feb 2029 09:05', 'Aisha Khan', 'C', 'evidence', 'Uploaded the Q4 Iberdrola invoice', { doc: 'Iberdrola_Factura_Q4_2028.pdf' }]
   ]);
   seed('E1-5_01', 'nl', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Niamh Byrne'],
-    ['9 Feb 2029 15:30', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the 2028 Eneco meter statement', { doc: 'Eneco_Meter_Statement_Q4_2028.pdf' }],
-    ['9 Feb 2029 15:34', 'Niamh Byrne', 'C', 'value', 'Entered 254.0 MWh', { val: '254.0 MWh' }],
-    ['9 Feb 2029 15:35', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['15 Feb 2029 12:00', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins']
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Aisha Khan'],
+    ['9 Feb 2029 15:30', 'Aisha Khan', 'C', 'evidence', 'Uploaded the 2028 Eneco meter statement', { doc: 'Eneco_Meter_Statement_Q4_2028.pdf' }],
+    ['9 Feb 2029 15:34', 'Aisha Khan', 'C', 'value', 'Entered 254.0 MWh', { val: '254.0 MWh' }],
+    ['9 Feb 2029 15:35', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['15 Feb 2029 12:00', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore']
   ]);
   seed('E1-5_02', 'nl', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Niamh Byrne'],
-    ['10 Feb 2029 09:30', 'Niamh Byrne', 'C', 'evidence', 'Uploaded the Eneco gas statement', { doc: 'Eneco_Gas_Statement_FY2028.pdf' }],
-    ['10 Feb 2029 09:36', 'Niamh Byrne', 'C', 'value', 'Entered 5.41 MWh', { val: '5.41 MWh' }],
-    ['10 Feb 2029 09:37', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['11 Feb 2029 10:00', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Aisha Khan'],
+    ['10 Feb 2029 09:30', 'Aisha Khan', 'C', 'evidence', 'Uploaded the Eneco gas statement', { doc: 'Eneco_Gas_Statement_FY2028.pdf' }],
+    ['10 Feb 2029 09:36', 'Aisha Khan', 'C', 'value', 'Entered 5.41 MWh', { val: '5.41 MWh' }],
+    ['10 Feb 2029 09:37', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['11 Feb 2029 10:00', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
     ['12 Feb 2029 08:55', 'Sarah Collins', 'Ap', 'approve', 'Approved 5.41 MWh'],
     ['17 Feb 2029 10:50', 'Sarah Collins', 'Ap', 'reopen', 'Reopened with a reason', { note: 'This looks like cubic metres, not kWh. Please check the statement.' }],
-    ['17 Feb 2029 11:20', 'Niamh Byrne', 'C', 'change', 'Converted cubic metres to energy', { before: '5.41 MWh', after: '57.6 MWh (5,410 m³)', val: '57.6 MWh' }],
-    ['17 Feb 2029 11:21', 'Niamh Byrne', 'C', 'send', 'Sent to the preparer'],
-    ['17 Feb 2029 13:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['17 Feb 2029 11:20', 'Aisha Khan', 'C', 'change', 'Converted cubic metres to energy', { before: '5.41 MWh', after: '57.6 MWh (5,410 m³)', val: '57.6 MWh' }],
+    ['17 Feb 2029 11:21', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['17 Feb 2029 13:30', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
     ['17 Feb 2029 14:02', 'Sarah Collins', 'Ap', 'approve', 'Approved 57.6 MWh']
   ]);
   seed('E1-6_01', 'ukb', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Tom Reid'],
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Sarah Collins'],
     ['12 Feb 2029 08:30', 'System', null, 'import', 'Calculated from gas reads and fleet fuel (run v12)', { doc: MRF }],
-    ['12 Feb 2029 15:00', 'Tom Reid', 'C', 'value', 'Confirmed 151.2 tCO2e', { val: '151.2 tCO2e' }],
-    ['12 Feb 2029 15:01', 'Tom Reid', 'C', 'send', 'Sent to the preparer'],
-    ['13 Feb 2029 11:10', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['12 Feb 2029 15:00', 'Sarah Collins', 'C', 'value', 'Confirmed 151.2 tCO2e', { val: '151.2 tCO2e' }],
+    ['12 Feb 2029 15:01', 'Sarah Collins', 'C', 'send', 'Sent to the preparer'],
+    ['13 Feb 2029 11:10', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
     ['16 Feb 2029 09:18', 'Sarah Collins', 'Ap', 'approve', 'Approved 151.2 tCO2e']
   ]);
   seed('E1-6_01', 'es', [
-    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Marta López'],
-    ['15 Jan 2029 12:10', 'Marta López', 'C', 'evidence', 'Uploaded fuel card statements, Q1 to Q3', { doc: 'Fuel_cards_Q3_2028_Iberia.pdf' }],
-    ['15 Feb 2029 15:40', 'Marta López', 'C', 'value', 'Set Q4 fleet fuel by proxy (method M-07)', { note: 'The Q4 statement arrives after the close.', val: '46.8 tCO2e (estimate)' }],
-    ['15 Feb 2029 15:41', 'Marta López', 'C', 'send', 'Sent to the preparer'],
-    ['15 Feb 2029 16:30', 'Tom Reid', 'P', 'submit', 'Submitted for approval to Sarah Collins'],
+    ['8 Jan 2029 09:00', 'System', null, 'request', 'Data request sent to Aisha Khan'],
+    ['15 Jan 2029 12:10', 'Aisha Khan', 'C', 'evidence', 'Uploaded fuel card statements, Q1 to Q3', { doc: 'Fuel_cards_Q3_2028_Iberia.pdf' }],
+    ['15 Feb 2029 15:40', 'Aisha Khan', 'C', 'value', 'Set Q4 fleet fuel by proxy (method M-07)', { note: 'The Q4 statement arrives after the close.', val: '46.8 tCO2e (estimate)' }],
+    ['15 Feb 2029 15:41', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['15 Feb 2029 16:30', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
     ['15 Feb 2029 17:10', 'Sarah Collins', 'Ap', 'approve', 'Approved, with the estimate flagged']
   ]);
   seed('S1-1_02', 'grp', [
-    ['9 Jan 2029 10:00', 'Priya Shah', 'P', 'invite', 'Invited Grace Lee to draft the answer'],
-    ['20 Jan 2029 16:40', 'Grace Lee', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
-    ['20 Jan 2029 16:55', 'Grace Lee', 'C', 'value', 'Drafted the qualitative response (412 words)', { val: 'Qualitative, 412 words' }],
-    ['21 Jan 2029 09:10', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
-    ['23 Jan 2029 11:30', 'Priya Shah', 'P', 'sendback', 'Returned to Grace Lee', { note: 'Add how the policies reach staff in Iberia.' }],
-    ['27 Jan 2029 14:05', 'Grace Lee', 'C', 'value', 'Revised the qualitative response (468 words)', { val: 'Qualitative, 468 words' }],
-    ['27 Jan 2029 14:06', 'Grace Lee', 'C', 'send', 'Sent to the preparer'],
-    ['28 Jan 2029 09:20', 'Priya Shah', 'P', 'submit', 'Submitted for approval to Hannah Price'],
-    ['3 Feb 2029 17:45', 'Hannah Price', 'Ap', 'return', 'Returned to Priya Shah', { note: 'The review date is missing. Link it to S1-1_04.' }],
-    ['5 Feb 2029 10:15', 'Priya Shah', 'P', 'value', 'Reworking: adding the review date from the board minutes', { doc: 'Board_minutes_Sustainability_Nov2028.pdf' }]
+    ['9 Jan 2029 10:00', 'Sarah Collins', 'P', 'invite', 'Invited Aisha Khan to draft the answer'],
+    ['20 Jan 2029 16:40', 'Aisha Khan', 'C', 'evidence', 'Uploaded the People Committee board pack', { doc: 'People_policy_Board_pack_2028.pptx' }],
+    ['20 Jan 2029 16:55', 'Aisha Khan', 'C', 'value', 'Drafted the qualitative response (412 words)', { val: 'Qualitative, 412 words' }],
+    ['21 Jan 2029 09:10', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['23 Jan 2029 11:30', 'Sarah Collins', 'P', 'sendback', 'Returned to Aisha Khan', { note: 'Add how the policies reach staff in Iberia.' }],
+    ['27 Jan 2029 14:05', 'Aisha Khan', 'C', 'value', 'Revised the qualitative response (468 words)', { val: 'Qualitative, 468 words' }],
+    ['27 Jan 2029 14:06', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['28 Jan 2029 09:20', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
+    ['3 Feb 2029 17:45', 'Daniel Moore', 'Ap', 'return', 'Returned to Sarah Collins', { note: 'The review date is missing. Link it to S1-1_04.' }],
+    ['5 Feb 2029 10:15', 'Sarah Collins', 'P', 'value', 'Reworking: adding the review date from the board minutes', { doc: 'Board_minutes_Sustainability_Nov2028.pdf' }]
   ]);
   seed('G1-4_01', 'grp', [
-    ['10 Jan 2029 09:30', 'Leah Grant', 'P', 'invite', 'Invited Owen Hughes'],
-    ['24 Jan 2029 13:00', 'Owen Hughes', 'C', 'evidence', 'Uploaded the 2028 whistleblowing register', { doc: 'Whistleblowing_register_2028.xlsx' }],
-    ['24 Jan 2029 13:05', 'Owen Hughes', 'C', 'value', 'Entered 0 confirmed incidents', { val: '0 incidents' }],
-    ['24 Jan 2029 13:06', 'Owen Hughes', 'C', 'send', 'Sent to the preparer'],
-    ['29 Jan 2029 10:40', 'Leah Grant', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
-    ['30 Jan 2029 08:15', 'Leah Grant', 'P', 'withdraw', 'Withdrew it before the approver acted', { note: 'Legal has one case under review. Waiting for the outcome.' }]
+    ['10 Jan 2029 09:30', 'Sarah Collins', 'P', 'invite', 'Invited Aisha Khan'],
+    ['24 Jan 2029 13:00', 'Aisha Khan', 'C', 'evidence', 'Uploaded the 2028 whistleblowing register', { doc: 'Whistleblowing_register_2028.xlsx' }],
+    ['24 Jan 2029 13:05', 'Aisha Khan', 'C', 'value', 'Entered 0 confirmed incidents', { val: '0 incidents' }],
+    ['24 Jan 2029 13:06', 'Aisha Khan', 'C', 'send', 'Sent to the preparer'],
+    ['29 Jan 2029 10:40', 'Sarah Collins', 'P', 'submit', 'Submitted for approval to Daniel Moore'],
+    ['30 Jan 2029 08:15', 'Sarah Collins', 'P', 'withdraw', 'Withdrew it before the approver acted', { note: 'Legal has one case under review. Waiting for the outcome.' }]
   ]);
 
   /* Platform and disclosure-level entries (no single datapoint) */
   var PLAT = [
-    { t: '18 Feb 2029 09:12', who: 'Tom Reid', k: 'denied', what: 'Tried to open S1-16 pay gap (HR data)', detail: 'Facilities users cannot see HR data', dr: 'S1-16' },
-    { t: '18 Feb 2029 08:55', who: 'Priya Shah', k: 'access', what: 'Opened S1-16 pay gap, all entities', detail: 'HR data, viewed by the HR preparer', dr: 'S1-16' },
+    { t: '18 Feb 2029 09:12', who: 'Sarah Collins', k: 'denied', what: 'Tried to open S1-16 pay gap (HR data)', detail: 'Facilities users cannot see HR data', dr: 'S1-16' },
+    { t: '18 Feb 2029 08:55', who: 'Sarah Collins', k: 'access', what: 'Opened S1-16 pay gap, all entities', detail: 'HR data, viewed by the HR preparer', dr: 'S1-16' },
     { t: '16 Feb 2029 11:05', who: 'Circolis AI', k: 'ai', what: 'Suggested likely reasons for 4 unusual values', detail: 'Waiting for a person to decide', dr: 'E1-6' },
     { t: '12 Feb 2029 10:00', who: 'System', k: 'system', what: 'Weekly reminder sent to 6 contributors', detail: 'Every Monday until the requests are done' },
     { t: '12 Feb 2029 02:00', who: 'System', k: 'import', what: 'Imported the Facilities meter-read file (run R-2029-0212-01)', detail: '4,826 records; totals reconcile to the file', dr: 'E1-5', doc: MRF },
@@ -1010,13 +1010,13 @@
   var TR_DOCS = ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'REGO_Certificate_2028_LondonHQ.pdf', 'People_policy_Board_pack_2028.pptx', 'Whistleblowing_register_2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'];
   var LIN = {
     'E1-5_01': { val: '3,327.7 MWh', calc: ['Sum of 5 entities', '2,140.6 + 412.8 + 401.9 + 118.4 + 254.0 = 3,327.7 MWh'],
-      src: [['UK Broking · 2,140.6 MWh', 'Meter-read file and the Q3 invoice'], ['Underwriting · 412.8 MWh', 'Meter-read file'], ['Europe DAC · 401.9 MWh', 'Annual statement, entered by Niamh Byrne'], ['Iberia · 118.4 MWh', 'Invoices, entered by Marta López'], ['Benelux · 254.0 MWh', 'Meter statement, entered by Niamh Byrne']],
+      src: [['UK Broking · 2,140.6 MWh', 'Meter-read file and the Q3 invoice'], ['Underwriting · 412.8 MWh', 'Meter-read file'], ['Europe DAC · 401.9 MWh', 'Annual statement, entered by Aisha Khan'], ['Iberia · 118.4 MWh', 'Invoices, entered by Aisha Khan'], ['Benelux · 254.0 MWh', 'Meter statement, entered by Aisha Khan']],
       docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx', 'ESB_Networks_statement_2028.pdf', 'Iberdrola_Factura_Q4_2028.pdf', 'Eneco_Meter_Statement_Q4_2028.pdf'] },
     'E1-6_01': { val: '412 tCO2e', calc: ['Fuel × factor, by source', '1,563,000 kWh gas × 0.18296 = 286.0 t|47,000 l diesel × 2.51 = 118.0 t|3.8 kg R-410A × 2,088 = 7.9 t'],
       src: [['Gas meter reads, 18 sites', 'Meter-read file'], ['Fleet fuel cards', 'Statements; Iberia Q4 by proxy M-07'], ['Refrigerant service logs', 'Entered by Facilities']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Fuel_cards_Q3_2028_Iberia.pdf'], full: 's1' },
     'E1-6_04': { val: '418 tCO2e', calc: ['Market-based, method M-02 v3', '(1,284,000 − 940,000 kWh) × 0.41280 = 142.0 t London HQ|+ 4 other entities = 418 t'],
       src: [['London HQ electricity · 1,284,000 kWh', 'Three quarters from the meter-read file, Q3 from the invoice'], ['Renewable certificates · 940,000 kWh', 'REGO, London HQ'], ['UK residual mix factor', 'EF-SUP-RM-UK-28']], docs: ['UKPower_Invoice_Q3_2028_LondonHQ.pdf', 'REGO_Certificate_2028_LondonHQ.pdf', 'Facilities_meter_reads_FY2028.xlsx'], full: 's2m' },
-    'S1-1_02': { val: 'Qualitative, 468 words', calc: null, src: [['Draft by Grace Lee', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
+    'S1-1_02': { val: 'Qualitative, 468 words', calc: null, src: [['Draft by Aisha Khan', 'Revised once after the preparer sent it back'], ['People policy register', 'HR']], docs: ['People_policy_Board_pack_2028.pptx', 'Board_minutes_Sustainability_Nov2028.pdf'] },
     'G1-4_01': { val: '0 incidents', calc: ['Count of confirmed cases', 'Cases marked “Confirmed corruption = Yes” in the 2028 register = 0'], src: [['Whistleblowing register', 'Compliance · 6 cases, 1 under legal review']], docs: ['Whistleblowing_register_2028.xlsx'] }
   };
   var REPORT = { 'E1-5': 'E1 › Energy consumption and mix table', 'E1-6': 'E1 › GHG emissions table', 'S1-1': 'S1 › Policies', 'S1-6': 'S1 › Employee table', 'G1-4': 'G1 › Corruption and bribery', 'GOV-1': 'ESRS 2 › Governance' };
@@ -1091,8 +1091,8 @@
   var PRIOR = { s1: { FY2027: '455 tCO₂e' }, s2l: { FY2027: '1,301 tCO₂e' }, s2m: { FY2027: '602 tCO₂e (restated)' }, s3c6: { FY2027: '4,634 tCO₂e' }, total: { FY2027: '181,057 tCO₂e' } };
   /* Datapoints that the existing lineage (LIN) does not cover: the same models as the report and the library, so the numbers agree. */
   var EXTRA = {
-    'E1-5_02': { val: '1,563 MWh', calc: ['Natural gas, 18 sites', '1,563,000 kWh from the gas meter reads, Q1 to Q4'], src: [['Gas meter reads, 18 sites', 'Facilities meter-read file, template upload'], ['Benelux gas · 57.6 MWh', 'Eneco statement, converted from 5,410 m³; entered by Niamh Byrne']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'] },
-    'E1-5_03': { val: '940 MWh', calc: null, src: [['Renewable certificates, London HQ · 940,000 kWh', 'REGO RG-2028-55183, retired 9 Jan 2029; entered by Tom Reid']], docs: ['REGO_Certificate_2028_LondonHQ.pdf'] },
+    'E1-5_02': { val: '1,563 MWh', calc: ['Natural gas, 18 sites', '1,563,000 kWh from the gas meter reads, Q1 to Q4'], src: [['Gas meter reads, 18 sites', 'Facilities meter-read file, template upload'], ['Benelux gas · 57.6 MWh', 'Eneco statement, converted from 5,410 m³; entered by Aisha Khan']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'Eneco_Gas_Statement_FY2028.pdf'] },
+    'E1-5_03': { val: '940 MWh', calc: null, src: [['Renewable certificates, London HQ · 940,000 kWh', 'REGO RG-2028-55183, retired 9 Jan 2029; entered by Sarah Collins']], docs: ['REGO_Certificate_2028_LondonHQ.pdf'] },
     'E1-6_03': { val: '1,236 tCO₂e', calc: ['All electricity × grid factor', '5,970,000 kWh × 0.20705 kgCO₂e/kWh = 1,236.1 t'], src: [['Meter-read file, template upload', '64 quarterly records, 18 sites'], ['Invoices, entered by the owners', '8 records']], docs: ['Facilities_meter_reads_FY2028.xlsx', 'UKPower_Invoice_Q3_2028_LondonHQ.pdf'] },
     'E1-6_10': { val: '6,210 tCO₂e', calc: ['Distance-based method, M-03 v2', 'Σ (passenger-km × class factor × 1.7 uplift for radiative forcing)'], src: [['Travel booking feed', '2,311 trips imported from 12 monthly CSV files'], ['Flag: +34% on 2027', 'Explanation accepted by Aisha Khan']], docs: ['NZC_export_FY2028_travel.csv'] },
     'E1-6_22': { val: '170,682 tCO₂e', calc: ['Scope 1 + Scope 2 (market) + Scope 3', '412 + 418 + 21,552 + 148,300 = 170,682 t'], src: [['Scope 1 · 412 t', 'Approved, E1-6_01'], ['Scope 2, market-based · 418 t', 'Approved, E1-6_04'], ['Scope 3, categories 1 to 7 · 21,552 t', 'Calculated from approved inputs'], ['Scope 3, category 15 · 148,300 t (estimate)', 'PCAF estimate, method M-04; approved exception, no source document']], docs: [] },

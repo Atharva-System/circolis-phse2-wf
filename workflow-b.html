@@ -404,7 +404,7 @@
       x = { b: UI.isBlank(), id: f.id, e: f.ents.filter(function (e) { var s = CM.status(f, e); return CM.contributor(f, e) !== CM.preparer('E1-5') && (s === 'none' || s === 'draft' || s === 'returned'); })[0] || f.ents[0] }; S.set('flowDp', x);
     }
     var dp = open && x && CM.catalogue().byId[x.id], st = dp ? CM.status(dp, x.e) : 'none', lk = CM.lock('E');
-    var who = { C: dp ? CM.contributor(dp, x.e) : 'Marta López', P: d && CM.preparer('E1-5') || 'Tom Reid', Ap: d && CM.approver('E1-5') || 'Sarah Collins' };
+    var who = { C: dp ? CM.contributor(dp, x.e) : 'Aisha Khan', P: d && CM.preparer('E1-5') || 'Sarah Collins', Ap: d && CM.approver('E1-5') || 'Daniel Moore' };
     var at = lk ? 3 : st === 'approved' ? 3 : st === 'reviewed' ? 2 : st === 'submitted' ? 1 : 0, go = dp ? 'datapoint-b.html?dr=E1-5&dp=' + x.id : '';
     var C4 = [
       ['C', 'Contributor', 'Enters the value and evidence', 'Sends it to the preparer', '', who.C],
@@ -575,7 +575,7 @@
   }
 
   /* Actions, who acts, who is told. Example: a datapoint in E1-6 for Kestrel Iberia. */
-  var EX = { C: 'Marta López', P: 'Tom Reid', Ap: (UI.section('E') || {}).approver || 'Sarah Collins', Ad: 'James Okafor', As: 'Eva Lindqvist' };
+  var EX = { C: 'Aisha Khan', P: 'Sarah Collins', Ap: (UI.section('E') || {}).approver || 'Daniel Moore', Ad: 'James Okafor', As: 'Eva Lindqvist' };
   var STATE_OF = { send: ['draft', 'ready'], withdrawC: ['ready', 'draft'], sendback: ['ready', 'returned'], submit: ['ready', 'submitted'], withdrawP: ['submitted', 'ready'], 'return': ['submitted', 'returned'], approve: ['submitted', 'approved'], reopen: ['approved', 'returned'], freeze: ['approved', 'frozen'], unfreeze: ['frozen', 'admin'] };
   var acts = document.getElementById('acts');
   acts.innerHTML = D.FLOW.actions.map(function (a) {
@@ -603,9 +603,9 @@
 
   /* Play a sequence: the token travels between states */
   var SEQ = {
-    happy: [['none', 'Marta is invited to the datapoint'], ['draft', 'Marta enters the value and evidence'], ['ready', 'Marta sends it to Tom (preparer)'], ['submitted', 'Tom submits it to ' + EX.Ap.split(' ')[0] + ' (approver)'], ['approved', EX.Ap.split(' ')[0] + ' approves it'], ['frozen', 'Everything in Environment approved: ' + EX.Ap.split(' ')[0] + ' freezes the section']],
-    back: [['ready', 'Marta sends it to Tom'], ['submitted', 'Tom submits it'], ['returned', EX.Ap.split(' ')[0] + ' returns it with a comment'], ['ready', 'Tom fixes it'], ['submitted', 'Tom submits again'], ['approved', 'Approved']],
-    withdraw: [['draft', 'Marta enters the value'], ['ready', 'Marta sends it to Tom'], ['draft', 'Marta spots a typo and withdraws it: Tom is told, his task disappears'], ['ready', 'Marta sends it again']]
+    happy: [['none', 'Aisha is invited to the datapoint'], ['draft', 'Aisha enters the value and evidence'], ['ready', 'Aisha sends it to Sarah (preparer)'], ['submitted', 'Sarah submits it to ' + EX.Ap.split(' ')[0] + ' (approver)'], ['approved', EX.Ap.split(' ')[0] + ' approves it'], ['frozen', 'Everything in Environment approved: ' + EX.Ap.split(' ')[0] + ' freezes the section']],
+    back: [['ready', 'Aisha sends it to Sarah'], ['submitted', 'Sarah submits it'], ['returned', EX.Ap.split(' ')[0] + ' returns it with a comment'], ['ready', 'Sarah fixes it'], ['submitted', 'Sarah submits again'], ['approved', 'Approved']],
+    withdraw: [['draft', 'Aisha enters the value'], ['ready', 'Aisha sends it to Sarah'], ['draft', 'Aisha spots a typo and withdraws it: Sarah is told, his task disappears'], ['ready', 'Aisha sends it again']]
   };
   var timer = null;
   function play(name) {
@@ -627,9 +627,9 @@
 
   /* ---------- Withdraw and reopen: four cases ---------- */
   var CASES = [
-    { t: 'Contributor withdraws', w: 'After sending to the preparer, before the preparer acts', steps: [['act', 'Marta withdraws the datapoint, with an optional note'], ['bell', 'Tom (preparer) is told; his task disappears'], ['', 'Status back to In progress, with Marta'], ['act', 'Marta edits and sends again']] },
-    { t: 'Preparer withdraws', w: 'After submitting, before the approver acts', steps: [['act', 'Tom withdraws the submission'], ['bell', EX.Ap.split(' ')[0] + ' (approver) is told; the approval task disappears'], ['bell', 'Contributors on it are told it is being reworked'], ['act', 'Tom reworks, or returns it to a contributor, and submits again']] },
-    { t: 'Already approved', w: 'Withdraw is no longer possible', steps: [['stop', 'Tom cannot withdraw an approved datapoint'], ['act', 'Tom asks ' + EX.Ap.split(' ')[0] + ' to reopen it'], ['act', EX.Ap.split(' ')[0] + ' reopens with a reason: status Returned'], ['bell', 'Tom and the contributor are told; it goes round again']] },
+    { t: 'Contributor withdraws', w: 'After sending to the preparer, before the preparer acts', steps: [['act', 'Aisha withdraws the datapoint, with an optional note'], ['bell', 'Sarah (preparer) is told; his task disappears'], ['', 'Status back to In progress, with Aisha'], ['act', 'Aisha edits and sends again']] },
+    { t: 'Preparer withdraws', w: 'After submitting, before the approver acts', steps: [['act', 'Sarah withdraws the submission'], ['bell', EX.Ap.split(' ')[0] + ' (approver) is told; the approval task disappears'], ['bell', 'Contributors on it are told it is being reworked'], ['act', 'Sarah reworks, or returns it to a contributor, and submits again']] },
+    { t: 'Already approved', w: 'Withdraw is no longer possible', steps: [['stop', 'Sarah cannot withdraw an approved datapoint'], ['act', 'Sarah asks ' + EX.Ap.split(' ')[0] + ' to reopen it'], ['act', EX.Ap.split(' ')[0] + ' reopens with a reason: status Returned'], ['bell', 'Sarah and the contributor are told; it goes round again']] },
     { t: 'Section frozen', w: 'Environment approved and frozen', steps: [['stop', 'Nobody can change anything in the section'], ['act', EX.Ap.split(' ')[0] + ' (or the administrator) reopens it with a reason; logged'], ['bell', 'The preparers are told'], ['act', 'The change is made and approved; ' + EX.Ap.split(' ')[0] + ' freezes it again when done']] }
   ];
   document.getElementById('cases').innerHTML = CASES.map(function (c, j) {

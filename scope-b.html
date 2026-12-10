@@ -138,7 +138,10 @@
   button.ms:hover { border-color: var(--line-strong); background: var(--surface); }
   .ms .avatar.sm { width: 20px; height: 20px; font-size: 9px; flex: none; }
   .ms span.n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ms.inh .avatar, .ms.inh .n { opacity: .45; }
+  .ms .chev { margin-left: auto; color: var(--b-faint, #8a8f98); font-size: 10px; flex: none; }
+  button.ms { border-color: var(--line-strong, #d5d8de); }
+  button.ms.empty { border-style: dashed; }
+  span.ms.inh .avatar, span.ms.inh .n { opacity: .45; }
   .ms.own { font-weight: 600; color: var(--ink-strong); }
   .ms.own .n::after { content: " •"; color: var(--tone, var(--brand)); }
   .ms.empty { color: var(--amber); border: 1px dashed color-mix(in srgb, var(--amber) 55%, transparent); }
@@ -346,7 +349,7 @@
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow">Step 3 of 5 · <span id="sc-status" class="badge">Draft</span><span id="sc-ro" class="vo-badge" hidden></span></div>
+          <div class="eyebrow"><span style="display:none">Step 3 of 5 · <span id="sc-status" class="badge">Draft</span></span><span id="sc-ro" class="vo-badge" hidden></span></div>
           <h1>Disclosures and roles</h1>
           <p class="sub">The company administrator gives every material disclosure requirement a preparer and a final approver. Contributors are invited later, during data collection.</p>
           <div data-reqs="FR-004,TR-004,FR-003,TR-001,FR-046,TR-010"></div>
@@ -482,7 +485,7 @@
      The approver defaults to the section approver set in Step 1. A DR override is an exception. */
   function clean(n) { return n && n !== 'To assign' ? n : ''; }
   function secAppr(code) { var s = UI.section(secKey(code)); return s ? s.approver : ''; }
-  function topicPrep(s) { return clean(owners[s.code] || (UI.isBlank() ? '' : s.owner)); }
+  function topicPrep(s) { return clean(owners[s.code] || UI.topicDefault(s.code)); }
   function topicAppr(s) { return clean(stdAppr[s.code]) || secAppr(s.code); }
   function apprInherited(s) { return !clean(stdAppr[s.code]); }
   var apprEx = (function () {   // DR approver exceptions, read back from the materialised drApprovers
@@ -502,7 +505,7 @@
   function savePrep() { Store.set('stdOwners', owners); Store.set('drOwners', drOwners); }
   function saveAppr() {
     var out = {};
-    D.STDS.forEach(function (s) { s.drs.forEach(function (d) { var a = apprEx[d[0]] || clean(stdAppr[s.code]); if (a) out[d[0]] = a; }); });
+    Object.keys(apprEx).forEach(function (k) { out[k] = apprEx[k]; });   // exceptions only: the topic and section approvers are looked up live, so a later change reaches every DR
     Store.set('stdApprovers', stdAppr); Store.set('drApprovers', out);
   }
 
@@ -642,7 +645,7 @@
       !approved ? (UI.isBlank() ? 'Choose the people and settings below. Send requests after the DMA is approved.' : 'Opens once the DMA is approved.') :
       rd.bad.length ? '<span class="warn-t">' + gapTxt + '</span>' + (EDIT ? ' · <button class="lnk" type="button" data-fix="' + rd.bad[0].std + '">Fix</button>' : '') :
       'Every requirement has a preparer and an approver. ' + plural(c.relief, 'requirement') + ' wait under relief.';
-    var actions = sent ? '<span class="stamp">' + icon('send') + 'Requests sent</span><a class="btn primary" href="collect.html">Data collection' + icon('arrow', 'sm') + '</a>' :
+    var actions = sent ? '<span class="stamp">' + icon('send') + 'Requests sent</span>' :
       '<button class="btn ghost sm" type="button" id="coll-prev">' + icon('eye', 'sm') + 'Preview</button>' +
       (EDIT ? '<button class="btn primary" type="button" id="send"' + (approved && !rd.bad.length ? '' : ' disabled title="' + (approved ? 'Every requirement needs a preparer and an approver first' : 'After the DMA is approved') + '"') + '>' + icon('send', 'sm') + 'Send data requests</button>' :
         '<span class="ro-note">' + icon('lock', 'sm') + esc(assigner) + ' sends the requests</span>');
@@ -737,11 +740,23 @@
     if (ctx.scope === 'topic') { var s = stdByCode(ctx.std); return ctx.kind === 'P' ? topicAppr(s) : topicPrep(s); }
     return '';
   }
+  /* Role names shown under a person in the picker (Preparer, Approver, Contributor ...) instead of the job title */
+  function roleNames(p) {
+    var seen = [], out = [];
+    UI.rolesOf(p).forEach(function (r) { var d = D.ROLE_DEFS[r.r]; if (d && seen.indexOf(r.r) < 0) { seen.push(r.r); out.push(d.short); } });
+    var pp0 = typeof p === 'string' ? UI.person(p) : p;
+    return out.join(', ') || (pp0 && pp0.title) || '';
+  }
+  /* Only people allocated to Disclosures in Team allocation (for the section of the topic) can be named */
+  function pickPool(ctx, want, other) {
+    var std = ctx.std || (ctx.dr && stdOf(ctx.dr) ? stdOf(ctx.dr).code : ''), sec = std ? secKey(std) : '';
+    return UI.eligible(want, other, 'disclosures').filter(function (p) { return !sec || UI.team('disclosures', want, sec).indexOf(p.name) >= 0; });
+  }
   function openPick(anchor, ctx) {
     closePick();
     var cur = ctxCurrent(ctx), other = otherOf(ctx), want = ctx.kind;
     /* Only people who hold the role, never the person in the opposite role here (Tejas, 7 Dec 2026); whoever is named now stays listed */
-    var people = D.PEOPLE.filter(function (p) { return p.name === cur || UI.eligible(want, other).indexOf(p) >= 0; }).map(function (p) { return { p: p, rs: UI.rolesOf(p).map(function (r) { return r.r; }) }; });
+    var people = D.PEOPLE.filter(function (p) { return p.name === cur || pickPool(ctx, want, other).indexOf(p) >= 0; }).map(function (p) { return { p: p, rs: UI.rolesOf(p).map(function (r) { return r.r; }) }; });
     people.sort(function (a, b) {
       var sa = a.rs.indexOf('Ad') >= 0 ? 2 : a.rs.indexOf(want) >= 0 ? 0 : 1, sb = b.rs.indexOf('Ad') >= 0 ? 2 : b.rs.indexOf(want) >= 0 ? 0 : 1;
       return sa - sb;
@@ -754,13 +769,13 @@
     }
     if (ctx.scope === 'dr') {
       var s = stdOf(ctx.dr), tv = ctx.kind === 'P' ? topicPrep(s) : topicAppr(s), follows = ctx.kind === 'P' ? !exP(ctx.dr) && !!cur : !exA(ctx.dr);
-      if (tv) h += '<button class="pp-row inh' + (follows ? ' on' : '') + '" type="button" data-pick="" role="option">' + UI.avatar(tv, 'sm') + '<span class="grow"><strong>' + esc(tv) + '</strong><small>As the topic (' + s.code + ')</small></span>' + (follows ? icon('check', 'sm') : '') + '</button>';
+      if (tv) h += '<button class="pp-row inh' + (follows ? ' on' : '') + '" type="button" data-pick="" role="option">' + UI.avatar(tv, 'sm') + '<span class="grow"><strong>' + esc(tv) + '</strong><small>' + esc(roleNames(tv)) + '</small></span>' + (follows ? icon('check', 'sm') : '') + '</button>';
     }
     var section = '';
     people.forEach(function (x) {
       var p = x.p, adm = x.rs.indexOf('Ad') >= 0, on = p.name === cur && !(ctx.kind === 'Ap' && ctx.scope === 'topic' && apprInherited(stdByCode(ctx.std))) && !(ctx.scope === 'dr' && (ctx.kind === 'P' ? !exP(ctx.dr) : !exA(ctx.dr)));
       if (adm && section !== 'adm') { section = 'adm'; h += '<div class="pp-sep">No data roles</div>'; }
-      var note = adm ? 'Platform administrator' : p.name === other && other ? (ctx.kind === 'P' ? 'Approves this' : 'Prepares this') : p.title;
+      var note = adm ? 'Platform administrator' : p.name === other && other ? (ctx.kind === 'P' ? 'Approves this' : 'Prepares this') : roleNames(p);
       h += '<button class="pp-row' + (on ? ' on' : '') + (adm || (p.name === other && other) ? ' no' : '') + '" type="button" data-pick="' + esc(p.name) + '" role="option">' + UI.avatar(p, 'sm') + '<span class="grow"><strong>' + esc(p.name) + (p.name === ME ? ' <em class="you">you</em>' : '') + '</strong><small>' + esc(note) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
     });
     h += '<div class="pp-sep">Only ' + (want === 'P' ? 'preparers' : 'approvers') + ' are listed</div>';
@@ -836,8 +851,8 @@
   function ms(kind, code, can) {
     var name = kind === 'P' ? drPrep(code) : drAppr(code), own = kind === 'P' ? exP(code) : exA(code), clash = name && drPrep(code) === drAppr(code);
     var tag = can ? 'button' : 'span';
-    var inner = name ? UI.avatar(name, 'sm') + '<span class="n">' + esc(name) + '</span>' : '<span class="n">' + (can ? 'Pick' : 'Not assigned') + '</span>';
-    return '<' + tag + (can ? ' type="button"' : '') + ' class="ms' + (own ? ' own' : name ? ' inh' : ' empty') + (clash ? ' clash' : '') + '" data-ms="' + kind + '" data-dr="' + code + '" title="' + (own ? 'Exception' : name ? 'As the topic' : 'Needs someone') + '">' + inner + '</' + tag + '>';
+    var inner = (name ? UI.avatar(name, 'sm') + '<span class="n">' + esc(name) + '</span>' : '<span class="n">' + (can ? 'Pick' : 'Not assigned') + '</span>') + (can ? '<span class="chev">▾</span>' : '');
+    return '<' + tag + (can ? ' type="button"' : '') + ' class="ms' + (own ? ' own' : name ? ' inh' : ' empty') + (clash ? ' clash' : '') + '" data-ms="' + kind + '" data-dr="' + code + '" title="' + (can ? (kind === 'P' ? 'Choose the preparer of ' : 'Choose the approver of ') + code + ' · ' : '') + (own ? 'Differs from the topic' : name ? 'Same as the topic' : 'Needs someone') + '">' + inner + '</' + tag + '>';
   }
   function renderTopic(flashDr) {
     var box = document.getElementById('tx-body'); if (!box || !curTopic) return;
@@ -883,7 +898,7 @@
   function openSettings(code) {
     curDr = code;
     var s = stdOf(code), d = drOf(code), c = cfg(code), deps = DEPS[code] || [], parents = Object.keys(DEPS).filter(function (k) { return DEPS[k].indexOf(code) >= 0; });
-    var r = c.relief, h = (hist()[code] || []), APPR = D.SECTIONS.map(function (x) { return x.approver; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var r = c.relief, h = (hist()[code] || []), APPR = UI.team('disclosures', 'Ap').concat(D.SECTIONS.map(function (x) { return x.approver; })).filter(function (v) { return v; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     var body =
       '<div class="form-grid">' +
         '<div class="field"><label class="switch"><input type="checkbox" id="ds-scope"' + (c.scope ? ' checked' : '') + (s.always || !EDIT ? ' disabled' : '') + '> In scope</label>' + (s.always ? '<span class="muted" style="font-size:12px">ESRS 2 is mandatory.</span>' : '') + '</div>' +

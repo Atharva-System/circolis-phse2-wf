@@ -54,9 +54,8 @@
   .doc-title p { color: #5c6560; font-size: 12.5px; margin: 0; }
   /* Authorship view: text underlined in the colour of its last author; tracked changes tinted */
   .sec-body[data-au="Sarah Collins"], [data-by="Sarah Collins"] { --au: #1f8a70; }
-  .sec-body[data-au="Tom Reid"], [data-by="Tom Reid"] { --au: #b0479a; }
-  .sec-body[data-au="Priya Shah"], [data-by="Priya Shah"] { --au: #3b6fc4; }
-  .sec-body[data-au="Leah Grant"], [data-by="Leah Grant"] { --au: #d9822b; }
+  .sec-body[data-au="Aisha Khan"], [data-by="Aisha Khan"] { --au: #b0479a; }
+  .sec-body[data-au="Daniel Moore"], [data-by="Daniel Moore"] { --au: #3b6fc4; }
   .sec-body .ai-para { --au: #7c5cd6; }
   .ed.authorship .sec-body p, .ed.authorship .sec-body li, .ed.authorship .sec-body h3, .ed.authorship .sec-body h4 { text-decoration: underline; text-decoration-color: var(--au, #8a9099); text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-skip-ink: none; }
   .ed.authorship ins.tc { background: color-mix(in srgb, var(--au) 22%, transparent); color: inherit; text-decoration-color: var(--au); }
@@ -479,13 +478,13 @@ body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size
     total: { label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
     tot2: { label: 'Total GHG emissions, market-based', v: '170,682', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
     int: { label: 'GHG intensity per net revenue', v: 'awaiting approval', dr: 'E1-6', calc: 'Total emissions ÷ net revenue', ev: 'Waiting for the final net revenue figure from Finance', sign: 'Not approved yet · owner Daniel Moore', st: 'pend' },
-    hc: { label: 'Employees at year end', v: '4,812', nv: '4,826', dr: 'S1-6', calc: 'Workday headcount', ev: 'Workday load R-2029-0210-03 on 10 Feb changed the value after it was inserted', sign: 'Approved by Priya Shah', st: 'chg' },
-    women: { label: 'Women in the workforce', v: '51%', dr: 'S1-9', calc: 'Workday headcount by gender', ev: 'Workday report', sign: 'Approved by Priya Shah' },
-    gpg: { label: 'Mean gender pay gap', v: '24.1%', dr: 'S1-16', calc: 'Payroll extract', ev: 'Payroll extract attached', sign: 'Approved by Priya Shah' },
-    cmp: { label: 'Customer complaints', v: '2,184', dr: 'S4-5', calc: 'Complaints register', ev: 'Register extract', sign: 'Approved by Leah Grant' },
-    brc: { label: 'Personal data breaches reported to the regulator', v: 'Three', dr: 'S4-5', calc: 'Data protection incident log', ev: 'Incident log extract', sign: 'Approved by Leah Grant' },
+    hc: { label: 'Employees at year end', v: '4,812', nv: '4,826', dr: 'S1-6', calc: 'Workday headcount', ev: 'Workday load R-2029-0210-03 on 10 Feb changed the value after it was inserted', sign: 'Approved by Daniel Moore', st: 'chg' },
+    women: { label: 'Women in the workforce', v: '51%', dr: 'S1-9', calc: 'Workday headcount by gender', ev: 'Workday report', sign: 'Approved by Daniel Moore' },
+    gpg: { label: 'Mean gender pay gap', v: '24.1%', dr: 'S1-16', calc: 'Payroll extract', ev: 'Payroll extract attached', sign: 'Approved by Daniel Moore' },
+    cmp: { label: 'Customer complaints', v: '2,184', dr: 'S4-5', calc: 'Complaints register', ev: 'Register extract', sign: 'Approved by Daniel Moore' },
+    brc: { label: 'Personal data breaches reported to the regulator', v: 'Three', dr: 'S4-5', calc: 'Data protection incident log', ev: 'Incident log extract', sign: 'Approved by Daniel Moore' },
     pay: { label: 'Average time to pay suppliers', v: '31 days', dr: 'G1-6', calc: 'NetSuite accounts payable', ev: 'AP ageing report', sign: 'Approved by Daniel Moore (CFO)' },
-    wb: { label: 'Whistle-blowing reports', v: '17', dr: 'G1-1', calc: 'SafeCall case export', ev: 'Case export', sign: 'Approved by Leah Grant' }
+    wb: { label: 'Whistle-blowing reports', v: '17', dr: 'G1-1', calc: 'SafeCall case export', ev: 'Case export', sign: 'Approved by Daniel Moore' }
   };
   if (Store.get('stmtHcFixed', false)) { FIELDS.hc.v = FIELDS.hc.nv; FIELDS.hc.st = ''; FIELDS.hc.ev = 'Workday load R-2029-0210-03 on 10 Feb'; }
   function F(id) {
@@ -502,18 +501,18 @@ body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size
       { id: 'p-iro1', dr: 'IRO-1', kind: 'Methodology', by: 'Aisha Khan', text: 'Impacts were scored on scale, scope, how hard they are to undo and likelihood; financial effects on size and likelihood. A topic is material at 2.5 or more on either.' }
     ],
     E1: [
-      { id: 'p-e1m', dr: 'E1-6', kind: 'Methodology', by: 'Tom Reid', text: 'Scope 1 and 2 follow the GHG Protocol under financial control, with DESNZ factors and IPCC AR5 warming potentials. Scope 2 is shown on both methods.' },
+      { id: 'p-e1m', dr: 'E1-6', kind: 'Methodology', by: 'Sarah Collins', text: 'Scope 1 and 2 follow the GHG Protocol under financial control, with DESNZ factors and IPCC AR5 warming potentials. Scope 2 is shown on both methods.' },
       { id: 'p-e1n', dr: 'E1-6', kind: 'Qualitative', by: 'Aisha Khan', text: 'Three long-haul trips to Singapore for the reinsurance renewal explain 22% of the rise in business travel.' },
-      { id: 'p-e1i', dr: 'E1-6', kind: 'Methodology', by: 'Marta López', text: 'Iberia fleet fuel for Q4 is estimated from Q1 to Q3 because the fuel card data arrived after the close.' }
+      { id: 'p-e1i', dr: 'E1-6', kind: 'Methodology', by: 'Aisha Khan', text: 'Iberia fleet fuel for Q4 is estimated from Q1 to Q3 because the fuel card data arrived after the close.' }
     ],
     S1: [
-      { id: 'p-s1n', dr: 'S1-6', kind: 'Qualitative', by: 'Grace Lee', text: 'Headcount grew by 3% as the claims team in Dublin moved in-house; voluntary turnover fell to 11%.' },
-      { id: 'p-s1m', dr: 'S1-6', kind: 'Methodology', by: 'Grace Lee', text: 'Headcount is taken from Workday at 31 December and counts people, not full-time equivalents.' }
+      { id: 'p-s1n', dr: 'S1-6', kind: 'Qualitative', by: 'Aisha Khan', text: 'Headcount grew by 3% as the claims team in Dublin moved in-house; voluntary turnover fell to 11%.' },
+      { id: 'p-s1m', dr: 'S1-6', kind: 'Methodology', by: 'Aisha Khan', text: 'Headcount is taken from Workday at 31 December and counts people, not full-time equivalents.' }
     ],
-    S4: [{ id: 'p-s4n', dr: 'S4-5', kind: 'Qualitative', by: 'Grace Lee', text: 'Complaints fell after the claims portal relaunch in May; median handling time dropped from 9 to 6 days.' }],
+    S4: [{ id: 'p-s4n', dr: 'S4-5', kind: 'Qualitative', by: 'Aisha Khan', text: 'Complaints fell after the claims portal relaunch in May; median handling time dropped from 9 to 6 days.' }],
     G1: [
-      { id: 'p-g1n', dr: 'G1-6', kind: 'Qualitative', by: 'Owen Hughes', text: 'Supplier payment terms were cut to 30 days for small suppliers from April 2028.' },
-      { id: 'p-g1m', dr: 'G1-6', kind: 'Methodology', by: 'Niamh Byrne', text: 'Average payment days are calculated from NetSuite invoice and payment dates across all entities, weighted by invoice count.' }
+      { id: 'p-g1n', dr: 'G1-6', kind: 'Qualitative', by: 'Aisha Khan', text: 'Supplier payment terms were cut to 30 days for small suppliers from April 2028.' },
+      { id: 'p-g1m', dr: 'G1-6', kind: 'Methodology', by: 'Aisha Khan', text: 'Average payment days are calculated from NetSuite invoice and payment dates across all entities, weighted by invoice count.' }
     ]
   };
   // Local demo submissions stay separate from the approved data and access roles.
@@ -901,7 +900,7 @@ body.ds-b[data-page="report-editor"] .ed-page.st-static .rcov .stamp { font-size
   }
   function openComments(code) { return comments.filter(function (c) { return c.sec === code && !c.res; }); }
   /* Authors and their colours (Authorship view). Circolis = text generated from approved data. */
-  var AUTH = { 'Sarah Collins': '#1f8a70', 'Tom Reid': '#b0479a', 'Priya Shah': '#3b6fc4', 'Leah Grant': '#d9822b', 'Daniel Moore': '#6b7280', 'Circolis': '#8a9099' };
+  var AUTH = { 'Sarah Collins': '#1f8a70', 'Aisha Khan': '#b0479a', 'Daniel Moore': '#6b7280', 'Circolis': '#8a9099' };
   function sw(name) { return '<span class="au"><span class="swatch" style="background:' + (AUTH[name] || '#8a9099') + '"></span>' + esc(name) + '</span>'; }
   function ownerOf(dr) { var code = /^(BP|GOV|SBM|IRO)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; var s = D.STDS.filter(function (x) { return x.code === code; })[0]; return s ? s.owner : ''; }
   function fstatus(f) { return f.st === 'chg' ? '<span class="badge warn">Source changed · review</span>' : f.st === 'pend' ? '<span class="badge warn">Not approved yet</span>' : '<span class="badge ok">Approved</span>'; }

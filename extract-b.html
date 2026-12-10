@@ -229,8 +229,8 @@ body.ds-b[data-page="extract"] .ai-foot .ic { flex: none; margin-top: 2px; }
           <hr class="sep">
           <h3>Could not read</h3>
           <div class="stack tight" style="font-size:12.5px">
-            <div class="row between"><span>Scan_0921.jpg</span><button class="btn ghost sm" type="button" data-toast="Asked Marta López for a clearer copy.">Request a new copy</button></div>
-            <div class="row between"><span>Receipt_bundle.zip</span><button class="btn ghost sm" type="button" data-toast="Asked Tom Reid to upload the files one by one.">Request a new copy</button></div>
+            <div class="row between"><span>Scan_0921.jpg</span><button class="btn ghost sm" type="button" data-toast="Asked Aisha Khan for a clearer copy.">Request a new copy</button></div>
+            <div class="row between"><span>Receipt_bundle.zip</span><button class="btn ghost sm" type="button" data-toast="Asked Sarah Collins to upload the files one by one.">Request a new copy</button></div>
           </div>
         </div>
 
@@ -281,7 +281,7 @@ body.ds-b[data-page="extract"] .ai-foot .ic { flex: none; margin-top: 2px; }
   }
   var DOCS = {
     q3: {
-      name: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', kind: 'Electricity invoice', by: 'Tom Reid', when: '12 Jan 2029',
+      name: 'UKPower_Invoice_Q3_2028_LondonHQ.pdf', kind: 'Electricity invoice', by: 'Sarah Collins', when: '12 Jan 2029',
       html: invoice({ no: 'INV-2028-Q3-55102', issued: '5 Oct 2028', site: 'London HQ', addr: '20 Example Street, London EC3', mpan: '12 3456 7890 123', period: '1 Jul 2028 to 30 Sep 2028', day: '186,000', dayRate: '0.2085', dayAmt: '38,781.00', night: '98,000', nightRate: '0.1720', nightAmt: '16,856.00', kwh: '284,000', days: '92', standing: '322.00', ccl: '3,444.75', vat: '11,880.75', total: '71,284.50', rego: '208,000' }),
       fields: [
         { n: 1, k: 'Supplier', v: 'UK Power Co', c: 99, map: 'Kept as evidence', why: 'Read from the logo and the footer.' },
@@ -295,7 +295,7 @@ body.ds-b[data-page="extract"] .ai-foot .ic { flex: none; margin-top: 2px; }
       calc: '<div class="kv"><span>Location-based</span><span>284,000 × 0.20705 = 58.8 t</span></div><div class="kv"><span>Market-based</span><span>(284,000 − 208,000) × 0.41280 = 31.4 t</span></div>'
     },
     bham: {
-      name: 'Electricity_Invoice_Q4_2028_Birmingham.pdf', kind: 'Electricity invoice', by: 'Tom Reid', when: '19 Jan 2029',
+      name: 'Electricity_Invoice_Q4_2028_Birmingham.pdf', kind: 'Electricity invoice', by: 'Sarah Collins', when: '19 Jan 2029',
       html: invoice({ no: 'INV-2028-Q4-61877', issued: '6 Jan 2029', site: 'Birmingham office', addr: '8 Sample Row, Birmingham B3', mpan: '14 2200 3311 908', period: '1 Oct 2028 to 31 Dec 2028 (est. to 3 Jan 2029)', lowPeriod: 1, day: '6,850', dayRate: '0.2085', dayAmt: '1,428.23', night: '3,450', nightRate: '0.1720', nightAmt: '593.40', kwh: '10,300', days: '92', standing: '322.00', ccl: '124.93', vat: '493.71', total: '2,962.27', rego: '' }),
       fields: [
         { n: 1, k: 'Supplier', v: 'UK Power Co', c: 99, map: 'Kept as evidence', why: 'Read from the logo.' },
@@ -308,7 +308,7 @@ body.ds-b[data-page="extract"] .ai-foot .ic { flex: none; margin-top: 2px; }
       calc: '<div class="kv"><span>Location-based</span><span>10,300 × 0.20705 = 2.1 t</span></div><div class="kv"><span>Market-based</span><span>10,300 × 0.41280 = 4.3 t</span></div>'
     },
     gas: {
-      name: 'Gas_Bill_Q1_2028_Manchester.pdf', kind: 'Gas bill', by: 'Tom Reid', when: '9 Jan 2029',
+      name: 'Gas_Bill_Q1_2028_Manchester.pdf', kind: 'Gas bill', by: 'Sarah Collins', when: '9 Jan 2029',
       html: '<div class="doc-top"><div><div class="doc-logo t3">' + H(1, 'Northern Gas Supply') + '</div><div class="fine">Business gas · demo supplier</div></div><div style="text-align:right"><h5>Bill NGS-448120</h5><div class="fine">Issued 4 Apr 2028</div></div></div>' +
         '<div><strong>Kestrel UK Broking Ltd</strong><br>Supply address: ' + H(2, 'Manchester office, 3 Demo Square, M2') + '<br>Meter (MPRN): 7654321</div><div>Period: ' + H(3, '1 Jan 2028 to 31 Mar 2028') + '</div>' +
         '<table><thead><tr><th>Reading</th><th class="r">Previous</th><th class="r">Current</th><th class="r">Type</th></tr></thead><tbody><tr><td>Meter (m³)</td><td class="r">41,880</td><td class="r">59,920</td><td class="r">' + H(5, 'E', true) + '</td></tr></tbody></table>' +

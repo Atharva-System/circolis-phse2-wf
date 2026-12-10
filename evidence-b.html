@@ -270,8 +270,8 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 
   /* ---------- Submission blocked without evidence (FR-030 AC-2). Page-local demo state. ---------- */
   var BLK = [
-    { id: 'b1', dp: 'E1-6', what: 'Iberia Q4 fleet fuel: 4,180 litres', who: 'Marta López' },
-    { id: 'b2', dp: 'S1-13', what: 'Europe DAC training hours: 11,240', who: 'Niamh Byrne' }
+    { id: 'b1', dp: 'E1-6', what: 'Iberia Q4 fleet fuel: 4,180 litres', who: 'Aisha Khan' },
+    { id: 'b2', dp: 'S1-13', what: 'Europe DAC training hours: 11,240', who: 'Aisha Khan' }
   ];
   function renderBlk() {
     var st = Store.get('evBlk', {}), open = 0;
@@ -339,8 +339,8 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
     ['M-02', 'Scope 2 market-based', 'Calculation method', 'REGO- or GO-backed kWh count as zero; residual mix for the rest; supplier-specific factor where available', [['v2', '1 Jan 2025', 'Sarah Collins, 10 Jan 2026', 'Residual mix for all non-certified kWh'], ['v3', '1 Jan 2027', 'Sarah Collins, 9 Jan 2029', 'Supplier-specific factors; FY2027 restated']], ['E1-6 Scope 2 market-based: 418 t', 'FY2027 comparative: 602 t (restated)', 'Statement E1-6 table', 'Carbon Reduction Plan']],
     ['M-03', 'Distance-based travel', 'Calculation method', 'Great-circle distance + 8%; class factors; 1.7 radiative forcing uplift', [['v1', '1 Jan 2025', 'Sarah Collins, 10 Jan 2026', 'First version'], ['v2', '1 Jan 2028', 'Sarah Collins, 3 Jan 2029', 'Radiative forcing uplift added']], ['E1-6 Scope 3 category 6: 6,210 t']],
     ['M-04', 'PCAF estimate, category 15', 'Estimation method', 'Attribution by share of enterprise value; sector averages where no reported data; data-quality score 3.6', [['v1', '1 Jan 2028', 'Daniel Moore, 3 Jan 2029', 'First version']], ['E1-6 Scope 3 category 15 (shown separately)']],
-    ['M-05', 'Headcount', 'Calculation method', 'People on payroll on 31 Dec; contractors excluded', [['v1', '1 Jan 2025', 'Priya Shah, 3 Jan 2029', 'First version']], ['S1-6 Employees']],
-    ['M-06', 'Gender pay gap', 'Calculation method', 'Mean hourly pay including bonus; all employees', [['v1', '1 Jan 2025', 'Priya Shah, 3 Jan 2029', 'First version']], ['S1-16 Pay gap']],
+    ['M-05', 'Headcount', 'Calculation method', 'People on payroll on 31 Dec; contractors excluded', [['v1', '1 Jan 2025', 'Sarah Collins, 3 Jan 2029', 'First version']], ['S1-6 Employees']],
+    ['M-06', 'Gender pay gap', 'Calculation method', 'Mean hourly pay including bonus; all employees', [['v1', '1 Jan 2025', 'Sarah Collins, 3 Jan 2029', 'First version']], ['S1-16 Pay gap']],
     ['M-07', 'Proxy for missing quarterly fuel', 'Proxy', 'Prior quarter × (days in quarter ÷ days in prior quarter); flagged as estimate; needs approval', [['v1', '1 Jan 2028', 'Aisha Khan, 3 Jan 2029', 'First version']], ['E1-6 Scope 1: Iberia Q4 fleet fuel']]
   ];
   var extraV = Store.get('methVersions', {});

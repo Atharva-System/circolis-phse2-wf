@@ -13,7 +13,7 @@ window.DSB = (function () {
   /* Every page that has a design B version (<name>-b.html). Links and script navigations go to the B version. */
   var B_PAGES = ['admin', 'approvals', 'audit', 'calculations', 'circolis-admin', 'circolis-scope', 'collect', 'company', 'coverage', 'csrd-journey', 'dashboard', 'datapoint', 'dma', 'evidence', 'extract', 'factors', 'index', 'notes', 'regulations', 'report-editor', 'report-preview', 'report', 'review', 'scope', 'signin', 'signup', 'sources', 'user-flow', 'workflow'];
   function toB(u) { var m = /^([a-z][a-z-]*)\.html(.*)$/.exec(String(u || '')); if (!m || /-b$/.test(m[1]) || B_PAGES.indexOf(m[1]) < 0) return u; return m[1] + '-b.html' + m[2]; }
-  var STAGES = ['group', 'ent', 'cal', 'confirm'];
+  var STAGES = ['group', 'ent', 'cal', 'access', 'confirm'];
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function topH() { var t = $('.top'); return t ? t.offsetHeight : 0; }
@@ -147,7 +147,7 @@ window.DSB = (function () {
       org.insertBefore(mk, org.firstChild);
       if (T) org.title = T.name + ' · ' + (yr ? yr.textContent.replace(/[^\w ]/g, '').trim() : '') + ' · CSRD Article 40a';
     }
-    var at = $('.details-switch', top);
+    var at = $('.details-switch', top) || $('.mkt-link', top);
     if (SHOW_AB && !$('.b-ab', top)) { var ab = abSwitch(); if (at) top.insertBefore(ab, at); else top.appendChild(ab); }
     if (!$('.b-theme', top)) { var tb = themeBtn(); if (at) top.insertBefore(tb, at); else top.appendChild(tb); }
     if (!$('.b-prog', top)) { var p = document.createElement('div'); p.className = 'b-prog'; top.appendChild(p); onScroll(); }
@@ -287,7 +287,7 @@ window.DSB = (function () {
       var pg = document.body.getAttribute('data-page'), vw = (/[?&]view=([a-z]+)/.exec(location.search) || [])[1] || '';
       var list = [];
       if (by.company) list.push(by.company);
-      if (by.admin) list.push({ href: by.admin.href, label: 'Users and roles', on: by.admin.on, ic: 'key' });
+      if (by.admin) list.push({ href: by.admin.href, label: 'Users', on: by.admin.on, ic: 'key' });
       if (by.sources) {
         list.push({ href: by.sources.href, label: 'Data sources', on: pg === 'sources' && vw !== 'dictionary' && vw !== 'history', ic: 'plug' });
         list.push({ href: 'sources-b.html?view=dictionary', label: 'Data dictionary', on: pg === 'sources' && vw === 'dictionary', ic: 'book' });
@@ -445,10 +445,10 @@ window.DSB = (function () {
     var yr = function (s) { var p = s.split(' '); return p[0] + ' ' + p[1] + ' ' + (+p[2] + Y); };
     var ch = (U.Store.get('calChanges', []) || []).filter(function (c) { return c.fy === FY; });
     var cur = function (k, d0) { var m = ch.filter(function (c) { return c.ms === k; }); return m.length ? m[m.length - 1].to : U.isBlank() ? '' : yr(d0); };
-    var secs = U.sections(), open = openSlots();
+    var secs = U.sections();
     var rep = secs.filter(function (s) { return s.key === 'Report'; })[0] || {};
     var rows = secs.map(function (s) {
-      var ap = open.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, pr = (s.key === 'DMA' || s.key === 'Report') ? (open.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer) : null;
+      var ap = s.approver, pr = (s.key === 'DMA' || s.key === 'Report') ? s.preparer : null;
       return { k: 'sec:' + s.key, sec: s, name: s.key === 'DMA' ? 'Double materiality approved' : s.key === 'Report' ? 'Report draft approved' : s.name + ' approved and frozen',
         d: cur('sec:' + s.key, s.due), approver: ap, preparer: pr, rem: SEC_REM, step: s.key === 'DMA' ? 'dma' : s.key === 'Report' ? 'report' : 'collect' };
     }).concat(PLAN_MS.map(function (m) {
@@ -472,12 +472,10 @@ window.DSB = (function () {
   }
   function invited(id) { return team().indexOf(id) >= 0 || /^inv/.test(id); }   /* inv… = added by hand in Users and roles */
   var ALL_SLOTS = ['DMA:pr', 'DMA:ap', 'ESRS 2:ap', 'E:ap', 'S:ap', 'G:ap', 'Report:pr', 'Report:ap'];
-  /* Section slots not yet named. On a blank start every slot is open until the administrator names someone. */
+  /* Section slots with nobody in them, from Team allocation (Reporting setup). Report and DMA: preparer and approver; ESRS 2, E, S, G: approver. */
   function openSlots() {
-    var U = window.UI; if (!U) return [];
-    var o = U.Store.get('secOpen', null);
-    if (o === null) o = U.isNew() || U.isBlank() && !U.Store.get('setupDone', false) ? ALL_SLOTS.slice() : [];
-    return o;
+    var U = window.UI; if (!U || !U.alloc) return [];
+    return ALL_SLOTS.filter(function (k) { var x = k.split(':'), sc = U.section(x[0]); return !sc || !(x[1] === 'ap' ? sc.approver : sc.preparer); });
   }
 
   /* ---------- The flow, step by step, with who acts (blank start). The demo bar shows the next one and can do it. ---------- */
@@ -486,7 +484,7 @@ window.DSB = (function () {
   function adminName() { var p = (CIRCOLIS.PEOPLE || []).filter(function (x) { return (x.roles || []).some(function (r) { return r.r === 'Ad'; }); })[0]; return p ? p.name : 'James Okafor'; }
   function FLOWSTEPS() {
     var S = UI.Store, now = CIRCOLIS.TENANT.today;
-    var contribs = ['Marta López', 'Niamh Byrne', 'Tom Reid', 'Aisha Khan', 'Grace Lee', 'Owen Hughes'];
+    var contribs = ['Aisha Khan', 'Aisha Khan', 'Sarah Collins', 'Aisha Khan', 'Aisha Khan', 'Aisha Khan'];
     var KEYS4 = ['ESRS 2', 'E', 'S', 'G'], chs = function () { return S.get('reportChapters', {}) || {}; };
     var cmts = function () { return S.get('stmtComments', []) || []; };
     var rp = sec('Report').preparer || 'Sarah Collins', ra = sec('Report').approver || 'Daniel Moore';
@@ -507,21 +505,24 @@ window.DSB = (function () {
         done: function () { return team().length >= (CIRCOLIS.PEOPLE || []).length; },
         run: function () {
           S.set('team', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; }));
+          S.set('reportTeam', (CIRCOLIS.PEOPLE || []).map(function (p) { return p.id; }));
+          (function () { var g = {}, GR = UI.GROUP_ROLES || {}; Object.keys(GR).forEach(function (k) { g[k] = (CIRCOLIS.PEOPLE || []).filter(function (p) { return UI.rolesOf(p).some(function (r) { return GR[k].indexOf(r.r) >= 0; }); }).map(function (p) { return p.id; }); }); S.set('stepTeam', g); })();
           /* Company sign-in tested and every email domain verified, so the dashboard set-up check is clear */
           var c = window.SSO ? SSO.get('kestrel') : S.get('sso:kestrel', null);
           if (c) { c.tested = c.tested || now; (c.domains || []).forEach(function (d) { d.ok = true; }); S.set('sso:kestrel', c); }
         },
-        sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles.' },
-          { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose the roles. Click to try it.' },
+        sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has one access level: Company administrator, User or Viewer.' },
+          { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose an access level. Click to try it.' },
           { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
-      { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Name who prepares and approves each section, with dates', href: 'company-b.html#resp',
+      { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Allocate people to Report, DMA, Disclosures and Data collection, and set the dates', href: 'company-b.html#resp',
         done: function () { return !!S.get('setupDone', false); },
         run: function () {
-          var a = {}, p = {}; CIRCOLIS.SECTIONS.forEach(function (s) { a[s.key] = s.approver; if (s.preparer) p[s.key] = s.preparer; });
-          S.set('secApprovers', Object.assign(a, S.get('secApprovers', {}))); S.set('secPreparers', Object.assign(p, S.get('secPreparers', {})));
-          S.set('secOpen', []); S.set('setupDone', true);
+          /* Team allocation: one preparer, approver and contributor on every part they can hold, unless the administrator already allocated people */
+          if (!UI.alloc().length) UI.allocSave(UI.allocSeed());
+          S.set('setupDone', true);
         },
-        sub: [{ p: 'company-b.html#resp', sel: '#resp-grid', t: 'Who prepares and approves', d: 'A preparer and an approver for each section. Nobody approves their own work.' },
+        sub: [{ p: 'company-b.html#resp', sel: '#resp-grid', t: 'Team allocation', d: 'Pick a person and a role, then the parts they cover. Nobody approves their own work.' },
+          { p: 'company-b.html#access', sel: '#access-body', t: 'Page access', d: 'Switch each team member on for Report, DMA, Disclosures and Data collection.' },
           { p: 'company-b.html#resp', sel: '#plan-rules,#resp-top', t: 'Dates and reminders', d: 'Deadlines per section; reminders go out from them.' }] },
       /* 4 Dec 2026: the DMA in its own stages (Prepare, Assess, Review results, Approval), one demo step each */
       { ph: 'Double materiality', k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: formula, thresholds and weighting', href: 'dma-b.html#prepare',
@@ -565,7 +566,7 @@ window.DSB = (function () {
         run: function () {
           /* Every disclosure in scope gets a preparer (E1-9 starts without one): its standard's owner */
           var dro = S.get('drOwners', {}) || {}, so = S.get('stdOwners', {}) || {};
-          if (!dro['E1-9']) { var st = (CIRCOLIS.STDS || []).filter(function (t) { return t.code === 'E1'; })[0]; dro['E1-9'] = so.E1 || (st && st.owner) || 'Tom Reid'; S.set('drOwners', dro); }
+          if (!dro['E1-9']) { var st = (CIRCOLIS.STDS || []).filter(function (t) { return t.code === 'E1'; })[0]; dro['E1-9'] = so.E1 || (st && st.owner) || 'Sarah Collins'; S.set('drOwners', dro); }
           S.set('scopeSent', true);
         },
         sub: [{ p: 'scope-b.html', sel: '#board', t: 'Disclosures from the material topics', d: 'Each has a preparer and an approver.' },
@@ -580,8 +581,8 @@ window.DSB = (function () {
         run: function () { S.set('collectSim', { all: true, owners: {} }); },
         /* Flavia, 4 Dec 2026: show the two entry paths, quantitative and qualitative, one datapoint each (FR-034, FR-030, FR-088) */
         sub: [{ p: 'collect-b.html', sel: '#by-owner,#pillars', t: 'Your datapoints', d: 'Everything you were invited to, with its due date.' },
-          { p: 'datapoint-b.html?dr=E1-5&dp=E1-5_01', as: 'Marta López', sel: '.dp-entry,.q-card', t: 'A number: quantitative datapoint', d: 'Electricity for Iberia. Enter the value and unit, tag it actual, estimate or proxy (estimates name their method), and attach the bill. Each entity answers its own row; the group total adds up.' },
-          { p: 'datapoint-b.html?dr=S1-1&dp=S1-1_02', as: 'Priya Shah', sel: '.dp-entry,.q-card', t: 'A qualitative datapoint', d: 'The workforce policy. Write the answer for the group (choice, text or date), attach the policy as evidence, and submit. The guidance tab shows what the ESRS asks for.' },
+          { p: 'datapoint-b.html?dr=E1-5&dp=E1-5_01', as: 'Aisha Khan', sel: '.dp-entry,.q-card', t: 'A number: quantitative datapoint', d: 'Electricity for Iberia. Enter the value and unit, tag it actual, estimate or proxy (estimates name their method), and attach the bill. Each entity answers its own row; the group total adds up.' },
+          { p: 'datapoint-b.html?dr=S1-1&dp=S1-1_02', as: 'Sarah Collins', sel: '.dp-entry,.q-card', t: 'A qualitative datapoint', d: 'The workforce policy. Write the answer for the group (choice, text or date), attach the policy as evidence, and submit. The guidance tab shows what the ESRS asks for.' },
           { p: 'evidence-b.html', sel: '#ev-body,#t-lib', t: 'Evidence', d: 'Files stay with the datapoint and the audit trail.' }] },
       { ph: 'Disclosures and data', k: 'dataValidate', who: sec('DMA').preparer, many: 4, role: 'Disclosure preparers', what: 'Validate the data: run the checks and fix or explain each issue', href: 'review-b.html',
         done: function () { return !!(S.get('dataValidated', false) || S.get('dataSubmitted', false) || S.get('dataIn', false)); },
@@ -881,7 +882,7 @@ window.DSB = (function () {
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
       { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
-      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Planner', d: 'Name who prepares and approves each section and set the deadlines. Reminders go out from these dates.' },
+      { p: 'company-b.html#resp', sel: '#resp-grid', t: 'Team allocation', d: 'Pick a person and a role, then the parts they cover: Report, DMA, Disclosures and Data collection. The next steps offer only these people.' },
       { p: 'audit-b.html', sel: '#trail', t: 'Everything is logged', d: 'Every change has a name, a time and a reason, including Circolis support sessions.' }
     ] },
     P: { as: 'sarah', name: 'Preparer', steps: [

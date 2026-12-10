@@ -624,7 +624,7 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     $('ws-name').textContent = v[0]; $('ws-lg').textContent = v[1];
     on = { reg: 1, rep: 1, car: 1, sup: 1 };
     document.querySelectorAll('[data-pm]').forEach(function (x) { x.setAttribute('aria-pressed', String(!!on[x.getAttribute('data-pm')])); });
-    $('ws-hi').textContent = sme ? 'Good morning, Priya' : 'Good morning, Sarah';
+    $('ws-hi').textContent = sme ? 'Good morning, Sarah' : 'Good morning, Sarah';
     $('ws-sub').textContent = sme ? 'Self-service set-up: the modules a smaller company needs.' : 'Your workspace, set up for your company.';
     ws();
   });

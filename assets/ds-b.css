@@ -230,6 +230,13 @@ body.ds-b .b-bar { position: absolute; bottom: -1px; left: 0; height: 2px; width
 /* =====================================================================
    Organisation (company-b.html)
    ===================================================================== */
+/* Table pagination (Users, Organisation) */
+body.ds-b .pgr { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 22px; border-top: 1px solid var(--b-line); color: var(--b-sub); font-size: 12.5px; }
+body.ds-b .pgr .pg { display: flex; gap: 4px; align-items: center; }
+body.ds-b .pgr .pg .btn { min-width: 32px; justify-content: center; font-variant-numeric: tabular-nums; }
+body.ds-b .pgr .pg button[aria-current="true"] { background: var(--b-ink); border-color: var(--b-ink); color: var(--b-on-ink); }
+body.ds-b .pgr-sz { display: inline-flex; align-items: center; gap: 8px; }
+body.ds-b .pgr-sz .select { width: auto; padding: 4px 28px 4px 10px; min-height: 0; }
 body.ds-b .b-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 32px; background: var(--b-panel); border: 1px solid var(--b-bd); border-radius: var(--b-r); }
 body.ds-b .b-fig { display: flex; flex-direction: column; padding: 18px 22px; border-left: 1px solid var(--b-line); min-width: 0; }
 body.ds-b .b-fig:first-child { border-left: 0; }

@@ -476,13 +476,13 @@
     var dc = calDate('due', yr('28 Feb 2029')), bd = calDate('approve', yr('30 Apr 2029'));
     return [
       { id: 'dc', due: dc.d, from: dc.from, name: 'Data collection closes', dep: '', depTxt: 'CSRD cycle', owner: 'Sarah Collins', rem: [-14, -3], csrd: true },
-      { id: 'lux', due: yr('31 Mar 2029'), name: 'Luxembourg regulator annual filing (Luxembourg branch)', dep: 'dc', depTxt: 'Approved E1 and S1 figures', owner: 'Niamh Byrne', rem: [-30, -7] },
+      { id: 'lux', due: yr('31 Mar 2029'), name: 'Luxembourg regulator annual filing (Luxembourg branch)', dep: 'dc', depTxt: 'Approved E1 and S1 figures', owner: 'Aisha Khan', rem: [-30, -7] },
       { id: 'board', due: bd.d, from: bd.from, name: 'Board approves the statement', dep: 'dc', depTxt: 'Data check complete', owner: 'Daniel Moore', rem: [-14], csrd: true },
       { id: 'assur', due: yr('31 May 2029'), name: 'Limited assurance complete', dep: 'board', depTxt: 'Board approval', owner: 'Daniel Moore', rem: [-14], csrd: true },
-      { id: 'crp', due: yr('30 Jun 2029'), name: 'Carbon Reduction Plan refresh (PPN 006)', dep: 'assur', depTxt: 'Assured Scope 1, 2 and 3', owner: 'Tom Reid', rem: [-30] },
+      { id: 'crp', due: yr('30 Jun 2029'), name: 'Carbon Reduction Plan refresh (PPN 006)', dep: 'assur', depTxt: 'Assured Scope 1, 2 and 3', owner: 'Sarah Collins', rem: [-30] },
       { id: 'secr', due: yr('30 Sep 2029'), name: 'SECR in the directors’ report', dep: 'board', depTxt: 'Approved E1-5 and E1-6', owner: 'Daniel Moore', rem: [-60, -14] },
       { id: 'pub', due: yr('31 Dec 2029'), name: 'Publish the Article 40a report', dep: 'assur', depTxt: 'Assurance opinion', owner: 'Sarah Collins', rem: [-30], csrd: true },
-      { id: 'esos', due: yr('31 Dec 2030'), name: 'ESOS qualification date, next phase', dep: 'dc', depTxt: 'Energy data by site', owner: 'Tom Reid', rem: [-90, -30] }
+      { id: 'esos', due: yr('31 Dec 2030'), name: 'ESOS qualification date, next phase', dep: 'dc', depTxt: 'Energy data by site', owner: 'Sarah Collins', rem: [-90, -30] }
     ];
   }
   function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }

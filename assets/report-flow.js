@@ -26,7 +26,7 @@ window.RF = (function () {
     } catch (e) { list = []; }
     return list.length ? list : ['ESRS 2', 'E1', 'S1', 'S4', 'G1'];
   }
-  function preparer() { return UI.section('Report').preparer || (UI.isBlank() ? UI.me().name : 'Sarah Collins'); }
+  function preparer() { return UI.section('Report').preparer || (UI.isBlank() ? UI.me().name : ''); }
   function finalApprover() { return UI.section('Report').approver; }
   /* The section approver signs the chapter, unless they also prepared the report: then the final approver does (our proposal). */
   function conflict(key) { return UI.section(key).approver === preparer(); }

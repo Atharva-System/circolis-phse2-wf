@@ -229,25 +229,25 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
      [id, DR, datapoint, topic, entity, submitted by, reviewed by, checks, value, quality score, datapoint id in the workspace]
      checks: ok | flag (explained at review) | exc (open exception until Checks accepts check c3) | sod (you submitted it) */
   var Q = [
-    ['a1', 'E1-5', 'Electricity consumed from purchased sources', 'E1', 'Kestrel Underwriting', 'Tom Reid', 'Aisha Khan', 'ok', '641.2 MWh', 91, 'E1-5_01'],
-    ['a2', 'E1-6', 'Gross Scope 1 GHG emissions', 'E1', 'Group', 'Tom Reid', 'Aisha Khan', 'ok', '412 tCO₂e', 88],
-    ['a3', 'E1-6', 'Gross market-based Scope 2 GHG emissions', 'E1', 'Group', 'Tom Reid', 'Aisha Khan', 'ok', '418 tCO₂e', 90],
-    ['a4', 'E1-6', 'Gross Scope 3 GHG emissions, categories 1, 6 and 7', 'E1', 'Group', 'Tom Reid', 'Aisha Khan', 'flag', '21,552 tCO₂e', 84],
+    ['a1', 'E1-5', 'Electricity consumed from purchased sources', 'E1', 'Kestrel Underwriting', 'Sarah Collins', 'Aisha Khan', 'ok', '641.2 MWh', 91, 'E1-5_01'],
+    ['a2', 'E1-6', 'Gross Scope 1 GHG emissions', 'E1', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', '412 tCO₂e', 88],
+    ['a3', 'E1-6', 'Gross market-based Scope 2 GHG emissions', 'E1', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', '418 tCO₂e', 90],
+    ['a4', 'E1-6', 'Gross Scope 3 GHG emissions, categories 1, 6 and 7', 'E1', 'Group', 'Sarah Collins', 'Aisha Khan', 'flag', '21,552 tCO₂e', 84],
     ['a5', 'E1-1', 'Transition plan for climate change mitigation', 'E1', 'Group', 'Sarah Collins', 'Aisha Khan', 'sod', 'Text', 92],
-    ['a14', 'E1-5', 'Natural gas consumed', 'E1', 'Kestrel Benelux', 'Niamh Byrne', 'Aisha Khan', 'exc', '103,608 kWh', 79, 'E1-5_02'],
-    ['a6', 'S1-6', 'Total number of employees (head count)', 'S1', 'Group', 'Priya Shah', 'Aisha Khan', 'ok', '4,812', 93],
-    ['a7', 'S1-9', 'Gender distribution in top management', 'S1', 'Group', 'Priya Shah', 'Aisha Khan', 'ok', '34% women', 90],
-    ['a8', 'S1-13', 'Average training hours per employee', 'S1', 'Kestrel Europe DAC', 'Niamh Byrne', 'Aisha Khan', 'ok', '', 82],
-    ['a9', 'S1-16', 'Gender pay gap', 'S1', 'Group', 'Priya Shah', 'Aisha Khan', 'ok', '24.1%', 89],
-    ['a10', 'S4-5', 'Number of customer complaints', 'S4', 'Kestrel UK Broking', 'Tom Reid', 'Aisha Khan', 'ok', '', 80],
-    ['a11', 'S4-5', 'Number of customer complaints', 'S4', 'Kestrel Europe DAC', 'Niamh Byrne', 'Aisha Khan', 'ok', '', 78],
-    ['a12', 'G1-1', 'Policies on business conduct and corporate culture', 'G1', 'Group', 'Leah Grant', 'Aisha Khan', 'ok', 'Text', 90],
-    ['a13', 'G1-3', 'Share of functions-at-risk covered by anti-bribery training', 'G1', 'Kestrel UK Broking', 'Tom Reid', 'Aisha Khan', 'ok', '96%', 86],
+    ['a14', 'E1-5', 'Natural gas consumed', 'E1', 'Kestrel Benelux', 'Aisha Khan', 'Sarah Collins', 'exc', '103,608 kWh', 79, 'E1-5_02'],
+    ['a6', 'S1-6', 'Total number of employees (head count)', 'S1', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', '4,812', 93],
+    ['a7', 'S1-9', 'Gender distribution in top management', 'S1', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', '34% women', 90],
+    ['a8', 'S1-13', 'Average training hours per employee', 'S1', 'Kestrel Europe DAC', 'Aisha Khan', 'Sarah Collins', 'ok', '', 82],
+    ['a9', 'S1-16', 'Gender pay gap', 'S1', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', '24.1%', 89],
+    ['a10', 'S4-5', 'Number of customer complaints', 'S4', 'Kestrel UK Broking', 'Sarah Collins', 'Aisha Khan', 'ok', '', 80],
+    ['a11', 'S4-5', 'Number of customer complaints', 'S4', 'Kestrel Europe DAC', 'Aisha Khan', 'Sarah Collins', 'ok', '', 78],
+    ['a12', 'G1-1', 'Policies on business conduct and corporate culture', 'G1', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', 'Text', 90],
+    ['a13', 'G1-3', 'Share of functions-at-risk covered by anti-bribery training', 'G1', 'Kestrel UK Broking', 'Sarah Collins', 'Aisha Khan', 'ok', '96%', 86],
     ['a15', 'G1-6', 'Average number of days to pay an invoice', 'G1', 'Group', 'Daniel Moore', 'Aisha Khan', 'ok', '31 days', 85],
-    ['a16', 'GOV-1', 'Role of the board in sustainability matters', 'ESRS 2', 'Group', 'Leah Grant', 'Aisha Khan', 'ok', 'Text', 94],
-    ['a17', 'SBM-1', 'Description of the business model and value chain', 'ESRS 2', 'Group', 'Leah Grant', 'Aisha Khan', 'ok', 'Text', 93],
-    ['a18', 'IRO-1', 'Process to identify material impacts, risks and opportunities', 'ESRS 2', 'Group', 'Aisha Khan', 'Leah Grant', 'ok', 'Text', 92],
-    ['a19', 'BP-1', 'Basis of consolidation of the statement', 'ESRS 2', 'Group', 'Aisha Khan', 'Leah Grant', 'ok', 'Text', 95]
+    ['a16', 'GOV-1', 'Role of the board in sustainability matters', 'ESRS 2', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', 'Text', 94],
+    ['a17', 'SBM-1', 'Description of the business model and value chain', 'ESRS 2', 'Group', 'Sarah Collins', 'Aisha Khan', 'ok', 'Text', 93],
+    ['a18', 'IRO-1', 'Process to identify material impacts, risks and opportunities', 'ESRS 2', 'Group', 'Aisha Khan', 'Sarah Collins', 'ok', 'Text', 92],
+    ['a19', 'BP-1', 'Basis of consolidation of the statement', 'ESRS 2', 'Group', 'Aisha Khan', 'Sarah Collins', 'ok', 'Text', 95]
   ];
   /* Role-wise (FFD v1.8): the queue shows the datapoints of the sections the signed-in person approves; anything they
      submitted themselves (or prepared) is blocked for them (segregation of duties). */
@@ -324,9 +324,9 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
 
   /* ---------- Changes to approved data (FR-024, FR-037) ---------- */
   var OV0 = [
-    { id: 'o1', item: 'E1-6 Scope 1, Kestrel Iberia', type: 'Value', ch: '33.0 → 35.4 tCO₂e', why: 'Q4 fleet fuel received; replaces the proxy', ev: 'Fuel card statement Q4', by: 'Marta López' },
-    { id: 'o2', item: 'S1-6 Employees, Kestrel Benelux', type: 'Value', ch: '412 → 409', why: 'Three contractors were counted as employees', ev: 'Workday correction ticket', by: 'Niamh Byrne' },
-    { id: 'o3', item: 'S4-1 Policies, group', type: 'Qualitative', ch: '“2026 complaints policy” → “2028 complaints policy”', why: 'The policy was re-issued in 2028', ev: 'Complaints_Policy_2028.pdf', by: 'Leah Grant' }
+    { id: 'o1', item: 'E1-6 Scope 1, Kestrel Iberia', type: 'Value', ch: '33.0 → 35.4 tCO₂e', why: 'Q4 fleet fuel received; replaces the proxy', ev: 'Fuel card statement Q4', by: 'Aisha Khan' },
+    { id: 'o2', item: 'S1-6 Employees, Kestrel Benelux', type: 'Value', ch: '412 → 409', why: 'Three contractors were counted as employees', ev: 'Workday correction ticket', by: 'Aisha Khan' },
+    { id: 'o3', item: 'S4-1 Policies, group', type: 'Qualitative', ch: '“2026 complaints policy” → “2028 complaints policy”', why: 'The policy was re-issued in 2028', ev: 'Complaints_Policy_2028.pdf', by: 'Sarah Collins' }
   ];
   function ovList() { return OV0.concat(Store.get('ovExtra', [])); }
   function renderOv() {
@@ -507,7 +507,7 @@ body.ds-b[data-page="approvals"] #q-body td:nth-child(2) { min-width: 200px; }
       UI.closeLayer(); renderLock(); renderBk(); UI.toast('Reopened: ' + rs + '. Re-lock when the correction is made.'); return;
     }
     if (e.target.closest('#relock')) {
-      var ch = (Store.get('ovState', {}).o1 === 'ok') ? ['E1-6 Scope 1, Kestrel Iberia: 33.0 → 35.4 tCO₂e · reason: Q4 fleet fuel received · approved by Sarah Collins'] : [];
+      var ch = (Store.get('ovState', {}).o1 === 'ok') ? ['E1-6 Scope 1, Kestrel Iberia: 33.0 → 35.4 tCO₂e · reason: Q4 fleet fuel received · approved by Daniel Moore'] : [];
       UI.openModal({ eyebrow: 'Re-lock', title: 'Re-lock FY2028 data', sub: 'Changes made while reopened are logged with their reason and approver.',
         body: ch.length ? '<ul style="margin:0;padding-left:18px;font-size:13px">' + ch.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '<p class="muted" style="font-size:13px">No changes were approved while the data was open.</p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="relock-ok">Re-lock</button>' });

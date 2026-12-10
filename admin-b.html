@@ -196,9 +196,9 @@ body.ds-b[data-page="admin"] .b-phead a { display: block; margin-top: 1px; }
 body.ds-b[data-page="admin"] .b-phead a:hover, body.ds-b[data-page="admin"] .ph-m:hover { color: var(--b-ink); }
 body.ds-b[data-page="admin"] .ph-m { display: none; }
 /* Add and edit a member */
-.modal.am-modal { width: min(920px, calc(100vw - 32px)); max-width: none; }
-.am { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 0; margin: -4px 0; }
-.am-form { display: grid; gap: 16px; padding-right: 24px; align-content: start; }
+.modal.am-modal { width: min(640px, calc(100vw - 32px)); max-width: none; }
+.am { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: -4px 0; }
+.am-form { display: grid; gap: 16px; align-content: start; }
 .am-side { border-left: 1px solid var(--b-line); padding-left: 24px; display: grid; gap: 12px; align-content: start; }
 .am-hint { font-style: normal; color: var(--b-faint); font-weight: 400; margin-left: 4px; }
 .am-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -254,13 +254,13 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       <div class="page-head">
         <div class="titles">
           <div class="eyebrow" id="adm-eyebrow">Settings</div>
-          <h1>Users and roles</h1>
+          <h1>Users</h1>
           <div data-reqs="FR-046,FR-050,FR-051,FR-053,FR-011,FR-059,TR-021,TR-029,TR-030,TR-031,TR-033,TR-019,TR-020,TR-022,TR-023,TR-024,TR-025,TR-026,TR-027,TR-028,TR-032"></div>
         </div>
       </div>
 
       <!-- Hidden for now (remove the hidden attribute to show again): Sign-in and security, Data protection, Assurance access, Go-live readiness. Kept in the page because the script and old links point at them. -->
-      <div class="tabs" role="tablist" data-tabs>
+      <div class="tabs" role="tablist" data-tabs style="display:none">
         <button role="tab" aria-controls="users" id="tb-users" type="button">People <span class="badge plain" id="ppl-count"></span></button>
         <button role="tab" aria-controls="signin" id="tb-signin" type="button" hidden>Sign-in and security</button>
         <button role="tab" aria-controls="data" id="tb-data" type="button" hidden>Data protection</button>
@@ -271,17 +271,16 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       <!-- People: access level and the roles a person may perform. Roles for the year are set in Reporting setup and shown here read-only (7 Dec call) -->
       <section id="users" role="tabpanel" aria-labelledby="tb-users" class="stack loose">
         <div id="ny-people"></div>
-        <div class="sec-strip" id="sec-strip"></div>
         <div class="p-tools">
           <div class="grow">
-            <div class="seg-t" role="group" aria-label="Filter by role" id="p-filter"></div>
-            <label class="sr" for="p-q">Find a person</label><input class="input" id="p-q" type="search" placeholder="Find a person" autocomplete="off">
+            <label class="sr" for="p-q">Find a person</label><input class="input" id="p-q" type="search" placeholder="Search users" autocomplete="off">
           </div>
           <div class="row"><a class="ph-m" href="company-b.html#roles">Change in Reporting setup</a><div id="p-act"></div></div>
         </div>
         <div class="b-plist">
           <div class="b-phead"><span>Person</span><span>Access level</span><span>Email</span><span>Status</span></div>
           <div class="p-grid" id="p-grid"></div>
+          <div id="p-pager"></div>
         </div>
       </section>
 
@@ -358,6 +357,7 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     </main>
   </div>
 </div>
+<script src="assets/xlsx-write.js"></script>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/ds-b.js"></script>
@@ -373,17 +373,17 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   var FY = String(UI.fyLabel()); if (!/^FY\d{4}$/.test(FY)) FY = UI.cycleFy();   /* FY2028, no space */
   
   window.SSO.render(document.getElementById('sso-ws'), 'kestrel', { actor: ME, who: 'Platform administrator' });
-  document.getElementById('adm-eyebrow').innerHTML = 'Settings · ' + (ADMIN ? 'you manage people and access' : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only · the company administrator edits</span>');
+  if (ADMIN) document.getElementById('adm-eyebrow').style.display = 'none';
+  else document.getElementById('adm-eyebrow').innerHTML = 'Settings · <span class="ro-note">' + icon('lock', 'sm') + 'Read-only · the company administrator edits</span>';
 
   /* ---------- Names, access levels, roles ---------- */
   var ORDER = ['C', 'P', 'Ap', 'R', 'As', 'Ad'];
-  var DATA_ROLES = ['P', 'Ap', 'C'];   // roles a Company administrator or a User may perform
   var SEC_NAME = { DMA: 'DMA', 'ESRS 2': 'ESRS 2', E: 'Environment', S: 'Social', G: 'Governance', Report: 'Report draft' };
   var LBL = { Ad: 'Company administrator', P: 'Preparer', Ap: 'Approver', C: 'Contributor', R: 'Internal reviewer', As: 'External assurance' };
   function RN(c) { var L = Store.get('roleLabels', {}) || {}; return L[c] || LBL[c] || D.ROLE_DEFS[c].name; }
   function an(x) { return ('AEIOUaeiou'.indexOf(x.charAt(0)) >= 0 ? 'an ' : 'a ') + x; }
   function accName(a) { return a === 'Ad' ? RN('Ad') : a === 'V' ? 'Viewer' : 'User'; }
-  function accList() { return [['Ad', RN('Ad'), 'Manages people, access and company settings.'], ['U', 'User', 'Works in Circolis in the roles below.'], ['V', 'Viewer', 'Reads only and can raise queries.']]; }
+  function accList() { return [['Ad', RN('Ad'), 'Manages people, access and company settings.'], ['U', 'User', 'Works on what the administrator allocates in Team allocation.'], ['V', 'Viewer', 'Reads only and can raise queries.']]; }
   /* Local wording (data.js is shared): Contributor now also covers report drafting (7 Dec call) */
   var RX = {
     P: { desc: 'Prepares disclosures and the report, invites contributors, submits to the approver.', def: 'Prepares the disclosures of the sections and standards they are assigned to for a financial year.',
@@ -401,17 +401,6 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       does: D.ROLE_DEFS.As.does, not: D.ROLE_DEFS.As.not }
   };
 
-  /* Slots Circolis left unnamed at onboarding (blank demo, Store secOpen from Reporting setup) show as unnamed here too. */
-  function secs() {
-    var o = DSB.openSlots();
-    return UI.sections().map(function (s) { return Object.assign({}, s, { approver: o.indexOf(s.key + ':ap') >= 0 ? '' : s.approver, preparer: o.indexOf(s.key + ':pr') >= 0 ? '' : s.preparer }); });
-  }
-  function first(n) { return String(n).split(' ')[0]; }
-  function step1Of(p) {
-    var out = [];
-    secs().forEach(function (s) { if (s.approver === p.name) out.push({ r: 'Ap', key: s.key }); if (s.preparer === p.name) out.push({ r: 'P', key: s.key }); });
-    return out;
-  }
   function overrides() { return Store.get('peopleRoles', {}); }
   function roleCodes(p) { return UI.rolesOf(p).map(function (r) { return r.r; }); }
   function gone(p) { return (Store.get('removedPeople', []) || []).indexOf(p.id) >= 0; }
@@ -420,17 +409,23 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   function isoOf(s) { var p = String(s).split(' '); return p[2] + '-' + ('0' + (MON.indexOf(p[1]) + 1)).slice(-2) + '-' + ('0' + p[0]).slice(-2); }
   function fromIso(v) { var p = v.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1] + ' ' + p[0]; }
   function untilOf(p) { var e = (overrides()[p.id] || []).filter(function (r) { return r.r === 'As'; })[0]; return (e && e.until) || p.expires || '30 Jun 2029'; }
-  /* Roles a person may perform (eligibility). Roles for the year come from Reporting setup (UI.rolesOf). */
-  function eligibleOf(p) {
-    if (accOf(p) === 'V') return [roleCodes(p).indexOf('As') >= 0 ? 'As' : 'R'];
-    var e = Store.get('eligibleRoles', {})[p.id];
-    return e ? DATA_ROLES.filter(function (c) { return e.indexOf(c) >= 0; }) : DATA_ROLES.slice();
-  }
-  function invElig(v) { return v.eligible || (v.roles || []).filter(function (r) { return r.r !== 'Ad'; }).map(function (r) { return r.r; }); }
+  /* Viewers: which kind (Internal reviewer or External assurance). Users and administrators have no role list: their work is allocated per year in Team allocation. */
+  function viewerKind(p) { return roleCodes(p).indexOf('As') >= 0 ? 'As' : 'R'; }
+  function invElig(v) { return v.acc === 'V' ? [(v.eligible || [])[0] || 'R'] : []; }
   function inWs(p) { return !gone(p) && DSB.invited(p.id); }
 
   /* ---------- People ---------- */
-  var filt = '', invites = Store.get('invites', []);
+  var filt = '', invites = Store.get('invites', []), UPAGE = 0, USIZE = 10, PX = [];
+  /* Pagination: default 10 rows, 25 and 50 on offer. key names the table. */
+  function pagerHtml(key, page, size, total) {
+    var pages = Math.max(1, Math.ceil(total / size)), from = total ? page * size + 1 : 0, to = Math.min(total, (page + 1) * size);
+    var a = Math.max(0, Math.min(page - 2, pages - 5)), b = Math.min(pages, a + 5), nums = '';
+    for (var i = a; i < b; i++) nums += '<button class="btn sm ghost" type="button" data-pg="' + key + ':' + i + '" aria-current="' + (i === page) + '">' + (i + 1) + '</button>';
+    if (!total) return '';
+    return '<div class="pgr"><span>' + from + '–' + to + ' of ' + total + '</span><label class="pgr-sz">Rows per page <select class="select" data-pgsz="' + key + '" aria-label="Rows per page">' + [10, 25, 50].map(function (n) { return '<option' + (n === size ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+      (pages > 1 ? '<div class="pg"><button class="btn sm ghost" type="button" data-pg="' + key + ':' + (page - 1) + '"' + (page ? '' : ' disabled') + ' aria-label="Previous page">' + icon('back', 'sm') + '</button>' + nums + '<button class="btn sm ghost" type="button" data-pg="' + key + ':' + (page + 1) + '"' + (page < pages - 1 ? '' : ' disabled') + ' aria-label="Next page">' + icon('arrow', 'sm') + '</button></div>' : '') + '</div>';
+  }
+
   var FLT = [['Ad', 'Administrator'], ['P', 'Preparer'], ['Ap', 'Approver'], ['C', 'Contributor'], ['R', 'Reviewer'], ['As', 'Assurance']];
   function roleLbl(r) {
     var on = (r.on || []).filter(function (o) { return o !== '*'; }), n = RN(r.r), title = n, text = esc(n);
@@ -445,22 +440,25 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     var h = UI.rolesOf(p).filter(function (r) { return r.r !== 'Ad'; }).map(roleLbl).join('');
     return h || '<span class="p-none">None this year</span>';
   }
-  function accCell(a, el, until) {
-    var sub = a === 'V' ? RN(el[0]) + (el[0] === 'As' && until ? ', until ' + until : '') : (el.length ? 'May be ' + el.map(RN).join(', ') : 'No roles ticked');
+  /* Under the access level: for a User, what they are allocated this year (Reporting setup > Team allocation) */
+  function accCell(a, el, until, name) {
+    var sub;
+    if (a === 'V') sub = RN(el[0]) + (el[0] === 'As' && until ? ', until ' + until : '');
+    else if (a === 'Ad') sub = 'Manages people, access and settings';
+    else sub = (name && UI.allocLine(name)) || 'Not allocated in ' + FY + ' yet';
     return '<div class="p-acc"><strong>' + esc(accName(a)) + '</strong><small>' + esc(sub) + '</small></div>';
   }
   function renderPeople(flashId) {
     var q = document.getElementById('p-q').value.trim().toLowerCase();
     var counts = { '': D.PEOPLE.length + invites.length };
     ORDER.forEach(function (c) { counts[c] = D.PEOPLE.filter(function (p) { return !gone(p) && roleCodes(p).indexOf(c) >= 0; }).length + invites.filter(function (v) { return c === 'Ad' ? v.acc === 'Ad' : invElig(v).indexOf(c) >= 0; }).length; });
-    document.getElementById('p-filter').innerHTML = [['', 'All']].concat(FLT).map(function (f) {
-      return '<button type="button" data-pf="' + f[0] + '" aria-pressed="' + (filt === f[0]) + '">' + f[1] + '<span class="cnt">' + counts[f[0]] + '</span></button>';
-    }).join('');
     document.getElementById('ppl-count').textContent = counts[''];
+    var XR = [];
     var cards = D.PEOPLE.filter(function (p) {
       return !gone(p) && (!filt || roleCodes(p).indexOf(filt) >= 0) && (!q || (p.name + ' ' + p.title + ' ' + p.email).toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return DSB.invited(b.id) - DSB.invited(a.id); }).map(function (p, i) {
-      var a = accOf(p), acc = accCell(a, eligibleOf(p), a === 'V' ? untilOf(p) : '');
+      var a = accOf(p), acc = accCell(a, [viewerKind(p)], a === 'V' ? untilOf(p) : '', p.name);
+      XR.push([p.name, p.email, p.title, accName(a), !DSB.invited(p.id) ? 'Not invited' : p.external ? 'External' : 'Active']);
       if (!DSB.invited(p.id)) return '<div class="p-card invited out rise" style="--i:' + Math.min(i, 10) + '">' +
         '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div><span class="state">Not invited</span></header>' + acc +
         '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + (ADMIN ? '<button type="button" class="btn sm" data-person-card="' + p.id + '">Edit</button> <button type="button" class="btn sm primary" data-team-add="' + p.id + '">Invite</button>' : 'Not invited yet') + '</span></div></div>';
@@ -474,17 +472,25 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       return (!filt || (filt === 'Ad' ? v.acc === 'Ad' : invElig(v).indexOf(filt) >= 0)) && (!q || (v.name + ' ' + v.email).toLowerCase().indexOf(q) >= 0);
     }).map(function (v) {
       var ini = v.name.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), a = v.acc || 'U';
+      XR.push([v.name, v.email, '', accName(a), v.resent ? 'Invited · reminder sent' : 'Invited']);
       return '<button type="button" class="p-card invited rise' + (v.id === flashId ? ' flash' : '') + '" data-invite="' + v.id + '">' +
-        '<header><span class="avatar alt3">' + esc(ini) + '</span><div class="grow"><strong>' + esc(v.name) + '</strong><small>Invited ' + esc(v.at) + '</small></div><span class="state k-draft">Invited</span></header>' + accCell(a, invElig(v), v.until || '') +
+        '<header><span class="avatar alt3">' + esc(ini) + '</span><div class="grow"><strong>' + esc(v.name) + '</strong><small>Invited ' + esc(v.at) + '</small></div><span class="state k-draft">Invited</span></header>' + accCell(a, invElig(v), v.until || '', '') +
         '<div class="p-meta"><span>' + esc(v.email) + '</span><span>' + (v.resent ? 'Reminder sent' : 'Waiting for sign-in') + '</span></div></button>';
     });
-    document.getElementById('p-grid').innerHTML = cards.concat(inv).join('') || '<div class="empty-mini">' + icon('users') + '<p>Nobody matches. Clear the search or the filter.</p></div>';
+    var all = cards.concat(inv); PX = XR;
+    if (flashId) { var fi = -1; all.forEach(function (h, i) { if (fi < 0 && h.indexOf(' flash') >= 0) fi = i; }); if (fi >= 0) UPAGE = Math.floor(fi / USIZE); }
+    UPAGE = Math.max(0, Math.min(UPAGE, Math.ceil(all.length / USIZE) - 1));
+    document.getElementById('p-pager').innerHTML = pagerHtml('usr', UPAGE, USIZE, all.length);
+    document.getElementById('p-grid').innerHTML = all.slice(UPAGE * USIZE, (UPAGE + 1) * USIZE).join('') || '<div class="empty-mini">' + icon('users') + '<p>Nobody matches. Clear the search or the filter.</p></div>';
+  }
+  /* Import users from Excel (prototype: the sample file stands in for an upload). New people become invitations, like Add user. */
+  var IMPORT_SAMPLE = [['Jan de Vries', 'jan.devries@kestrel-benelux.nl'], ['Priya Nair', 'priya.nair@kestrel-demo.co.uk'], ['Lars Berg', 'lars.berg@kestrel-demo.co.uk'], ['Sarah Collins', 'sarah.collins@kestrel-demo.co.uk']];
+  function importNew() {
+    var have = D.PEOPLE.map(function (p) { return p.email.toLowerCase(); }).concat(invites.map(function (v) { return v.email.toLowerCase(); }));
+    return IMPORT_SAMPLE.filter(function (r) { return have.indexOf(r[1].toLowerCase()) < 0; });
   }
   function renderStrip() {
-    document.getElementById('sec-strip').innerHTML = '<span class="label">Section approvers, ' + FY + ' · set in Reporting setup</span>' + secs().map(function (s) {
-      return '<a class="sec-pill" style="--tone:var(--' + s.tone + ')" href="company-b.html#resp" title="' + esc(s.name + ': approved and frozen by ' + s.approver + (s.preparer ? '; prepared by ' + s.preparer : '')) + '"><span class="ms-dot"></span>' + esc(SEC_NAME[s.key]) + (s.approver ? UI.avatar(s.approver, 'sm') : '<span class="badge warn">To name</span>') + '</a>';
-    }).join('');
-    document.getElementById('p-act').innerHTML = ADMIN ? '<button class="btn primary sm" type="button" id="invite">' + icon('plus', 'sm') + 'Add member</button>' : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
+    document.getElementById('p-act').innerHTML = ADMIN ? '<button class="btn sm" type="button" id="usr-xlsx">' + icon('download', 'sm') + 'Download Excel</button> <button class="btn sm" type="button" id="usr-import">' + icon('upload', 'sm') + 'Import users from Excel</button> <button class="btn primary sm" type="button" id="invite">' + icon('plus', 'sm') + 'Add user</button>' : '<span class="ro-note">' + icon('lock', 'sm') + 'Read-only</span>';
   }
   function renderNy() {
     var box = document.getElementById('ny-people');
@@ -501,79 +507,40 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   var AM = null;
   function openMember(opt) {
     var p = opt.p || null, v = opt.v || null, ro = !ADMIN, edit = !!(p || v);
-    AM = { p: p, v: v, acc: 'U', roles: DATA_ROLES.slice(), vrole: 'R', until: '2029-06-30', held: [], name: '', email: '' };
-    if (p) {
-      AM.acc = accOf(p); AM.name = p.name; AM.email = p.email; AM.roles = AM.acc === 'V' ? DATA_ROLES.slice() : eligibleOf(p);
-      AM.vrole = roleCodes(p).indexOf('As') >= 0 ? 'As' : 'R'; AM.until = isoOf(untilOf(p));
-      AM.held = AM.acc === 'V' ? [] : roleCodes(p).filter(function (c) { return DATA_ROLES.indexOf(c) >= 0; });
-      AM.roles = DATA_ROLES.filter(function (c) { return AM.roles.indexOf(c) >= 0 || AM.held.indexOf(c) >= 0; });
-    }
-    if (v) {
-      AM.acc = v.acc || 'U'; AM.name = v.name; AM.email = v.email;
-      var ie = invElig(v); AM.roles = AM.acc === 'V' ? DATA_ROLES.slice() : DATA_ROLES.filter(function (c) { return ie.indexOf(c) >= 0; });
-      AM.vrole = AM.acc === 'V' && ie[0] ? ie[0] : 'R'; if (v.until) AM.until = isoOf(v.until);
-    }
+    AM = { p: p, v: v, acc: 'U', vrole: 'R', until: '2029-06-30', name: '', email: '' };
+    if (p) { AM.acc = accOf(p); AM.name = p.name; AM.email = p.email; AM.vrole = viewerKind(p); AM.until = isoOf(untilOf(p)); }
+    if (v) { AM.acc = v.acc || 'U'; AM.name = v.name; AM.email = v.email; AM.vrole = AM.acc === 'V' ? invElig(v)[0] : 'R'; if (v.until) AM.until = isoOf(v.until); }
     var foot;
     if (ro) foot = '<button class="btn" type="button" data-close>Close</button>';
     else if (v) foot = '<button class="btn danger" type="button" data-inv-cancel="' + v.id + '" style="margin-right:auto">Cancel invitation</button><button class="btn" type="button" data-inv-resend="' + v.id + '">Send a reminder</button><button class="btn primary" type="button" id="m-save">Save changes</button>';
     else if (p) foot = (p.id !== UI.me().id ? '<button class="btn ghost" type="button" data-p-remove="' + p.id + '" style="margin-right:auto">Remove from workspace</button>' : '') + '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="m-save">Save changes</button>';
     else foot = '<button class="btn" type="button" id="iv-dummy">Use dummy data</button><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="iv-send">' + icon('send', 'sm') + 'Send invitation</button>';
     UI.openModal({
-      eyebrow: 'Users and roles' + (ro ? ' · read-only' : ''), title: edit ? (ro ? 'Member' : 'Edit member') : 'Add a member',
+      eyebrow: 'Users' + (ro ? ' · read-only' : ''), title: edit ? (ro ? 'User' : 'Edit user') : 'Add a user',
       sub: edit ? esc(AM.name) + (p ? ' · ' + esc(p.title) : '') : 'They get an email invitation, then sign in with company sign-in, or work email and a two-step code.', wide: true,
       body: '<div class="am"><div class="am-form">' +
         '<div class="form-grid"><div class="field"><label for="iv-name">Full name</label><input class="input" id="iv-name" value="' + esc(AM.name) + '"' + (edit ? ' disabled' : ' data-autofocus') + '></div><div class="field"><label for="iv-email">Work email</label><input class="input" id="iv-email" value="' + esc(AM.email) + '"' + (edit ? ' disabled' : '') + '><span class="err" id="iv-err" hidden>Use a work email address.</span></div></div>' +
         '<div class="field"><span class="label"><span class="am-step">1</span>Access level</span><div class="am-acc" id="am-acc" role="radiogroup" aria-label="Access level"></div></div>' +
-        '<div class="field"><span class="label"><span class="am-step">2</span>Roles they can be chosen for <em class="am-hint" id="am-r-h"></em></span><div class="am-roles" id="am-roles"></div><span class="err" id="am-err" hidden></span></div>' +
+        '<div class="field" id="am-v-f" hidden><span class="label"><span class="am-step">2</span>Kind of viewer</span><div class="am-roles" id="am-roles"></div><span class="err" id="am-err" hidden></span></div>' +
         '<div class="field" id="am-until-f" hidden><label for="am-until">Assurance access ends</label><input class="input" id="am-until" type="date" value="' + AM.until + '"' + (ro ? ' disabled' : '') + '></div>' +
-        '<p class="am-note">' + icon('info', 'sm') + '<span>Assigned to sections and disclosures for each year in <a href="company-b.html">Reporting setup</a>. Contributors are invited from individual tasks.</span></p>' +
-        '</div><aside class="am-side" id="am-side" aria-live="polite"></aside></div>',
+        '<p class="am-note">' + icon('info', 'sm') + '<span>Preparer, Approver and Contributor are not set here. The administrator allocates them for each reporting year in <a href="company-b.html#cal">Reporting setup &rsaquo; Team allocation</a>.</span></p>' +
+        '</div></div>',
       foot: foot
     });
     var m = document.querySelector('.modal'); if (m) m.classList.add('am-modal');
-    document.getElementById('iv-name').addEventListener('input', amSide);
-    var dmy = document.getElementById('iv-dummy'); if (dmy) dmy.addEventListener('click', function () { document.getElementById('iv-name').value = 'Jan de Vries'; document.getElementById('iv-email').value = 'jan.devries@kestrel-benelux.nl'; amSide(); });
+    var dmy = document.getElementById('iv-dummy'); if (dmy) dmy.addEventListener('click', function () { document.getElementById('iv-name').value = 'Jan de Vries'; document.getElementById('iv-email').value = 'jan.devries@kestrel-benelux.nl'; });
     amDraw();
   }
   function amDraw() {
     var ro = !ADMIN, isV = AM.acc === 'V';
     document.getElementById('am-acc').innerHTML = accList().map(function (a) { return '<button type="button" role="radio" data-am-acc="' + a[0] + '" aria-checked="' + (AM.acc === a[0]) + '"' + (ro ? ' disabled' : '') + '><strong>' + esc(a[1]) + '</strong><small>' + esc(a[2]) + '</small></button>'; }).join('');
-    document.getElementById('am-r-h').textContent = isV ? 'choose one' : 'tick any';
-    document.getElementById('am-roles').innerHTML = isV ? ['R', 'As'].map(function (c) {
+    document.getElementById('am-v-f').hidden = !isV;
+    document.getElementById('am-roles').innerHTML = ['R', 'As'].map(function (c) {
       var on = AM.vrole === c;
       return '<label class="am-role' + (on ? ' on' : '') + (ro ? ' dis' : '') + '"><input type="radio" name="am-v" data-am-v="' + c + '"' + (on ? ' checked' : '') + (ro ? ' disabled' : '') + '><span class="am-rt"><strong>' + esc(RN(c)) + '</strong><small>' + esc(RX[c].desc) + '</small></span><span></span></label>';
-    }).join('') : DATA_ROLES.map(function (c) {
-      var on = AM.roles.indexOf(c) >= 0, held = AM.held.indexOf(c) >= 0;
-      return '<label class="am-role' + (on ? ' on' : '') + (ro || held ? ' dis' : '') + '"><input type="checkbox" data-am-r="' + c + '"' + (on ? ' checked' : '') + (ro || held ? ' disabled' : '') + '><span class="am-rt"><strong>' + esc(RN(c)) + '</strong><small>' + esc(RX[c].desc) + '</small></span>' + (held ? '<span class="am-tag" title="Change it in Reporting setup">Held in ' + FY + '</span>' : '<span></span>') + '</label>';
     }).join('');
     document.getElementById('am-until-f').hidden = !(isV && AM.vrole === 'As');
-    var er = document.getElementById('am-err'); er.hidden = true;
-    amSide();
-  }
-  function amSide() {
-    var nm = (document.getElementById('iv-name').value.trim().split(' ')[0]) || '';
-    var a = AM.acc, isV = a === 'V', has = function (c) { return AM.roles.indexOf(c) >= 0; };
-    var base, groups = [], cond = [];
-    if (a === 'Ad') base = ['Invite people and set their access level and roles', 'Set up the organisation, entities and company settings', 'Set up each reporting year in Reporting setup', 'Reopen a frozen section, with a reason', 'Export the report, data and evidence'];
-    else if (a === 'U') base = ['Sign in and see the sections and tasks assigned to them', 'Get notified when something is assigned to them'];
-    else base = AM.vrole === 'As' ? ['Read frozen sections for one engagement', 'See evidence, calculations and the audit trail', 'Raise queries to the approver', 'Lose access automatically on the end date'] : RX.R.does.slice();
-    if (!isV) {
-      var seen = base.slice();   /* each role lists only what it adds */
-      DATA_ROLES.forEach(function (c) { if (has(c)) { var add = RX[c].does.filter(function (x) { return seen.indexOf(x) < 0; }); seen = seen.concat(add); if (add.length) groups.push(['Added as ' + RN(c), add]); } });
-      if (!has('Ap')) cond.push('Sign off: only as ' + an(RN('Ap')));
-      if (!has('P')) cond.push('Prepare disclosures and invite contributors: only as ' + an(RN('P')));
-      if (!has('C') && !has('P')) cond.push('Answer datapoints: as ' + an(RN('C')) + ' when invited, or as ' + an(RN('P')));
-      if (a !== 'Ad' && !has('P') && !has('Ap')) cond.push('Export: as ' + RN('P') + ', ' + RN('Ap') + ' or administrator');
-      if (a === 'Ad' && !has('Ap')) cond[0] = 'Sign off: only as ' + an(RN('Ap')) + ', where named';
-    } else cond.push('Edit data, sign off or export: not part of Viewer access');
-    var chips = isV ? '<span class="role-chip">' + esc(RN(AM.vrole)) + '</span>' : (AM.roles.length ? DATA_ROLES.filter(has).map(function (c) { return '<span class="role-chip">' + esc(RN(c)) + '</span>'; }).join('') : '<span class="am-empty">No roles ticked</span>');
-    var li = function (x) { return '<li>' + icon('check', 'sm') + esc(x) + '</li>'; };
-    document.getElementById('am-side').innerHTML = '<span class="label">' + (nm ? 'What ' + esc(nm) + ' gets' : 'What this person gets') + '</span>' +
-      '<div class="am-acc-now"><strong>' + esc(accName(a)) + '</strong>' + chips + '</div>' +
-      '<h4 class="am-gh">Included with ' + esc(accName(a)) + '</h4><ul class="am-can">' + base.map(li).join('') + '</ul>' +
-      groups.map(function (g) { return '<h4 class="am-gh">' + esc(g[0]) + '</h4><ul class="am-can">' + g[1].map(li).join('') + '</ul>'; }).join('') +
-      (cond.length ? '<ul class="am-cond">' + cond.map(function (x) { return '<li><span class="am-dash" aria-hidden="true">–</span><span>' + esc(x) + '</span></li>'; }).join('') + '</ul>' : '') +
-      '<p class="am-foot">' + (AM.p ? 'What ' + esc(nm || 'this person') + ' does in ' + FY + ' is set in Reporting setup.' : 'Until they accept, nothing is visible to them. The invitation is logged.') + '</p>';
+    document.getElementById('am-err').hidden = true;
   }
   function amErr(id, msg) {
     var e = document.getElementById(id); if (!e) return;
@@ -581,56 +548,49 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   }
   /* Reads and checks the form; returns null when something is missing */
   function amRead() {
-    if (AM.acc !== 'V' && !AM.roles.length) { amErr('am-err', 'Pick at least one role.'); return null; }
     var until = '';
     if (AM.acc === 'V' && AM.vrole === 'As') {
       var d = document.getElementById('am-until').value; if (!d) { amErr('am-err', 'Set the date access ends.'); return null; }
       until = fromIso(d);
     }
-    return { acc: AM.acc, eligible: AM.acc === 'V' ? [AM.vrole] : DATA_ROLES.filter(function (c) { return AM.roles.indexOf(c) >= 0; }), until: until };
+    return { acc: AM.acc, eligible: AM.acc === 'V' ? [AM.vrole] : [], until: until };
   }
+  function accText(a, el, until) { return accName(a) + (a === 'V' ? ' (' + RN(el[0]) + (el[0] === 'As' && until ? ', until ' + until : '') + ')' : ''); }
   function sendInvite() {
     var name = document.getElementById('iv-name').value.trim(), email = document.getElementById('iv-email').value.trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(email)) { var f = document.getElementById(name ? 'iv-email' : 'iv-name'); document.getElementById('iv-err').hidden = !!name; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); return; }
     var r = amRead(); if (!r) return;
     var v = { id: 'inv' + Date.now().toString(36), name: name, email: email, acc: r.acc, eligible: r.eligible, until: r.until, roles: [], custom: [], at: D.TENANT.today };
     invites.push(v); Store.set('invites', invites);
-    UI.log('Users and roles', 'Invited ' + name + ' (' + email + ')', accName(r.acc) + '; may perform: ' + r.eligible.map(RN).join(', '));
-    UI.closeLayer(); UI.toast('Invitation sent to ' + email + '. They see only what they are assigned.');
+    UI.log('Users', 'Invited ' + name + ' (' + email + ')', accText(r.acc, r.eligible, r.until));
+    UI.closeLayer(); UI.toast('Invitation sent to ' + email + '.' + (r.acc === 'U' ? ' Allocate their work in Team allocation.' : ''));
     renderPeople(v.id);
   }
   function saveInvited() {
     var v = AM.v, r = amRead(); if (!r) return;
-    var before = accName(v.acc || 'U') + '; ' + invElig(v).map(RN).join(', ');
+    var before = accText(v.acc || 'U', invElig(v), v.until);
     v.acc = r.acc; v.eligible = r.eligible; v.until = r.until; v.roles = [];
     Store.set('invites', invites);
-    var after = accName(r.acc) + '; ' + r.eligible.map(RN).join(', ');
+    var after = accText(r.acc, r.eligible, r.until);
     UI.closeLayer();
-    if (before === after && !r.until) { UI.toast('No change.'); return; }
-    UI.log('Users and roles', 'Changed the invitation of ' + v.name, 'Before: ' + before + '. After: ' + after + '.');
+    if (before === after) { UI.toast('No change.'); return; }
+    UI.log('Users', 'Changed the invitation of ' + v.name, 'Before: ' + before + '. After: ' + after + '.');
     UI.toast(v.name + ' updated.'); renderPeople(v.id);
   }
   function savePerson() {
     var p = AM.p, r = amRead(); if (!r) return;
-    var before = accOf(p), after = r.acc, held = roleCodes(p).filter(function (c) { return DATA_ROLES.indexOf(c) >= 0; });
-    if (after === 'V' && held.length) { amErr('am-err', 'Holds the ' + held.map(RN).join(' and ') + ' role in ' + FY + '. Change that in Reporting setup before making this person a Viewer.'); return; }
+    var before = accOf(p), after = r.acc, held = UI.allocOf(p.name);
+    if (after !== 'U' && held.length) { amErr('am-err', 'Allocated in Team allocation for ' + FY + ' (' + UI.allocLine(p.name) + '). Remove that there before making this person ' + (after === 'V' ? 'a Viewer' : 'an administrator') + '.'); return; }
     if (before === 'Ad' && after !== 'Ad' && D.PEOPLE.filter(function (q) { return q.id !== p.id && !gone(q) && roleCodes(q).indexOf('Ad') >= 0; }).length === 0) { amErr('am-err', 'The workspace needs at least one company administrator. Give the access level to someone else first.'); return; }
-    if (after === 'V' && step1Of(p).length) { amErr('am-err', 'Prepares or approves a section. Hand that over in Reporting setup first.'); return; }
-    var oldEl = eligibleOf(p), oldUntil = untilOf(p);
-    var changed = before !== after || (after === 'V' ? (oldEl[0] !== r.eligible[0] || (r.eligible[0] === 'As' && oldUntil !== r.until)) : oldEl.join() !== r.eligible.join());
+    var oldEl = [viewerKind(p)], oldUntil = untilOf(p);
+    var changed = before !== after || (after === 'V' && (oldEl[0] !== r.eligible[0] || (r.eligible[0] === 'As' && oldUntil !== r.until)));
     UI.closeLayer();
     if (!changed) { UI.toast('No change.'); return; }
-    var all = overrides(), raw = (all[p.id] || p.roles).map(function (x) { return { r: x.r, on: (x.on || []).slice(), until: x.until }; }), list;
-    if (after === 'V') list = [r.eligible[0] === 'As' ? { r: 'As', on: ['*'], until: r.until } : { r: 'R', on: ['*'] }];
-    else { list = raw.filter(function (x) { return x.r !== 'R' && x.r !== 'As' && x.r !== 'Ad'; }); if (after === 'Ad') list.unshift({ r: 'Ad', on: ['*'] }); }
-    if (before !== after) { all[p.id] = list; Store.set('peopleRoles', all); }
-    else if (after === 'V') { all[p.id] = list; Store.set('peopleRoles', all); }
-    var el = Store.get('eligibleRoles', {});
-    if (after === 'V') delete el[p.id]; else el[p.id] = r.eligible.slice();
-    Store.set('eligibleRoles', el);
-    var was = accName(before) + (before === 'V' ? ' (' + RN(oldEl[0]) + ')' : '; may perform ' + (oldEl.map(RN).join(', ') || 'nothing'));
-    var now = accName(after) + (after === 'V' ? ' (' + RN(r.eligible[0]) + (r.until ? ', until ' + r.until : '') + ')' : '; may perform ' + r.eligible.map(RN).join(', '));
-    UI.log('Users and roles', 'Changed the access of ' + p.name, 'Before: ' + was + '. After: ' + now + '.');
+    var all = overrides();
+    all[p.id] = after === 'V' ? [r.eligible[0] === 'As' ? { r: 'As', on: ['*'], until: r.until } : { r: 'R', on: ['*'] }] : after === 'Ad' ? [{ r: 'Ad', on: ['*'] }] : [];
+    Store.set('peopleRoles', all);
+    var was = accText(before, oldEl, oldUntil), now = accText(after, r.eligible, r.until);
+    UI.log('Users', 'Changed the access of ' + p.name, 'Before: ' + was + '. After: ' + now + '.');
     UI.notify(p.name, 'Your access changed: ' + esc(now) + '.', 'workflow.html');
     UI.toast(p.name + ' updated. ' + first(p.name) + ' is notified.');
     if (p.id === UI.me().id) UI.rebuild();
@@ -693,15 +653,17 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   if (location.hash) window.addEventListener('load', function () { setTimeout(function () { window.scrollTo(0, 0); }, 0); });
 
   /* ---------- Events ---------- */
-  document.getElementById('p-q').addEventListener('input', function () { renderPeople(); });
+  document.getElementById('p-q').addEventListener('input', function () { UPAGE = 0; renderPeople(); });
+  document.addEventListener('change', function (e) { var sz = e.target.closest && e.target.closest('[data-pgsz="usr"]'); if (sz) { USIZE = +sz.value; UPAGE = 0; renderPeople(); } });
+  document.addEventListener('click', function (e) {
+    var pg = e.target.closest && e.target.closest('[data-pg^="usr:"]'); if (pg && !pg.disabled) { UPAGE = +pg.getAttribute('data-pg').split(':')[1]; renderPeople(); return; }
+    if (e.target.closest && e.target.closest('#usr-xlsx')) {
+      XlsxWrite.download({ sheets: [{ name: 'Users', rows: [['Name', 'Email', 'Job title', 'Access level', 'Status']].concat(PX), widths: [28, 40, 30, 24, 24], head: [1], freeze: 1 }] }, 'Circolis_Users.xlsx');
+      UI.log('Users', 'Downloaded the user list as Excel', PX.length + ' users'); UI.toast('Circolis_Users.xlsx downloaded (' + PX.length + ' users).');
+    }
+  });
   document.addEventListener('change', function (e) {
     if (!AM) return;
-    var ar = e.target.closest && e.target.closest('[data-am-r]');
-    if (ar) {
-      var key = ar.getAttribute('data-am-r'), k = AM.roles.indexOf(key);
-      if (ar.checked && k < 0) AM.roles.push(key); if (!ar.checked && k >= 0) AM.roles.splice(k, 1);
-      amDraw(); return;
-    }
     var av = e.target.closest && e.target.closest('[data-am-v]');
     if (av) { AM.vrole = av.getAttribute('data-am-v'); amDraw(); }
   });
@@ -711,9 +673,17 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     var rm = e.target.closest('[data-p-remove]');
     if (rm) {
       var rp = UI.person(rm.getAttribute('data-p-remove'));
-      if (step1Of(rp).length) { UI.toast(rp.name + ' prepares or approves a section. Hand that over in Reporting setup first.'); return; }
+      var heldBefore = UI.allocOf(rp.name).length;
       Store.set('removedPeople', (Store.get('removedPeople', []) || []).concat([rp.id]));
-      UI.log('Users and roles', 'Removed ' + rp.name + ' from the workspace', 'Access ended; their past entries stay in the audit trail');
+      /* Hand back everything the person held, so Disclosures, Data collection and the dashboard show it as open for someone new */
+      (function (nm) {
+        var so = Store.get('stdOwners', {}), dro = Store.get('drOwners', {}), sa = Store.get('stdApprovers', {}), dra = Store.get('drApprovers', {}), dpo = Store.get('dpOwners', {});
+        D.STDS.forEach(function (s) { if ((so[s.code] || s.owner) === nm) so[s.code] = 'To assign'; });
+        [dro, sa, dra, dpo].forEach(function (m) { Object.keys(m).forEach(function (k) { if (m[k] === nm) delete m[k]; }); });
+        Store.set('stdOwners', so); Store.set('drOwners', dro); Store.set('stdApprovers', sa); Store.set('drApprovers', dra); Store.set('dpOwners', dpo);
+        UI.allocRemovePerson(nm);   /* their Team allocation goes too: Report, DMA, Disclosures and Data collection show the slot as open */
+      })(rp.name);
+      UI.log('Users', 'Removed ' + rp.name + ' from the workspace', 'Access ended' + (heldBefore ? '; ' + heldBefore + ' allocation' + (heldBefore > 1 ? 's' : '') + ' in Team allocation released' : '') + '; their past entries stay in the audit trail');
       UI.closeLayer(); renderPeople(); UI.toast(rp.name + ' removed. Their past entries stay in the audit trail.'); return;
     }
     var pc = e.target.closest('[data-person-card]');
@@ -723,23 +693,41 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     var ta = e.target.closest('[data-team-add]');
     if (ta) {
       var tp = UI.person(ta.getAttribute('data-team-add')), tm = DSB.team(); if (tm.indexOf(tp.id) < 0) tm.push(tp.id); Store.set('team', tm);
-      UI.log('Users and roles', 'Invited ' + tp.name, tp.email + ' · ' + accName(accOf(tp)));
+      UI.log('Users', 'Invited ' + tp.name, tp.email + ' · ' + accName(accOf(tp)));
       UI.notify(tp.name, 'You are invited to the ' + esc(D.TENANT.short || 'company') + ' workspace.', 'dashboard.html');
       UI.toast(tp.name + ' invited. They can sign in now.'); renderPeople(tp.id); UI.rebuild(); if (window.DSB) DSB.dock(); return;
     }
     if (e.target.closest('#invite')) { openMember({}); return; }
+    if (e.target.closest('#usr-import')) {
+      UI.openModal({ eyebrow: 'Users', title: 'Import users from Excel', sub: 'One row per person: full name and work email. Each new person is invited as a User; set their access afterwards.',
+        body: '<div class="row"><button class="btn sm" type="button" data-toast="Circolis_Users_Template.xlsx downloaded (prototype).">Download template</button><button class="btn sm" type="button" id="usr-sample">Use the sample file</button></div><div id="usr-out"></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="usr-ok" disabled>Import</button>' });
+      return;
+    }
+    if (e.target.closest('#usr-sample')) {
+      var fresh = importNew();
+      document.getElementById('usr-out').innerHTML = '<div class="box" style="margin-top:12px"><div class="kv"><span>Rows read</span><span>' + IMPORT_SAMPLE.length + '</span></div><div class="kv"><span>Already in Circolis</span><span>' + (IMPORT_SAMPLE.length - fresh.length) + '</span></div><div class="kv"><span>New</span><span>' + (fresh.length ? fresh.map(function (r) { return esc(r[0]); }).join(', ') : 'None') + '</span></div></div>';
+      document.getElementById('usr-ok').disabled = !fresh.length; return;
+    }
+    if (e.target.closest('#usr-ok')) {
+      var added = importNew().map(function (r, i) { return { id: 'inv' + Date.now().toString(36) + i, name: r[0], email: r[1], acc: 'U', eligible: [], until: '', roles: [], custom: [], at: D.TENANT.today }; });
+      added.forEach(function (v) { invites.push(v); });
+      Store.set('invites', invites);
+      UI.log('Users', 'Imported users from Excel', IMPORT_SAMPLE.length + ' rows: ' + (IMPORT_SAMPLE.length - added.length) + ' already in Circolis, ' + added.length + ' invited');
+      UI.closeLayer(); renderPeople(added[0] && added[0].id); UI.toast(added.length + ' user' + (added.length === 1 ? '' : 's') + ' invited. ' + (IMPORT_SAMPLE.length - added.length) + ' already in Circolis.'); return;
+    }
     if (e.target.closest('#iv-send')) { sendInvite(); return; }
     if (e.target.closest('#m-save')) { if (AM && AM.v) saveInvited(); else if (AM && AM.p) savePerson(); return; }
     var aa = e.target.closest('[data-am-acc]');
     if (aa && AM) { AM.acc = aa.getAttribute('data-am-acc'); amDraw(); return; }
     var ic = e.target.closest('[data-inv-cancel]');
-    if (ic) { var cid = ic.getAttribute('data-inv-cancel'), cv2 = invites.filter(function (x) { return x.id === cid; })[0]; invites = invites.filter(function (x) { return x.id !== cid; }); Store.set('invites', invites); UI.log('Users and roles', 'Cancelled the invitation of ' + cv2.name, cv2.email); UI.closeLayer(); UI.toast('Invitation cancelled. The link no longer works.'); renderPeople(); return; }
+    if (ic) { var cid = ic.getAttribute('data-inv-cancel'), cv2 = invites.filter(function (x) { return x.id === cid; })[0]; invites = invites.filter(function (x) { return x.id !== cid; }); Store.set('invites', invites); UI.log('Users', 'Cancelled the invitation of ' + cv2.name, cv2.email); UI.closeLayer(); UI.toast('Invitation cancelled. The link no longer works.'); renderPeople(); return; }
     var ir = e.target.closest('[data-inv-resend]');
-    if (ir) { var rv = invites.filter(function (x) { return x.id === ir.getAttribute('data-inv-resend'); })[0]; rv.resent = true; Store.set('invites', invites); UI.log('Users and roles', 'Sent an invitation reminder to ' + rv.name, rv.email); UI.closeLayer(); UI.toast('Reminder sent to ' + rv.email + '.'); renderPeople(rv.id); return; }
+    if (ir) { var rv = invites.filter(function (x) { return x.id === ir.getAttribute('data-inv-resend'); })[0]; rv.resent = true; Store.set('invites', invites); UI.log('Users', 'Sent an invitation reminder to ' + rv.name, rv.email); UI.closeLayer(); UI.toast('Reminder sent to ' + rv.email + '.'); renderPeople(rv.id); return; }
     if (e.target.closest('#ny-ok')) { Store.set('ny:people', true); UI.log('Reporting year', 'Confirmed people and access for 2029, no changes', 'Carried over from 2028'); UI.toast('People and access confirmed for 2029.'); UI.rebuild(); renderNy(); return; }
-    if (e.target.closest('#sup')) { Store.set('supportGrant', true); UI.log('Users and roles', 'Allowed Circolis Super Admin to edit for 4 hours', 'Requested by ' + ME); UI.toast('Circolis can edit for 4 hours. Every action is logged; it ends automatically.'); renderPriv(); return; }
+    if (e.target.closest('#sup')) { Store.set('supportGrant', true); UI.log('Users', 'Allowed Circolis Super Admin to edit for 4 hours', 'Requested by ' + ME); UI.toast('Circolis can edit for 4 hours. Every action is logged; it ends automatically.'); renderPriv(); return; }
     var ex = e.target.closest('#aud-expire');
-    if (ex) { var who = ex.getAttribute('data-who'); ex.closest('.list-item').insertAdjacentHTML('afterend', '<div class="banner bad pop">' + icon('lock') + '<div class="grow"><strong>Access ended on ' + esc(ex.getAttribute('data-until')) + '</strong><p>' + esc(who) + ' can no longer sign in; their queries and views stay in the audit trail.</p></div></div>'); ex.remove(); UI.log('Users and roles', 'Assurance access ended for ' + who, 'End date reached; sign-in revoked automatically', 'System'); return; }
+    if (ex) { var who = ex.getAttribute('data-who'); ex.closest('.list-item').insertAdjacentHTML('afterend', '<div class="banner bad pop">' + icon('lock') + '<div class="grow"><strong>Access ended on ' + esc(ex.getAttribute('data-until')) + '</strong><p>' + esc(who) + ' can no longer sign in; their queries and views stay in the audit trail.</p></div></div>'); ex.remove(); UI.log('Users', 'Assurance access ended for ' + who, 'End date reached; sign-in revoked automatically', 'System'); return; }
     if (e.target.closest('#aud-var')) {
       UI.openDrawer({ eyebrow: 'Flagged variance · E1-6 · read-only', title: 'Business travel is 34% higher than 2027', sub: 'Group · Scope 3 category 6 · accepted at data check',
         body: '<div class="box"><div class="kv"><span>Explanation</span><span>In-person client renewals returned in Q2 and Q3, and 3 long-haul trips to the Singapore office account for 22% of the increase.</span></div><div class="kv"><span>Explained by</span><span>Aisha Khan, 14 Feb 2029</span></div><div class="kv"><span>Approved by</span><span>Sarah Collins, 16 Feb 2029</span></div></div>' +

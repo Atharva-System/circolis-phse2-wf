@@ -407,11 +407,11 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   var METHODS = { 'M-ENE-03': 'Pro-rata by floor area from the landlord bill', 'M-ENE-05': 'Benchmark kWh per m² for the building type', 'M-GEN-01': 'Extrapolation from 9 or more months of actual data', 'M-GEN-02': 'Prior-year value adjusted for headcount' };
   /* Evidence library (FR-031): the same file hash is the same file. Dummy entries. */
   var LIB = [
-    { f: 'Iberdrola_Facturas_2028_ES.pdf', dp: 'E1-5', ent: 'es', period: 'FY2028', type: 'Invoice', by: 'Marta López', at: '9 Feb 2029', hash: 'a41f…9c2' },
-    { f: 'Repsol_FuelCard_Q4_2028.pdf', dp: 'E1-6', ent: 'es', period: 'FY2028', type: 'Statement', by: 'Marta López', at: '9 Feb 2029', hash: '7be0…11d' },
-    { f: 'Iberdrola_Facturas_2027_ES.pdf', dp: 'E1-5', ent: 'es', period: 'FY2027', type: 'Invoice', by: 'Marta López', at: '14 Feb 2028', hash: 'c90a…5e1' },
-    { f: 'Kestrel_People_Policy_2028.pdf', dp: 'S1-1', ent: 'grp', period: 'FY2028', type: 'Policy', by: 'Priya Shah', at: '2 Feb 2029', hash: '58e1…b44' },
-    { f: 'Customer_Data_Policy_2028.pdf', dp: 'S4-1', ent: 'grp', period: 'FY2028', type: 'Policy', by: 'Leah Grant', at: '5 Feb 2029', hash: '0c4d…e82' }
+    { f: 'Iberdrola_Facturas_2028_ES.pdf', dp: 'E1-5', ent: 'es', period: 'FY2028', type: 'Invoice', by: 'Aisha Khan', at: '9 Feb 2029', hash: 'a41f…9c2' },
+    { f: 'Repsol_FuelCard_Q4_2028.pdf', dp: 'E1-6', ent: 'es', period: 'FY2028', type: 'Statement', by: 'Aisha Khan', at: '9 Feb 2029', hash: '7be0…11d' },
+    { f: 'Iberdrola_Facturas_2027_ES.pdf', dp: 'E1-5', ent: 'es', period: 'FY2027', type: 'Invoice', by: 'Aisha Khan', at: '14 Feb 2028', hash: 'c90a…5e1' },
+    { f: 'Kestrel_People_Policy_2028.pdf', dp: 'S1-1', ent: 'grp', period: 'FY2028', type: 'Policy', by: 'Sarah Collins', at: '2 Feb 2029', hash: '58e1…b44' },
+    { f: 'Customer_Data_Policy_2028.pdf', dp: 'S4-1', ent: 'grp', period: 'FY2028', type: 'Policy', by: 'Sarah Collins', at: '5 Feb 2029', hash: '0c4d…e82' }
   ];
   var ALLOWED = /\.(csv|xlsx|pdf|docx|jpg|png)$/i;
   var ELEC_UNITS = { kWh: 0.001, MWh: 1, GJ: 0.2777778 };
@@ -430,32 +430,32 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
           example: 'Kestrel Europe DAC: 905.0 MWh, actual, from the 12 monthly ESB statements, all three sites included.',
           ai: { es: { v: '372400', u: 'kWh', src: 'Iberdrola_Facturas_2028_ES.pdf' } },
           rows: [
-            { k: 'ukb', ent: 'ukb', who: 'Tom Reid', v: 2480.6, prior: 2612.0, m: 'actual', st: 'approved', by: 'Tom Reid', at: '12 Feb 2029 09:14', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'UKPower_Invoices_2028_UKB.pdf', by: 'Tom Reid', at: '12 Feb 2029', hash: 'e7a2…0f3' }],
+            { k: 'ukb', ent: 'ukb', who: 'Sarah Collins', v: 2480.6, prior: 2612.0, m: 'actual', st: 'approved', by: 'Sarah Collins', at: '12 Feb 2029 09:14', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'UKPower_Invoices_2028_UKB.pdf', by: 'Sarah Collins', at: '12 Feb 2029', hash: 'e7a2…0f3' }],
               sites: [['London HQ', 1136.0, 'UKPower_Invoices_LondonHQ_2028.pdf'], ['Manchester office', 612.4, 'UKPower_Invoices_Manchester_2028.pdf'], ['Leeds office', 318.0, 'Leeds_Landlord_Recharge_2028.pdf'], ['Glasgow office', 373.0, 'SPower_Statements_Glasgow_2028.pdf'], ['Birmingham office', 41.2, 'Electricity_Invoice_Q4_2028_Birmingham.pdf']] },
-            { k: 'ukw', ent: 'ukw', who: 'Tom Reid', v: 641.2, prior: 655.0, m: 'actual', st: 'reviewed', by: 'Tom Reid', at: '15 Feb 2029 11:02', rev: 'Aisha Khan', ev: [{ f: 'Underwriting_Electricity_2028.xlsx', by: 'Tom Reid', at: '15 Feb 2029', hash: '19bd…c70' }],
+            { k: 'ukw', ent: 'ukw', who: 'Sarah Collins', v: 641.2, prior: 655.0, m: 'actual', st: 'reviewed', by: 'Sarah Collins', at: '15 Feb 2029 11:02', rev: 'Aisha Khan', ev: [{ f: 'Underwriting_Electricity_2028.xlsx', by: 'Sarah Collins', at: '15 Feb 2029', hash: '19bd…c70' }],
               sites: [['London, Lime Street', 512.0, 'Underwriting_Electricity_2028.xlsx'], ['Bristol office', 129.2, 'Underwriting_Electricity_2028.xlsx']] },
-            { k: 'ie', ent: 'ie', who: 'Niamh Byrne', v: 905.0, prior: 880.0, m: 'actual', st: 'submitted', by: 'Niamh Byrne', at: '16 Feb 2029 15:40', ev: [{ f: 'ESB_Statements_2028_IE.pdf', by: 'Niamh Byrne', at: '16 Feb 2029', hash: '3d2c…a07' }],
+            { k: 'ie', ent: 'ie', who: 'Aisha Khan', v: 905.0, prior: 880.0, m: 'actual', st: 'submitted', by: 'Aisha Khan', at: '16 Feb 2029 15:40', ev: [{ f: 'ESB_Statements_2028_IE.pdf', by: 'Aisha Khan', at: '16 Feb 2029', hash: '3d2c…a07' }],
               sites: [['Dublin office', 712.5, 'ESB_Statements_2028_IE.pdf'], ['Cork office', 120.0, 'ESB_Statements_2028_IE.pdf'], ['Galway office', 72.5, 'ESB_Statements_2028_IE.pdf']] },
-            { k: 'es', ent: 'es', who: 'Marta López', v: null, prior: 361.0, st: 'draft', ev: [] },
-            { k: 'nl', ent: 'nl', who: 'Niamh Byrne', v: 388.0, prior: 402.0, m: 'estimate', mref: 'M-ENE-03', st: 'submitted', by: 'Niamh Byrne', at: '17 Feb 2029 10:05', ev: [{ f: 'Landlord_Bill_Rotterdam_2028.pdf', by: 'Niamh Byrne', at: '17 Feb 2029', hash: '6f0e…d19' }],
+            { k: 'es', ent: 'es', who: 'Aisha Khan', v: null, prior: 361.0, st: 'draft', ev: [] },
+            { k: 'nl', ent: 'nl', who: 'Aisha Khan', v: 388.0, prior: 402.0, m: 'estimate', mref: 'M-ENE-03', st: 'submitted', by: 'Aisha Khan', at: '17 Feb 2029 10:05', ev: [{ f: 'Landlord_Bill_Rotterdam_2028.pdf', by: 'Aisha Khan', at: '17 Feb 2029', hash: '6f0e…d19' }],
               sites: [['Rotterdam office (estimate, M-ENE-03)', 260.0, 'Landlord_Bill_Rotterdam_2028.pdf'], ['Amsterdam office', 128.0, 'Landlord_Bill_Rotterdam_2028.pdf']] }
           ],
-          hist: [['12 Feb 2029 09:14', 'Tom Reid', 'Submitted UK Broking: 2,480.6 MWh, actual'], ['13 Feb 2029 10:20', 'Aisha Khan', 'Reviewed UK Broking (Tom Reid submitted it, so the backup reviewed)'], ['14 Feb 2029 16:02', 'Daniel Moore', 'Approved UK Broking'], ['15 Feb 2029 11:02', 'Tom Reid', 'Submitted Underwriting: 641.2 MWh, actual'], ['16 Feb 2029 09:30', 'Aisha Khan', 'Reviewed Underwriting'], ['16 Feb 2029 15:40', 'Niamh Byrne', 'Submitted Europe DAC: 905.0 MWh, actual'], ['17 Feb 2029 10:05', 'Niamh Byrne', 'Submitted Benelux: 388.0 MWh, estimate (M-ENE-03)']] },
+          hist: [['12 Feb 2029 09:14', 'Sarah Collins', 'Submitted UK Broking: 2,480.6 MWh, actual'], ['13 Feb 2029 10:20', 'Aisha Khan', 'Reviewed UK Broking (Sarah Collins submitted it, so the backup reviewed)'], ['14 Feb 2029 16:02', 'Daniel Moore', 'Approved UK Broking'], ['15 Feb 2029 11:02', 'Sarah Collins', 'Submitted Underwriting: 641.2 MWh, actual'], ['16 Feb 2029 09:30', 'Aisha Khan', 'Reviewed Underwriting'], ['16 Feb 2029 15:40', 'Aisha Khan', 'Submitted Europe DAC: 905.0 MWh, actual'], ['17 Feb 2029 10:05', 'Aisha Khan', 'Submitted Benelux: 388.0 MWh, estimate (M-ENE-03)']] },
         { id: 'E1-5_02', q: 'Natural gas consumed', kind: 'quant', level: 'entity', unit: 'MWh', units: ELEC_UNITS, dp1: 1, tol: 0.25,
           def: 'Natural gas burned for heating at sites in the reporting boundary, converted to MWh with the supplier’s calorific value.',
           example: 'Kestrel UK Broking: 1,124.0 MWh, actual, from the quarterly gas bills for each site.',
           rows: [
-            { k: 'ukb', ent: 'ukb', who: 'Tom Reid', v: 1124.0, prior: 1105.0, m: 'actual', st: 'approved', by: 'Tom Reid', at: '10 Feb 2029 12:01', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Gas_Bills_2028_UKB.pdf', by: 'Tom Reid', at: '10 Feb 2029', hash: '2a9c…7d0' }] },
-            { k: 'ukw', ent: 'ukw', who: 'Tom Reid', v: 302.1, prior: 318.0, m: 'actual', st: 'approved', by: 'Tom Reid', at: '10 Feb 2029 12:05', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Gas_Bills_2028_UKW.pdf', by: 'Tom Reid', at: '10 Feb 2029', hash: '81f3…02b' }] },
-            { k: 'ie', ent: 'ie', who: 'Niamh Byrne', v: 410.0, prior: 402.0, m: 'actual', st: 'approved', by: 'Niamh Byrne', at: '11 Feb 2029 09:40', rev: 'Tom Reid', app: 'Daniel Moore', ev: [{ f: 'GasNetworks_2028_IE.pdf', by: 'Niamh Byrne', at: '11 Feb 2029', hash: '5c11…e9a' }] },
-            { k: 'es', ent: 'es', who: 'Marta López', v: 168.0, prior: 171.0, m: 'actual', st: 'approved', by: 'Marta López', at: '11 Feb 2029 15:10', rev: 'Tom Reid', app: 'Daniel Moore', ev: [{ f: 'Naturgy_2028_ES.pdf', by: 'Marta López', at: '11 Feb 2029', hash: 'f20d…41c' }] },
-            { k: 'nl', ent: 'nl', who: 'Niamh Byrne', v: 215.0, prior: 209.0, m: 'actual', st: 'approved', by: 'Niamh Byrne', at: '12 Feb 2029 08:55', rev: 'Tom Reid', app: 'Daniel Moore', ev: [{ f: 'Eneco_2028_NL.pdf', by: 'Niamh Byrne', at: '12 Feb 2029', hash: '9e7a…3f5' }] }
+            { k: 'ukb', ent: 'ukb', who: 'Sarah Collins', v: 1124.0, prior: 1105.0, m: 'actual', st: 'approved', by: 'Sarah Collins', at: '10 Feb 2029 12:01', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Gas_Bills_2028_UKB.pdf', by: 'Sarah Collins', at: '10 Feb 2029', hash: '2a9c…7d0' }] },
+            { k: 'ukw', ent: 'ukw', who: 'Sarah Collins', v: 302.1, prior: 318.0, m: 'actual', st: 'approved', by: 'Sarah Collins', at: '10 Feb 2029 12:05', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Gas_Bills_2028_UKW.pdf', by: 'Sarah Collins', at: '10 Feb 2029', hash: '81f3…02b' }] },
+            { k: 'ie', ent: 'ie', who: 'Aisha Khan', v: 410.0, prior: 402.0, m: 'actual', st: 'approved', by: 'Aisha Khan', at: '11 Feb 2029 09:40', rev: 'Sarah Collins', app: 'Daniel Moore', ev: [{ f: 'GasNetworks_2028_IE.pdf', by: 'Aisha Khan', at: '11 Feb 2029', hash: '5c11…e9a' }] },
+            { k: 'es', ent: 'es', who: 'Aisha Khan', v: 168.0, prior: 171.0, m: 'actual', st: 'approved', by: 'Aisha Khan', at: '11 Feb 2029 15:10', rev: 'Sarah Collins', app: 'Daniel Moore', ev: [{ f: 'Naturgy_2028_ES.pdf', by: 'Aisha Khan', at: '11 Feb 2029', hash: 'f20d…41c' }] },
+            { k: 'nl', ent: 'nl', who: 'Aisha Khan', v: 215.0, prior: 209.0, m: 'actual', st: 'approved', by: 'Aisha Khan', at: '12 Feb 2029 08:55', rev: 'Sarah Collins', app: 'Daniel Moore', ev: [{ f: 'Eneco_2028_NL.pdf', by: 'Aisha Khan', at: '12 Feb 2029', hash: '9e7a…3f5' }] }
           ], hist: [['14 Feb 2029 16:10', 'Daniel Moore', 'Approved all five entities']] },
         { id: 'E1-5_03', q: 'Purchased electricity backed by renewable energy certificates', kind: 'quant', level: 'group', unit: 'MWh', units: ELEC_UNITS, dp1: 1, tol: 0.25,
           def: 'Electricity covered by REGO or Guarantee of Origin certificates retired for Kestrel sites in the reporting year.',
           example: '1,840.0 MWh, actual, with the REGO and GO retirement statements attached.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Tom Reid', v: 1840.0, prior: 1620.0, m: 'actual', st: 'submitted', by: 'Tom Reid', at: '17 Feb 2029 14:22', why: 'Two more UK sites moved to a REGO-backed tariff in April.', ev: [{ f: 'REGO_GO_Retirements_2028.pdf', by: 'Tom Reid', at: '17 Feb 2029', hash: 'b0c2…9a1' }] }],
-          hist: [['17 Feb 2029 14:22', 'Tom Reid', 'Submitted 1,840.0 MWh, actual']] }
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', v: 1840.0, prior: 1620.0, m: 'actual', st: 'submitted', by: 'Sarah Collins', at: '17 Feb 2029 14:22', why: 'Two more UK sites moved to a REGO-backed tariff in April.', ev: [{ f: 'REGO_GO_Retirements_2028.pdf', by: 'Sarah Collins', at: '17 Feb 2029', hash: 'b0c2…9a1' }] }],
+          hist: [['17 Feb 2029 14:22', 'Sarah Collins', 'Submitted 1,840.0 MWh, actual']] }
       ]
     },
     'S1-1': {
@@ -464,19 +464,19 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       dps: [
         { id: 'S1-1_01', q: 'Does Kestrel have policies that manage its material impacts, risks and opportunities related to its own workforce?', kind: 'qual', type: 'select', opts: ['Yes', 'No', 'In development'],
           def: 'Answer for the group as a whole.', example: 'Yes, with the policy document attached.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', a: 'Yes', st: 'approved', by: 'Priya Shah', at: '6 Feb 2029 10:12', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Kestrel_People_Policy_2028.pdf', by: 'Priya Shah', at: '2 Feb 2029', hash: '58e1…b44' }] }],
-          hist: [['6 Feb 2029 10:12', 'Priya Shah', 'Submitted: Yes'], ['7 Feb 2029 09:00', 'Aisha Khan', 'Reviewed'], ['8 Feb 2029 11:30', 'Daniel Moore', 'Approved']] },
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', a: 'Yes', st: 'approved', by: 'Sarah Collins', at: '6 Feb 2029 10:12', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Kestrel_People_Policy_2028.pdf', by: 'Sarah Collins', at: '2 Feb 2029', hash: '58e1…b44' }] }],
+          hist: [['6 Feb 2029 10:12', 'Sarah Collins', 'Submitted: Yes'], ['7 Feb 2029 09:00', 'Aisha Khan', 'Reviewed'], ['8 Feb 2029 11:30', 'Daniel Moore', 'Approved']] },
         { id: 'S1-1_02', q: 'Describe the policies: what they cover, who is accountable, and how they are communicated and reviewed.', kind: 'qual', type: 'textarea', min: 120,
           def: 'Scope of each policy, the accountable executive, how employees learn about it and how often it is reviewed.',
           example: 'The Kestrel People Policy (adopted 1 Mar 2027, approved by the Board) covers working conditions, equal treatment and health and safety for all employees in the five entities. The Chief People Officer is accountable. It is published on the intranet and reviewed every year.',
           aiText: 'The Kestrel People Policy covers working conditions, equal treatment and opportunities, and health and safety for every employee of the five Kestrel entities. The Chief People Officer is accountable for it. It is published on the intranet, included in induction training and reviewed by the Board each year.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', st: 'draft', ev: [] }], hist: [['2 Feb 2029 14:15', 'Priya Shah', 'Opened the question']] },
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', st: 'draft', ev: [] }], hist: [['2 Feb 2029 14:15', 'Sarah Collins', 'Opened the question']] },
         { id: 'S1-1_03', q: 'How do the policies align with internationally recognised instruments, such as the UN Guiding Principles and the ILO core conventions?', kind: 'qual', type: 'textarea', min: 60,
           def: 'Name each instrument the policies commit to and how alignment is checked.', example: 'The People Policy commits to the UN Guiding Principles and the ILO core labour standards; Legal checks alignment each year.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', a: 'The People Policy commits to the UN Guiding Principles on Business and Human Rights and the ILO core labour standards. Legal checks alignment each year.', st: 'submitted', by: 'Priya Shah', at: '12 Feb 2029 16:20', ev: [{ f: 'Kestrel_People_Policy_2028.pdf', by: 'Priya Shah', at: '2 Feb 2029', hash: '58e1…b44', lib: 1 }] }],
-          hist: [['12 Feb 2029 16:20', 'Priya Shah', 'Submitted the answer']] },
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', a: 'The People Policy commits to the UN Guiding Principles on Business and Human Rights and the ILO core labour standards. Legal checks alignment each year.', st: 'submitted', by: 'Sarah Collins', at: '12 Feb 2029 16:20', ev: [{ f: 'Kestrel_People_Policy_2028.pdf', by: 'Sarah Collins', at: '2 Feb 2029', hash: '58e1…b44', lib: 1 }] }],
+          hist: [['12 Feb 2029 16:20', 'Sarah Collins', 'Submitted the answer']] },
         { id: 'S1-1_04', q: 'When was the main policy adopted or last reviewed?', kind: 'qual', type: 'date', def: 'Date of the last Board approval or review.', example: '1 Mar 2027, with the Board minutes attached.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Priya Shah', a: '2027-03-01', st: 'approved', by: 'Priya Shah', at: '6 Feb 2029 10:14', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Board_Minutes_Mar2027.pdf', by: 'Priya Shah', at: '6 Feb 2029', hash: '4b6e…c13' }] }],
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', a: '2027-03-01', st: 'approved', by: 'Sarah Collins', at: '6 Feb 2029 10:14', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'Board_Minutes_Mar2027.pdf', by: 'Sarah Collins', at: '6 Feb 2029', hash: '4b6e…c13' }] }],
           hist: [['8 Feb 2029 11:31', 'Daniel Moore', 'Approved']] }
       ]
     },
@@ -487,11 +487,11 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         { id: 'S4-1_01', q: 'Policies for consumers and end-users: what they cover, including data privacy and fair treatment of clients', kind: 'qual', type: 'textarea', min: 120,
           def: 'Scope, accountable person, how the policy is communicated and reviewed.', example: 'The Customer Data Policy covers how client data is collected, stored and shared across all entities, with the Data Protection Officer accountable and an annual review by the Risk Committee.',
           aiText: 'The Customer Data Policy sets how client personal data is collected, used, stored and shared by every Kestrel entity. The Data Protection Officer is accountable; the Risk Committee reviews the policy each year. Clients are told how to exercise their data rights and how to complain.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', st: 'draft', ev: [{ f: 'Customer_Data_Policy_2028.pdf', by: 'Leah Grant', at: '5 Feb 2029', hash: '0c4d…e82' }] }], hist: [['5 Feb 2029 10:02', 'Leah Grant', 'Attached Customer_Data_Policy_2028.pdf']] },
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', st: 'draft', ev: [{ f: 'Customer_Data_Policy_2028.pdf', by: 'Sarah Collins', at: '5 Feb 2029', hash: '0c4d…e82' }] }], hist: [['5 Feb 2029 10:02', 'Sarah Collins', 'Attached Customer_Data_Policy_2028.pdf']] },
         { id: 'S4-1_02', q: 'Human rights commitments relevant to consumers and end-users', kind: 'qual', type: 'textarea', min: 60,
           def: 'The commitments in the policy that protect clients’ rights, and the instruments they follow.', example: 'The policy commits to the UN Guiding Principles and to UK GDPR; clients can raise concerns through the complaints process or with the Data Protection Officer.',
           aiText: 'The policy commits to the UN Guiding Principles on Business and Human Rights and to data protection law in every country of operation. Clients can raise concerns through the complaints process or directly with the Data Protection Officer.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', st: 'draft', ev: [] }], hist: [] }
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', st: 'draft', ev: [] }], hist: [] }
       ]
     },
     'G1-4': {
@@ -501,11 +501,11 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
         { id: 'G1-4_01', q: 'Number of confirmed incidents of corruption or bribery', kind: 'quant', level: 'group', unit: 'incidents', dp1: 0, int: 1, src: 1, aiSum: 'SafeCall_Cases_2028_export.csv',
           def: 'Cases closed as confirmed in the reporting year. Case records stay in SafeCall and ComplyAdvantage; Circolis holds the count and the reference.',
           example: '0, actual. Reference: SafeCall annual case report SC-2028-ANN; ComplyAdvantage screening log CA-2028-Q4.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', v: null, prior: 0, st: 'draft', ev: [] }], hist: [['10 Feb 2029 08:40', 'Leah Grant', 'Opened the question']] },
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', v: null, prior: 0, st: 'draft', ev: [] }], hist: [['10 Feb 2029 08:40', 'Sarah Collins', 'Opened the question']] },
         { id: 'G1-4_02', q: 'Fines for violations of anti-corruption and anti-bribery laws', kind: 'quant', level: 'group', unit: '£', dp1: 0, int: 1, src: 1, def: 'Total fines paid or payable for the reporting year.', example: '£0, actual, with the ComplyAdvantage reference.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', v: 0, prior: 0, m: 'actual', src: 'ComplyAdvantage CA-2028-Q4', st: 'approved', by: 'Leah Grant', at: '9 Feb 2029 13:00', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'CA-2028-Q4 (reference)', by: 'Leah Grant', at: '9 Feb 2029', link: 1 }] }], hist: [['11 Feb 2029 10:00', 'Daniel Moore', 'Approved']] },
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', v: 0, prior: 0, m: 'actual', src: 'ComplyAdvantage CA-2028-Q4', st: 'approved', by: 'Sarah Collins', at: '9 Feb 2029 13:00', rev: 'Aisha Khan', app: 'Daniel Moore', ev: [{ f: 'CA-2028-Q4 (reference)', by: 'Sarah Collins', at: '9 Feb 2029', link: 1 }] }], hist: [['11 Feb 2029 10:00', 'Daniel Moore', 'Approved']] },
         { id: 'G1-4_03', q: 'Describe the actions taken to address breaches of anti-corruption and anti-bribery procedures.', kind: 'qual', type: 'textarea', min: 60, def: 'Actions in the year, without naming individuals.', example: 'Two reports were investigated; procedures were updated and refresher training given to the teams involved.',
-          rows: [{ k: 'grp', ent: 'grp', who: 'Leah Grant', st: 'draft', ev: [] }], hist: [] }
+          rows: [{ k: 'grp', ent: 'grp', who: 'Sarah Collins', st: 'draft', ev: [] }], hist: [] }
       ]
     }
   };
@@ -563,7 +563,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   DR.dps.forEach(function (q) { var o = dpOwners[q.id]; if (o) q.rows.forEach(function (r) { if (r.st === 'draft' || r.st === 'none' || r.st === 'returned') r.who = o; }); });
   DR.code = drId;
   var info = drInfo(drId), STDX = STD[stdOf(drId)] || {}, CFG = drCfg[drId] || {};
-  DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || (UI.isBlank() ? '' : STDX.owner) || '');
+  DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || UI.topicDefault(stdOf(drId)) || '');
   if (DR.owner === 'To assign') DR.owner = '';
   DR.inScope = STDX.always ? true : CFG.scope !== false;
   DR.due = CFG.due || '28 Feb 2029';

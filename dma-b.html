@@ -354,6 +354,8 @@
   .fx-i:hover, .fx-i:focus-visible { color: var(--brand); border-color: var(--brand); outline: none; }
   .fx-i:hover::after, .fx-i:focus-visible::after { content: attr(data-tip); position: absolute; left: -6px; top: calc(100% + 8px); width: 280px; max-width: 70vw; padding: 9px 11px; border-radius: 8px; background: var(--ink-strong); color: #fff; font: 400 12.5px/1.45 var(--font); font-style: normal; text-align: left; z-index: 60; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); white-space: normal; }
   body.ds-b .fx-i:hover::after, body.ds-b .fx-i:focus-visible::after { background: var(--b-ink); color: var(--b-on-ink); }
+  .evb-req { display: inline-block; margin: 4px 0 0 6px; padding: 1px 8px; border: 1px solid var(--b-bd); border-radius: 999px; font-size: 11px; color: var(--b-sub); background: var(--b-panel); vertical-align: middle; }
+  .evb-why:disabled { background: var(--b-hover, #f4f4f2); color: var(--b-faint); cursor: not-allowed; }
   .why-f { display: grid; gap: 8px; margin-top: 18px; }
   .why-f h3 { font-size: 14px; margin-top: 6px; }
   .why-f p { font-size: 13px; line-height: 1.6; }
@@ -385,7 +387,7 @@
 
       <div class="page-head">
         <div class="titles">
-          <div class="eyebrow"><span id="dma-step">Step 2 of 5</span> · <span id="dma-status" class="state k-none">Not started</span></div>
+          <div class="eyebrow" style="display:none"><span id="dma-step">Step 2 of 5</span> · <span id="dma-status" class="state k-none">Not started</span></div>
           <h1>Double materiality</h1>
           <p class="sub">Impacts, risks and opportunities (IROs) per ESRS subtopic decide the disclosure requirements to report.</p>
           <div class="row head-meta"><span class="dma-who" id="dma-who"></span><span class="year-use" id="year-use"></span><button class="btn ghost sm" type="button" data-history>Version history</button></div>
@@ -521,6 +523,8 @@
     var f = flags(), b = [];
     if (!calibOk()) b.push('Stakeholders and calibration are not set in Prepare');
     if (f.missing.length) b.push(f.missing.length + ' non-material topic' + (f.missing.length === 1 ? '' : 's') + ' without a rationale (' + f.missing.map(function (t) { return t.code; }).join(', ') + ')');
+    var nmGap = evIros().filter(function (i) { return DMA.score(i, O()).mat === false && (!evid[i.id] || !whyOf(i)); });
+    if (nmGap.length) b.push(nmGap.length + ' non-material IRO' + (nmGap.length === 1 ? '' : 's') + ' without evidence or rationale, both are compulsory (' + nmGap.map(function (i) { return i.id; }).slice(0, 4).join(', ') + (nmGap.length > 4 ? '…' : '') + ')');
     if (f.all) b.push('Every topic is material: review the thresholds and scores');
     if (f.none) b.push('No topic is material: review the thresholds and scores');
     if (SELF) b.push(PREP + ' is both preparer and approver; set another approver in Step 1');
@@ -831,7 +835,7 @@
   }
   function renderPrepare() {
     var ro = !canEdit();
-    return '<section class="card rise" id="prep"><div class="card-h"><div class="t"><h2>Prepare</h2><p>Written into the DMA template and its formulas.</p></div><button class="btn ghost sm" type="button" data-how>How it works</button></div>' +
+    return '<section class="card rise" id="prep"><div class="card-h"><div class="t"><h2>Prepare</h2><p>Written into the DMA template and its formulas.</p></div></div>' +
       '<div class="routes" role="group" aria-label="Route">' +
         '<button class="route" type="button" aria-pressed="true"' + (ro ? ' disabled style="cursor:default;opacity:1;border-style:solid"' : '') + '><span class="ic-b">' + icon('upload') + '</span><span><strong>Upload the DMA template</strong><small>Fill in the Circolis template, then upload it in Assess.</small></span></button>' +
         '<button class="route" type="button" aria-pressed="false" data-onscreen title="Phase 2: see how it will work"><span class="ic-b">' + icon('grid') + '</span><span><strong>Do the DMA on screen <span class="badge">Phase 2</span></strong><small>Score each IRO in Circolis, stage by stage. See how it will work.</small></span></button>' +
@@ -908,7 +912,7 @@
   }
   function uploadCard() {
     return '<section class="card rise"><div class="card-h"><div class="t"><h2>Upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
-        '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button><button class="btn sm" type="button" id="tpl-dl">' + icon('download', 'sm') + 'Template</button><a class="btn ghost sm" href="assets/templates/Circolis_DMA_Template.xlsx" download="Circolis_DMA_Example.xlsx" data-tpl>Example</a></div></div>' +
+        '<div class="row"><button class="btn sm" type="button" id="tpl-dl">' + icon('download', 'sm') + 'Template</button><a class="btn ghost sm" href="assets/templates/Circolis_DMA_Template.xlsx" download="Circolis_DMA_Example.xlsx" data-tpl>Example</a></div></div>' +
       '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Drop the completed template (.xlsx or .csv)</strong><span>' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.csv" class="sr"></label>' +
       '<div class="row between"><button class="btn sm" type="button" id="xls-sample">Use dummy data</button>' + (reup ? '<button class="btn ghost sm" type="button" id="reup-cancel">Cancel</button>' : '') + '</div>' +
       '<div id="xls-run">' + runHtml() + '</div></section>';
@@ -917,7 +921,7 @@
     var fm = DMA.fileMeta(FY), cc = DMA.counts(O());
     var u = DMA.upload(), what = source === 'reuse' ? 'Reused DMA FY2028 v3' : u ? u.name : fileName(2), hash = u ? (u.sha256 || '').slice(0, 12) : fm.hash;
     return '<section class="card imp-bar rise"><div class="row between"><div class="row" style="flex-wrap:nowrap"><span class="ic-b">' + icon(source === 'reuse' ? 'history' : 'file') + '</span><span><strong>' + esc(what) + '</strong><small>DMA ' + version() + ' · ' + cc.iros + ' IROs · all checks passed' + (u ? ' · uploaded ' + esc(u.at) + ' by ' + esc(u.by) : '') + (source === 'reuse' || !hash ? '' : ' · SHA-256 ' + hash + '…') + '</small></span></div>' +
-      '<div class="row"><button class="btn ghost sm" type="button" data-how>How it works</button>' + (ro ? '' : '<button class="btn sm" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a corrected file</button>') + '</div></div></section>';
+      '<div class="row">' + (ro ? '' : '<button class="btn sm" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a corrected file</button>') + '</div></div></section>';
   }
   function evIros() { return DMA.applicableIros(O()); }
   function evName(i) { return i.ev || DMA.sub(i.sub).name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + YR + '.pdf'; }
@@ -941,8 +945,11 @@
       var s = DMA.score(i, o), f = evid[i.id], w = whyOf(i), st = f && w ? 'ok' : f || w ? 'part' : 'none';
       var ev = f ? '<span class="evb-file" title="' + esc(f) + '">' + icon('file', 'sm') + '<span>' + esc(f) + '</span>' + (ro ? '' : '<button type="button" data-ev-del="' + i.id + '" aria-label="Remove the file">' + icon('x', 'sm') + '</button>') + '</span>'
         : (ro ? '<span class="evb-none">No file</span>' : '<button type="button" class="evb-drop" data-ev-att="' + i.id + '">' + icon('upload', 'sm') + '<span>Drop a file or <u>browse</u></span></button>');
-      var why = ro ? '<p class="evb-ro">' + (w ? esc(w) : '<span class="evb-none">No rationale</span>') + '</p>'
-        : '<textarea class="evb-why" rows="2" data-why-inline="' + i.id + '" placeholder="Fact and source · value chain and horizon · score against the threshold" aria-label="Rationale for ' + i.id + '">' + esc(w) + '</textarea><span class="evb-saved" aria-live="polite"></span>';
+      var nonMat = s.mat === false, req = nonMat ? '<span class="evb-req" title="Evidence and rationale are compulsory for an IRO that is not material">Required</span>' : '';
+      var why = ro ? (w ? '<p class="evb-ro">' + esc(w) + '</p>'
+          : '<textarea class="evb-why" rows="2" disabled placeholder="' + (IS_P ? 'Locked. Reopen the DMA to add the rationale.' : 'Only ' + esc(PREP) + ' (Preparer) can add the rationale.') + '" aria-label="Rationale for ' + i.id + ' (not editable by you)"></textarea>' + req)
+        : '<textarea class="evb-why" rows="2" data-why-inline="' + i.id + '" placeholder="Fact and source · value chain and horizon · score against the threshold" aria-label="Rationale for ' + i.id + '">' + esc(w) + '</textarea>' + (w ? '' : req) + '<span class="evb-saved" aria-live="polite"></span>';
+      if (nonMat && !f) ev += req;
       return '<tr data-ev-row="' + i.id + '" class="evb-r st-' + st + '" style="--i:' + k + '">' +
         '<td class="evb-st"><span class="evb-c" title="' + (st === 'ok' ? 'Complete' : st === 'part' ? (f ? 'Rationale missing' : 'Evidence missing') : 'Evidence and rationale missing') + '">' + (st === 'ok' ? icon('check', 'sm') : '') + '</span></td>' +
         '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span></td>' +
@@ -1213,7 +1220,7 @@
   }
   function menuHtml() {
     var b = function (attrs, ic, label, cls) { return '<button type="button" role="menuitem" ' + attrs + (cls ? ' class="' + cls + '"' : '') + '>' + icon(ic, 'sm') + label + '</button>'; };
-    return '<div class="menu" id="more-menu" role="menu" hidden>' + b('data-how', 'info', 'How it works') + b('data-guide', 'book', 'Scoring guide') +
+    return '<div class="menu" id="more-menu" role="menu" hidden>' + b('data-guide', 'book', 'Scoring guide') +
         (canEdit() ? b('data-thr', 'edit', 'Change the thresholds') : '') + b('data-compare', 'history', 'Compare with ' + (NEW ? 'FY2028' : 'FY2027')) + b('data-history', 'layers', 'Version history') + '<hr>' +
         b('data-ai', 'spark', 'Draft the IRO-1 description<span class="badge">Phase 2</span>', 'ai-item') + '</div>' +
       '<div class="menu" id="exp-menu" role="menu" hidden>' + b('data-export="png"', 'download', 'Matrix as PNG') + b('data-export="jpeg"', 'download', 'Matrix as JPEG') + b('data-export="pdf"', 'download', 'Matrix as PDF') + '<hr>' + b('data-export="xls"', 'grid', 'IRO table to Excel') + '</div>';

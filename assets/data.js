@@ -109,27 +109,27 @@ window.CIRCOLIS = (function () {
   /* ESRS catalogue: each standard and its disclosure requirements [code, name, datapoints (demo), relief]. */
   var STDS = [
     { code: 'ESRS 2', name: 'General disclosures', always: true, owner: 'Sarah Collins', drs: [['BP-1', 'General basis for preparation', 6], ['BP-2', 'Specific circumstances', 4], ['GOV-1', 'Role of the board and management', 8], ['GOV-2', 'Information given to the board', 4], ['GOV-3', 'Sustainability in incentive schemes', 4], ['GOV-4', 'Due diligence statement', 3], ['GOV-5', 'Risk management and internal controls', 5], ['SBM-1', 'Strategy, business model and value chain', 9], ['SBM-2', 'Interests of stakeholders', 4], ['SBM-3', 'Material impacts, risks and opportunities', 7], ['IRO-1', 'How impacts, risks and opportunities were identified', 6], ['IRO-2', 'Disclosure requirements covered', 4]] },
-    { code: 'E1', name: 'Climate change', owner: 'Tom Reid', drs: [['E1-1', 'Transition plan', 14], ['E1-2', 'Policies', 6], ['E1-3', 'Actions and resources', 10], ['E1-4', 'Targets', 16], ['E1-5', 'Energy consumption and mix', 18], ['E1-6', 'Gross Scope 1, 2, 3 and total GHG emissions', 32], ['E1-7', 'GHG removals and carbon credits', 8], ['E1-8', 'Internal carbon pricing', 4], ['E1-9', 'Anticipated financial effects', 20]] },
+    { code: 'E1', name: 'Climate change', owner: 'Sarah Collins', drs: [['E1-1', 'Transition plan', 14], ['E1-2', 'Policies', 6], ['E1-3', 'Actions and resources', 10], ['E1-4', 'Targets', 16], ['E1-5', 'Energy consumption and mix', 18], ['E1-6', 'Gross Scope 1, 2, 3 and total GHG emissions', 32], ['E1-7', 'GHG removals and carbon credits', 8], ['E1-8', 'Internal carbon pricing', 4], ['E1-9', 'Anticipated financial effects', 20]] },
     { code: 'E2', name: 'Pollution', owner: 'To assign', drs: [['E2-1', 'Policies', 5], ['E2-2', 'Actions and resources', 4], ['E2-3', 'Targets', 5], ['E2-4', 'Pollution of air, water and soil', 12], ['E2-5', 'Substances of concern', 8], ['E2-6', 'Anticipated financial effects', 6]] },
     { code: 'E3', name: 'Water and marine resources', owner: 'To assign', drs: [['E3-1', 'Policies', 4], ['E3-2', 'Actions and resources', 4], ['E3-3', 'Targets', 4], ['E3-4', 'Water consumption', 8], ['E3-5', 'Anticipated financial effects', 5]] },
     { code: 'E4', name: 'Biodiversity and ecosystems', owner: 'To assign', drs: [['E4-1', 'Transition plan and biodiversity in strategy', 6], ['E4-2', 'Policies', 5], ['E4-3', 'Actions and resources', 4], ['E4-4', 'Targets', 5], ['E4-5', 'Impact metrics', 14], ['E4-6', 'Anticipated financial effects', 5]] },
     { code: 'E5', name: 'Resource use and circular economy', owner: 'To assign', drs: [['E5-1', 'Policies', 4], ['E5-2', 'Actions and resources', 4], ['E5-3', 'Targets', 5], ['E5-4', 'Resource inflows', 8], ['E5-5', 'Resource outflows', 12], ['E5-6', 'Anticipated financial effects', 5]] },
-    { code: 'S1', name: 'Own workforce', owner: 'Priya Shah', drs: [['S1-1', 'Policies', 6], ['S1-2', 'Engaging with workers', 5], ['S1-3', 'Remediation and channels to raise concerns', 5], ['S1-4', 'Actions', 8], ['S1-5', 'Targets', 5], ['S1-6', 'Employee characteristics', 12], ['S1-7', 'Non-employee workers', 4], ['S1-8', 'Collective bargaining and social dialogue', 6], ['S1-9', 'Diversity', 6], ['S1-10', 'Adequate wages', 5, '1 year'], ['S1-11', 'Social protection', 6, '1 year'], ['S1-12', 'Persons with disabilities', 4, '1 year'], ['S1-13', 'Training and skills development', 6], ['S1-14', 'Health and safety', 12, '1 year'], ['S1-15', 'Work-life balance', 6], ['S1-16', 'Pay gap and total remuneration', 14], ['S1-17', 'Incidents, complaints and human rights impacts', 8]] },
+    { code: 'S1', name: 'Own workforce', owner: 'Sarah Collins', drs: [['S1-1', 'Policies', 6], ['S1-2', 'Engaging with workers', 5], ['S1-3', 'Remediation and channels to raise concerns', 5], ['S1-4', 'Actions', 8], ['S1-5', 'Targets', 5], ['S1-6', 'Employee characteristics', 12], ['S1-7', 'Non-employee workers', 4], ['S1-8', 'Collective bargaining and social dialogue', 6], ['S1-9', 'Diversity', 6], ['S1-10', 'Adequate wages', 5, '1 year'], ['S1-11', 'Social protection', 6, '1 year'], ['S1-12', 'Persons with disabilities', 4, '1 year'], ['S1-13', 'Training and skills development', 6], ['S1-14', 'Health and safety', 12, '1 year'], ['S1-15', 'Work-life balance', 6], ['S1-16', 'Pay gap and total remuneration', 14], ['S1-17', 'Incidents, complaints and human rights impacts', 8]] },
     { code: 'S2', name: 'Workers in the value chain', owner: 'To assign', drs: [['S2-1', 'Policies', 5], ['S2-2', 'Engaging with value-chain workers', 4], ['S2-3', 'Remediation and channels to raise concerns', 5], ['S2-4', 'Actions', 6], ['S2-5', 'Targets', 5]] },
     { code: 'S3', name: 'Affected communities', owner: 'To assign', drs: [['S3-1', 'Policies', 5], ['S3-2', 'Engaging with communities', 4], ['S3-3', 'Remediation and channels to raise concerns', 5], ['S3-4', 'Actions', 6], ['S3-5', 'Targets', 5]] },
-    { code: 'S4', name: 'Consumers and end-users', owner: 'Leah Grant', drs: [['S4-1', 'Policies', 5, '2 years'], ['S4-2', 'Engaging with consumers', 4, '2 years'], ['S4-3', 'Remediation and channels to raise concerns', 5, '2 years'], ['S4-4', 'Actions', 6, '2 years'], ['S4-5', 'Targets', 12]] },
-    { code: 'G1', name: 'Business conduct', owner: 'Leah Grant', drs: [['G1-1', 'Business conduct policies and culture', 8], ['G1-2', 'Relationships with suppliers', 6], ['G1-3', 'Preventing corruption and bribery', 9], ['G1-4', 'Confirmed incidents of corruption', 7], ['G1-5', 'Political influence and lobbying', 6], ['G1-6', 'Payment practices', 8]] }
+    { code: 'S4', name: 'Consumers and end-users', owner: 'Sarah Collins', drs: [['S4-1', 'Policies', 5, '2 years'], ['S4-2', 'Engaging with consumers', 4, '2 years'], ['S4-3', 'Remediation and channels to raise concerns', 5, '2 years'], ['S4-4', 'Actions', 6, '2 years'], ['S4-5', 'Targets', 12]] },
+    { code: 'G1', name: 'Business conduct', owner: 'Sarah Collins', drs: [['G1-1', 'Business conduct policies and culture', 8], ['G1-2', 'Relationships with suppliers', 6], ['G1-3', 'Preventing corruption and bribery', 9], ['G1-4', 'Confirmed incidents of corruption', 7], ['G1-5', 'Political influence and lobbying', 6], ['G1-6', 'Payment practices', 8]] }
   ];
 
   /* ---------- Entities and data owners ----------
      total = datapoints requested from the entity for FY2028 (sums to 386). */
   var ENTITIES = [
     { id: 'grp', name: 'Kestrel Insurance Group Ltd', short: 'Group', country: 'United Kingdom', owner: 'Sarah Collins', sites: 0, total: 96, note: 'Group-level: governance, policies, targets, workforce from Workday' },
-    { id: 'ukb', name: 'Kestrel UK Broking Ltd', short: 'UK Broking', country: 'United Kingdom', owner: 'Tom Reid', sites: 9, total: 104 },
-    { id: 'ukw', name: 'Kestrel Underwriting Ltd', short: 'Underwriting', country: 'United Kingdom', owner: 'Tom Reid', sites: 2, total: 40 },
-    { id: 'ie', name: 'Kestrel Europe DAC', short: 'Europe DAC', country: 'Ireland', owner: 'Niamh Byrne', sites: 3, total: 52 },
-    { id: 'es', name: 'Kestrel Iberia SL', short: 'Iberia', country: 'Spain', owner: 'Marta López', sites: 2, total: 46 },
-    { id: 'nl', name: 'Kestrel Benelux BV', short: 'Benelux', country: 'Netherlands', owner: 'Niamh Byrne', sites: 2, total: 48 }
+    { id: 'ukb', name: 'Kestrel UK Broking Ltd', short: 'UK Broking', country: 'United Kingdom', owner: 'Aisha Khan', sites: 9, total: 104 },
+    { id: 'ukw', name: 'Kestrel Underwriting Ltd', short: 'Underwriting', country: 'United Kingdom', owner: 'Aisha Khan', sites: 2, total: 40 },
+    { id: 'ie', name: 'Kestrel Europe DAC', short: 'Europe DAC', country: 'Ireland', owner: 'Aisha Khan', sites: 3, total: 52 },
+    { id: 'es', name: 'Kestrel Iberia SL', short: 'Iberia', country: 'Spain', owner: 'Aisha Khan', sites: 2, total: 46 },
+    { id: 'nl', name: 'Kestrel Benelux BV', short: 'Benelux', country: 'Netherlands', owner: 'Aisha Khan', sites: 2, total: 48 }
   ];
 
   /* ---------- Data still missing, by disclosure and entity (85 datapoints) ----------
@@ -137,28 +137,28 @@ window.CIRCOLIS = (function () {
   var GAPS = [
     { id: 'g1', dr: 'E1-9', what: 'Financial effects of climate risks', ent: 'grp', owner: 'Daniel Moore', n: 20 },
     { id: 'g2', dr: 'E1-6', what: 'GHG intensity: net revenue figure', ent: 'grp', owner: 'Daniel Moore', n: 3 },
-    { id: 'g3', dr: 'E1-6', what: 'Fleet fuel, Q4 2028', ent: 'es', owner: 'Marta López', n: 1, due: '12 Feb', late: 6 },   // due dates as on Checks (review DUE)
-    { id: 'g4', dr: 'S1-13', what: 'Training hours', ent: 'ie', owner: 'Niamh Byrne', n: 3, due: '21 Feb', soon: 3 },
-    { id: 'g5', dr: 'S1-10, 11, 12, 14', what: 'Wages, social protection, disability, health and safety', ent: 'grp', owner: 'Priya Shah', n: 27, relief: true },
-    { id: 'g6', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'ukb', owner: 'Tom Reid', n: 4 },
-    { id: 'g7', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'es', owner: 'Marta López', n: 4 },
-    { id: 'g8', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'nl', owner: 'Niamh Byrne', n: 4 },
-    { id: 'g9', dr: 'G1-4', what: 'Confirmed corruption incidents', ent: 'grp', owner: 'Leah Grant', n: 2 },
-    { id: 'g10', dr: 'S4-5', what: 'Customer complaints and data breaches', ent: 'ukb', owner: 'Tom Reid', n: 4 },
-    { id: 'g11', dr: 'S4-5', what: 'Customer complaints and data breaches', ent: 'ie', owner: 'Niamh Byrne', n: 4 },
-    { id: 'g12', dr: 'S4-5', what: 'Customer complaints and data breaches', ent: 'nl', owner: 'Niamh Byrne', n: 4 },
-    { id: 'g13', dr: 'GOV-3', what: 'Sustainability targets in executive pay', ent: 'grp', owner: 'Priya Shah', n: 5 }
+    { id: 'g3', dr: 'E1-6', what: 'Fleet fuel, Q4 2028', ent: 'es', owner: 'Aisha Khan', n: 1, due: '12 Feb', late: 6 },   // due dates as on Checks (review DUE)
+    { id: 'g4', dr: 'S1-13', what: 'Training hours', ent: 'ie', owner: 'Aisha Khan', n: 3, due: '21 Feb', soon: 3 },
+    { id: 'g5', dr: 'S1-10, 11, 12, 14', what: 'Wages, social protection, disability, health and safety', ent: 'grp', owner: 'Sarah Collins', n: 27, relief: true },
+    { id: 'g6', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'ukb', owner: 'Aisha Khan', n: 4 },
+    { id: 'g7', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'es', owner: 'Aisha Khan', n: 4 },
+    { id: 'g8', dr: 'G1-3', what: 'Anti-bribery training completion', ent: 'nl', owner: 'Aisha Khan', n: 4 },
+    { id: 'g9', dr: 'G1-4', what: 'Confirmed corruption incidents', ent: 'grp', owner: 'Sarah Collins', n: 2 },
+    { id: 'g10', dr: 'S4-5', what: 'Customer complaints and data breaches', ent: 'ukb', owner: 'Aisha Khan', n: 4 },
+    { id: 'g11', dr: 'S4-5', what: 'Customer complaints and data breaches', ent: 'ie', owner: 'Aisha Khan', n: 4 },
+    { id: 'g12', dr: 'S4-5', what: 'Customer complaints and data breaches', ent: 'nl', owner: 'Aisha Khan', n: 4 },
+    { id: 'g13', dr: 'GOV-3', what: 'Sustainability targets in executive pay', ent: 'grp', owner: 'Sarah Collins', n: 5 }
   ];
 
   /* ---------- Collected values that need a person to check (AI explains why) ---------- */
   var CHECKS = [
-    { id: 'c1', dr: 'E1-6', title: 'Manchester office gas is 62% higher than 2027', ent: 'ukb', owner: 'Tom Reid',
+    { id: 'c1', dr: 'E1-6', title: 'Manchester office gas is 62% higher than 2027', ent: 'ukb', owner: 'Aisha Khan',
       ai: 'The Q1 bill uses an estimated meter read, and Q1 2028 was about 14% colder than Q1 2027. Together they explain most of the rise.' },
     { id: 'c2', dr: 'E1-6', title: 'Business travel is 34% higher than 2027', ent: 'grp', owner: 'Travel booking feed',
       ai: 'In-person client renewals returned in Q2 and Q3, and 3 long-haul trips to the Singapore office account for 22% of the increase.', trace: 's3c6' },
-    { id: 'c3', dr: 'E1-5', title: 'Benelux gas was reported in cubic metres', ent: 'nl', owner: 'Niamh Byrne',
+    { id: 'c3', dr: 'E1-5', title: 'Benelux gas was reported in cubic metres', ent: 'nl', owner: 'Aisha Khan',
       ai: 'Converted 9,800 m³ to 103,608 kWh with the Dutch average calorific value (demo value). In line with 2027 (98,900 kWh).' },
-    { id: 'c4', dr: 'E1-5', title: 'Birmingham electricity: the invoice may not support the value', ent: 'ukb', owner: 'Tom Reid',
+    { id: 'c4', dr: 'E1-5', title: 'Birmingham electricity: the invoice may not support the value', ent: 'ukb', owner: 'Aisha Khan',
       ai: 'The entered 10,300 kWh matches the invoice for the day units (6,850 kWh). The night figure (3,450 kWh) is faint on the scan, so the evidence check is 71% sure. A person should confirm it.' }
   ];
   var TOTAL_DP = 386;
@@ -169,7 +169,7 @@ window.CIRCOLIS = (function () {
     s2m: {
       title: 'Scope 2 GHG emissions, market-based',
       value: '418', unit: 'tCO₂e', dr: 'E1-6', period: 'FY2028',
-      status: 'Approved by Sarah Collins, 16 Feb 2029',
+      status: 'Approved by Daniel Moore, 16 Feb 2029',
       steps: [
         { label: 'Reported in', title: 'Sustainability statement › E1 Climate change › E1-6 table',
           rows: [['Row', 'Scope 2, market-based'], ['Value', '418 tCO₂e'], ['Change vs 2027', '−30.6% (602 → 418)']] },
@@ -182,27 +182,27 @@ window.CIRCOLIS = (function () {
         { label: 'Source records', title: '4 quarterly invoices, London HQ (meter 12 3456 7890 123)',
           rows: [['Q1 2028 · 352,000 kWh', 'Meter-read file, template upload'], ['Q2 2028 · 298,000 kWh', 'Meter-read file, template upload'], ['Q3 2028 · 284,000 kWh', 'Invoice, entered and approved', 1], ['Q4 2028 · 350,000 kWh', 'Meter-read file, template upload']] },
         { label: 'Evidence', title: 'Source documents',
-          html: '<div class="list"><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>UKPower_Invoice_Q3_2028_LondonHQ.pdf</strong><p>Page 1, line “Electricity consumed”. Uploaded by Tom Reid, 12 Jan 2029.</p></div></div><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>REGO_Certificate_2028_LondonHQ.pdf</strong><p>940,000 kWh renewable, certificate RG-2028-55183 (demo).</p></div><button class="btn sm" data-toast="Opens the certificate in the document viewer.">Open</button></div></div>' },
+          html: '<div class="list"><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>UKPower_Invoice_Q3_2028_LondonHQ.pdf</strong><p>Page 1, line “Electricity consumed”. Uploaded by Sarah Collins, 12 Jan 2029.</p></div></div><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>REGO_Certificate_2028_LondonHQ.pdf</strong><p>940,000 kWh renewable, certificate RG-2028-55183 (demo).</p></div><button class="btn sm" data-toast="Opens the certificate in the document viewer.">Open</button></div></div>' },
         { label: 'Approvals', title: 'Maker, checker, approver',
-          rows: [['Submitted · Tom Reid (Facilities)', '12 Jan 2029 10:42'], ['Reviewed · Aisha Khan (Sustainability)', '14 Jan 2029 16:05'], ['Approved · Sarah Collins', '16 Feb 2029 09:18']] }
+          rows: [['Submitted · Sarah Collins (Facilities)', '12 Jan 2029 10:42'], ['Reviewed · Aisha Khan (Sustainability)', '14 Jan 2029 16:05'], ['Approved · Daniel Moore', '16 Feb 2029 09:18']] }
       ]
     },
     s2l: {
       title: 'Scope 2 GHG emissions, location-based',
       value: '1,236', unit: 'tCO₂e', dr: 'E1-6', period: 'FY2028',
-      status: 'Approved by Sarah Collins, 16 Feb 2029',
+      status: 'Approved by Daniel Moore, 16 Feb 2029',
       steps: [
         { label: 'Reported in', title: 'Sustainability statement › E1-6 table', rows: [['Row', 'Scope 2, location-based'], ['Change vs 2027', '−5.0% (1,301 → 1,236)']] },
         { label: 'Calculation', title: 'All electricity × grid factor',
           html: '<div class="formula">5,970,000 kWh × 0.20705 kgCO₂e/kWh = 1,236.1 t</div><p class="muted">UK grid average factor, DESNZ conversion factors (demo value). EU sites use their national grid factor in the full build.</p>' },
         { label: 'Source records', title: '18 sites, 72 quarterly meter records', rows: [['Meter-read file, template upload', '64 records'], ['Invoices, entered by the owners', '8 records']] },
-        { label: 'Approvals', title: 'Maker, checker, approver', rows: [['Approved · Sarah Collins', '16 Feb 2029 09:18']] }
+        { label: 'Approvals', title: 'Maker, checker, approver', rows: [['Approved · Daniel Moore', '16 Feb 2029 09:18']] }
       ]
     },
     s1: {
       title: 'Scope 1 GHG emissions',
       value: '412', unit: 'tCO₂e', dr: 'E1-6', period: 'FY2028',
-      status: 'Approved by Sarah Collins, 16 Feb 2029',
+      status: 'Approved by Daniel Moore, 16 Feb 2029',
       steps: [
         { label: 'Reported in', title: 'Sustainability statement › E1-6 table', rows: [['Row', 'Gross Scope 1'], ['Change vs 2027', '−9.5% (455 → 412)']] },
         { label: 'Breakdown', title: 'Three emission sources', rows: [['Natural gas, 18 sites', '286', 1], ['Company cars (diesel)', '118'], ['Refrigerant leaks', '8']] },
@@ -306,29 +306,13 @@ window.CIRCOLIS = (function () {
   ];
 
   /* People and their roles. on = sections, standards or entity ids the role covers. */
+  /* One person per role (Dummy data). Access level only: Administrator, User, Viewer (Reviewer, External assurance). Preparer, Approver and Contributor are allocated per year in Reporting setup > Team allocation. */
   var PEOPLE = [
     { id: 'sarah', name: 'Sarah Collins', title: 'Head of Sustainability', initials: 'SC', email: 'sarah.collins@kestrel-demo.co.uk', av: '',
-      roles: [{ r: 'P', on: ['DMA', 'ESRS 2', 'Report'] }] },
+      roles: [] },
     { id: 'daniel', name: 'Daniel Moore', title: 'Chief Financial Officer', initials: 'DM', email: 'daniel.moore@kestrel-demo.co.uk', av: 'alt1',
-      roles: [{ r: 'Ap', on: ['DMA', 'ESRS 2', 'E', 'S', 'G', 'Report'] }] },
-    { id: 'hannah', name: 'Hannah Price', title: 'Chief People Officer', initials: 'HP', email: 'hannah.price@kestrel-demo.co.uk', av: 'alt2',
-      roles: [{ r: 'Ap', on: ['S'] }] },
-    /* Two people who both prepare and approve (each approves the other's topic, so nobody signs their own work) */
-    { id: 'maya', name: 'Maya Patel', title: 'Sustainability reporting manager', initials: 'MP', email: 'maya.patel@kestrel-demo.co.uk', av: 'alt3',
-      roles: [{ r: 'P', on: ['E1'] }, { r: 'Ap', on: ['S1'] }] },
-    { id: 'arjun', name: 'Arjun Rao', title: 'Group reporting lead', initials: 'AR', email: 'arjun.rao@kestrel-demo.co.uk', av: 'alt4',
-      roles: [{ r: 'P', on: ['S1'] }, { r: 'Ap', on: ['E1'] }] },
-    { id: 'tom', name: 'Tom Reid', title: 'Facilities lead, UK', initials: 'TR', email: 'tom.reid@kestrel-demo.co.uk', av: 'alt4',
-      roles: [{ r: 'P', on: ['E1'] }, { r: 'C', on: ['ukb', 'ukw'] }] },
-    { id: 'priya', name: 'Priya Shah', title: 'HR director', initials: 'PS', email: 'priya.shah@kestrel-demo.co.uk', av: 'alt3',
-      roles: [{ r: 'P', on: ['S1'] }] },
-    { id: 'leah', name: 'Leah Grant', title: 'Compliance lead', initials: 'LG', email: 'leah.grant@kestrel-demo.co.uk', av: 'alt1',
-      roles: [{ r: 'P', on: ['S4', 'G1'] }] },
-    { id: 'aisha', name: 'Aisha Khan', title: 'Sustainability analyst', initials: 'AK', email: 'aisha.khan@kestrel-demo.co.uk', av: 'alt2', roles: [{ r: 'C', on: ['grp'] }] },
-    { id: 'grace', name: 'Grace Lee', title: 'People data analyst', initials: 'GL', email: 'grace.lee@kestrel-demo.co.uk', av: 'alt3', roles: [{ r: 'C', on: ['grp'] }] },
-    { id: 'owen', name: 'Owen Hughes', title: 'Compliance analyst', initials: 'OH', email: 'owen.hughes@kestrel-demo.co.uk', av: 'alt4', roles: [{ r: 'C', on: ['grp'] }] },
-    { id: 'niamh', name: 'Niamh Byrne', title: 'Finance, Ireland and Benelux', initials: 'NB', email: 'niamh.byrne@kestrel-demo.ie', av: 'alt1', roles: [{ r: 'C', on: ['ie', 'nl'] }] },
-    { id: 'marta', name: 'Marta López', title: 'Office manager, Iberia', initials: 'ML', email: 'marta.lopez@kestrel-demo.es', av: 'alt2', roles: [{ r: 'C', on: ['es'] }] },
+      roles: [] },
+    { id: 'aisha', name: 'Aisha Khan', title: 'Sustainability analyst', initials: 'AK', email: 'aisha.khan@kestrel-demo.co.uk', av: 'alt2', roles: [] },
     { id: 'james', name: 'James Okafor', title: 'IT systems lead', initials: 'JO', email: 'james.okafor@kestrel-demo.co.uk', av: 'alt3', roles: [{ r: 'Ad', on: ['*'] }] },
     { id: 'eva', name: 'Eva Lindqvist', title: 'Assurance partner, Northgate Assurance (external)', initials: 'EL', email: 'eva.lindqvist@northgate-demo.com', av: 'alt4',
       roles: [{ r: 'As', on: ['*'] }], expires: '30 Apr 2029', external: true },

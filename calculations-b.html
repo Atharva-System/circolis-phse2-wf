@@ -232,8 +232,8 @@ body.ds-b[data-page="calculations"] .drawer-h .strong.num { color: var(--b-ink);
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Inclusions and exclusions</h2><p>Anything left out of, or added to, the group figures, with the reason and who approved it</p></div></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Item</th><th>Entity</th><th>Treatment</th><th>Reason</th><th>Approved by</th></tr></thead><tbody>
-            <tr><td>2 duplicate meter reads, March 2028</td><td>Benelux</td><td><span class="badge">Excluded</span></td><td>The same reads were uploaded twice in the Facilities template</td><td>Niamh Byrne, 9 Feb 2029</td></tr>
-            <tr><td>Leeds site, July to December 2028</td><td>UK Broking</td><td><span class="badge">Excluded</span></td><td>Site closed when the lease ended on 30 Jun 2028</td><td>Tom Reid, 2 Feb 2029</td></tr>
+            <tr><td>2 duplicate meter reads, March 2028</td><td>Benelux</td><td><span class="badge">Excluded</span></td><td>The same reads were uploaded twice in the Facilities template</td><td>Aisha Khan, 9 Feb 2029</td></tr>
+            <tr><td>Leeds site, July to December 2028</td><td>UK Broking</td><td><span class="badge">Excluded</span></td><td>Site closed when the lease ended on 30 Jun 2028</td><td>Sarah Collins, 2 Feb 2029</td></tr>
             <tr><td>Category 15, investments</td><td>Group</td><td><span class="badge">Shown separately</span></td><td>Estimated with the PCAF method (148,300 tCO₂e); reported apart from the operational total</td><td>Sarah Collins, 30 Jan 2029</td></tr>
           </tbody></table></div>
         </div>
@@ -254,7 +254,7 @@ body.ds-b[data-page="calculations"] .drawer-h .strong.num { color: var(--b-ink);
         <div class="ai-panel" id="proxy-box">
           <div class="ai-h" data-icon="spark">Proxy suggested for missing data</div>
           <p><strong>Kestrel Iberia, fleet fuel Q4 2028</strong> is missing. AI suggests the approved proxy for this metric from the methodology register: Q3 litres × (92 ÷ 92 days) = 3,980 litres, flagged as an estimate. It is never applied without approval.</p>
-          <div class="row"><button class="btn primary sm" type="button" id="proxy-ok">Apply as estimate</button><button class="btn sm" type="button" data-toast="Left as missing. Marta López still has the request.">Wait for the real figure</button></div>
+          <div class="row"><button class="btn primary sm" type="button" id="proxy-ok">Apply as estimate</button><button class="btn sm" type="button" data-toast="Left as missing. Aisha Khan still has the request.">Wait for the real figure</button></div>
         </div>
       </section>
 
@@ -381,7 +381,7 @@ body.ds-b[data-page="calculations"] .drawer-h .strong.num { color: var(--b-ink);
           '<div class="list-item"><span class="ic-box">' + icon('plug') + '</span><div class="grow"><strong>' + gsOf(e, i) + '</strong><p>Golden source' + (e.manual && i === 0 ? '; ' + e.manual : '') + '. Load run and lineage.</p></div><a class="btn sm" href="sources.html#t-runs">Load run</a></div>' +
           '<div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>' + p.ev + '</strong><p>Evidence attached to the datapoints</p></div><a class="btn sm" href="evidence.html">Evidence</a></div>' +
         '</div></div>' +
-        (e.id === 'nl' || e.id === 'ukb' ? '<div class="banner">' + icon('info') + '<div class="grow"><strong>Exclusion applied</strong><p>' + (e.id === 'nl' ? '2 duplicate meter reads (March 2028) removed · approved by Niamh Byrne' : 'Leeds site after 30 Jun 2028 (closed) · approved by Tom Reid') + '</p></div></div>' : '') +
+        (e.id === 'nl' || e.id === 'ukb' ? '<div class="banner">' + icon('info') + '<div class="grow"><strong>Exclusion applied</strong><p>' + (e.id === 'nl' ? '2 duplicate meter reads (March 2028) removed · approved by Aisha Khan' : 'Leeds site after 30 Jun 2028 (closed) · approved by Daniel Moore') + '</p></div></div>' : '') +
         (ro ? '<p class="muted" style="font-size:12.5px">' + icon('lock', 'sm') + ' Read-only view for the assurance provider. Every level is visible; nothing can be changed.</p>' : '') });
   }
 
@@ -432,7 +432,7 @@ body.ds-b[data-page="calculations"] .drawer-h .strong.num { color: var(--b-ink);
       rows: [['UK Broking', 336, 301], ['Underwriting', 92, 84], ['Europe DAC', 121, 117], ['Iberia', 58, 54], ['Benelux', 48, 46]], metric: 'Scope 2 (market), FY2027, tCO₂e', sum: ['Scope 2 (market), FY2027', 655, 602] },
     r3: { date: '14 Mar 2028', what: 'Kestrel Re Malta disposed: removed from the 2025 base year', why: 'Disposal on 1 Feb 2028', aff: 'Base year 2025 · E1-4 targets, E1-6', by: 'Sarah Collins', byRole: 'Owner', appr: 'Daniel Moore',
       rows: [['Kestrel Re Malta, Scope 1', 41, 0], ['Kestrel Re Malta, Scope 2 (market)', 88, 0], ['Kestrel Re Malta, Scope 3', 400, 0], ['Base year 2025, total', 23140, 22611]], metric: 'Base year 2025, tCO₂e', sum: ['Base year 2025, total', 23140, 22611] },
-    r1: { date: D.TENANT.today, what: 'Base year 2025 and FY2026–27 comparatives re-baselined (+6.2%)', why: 'Acquisition of Kestrel Nordic AB, 1 Oct 2028', aff: 'Base year 2025, FY2026, FY2027 · E1-4 targets, E1-6, SECR, Carbon Reduction Plan', by: 'Circolis', byRole: 'Proposed on detection', appr: 'Sarah Collins',
+    r1: { date: D.TENANT.today, what: 'Base year 2025 and FY2026–27 comparatives re-baselined (+6.2%)', why: 'Acquisition of Kestrel Nordic AB, 1 Oct 2028', aff: 'Base year 2025, FY2026, FY2027 · E1-4 targets, E1-6, SECR, Carbon Reduction Plan', by: 'Circolis', byRole: 'Proposed on detection', appr: 'Daniel Moore',
       rows: [['Base year 2025', 22611, 24013], ['FY2026 comparative', 22940, 24310], ['FY2027 comparative', 22180, 23505]], metric: 'Scope 1 + 2 + 3 (cat. 1, 6, 7), tCO₂e', sum: ['Base year 2025', 22611, 24013] }
   };
   function renderRest() {
@@ -637,7 +637,7 @@ body.ds-b[data-page="calculations"] .drawer-h .strong.num { color: var(--b-ink);
           '<div class="field"><label for="rn-p">Proxy if missing</label>' + sel('rn-p', ['None (must be actual)', 'Prior period × headcount change', 'Floor area × benchmark'], 'None (must be actual)') + '</div>' +
           '<div class="field"><label for="rn-c">Consolidation</label>' + sel('rn-c', ['Sum', 'Weighted average by headcount', 'Equity share'], 'Weighted average by headcount') + '</div>' +
           '<div class="field"><label for="rn-d">Effective from</label>' + sel('rn-d', ['1 Jan 2028', '1 Jan 2029'], '1 Jan 2028') + '</div>' +
-          '<div class="field"><label for="rn-a">Approver</label>' + sel('rn-a', ['Daniel Moore', 'Priya Shah'], 'Daniel Moore') + '</div></div>',
+          '<div class="field"><label for="rn-a">Approver</label>' + sel('rn-a', ['Daniel Moore'], 'Daniel Moore') + '</div></div>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rule-save">Save for approval</button>' });
       return;
     }
@@ -730,7 +730,7 @@ body.ds-b[data-page="calculations"] .drawer-h .strong.num { color: var(--b-ink);
     if (e.target.closest('#calc-report')) {
       UI.openDrawer({ eyebrow: 'Calculation report · FY2028 · run v12', title: 'calculation-report-FY2028-v12.xlsx', sub: 'One row per reported figure: the 5 E1-6 lines and E1-5 energy, by entity and site', wide: true,
         body: '<ol style="margin:0;padding-left:18px;display:grid;gap:4px;font-size:13px"><li>Source inputs by entity and site, with load run and file</li><li>Unit conversions applied</li><li>Emission factors and their sets</li><li>Calculation rules and versions</li><li>Proxies and estimates, with approval</li><li>Consolidation to group</li><li>Evidence references and approvals</li></ol>' +
-          '<div class="stack tight"><h3>Example row: Scope 2 market-based, UK Broking</h3><div class="calc-line">Meter reads (R-2029-0212-01) › 2,957 MWh › less 940 MWh REGO (RG-2028-55183) › × residual mix UK 2028 › 214 tCO₂e › approved by Tom Reid</div></div>' });
+          '<div class="stack tight"><h3>Example row: Scope 2 market-based, UK Broking</h3><div class="calc-line">Meter reads (R-2029-0212-01) › 2,957 MWh › less 940 MWh REGO (RG-2028-55183) › × residual mix UK 2028 › 214 tCO₂e › approved by Daniel Moore</div></div>' });
       return;
     }
   });
