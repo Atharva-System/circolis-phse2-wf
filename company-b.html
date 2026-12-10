@@ -1535,49 +1535,43 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
 
   /* ---------- Actions ---------- */
-  /* A role given in Team allocation puts the person straight into the matching boxes of Page access:
-     every page for the shared roles, and the single preparer/approver slots that are still open. */
-  function autoPlace(u, roles) {
-    var placed = [];
-    (roles || []).forEach(function (r) {
-      UI.ALLOC_PARTS.forEach(function (def) {
-        if (def.roles.indexOf(r) < 0) return;
-        if (UI.alloc().some(function (a) { return a.u === u && a.r === r && a.p === def.k; })) return;
-        if (def.one.indexOf(r) >= 0 && UI.team(def.k, r).length) return;
-        var res = UI.allocAdd(u, r, [def.k], []);
-        if (!res.error && placed.indexOf(def.name) < 0) placed.push(def.name);
+  function afterAlloc() { refresh(); renderResp(); UI.rebuild(); }
+  function addTeamRoles(name, roles) {
+    var result = UI.rosterAdd(name, roles);
+    if (result.error || UI.isBlank()) return result;
+    UI.ALLOC_PARTS.forEach(function (page) {
+      roles.forEach(function (role) {
+        if (page.roles.indexOf(role) < 0) return;
+        var assigned = UI.team(page.k, role);
+        if (assigned.indexOf(name) >= 0 || (page.one.indexOf(role) >= 0 && assigned.length)) return;
+        UI.allocAdd(name, role, [page.k], []);
       });
     });
-    if (placed.length) UI.log('Team allocation', 'Placed ' + u + ' on ' + placed.join(', '), FY);
-    return placed;
+    return result;
   }
-  function placedText(p) { return p.length ? ' Placed on ' + p.join(', ') + '.' : ''; }
-  function afterAlloc() { refresh(); renderResp(); UI.rebuild(); }
   function addToTeam() {
     var who = document.getElementById('ro-u').value, roles = [].slice.call(document.querySelectorAll('#ro-r [data-add-r][aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-add-r'); });
     if (!who) { shake(document.getElementById('ro-u')); UI.toast('Select a user first.'); return; }
     if (!roles.length) { shake(document.getElementById('ro-r')); UI.toast('Tick at least one role for ' + first(who) + '.'); return; }
     var p = UI.person(who), tm = DSB.team();
     if (!DSB.invited(p.id)) { tm.push(p.id); Store.set('team', tm); UI.notify(p.name, 'You are invited to the ' + esc(D.TENANT.short || 'company') + ' workspace.', 'dashboard.html'); UI.log('Users', 'Invited ' + p.name, p.email + ' · User'); }
-    var res = UI.rosterAdd(who, roles);
+    var res = addTeamRoles(who, roles);
     if (res.error) { UI.toast(res.error); return; }
     var names = roles.map(function (r) { return ROLE_NAME[r].toLowerCase(); }).join(' and ');
     UI.log('Team allocation', 'Added ' + who + ' to the team as ' + names, FY);
     UI.notify(who, 'You are on the ' + esc(FY) + ' team as <strong>' + names + '</strong>. Your pages come next.', 'dashboard.html');
-    var placed = autoPlace(who, roles);
-    UI.toast(first(who) + ' added as ' + names + '.' + placedText(placed) + ' Check their pages next.');
+    UI.toast(first(who) + ' added as ' + names + '.' + (UI.isBlank() ? ' Assign pages in Page access.' : ''));
     afterAlloc();
   }
   function toggleRole(btn) {
     var u = btn.getAttribute('data-u'), r = btn.getAttribute('data-role'), has = UI.rosterRoles(u), on = has.indexOf(r) >= 0;
     var next = on ? has.filter(function (x) { return x !== r; }) : has.concat([r]);
-    var res = on ? UI.rosterSetRoles(u, next) : UI.rosterAdd(u, [r]);
+    var res = on ? UI.rosterSetRoles(u, next) : addTeamRoles(u, [r]);
     if (res.error) { shake(btn); UI.toast(res.error); return; }
     var cleared = res.dropped && res.dropped.length ? res.dropped.map(function (a) { return UI.allocPart(a.p).name; }).join(', ') : '';
     UI.log('Team allocation', (on ? 'Took the ' : 'Gave the ') + ROLE_NAME[r].toLowerCase() + ' role ' + (on ? 'from ' : 'to ') + u, FY + (cleared ? '. Pages cleared: ' + cleared : ''));
     UI.notify(u, 'Your roles in ' + esc(FY) + ': <strong>' + next.map(function (x) { return ROLE_NAME[x]; }).join(', ') + '</strong>.', 'dashboard.html');
-    var placed = on ? [] : autoPlace(u, [r]);
-    UI.toast(first(u) + (on ? ' is no longer ' : ' is now ') + ROLE_NAME[r].toLowerCase() + '.' + (cleared ? ' Switched off on ' + cleared + '.' : '') + placedText(placed));
+    UI.toast(first(u) + (on ? ' is no longer ' : ' is now ') + ROLE_NAME[r].toLowerCase() + '.' + (cleared ? ' Switched off on ' + cleared + '.' : ''));
     afterAlloc();
   }
   function removeFromTeam(u) {
@@ -1659,7 +1653,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       if (!ADD.roles.length) return bad('Tick at least one role.');
       var p = UI.person(ADD.who), tm = DSB.team();
       if (!DSB.invited(p.id)) { tm.push(p.id); Store.set('team', tm); UI.notify(p.name, 'You are invited to the ' + esc(D.TENANT.short || 'company') + ' workspace.', 'dashboard.html'); UI.log('Users', 'Invited ' + p.name, p.email + ' · User'); }
-      var res = UI.rosterAdd(ADD.who, ADD.roles);
+      var res = addTeamRoles(ADD.who, ADD.roles);
       if (res.error) return bad(res.error);
       var names = ADD.roles.map(function (r) { return ROLE_NAME[r].toLowerCase(); }).join(' and '), who = ADD.who;
       UI.log('Team allocation', 'Added ' + who + ' to the team as ' + names, FY);
