@@ -1052,23 +1052,3 @@ window.DSB = (function () {
     flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock,
     go: go, isLive: isLive, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
 })();
-
-/* Empty mode: opening any of the five steps fills the steps before it with dummy data (the same simulations as the demo bar),
-   so you pick up the flow at the step you are on, as if the earlier steps had been done. The step you are on stays empty.
-   Steps you already did yourself are never replaced. Dummy mode and a new reporting year are left alone. */
-(function () {
-  try {
-    var U = window.UI, D = window.DSB; if (!U || !D || !U.isBlank || !U.isBlank() || (U.isNew && U.isNew())) return;
-    var page = (location.pathname.split('/').pop() || '').replace(/(-b)?\.html$/, '');
-    var FIRST = { dma: 'dmaPrepare', scope: 'scope', collect: 'dpIdent', extract: 'dpIdent', datapoint: 'dpIdent', review: 'dpIdent', approvals: 'dpIdent', report: 'reportTpl', 'report-editor': 'reportTpl', 'report-preview': 'reportTpl' };
-    var key = FIRST[page]; if (!key) return;
-    var L = D.flow(), idx = -1, n = 0;
-    for (var i = 0; i < L.length; i++) if (L[i].k === key) { idx = i; break; }
-    for (var j = 0; j < idx; j++) { L = D.flow(); if (!L[j].done()) { D.runStep(L[j]); n++; } }
-    if (n) {   /* the shell and the role gate were drawn before this ran: draw the page again with the filled-in steps */
-      var t0 = +sessionStorage.getItem('circolis-prefill') || 0;
-      if (Date.now() - t0 > 4000) { sessionStorage.setItem('circolis-prefill', String(Date.now())); window.softReload(); return; }
-      if (U.rebuild) U.rebuild();
-    }
-  } catch (e) { /* the page works without the filled-in steps */ }
-})();

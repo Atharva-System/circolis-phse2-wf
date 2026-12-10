@@ -681,7 +681,7 @@
      example: the work-in-progress example with every step already under way. "Reset demo" goes back to blank. */
   function demoMode() { return Store.get('demoMode', 'blank') === 'example' ? 'example' : 'blank'; }
   function isBlank() { return demoMode() === 'blank'; }
-  /* Keep the example and own-entry workflows separate when switching data mode. */
+  /* Switching to Empty starts a fresh reporting workspace. The Dummy workspace keeps its saved state. */
   function switchDataMode(mode) {
     var current = demoMode() === 'example' ? 'dummy' : 'real';
     if (mode === current || ['dummy', 'real'].indexOf(mode) < 0) return;
@@ -694,6 +694,7 @@
       }
       banks[current] = snapshot;
       next = banks[mode];
+      if (mode === 'real') next = null;
       if (!next) {
         var seed = { me: 'james', cycle: 'FY2028', demoMode: mode === 'dummy' ? 'example' : 'blank' };
         if (mode === 'dummy') Object.assign(seed, { setupDone: true, orgLoaded: true, dmaSource: 'upload', dmaPhase: 'review', dmaSubmitted: true, dmaApproved: true, scopeSent: true });

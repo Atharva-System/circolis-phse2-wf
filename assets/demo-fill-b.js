@@ -91,70 +91,6 @@
     });
     S.set('stmtDoc', docs);
   }
-  function dmaEarlier(stage) {
-    if (!window.DMA || stage < 2) return;
-    var prefix = U.isNew() ? 'ny:dma' : 'dma', data = S.get(prefix + 'Settings', {}), defaults = DMA.DEFAULTS;
-    ['mode', 'scales', 'thrPos', 'thrNeg', 'thrRO', 'weight'].forEach(function (k) { if (missing(data[k])) data[k] = defaults[k]; });
-    data.thrEntered = { thrPos: true, thrNeg: true, thrRO: true };
-    if (!data.stakeSet) { data.stakeSet = true; data.stake = true; }
-    if (data.stake && data.calib == null) data.calib = 70;
-    if (data.calib != null) data.weight = (100 - data.calib) / 100;
-    if (!data.thrOk) data.thrOk = { by: (U.section('DMA') || {}).preparer || 'Sarah Collins', at: U.D.TENANT.today, v: [data.thrPos, data.thrNeg, data.thrRO], sample: true };
-    S.set(prefix + 'Settings', data);
-    if (!S.get(prefix + 'Source', null)) S.set(prefix + 'Phase', 'load');
-    if (stage < 3) return;
-    var upload = S.get(prefix + 'Upload', null);
-    if (!upload || !upload.iros || !upload.iros.length) {
-      upload = { name: 'Kestrel DMA sample', iros: JSON.parse(JSON.stringify(DMA.BUILTIN)), sample: true, gross: true, by: (U.section('DMA') || {}).preparer || 'Sarah Collins', at: U.D.TENANT.today };
-      S.set(prefix + 'Upload', upload);
-    }
-    DMA.useIros(upload.iros);
-    var evidence = S.get(prefix + 'Evidence', {}), why = S.get(prefix + 'IroWhy', {}), topicWhy = S.get(prefix + 'Rationale', {});
-    upload.iros.forEach(function (i) {
-      if (!evidence[i.id]) evidence[i.id] = i.ev || i.id + '_sample_evidence.pdf';
-      if (!why[i.id] && !i.why) why[i.id] = 'Sample rationale: assessed against the sample annual records and the materiality thresholds. Review the evidence before approving.';
-    });
-    DMA.TOPICS.forEach(function (t) { if (!topicWhy[t.code]) topicWhy[t.code] = 'Sample rationale: assessed against the group activities, exposure and annual records.'; });
-    S.set(prefix + 'Evidence', evidence); S.set(prefix + 'IroWhy', why); S.set(prefix + 'Rationale', topicWhy);
-    if (!S.get(prefix + 'Source', null)) S.set(prefix + 'Source', 'upload');
-    S.set(prefix + 'Phase', 'review');
-    if (stage > 3 && !S.get(prefix + 'Submitted', false)) S.set(prefix + 'Submitted', true);
-  }
-  function priorReport(stage) {
-    if (!window.RF || stage < 2) return;
-    report();
-    var style = S.get('reportStyle', {}); if (!style.ok) { style.ok = true; style.by = RF.preparer(); style.at = U.D.TENANT.today; S.set('reportStyle', style); }
-    if (stage < 3) return;
-    // This only creates example content; it does not grant the viewer a preparer role.
-    if (!RF.generated()) { S.set('reportGenerated', true); S.set('reportVer', 1); S.set('reportGaps', 0); RF.onGenerate(); }
-    var docs = S.get('stmtDoc', {});
-    RF.inScope().forEach(function (code) {
-      if (!docs[code]) docs[code] = '<h3>Our approach and performance</h3><p>Sample report content: the group policy applies across all entities. Progress is reviewed quarterly and reported to the board, with supporting evidence in the annual records.</p>';
-    }); S.set('stmtDoc', docs);
-    if (stage > 3) {
-      var chapters = S.get('reportChapters', {});
-      RF.chapters().forEach(function (ch) {
-        if (!chapters[ch.key] || chapters[ch.key].st === 'draft') chapters[ch.key] = { st: 'submitted', by: RF.preparer(), at: U.D.TENANT.today, sample: true, hist: [] };
-      }); S.set('reportChapters', chapters);
-      if (!S.get('reportApproval', null)) S.set('reportApproval', { st: 'requested', to: RF.finalApprover(), by: RF.preparer(), at: U.D.TENANT.today, sample: true });
-    }
-  }
-  function priorCompany(stage) {
-    var rank = { group: 0, ent: 1, cal: 2, access: 3, confirm: 4 }[stage] || 0;
-    if (rank > 1) setup();
-  }
-  function hydratePriorPages() {
-    var rank = { company: 0, dma: 1, scope: 2, collect: 3, datapoint: 3, review: 3, approvals: 3, report: 4, 'report-editor': 4, 'report-preview': 4 }[page];
-    if (rank == null) return;
-    if (rank > 0) setup();
-    if (rank > 1) dmaEarlier(4);
-    if (rank > 2) disclosures();
-    if (rank > 3) collection();
-    if (page === 'company') {
-      var hash = location.hash.slice(1);
-      priorCompany({ resp: 'cal', people: 'cal', calendar: 'cal', access: 'access', pages: 'access', backups: 'confirm', confirm: 'confirm', roles: 'confirm' }[hash] || 'group');
-    }
-  }
   function fill() {
     if (!U.isBlank()) return;
     if (['report', 'report-editor', 'report-preview'].indexOf(page) >= 0 && window.RF && RF.frozen()) { U.toast('Reopen the report before changing its fields.'); return; }
@@ -188,7 +124,6 @@
     var head = main.querySelector('.page-head'); if (head) head.insertAdjacentElement('afterend', box); else main.prepend(box);
     box.querySelector('button').addEventListener('click', fill);
   }
-  window.DemoFillB = { dmaEarlier: dmaEarlier, priorReport: priorReport, priorCompany: priorCompany, setup: setup, team: team, disclosures: disclosures, collection: collection, report: report, merge: merge };
-  hydratePriorPages();
+  window.DemoFillB = { setup: setup, team: team, disclosures: disclosures, collection: collection, report: report, merge: merge };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

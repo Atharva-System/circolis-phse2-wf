@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=7d12758d69a1db23"></script>
+<script data-site-cache src="assets/build-info.js?v=34c951067b32514b"></script>
 <script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -900,9 +900,9 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 </div>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
 <script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=7ed245a6c30a36ba"></script>
-<script src="assets/ds-b.js?v=d2319730cf7444af"></script>
-<script src="assets/demo-fill-b.js?v=919039320bcb2699"></script>
+<script src="assets/app.js?v=be5f0003de1a972e"></script>
+<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
+<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
 <script src="assets/nace-rev21.js?v=11e2d414d33033fb"></script>
 <script src="assets/nace-picker.js?v=bbbebc61535f8fa8"></script>
 <script>
@@ -1893,7 +1893,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (window.DSB) DSB.rail();
   }
   function goStage(st, sub, push, noScroll) {
-    if (UI.isBlank() && window.DemoFillB && ['cal', 'access', 'confirm'].indexOf(st) >= 0) { DemoFillB.priorCompany(st); renderEnt(); renderResp(); renderCal(); railState(); }
     if (ORGVIEW && st !== 'group' && st !== 'ent') st = 'group';
     if (!ORGVIEW && st === 'group') st = 'ent';
     var subChanged = sub && SUBS[st] && curSub[st] !== sub;

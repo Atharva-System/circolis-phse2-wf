@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=7d12758d69a1db23"></script>
+<script data-site-cache src="assets/build-info.js?v=34c951067b32514b"></script>
 <script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -417,10 +417,10 @@
   </div>
 </div>
 <script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=7ed245a6c30a36ba"></script>
-<script src="assets/ds-b.js?v=d2319730cf7444af"></script>
+<script src="assets/app.js?v=be5f0003de1a972e"></script>
+<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
 <script src="assets/dma-data.js?v=e298865374fd438d"></script>
-<script src="assets/demo-fill-b.js?v=919039320bcb2699"></script>
+<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
 <script src="assets/xlsx-read.js?v=68122fd222b4e603"></script>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
 <script>
@@ -1584,22 +1584,14 @@
     el.innerHTML = roleLine() + body;
     UI.hydrate(el); UI.countUp(el);
   }
-  function completeEarlierStages(n) {
-    if (!BLANK || !window.DemoFillB || n < 2) return;
-    save(); Store.set(K('Evidence'), evid); Store.set(K('IroWhy'), iroWhy);
-    if (n > 2 && run && run.real && !run.real.errors.length && run.real.iros.length) {
-      Store.set(K('Upload'), { name: run.name, sha256: run.real.sha256, at: TODAY, by: ME, iros: run.real.iros, topicWhy: run.real.topicWhy, gross: true });
-    }
-    DemoFillB.dmaEarlier(n);
-    settings = Object.assign({}, DMA.DEFAULTS, Store.get(K('Settings'), {}));
-    settings.excluded = Object.assign({}, settings.excluded || {});
-    source = Store.get(K('Source'), null); phase = Store.get(K('Phase'), phase);
-    evid = Store.get(K('Evidence'), {}); iroWhy = Store.get(K('IroWhy'), {}); rationale = Store.get(K('Rationale'), {});
-    DMA.applyUpload();
-  }
   function goView(n) {
     if (n > maxStage()) return;
-    completeEarlierStages(n);
+    if (BLANK && n >= 2) {
+      save(); Store.set(K('Evidence'), evid); Store.set(K('IroWhy'), iroWhy);
+      if (n > 2 && run && run.real && !run.real.errors.length && run.real.iros.length) {
+        Store.set(K('Upload'), { name: run.name, sha256: run.real.sha256, at: TODAY, by: ME, iros: run.real.iros, topicWhy: run.real.topicWhy, gross: true });
+      }
+    }
     view = n; if (n === 3) mxAnim = true;
     render(); window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1855,7 +1847,6 @@
   document.addEventListener('drop', function (e) { if (e.target.closest && e.target.closest('#ev-drop')) { e.preventDefault(); matchEv(); } else if (e.target.closest && e.target.closest('.drop')) { e.preventDefault(); startRun(1); } });
 
   view = initialView();
-  completeEarlierStages(view);
   render();
   document.addEventListener('circolis:use-dummy', function (event) {
     event.detail.handled = true;
