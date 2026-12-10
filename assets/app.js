@@ -886,7 +886,7 @@
       foot.className = 'page-foot';
       foot.innerHTML =
         (prev ? '<a href="' + prev + '.html">' + icon('back', 'sm') + (parent ? 'Back to ' : '') + D.TITLES[prev] + '</a>' : '<a href="index.html">' + icon('back', 'sm') + 'Demo guide</a>') +
-        (page === 'scope' || page === 'company' || page === 'collect' ? '' : next ? '<a class="next btn primary" href="' + next + '.html">Next: ' + D.TITLES[next] + icon('arrow', 'sm') + '</a>' : '<a class="next btn primary" href="index.html">Demo guide' + icon('arrow', 'sm') + '</a>');
+        (foot.hasAttribute('data-hide-next') || page === 'scope' || page === 'company' || page === 'collect' ? '' : next ? '<a class="next btn primary" href="' + next + '.html">Next: ' + D.TITLES[next] + icon('arrow', 'sm') + '</a>' : '<a class="next btn primary" href="index.html">Demo guide' + icon('arrow', 'sm') + '</a>');
       pageBack(foot, prev);
     }
   }
