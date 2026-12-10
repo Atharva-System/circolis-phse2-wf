@@ -29,7 +29,7 @@
   var mem = {};
   var PREFIX = 'circolis-demo:';
   /* A browser refresh (F5, the reload button) puts the demo back to its start: every saved choice is cleared and you are the default person again.
-     Reloads the app does itself (switching person, generating a draft) call softReload(), which keeps the state. Moving between pages is not a refresh. */
+     Reloads the app does itself (switching person, changing the current page, generating a draft) call softReload(), which keeps the state. */
   window.softReload = function () { try { sessionStorage.setItem('circolis-keep', '1'); } catch (e) {} location.reload(); };
   (function () {
     var keep = false, nav = null;
@@ -138,10 +138,13 @@
      (Store "secApprovers", "secPreparers"); other roles from Store "peopleRoles" or the defaults in data.js. */
   /* People the administrator invites by hand (Users and roles > Add a member, Store "invites") are real people in every picker.
      The Users and roles page lists them itself, as invitations. 7 Dec 2026. */
-  if (document.body.getAttribute('data-page') !== 'admin') Store.get('invites', []).forEach(function (v) {
+  function registerInvite(v) {
     if (D.PEOPLE.some(function (p) { return p.id === v.id || p.name === v.name; })) return;
-    D.PEOPLE.push({ id: v.id, name: v.name, title: 'Invited ' + (v.at || ''), initials: v.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), email: v.email, av: 'alt3', roles: v.acc === 'Ad' ? [{ r: 'Ad', on: ['*'] }] : v.acc === 'V' ? [{ r: (v.eligible || [])[0] === 'As' ? 'As' : 'R', on: ['*'] }] : (v.roles || []).filter(function (r) { return r.r === 'Ad' || r.r === 'R' || r.r === 'As'; }), external: v.acc === 'V' && (v.eligible || [])[0] === 'As' });
-  });
+    var person = { id: v.id, name: v.name, title: 'Invited ' + (v.at || ''), initials: v.name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(), email: v.email, av: 'alt3', roles: v.acc === 'Ad' ? [{ r: 'Ad', on: ['*'] }] : v.acc === 'V' ? [{ r: (v.eligible || [])[0] === 'As' ? 'As' : 'R', on: ['*'] }] : (v.roles || []).filter(function (r) { return r.r === 'Ad' || r.r === 'R' || r.r === 'As'; }), external: v.acc === 'V' && (v.eligible || [])[0] === 'As' };
+    D.PEOPLE.push(person);
+    if (PBYID) { PBYID[person.id] = person; PBYNAME[person.name] = person; }
+  }
+  if (document.body.getAttribute('data-page') !== 'admin') Store.get('invites', []).forEach(registerInvite);
   /* A person the administrator removes (Users page, Store "removedPeople") is gone from every picker, list and role lookup, on every page. */
   if (document.body.getAttribute('data-page') !== 'admin') {
     var gonePeople = Store.get('removedPeople', []) || [];
@@ -175,7 +178,7 @@
      Store "teamAlloc" (per year): [{ u: name, r: 'P' | 'Ap' | 'C', p: part, s: [section keys] }]. s only applies to Disclosures and
      Data collection (empty = every section). Everything else (sections, roles, pickers, defaults) is derived from it, on every page. */
   var ALLOC_PARTS = [
-    { k: 'report', name: 'Report', roles: ['P', 'Ap', 'C'], one: ['P', 'Ap'], domain: 'report', note: 'The report draft: its preparer, its approver, and contributors who draft or review text' },
+    { k: 'report', name: 'Report', roles: ['P', 'Ap', 'C'], one: [], domain: 'report', note: 'The report draft: its preparer, its approver, and contributors who draft or review text' },
     { k: 'dma', name: 'Double materiality', roles: ['P', 'Ap', 'C'], one: ['Ap'], domain: 'dma', note: 'The double materiality assessment. The first preparer leads; preparers and contributors on this page can be invited to single IROs' },
     { k: 'disclosures', name: 'Disclosures', roles: ['P', 'Ap'], one: [], domain: 'data', scoped: true, note: 'Who can be named as preparer or approver of a disclosure requirement' },
     { k: 'collect', name: 'Data collection', roles: ['P', 'Ap', 'C'], one: [], domain: 'data', scoped: true, note: 'Who answers, checks and signs off the datapoints; the approver of a section freezes it' }
@@ -358,6 +361,7 @@
     alloc().forEach(function (a) {
       if (a.u !== p.name) return;
       if (a.r === 'C') { base.push({ r: 'C', on: ['*'] }); return; }
+      if (a.p === 'report' && !base.some(function (r) { return r.r === a.r && r.on.indexOf('Report') >= 0; })) base.push({ r: a.r, on: ['Report'] });
       if (a.p !== 'disclosures' && a.p !== 'collect') return;
       var keys = a.s && a.s.length ? a.s : ALLOC_SECS;
       /* Approvers of a section freeze it; Data collection preparers prepare every topic in the sections they are allocated */
@@ -427,7 +431,7 @@
       case 'section.freeze': return hasRole('Ap', on);
       case 'report.prepare': return hasRole('P', 'Report');
       case 'report.approve': return hasRole('Ap', on || 'Report');
-      case 'report.freeze': return hasRole('Ap', 'Report');
+      case 'report.freeze': return hasRole('Ap', 'Report') && section('Report').approver === me().name;
       case 'export': return hasRole('P') || hasRole('Ap') || hasRole('Ad');
       case 'query': return hasRole('As') || hasRole('R');
       case 'read.all': return hasRole('R') || hasRole('As');
@@ -932,13 +936,16 @@
   function closeLayer() {
     if (!layer) return;
     var l = layer; layer = null;
+    l.setAttribute('data-layer-closing', '');
     l.classList.remove('show');
     overlay.classList.remove('show');
-    setTimeout(function () { l.remove(); overlay.hidden = true; }, 200);
+    setTimeout(function () { l.remove(); if (!layer) overlay.hidden = true; }, 200);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function openLayer(kind, opts) {
     ensureOverlay();
+    var closing = document.querySelector('[data-layer-closing]');
+    if (closing) closing.remove();
     if (layer) { layer.remove(); layer = null; }
     lastFocus = document.activeElement;
     var el = document.createElement(kind === 'modal' ? 'div' : 'aside');
@@ -1379,12 +1386,31 @@
   applyGate();
   hydrate(document);
   initTabs(document);
+  var pageRefreshPending = false;
+  function refreshCurrentPage() {
+    if (pageRefreshPending) return;
+    pageRefreshPending = true;
+    window.softReload();
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('#side a[href], #flow a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
+    var destination = new URL(link.href, location.href);
+    if (destination.origin !== location.origin || destination.pathname !== location.pathname || destination.search !== location.search) return;
+    event.preventDefault();
+    history.pushState(null, '', destination.href);
+    refreshCurrentPage();
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) refreshCurrentPage();
+  });
+  window.addEventListener('popstate', refreshCurrentPage);
   // Run after the page's own script has drawn its content.
   setTimeout(function () { animateIn(); guideReady = true; renderGuide(); }, 0);
   // Demo link: #switch opens Switch person; #switch=tom preselects a person.
   (function () { var m = /(?:^#|&)switch(?:=([a-z]+))?/.exec(location.hash || ''); if (m) setTimeout(function () { openSwitcher(m[1]); }, 60); })();
 
-  window.UI = { roster: roster, rosterSave: rosterSave, rosterRoles: rosterRoles, rosterAdd: rosterAdd, rosterSetRoles: rosterSetRoles, rosterRemove: rosterRemove, ALLOC_PARTS: ALLOC_PARTS, ALLOC_ROLES: ALLOC_ROLES, ALLOC_SECS: ALLOC_SECS, alloc: alloc, allocSave: allocSave, allocSeed: allocSeed, allocAdd: allocAdd, allocRemove: allocRemove, allocRemovePerson: allocRemovePerson, allocOf: allocOf, allocLine: allocLine, allocPart: allocPart, team: team, topicDefault: topicDefault, eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, yearRole: yearRole, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
+  window.UI = { registerInvite: registerInvite, roster: roster, rosterSave: rosterSave, rosterRoles: rosterRoles, rosterAdd: rosterAdd, rosterSetRoles: rosterSetRoles, rosterRemove: rosterRemove, ALLOC_PARTS: ALLOC_PARTS, ALLOC_ROLES: ALLOC_ROLES, ALLOC_SECS: ALLOC_SECS, alloc: alloc, allocSave: allocSave, allocSeed: allocSeed, allocAdd: allocAdd, allocRemove: allocRemove, allocRemovePerson: allocRemovePerson, allocOf: allocOf, allocLine: allocLine, allocPart: allocPart, team: team, topicDefault: topicDefault, eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, yearRole: yearRole, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
     Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, yearSet: yearSet, fyLabel: fyLabel, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
 })();
 

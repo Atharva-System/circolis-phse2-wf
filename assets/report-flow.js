@@ -29,7 +29,7 @@ window.RF = (function () {
   function preparer() { return UI.section('Report').preparer || (UI.isBlank() ? UI.me().name : ''); }
   function finalApprover() { return UI.section('Report').approver; }
   /* The section approver signs the chapter, unless they also prepared the report: then the final approver does (our proposal). */
-  function conflict(key) { return UI.section(key).approver === preparer(); }
+  function conflict(key) { var name = UI.section(key).approver; return name === preparer() || UI.team('report', 'P').indexOf(name) >= 0; }
   function approverOf(key) { return conflict(key) ? finalApprover() : UI.section(key).approver; }
   function chapters() {
     var sc = inScope();

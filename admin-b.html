@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=c2efc1491e760b8b"></script>
+<script data-site-cache src="assets/build-info.js?v=7d12758d69a1db23"></script>
 <script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -362,7 +362,7 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
 </div>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
 <script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=0ebd3f89a0ab3379"></script>
+<script src="assets/app.js?v=7ed245a6c30a36ba"></script>
 <script src="assets/ds-b.js?v=d2319730cf7444af"></script>
 <script src="assets/demo-fill-b.js?v=919039320bcb2699"></script>
 <script src="assets/sso.js?v=67d6208f3890ed79"></script>
@@ -450,18 +450,16 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
   }
   function renderPeople(flashId) {
     var q = document.getElementById('p-q').value.trim().toLowerCase();
-    var counts = { '': D.PEOPLE.length + invites.length };
-    ORDER.forEach(function (c) { counts[c] = D.PEOPLE.filter(function (p) { return !gone(p) && roleCodes(p).indexOf(c) >= 0; }).length + invites.filter(function (v) { return c === 'Ad' ? v.acc === 'Ad' : invElig(v).indexOf(c) >= 0; }).length; });
+    var visiblePeople = D.PEOPLE.filter(function (p) { return !gone(p) && (!UI.isBlank() || DSB.invited(p.id)); });
+    var counts = { '': visiblePeople.length + invites.length };
+    ORDER.forEach(function (c) { counts[c] = visiblePeople.filter(function (p) { return roleCodes(p).indexOf(c) >= 0; }).length + invites.filter(function (v) { return c === 'Ad' ? v.acc === 'Ad' : invElig(v).indexOf(c) >= 0; }).length; });
     document.getElementById('ppl-count').textContent = counts[''];
     var XR = [];
-    var cards = D.PEOPLE.filter(function (p) {
-      return !gone(p) && (!filt || roleCodes(p).indexOf(filt) >= 0) && (!q || (p.name + ' ' + p.title + ' ' + p.email).toLowerCase().indexOf(q) >= 0);
+    var cards = visiblePeople.filter(function (p) {
+      return (!filt || roleCodes(p).indexOf(filt) >= 0) && (!q || (p.name + ' ' + p.title + ' ' + p.email).toLowerCase().indexOf(q) >= 0);
     }).sort(function (a, b) { return DSB.invited(b.id) - DSB.invited(a.id); }).map(function (p, i) {
       var a = accOf(p), acc = accCell(a, [viewerKind(p)], a === 'V' ? untilOf(p) : '', p.name);
       XR.push([p.name, p.email, p.title, accName(a), !DSB.invited(p.id) ? 'Not invited' : p.external ? 'External' : 'Active']);
-      if (!DSB.invited(p.id)) return '<div class="p-card invited out rise" style="--i:' + Math.min(i, 10) + '">' +
-        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong></div><span class="state">Not invited</span></header>' + acc +
-        '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + (ADMIN ? '<button type="button" class="btn sm" data-person-card="' + p.id + '">Edit</button> <button type="button" class="btn sm primary" data-team-add="' + p.id + '">Invite</button>' : 'Not invited yet') + '</span></div></div>';
       var isMe = p.id === UI.me().id;
       var status = a === 'V' && roleCodes(p).indexOf('As') >= 0 ? 'Until ' + esc(untilOf(p)) : p.external ? 'External' : 'Active';
       return '<button type="button" class="p-card rise' + (isMe ? ' me' : '') + (p.id === flashId ? ' flash' : '') + '" style="--i:' + Math.min(i, 10) + '" data-person-card="' + p.id + '">' +
@@ -690,13 +688,6 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     if (pc) { openMember({ p: UI.person(pc.getAttribute('data-person-card')) }); return; }
     var iv = e.target.closest('[data-invite]');
     if (iv) { var vv = invites.filter(function (x) { return x.id === iv.getAttribute('data-invite'); })[0]; if (vv) openMember({ v: vv }); return; }
-    var ta = e.target.closest('[data-team-add]');
-    if (ta) {
-      var tp = UI.person(ta.getAttribute('data-team-add')), tm = DSB.team(); if (tm.indexOf(tp.id) < 0) tm.push(tp.id); Store.set('team', tm);
-      UI.log('Users', 'Invited ' + tp.name, tp.email + ' · ' + accName(accOf(tp)));
-      UI.notify(tp.name, 'You are invited to the ' + esc(D.TENANT.short || 'company') + ' workspace.', 'dashboard.html');
-      UI.toast(tp.name + ' invited. They can sign in now.'); renderPeople(tp.id); UI.rebuild(); if (window.DSB) DSB.dock(); return;
-    }
     if (e.target.closest('#invite')) { openMember({}); return; }
     if (e.target.closest('#usr-import')) {
       UI.openModal({ eyebrow: 'Users', title: 'Import users from Excel', sub: 'One row per person: full name and work email. Each new person is invited as a User; set their access afterwards.',

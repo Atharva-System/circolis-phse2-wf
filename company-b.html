@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=c2efc1491e760b8b"></script>
+<script data-site-cache src="assets/build-info.js?v=7d12758d69a1db23"></script>
 <script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -476,7 +476,7 @@ body.ds-b[data-page="company"] .ta-add { display: grid; grid-template-columns: m
 body.ds-b[data-page="company"] .ta-add .field { margin: 0; }
 body.ds-b[data-page="company"] .ta-add label { display: block; font-size: 12px; color: var(--b-sub); margin-bottom: 5px; }
 body.ds-b[data-page="company"] .ro-list { border: 1px solid var(--b-bd); border-radius: 12px; background: var(--b-panel); overflow: hidden; }
-body.ds-b[data-page="company"] .ro-row { display: grid; grid-template-columns: minmax(220px, 1.4fr) minmax(170px, 1fr) minmax(0, 1.6fr) auto; gap: 14px; align-items: center; padding: 11px 16px; }
+body.ds-b[data-page="company"] .ro-row { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(340px, 2fr) 76px; gap: 14px; align-items: center; padding: 11px 16px; }
 body.ds-b[data-page="company"] .ro-row + .ro-row { border-top: 1px solid var(--b-line); }
 body.ds-b[data-page="company"] .ta-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 12.5px; color: var(--b-faint); }
 body.ds-b[data-page="company"] .ta-add { display: block; padding: 16px 18px 18px; }
@@ -502,12 +502,8 @@ body.ds-b[data-page="company"] .ro-row .rq[aria-pressed="true"],
 body.ds-b[data-page="company"] .ro-row .rq[aria-pressed="true"]:hover:not(:disabled),
 body.ds-b[data-page="company"] .ta-add .rq[aria-pressed="true"]:hover:not(:disabled) { background: var(--b-panel); color: var(--b-green); border-color: var(--b-green); }
 
-body.ds-b[data-page="company"] .ro-head { display: grid; grid-template-columns: minmax(200px, 1fr) 340px minmax(0, 1.4fr) 76px; gap: 14px; padding: 10px 18px; background: var(--b-hover); border-bottom: 1px solid var(--b-line); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--b-faint); }
-body.ds-b[data-page="company"] .ro-row { grid-template-columns: minmax(200px, 1fr) 340px minmax(0, 1.4fr) 76px; padding: 13px 18px; }
-body.ds-b[data-page="company"] .ro-pages { display: flex; flex-wrap: wrap; gap: 5px; }
-body.ds-b[data-page="company"] .ro-pages .pg { padding: 2px 9px; border-radius: 999px; background: var(--b-hover); font-size: 11.5px; color: var(--b-sub); }
-body.ds-b[data-page="company"] .ro-pages { font-size: 12.5px; color: var(--b-sub); }
-body.ds-b[data-page="company"] .ro-pages.none { color: var(--b-faint); }
+body.ds-b[data-page="company"] .ro-head { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(340px, 2fr) 76px; gap: 14px; padding: 10px 18px; background: var(--b-hover); border-bottom: 1px solid var(--b-line); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--b-faint); }
+body.ds-b[data-page="company"] .ro-row { padding: 13px 18px; }
 body.ds-b[data-page="company"] .tm-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 body.ds-b[data-page="company"] .tm-who strong { display: block; font-size: 13px; color: var(--b-ink); font-weight: 600; }
 body.ds-b[data-page="company"] .tm-who small { display: block; font-size: 11.5px; color: var(--b-faint); font-weight: 400; margin-top: 1px; }
@@ -584,6 +580,48 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   body.ds-b[data-page="company"] #resp .sec-card, body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .sec-card { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   body.ds-b[data-page="company"] #resp .slot-l { display: block; width: 90px; flex: none; }
   body.ds-b[data-page="company"] .plan-context { align-items: flex-start; flex-direction: column; }
+}
+</style>
+<style id="page-access-simple">
+#access-body .access-sheet { border:1px solid var(--b-bd); border-radius:14px; background:var(--b-panel); overflow:hidden; }
+#access-body table { width:100%; border-collapse:collapse; text-align:left; }
+#access-body th, #access-body td { padding:14px 18px; text-align:start; vertical-align:middle; }
+#access-body thead { background:var(--b-hover); color:var(--b-sub); font-size:12px; }
+#access-body tbody tr { border-top:1px solid var(--b-bd); }
+#access-body td span, #access-body td small { display:block; }
+#access-body td small, #access-body .muted { color:var(--b-sub); font-size:12px; }
+#access-body .access-names { overflow-wrap:anywhere; }
+#access-body .access-names > span + span, #access-body .access-more { margin-top:4px; }
+#access-body .access-more summary { width:fit-content; cursor:pointer; font-size:12px; color:var(--b-green); text-decoration:underline; text-underline-offset:3px; }
+#access-body .access-more:not([open]) .fewer, #access-body .access-more[open] .more { display:none; }
+#access-body .access-more[open] > span { margin-top:4px; }
+#access-body .access-editor { container-type:inline-size; }
+#access-body .access-editor header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 22px; }
+#access-body .access-editor h3 { margin:0; font-size:18px; }
+#access-body .access-role { display:grid; grid-template-columns:minmax(7em, .7fr) minmax(0, 3fr) minmax(10em, 1fr); gap:12px 20px; align-items:center; padding:16px 22px; border-top:1px solid var(--b-bd); }
+#access-body .role-title { font-weight:600; font-size:14px; }
+#access-body .assigned-people { display:flex; align-items:center; flex-wrap:wrap; gap:8px; min-width:0; }
+#access-body .assigned-person { display:inline-flex; align-items:center; gap:8px; max-width:100%; padding:4px 6px; border-radius:9px; background:var(--b-hover); }
+#access-body .assigned-person .avatar { width:26px; height:26px; flex:none; font-size:10px; }
+#access-body .assigned-name { min-width:0; overflow-wrap:anywhere; font-size:13px; }
+#access-body .assigned-name small, #access-body .assigned-name button { display:block; font-size:11px; }
+#access-body .remove-person { width:26px; height:26px; flex:none; display:grid; place-items:center; background:transparent; color:var(--b-sub); border:0; border-radius:6px; cursor:pointer; }
+#access-body .remove-person:hover { color:var(--b-ink); background:var(--b-track); }
+#access-body .access-role .select { min-width:0; width:100%; height:36px; font-size:13px; border-radius:8px; }
+@container (max-width:660px) {
+  #access-body .access-role { grid-template-columns:minmax(0,1fr) minmax(9em,auto); padding:14px 16px; gap:8px; }
+  #access-body .assigned-people { grid-column:1 / -1; grid-row:2; }
+  #access-body .access-editor header { padding:14px 16px; }
+}
+@media (max-width:760px) {
+  #access-body thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #access-body tbody, #access-body table { display:block; }
+  #access-body tbody tr { display:grid; grid-template-columns:1fr auto; padding:12px 16px; }
+  #access-body tbody tr:first-child { border-top:0; }
+  #access-body tbody th, #access-body td { padding:4px 0; }
+  #access-body td[data-label] { grid-column:1 / -1; display:grid; grid-template-columns:7em 1fr; }
+  #access-body td[data-label]::before { content:attr(data-label); color:var(--b-sub); }
+  #access-body .access-action { grid-column:2; grid-row:1; }
 }
 </style>
 </head>
@@ -862,7 +900,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 </div>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
 <script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=0ebd3f89a0ab3379"></script>
+<script src="assets/app.js?v=7ed245a6c30a36ba"></script>
 <script src="assets/ds-b.js?v=d2319730cf7444af"></script>
 <script src="assets/demo-fill-b.js?v=919039320bcb2699"></script>
 <script src="assets/nace-rev21.js?v=11e2d414d33033fb"></script>
@@ -1402,15 +1440,14 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var add = ADMIN ? '<div class="ta-add"><div class="ta-add-h"><strong>Add to the team</strong><span>Select a user and tick every role they hold in ' + esc(FY) + '. One person can hold several.</span></div>' +
       '<div class="ta-add-f"><div class="field"><label for="ro-u">User</label><select class="select" id="ro-u"><option value="">Select a user</option>' +
       pool.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join('') +
-      '<option value="__new">+ Invite someone new…</option></select></div>' +
+      '</select></div>' +
       '<div class="field"><span class="lbl" id="ro-r-l">Roles</span><div class="rq-group" id="ro-r" role="group" aria-labelledby="ro-r-l">' + ['P', 'Ap', 'C'].map(function (r) { return '<button type="button" class="rq" data-add-r="' + r + '" aria-pressed="false">' + ROLE_NAME[r] + '</button>'; }).join('') + '</div></div>' +
       '<button class="btn primary" type="button" id="ro-add">' + icon('plus', 'sm') + 'Add to team</button></div></div>' : '';
-    var rows = ros.length ? '<div class="ro-list"><div class="ro-head" aria-hidden="true"><span>Person</span><span>Roles</span><span>Pages</span><span></span></div>' + ros.map(function (m) {
-      var pe = UI.person(m.u), pages = UI.allocOf(m.u).map(function (a) { return UI.allocPart(a.p).name; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var rows = ros.length ? '<div class="ro-list"><div class="ro-head" aria-hidden="true"><span>Person</span><span>Roles</span><span></span></div>' + ros.map(function (m) {
+      var pe = UI.person(m.u);
       var roles = ADMIN ? '<span class="rq-group">' + ['P', 'Ap', 'C'].map(function (r) { return pill(r, m.rs.indexOf(r) >= 0, 'data-ro-toggle data-u="' + esc(m.u) + '" aria-label="' + ROLE_NAME[r] + ' for ' + esc(m.u) + '"'); }).join('') + '</span>' :
         m.rs.map(function (r) { return '<span class="role-chip">' + ROLE_NAME[r] + '</span>'; }).join(' ');
       return '<div class="ro-row"><span class="tm-who">' + (pe ? UI.avatar(pe) : '') + '<span><strong>' + esc(m.u) + '</strong></span></span>' + roles +
-        '<span class="ro-pages' + (pages.length ? '' : ' none') + '">' + (pages.length ? pages.map(function (n) { return '<span class="pg">' + esc(n) + '</span>'; }).join('') : 'No page yet') + '</span>' +
         (ADMIN ? '<button type="button" class="btn sm ghost" data-ro-del data-u="' + esc(m.u) + '">Remove</button>' : '<span></span>') + '</div>';
     }).join('') + '</div>' : '<p class="ta-empty">Nobody in the team yet. Select a user and tick their roles above.</p>';
     var next = ros.length ? '<div class="ta-next"><span>Next, choose the pages each person works on.</span><button type="button" class="btn primary" data-goto="access">Next: Page access' + icon('arrow', 'sm') + '</button></div>' : '';
@@ -1418,38 +1455,67 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     return '<section class="ta-step">' + add + rows + next + '</section>';
   }
 
-  /* ================= Page access: pick a page, then see who holds each role on it ================= */
-  var ACC_PART = 'report', OPEN_LANE = '';
-  function laneHtml(def, role, list, ros) {
-    var mine = list.filter(function (a) { return a.p === def.k && a.r === role; }), one = def.one.indexOf(role) >= 0;
-    var held = function (u) { return mine.some(function (a) { return a.u === u; }); };
-    /* Everyone who holds this role in Team allocation is listed; the ones switched on hold it on this page */
-    var pool = ros.filter(function (m) { return m.rs.indexOf(role) >= 0; });
-    var rows = pool.length ? pool.map(function (m) {
-      var pe = UI.person(m.u), on = held(m.u), av = pe ? UI.avatar(pe, 'sm') : '';
-      var sc = def.scoped && on ? (ADMIN ? '<button type="button" class="px-sec" data-tm-scope data-u="' + esc(m.u) + '" data-p="' + def.k + '" title="Choose sections">' + esc(scopeOf(m.u, def.k)) + '</button>' : '<em class="px-sec ro">' + esc(scopeOf(m.u, def.k)) + '</em>') : '';
-      var inner = av + '<span class="pn"><b>' + esc(m.u) + '</b></span><span class="pk">' + (on ? icon('check', 'sm') : '') + '</span>';
-      var btn = ADMIN ? '<button type="button" class="px-pick" data-px-toggle data-u="' + esc(m.u) + '" data-r="' + role + '" data-p="' + def.k + '" aria-pressed="' + on + '" aria-label="' + esc(m.u) + ' as ' + ROLE_NAME[role].toLowerCase() + ' of ' + esc(def.name) + '">' + inner + '</button>' : '<div class="px-pick ro">' + inner + '</div>';
-      return (ADMIN || on) ? '<div class="px-row' + (on ? ' on' : '') + '">' + btn + sc + '</div>' : '';
-    }).join('') : '<div class="px-empty">Nobody holds the ' + ROLE_NAME[role].toLowerCase() + ' role yet.' + (ADMIN ? '<button type="button" class="px-link" data-goto="cal">Give someone this role</button>' : '') + '</div>';
-    var n = mine.length;
-    return '<div class="lane r-' + role + '"><header><span class="dot"></span><strong>' + ROLE_NAME[role] + 's</strong><small>' + (one ? 'Choose one' : n + ' of ' + pool.length) + '</small></header><div class="lane-body">' + rows + '</div></div>';
+  var editingAccess = '';
+  function accessRoleField(def, role, roster) {
+    var names = UI.team(def.k, role);
+    var people = roster.filter(function (m) { return m.rs.indexOf(role) >= 0; });
+    var attrs = ' data-p="' + def.k + '" data-r="' + role + '"';
+    var single = def.one.indexOf(role) >= 0;
+    var members = names.map(function (name, index) {
+      var scope = def.scoped ? '<button type="button" class="link-q" data-tm-scope data-u="' + esc(name) + '" data-p="' + def.k + '">' + esc(scopeOf(name, def.k)) + '</button>' : '';
+      var signoff = def.k === 'report' && role === 'Ap' && names.length > 1 && index === 0 ? '<small>Final sign-off</small>' : '';
+      var remove = single ? '' : '<button type="button" class="remove-person" data-access-remove' + attrs + ' data-u="' + esc(name) + '" aria-label="Remove ' + esc(name) + ' as ' + ROLE_NAME[role].toLowerCase() + '">' + icon('x', 'sm') + '</button>';
+      return '<div class="assigned-person">' + UI.avatar(name, 'sm') + '<span class="assigned-name">' + esc(name) + signoff + scope + '</span>' + remove + '</div>';
+    }).join('');
+    var label = (single ? 'Choose ' : 'Add ') + (role === 'Ap' ? 'an ' : 'a ') + ROLE_NAME[role].toLowerCase();
+    var control;
+    if (single && !people.length) {
+      control = '<button type="button" class="btn sm" data-goto="cal">Team allocation</button>';
+    } else if (single) {
+      control = '<select class="select" data-access-single' + attrs + ' aria-label="' + label + '"><option value="">Unassigned</option>' + people.map(function (m) {
+        return '<option value="' + esc(m.u) + '"' + (names.indexOf(m.u) >= 0 ? ' selected' : '') + '>' + esc(m.u) + '</option>';
+      }).join('') + '</select>';
+    } else {
+      var options = people.filter(function (member) {
+        if (names.indexOf(member.u) >= 0) return false;
+        return !UI.allocOf(member.u).some(function (a) {
+          return UI.allocPart(a.p).domain === def.domain && ((role === 'Ap') !== (a.r === 'Ap'));
+        });
+      });
+      control = options.length ? '<select class="select" aria-label="' + label + '" data-access-add' + attrs + '><option value="">' + label + '</option>' +
+        options.map(function (member) { return '<option value="' + esc(member.u) + '">' + esc(member.u) + '</option>'; }).join('') + '</select>' : '';
+    }
+    return '<div class="access-role" role="group" aria-labelledby="access-title-' + role + '"><span class="role-title" id="access-title-' + role + '">' + ROLE_NAME[role] + '</span>' +
+      '<div class="assigned-people">' + (members || '<span class="muted">Unassigned</span>') + '</div>' + control + '</div>';
   }
   function accessHtml() {
-    var ros = UI.roster(), list = UI.alloc(), gaps = gapList();
-    if (!ros.length) return '<div class="px-none">' + icon('info') + '<div><strong>Add people to the team first</strong><p>Give each person their roles in Team allocation, then come back to choose their pages.</p></div><button type="button" class="btn primary" data-goto="cal">Go to Team allocation</button></div>';
-    var def = UI.allocPart(ACC_PART) || UI.ALLOC_PARTS[0];
-    var tabs = UI.ALLOC_PARTS.map(function (d) {
-      var g = gaps.filter(function (x) { return x.part === d.k; }).length, n = list.filter(function (a) { return a.p === d.k; }).map(function (a) { return a.u; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
-      return '<button type="button" role="tab" class="px-tab' + (d.k === def.k ? ' on' : '') + '" aria-selected="' + (d.k === def.k) + '" data-px-tab="' + d.k + '"><span class="st ' + (g ? 'gap' : 'ok') + '">' + (g ? '!' : icon('check', 'sm')) + '</span><span><strong>' + esc(d.name) + '</strong><small>' + (g ? g + ' to fill' : n + (n === 1 ? ' person' : ' people')) + '</small></span></button>';
+    var roster = UI.roster();
+    if (!roster.length) return '<div class="px-none"><strong>Add people to the team first</strong><button type="button" class="btn" data-goto="cal">Team allocation</button></div>';
+    var def = UI.allocPart(editingAccess);
+    if (ADMIN && def) {
+      return '<section class="access-sheet access-editor"><header><h3>' + esc(def.name) + '</h3><button type="button" class="btn sm primary" data-access-done>Done</button></header>' +
+        def.roles.map(function (role) { return accessRoleField(def, role, roster); }).join('') + '</section>';
+    }
+    var roles = ['P', 'Ap', 'C'];
+    var rows = UI.ALLOC_PARTS.map(function (part) {
+      var cells = roles.map(function (role) {
+        var names = UI.team(part.k, role);
+        var entries = names.map(function (name) {
+          var sections = part.scoped && scopeOf(name, part.k);
+          return '<span>' + esc(name) + (sections && sections !== 'All sections' ? '<small>' + esc(sections) + '</small>' : '') + '</span>';
+        });
+        var value = entries.slice(0, 2).join('');
+        if (entries.length > 2) {
+          value += '<details class="access-more"><summary><b class="more">Show ' + (entries.length - 2) + ' more</b><b class="fewer">Show fewer</b></summary>' + entries.slice(2).join('') + '</details>';
+        }
+        if (!value) value = '<span class="muted">' + (part.roles.indexOf(role) < 0 ? 'Not applicable' : 'Unassigned') + '</span>';
+        return '<td data-label="' + ROLE_NAME[role] + '"><div class="access-names">' + value + '</div></td>';
+      }).join('');
+      var edit = ADMIN ? '<td class="access-action"><button type="button" class="btn sm" data-edit-access="' + part.k + '" aria-label="Edit access for ' + esc(part.name) + '">Edit</button></td>' : '';
+      return '<tr><th scope="row">' + esc(part.name) + '</th>' + cells + edit + '</tr>';
     }).join('');
-    var lanes = def.roles.map(function (r) { return laneHtml(def, r, list, ros); }).join('');
-    var gp = gaps.filter(function (x) { return x.part === def.k; });
-    return '<nav class="px-tabs" role="tablist" aria-label="Pages">' + tabs + '</nav>' +
-      '<section class="px-panel"><header><div><h3>' + esc(def.name) + '</h3><p>' + esc(def.note) + '</p></div></header>' +
-      '<div class="px-lanes n' + def.roles.length + '">' + lanes + '</div>' +
-      '<p class="px-note">' + icon('info', 'sm') + 'Everyone who holds the role in Team allocation is listed. Tap a name to put them on this page or take them off.' + (def.scoped ? ' Tap the sections under a name (for example “All sections”) to limit them to ESRS 2, E, S or G.' : '') +(def.roles.some(function (r) { return def.one.indexOf(r) >= 0; }) ? ' Where only one person can hold a role, picking someone new replaces the current holder.' : '') + '</p>' +
-      (gp.length ? '<div class="tm-gaps">' + icon('alert', 'sm') + '<span><strong>Still needed here:</strong> ' + gp.map(function (g) { return esc(g.t); }).join(' · ') + '</span></div>' : '') + '</section>';
+    return '<div class="access-sheet"><table aria-label="Page access"><thead><tr><th scope="col">Page</th>' + roles.map(function (r) { return '<th scope="col">' + ROLE_NAME[r] + '</th>'; }).join('') +
+      (ADMIN ? '<th scope="col" aria-label="Actions"></th>' : '') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   function renderResp(flashKey, flashSlot) {
     var rows = DSB.plan(), isDates = plannerView === 'dates', gaps = gapList();
@@ -1498,7 +1564,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function afterAlloc() { refresh(); renderResp(); UI.rebuild(); }
   function addToTeam() {
     var who = document.getElementById('ro-u').value, roles = [].slice.call(document.querySelectorAll('#ro-r [data-add-r][aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-add-r'); });
-    if (who === '__new') { openInvite(roles); return; }
     if (!who) { shake(document.getElementById('ro-u')); UI.toast('Select a user first.'); return; }
     if (!roles.length) { shake(document.getElementById('ro-r')); UI.toast('Tick at least one role for ' + first(who) + '.'); return; }
     var p = UI.person(who), tm = DSB.team();
@@ -1534,7 +1599,10 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function grant(u, r, part) {
     var d = UI.allocPart(part), rn = ROLE_NAME[r].toLowerCase();
     var res = UI.allocAdd(u, r, [part], []);
-    if (res.error) { UI.toast(res.error); return; }
+    if (res.error) { UI.toast(res.error); renderResp(); return; }
+    UI.rosterAdd(u, [r]);
+    var member = UI.person(u);
+    if (!DSB.invited(member.id)) Store.set('team', Store.get('team', ['james']).concat(member.id));
     UI.log('Team allocation', 'Allocated ' + u + ' as ' + rn + ' of ' + d.name, FY);
     UI.notify(u, 'You are now <strong>' + rn + '</strong> of ' + esc(d.name) + ' in ' + esc(FY) + '.', PART_HREF[part]);
     res.replaced.forEach(function (x) { UI.notify(x.name, esc(u) + ' is now the ' + rn + ' of ' + esc(d.name) + ' in your place.', 'company.html#access'); });
@@ -1623,14 +1691,14 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 
   /* ---------- Invite someone new, with their role, without leaving the page ---------- */
   var INV_ROLES = [];
-  function openInvite(roles) {
+  function openInvite(roles, page) {
     INV_ROLES = [].concat(roles || []);
-    UI.openModal({ eyebrow: 'Team allocation · ' + FY, title: 'Invite a new user', sub: 'They join with User access and are added to the ' + esc(FY) + ' team with the roles you tick.',
+    UI.openModal({ eyebrow: 'Team allocation · ' + FY, title: 'Invite a new user', sub: page ? 'Add a ' + ROLE_NAME[roles[0]].toLowerCase() + ' to ' + esc(UI.allocPart(page).name) + ' for ' + esc(FY) + '.' : 'They join with User access and are added to the ' + esc(FY) + ' team with the roles you tick.',
       body: '<div class="stack"><div class="form-grid"><div class="field"><label for="au-name">Full name</label><input class="input" id="au-name" autocomplete="off" placeholder="For example Jan de Vries"></div><div class="field"><label for="au-email">Work email</label><input class="input" id="au-email" type="email" autocomplete="off" placeholder="name@company.com"></div></div>' +
-        '<div class="field"><span class="label">Roles in ' + esc(FY) + ' <small class="muted">tick any</small></span><div class="al-opts" id="au-roles"></div></div>' +
+        (page ? '' : '<div class="field"><span class="label">Roles in ' + esc(FY) + ' <small class="muted">tick any</small></span><div class="al-opts" id="au-roles"></div></div>') +
         '<p class="al-err" id="au-err" role="alert" hidden></p></div>',
-      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="au-ok">' + icon('send', 'sm') + 'Send invitation</button>' });
-    drawInviteRoles();
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="au-ok" data-page-target="' + (page || '') + '">' + icon('send', 'sm') + 'Send invitation</button>' });
+    if (!page) drawInviteRoles();
     var nm = document.getElementById('au-name'); if (nm) nm.focus();
   }
   function drawInviteRoles() {
@@ -1645,10 +1713,18 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (!INV_ROLES.length) return bad('Tick at least one role.');
     var inv = Store.get('invites', []);
     if (inv.concat(D.PEOPLE).some(function (x) { return String(x.email || '').toLowerCase() === email.toLowerCase(); })) return bad('That email is already in the workspace.');
+    if (D.PEOPLE.concat(inv).some(function (p) { return p.name.toLowerCase() === name.toLowerCase(); })) return bad('A person with that name is already in the workspace.');
     inv.push({ id: 'inv' + Date.now().toString(36), name: name, email: email, acc: 'U', eligible: [], until: '', roles: [], custom: [], at: D.TENANT.today });
     Store.set('invites', inv);
     UI.rosterSave(UI.roster().concat([{ u: name, rs: INV_ROLES.slice() }]));
     UI.log('Users', 'Invited ' + name + ' (' + email + ')', 'User · ' + INV_ROLES.map(function (r) { return ROLE_NAME[r]; }).join(', ') + ' in ' + FY);
+    var page = document.getElementById('au-ok').dataset.pageTarget;
+    if (page) {
+      UI.registerInvite(inv[inv.length - 1]);
+      UI.closeLayer();
+      grant(name, INV_ROLES[0], page);
+      return;
+    }
     UI.closeLayer(); UI.toast('Invitation sent to ' + email + '. Choose their pages next.');
     window.softReload();   /* the new person joins the people list on load */
   }
@@ -1659,7 +1735,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'ro-u' && t.value === '__new') { var picked = [].slice.call(document.querySelectorAll('#ro-r [data-add-r][aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-add-r'); }); t.value = ''; openInvite(picked); return; }
     var au = t.closest && t.closest('[data-au-r]'); if (au) { var k = au.getAttribute('data-au-r'), i = INV_ROLES.indexOf(k); if (au.checked && i < 0) INV_ROLES.push(k); if (!au.checked && i >= 0) INV_ROLES.splice(i, 1); drawInviteRoles(); }
   });
   document.addEventListener('click', function (e) {
@@ -1669,13 +1744,43 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var rd = t.closest('[data-ro-del]'); if (rd) { removeFromTeam(rd.getAttribute('data-u')); return; }
     var am = t.closest('[data-ad-mode]'); if (am && ADD) { ADD.mode = am.getAttribute('data-ad-mode'); drawAddMode(); return; }
     if (t.closest('#ad-ok') && ADD) { saveAdd(); return; }
-    var tab = t.closest('[data-px-tab]'); if (tab) { ACC_PART = tab.getAttribute('data-px-tab'); OPEN_LANE = ''; renderResp(); return; }
-    var pt = t.closest('[data-px-toggle]'); if (pt) { var f = pt.getAttribute('aria-pressed') === 'true' ? revoke : grant; f(pt.getAttribute('data-u'), pt.getAttribute('data-r'), pt.getAttribute('data-p')); return; }
+    var remove = t.closest('[data-access-remove]');
+    if (ADMIN && remove) {
+      var role = remove.dataset.r;
+      revoke(remove.dataset.u, role, remove.dataset.p);
+      var addControl = document.querySelector('#access-body [data-access-add][data-r="' + role + '"]');
+      if (addControl) addControl.focus();
+      return;
+    }
+    var edit = t.closest('[data-edit-access]'), done = t.closest('[data-access-done]');
+    if (ADMIN && (edit || done)) {
+      var part = editingAccess;
+      editingAccess = edit ? edit.getAttribute('data-edit-access') : '';
+      var body = document.getElementById('access-body');
+      body.innerHTML = accessHtml();
+      body.querySelector(edit ? '[data-access-done]' : '[data-edit-access="' + part + '"]').focus();
+      return;
+    }
     var sc = t.closest('[data-tm-scope]'); if (sc) { openScope(sc.getAttribute('data-u'), sc.getAttribute('data-p')); return; }
     if (t.closest('#sc-ok')) { saveScope(); return; }
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (ADMIN && t.matches('[data-access-add]') && t.value) {
+      var who = t.value;
+      t.value = '';
+      grant(who, t.dataset.r, t.dataset.p);
+      var nextControl = document.querySelector('#access-body [data-access-add][data-r="' + t.dataset.r + '"]');
+      if (nextControl) nextControl.focus();
+      return;
+    }
+    if (ADMIN && t.matches('[data-access-single]')) {
+      var part = t.dataset.p, role = t.dataset.r;
+      if (t.value) grant(t.value, role, part);
+      else revoke(UI.team(part, role)[0], role, part);
+      document.querySelector('#access-body [data-access-single]').focus();
+      return;
+    }
     var w = t.closest && t.closest('[data-ad-who]'); if (w && ADD) { ADD.who = w.getAttribute('data-ad-who'); [].forEach.call(document.querySelectorAll('.ad-p'), function (l) { l.classList.toggle('on', l.contains(w)); }); return; }
     var r = t.closest && t.closest('[data-ad-r]'); if (r && ADD) { var k = r.getAttribute('data-ad-r'), i = ADD.roles.indexOf(k); if (r.checked && i < 0) ADD.roles.push(k); if (!r.checked && i >= 0) ADD.roles.splice(i, 1); drawAddRoles(); return; }
     var c = t.closest && t.closest('[data-sc]'); if (c) { var l = c.closest('.al-sec'); if (l) l.classList.toggle('on', c.checked); }
@@ -1820,7 +1925,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     /* Entities: two separate tags, never one combined status. "N entities" (approved, blue with a check) and, only while a request is open, "N change waiting for approval" (amber). */
     var entTxt = ORGVIEW ? entN(ents) : incN + ' of ' + entN(elN) + ' included';
     var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, entTxt], cal: [UI.roster().length > 0, DSB.team().length <= 1 && !UI.roster().length ? 'Invite the team first' : UI.roster().length ? UI.roster().length + (UI.roster().length > 1 ? ' people' : ' person') + ' in the team' : 'Add people to the team'],
-      access: [!gaps.length, gaps.length ? gaps.length + ' allocations missing' : 'Everyone on their pages'],
+      access: [!gaps.length, gaps.length ? gaps.length + ' allocations missing' : 'All required roles assigned'],
       confirm: [bk.n > 0 && !bk.missing.length, !bk.n ? 'Nobody to cover yet' : bk.missing.length ? bk.named + ' of ' + bk.n + ' have a backup' : 'All have a backup'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
