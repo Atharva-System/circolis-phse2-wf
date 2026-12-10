@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=34c951067b32514b"></script>
+<script data-site-cache src="assets/build-info.js?v=906efe0389eb8bc1"></script>
 <script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -187,9 +187,6 @@ body.ds-b[data-page="company"] #resp .c-who { grid-column: span 2; font-size: 13
 body.ds-b[data-page="company"] #resp .c-rem { font-size: 12px; color: var(--b-faint); line-height: 1.45; }
 body.ds-b[data-page="company"] #resp .ms-row .sec-mark.ms { background: transparent; border: 1px solid var(--b-bd-2); color: var(--b-sub); }
 body.ds-b[data-page="company"] #resp .ms-row .sec-mark.ms .ic { width: 13px; height: 13px; }
-body.ds-b[data-page="company"] .plan-hist { margin-top: 14px; font-size: 12.5px; color: var(--b-sub); }
-body.ds-b[data-page="company"] .plan-hist summary { cursor: pointer; color: var(--b-ink); font-weight: 500; }
-body.ds-b[data-page="company"] .plan-hist .hist { margin-top: 8px; }
 @media (max-width: 1100px) {
   body.ds-b[data-page="company"] .plan-rules { grid-template-columns: minmax(0, 1fr); }
   body.ds-b[data-page="company"] .plan-rules > div + div { border-left: 0; border-top: 1px solid var(--b-line); }
@@ -817,7 +814,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
           <div class="resp-top" id="resp-top"></div>
           <div class="resp-grid" id="resp-grid"></div>
           <details class="plan-help" id="timeline-help" hidden><summary>View reporting timeline</summary><div class="bd-p plan-tl in" id="plan-tl"></div></details>
-          <details class="plan-hist" id="plan-hist" hidden><summary>Date changes <span id="hist-n"></span></summary><ul class="hist" id="cal-hist"></ul></details>
         </section>
 
         <section id="pastyears" class="sub-panel" hidden>
@@ -1359,12 +1355,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[1] : k;
   }
   function remText(o) { return o.map(function (n) { return n < 0 ? (-n) + ' days before' : n + ' day' + (n > 1 ? 's' : '') + ' after'; }).join(', '); }
-  function renderCal() {
-    var ch = calChanges(), box = document.getElementById('plan-hist');
-    box.hidden = !ch.length;
-    document.getElementById('hist-n').textContent = ch.length ? '(' + ch.length + ')' : '';
-    document.getElementById('cal-hist').innerHTML = ch.slice().reverse().map(function (c) { return '<li><strong>' + esc(msLabel(c.ms)) + ': ' + c.from + ' → ' + c.to + '</strong><span>' + c.by + ' · ' + c.at + '</span><span class="c">Reason: ' + esc(c.reason) + '</span></li>'; }).join('');
-  }
+
 
   /* Reporting history (Flavia #39): past report PDFs, read-only; historical summary data from the Excel template for year-on-year comparison */
   function renderPast() {
@@ -2402,9 +2393,9 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       if (ent && !document.getElementById('ent-year')) ent.querySelector('.b-sh').insertAdjacentHTML('afterend', '<section id="ent-year" class="stack"></section>');
     }
   }
-  function refresh() { railState(); renderCal(); renderFigs(); renderConfirm(); renderYearEnts(); renderPerm(); renderRoles(); renderBk(); renderCopy(); }
+  function refresh() { railState(); renderFigs(); renderConfirm(); renderYearEnts(); renderPerm(); renderRoles(); renderBk(); renderCopy(); }
 
-  function renderAll() { renderHead(); renderYearEnts(); renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderCal(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); renderPerm(); renderRoles(); renderBk(); renderCopy(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
+  function renderAll() { renderHead(); renderYearEnts(); renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); renderPerm(); renderRoles(); renderBk(); renderCopy(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
   window.DSB_ready = function () { renderFigs(); };
   renderAll(); rbFromHash();
   /* Open only the section named in the address; otherwise show the first section. */
@@ -2695,7 +2686,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       Store.set('calChanges', list2); if (ms === 'due' && !NEW) Store.set('calMoved', true);
       var label = msLabel(ms);
       UI.log('Organisation', 'Changed the ' + FY + ' ' + label + ' date', prev + ' → ' + nd + '. Reason: ' + why4);
-      UI.closeLayer(); renderCal(); renderResp(); UI.toast(label + ' moved to ' + nd + '. Due dates and reminders follow.'); return;
+      UI.closeLayer(); renderResp(); UI.toast(label + ' moved to ' + nd + '. Due dates and reminders follow.'); return;
     }
   });
   document.addEventListener('input', function (e) {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=34c951067b32514b"></script>
+<script data-site-cache src="assets/build-info.js?v=906efe0389eb8bc1"></script>
 <script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -420,6 +420,7 @@
 <script src="assets/app.js?v=be5f0003de1a972e"></script>
 <script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
 <script src="assets/dma-data.js?v=e298865374fd438d"></script>
+<script src="assets/collection-model.js?v=6adfcaecc37d3961"></script>
 <script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
 <script src="assets/xlsx-read.js?v=68122fd222b4e603"></script>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
@@ -594,7 +595,7 @@
     var of = {}; D.STDS.forEach(function (st) { st.drs.forEach(function (d) { of[d[0]] = st.code; }); });
     var n = { 'ESRS 2': 0, E: 0, S: 0, G: 0 };
     u.drs.forEach(function (c) { var t = of[c] || ''; n[t === 'ESRS 2' ? 'ESRS 2' : t.charAt(0)]++; });
-    return '<span class="cnt-split"><span>ESRS 2 <b>' + n['ESRS 2'] + '</b></span><span>E <b>' + n.E + '</b></span><span>S <b>' + n.S + '</b></span><span>G <b>' + n.G + '</b></span><span>' + UI.fmt(u.dps) + ' datapoints</span></span>';
+    return '<span class="cnt-split"><span>ESRS 2 <b>' + n['ESRS 2'] + '</b></span><span>E <b>' + n.E + '</b></span><span>S <b>' + n.S + '</b></span><span>G <b>' + n.G + '</b></span><span>' + UI.fmt(u.dps) + ' datapoints</span></span>' + datapointKpis(u);
   }
 
   /* ---------- Header, stepper ---------- */
@@ -934,12 +935,18 @@
     }
     return h + '</div>';
   }
+  function datapointKpis(unlocked) {
+    var counts = CM.typeCounts(unlocked.drs);
+    return '<span class="cnt-split"><span>Qualitative datapoints <b>' + counts.qualitative + '</b></span><span>Quantitative datapoints <b>' + counts.quantitative + '</b></span></span>';
+  }
   function uploadCard() {
-    return '<section class="card rise"><div class="card-h"><div class="t"><h2>Upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
+    var card = '<section class="card rise"><div class="card-h"><div class="t"><h2>Upload the completed template</h2><p>Nothing is saved until every row passes the checks.</p></div>' +
         '<div class="row"><button class="btn sm" type="button" id="tpl-dl">' + icon('download', 'sm') + 'Template</button><a class="btn ghost sm" href="assets/templates/Circolis_DMA_Template.xlsx?v=814643831617f95a" download="Circolis_DMA_Example.xlsx" data-tpl>Example</a></div></div>' +
       '<label class="drop" for="xls-file">' + icon('upload') + '<strong>Drop the completed template (.xlsx or .csv)</strong><span>' + DMA.counts(O()).subtopics + ' applicable subtopics · ' + tplLine() + '</span><input id="xls-file" type="file" accept=".xlsx,.csv" class="sr"></label>' +
       '<div class="row between"><button class="btn sm" type="button" id="xls-sample">Use dummy data</button>' + (reup ? '<button class="btn ghost sm" type="button" id="reup-cancel">Cancel</button>' : '') + '</div>' +
       '<div id="xls-run">' + runHtml() + '</div></section>';
+    if (!passed()) return card;
+    return '<section class="card" id="upload-success"><details><summary style="cursor:pointer"><strong>All checks passed</strong> &middot; ' + esc(run.name) + ' &middot; View upload details</summary>' + card + '</details>' + datapointKpis(DMA.unlocked(O())) + '</section>';
   }
   function importedBar(ro) {
     var fm = DMA.fileMeta(FY), cc = DMA.counts(O());
@@ -1163,6 +1170,7 @@
   function readBook(p, name, sample) {
     clearInterval(timer);
     run = { file: 1, step: 0, name: name, real: null, sample: sample };
+    if (document.getElementById('upload-success')) render();
     var b = document.getElementById('xls-run'); if (b) b.innerHTML = '<div class="card" style="background:var(--surface-2);box-shadow:none"><div class="label">' + esc(name) + '</div><p class="muted">Reading…</p></div>';
     p.then(function (book) {
       var r = DMA.parseBook(book, O()); r.sha256 = book.sha256;
@@ -1201,7 +1209,7 @@
     clearInterval(timer); drawRun();
     timer = setInterval(function () { run.step++; drawRun(); if (run.step >= steps().length) clearInterval(timer); }, 450);
   }
-  function drawRun() { var b = document.getElementById('xls-run'); if (b) { b.innerHTML = runHtml(); UI.hydrate(b); } if (passed()) drawEv(); }
+  function drawRun() { var b = document.getElementById('xls-run'); if (b) { b.innerHTML = runHtml(); UI.hydrate(b); } if (passed() || document.getElementById('upload-success')) render(); }
   function doImport() {
     if (!canEdit() || !grossOk || !evIros().length || !passed()) return;
     var r = run && run.real && !run.real.errors.length ? run.real : null, nm = r ? run.name : fileName(2), hash = r ? (r.sha256 || '').slice(0, 12) : DMA.fileMeta(FY).hash;

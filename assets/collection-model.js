@@ -75,6 +75,25 @@ window.CM = (function () {
     return out;
   }
 
+  function typedLabels(d) {
+    return labelsFor(d[0], d[1], d[2]).map(function (label, i) {
+      var det = DETAIL[d[0] + '_' + pad(i + 1)];
+      return det ? det.l + (det.num ? (det.lvl === 'entity' ? '#e' : '#') : '') : label;
+    });
+  }
+  function isNumeric(label) { return /(?:=|#e?)$/.test(label); }
+  function typeCounts(codes) {
+    var counts = { qualitative: 0, quantitative: 0 };
+    D.STDS.forEach(function (std) {
+      std.drs.forEach(function (d) {
+        if (codes.indexOf(d[0]) >= 0) typedLabels(d).forEach(function (label) {
+          counts[isNumeric(label) ? 'quantitative' : 'qualitative']++;
+        });
+      });
+    });
+    return counts;
+  }
+
   /* ---------- Catalogue ---------- */
   var CAT = null;
   function catalogue() {
@@ -88,10 +107,9 @@ window.CM = (function () {
         var rl = Object.assign(d[3] ? { taken: true, first: 2028, years: parseInt(d[3], 10) } : { taken: false, first: 2028, years: 1 }, c.relief || {});
         var relief = rl.taken && 2028 >= rl.first && 2028 < rl.first + rl.years;
         var dr = { code: d[0], name: d[1], std: s.code, pillar: pillarOf(d[0]), need: d[2], relief: relief, due: c.due ? c.due.replace(/ 20\d\d$/, '') : '28 Feb', dps: [] };
-        labelsFor(d[0], d[1], d[2]).forEach(function (l, i) {
+        typedLabels(d).forEach(function (raw, i) {
           var id = d[0] + '_' + pad(i + 1), det = DETAIL[id];
-          var raw = det ? det.l + (det.num ? (det.lvl === 'entity' ? '#e' : '#') : '') : l;
-          var calc = /=$/.test(raw), num = calc || /#e?$/.test(raw), lvl = det && det.lvl ? det.lvl : /#e$/.test(raw) ? 'entity' : 'group';
+          var calc = /=$/.test(raw), num = isNumeric(raw), lvl = det && det.lvl ? det.lvl : /#e$/.test(raw) ? 'entity' : 'group';
           var dp = { id: id, dr: d[0], i: i, label: raw.replace(/(#e|#|=)$/, ''), num: num, calc: calc, unit: det && det.unit || (num ? (/%/.test(raw) ? '%' : /£/.test(raw) ? '£' : UNIT[d[0]] || 'value') : ''), level: lvl, ents: lvl === 'entity' ? OPS.slice() : ['grp'], detail: !!det, who0: det && det.who };
           dr.dps.push(dp); CAT.byId[id] = dp;
         });
@@ -181,7 +199,7 @@ window.CM = (function () {
   function lock(pk) { return Store.get('secLock', {})[pk] || null; }
   function setLock(pk, v) { var L = Store.get('secLock', {}); if (v) L[pk] = v; else delete L[pk]; Store.set('secLock', L); }
 
-  return { PILLARS: PILLARS, OPS: OPS, ROLE_OF: ROLE_OF, IN_SCOPE: IN_SCOPE, catalogue: catalogue, dr: dr, stdOf: stdOf, pillarOf: pillarOf, pillar: pillar,
+  return { PILLARS: PILLARS, OPS: OPS, ROLE_OF: ROLE_OF, IN_SCOPE: IN_SCOPE, catalogue: catalogue, typeCounts: typeCounts, dr: dr, stdOf: stdOf, pillarOf: pillarOf, pillar: pillar,
     preparer: preparer, approver: approver, secApprover: secApprover, contributor: contributor, status: status, dpState: dpState, setStatus: setStatus,
     LABEL: LABEL, lock: lock, setLock: setLock, blankNow: blankNow, hash: hash };
 })();
