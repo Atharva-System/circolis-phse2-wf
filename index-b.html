@@ -483,7 +483,7 @@ body.ds-b[data-page="landing"] .lp-top .brand-name::after { display: none; }
     var cur = em.value.trim().toLowerCase();
     document.getElementById('lp-people').innerHTML = PICK.map(function (pr, i) {
       var p = UI.person(pr[0]), inv = DSB.invited(p.id);
-      return '<button type="button" role="option" data-q="' + esc((LABEL[pr[1]] + ' ' + p.name + ' ' + p.email + ' ' + p.title).toLowerCase()) + '" class="lp-a' + (inv ? '' : ' out') + '" style="--i:' + i + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(LABEL[pr[1]]) + '</strong><small>' + esc(p.name) + ' · ' + esc(p.title) + '</small></span><span class="s' + (inv ? ' on' : '') + '">' + (inv ? 'Invited' : 'Not invited yet') + '</span></button>';
+      return '<button type="button" role="option" data-q="' + esc((LABEL[pr[1]] + ' ' + p.name + ' ' + p.email + ' ' + p.title).toLowerCase()) + '" class="lp-a' + (inv ? '' : ' out') + '" style="--i:' + i + '" data-who="' + p.id + '" aria-pressed="' + (p.email.toLowerCase() === cur) + '">' + UI.avatar(p, 'sm') + '<span class="t"><strong>' + esc(LABEL[pr[1]]) + '</strong><small>' + esc(p.name) + '</small></span><span class="s' + (inv ? ' on' : '') + '">' + (inv ? 'Invited' : 'Not invited yet') + '</span></button>';
     }).join('');
     document.getElementById('lp-staff').setAttribute('aria-pressed', String(cur === STAFF));
     var dest = document.getElementById('lp-dest'), who = D.PEOPLE.filter(function (x) { return x.email.toLowerCase() === cur; })[0];

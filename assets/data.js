@@ -184,7 +184,7 @@ window.CIRCOLIS = (function () {
         { label: 'Evidence', title: 'Source documents',
           html: '<div class="list"><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>UKPower_Invoice_Q3_2028_LondonHQ.pdf</strong><p>Page 1, line “Electricity consumed”. Uploaded by Sarah Collins, 12 Jan 2029.</p></div></div><div class="list-item"><span class="ic-box">' + '%FILE%' + '</span><div class="grow"><strong>REGO_Certificate_2028_LondonHQ.pdf</strong><p>940,000 kWh renewable, certificate RG-2028-55183 (demo).</p></div><button class="btn sm" data-toast="Opens the certificate in the document viewer.">Open</button></div></div>' },
         { label: 'Approvals', title: 'Maker, checker, approver',
-          rows: [['Submitted · Sarah Collins (Facilities)', '12 Jan 2029 10:42'], ['Reviewed · Aisha Khan (Sustainability)', '14 Jan 2029 16:05'], ['Approved · Daniel Moore', '16 Feb 2029 09:18']] }
+          rows: [['Submitted · Sarah Collins', '12 Jan 2029 10:42'], ['Reviewed · Aisha Khan', '14 Jan 2029 16:05'], ['Approved · Daniel Moore', '16 Feb 2029 09:18']] }
       ]
     },
     s2l: {

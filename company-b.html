@@ -489,6 +489,12 @@ body.ds-b[data-page="company"] .rq:hover:not(:disabled) { border-color: var(--b-
 body.ds-b[data-page="company"] .rq.on, body.ds-b[data-page="company"] .rq[aria-pressed="true"] { background: var(--b-ink); border-color: var(--b-ink); color: var(--b-panel); }
 body.ds-b[data-page="company"] .rq:disabled { cursor: default; opacity: .65; }
 body.ds-b[data-page="company"] .rq:focus-visible { outline: 2px solid var(--b-green); outline-offset: 2px; }
+/* Team role choices keep a plain background and do not change on hover. */
+body.ds-b[data-page="company"] .ta-add .rq,
+body.ds-b[data-page="company"] .ta-add .rq:hover:not(:disabled) { background: var(--b-panel); color: var(--b-sub); border-color: var(--b-bd-2); box-shadow: none; transform: none; transition: none; }
+body.ds-b[data-page="company"] .ta-add .rq[aria-pressed="true"],
+body.ds-b[data-page="company"] .ta-add .rq[aria-pressed="true"]:hover:not(:disabled) { background: var(--b-panel); color: var(--b-green); border-color: var(--b-green); }
+
 body.ds-b[data-page="company"] .ro-head { display: grid; grid-template-columns: minmax(200px, 1fr) 340px minmax(0, 1.4fr) 76px; gap: 14px; padding: 10px 18px; background: var(--b-hover); border-bottom: 1px solid var(--b-line); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--b-faint); }
 body.ds-b[data-page="company"] .ro-row { grid-template-columns: minmax(200px, 1fr) 340px minmax(0, 1.4fr) 76px; padding: 13px 18px; }
 body.ds-b[data-page="company"] .ro-pages { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -830,7 +836,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 
           <!-- Backups, delegation and the periodic access review: moved here from Settings › Users and roles (7 Dec 2026), tied to the reporting year -->
           <div class="card pad-0" id="backups" data-rb-panel="backups" role="tabpanel" aria-labelledby="rb-tab-backups">
-            <div class="card-h"><div class="t"><h2 id="bk-h">Backups and delegation for FY2028</h2><p>Every preparer and approver has a named backup. A delegate never approves what they prepared.</p></div>
+            <div class="card-h"><div class="t"><h2 id="bk-h">Backups and delegation for FY2028</h2><p>Every preparer and approver has a named backup with the same access level. A delegate never approves what they prepared.</p></div>
               <div class="row"><button class="btn sm" type="button" id="bk-check" data-icon="check">Run backup check</button><button class="btn sm primary" type="button" id="bk-delegate" data-can="edit.org" data-can-mode="disable">Delegate approvals</button></div></div>
             <div id="bk-res"></div>
             <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Roles</th><th>Delegate</th><th>Delegation</th></tr></thead><tbody id="bk-body"></tbody></table></div>
@@ -1384,7 +1390,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var stats = '<div class="ta-stats"><div><strong>' + ros.length + '</strong><span>In the team</span></div><div><strong>' + count('P') + '</strong><span>Preparers</span></div><div><strong>' + count('Ap') + '</strong><span>Approvers</span></div><div><strong>' + count('C') + '</strong><span>Contributors</span></div></div>';
     var add = ADMIN ? '<div class="ta-add"><div class="ta-add-h"><strong>Add to the team</strong><span>Select a user and tick every role they hold in ' + esc(FY) + '. One person can hold several.</span></div>' +
       '<div class="ta-add-f"><div class="field"><label for="ro-u">User</label><select class="select" id="ro-u"><option value="">Select a user</option>' +
-      pool.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' · ' + esc(p.title) + '</option>'; }).join('') +
+      pool.map(function (p) { return '<option value="' + esc(p.name) + '">' + esc(p.name) + '</option>'; }).join('') +
       '<option value="__new">+ Invite someone new…</option></select></div>' +
       '<div class="field"><span class="lbl" id="ro-r-l">Roles</span><div class="rq-group" id="ro-r" role="group" aria-labelledby="ro-r-l">' + ['P', 'Ap', 'C'].map(function (r) { return '<button type="button" class="rq" data-add-r="' + r + '" aria-pressed="false">' + ROLE_NAME[r] + '</button>'; }).join('') + '</div></div>' +
       '<button class="btn primary" type="button" id="ro-add">' + icon('plus', 'sm') + 'Add to team</button></div></div>' : '';
@@ -1392,7 +1398,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       var pe = UI.person(m.u), pages = UI.allocOf(m.u).map(function (a) { return UI.allocPart(a.p).name; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
       var roles = ADMIN ? '<span class="rq-group">' + ['P', 'Ap', 'C'].map(function (r) { return pill(r, m.rs.indexOf(r) >= 0, 'data-ro-toggle data-u="' + esc(m.u) + '" aria-label="' + ROLE_NAME[r] + ' for ' + esc(m.u) + '"'); }).join('') + '</span>' :
         m.rs.map(function (r) { return '<span class="role-chip">' + ROLE_NAME[r] + '</span>'; }).join(' ');
-      return '<div class="ro-row"><span class="tm-who">' + (pe ? UI.avatar(pe) : '') + '<span><strong>' + esc(m.u) + '</strong><small>' + esc(pe ? pe.title : '') + '</small></span></span>' + roles +
+      return '<div class="ro-row"><span class="tm-who">' + (pe ? UI.avatar(pe) : '') + '<span><strong>' + esc(m.u) + '</strong></span></span>' + roles +
         '<span class="ro-pages' + (pages.length ? '' : ' none') + '">' + (pages.length ? pages.map(function (n) { return '<span class="pg">' + esc(n) + '</span>'; }).join('') : 'No page yet') + '</span>' +
         (ADMIN ? '<button type="button" class="btn sm ghost" data-ro-del data-u="' + esc(m.u) + '">Remove</button>' : '<span></span>') + '</div>';
     }).join('') + '</div>' : '<p class="ta-empty">Nobody in the team yet. Select a user and tick their roles above.</p>';
@@ -1411,7 +1417,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var rows = pool.length ? pool.map(function (m) {
       var pe = UI.person(m.u), on = held(m.u), av = pe ? UI.avatar(pe, 'sm') : '';
       var sc = def.scoped && on ? (ADMIN ? '<button type="button" class="px-sec" data-tm-scope data-u="' + esc(m.u) + '" data-p="' + def.k + '" title="Choose sections">' + esc(scopeOf(m.u, def.k)) + '</button>' : '<em class="px-sec ro">' + esc(scopeOf(m.u, def.k)) + '</em>') : '';
-      var inner = av + '<span class="pn"><b>' + esc(m.u) + '</b><small>' + esc(pe ? pe.title : '') + '</small></span><span class="pk">' + (on ? icon('check', 'sm') : '') + '</span>';
+      var inner = av + '<span class="pn"><b>' + esc(m.u) + '</b></span><span class="pk">' + (on ? icon('check', 'sm') : '') + '</span>';
       var btn = ADMIN ? '<button type="button" class="px-pick" data-px-toggle data-u="' + esc(m.u) + '" data-r="' + role + '" data-p="' + def.k + '" aria-pressed="' + on + '" aria-label="' + esc(m.u) + ' as ' + ROLE_NAME[role].toLowerCase() + ' of ' + esc(def.name) + '">' + inner + '</button>' : '<div class="px-pick ro">' + inner + '</div>';
       return (ADMIN || on) ? '<div class="px-row' + (on ? ' on' : '') + '">' + btn + sc + '</div>' : '';
     }).join('') : '<div class="px-empty">Nobody holds the ' + ROLE_NAME[role].toLowerCase() + ' role yet.' + (ADMIN ? '<button type="button" class="px-link" data-goto="cal">Give someone this role</button>' : '') + '</div>';
@@ -1565,7 +1571,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     t.innerHTML = '<button type="button" role="tab" data-ad-mode="existing" aria-selected="' + (ADD.mode === 'existing') + '">In the workspace' + (pool.length ? ' <small>' + pool.length + '</small>' : '') + '</button><button type="button" role="tab" data-ad-mode="new" aria-selected="' + (ADD.mode === 'new') + '">Invite someone new</button>';
     if (ADD.mode === 'existing') {
       w.innerHTML = pool.length ? '<div class="ad-list" role="radiogroup" aria-label="Person">' + pool.map(function (p) {
-        return '<label class="ad-p' + (ADD.who === p.name ? ' on' : '') + '"><input type="radio" name="ad-who" data-ad-who="' + esc(p.name) + '"' + (ADD.who === p.name ? ' checked' : '') + '>' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></label>';
+        return '<label class="ad-p' + (ADD.who === p.name ? ' on' : '') + '"><input type="radio" name="ad-who" data-ad-who="' + esc(p.name) + '"' + (ADD.who === p.name ? ' checked' : '') + '>' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong></span></label>';
       }).join('') + '</div>' : '<p class="ta-empty">Everyone with User access is already in the team. Invite someone new instead.</p>';
     } else {
       w.innerHTML = '<div class="form-grid"><div class="field"><label for="au-name">Full name</label><input class="input" id="au-name" autocomplete="off" placeholder="For example Jan de Vries"></div><div class="field"><label for="au-email">Work email</label><input class="input" id="au-email" type="email" autocomplete="off" placeholder="name@company.com"></div></div>';
@@ -1966,7 +1972,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     body.innerHTML = ppl.map(function (p) {
       var declared = UI.yearRole(p);
       var effect = declared === 'C' ? 'Can enter data and evidence across all reporting sections.' : declared === 'R' ? 'Can read all sections and raise queries. Cannot edit or approve.' : 'Keeps existing permissions and work assignments.';
-      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></span></td><td>' + annualRoleCell(p) + '</td><td><span class="year-role-effect">' + effect + '</span></td></tr>';
+      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong></span></span></td><td>' + annualRoleCell(p) + '</td><td><span class="year-role-effect">' + effect + '</span></td></tr>';
     }).join('') || '<tr><td colspan="3" class="muted">No team members match your search.</td></tr>';
     document.getElementById('roles-foot').textContent = 'Changes save automatically for ' + FYS + '. Specific preparation and approval work is allocated in Team allocation.';
   }
@@ -2108,7 +2114,9 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function bkMap() { var m = Store.get(BK_KEY, null); return m || (NEW || UI.isBlank() ? {} : Object.assign({}, BK0)); }
   function dels() { return (NEW ? [] : DL0).concat(Store.get('adminDelegations', []).filter(function (d) { return (d.fy || 'FY2028') === FY; })); }
   function workers() { return team().filter(function (p) { var c = codesOf(p); return c.indexOf('P') >= 0 || c.indexOf('Ap') >= 0; }); }
-  function bkOptions(p) { return team().filter(function (q) { return q.id !== p.id && !blockedWhy(q); }); }
+  /* A delegate must hold the same access level as the person they cover (User, Viewer or Company administrator) */
+  function sameAccess(p) { var a = UI.accessOf(p); return team().filter(function (q) { return q.id !== p.id && UI.accessOf(q) === a && !blockedWhy(q); }); }
+  function bkOptions(p) { return sameAccess(p); }
   function renderBk() {
     var body = document.getElementById('bk-body'); if (!body) return;
     var d = dels(), map = bkMap();
@@ -2116,13 +2124,22 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     body.innerHTML = workers().map(function (p) {
       var mine = d.filter(function (x) { return x.who === p.name; }).pop(), cur = map[p.id] || '', bp = cur && UI.person(cur);
       var isAp = codesOf(p).indexOf('Ap') >= 0, note = isAp && bp && codesOf(bp).indexOf('P') >= 0 ? '<span class="sub">Does not approve what they prepared</span>' : '';
-      var opts = bkOptions(p).map(function (q) { return '<option' + (q.name === cur ? ' selected' : '') + '>' + esc(q.name) + '</option>'; }).join('');
-      if (cur && !bkOptions(p).some(function (q) { return q.name === cur; })) opts += '<option selected>' + esc(cur) + '</option>';
-      var cell = ADMIN ? '<select class="select" data-bk="' + p.id + '" aria-label="Delegate for ' + esc(p.name) + '"><option value="">Name a delegate</option>' + opts + '</select>' + note : (esc(cur) || '—') + note;
+      var opts = bkOptions(p).map(function (q) { return '<option value="' + esc(q.name) + '"' + (q.name === cur ? ' selected' : '') + '>' + esc(q.name) + '</option>'; }).join('');
+      if (cur && !bkOptions(p).some(function (q) { return q.name === cur; })) opts += '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (access level differs)</option>';
+      var lvl = '<span class="sub">' + (bkOptions(p).length ? 'Listed: people with ' + ACC_NAME[UI.accessOf(p)] + ' access, the same as ' + esc(first(p.name)) : 'Nobody else has ' + ACC_NAME[UI.accessOf(p)] + ' access yet') + '</span>';
+      var cell = ADMIN ? '<select class="select" data-bk="' + p.id + '" aria-label="Delegate for ' + esc(p.name) + '"><option value="">Name a delegate</option>' + opts + '</select>' + lvl + note : (esc(cur) || '—') + note;
       return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<strong>' + esc(p.name) + '</strong></span></td><td>' + UI.rolesOf(p).filter(function (r) { return r.r === 'P' || r.r === 'Ap'; }).map(function (r) { return UI.roleChip(r.r, r.on, false); }).join(' ') + '</td><td>' + cell + '</td><td>' +
         (mine ? '<span class="badge info">Away ' + esc(mine.when) + '</span><span class="sub">Approvals delegated to ' + esc(mine.to) + '</span>' : '—') + '</td></tr>';
     }).join('') || '<tr><td colspan="4" class="muted">Nobody holds a preparer or approver role yet. Invite the team in Settings › Users and roles.</td></tr>';
   }
+  /* Who can take over an approver's approvals: other approvers with the same access level */
+  function delTo(name) {
+    var me0 = D.PEOPLE.filter(function (x) { return x.name === name; })[0]; if (!me0) return '';
+    var a = UI.accessOf(me0), list = team().filter(function (q) { return q.name !== name && UI.accessOf(q) === a && !blockedWhy(q); });
+    return list.length ? list.map(function (q) { return '<option value="' + esc(q.name) + '">' + esc(q.name) + '</option>'; }).join('') : '<option value="">Nobody else with ' + ACC_NAME[a] + ' access</option>';
+  }
+  function delLvl(name) { var me0 = D.PEOPLE.filter(function (x) { return x.name === name; })[0]; return me0 ? 'Listed: people with ' + ACC_NAME[UI.accessOf(me0)] + ' access, the same as ' + esc(first(name)) : ''; }
+  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'dl-who') { document.getElementById('dl-to').innerHTML = delTo(e.target.value); document.getElementById('dl-lvl').textContent = delLvl(e.target.value); } });
   function bkStat() { var ws = workers(), map = bkMap(), named = ws.filter(function (p) { return map[p.id]; }); return { n: ws.length, named: named.length, missing: ws.filter(function (p) { return !map[p.id]; }) }; }
 
   function backupLabel(p) {
@@ -2289,14 +2306,15 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     document.querySelectorAll('#profile .input, #profile .select').forEach(function (x) { x.disabled = true; });
   }
 
-  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: Store.get('nace', UI.isBlank() ? [] : ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); renderSec(); } });
-  if (UI.isBlank()) {
-    var savedProfile = Store.get('orgProfile', {});
-    document.querySelectorAll('#profile input[id^="f-"]').forEach(function (field) { field.value = savedProfile[field.id] || ''; });
-  }
+  var nace = window.nacePicker({ input: document.getElementById('nace-q'), list: document.getElementById('nace-list'), chips: document.getElementById('nace-chips'), init: (Store.get('nace', []).length ? Store.get('nace', []) : ['65.12', '66.22']), onChange: function (sel) { Store.set('nace', sel); renderSec(); } });
+  // Organisation details remain prefilled in both demo modes.
+  var savedProfile = Store.get('orgProfile', {});
+  document.querySelectorAll('#profile input[id^="f-"], #profile select[id^="f-"]').forEach(function (field) {
+    if (savedProfile[field.id]) field.value = savedProfile[field.id];
+  });
   document.getElementById('prof-save').addEventListener('click', function () {
     if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); document.getElementById('nace-q').focus(); return; }
-    var profile = {}; document.querySelectorAll('#profile input[id^="f-"]').forEach(function (field) { profile[field.id] = field.value; }); Store.set('orgProfile', profile);
+    var profile = {}; document.querySelectorAll('#profile input[id^="f-"], #profile select[id^="f-"]').forEach(function (field) { profile[field.id] = field.value; }); Store.set('orgProfile', profile);
     UI.log('Organisation', 'Saved the organisation profile', 'Parent ' + document.getElementById('f-name').value + '; NACE ' + nace.labels().join(', '));
     UI.toast('Profile saved.');
   });
@@ -2523,13 +2541,13 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (e.target.closest('#bk-delegate')) {
       var appr = team().filter(function (p) { return codesOf(p).indexOf('Ap') >= 0; }).map(function (p) { return p.name; });
       UI.openModal({ eyebrow: 'Delegation · ' + FYS, title: 'Delegate approvals', sub: 'Items the delegate prepared stay with the original approver.',
-        body: '<div class="form-grid"><div class="field"><label for="dl-who">Approver</label><select class="select" id="dl-who">' + appr.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-to">Delegate to</label><select class="select" id="dl-to">' + appr.map(function (n) { return '<option' + (n === 'Daniel Moore' ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-w">Dates</label><input class="input" id="dl-w" value="2–6 Mar ' + (2029 + Y) + '"></div></div><p class="err" id="dl-err" role="alert" hidden>Choose someone other than the approver.</p>',
+        body: '<div class="form-grid"><div class="field"><label for="dl-who">Approver</label><select class="select" id="dl-who">' + appr.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-to">Delegate to</label><select class="select" id="dl-to">' + delTo(appr[0]) + '</select><small class="sub" id="dl-lvl">' + delLvl(appr[0]) + '</small></div><div class="field"><label for="dl-w">Dates</label><input class="input" id="dl-w" value="2–6 Mar ' + (2029 + Y) + '"></div></div><p class="err" id="dl-err" role="alert" hidden>Choose someone other than the approver.</p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bk-dl-ok">Delegate</button>' });
       return;
     }
     if (e.target.closest('#bk-dl-ok')) {
       var dw = document.getElementById('dl-who').value, dt = document.getElementById('dl-to').value, dd = document.getElementById('dl-w').value.trim() || '2–6 Mar ' + (2029 + Y);
-      if (dw === dt) { document.getElementById('dl-err').hidden = false; return; }
+      if (!dt || dw === dt) { document.getElementById('dl-err').hidden = false; return; }
       var dl = Store.get('adminDelegations', []); dl.push({ who: dw, to: dt, when: dd, fy: FY }); Store.set('adminDelegations', dl);
       /* Also in the control register on Approvals (FR-052), where every delegation is listed */
       var hm = new Date(), cr = Store.get('ctrlReg', []);

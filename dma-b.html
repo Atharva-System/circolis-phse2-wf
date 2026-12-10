@@ -355,6 +355,13 @@
   .fx-i:hover::after, .fx-i:focus-visible::after { content: attr(data-tip); position: absolute; left: -6px; top: calc(100% + 8px); width: 280px; max-width: 70vw; padding: 9px 11px; border-radius: 8px; background: var(--ink-strong); color: #fff; font: 400 12.5px/1.45 var(--font); font-style: normal; text-align: left; z-index: 60; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); white-space: normal; }
   body.ds-b .fx-i:hover::after, body.ds-b .fx-i:focus-visible::after { background: var(--b-ink); color: var(--b-on-ink); }
   .evb-req { display: inline-block; margin: 4px 0 0 6px; padding: 1px 8px; border: 1px solid var(--b-bd); border-radius: 999px; font-size: 11px; color: var(--b-sub); background: var(--b-panel); vertical-align: middle; }
+  .evb-inv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+  .evb-inv .chip-p { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; border: 1px solid var(--b-bd); border-radius: 999px; font-size: 11.5px; color: var(--b-ink); background: var(--b-panel); }
+  .evb-inv .chip-p small { color: var(--b-faint); font-size: 10.5px; }
+  .evb-inv .btn { height: 24px; padding: 0 10px; font-size: 11.5px; }
+  .why-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .why-seg button { padding: 6px 14px; border: 1.5px solid var(--b-bd); border-radius: 999px; background: var(--b-panel); font-size: 13px; cursor: pointer; color: var(--b-ink); }
+  .why-seg button[aria-pressed="true"] { background: var(--b-ink); border-color: var(--b-ink); color: #fff; }
   .evb-why:disabled { background: var(--b-hover, #f4f4f2); color: var(--b-faint); cursor: not-allowed; }
   .why-f { display: grid; gap: 8px; margin-top: 18px; }
   .why-f h3 { font-size: 14px; margin-top: 6px; }
@@ -942,18 +949,19 @@
     var nm = tps.filter(function (t) { return t.code.charAt(0) === asTab && t.assessed > 0 && !t.mat; });
     var strip = nm.length ? '<div class="evb-nm"><span>Not material, rationale needed</span>' + nm.map(function (t) { var r = rat(t.code); return '<button class="evb-nmc' + (r ? ' ok' : '') + '" type="button" data-rat="' + t.code + '" title="' + esc(r || 'Add the rationale') + '">' + (r ? icon('check', 'sm') : icon('plus', 'sm')) + '<b>' + t.code + '</b> ' + esc(t.name) + '</button>'; }).join('') + '</div>' : '';
     var rows = list.map(function (i, k) {
+      var rro = ro && !canIro(i.id);   /* people invited to this IRO can add its evidence and rationale */
       var s = DMA.score(i, o), f = evid[i.id], w = whyOf(i), st = f && w ? 'ok' : f || w ? 'part' : 'none';
-      var ev = f ? '<span class="evb-file" title="' + esc(f) + '">' + icon('file', 'sm') + '<span>' + esc(f) + '</span>' + (ro ? '' : '<button type="button" data-ev-del="' + i.id + '" aria-label="Remove the file">' + icon('x', 'sm') + '</button>') + '</span>'
-        : (ro ? '<span class="evb-none">No file</span>' : '<button type="button" class="evb-drop" data-ev-att="' + i.id + '">' + icon('upload', 'sm') + '<span>Drop a file or <u>browse</u></span></button>');
+      var ev = f ? '<span class="evb-file" title="' + esc(f) + '">' + icon('file', 'sm') + '<span>' + esc(f) + '</span>' + (rro ? '' : '<button type="button" data-ev-del="' + i.id + '" aria-label="Remove the file">' + icon('x', 'sm') + '</button>') + '</span>'
+        : (rro ? '<span class="evb-none">No file</span>' : '<button type="button" class="evb-drop" data-ev-att="' + i.id + '">' + icon('upload', 'sm') + '<span>Drop a file or <u>browse</u></span></button>');
       var nonMat = s.mat === false, req = nonMat ? '<span class="evb-req" title="Evidence and rationale are compulsory for an IRO that is not material">Required</span>' : '';
-      var why = ro ? (w ? '<p class="evb-ro">' + esc(w) + '</p>'
+      var why = rro ? (w ? '<p class="evb-ro">' + esc(w) + '</p>'
           : '<textarea class="evb-why" rows="2" disabled placeholder="' + (IS_P ? 'Locked. Reopen the DMA to add the rationale.' : 'Only ' + esc(PREP) + ' (Preparer) can add the rationale.') + '" aria-label="Rationale for ' + i.id + ' (not editable by you)"></textarea>' + req)
         : '<textarea class="evb-why" rows="2" data-why-inline="' + i.id + '" placeholder="Fact and source · value chain and horizon · score against the threshold" aria-label="Rationale for ' + i.id + '">' + esc(w) + '</textarea>' + (w ? '' : req) + '<span class="evb-saved" aria-live="polite"></span>';
       if (nonMat && !f) ev += req;
       return '<tr data-ev-row="' + i.id + '" class="evb-r st-' + st + '" style="--i:' + k + '">' +
         '<td class="evb-st"><span class="evb-c" title="' + (st === 'ok' ? 'Complete' : st === 'part' ? (f ? 'Rationale missing' : 'Evidence missing') : 'Evidence and rationale missing') + '">' + (st === 'ok' ? icon('check', 'sm') : '') + '</span></td>' +
-        '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span></td>' +
-        '<td class="evb-ev" data-ev-target="' + (ro ? '' : i.id) + '">' + ev + '</td><td class="evb-wy">' + why + '</td></tr>';
+        '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span>' + iroInv(i) + '</td>' +
+        '<td class="evb-ev" data-ev-target="' + (rro ? '' : i.id) + '">' + ev + '</td><td class="evb-wy">' + why + '</td></tr>';
     }).join('');
     var foot;
     if (!source) foot = '<label class="gross"><input type="checkbox" id="gross-ok"' + (grossOk ? ' checked' : '') + '> <span>The scores are <b>gross</b>: assessed before mitigation and remediation actions.</span> <button class="btn ghost sm" type="button" id="gross-why">Why</button></label><button class="btn primary" type="button" id="xls-import"' + (grossOk ? '' : ' disabled') + '>Import as ' + (NEW ? 'FY2029 v1' : BLANK ? 'FY2028 v1' : 'FY2028 v3') + icon('arrow', 'sm') + '</button>';
@@ -995,6 +1003,67 @@
     e.preventDefault(); c.classList.remove('over');
     var fl = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0], i = DMA.IROS.filter(function (x) { return x.id === id; })[0];
     evid[id] = fl ? fl.name : evName(i); saveEv(id); UI.log('Materiality', 'Attached evidence to IRO ' + id, evid[id]); UI.toast(evid[id] + ' attached to ' + id + '.');
+  });
+
+  /* ---------- Invite someone to one IRO ----------
+     The DMA preparer, or a person already invited to an IRO, can bring in another preparer or contributor for that IRO only.
+     Only people on the Double materiality page access list (Reporting setup) can be chosen. */
+  var dmaInv = Store.get(K('Invites'), {}), IV = null;
+  function invMe(id) { return (dmaInv[id] || []).some(function (x) { return x.u === ME; }); }
+  function canIro(id) { return !locked() && (IS_P || invMe(id)); }
+  function iroInv(i) {
+    var list = dmaInv[i.id] || [], can = canIro(i.id) && !approved();
+    if (!list.length && !can) return '';
+    return '<div class="evb-inv">' + list.map(function (x) { var p = UI.person(x.u); return '<span class="chip-p" title="Invited by ' + esc(x.by) + '">' + (p ? UI.avatar(p, 'sm') : '') + esc(first(x.u)) + ' <small>' + (x.r === 'P' ? 'Preparer' : 'Contributor') + '</small></span>'; }).join('') +
+      (can ? '<button class="btn sm ghost" type="button" data-iro-inv="' + i.id + '">' + icon('plus', 'sm') + 'Invite</button>' : '') + '</div>';
+  }
+  function ivCands(id, role) {
+    var Ps = UI.team('dma', 'P'), Cs = UI.team('dma', 'C');
+    var names = role === 'P' ? Ps : Cs.concat(Ps.filter(function (n) { return Cs.indexOf(n) < 0; }));
+    var have = (dmaInv[id] || []).map(function (x) { return x.u; });
+    return names.filter(function (n, k) { return n && names.indexOf(n) === k && [ME, APPR, PREP].concat(have).indexOf(n) < 0; });
+  }
+  function openIroInvite(id) {
+    var i = DMA.IROS.filter(function (x) { return x.id === id; })[0]; if (!i) return;
+    var cs = ivCands(id, 'C'), ps = ivCands(id, 'P');
+    IV = { id: id, role: cs.length || !ps.length ? 'C' : 'P', who: '' };
+    UI.openModal({ eyebrow: 'Double materiality · IRO ' + esc(id), title: 'Invite for this IRO', sub: esc(String(i.d || '').slice(0, 120)),
+      body: '<div id="iv-body"></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="iv-ok" disabled>Send invitation</button>' });
+    drawIroInvite();
+  }
+  function drawIroInvite() {
+    var box = document.getElementById('iv-body'); if (!box || !IV) return;
+    var role = IV.role, list = ivCands(IV.id, role), cur = dmaInv[IV.id] || [];
+    var seg = '<div class="why-seg" role="group" aria-label="Role">' + [['C', 'Contributor'], ['P', 'Preparer']].map(function (r) { return '<button type="button" data-iv-role="' + r[0] + '" aria-pressed="' + (role === r[0]) + '">' + r[1] + ' ' + ivCands(IV.id, r[0]).length + '</button>'; }).join('') + '</div>';
+    var help = role === 'C' ? 'Adds evidence and the rationale for this IRO. The preparer still reviews it.' : 'Works on this IRO with the preparer: evidence, rationale and scores for this IRO only.';
+    var who = list.length ? '<div class="row" style="gap:6px;flex-wrap:wrap">' + list.map(function (n) { var p = UI.person(n); return '<button type="button" class="chip" data-iv-who="' + esc(n) + '" aria-pressed="' + (IV.who === n) + '">' + (p ? UI.avatar(p, 'sm') : '') + esc(n) + '</button>'; }).join('') + '</div>'
+      : '<div style="font-size:12.5px;color:var(--b-faint)">Nobody else on the Double materiality page access list holds this role. Add people to it in Reporting setup › Page access.</div>';
+    var now0 = cur.length ? '<div class="label" style="margin-top:6px">Already invited to this IRO</div>' + cur.map(function (x) { var p = UI.person(x.u); return '<div class="row between" style="gap:8px"><span class="row" style="gap:6px">' + (p ? UI.avatar(p, 'sm') : '') + '<span><b>' + esc(x.u) + '</b> <small>' + (x.r === 'P' ? 'Preparer' : 'Contributor') + ' · invited by ' + esc(x.by) + '</small></span></span><button class="btn sm ghost" type="button" data-iv-rm="' + esc(x.u) + '">Remove</button></div>'; }).join('') : '';
+    box.innerHTML = '<div class="stack"><div class="label">Role on this IRO</div>' + seg + '<div style="font-size:12.5px;color:var(--b-faint)">' + help + '</div><div class="label">Person</div>' + who + now0 + '</div>';
+    var ok = document.getElementById('iv-ok'); if (ok) ok.disabled = !IV.who;
+  }
+  function sendIroInvite() {
+    var id = IV.id, who = IV.who, role = IV.role; if (!who) return;
+    dmaInv[id] = (dmaInv[id] || []).concat([{ u: who, r: role, by: ME, at: TODAY }]); Store.set(K('Invites'), dmaInv);
+    var rn = role === 'P' ? 'preparer' : 'contributor';
+    UI.log('Materiality', 'Invited ' + who + ' as ' + rn + ' to IRO ' + id, '', ME);
+    UI.notify([who], ME + ' invited you as ' + rn + ' to IRO ' + id + ' in the double materiality assessment.', 'dma.html#assess');
+    UI.closeLayer(); IV = null; UI.toast(who + ' is invited to IRO ' + id + ' and notified.'); drawEv(id);
+  }
+  function removeIroInvite(u) {
+    var id = IV.id; dmaInv[id] = (dmaInv[id] || []).filter(function (x) { return x.u !== u; }); if (!dmaInv[id].length) delete dmaInv[id]; Store.set(K('Invites'), dmaInv);
+    UI.log('Materiality', 'Removed ' + u + ' from IRO ' + id, '', ME);
+    UI.notify([u], ME + ' removed you from IRO ' + id + '.', 'dma.html#assess');
+    UI.closeLayer(); IV = null; UI.toast(u + ' removed from IRO ' + id + '.'); drawEv(id);
+  }
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-iro-inv]'))) { openIroInvite(t.getAttribute('data-iro-inv')); return; }
+    if (!IV) return;
+    if ((t = e.target.closest('[data-iv-role]'))) { IV.role = t.getAttribute('data-iv-role'); IV.who = ''; drawIroInvite(); return; }
+    if ((t = e.target.closest('[data-iv-who]'))) { IV.who = t.getAttribute('data-iv-who'); drawIroInvite(); return; }
+    if ((t = e.target.closest('[data-iv-rm]'))) { removeIroInvite(t.getAttribute('data-iv-rm')); return; }
+    if (e.target.closest('#iv-ok')) { sendIroInvite(); return; }
   });
   function evCardOld(ro) {
     var o = O(), all = evIros(), tps = DMA.topics(o);
@@ -1609,8 +1678,8 @@
     if (tg('#gross-why')) { e.preventDefault(); openGrossWhy(); return; }
     if (tg('#reup')) { reup = true; run = null; render(); return; }
     if (tg('#reup-cancel')) { reup = false; run = null; DMA.applyUpload(); evid = Store.get(K('Evidence'), {}) || {}; iroWhy = Store.get(K('IroWhy'), {}); render(); return; }
-    var ea = tg('[data-ev-att]'); if (ea && canEdit() || ea && !source) { var ei = DMA.IROS.filter(function (x) { return x.id === ea.getAttribute('data-ev-att'); })[0]; if (ei) { evid[ei.id] = evName(ei); saveEv(ei.id); UI.log('Materiality', 'Attached evidence to IRO ' + ei.id, evid[ei.id]); } return; }
-    var ed = tg('[data-ev-del]'); if (ed) { var di = ed.getAttribute('data-ev-del'); delete evid[di]; saveEv(di); UI.log('Materiality', 'Removed the evidence of IRO ' + di, ''); return; }
+    var ea = tg('[data-ev-att]'); if (ea && (canEdit() || canIro(ea.getAttribute('data-ev-att'))) || ea && !source) { var ei = DMA.IROS.filter(function (x) { return x.id === ea.getAttribute('data-ev-att'); })[0]; if (ei) { evid[ei.id] = evName(ei); saveEv(ei.id); UI.log('Materiality', 'Attached evidence to IRO ' + ei.id, evid[ei.id]); } return; }
+    var ed = tg('[data-ev-del]'); if (ed && (canEdit() || canIro(ed.getAttribute('data-ev-del')))) { var di = ed.getAttribute('data-ev-del'); delete evid[di]; saveEv(di); UI.log('Materiality', 'Removed the evidence of IRO ' + di, ''); return; }
     if (tg('#ev-sample')) { matchEv(); return; }
     var wy = tg('[data-why]'); if (wy) { var wi = DMA.IROS.filter(function (x) { return x.id === wy.getAttribute('data-why'); })[0]; askText({ kind: 'why', arg: wi.id, eyebrow: 'Rationale · IRO ' + wi.id, title: DMA.sub(wi.sub).name, sub: esc(wi.d), label: 'Rationale', value: whyOf(wi), ok: 'Save' }); return; }
     var rb = tg('[data-rat]'); if (rb) { var rc = rb.getAttribute('data-rat'); askText({ kind: 'rat', arg: rc, eyebrow: 'Non-materiality rationale · ' + FY, title: rc + ' ' + DMA.topic(rc).name, sub: 'Why this topic is not material. Used in the ESRS 2 index.', label: 'Rationale', value: rat(rc), ok: 'Save', ro: !canEdit() }); return; }

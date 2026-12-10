@@ -210,7 +210,7 @@ window.DMA = (function () {
   var HORIZON_DEF = { 'Short-term': 'The reporting period (one year)', 'Medium-term': 'One to five years', 'Long-term': 'More than five years' };
   var STAGES = ['Upstream', 'Own operations', 'Downstream'];
 
-  var DEFAULTS = { excluded: {}, mode: 'sum', scales: { crit: [0, 5], lk: [1, 5] }, thrPos: 35, thrNeg: 50, thrRO: 15, stake: true, weight: 0.3, groups: ['emp', 'cli', 'inv', 'car'], approver: 'Daniel Moore (CFO)', reviewer: 'Sarah Collins (Head of Sustainability)' };
+  var DEFAULTS = { excluded: {}, mode: 'sum', scales: { crit: [0, 5], lk: [1, 5] }, thrPos: 35, thrNeg: 50, thrRO: 15, stake: true, weight: 0.3, groups: ['emp', 'cli', 'inv', 'car'], approver: 'Daniel Moore', reviewer: 'Sarah Collins' };
   /* Highest possible score of each IRO type under the formula mode: sum (Howden) or average */
   var MAXES = { pos: 50, neg: 75, ro: 25 };
   function maxes(o) {
@@ -332,7 +332,7 @@ window.DMA = (function () {
 
 
   /* FY2027 (DMA FY2027 v1, approved 21 Jan 2028): stored subtopic results, read-only (TR-003 AC-3). [impact, financial]. DUMMY. */
-  var PREV = { fy: 'FY2027', version: 'FY2027 v1', approved: 'Daniel Moore (CFO), 21 Jan 2028', thrImp: 2.5, thrFin: 2.5, iros: 21, subs: {
+  var PREV = { fy: 'FY2027', version: 'FY2027 v1', approved: 'Daniel Moore, 21 Jan 2028', thrImp: 2.5, thrFin: 2.5, iros: 21, subs: {
     'E1.1': [3.2, 2.3], 'E1.2': [null, 2.9], 'E1.3': [1.9, null], 'E2.1': [0.9, null], 'E3': [1.0, null], 'E4.1': [1.5, null], 'E5.3': [1.6, null],
     'S1.1': [2.7, null], 'S1.3': [1.8, null], 'S1.4': [3.0, null], 'S1.5': [null, 2.0], 'S2.1': [1.1, null],
     'S4.1': [3.0, 2.6], 'S4.3': [2.2, null], 'G1.1': [3.3, 2.4], 'G1.2': [1.2, null], 'G1.3': [2.6, null] } };

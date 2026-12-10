@@ -473,7 +473,7 @@
     UI.openDrawer({ eyebrow: 'Remediation · FR-042', title: 'Severity rules', sub: 'How fast each kind of exception must be fixed, and who can approve a waiver', wide: true,
       body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Severity</th><th>Example</th><th>Fix within</th><th>Blocks approval</th><th>Waiver approved by</th></tr></thead><tbody>' +
         '<tr><td><span class="badge bad">High</span></td><td>Failed load, material value missing</td><td>5 working days</td><td>Yes</td><td>No waiver. Open issues escalate to Daniel Moore (approver)</td></tr>' +
-        '<tr><td><span class="badge warn">Medium</span></td><td>Estimate where an actual is expected</td><td>20 working days</td><td>Until commented</td><td>Sarah Collins (Head of Sustainability), until period end</td></tr>' +
+        '<tr><td><span class="badge warn">Medium</span></td><td>Estimate where an actual is expected</td><td>20 working days</td><td>Until commented</td><td>Sarah Collins, until period end</td></tr>' +
         '<tr><td><span class="badge plain">Low</span></td><td>Proxy within tolerance</td><td>60 days</td><td>No</td><td>Sarah Collins, up to 12 months</td></tr>' +
         '</tbody></table></div><p class="muted" style="font-size:12.5px">The contributor of the datapoint fixes the issue. Nobody approves a waiver for their own datapoint. An issue that recurs is tracked to a root-cause action. The fix-within durations are proposals: FR-042 lists them as an open question.</p>',
       foot: '<button class="btn primary" type="button" data-close>Done</button>' });
@@ -728,7 +728,7 @@
     if ((t = e.target.closest('[data-waiver]'))) {
       var r = find(REM, t.getAttribute('data-waiver'));
       UI.openModal({ eyebrow: 'Waiver · ' + r.sev[1] + ' severity', title: r.t, sub: 'Requested by ' + r.o + '. A waiver lets submission go ahead with the known issue.',
-        body: '<div class="form-grid"><div class="field"><label>Approver</label><input class="input" value="' + r.ap + ' (Head of Sustainability)" disabled></div><div class="field"><label for="wv-exp">Expires on</label><input class="input" id="wv-exp" value="31 Mar 2029"></div></div><div class="field"><label for="wv-r">Reason</label><textarea class="input" id="wv-r" rows="2">Proxy within tolerance; actual statement expected after the deadline.</textarea></div><div id="wv-err"></div>',
+        body: '<div class="form-grid"><div class="field"><label>Approver</label><input class="input" value="' + r.ap + '" disabled></div><div class="field"><label for="wv-exp">Expires on</label><input class="input" id="wv-exp" value="31 Mar 2029"></div></div><div class="field"><label for="wv-r">Reason</label><textarea class="input" id="wv-r" rows="2">Proxy within tolerance; actual statement expected after the deadline.</textarea></div><div id="wv-err"></div>',
         foot: '<button class="btn" type="button" data-wvno="' + r.id + '">Refuse</button><button class="btn primary" type="button" id="wv-ok" data-id="' + r.id + '">Grant waiver</button>' });
       return;
     }

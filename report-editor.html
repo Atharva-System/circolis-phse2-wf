@@ -273,20 +273,20 @@
      Methods and proxies match the notes already in the report preview. */
   var GHG = 'Calculation run 12 Feb · GHG Protocol, financial control · DESNZ factors, IPCC AR5';
   var FIELDS = {
-    mat: { label: 'Material topics', v: 'four', dr: 'IRO-1', calc: 'Scores and thresholds in the approved DMA FY2028', ev: 'DMA workbook and approval record', sign: 'Approved by Daniel Moore (CFO)', go: 'dma.html' },
-    s1: { label: 'Gross Scope 1 emissions', v: '412 tCO₂e', dr: 'E1-6', trace: 's1', calc: GHG, ev: 'Gas and fuel invoices; 1 validation flag reviewed', proxy: 'Iberia fleet fuel for Q4 estimated from Q1 to Q3', sign: 'Approved by Daniel Moore (CFO)' },
-    s2l: { label: 'Scope 2, location-based', v: '1,236', dr: 'E1-6', trace: 's2l', calc: GHG + ' · grid factor', ev: 'Electricity invoices', sign: 'Approved by Daniel Moore (CFO)' },
-    s2m: { label: 'Scope 2, market-based', v: '418 tCO₂e', dr: 'E1-6', trace: 's2m', calc: GHG + ' · market-based method', ev: 'REGO RG-2028-55183 and 4 invoices', sign: 'Approved by Daniel Moore (CFO)' },
-    s3c6: { label: 'Business travel (Scope 3, category 6)', v: '6,210 tCO₂e', dr: 'E1-6', trace: 's3c6', calc: 'Travel booking feed, 2,311 trips · ' + GHG, ev: 'Booking feed extract; rise explained at the data check', sign: 'Approved by Daniel Moore (CFO)' },
-    total: { label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
-    tot2: { label: 'Total GHG emissions, market-based', v: '170,682', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore (CFO)' },
+    mat: { label: 'Material topics', v: 'four', dr: 'IRO-1', calc: 'Scores and thresholds in the approved DMA FY2028', ev: 'DMA workbook and approval record', sign: 'Approved by Daniel Moore', go: 'dma.html' },
+    s1: { label: 'Gross Scope 1 emissions', v: '412 tCO₂e', dr: 'E1-6', trace: 's1', calc: GHG, ev: 'Gas and fuel invoices; 1 validation flag reviewed', proxy: 'Iberia fleet fuel for Q4 estimated from Q1 to Q3', sign: 'Approved by Daniel Moore' },
+    s2l: { label: 'Scope 2, location-based', v: '1,236', dr: 'E1-6', trace: 's2l', calc: GHG + ' · grid factor', ev: 'Electricity invoices', sign: 'Approved by Daniel Moore' },
+    s2m: { label: 'Scope 2, market-based', v: '418 tCO₂e', dr: 'E1-6', trace: 's2m', calc: GHG + ' · market-based method', ev: 'REGO RG-2028-55183 and 4 invoices', sign: 'Approved by Daniel Moore' },
+    s3c6: { label: 'Business travel (Scope 3, category 6)', v: '6,210 tCO₂e', dr: 'E1-6', trace: 's3c6', calc: 'Travel booking feed, 2,311 trips · ' + GHG, ev: 'Booking feed extract; rise explained at the data check', sign: 'Approved by Daniel Moore' },
+    total: { label: 'Total GHG emissions, market-based', v: '170,682 tCO₂e', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore' },
+    tot2: { label: 'Total GHG emissions, market-based', v: '170,682', dr: 'E1-6', trace: 'total', calc: GHG, ev: 'Scope 1, 2 and 3 calculations', proxy: 'Category 15 investments estimated with PCAF (weighted data-quality score 3.6)', sign: 'Approved by Daniel Moore' },
     int: { label: 'GHG intensity per net revenue', v: 'awaiting approval', dr: 'E1-6', calc: 'Total emissions ÷ net revenue', ev: 'Waiting for the final net revenue figure from Finance', sign: 'Not approved yet · owner Daniel Moore', st: 'pend' },
     hc: { label: 'Employees at year end', v: '4,812', nv: '4,826', dr: 'S1-6', calc: 'Workday headcount', ev: 'Workday load R-2029-0210-03 on 10 Feb changed the value after it was inserted', sign: 'Approved by Priya Shah', st: 'chg' },
     women: { label: 'Women in the workforce', v: '51%', dr: 'S1-9', calc: 'Workday headcount by gender', ev: 'Workday report', sign: 'Approved by Priya Shah' },
     gpg: { label: 'Mean gender pay gap', v: '24.1%', dr: 'S1-16', calc: 'Payroll extract', ev: 'Payroll extract attached', sign: 'Approved by Priya Shah' },
     cmp: { label: 'Customer complaints', v: '2,184', dr: 'S4-5', calc: 'Complaints register', ev: 'Register extract', sign: 'Approved by Leah Grant' },
     brc: { label: 'Personal data breaches reported to the regulator', v: 'Three', dr: 'S4-5', calc: 'Data protection incident log', ev: 'Incident log extract', sign: 'Approved by Leah Grant' },
-    pay: { label: 'Average time to pay suppliers', v: '31 days', dr: 'G1-6', calc: 'NetSuite accounts payable', ev: 'AP ageing report', sign: 'Approved by Daniel Moore (CFO)' },
+    pay: { label: 'Average time to pay suppliers', v: '31 days', dr: 'G1-6', calc: 'NetSuite accounts payable', ev: 'AP ageing report', sign: 'Approved by Daniel Moore' },
     wb: { label: 'Whistle-blowing reports', v: '17', dr: 'G1-1', calc: 'SafeCall case export', ev: 'Case export', sign: 'Approved by Leah Grant' }
   };
   if (Store.get('stmtHcFixed', false)) { FIELDS.hc.v = FIELDS.hc.nv; FIELDS.hc.st = ''; FIELDS.hc.ev = 'Workday load R-2029-0210-03 on 10 Feb'; }

@@ -244,7 +244,7 @@ window.DSB = (function () {
       };
       var rows = U.myRoles().map(function (r) { var d = C.ROLE_DEFS[r.r] || {}; return '<div class="b-me-r"><b>' + esc(d.name || r.r) + '</b><span>' + esc(scope(r.on)) + '</span></div>'; }).join('');
       var box = document.createElement('div'); box.className = 'b-me';
-      box.innerHTML = '<div class="b-me-h">' + U.avatar(p) + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></div>' +
+      box.innerHTML = '<div class="b-me-h">' + U.avatar(p) + '<span><strong>' + esc(p.name) + '</strong></span></div>' +
         '<div class="b-me-l">Signed in as</div>' + rows +
         '<p class="b-me-n">' + (U.accessOf && U.accessOf(p) === 'V' ? 'Read-only access' : 'Pages and actions follow these roles') + '</p>';
       menu.insertBefore(box, menu.firstChild);
@@ -962,7 +962,7 @@ window.DSB = (function () {
     var catchEl = document.createElement('div'); catchEl.id = 'b-tour-catch'; catchEl.className = 'b-tour-catch' + (el ? '' : ' dim');
     var spot = document.createElement('div'); spot.id = 'b-tour-spot'; spot.className = 'b-tour-spot'; spot.hidden = !el;
     var pop = document.createElement('div'); pop.id = 'b-tour-pop'; pop.className = 'b-tour-pop' + (el ? '' : ' center'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T.name + ' tour');
-    var who = !el && st.i === 0 && U.person(T.as) ? '<div class="b-tour-who">' + U.avatar(U.person(T.as), 'sm') + '<span><strong>' + esc(U.person(T.as).name) + '</strong><small>' + esc(U.person(T.as).title) + ' · ' + esc(T.name) + '</small></span></div>' : '';
+    var who = !el && st.i === 0 && U.person(T.as) ? '<div class="b-tour-who">' + U.avatar(U.person(T.as), 'sm') + '<span><strong>' + esc(U.person(T.as).name) + '</strong><small>' + esc(T.name) + '</small></span></div>' : '';
     pop.innerHTML = '<button type="button" class="b-tour-x" data-tour="end" aria-label="End the tour">' + U.icon('x', 'sm') + '</button>' +
       '<span class="b-tour-eye">' + esc(T.name) + ' tour</span>' + who + '<strong class="b-tour-t">' + esc(s.t) + '</strong><p>' + esc(s.d) + '</p>' +
       '<div class="b-tour-f"><button type="button" class="btn sm" data-tour="back"' + (st.i ? '' : ' disabled') + '>Back</button><span class="b-tour-n">' + (st.i + 1) + ' of ' + T.steps.length + '</span><button type="button" class="btn sm primary" data-tour="next">' + (last ? 'Finish' : 'Next') + '</button></div>';
@@ -1051,4 +1051,24 @@ window.DSB = (function () {
     plan: plan, planPeople: planPeople, remText: remText, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
     flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock,
     go: go, isLive: isLive, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
+})();
+
+/* Empty mode: opening any of the five steps fills the steps before it with dummy data (the same simulations as the demo bar),
+   so you pick up the flow at the step you are on, as if the earlier steps had been done. The step you are on stays empty.
+   Steps you already did yourself are never replaced. Dummy mode and a new reporting year are left alone. */
+(function () {
+  try {
+    var U = window.UI, D = window.DSB; if (!U || !D || !U.isBlank || !U.isBlank() || (U.isNew && U.isNew())) return;
+    var page = (location.pathname.split('/').pop() || '').replace(/(-b)?\.html$/, '');
+    var FIRST = { dma: 'dmaPrepare', scope: 'scope', collect: 'dpIdent', extract: 'dpIdent', datapoint: 'dpIdent', review: 'dpIdent', approvals: 'dpIdent', report: 'reportTpl', 'report-editor': 'reportTpl', 'report-preview': 'reportTpl' };
+    var key = FIRST[page]; if (!key) return;
+    var L = D.flow(), idx = -1, n = 0;
+    for (var i = 0; i < L.length; i++) if (L[i].k === key) { idx = i; break; }
+    for (var j = 0; j < idx; j++) { L = D.flow(); if (!L[j].done()) { D.runStep(L[j]); n++; } }
+    if (n) {   /* the shell and the role gate were drawn before this ran: draw the page again with the filled-in steps */
+      var t0 = +sessionStorage.getItem('circolis-prefill') || 0;
+      if (Date.now() - t0 > 4000) { sessionStorage.setItem('circolis-prefill', String(Date.now())); location.reload(); return; }
+      if (U.rebuild) U.rebuild();
+    }
+  } catch (e) { /* the page works without the filled-in steps */ }
 })();

@@ -524,7 +524,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     var blank = UI.isBlank && UI.isBlank();
     document.getElementById('sp-body').innerHTML = D.PEOPLE.map(function (p, i) {
       var inn = !blank || DSB.invited(p.id);
-      return '<tr class="cn-row" style="--i:' + Math.min(i, 10) + '"><td><span class="cn-co">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span></span></td><td>' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join(' ') + '</td><td>' + esc(D.ACCESS[UI.accessOf(p)].short) + '</td>' +
+      return '<tr class="cn-row" style="--i:' + Math.min(i, 10) + '"><td><span class="cn-co">' + UI.avatar(p, 'sm') + '<span><strong>' + esc(p.name) + '</strong></span></span></td><td>' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join(' ') + '</td><td>' + esc(D.ACCESS[UI.accessOf(p)].short) + '</td>' +
         '<td class="n">' + (inn ? '<button class="btn sm" type="button" data-va="' + p.id + '">' + icon('eye', 'sm') + 'View as</button>' + (g ? ' <button class="btn sm" type="button" data-ea="' + p.id + '">Edit as</button>' : '') : '<span class="cn-since">Not invited yet</span>') + '</td></tr>';
     }).join('');
     document.getElementById('sp-hist').innerHTML = supSessions().map(function (s) { return '<tr><td class="mono">' + esc(s[0]) + '</td><td>' + esc(s[1]) + '</td><td>' + esc(s[2]) + '</td><td>' + esc(s[3]) + '</td><td>' + esc(s[4]) + '</td><td class="n mono">' + esc(s[5]) + '</td></tr>'; }).join('');

@@ -312,6 +312,7 @@ body.ds-b[data-page="datapoint"] .dpx-nav { position: sticky; top: 0; z-index: 3
 body.ds-b[data-page="datapoint"] .dpx-pos { margin-left: auto; margin-right: 4px; font: 500 12px var(--b-mono); color: var(--b-faint); }
 body.ds-b[data-page="datapoint"] .dpx-nav .btn { width: 32px; height: 32px; padding: 0; justify-content: center; border: 1px solid var(--b-bd); }
 body.ds-b[data-page="datapoint"] .dpx-nav .btn[disabled] { opacity: .4; }
+body.ds-b[data-page="datapoint"] .dpx-nav .btn.dpx-inv { width: auto; height: 32px; padding: 0 12px; gap: 6px; margin-left: 8px; font-size: 12.5px; font-weight: 500; background: var(--b-panel); }
 body.ds-b[data-page="datapoint"] .dpx-prev .ic { transform: rotate(180deg); }
 body.ds-b[data-page="datapoint"] .dpx-work > .q-card { display: flex; flex-direction: column; gap: 14px; border: 0 !important; border-radius: 0; box-shadow: none !important; background: transparent !important; padding: 20px 24px 18px; }
 body.ds-b[data-page="datapoint"] .dpx-work > .q-card > .q-h { order: 0; }
@@ -363,6 +364,54 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   body.ds-b[data-page="datapoint"] .dpx-work .q-card > .tbl-wrap { margin: 0 -16px; }
 }
 </style>
+<style id="b-polish-datapoint">
+/* Clean, professional pass: one control height, quiet borders, clear hierarchy */
+body.ds-b[data-page="datapoint"] { --dp-r: 12px; --dp-ctl: 36px; }
+/* Toolbar */
+body.ds-b[data-page="datapoint"] .dpx-ctx { gap: 8px 10px; padding: 10px 14px; border-radius: var(--dp-r); box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+body.ds-b[data-page="datapoint"] .dpx-ctx .btn, body.ds-b[data-page="datapoint"] .dpx-ctx .select { height: var(--dp-ctl); min-height: var(--dp-ctl); border-radius: 9px; font-size: 13px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .btn { padding: 0 12px; font-weight: 500; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .btn.ghost { border-color: transparent; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .select { padding-top: 0; padding-bottom: 0; max-width: 200px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx #dr-pick { max-width: 190px; }
+body.ds-b[data-page="datapoint"] .dpx-prog { min-width: 96px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .dpx-back { width: var(--dp-ctl); padding: 0; justify-content: center; font-size: 0; gap: 0; border: 1px solid var(--b-bd); }
+body.ds-b[data-page="datapoint"] .dpx-ctx .dpx-back svg { width: 15px; height: 15px; font-size: 13px; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .dpx-sp { min-width: 0; }
+body.ds-b[data-page="datapoint"] .dpx-ctx .btn.primary, body.ds-b[data-page="datapoint"] .dpx-ctx .btn[disabled] { margin-left: auto; }
+/* Panes */
+body.ds-b[data-page="datapoint"] .dpx { gap: 18px; margin-top: 14px; }
+body.ds-b[data-page="datapoint"] .dpx-list, body.ds-b[data-page="datapoint"] .dpx-work { border-radius: var(--dp-r); box-shadow: 0 1px 2px rgba(16,24,20,.04); }
+body.ds-b[data-page="datapoint"] .dpx-lh { padding: 16px 18px 12px; }
+body.ds-b[data-page="datapoint"] .dpx-lh strong { font-size: 14px; }
+body.ds-b[data-page="datapoint"] .dpx-tf { padding: 8px 14px 10px; }
+body.ds-b[data-page="datapoint"] .dpx-rows { padding: 8px; gap: 1px; }
+body.ds-b[data-page="datapoint"] .dpx-row { padding: 11px 12px; border-radius: 9px; row-gap: 4px; }
+body.ds-b[data-page="datapoint"] .dpx-row + .dpx-row { box-shadow: 0 -1px 0 var(--b-line); }
+body.ds-b[data-page="datapoint"] .dpx-row:hover, body.ds-b[data-page="datapoint"] .dpx-row[aria-current="true"] { box-shadow: none; }
+body.ds-b[data-page="datapoint"] .dpx-row[aria-current="true"] + .dpx-row, body.ds-b[data-page="datapoint"] .dpx-row:hover + .dpx-row { box-shadow: none; }
+body.ds-b[data-page="datapoint"] .dpx-n.dpx-code { font-size: 10.5px; letter-spacing: .04em; }
+body.ds-b[data-page="datapoint"] .dpx-t b { font-size: 13.5px; }
+/* Workspace top bar and flow */
+body.ds-b[data-page="datapoint"] .dpx-nav { padding: 12px 18px 12px 24px; gap: 8px; }
+body.ds-b[data-page="datapoint"] .dpx-nav .btn { border-radius: 9px; }
+body.ds-b[data-page="datapoint"] .dpx-nav .btn.dpx-inv { margin-left: 4px; color: var(--b-ink); border-color: var(--b-bd-2); }
+body.ds-b[data-page="datapoint"] .dpx-nav .btn.dpx-inv:hover { border-color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-work > .q-card { padding: 22px 28px 20px; gap: 18px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card .qt { font-size: 20px !important; font-weight: 600; letter-spacing: -.02em; }
+/* Answer form */
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry { border: 1px solid var(--b-bd); background: var(--b-panel); border-radius: var(--dp-r); padding: 20px 22px; gap: 18px; box-shadow: 0 1px 2px rgba(16,24,20,.03); }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .dp-entry::before { font-size: 10.5px; letter-spacing: .1em; color: var(--b-sub); }
+body.ds-b[data-page="datapoint"] .dpx-work .dp-entry label, body.ds-b[data-page="datapoint"] .dpx-work .dp-entry .label { font-size: 12.5px; font-weight: 600; color: var(--b-ink); }
+body.ds-b[data-page="datapoint"] .dpx-work .dp-entry .input, body.ds-b[data-page="datapoint"] .dpx-work .dp-entry .select { height: 40px; border-radius: 9px; font-size: 14px; border-color: var(--b-bd-2); background: var(--b-panel); }
+body.ds-b[data-page="datapoint"] .dpx-work .dp-entry textarea.input { height: auto; min-height: 84px; padding-top: 10px; }
+body.ds-b[data-page="datapoint"] .dpx-work .dp-entry .input:focus, body.ds-b[data-page="datapoint"] .dpx-work .dp-entry .select:focus { border-color: var(--b-ink); outline: 2px solid rgba(var(--b-a), .12); outline-offset: 0; }
+body.ds-b[data-page="datapoint"] .dpx-work .dp-entry .btn { height: 34px; border-radius: 9px; font-size: 13px; }
+body.ds-b[data-page="datapoint"] .dpx-work .q-card > .row.between { padding-top: 16px; }
+/* Lower tabs */
+body.ds-b[data-page="datapoint"] .p-tabs { gap: 22px; padding: 0 24px; }
+body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
+</style>
 </head>
 <body data-page="datapoint" class="ds-b">
 <div class="app">
@@ -398,6 +447,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   var STD = {}; D.STDS.forEach(function (s) { STD[s.code] = s; });
   /* Owners and scope follow the Disclosures page exactly: drCfg (scope, due, relief), drOwners, dpOwners, stdOwners. */
   var stdOwners = Store.get('stdOwners', {}), drOwners = Store.get('drOwners', {}), dpOwners = Store.get('dpOwners', {}), drCfg = Store.get('drCfg', {});
+  var dpPreps = Store.get('dpPreps', {}), dpInv = Store.get('dpInvites', {});   /* a preparer or contributor invited for one datapoint, from the Data collection page access list */
   var UNASSIGNED = { 'E1-9': true };   // no owner or source by default, as on the Disclosures page
   function stdOf(dr) { return /^(GOV|SBM|IRO|BP)/.test(dr) ? 'ESRS 2' : dr.split('-')[0]; }
   function drInfo(code) { var s = STD[stdOf(code)]; return s ? (s.drs.filter(function (d) { return d[0] === code; })[0] || null) : null; }
@@ -568,9 +618,93 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   DR.inScope = STDX.always ? true : CFG.scope !== false;
   DR.due = CFG.due || '28 Feb 2029';
   (function () { var r = info && info[3] ? { taken: true, first: 2028, years: parseInt(info[3], 10) } : { taken: false, first: 2028, years: 1 }; r = Object.assign(r, CFG.relief || {}); DR.relief = r.taken && 2028 >= r.first && 2028 < r.first + r.years ? (r.years === 1 ? '1 year (omitted in FY' + r.first + ')' : r.years + ' years (omitted FY' + r.first + ' to FY' + (r.first + r.years - 1) + ')') : ''; })();
-  function qOwner(q) { return DR.owner || DR.backup; }   /* a person asked for a datapoint answers it; the preparer still checks it before the approver */
+  function qOwner(q) { return (q && dpPreps[q.id]) || DR.owner || DR.backup; }
+  function isPrepHere(n) { return !!n && (n === DR.owner || DR.dps.some(function (q) { return dpPreps[q.id] === n; })); }   /* a person asked for a datapoint answers it; the preparer still checks it before the approver */
   if (!DR.dps.some(function (d) { return d.id === selId; })) selId = (DR.dps.filter(function (d) { try { return needsMe(d); } catch (e) { return false; } })[0] || DR.dps[0] || {}).id || null;
   function Q(id) { return DR.dps.filter(function (d) { return d.id === id; })[0]; }
+
+  /* ---------- Invite for one datapoint ----------
+     The preparer and the datapoint's contributor can bring in another contributor or preparer for this datapoint only.
+     Only people on the Data collection page access list (Reporting setup) can be chosen. */
+  var DPI = null;
+  function canInvite(q) {
+    if (!q || view === 'assurer' || FROZEN || RO_LINK || DR.inScope === false || view === DR.approver) return false;
+    return view === qOwner(q) || view === DR.owner || YEAR_CONTRIBUTOR || rows(q).some(function (r) { return r.who === view; });
+  }
+  /* The whole disclosure requirement: the preparer (or a year-level contributor) can bring one person in for every datapoint at once */
+  function canInviteAll() { return DR.dps.length > 1 && canInvite(DR.dps[0]) && (isPrepHere(view) || YEAR_CONTRIBUTOR); }
+  function tgt() { return DPI && DPI.id === '*' ? DR.dps : [Q(DPI.id)].filter(Boolean); }
+  function invCands(q, role) {
+    var sec = pillarKey(), Ps = UI.team('collect', 'P', sec), Cs = UI.team('collect', 'C', sec);
+    var names = role === 'P' ? Ps : Cs.concat(Ps.filter(function (n) { return Cs.indexOf(n) < 0; }));
+    var skip = [DR.approver, view, role === 'P' ? (q ? qOwner(q) : DR.owner) : ''].concat(role === 'C' && q ? rows(q).map(function (r) { return r.who; }) : []);
+    return names.filter(function (n, i) { return n && skip.indexOf(n) < 0 && names.indexOf(n) === i; });
+  }
+  function invCurrent(q) {
+    var out = [];
+    (q ? [q] : DR.dps).forEach(function (d) {
+      (dpInv[d.id] || []).forEach(function (x) {
+        var live = x.r === 'P' ? dpPreps[d.id] === x.u : dpOwners[d.id] === x.u;
+        if (live && !out.some(function (y) { return y.u === x.u && y.r === x.r; })) out.push(x);
+      });
+    });
+    return out;
+  }
+  function openDpInvite(id) {
+    var all = id === '*', q = all ? null : Q(id); if (!all && !q) return;
+    var cs = invCands(q, 'C'), ps = invCands(q, 'P');
+    DPI = { id: id, role: cs.length || !ps.length ? 'C' : 'P', who: '' };
+    UI.openModal({ eyebrow: drId + (all ? '' : ' · ' + esc((q.code || q.id).toString().slice(0, 40))), title: all ? 'Invite for the whole requirement' : 'Invite for this datapoint', sub: all ? 'Applies to all ' + DR.dps.length + ' datapoints of ' + drId + ' that are still open.' : esc(q.q.slice(0, 110)),
+      body: '<div id="dpi-body"></div>', foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="dpi-ok" disabled>Send invitation</button>' });
+    drawDpInvite();
+  }
+  function drawDpInvite() {
+    var box = document.getElementById('dpi-body'); if (!box || !DPI) return;
+    var all = DPI.id === '*', q = all ? null : Q(DPI.id), role = DPI.role, list = invCands(q, role), cur = invCurrent(q);
+    var seg = '<div class="seg-t" role="group" aria-label="Role">' + [['C', 'Contributor'], ['P', 'Preparer']].map(function (r) { return '<button type="button" data-dpi-role="' + r[0] + '" aria-pressed="' + (role === r[0]) + '">' + r[1] + ' <small>' + invCands(q, r[0]).length + '</small></button>'; }).join('') + '</div>';
+    var help = all ? (role === 'C' ? 'Answers every open datapoint of this requirement and sends it to the preparer. Replaces the current contributor on each.' : 'Checks the answers, accepts or returns them and submits to the approver, for every datapoint of this requirement.')
+      : role === 'C' ? 'Answers this datapoint and sends it to the preparer. Replaces the current contributor.' : 'Checks the answers, accepts or returns them and submits to the approver. Replaces the preparer for this datapoint only.';
+    var who = list.length ? '<div class="row" style="gap:6px;flex-wrap:wrap">' + list.map(function (n) { var p = UI.person(n); return '<button type="button" class="chip" data-dpi-who="' + esc(n) + '" aria-pressed="' + (DPI.who === n) + '">' + (p ? UI.avatar(p, 'sm') : '') + esc(n) + '</button>'; }).join('') + '</div>'
+      : '<p class="muted" style="font-size:12.5px">Nobody else on the Data collection page access list holds this role' + '. Add people to it in Reporting setup › Page access.' + '</p>';
+    var now0 = cur.length ? '<div class="label" style="margin-top:6px">Invited for ' + (all ? 'this requirement' : 'this datapoint') + '</div>' + cur.map(function (x) { var p = UI.person(x.u); return '<div class="row between" style="gap:8px"><span class="row" style="gap:6px">' + (p ? UI.avatar(p, 'sm') : '') + '<span><b>' + esc(x.u) + '</b> <small class="muted">' + (x.r === 'P' ? 'Preparer' : 'Contributor') + ' · invited by ' + esc(x.by) + '</small></span></span><button class="btn sm ghost" type="button" data-dpi-rm="' + x.r + '|' + esc(x.u) + '">Remove</button></div>'; }).join('') : '';
+    box.innerHTML = '<div class="stack"><div class="label">Role on this datapoint</div>' + seg + '<div style="font-size:12.5px;color:var(--b-faint,#6b7280)">' + help + '</div><div class="label">Person</div>' + who + now0 + '</div>';
+    var ok = document.getElementById('dpi-ok'); if (ok) ok.disabled = !DPI.who;
+  }
+  function sendDpInvite() {
+    var qs = tgt(), who = DPI.who, role = DPI.role, all = DPI.id === '*'; if (!qs.length || !who) return;
+    var rl = role === 'P' ? 'preparer' : 'contributor';
+    qs.forEach(function (q) {
+      if (!all || role === 'P' || q.rows.some(function (r) { return r.st === 'draft' || r.st === 'none' || r.st === 'returned'; })) {
+        dpInv[q.id] = (dpInv[q.id] || []).concat([{ u: who, r: role, by: view, at: now() }]);
+        if (role === 'P') dpPreps[q.id] = who;
+        else { dpOwners[q.id] = who; q.rows.forEach(function (r) { if (r.st === 'draft' || r.st === 'none' || r.st === 'returned') r.who = who; }); }
+        hist(q, view, 'Invited ' + who + ' as ' + rl + (all ? ' (whole requirement)' : ''));
+      }
+    });
+    Store.set('dpInvites', dpInv); Store.set('dpPreps', dpPreps); Store.set('dpOwners', dpOwners);
+    tellWho([who], view + ' invited you as ' + rl + ' for ' + (all ? 'all of ' + drId : drId + ' · ' + qs[0].q.slice(0, 60)));
+    UI.closeLayer(); DPI = null; UI.toast(who + ' is now ' + rl + ' of ' + (all ? 'this requirement' : 'this datapoint') + ' and is notified.');
+    window.softReload ? window.softReload() : render();
+  }
+  function removeDpInvite(key) {
+    var i = key.indexOf('|'), r = key.slice(0, i), u = key.slice(i + 1), all = DPI.id === '*', qs = tgt();
+    qs.forEach(function (q) {
+      if (r === 'P' ? dpPreps[q.id] === u : dpOwners[q.id] === u) { if (r === 'P') delete dpPreps[q.id]; else delete dpOwners[q.id]; hist(q, view, 'Removed ' + u + ' as ' + (r === 'P' ? 'preparer' : 'contributor') + (all ? ' (whole requirement)' : ' of this datapoint')); }
+    });
+    Store.set('dpPreps', dpPreps); Store.set('dpOwners', dpOwners);
+    tellWho([u], view + ' removed you from ' + (all ? 'all of ' + drId : drId + ' · ' + qs[0].q.slice(0, 60)));
+    UI.closeLayer(); DPI = null; UI.toast(u + ' removed from ' + (all ? 'this requirement' : 'this datapoint') + '.');
+    window.softReload ? window.softReload() : render();
+  }
+  document.addEventListener('click', function (e) {
+    var t;
+    if ((t = e.target.closest('[data-dp-invite]'))) { openDpInvite(t.getAttribute('data-dp-invite')); return; }
+    if (!DPI) return;
+    if ((t = e.target.closest('[data-dpi-role]'))) { DPI.role = t.getAttribute('data-dpi-role'); DPI.who = ''; drawDpInvite(); return; }
+    if ((t = e.target.closest('[data-dpi-who]'))) { DPI.who = t.getAttribute('data-dpi-who'); drawDpInvite(); return; }
+    if ((t = e.target.closest('[data-dpi-rm]'))) { removeDpInvite(t.getAttribute('data-dpi-rm')); return; }
+    if (e.target.closest('#dpi-ok')) { sendDpInvite(); return; }
+  });
 
   /* ---------- State (per DR) ---------- */
   /* Blank start (default demo): the requests have just gone out, so nothing is answered yet, unless the demo control on
@@ -620,7 +754,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   var ASSURER = UI.can('read.all') && !UI.hasRole('P') && !UI.hasRole('Ap') && !UI.hasRole('C');
   var view = RO_LINK || FROZEN || ASSURER ? 'assurer' : UI.me().name;
   var YEAR_CONTRIBUTOR = UI.yearRole(UI.me()) === 'C' || UI.isBlank() && UI.hasRole('Ad');
-  var CONLY = !YEAR_CONTRIBUTOR && view !== 'assurer' && view !== DR.owner && view !== DR.approver;
+  var CONLY = !YEAR_CONTRIBUTOR && view !== 'assurer' && !isPrepHere(view) && view !== DR.approver;
   var drill = {}, errors = {}, ptab = 'overview', flt = Store.get('dpFlt', { st: '', mine: false });
 
   /* ---------- Status ---------- */
@@ -907,7 +1041,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   /* Who I am here: my role on this disclosure, and the chain preparer → approver (no separate reviewer). */
   function roleBar() {
     var me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me || YEAR_CONTRIBUTOR; }); });
-    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
+    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : isPrepHere(me) ? 'P' : mine ? 'C' : '';
     var can = { As: 'Read-only: values, evidence, basis of reporting and history. Raise a query from the audit trail.', link: 'Read-only, opened from the audit trail.', frozen: 'The section is frozen: nothing here can change.',
       Ap: 'You approve submitted values or send them back to the preparer. Never your own.', P: 'You prepare ' + drId + ': accept or send back what contributors send, answer the rest, and submit to ' + (DR.approver || 'the approver') + '.',
       C: 'You answer only the datapoints you were invited to, then send them to ' + (DR.owner || 'the preparer') + '.', '': 'You have no role on ' + drId + '. You can read it.' }[role];
@@ -974,7 +1108,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
   function ctxBar(p) {
     var drs = ['E1-5', 'S1-1', 'S4-1', 'G1-4']; if (drs.indexOf(drId) < 0) drs.unshift(drId);
     var pct = p.n ? Math.round(p.ans / p.n * 100) : 100, me = UI.me().name, mine = DR.dps.some(function (q) { return q.rows.some(function (r) { return r.who === me || YEAR_CONTRIBUTOR; }); });
-    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : me === DR.owner ? 'P' : mine ? 'C' : '';
+    var role = view === 'assurer' ? (FROZEN ? 'frozen' : RO_LINK ? 'link' : UI.hasRole('R') ? 'R' : 'As') : me === DR.approver ? 'Ap' : isPrepHere(me) ? 'P' : mine ? 'C' : '';
     var chip = role === 'As' || role === 'R' || role === 'Ap' || role === 'P' || role === 'C' ? UI.roleChip(role, null) : '<span class="state k-' + (role === 'frozen' ? 'frozen">Frozen' : 'none">Read-only') + '</span>';
     return '<div class="dpx-ctx">' +
       /* Back stays in the toolbar so it is still there when the page is scrolled (the link above the title scrolls away) */
@@ -984,6 +1118,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
       '<label class="sr" for="flt-st">Filter</label><select class="select" id="flt-st"><option value="">All statuses</option>' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (flt.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
       (CONLY ? '' : '<label class="switch"><input type="checkbox" id="flt-mine"' + (flt.mine ? ' checked' : '') + '> Only mine</label>') +
       '<span class="dpx-sp"></span>' +
+      (canInviteAll() ? '<button class="btn sm" type="button" data-dp-invite="*" title="Invite one contributor or preparer for every datapoint of this requirement">' + icon('plus', 'sm') + 'Invite for whole requirement</button>' : '') +
       (DR.dps.some(function (q) { return rows(q).some(editable); }) ? '<button class="btn sm" type="button" data-dummy-all title="Fills every open answer of yours in this disclosure">Use dummy data for all</button><button class="btn sm" type="button" data-send-all title="Sends every complete answer of yours in this disclosure">Send all</button>' : '') +
       '<span class="dpx-me">' + chip + '</span>' +
       toCalc() +
@@ -1015,7 +1150,7 @@ body.ds-b[data-page="datapoint"] .dpx-work > .ws-panel > .row.between, body.ds-b
     var c = card(q, i);
     if (hint) c = c.replace(/<\/section>$/, '<p class="dpx-hint">' + icon('info', 'sm') + '<span>' + hint + '</span></p></section>');
     return '<section class="dpx-work" id="dpx-work" aria-label="Selected datapoint">' +
-      '<div class="dpx-nav"><span class="code">' + esc(q.code || q.id.replace(/^gap:/, drId + ' · ')) + '</span><span class="dpx-pos">' + (i + 1) + ' of ' + DR.dps.length + '</span>' +
+      '<div class="dpx-nav"><span class="code">' + esc(q.code || q.id.replace(/^gap:/, drId + ' · ')) + '</span>' + (canInvite(q) ? '<button class="btn sm dpx-inv" type="button" data-dp-invite="' + esc(q.id) + '" title="Invite a contributor or another preparer for this datapoint">' + icon('plus', 'sm') + 'Invite contributor or preparer</button>' : '') + '<span class="dpx-pos">' + (i + 1) + ' of ' + DR.dps.length + '</span>' +
       '<button class="btn sm ghost dpx-prev" type="button"' + (prev ? ' data-sel="' + esc(prev.id) + '"' : ' disabled') + ' aria-label="Previous datapoint">' + icon('arrow', 'sm') + '</button>' +
       '<button class="btn sm ghost" type="button"' + (next ? ' data-sel="' + esc(next.id) + '"' : ' disabled') + ' aria-label="Next datapoint">' + icon('arrow', 'sm') + '</button></div>' +
       dpFlow(q) + c + panel() + '</section>';

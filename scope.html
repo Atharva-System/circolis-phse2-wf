@@ -608,7 +608,7 @@
     people.forEach(function (x) {
       var p = x.p, adm = x.rs.indexOf('Ad') >= 0, on = p.name === cur && !(ctx.kind === 'Ap' && ctx.scope === 'topic' && apprInherited(stdByCode(ctx.std))) && !(ctx.scope === 'dr' && (ctx.kind === 'P' ? !exP(ctx.dr) : !exA(ctx.dr)));
       if (adm && section !== 'adm') { section = 'adm'; h += '<div class="pp-sep">No data roles</div>'; }
-      var note = adm ? 'Platform administrator' : p.name === other && other ? (ctx.kind === 'P' ? 'Approves this' : 'Prepares this') : p.title;
+      var note = adm ? 'Platform administrator' : p.name === other && other ? (ctx.kind === 'P' ? 'Approves this' : 'Prepares this') : '';
       h += '<button class="pp-row' + (on ? ' on' : '') + (adm || (p.name === other && other) ? ' no' : '') + '" type="button" data-pick="' + esc(p.name) + '" role="option">' + UI.avatar(p, 'sm') + '<span class="grow"><strong>' + esc(p.name) + (p.name === ME ? ' <em class="you">you</em>' : '') + '</strong><small>' + esc(note) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
     });
     pp = document.createElement('div'); pp.className = 'pp'; pp.setAttribute('role', 'listbox'); pp.setAttribute('aria-label', ctxLabel(ctx));

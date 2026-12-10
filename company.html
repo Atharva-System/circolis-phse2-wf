@@ -700,7 +700,7 @@
 
   function slot(kind, s) {
     var name = kind === 'ap' ? s.approver : s.preparer, p = name ? UI.person(name) : null, lbl = kind === 'ap' ? 'Approves' : 'Prepares';
-    var inner = p ? UI.avatar(p) + '<span class="who-n"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></span>'
+    var inner = p ? UI.avatar(p) + '<span class="who-n"><strong>' + esc(p.name) + '</strong></span>'
       : '<span class="av-empty">' + icon('plus', 'sm') + '</span><span class="who-n"><strong>To name</strong><small>Needed to confirm</small></span>';
     var el = ADMIN ? '<button type="button" class="av-pick" data-pick="' + kind + '" data-sec="' + esc(s.key) + '" aria-haspopup="listbox" aria-label="' + lbl + ' ' + esc(s.name) + ': ' + esc(name || 'not named') + '. Change">' + inner + '<span class="chev">▾</span></button>'
       : '<div class="av-pick ro">' + inner + '</div>';
@@ -781,7 +781,7 @@
       '<div class="pop-items" role="listbox">' + list.map(function (x, i) {
         var on = x.p.name === cur;
         return '<button type="button" role="option" aria-selected="' + on + '" class="pop-item' + (on ? ' on' : '') + (x.clash ? ' clash' : '') + '" style="--i:' + i + '" data-choose="' + x.p.id + '"' + (x.why ? ' disabled' : '') + ' data-n="' + esc((x.p.name + ' ' + x.p.title).toLowerCase()) + '">' +
-          UI.avatar(x.p, 'sm') + '<span class="grow"><strong>' + esc(x.p.name) + '</strong><small>' + esc(x.why || (x.clash ? x.clash.replace(/, so .*$/, '') : x.p.title)) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
+          UI.avatar(x.p, 'sm') + '<span class="grow"><strong>' + esc(x.p.name) + '</strong><small>' + esc(x.why || (x.clash ? x.clash.replace(/, so .*$/, '') : '')) + '</small></span>' + (on ? icon('check', 'sm') : '') + '</button>';
       }).join('') + '</div>';
   }
   function choose(kind, key, pid) {

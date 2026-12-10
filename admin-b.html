@@ -440,13 +440,9 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     var h = UI.rolesOf(p).filter(function (r) { return r.r !== 'Ad'; }).map(roleLbl).join('');
     return h || '<span class="p-none">None this year</span>';
   }
-  /* Under the access level: for a User, what they are allocated this year (Reporting setup > Team allocation) */
+  /* Show only the access-level label in the user list. */
   function accCell(a, el, until, name) {
-    var sub;
-    if (a === 'V') sub = RN(el[0]) + (el[0] === 'As' && until ? ', until ' + until : '');
-    else if (a === 'Ad') sub = 'Manages people, access and settings';
-    else sub = (name && UI.allocLine(name)) || 'Not allocated in ' + FY + ' yet';
-    return '<div class="p-acc"><strong>' + esc(accName(a)) + '</strong><small>' + esc(sub) + '</small></div>';
+    return '<div class="p-acc"><strong>' + esc(accName(a)) + '</strong></div>';
   }
   function renderPeople(flashId) {
     var q = document.getElementById('p-q').value.trim().toLowerCase();
@@ -460,12 +456,12 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
       var a = accOf(p), acc = accCell(a, [viewerKind(p)], a === 'V' ? untilOf(p) : '', p.name);
       XR.push([p.name, p.email, p.title, accName(a), !DSB.invited(p.id) ? 'Not invited' : p.external ? 'External' : 'Active']);
       if (!DSB.invited(p.id)) return '<div class="p-card invited out rise" style="--i:' + Math.min(i, 10) + '">' +
-        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div><span class="state">Not invited</span></header>' + acc +
+        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong></div><span class="state">Not invited</span></header>' + acc +
         '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + (ADMIN ? '<button type="button" class="btn sm" data-person-card="' + p.id + '">Edit</button> <button type="button" class="btn sm primary" data-team-add="' + p.id + '">Invite</button>' : 'Not invited yet') + '</span></div></div>';
       var isMe = p.id === UI.me().id;
       var status = a === 'V' && roleCodes(p).indexOf('As') >= 0 ? 'Until ' + esc(untilOf(p)) : p.external ? 'External' : 'Active';
       return '<button type="button" class="p-card rise' + (isMe ? ' me' : '') + (p.id === flashId ? ' flash' : '') + '" style="--i:' + Math.min(i, 10) + '" data-person-card="' + p.id + '">' +
-        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div>' + (isMe ? '<span class="you-dot">You</span>' : '') + '</header>' + acc +
+        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong></div>' + (isMe ? '<span class="you-dot">You</span>' : '') + '</header>' + acc +
         '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + status + (ADMIN ? ' · <u>Edit</u>' : '') + '</span></div></button>';
     });
     var inv = invites.filter(function (v) {
@@ -517,7 +513,7 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     else foot = '<button class="btn" type="button" id="iv-dummy">Use dummy data</button><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="iv-send">' + icon('send', 'sm') + 'Send invitation</button>';
     UI.openModal({
       eyebrow: 'Users' + (ro ? ' · read-only' : ''), title: edit ? (ro ? 'User' : 'Edit user') : 'Add a user',
-      sub: edit ? esc(AM.name) + (p ? ' · ' + esc(p.title) : '') : 'They get an email invitation, then sign in with company sign-in, or work email and a two-step code.', wide: true,
+      sub: edit ? esc(AM.name) : 'They get an email invitation, then sign in with company sign-in, or work email and a two-step code.', wide: true,
       body: '<div class="am"><div class="am-form">' +
         '<div class="form-grid"><div class="field"><label for="iv-name">Full name</label><input class="input" id="iv-name" value="' + esc(AM.name) + '"' + (edit ? ' disabled' : ' data-autofocus') + '></div><div class="field"><label for="iv-email">Work email</label><input class="input" id="iv-email" value="' + esc(AM.email) + '"' + (edit ? ' disabled' : '') + '><span class="err" id="iv-err" hidden>Use a work email address.</span></div></div>' +
         '<div class="field"><span class="label"><span class="am-step">1</span>Access level</span><div class="am-acc" id="am-acc" role="radiogroup" aria-label="Access level"></div></div>' +
@@ -611,7 +607,7 @@ body.ds-b[data-page="admin"] .ph-m { display: none; }
     var list = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('As') >= 0; });
     document.getElementById('as-people').innerHTML = list.map(function (p) {
       var until = untilOf(p);
-      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>' + esc(p.title) + ' · read-only · ' + FY + ' · all entities in the report</p></div><span class="badge">Until ' + esc(until) + '</span>' +
+      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>Read-only · ' + FY + ' · all entities in the report</p></div><span class="badge">Until ' + esc(until) + '</span>' +
         '<button class="btn sm" type="button" data-person-card="' + p.id + '">' + (ADMIN ? 'Change' : 'View') + '</button>' + (ADMIN ? '<button class="btn sm ghost demo-only" type="button" id="aud-expire" data-who="' + esc(p.name) + '" data-until="' + esc(until) + '">Simulate the end date</button>' : '') + '</div>';
     }).join('');
     document.getElementById('aud-state').innerHTML = '<div class="stack tight" style="margin-top:14px"><h3>What the assurance provider sees</h3><div class="list">' +

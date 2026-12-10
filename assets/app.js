@@ -176,7 +176,7 @@
      Data collection (empty = every section). Everything else (sections, roles, pickers, defaults) is derived from it, on every page. */
   var ALLOC_PARTS = [
     { k: 'report', name: 'Report', roles: ['P', 'Ap', 'C'], one: ['P', 'Ap'], domain: 'report', note: 'The report draft: its preparer, its approver, and contributors who draft or review text' },
-    { k: 'dma', name: 'Double materiality', roles: ['P', 'Ap'], one: ['P', 'Ap'], domain: 'dma', note: 'The double materiality assessment' },
+    { k: 'dma', name: 'Double materiality', roles: ['P', 'Ap', 'C'], one: ['Ap'], domain: 'dma', note: 'The double materiality assessment. The first preparer leads; preparers and contributors on this page can be invited to single IROs' },
     { k: 'disclosures', name: 'Disclosures', roles: ['P', 'Ap'], one: [], domain: 'data', scoped: true, note: 'Who can be named as preparer or approver of a disclosure requirement' },
     { k: 'collect', name: 'Data collection', roles: ['P', 'Ap', 'C'], one: [], domain: 'data', scoped: true, note: 'Who answers, checks and signs off the datapoints; the approver of a section freezes it' }
   ];
@@ -188,7 +188,7 @@
     var n = { P: 'Sarah Collins', Ap: 'Daniel Moore', C: 'Aisha Khan' };
     return [
       { u: n.P, r: 'P', p: 'report' }, { u: n.Ap, r: 'Ap', p: 'report' }, { u: n.C, r: 'C', p: 'report' },
-      { u: n.P, r: 'P', p: 'dma' }, { u: n.Ap, r: 'Ap', p: 'dma' },
+      { u: n.P, r: 'P', p: 'dma' }, { u: n.Ap, r: 'Ap', p: 'dma' }, { u: n.C, r: 'C', p: 'dma' },
       { u: n.P, r: 'P', p: 'disclosures' }, { u: n.Ap, r: 'Ap', p: 'disclosures' },
       { u: n.P, r: 'P', p: 'collect' }, { u: n.Ap, r: 'Ap', p: 'collect' }, { u: n.C, r: 'C', p: 'collect' }
     ];
@@ -448,6 +448,8 @@
   function pageOk(p) {
     if (isB() && isBlank() && hasRole('Ad') && ['datapoint', 'report-editor', 'report-preview'].indexOf(p) >= 0) return true;
     if (APP_PAGES.indexOf(p) < 0) return true;
+    /* Anyone on the Double materiality page access list can open it, to work on the IROs they are invited to */
+    if (p === 'dma' && alloc().some(function (a) { return a.p === 'dma' && a.u === me().name; })) return true;
     return myRoles().some(function (r) { return ROLE_PAGES[r.r].indexOf(p) >= 0; });
   }
   function landing(p) {
@@ -853,7 +855,7 @@
         '<nav class="nav" aria-label="Main">' + nav + '</nav>' +
         '<div class="side-foot">' +
           '<div class="sb-roles">' + myRoles().map(function (r) { return roleChip(r.r, r.on, true); }).join('') + '</div>' +
-          '<div class="sb-user-wrap"><button class="sb-user" type="button" data-usermenu aria-expanded="false" aria-haspopup="true">' + avatar(me()) + '<span class="grow"><strong>' + D.USER.name + '</strong><small>' + esc(D.USER.role) + '</small></span><span class="chev">▴</span></button>' +
+          '<div class="sb-user-wrap"><button class="sb-user" type="button" data-usermenu aria-expanded="false" aria-haspopup="true">' + avatar(me()) + '<span class="grow"><strong>' + D.USER.name + '</strong></span><span class="chev">▴</span></button>' +
           '<div class="sb-menu" hidden><button type="button" data-switch-person>Switch person (demo)</button><button type="button" data-guide-on>Show who acts here</button><a href="workflow.html">User roles</a><button type="button" data-logout title="Sign out and clear this demo">Log out</button><button type="button" data-reset title="Clear the clicks you made in this demo">Reset demo</button></div></div>' +
         '</div>';
     }
@@ -1059,7 +1061,7 @@
       openDrawer({ eyebrow: 'Notifications · ' + esc(me().name), title: 'What needs you', body: '<div class="list">' + items.join('') + '</div>' });
       return;
     }
-    if (!Store.get('dmaApproved', false)) items.push('<div class="list-item"><span class="ic-box">' + icon('target') + '</span><div class="grow"><strong>Double materiality not approved yet</strong><p>' + (Store.get('dmaSubmitted', false) ? 'Submitted. Daniel Moore (CFO) is the approver.' : 'Rate the topics or upload your DMA, then submit.') + '</p></div><a class="btn sm" href="dma.html">Open</a></div>');
+    if (!Store.get('dmaApproved', false)) items.push('<div class="list-item"><span class="ic-box">' + icon('target') + '</span><div class="grow"><strong>Double materiality not approved yet</strong><p>' + (Store.get('dmaSubmitted', false) ? 'Submitted. Daniel Moore is the approver.' : 'Rate the topics or upload your DMA, then submit.') + '</p></div><a class="btn sm" href="dma.html">Open</a></div>');
     if (ds.missing) items.push('<div class="list-item"><span class="ic-box warn">' + icon('alert') + '</span><div class="grow"><strong>' + ds.missing + ' datapoints still missing</strong><p>' + (ds.toNotify.length ? ds.toNotify.length + ' owners not notified yet.' : 'All owners notified.') + '</p></div><a class="btn sm" href="review.html">Open</a></div>');
     if (ds.checksOpen) items.push('<div class="list-item"><span class="ic-box ai">' + icon('spark') + '</span><div class="grow"><strong>' + ds.checksOpen + ' values need a check</strong><p>AI has suggested a likely reason for each one.</p></div><a class="btn sm" href="review.html">Review</a></div>');
     items.push('<div class="list-item"><span class="ic-box info">' + icon('globe') + '</span><div class="grow"><strong>Regulatory update (example)</strong><p>3 disclosures affected by a change to the standard for non-EU groups.</p></div><a class="btn sm" href="regulations.html">See impact</a></div>');
@@ -1118,7 +1120,7 @@
     var from = ro ? '<span class="sp-none">Reads; does not receive work</span>' : has('Ap') ? ppl(ho.from) : has('P') ? '<span class="sp-none">Contributors they invite</span>' : has('C') ? '<span class="sp-none">The preparer who invites them</span>' : '<span class="sp-none">—</span>';
     var to = ro ? '<span class="sp-none">Queries go to the approver</span>' : has('P') ? ppl(ho.to) : has('Ap') ? '<span class="sp-none">Freezes the section</span>' : has('C') ? '<span class="sp-none">The preparer who invited them</span>' : '<span class="sp-none">—</span>';
     return '<div class="sp" data-pane="' + p.id + '">' +
-      '<div class="sp-head">' + avatar(p, 'lg') + '<div class="grow"><div class="sp-name">' + esc(p.name) + (p.id === me().id ? '<span class="state k-approved">Signed in</span>' : '') + '</div><div class="sp-meta"><b class="sp-acc">' + esc(D.ACCESS[accessOf(p)].name) + '</b><span>·</span>' + esc(p.title) + '<span>·</span>' + esc(p.email) + (p.expires ? '<span>·</span>Access until ' + esc(p.expires) : '') + '</div></div></div>' +
+      '<div class="sp-head">' + avatar(p, 'lg') + '<div class="grow"><div class="sp-name">' + esc(p.name) + (p.id === me().id ? '<span class="state k-approved">Signed in</span>' : '') + '</div><div class="sp-meta"><b class="sp-acc">' + esc(D.ACCESS[accessOf(p)].name) + '</b><span>·</span>' + esc(p.email) + (p.expires ? '<span>·</span>Access until ' + esc(p.expires) : '') + '</div></div></div>' +
       '<section><h4>Roles and responsibilities</h4>' + table + '</section>' +
       '<section><h4>Part in the flow</h4>' + flow + '</section>' +
       '<section class="sp-kv"><div><h4>Gets work from</h4><div class="sp-ppl">' + from + '</div></div><div><h4>Hands work to</h4><div class="sp-ppl">' + to + '</div></div><div><h4>Starts on</h4><div class="sp-land">' + esc(D.TITLES[land] || land) + '</div></div></section>' +
@@ -1132,7 +1134,7 @@
       if (!ps.length) return '';
       return '<div class="sw-group"><div class="label">' + g[1] + '<span>' + ps.length + '</span></div>' + ps.map(function (p) {
         return '<button type="button" class="sw-row" role="option" data-pick="' + p.id + '" aria-selected="' + (p.id === cur) + '" data-q="' + esc((p.name + ' ' + p.title + ' ' + rolesOf(p).map(function (r) { return D.ROLE_DEFS[r.r].name; }).join(' ')).toLowerCase()) + '">' + avatar(p, 'sm') +
-          '<span class="grow"><strong>' + esc(p.name) + (p.id === cur ? ' <em>you</em>' : '') + '</strong><small>' + esc(p.title) + (isB() && window.DSB && DSB.invited && !DSB.invited(p.id) ? ' · not invited yet' : '') + '</small><span class="sw-roles2">' + rolesOf(p).map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></span></button>';
+          '<span class="grow"><strong>' + esc(p.name) + (p.id === cur ? ' <em>you</em>' : '') + '</strong>' + (isB() && window.DSB && DSB.invited && !DSB.invited(p.id) ? '<small>Not invited yet</small>' : '') + '<span class="sw-roles2">' + rolesOf(p).map(function (r) { return roleChip(r.r, null, true); }).join('') + '</span></span></button>';
       }).join('') + '</div>';
     }).join('');
     var el = openModal({ eyebrow: 'Prototype · sign in as', title: 'Who do you want to be?', sub: 'Pick a person to see what they do. Each person sees only what their roles allow.',

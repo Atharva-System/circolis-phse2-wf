@@ -142,7 +142,7 @@
     var p = personFor(document.getElementById('em').value.trim()); if (!p) return;
     var box = document.getElementById(id); if (!box) return;
     var old = box.querySelector('.signed-as'); if (old) old.remove();
-    box.querySelector('.stack').insertAdjacentHTML('afterend', '<div class="signed-as rise">' + UI.avatar(p) + '<span class="grow"><strong>' + UI.esc(p.name) + '</strong><small>' + UI.esc(p.title) + '</small></span><span class="chips">' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join(' ') + '</span></div>');
+    box.querySelector('.stack').insertAdjacentHTML('afterend', '<div class="signed-as rise">' + UI.avatar(p) + '<span class="grow"><strong>' + UI.esc(p.name) + '</strong></span><span class="chips">' + UI.rolesOf(p).map(function (r) { return UI.roleChip(r.r, null, true); }).join(' ') + '</span></div>');
   }
   function show(id) { ['step-find', 'step-sso', 'step-pw', 'step-mfa'].forEach(function (s) { document.getElementById(s).hidden = s !== id; }); if (id !== 'step-find') signedAs(id); }
   function toMfa(msg) { show('step-mfa'); window.UI.toast(msg); setTimeout(function () { document.getElementById('o6').focus(); }, 50); }

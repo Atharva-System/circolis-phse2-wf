@@ -745,7 +745,7 @@
     var seen = [], out = [];
     UI.rolesOf(p).forEach(function (r) { var d = D.ROLE_DEFS[r.r]; if (d && seen.indexOf(r.r) < 0) { seen.push(r.r); out.push(d.short); } });
     var pp0 = typeof p === 'string' ? UI.person(p) : p;
-    return out.join(', ') || (pp0 && pp0.title) || '';
+    return out.join(', ') || '';
   }
   /* Only people allocated to Disclosures in Team allocation (for the section of the topic) can be named */
   function pickPool(ctx, want, other) {

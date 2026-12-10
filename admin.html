@@ -302,7 +302,7 @@
       var isMe = p.id === UI.me().id, as = UI.rolesOf(p).some(function (r) { return r.r === 'As'; }), d = draftOf(p);
       var meta = esc(D.ACCESS[UI.accessOf(p)].short) + ' · ' + (as ? 'until ' + esc(d.As.until) : ov[p.id] ? 'roles changed in this demo' : p.external ? 'external' : 'active');
       return '<button type="button" class="p-card rise' + (isMe ? ' me' : '') + (p.id === flashId ? ' flash' : '') + '" style="--i:' + Math.min(i, 10) + '" data-person-card="' + p.id + '">' +
-        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><small>' + esc(p.title) + '</small></div>' + (isMe ? '<span class="you-dot">You</span>' : '') + '</header>' +
+        '<header>' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong></div>' + (isMe ? '<span class="you-dot">You</span>' : '') + '</header>' +
         '<div class="p-chips">' + chipsFor(p) + '</div>' +
         '<div class="p-meta"><span>' + esc(p.email) + '</span><span>' + meta + '</span></div></button>';
     });
@@ -420,7 +420,7 @@
     cur = { p: p, d: draftOf(p), s1: s1 };
     var s1box = s1.length ? '<div class="step1-box"><div class="row">' + s1.map(function (x) { return '<span class="role-chip tone-' + D.ROLE_DEFS[x.r].tone + ' step1">' + icon('lock') + D.ROLE_DEFS[x.r].short + '<em> · ' + esc(SEC_NAME[x.key]) + '</em></span>'; }).join('') + '</div><p>' + icon('info', 'sm') + 'Section roles are set in Step 1 with the calendar. <a href="company.html#resp">Change in Step 1</a></p></div>' : '';
     UI.openDrawer({
-      eyebrow: 'Users and roles · ' + (ADMIN ? 'edit' : 'read-only'), title: esc(p.name), sub: esc(p.title) + ' · ' + esc(p.email), wide: true,
+      eyebrow: 'Users and roles · ' + (ADMIN ? 'edit' : 'read-only'), title: esc(p.name), sub: esc(p.email), wide: true,
       body: s1box + '<div class="rr-list" id="rr-list"></div>' + (ADMIN ? '' : '<p class="ro-note">' + icon('lock', 'sm') + 'Only the platform administrator changes roles.</p>'),
       foot: ADMIN ? '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="p-save">Save roles</button>' : '<button class="btn" type="button" data-close>Close</button>'
     });
@@ -557,7 +557,7 @@
     var list = D.PEOPLE.filter(function (p) { return roleCodes(p).indexOf('As') >= 0; });
     document.getElementById('as-people').innerHTML = list.map(function (p) {
       var until = draftOf(p).As.until;
-      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>' + esc(p.title) + ' · read-only · FY2028 · all entities in the report</p></div><span class="badge info">Until ' + esc(until) + '</span>' +
+      return '<div class="list-item">' + UI.avatar(p) + '<div class="grow"><strong>' + esc(p.name) + '</strong><p>Read-only · FY2028 · all entities in the report</p></div><span class="badge info">Until ' + esc(until) + '</span>' +
         '<button class="btn sm" type="button" data-person-card="' + p.id + '">' + (ADMIN ? 'Change' : 'View') + '</button>' + (ADMIN ? '<button class="btn sm ghost" type="button" id="aud-expire" data-who="' + esc(p.name) + '" data-until="' + esc(until) + '">Simulate the end date</button>' : '') + '</div>';
     }).join('');
     document.getElementById('aud-state').innerHTML = '<div class="stack tight" style="margin-top:14px"><h3>What the assurance provider sees</h3><div class="list">' +

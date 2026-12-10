@@ -445,16 +445,32 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
     dps.forEach(function (dp) { var s = CM.dpState(dp); if (s.key === 'approved') { app++; inN++; } else if (s.key === 'submitted') inN++; });
     return { n: dps.length, inN: inN, app: app };
   }
+  /* Only the sections where this person has something assigned get a tile; the administrator and read-only viewers (no working role) still see them all */
+  function myPillars() {
+    var rs = allRoles(me);
+    if (!rs.length) return CM.PILLARS;
+    /* the Team allocation lines for Data collection narrow it further (a contributor on Social only sees Social) */
+    var al = UI.alloc().filter(function (a) { return a.p === 'collect' && a.u === me; });
+    var mine = CM.PILLARS.filter(function (p) {
+      if (al.length && !al.some(function (a) { return !a.s || !a.s.length || a.s.indexOf(p.key) >= 0; })) return false;
+      return rs.some(function (r) { return scope(r, p.key).length; });
+    });
+    return mine.length ? mine : CM.PILLARS;
+  }
   function renderPillars() {
+    var vp = myPillars();
+    if (!vp.some(function (p) { return p.key === pk; })) pk = vp[0].key;
     var R = role(), tot = 0, got = 0, appr = 0;
-    document.getElementById('pillars').innerHTML = CM.PILLARS.map(function (p) {
-      var s = (!R && UI.hasRole('Ad')) ? sectionStats(p.key) : (function () { var m = roll(scope(R, p.key)); return { n: m.n, inN: m.inN, app: m.app }; })(), lk = CM.lock(p.key); tot += s.n; got += s.inN; appr += s.app;   // Everyone sees only the datapoints allocated to them (preparer, approver, contributor); only the administrator sees all, read-only
-      var my = R ? countDps(scope(R, p.key).filter(function (x) { return isOpenFor(R, st(x)); })) : 0;
+    document.getElementById('pillars').style.gridTemplateColumns = 'repeat(' + vp.length + ', minmax(0, 1fr))';
+    document.getElementById('pillars').innerHTML = vp.map(function (p0) {
+      var p = p0, Rt = R && !scope(R, p.key).length ? (allRoles(me).filter(function (k) { return scope(k, p.key).length; })[0] || R) : R;   // a tile where I hold another role shows that role's work
+      var s = (!R && UI.hasRole('Ad')) ? sectionStats(p.key) : (function () { var m = roll(scope(Rt, p.key)); return { n: m.n, inN: m.inN, app: m.app }; })(), lk = CM.lock(p.key); tot += s.n; got += s.inN; appr += s.app;   // Everyone sees only the datapoints allocated to them (preparer, approver, contributor); only the administrator sees all, read-only
+      var my = Rt ? countDps(scope(Rt, p.key).filter(function (x) { return isOpenFor(Rt, st(x)); })) : 0;
       /* Design B: one slim tab per section: name, answered of total, a thin bar, and what is open for me */
       return '<button type="button" role="tab" data-pillar="' + p.key + '" aria-selected="' + (p.key === pk) + '" title="' + s.inN + ' of ' + s.n + ' answered · ' + s.app + ' approved">' +
         '<span class="cx-pl"><b>' + p.name + (lk ? ' ' + icon('lock', 'sm') : '') + '</b><em>' + s.inN + '<small>/' + s.n + '</small></em></span>' +
         '<i class="cx-bar"><span style="width:' + (s.n ? Math.round(s.inN / s.n * 100) : 0) + '%"></span><span class="ap" style="width:' + (s.n ? Math.round(s.app / s.n * 100) : 0) + '%"></span></i>' +
-        '<span class="cx-note' + (my && !lk ? ' on' : '') + '">' + (lk ? 'Frozen' : my ? my + (R === 'approver' ? ' to approve' : ' open for you') : rolesOf(me, p.key).length ? 'Nothing open' : UI.hasRole('Ad') ? 'Read only' : 'No role') + '</span></button>';
+        '<span class="cx-note' + (my && !lk ? ' on' : '') + '">' + (lk ? 'Frozen' : my ? my + (Rt === 'approver' ? ' to approve' : ' open for you') : rolesOf(me, p.key).length ? 'Nothing open' : UI.hasRole('Ad') ? 'Read only' : 'No role') + '</span></button>';
     }).join('');
     document.getElementById('prog-n').textContent = got;
     document.getElementById('prog-of').textContent = 'of ' + tot + ' this year · ' + appr + ' approved';
@@ -463,7 +479,7 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
   }
   function renderViewbar() {
     var rs = allRoles(me), R = role(), p = UI.me();
-    document.getElementById('whoami').innerHTML = UI.avatar(p) + '<span><strong style="font-size:13.5px;color:var(--ink-strong)">' + esc(p.name) + '</strong><small class="muted" style="display:block;font-size:11.5px">' + esc(p.title) + '</small></span><button class="btn sm ghost" type="button" data-switch-person>Switch person</button>';
+    document.getElementById('whoami').innerHTML = UI.avatar(p) + '<span><strong style="font-size:13.5px;color:var(--ink-strong)">' + esc(p.name) + '</strong></span><button class="btn sm ghost" type="button" data-switch-person>Switch person</button>';
     document.getElementById('roles').innerHTML = rs.length > 1 ? '<span class="muted" style="font-size:12.5px">Working as</span><span class="seg-t" role="group">' + rs.map(function (r) { return '<button type="button" data-role="' + r + '" aria-pressed="' + (r === R) + '">' + ROLE_NAME[r] + '</button>'; }).join('') + '</span>' : rs.length ? UI.roleChip(ROLE_CODE[rs[0]], null) : '';
   }
   /* Administrator: no data actions (FFD v1.8); sees each section's state and reopens a frozen one, with a reason. */
@@ -641,7 +657,7 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
     }
     rows = groupBy(mine, whoOf).map(function (g) {
       var r = roll(g.items), nd = uniq(g.items.map(function (x) { return x.dp.dr; })).length, reminded = Store.get('remindedPeople', {})[g.key];
-      return '<tr><td><strong>' + esc(g.key) + '</strong><span class="sub">' + esc(CM.ROLE_OF[g.key] || '') + '</span></td><td class="n">' + nd + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td>' +
+      return '<tr><td><strong>' + esc(g.key) + '</strong></td><td class="n">' + nd + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td>' +
         '<td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + (r.open ? (reminded ? '<span class="muted" style="font-size:12px">Reminded</span>' : '<button class="btn sm ghost" type="button" data-remind-people="' + esc(g.key) + '">Remind</button>') : '') + '<button class="btn sm" type="button" data-open-person="' + esc(g.key) + '">Datapoints</button></div></td></tr>';
     }).join('');
     return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + (R === 'approver' ? 'Who prepares the disclosures you approve.' : 'Who you invited to answer datapoints. They see only their own.') + '</p></div>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (R === 'approver' ? 'Preparer' : 'Contributor') + '</th><th class="n">Disclosures</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
@@ -803,7 +819,7 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
       body = cxDps(list, R, c.dim === 'entity' || R === 'contributor') || '<p class="cx-none">Nothing matches the filter.</p>';
     } else {
       var name = sel.slice(2), mine = team.filter(function (x) { return whoOf(x) === name && typeOk(x.dp); }), rr = roll(mine), reminded = Store.get('remindedPeople', {})[name];
-      head = '<div class="cx-ph"><div class="cx-pt cx-person">' + UI.avatar(name) + '<div><h2>' + esc(name) + '</h2><p>' + esc(CM.ROLE_OF[name] || (R === 'approver' ? 'Preparer' : 'Contributor')) + '</p></div></div>' +
+      head = '<div class="cx-ph"><div class="cx-pt cx-person">' + UI.avatar(name) + '<div><h2>' + esc(name) + '</h2><p>' + esc(R === 'approver' ? 'Preparer' : 'Contributor') + '</p></div></div>' +
         '<div class="cx-pa">' + (rr.open ? (reminded ? '<span class="muted" style="font-size:12.5px">Reminded ' + esc(reminded) + '</span>' : '<button class="btn sm" type="button" data-remind-people="' + esc(name) + '">Send a reminder</button>') : '') + '</div></div>' +
         '<div class="cx-stats"><span><b>' + rr.inN + '</b>/' + rr.need + ' answered</span><span><b>' + rr.app + '</b> approved</span><span><b>' + rr.open + '</b> open</span>' +
         '<i class="cx-bar wide"><span style="width:' + (rr.need ? Math.round(rr.inN / rr.need * 100) : 0) + '%"></span><span class="ap" style="width:' + (rr.need ? Math.round(rr.app / rr.need * 100) : 0) + '%"></span></i></div>';
@@ -859,7 +875,7 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
     curPerson = name; curDr = null;
     var R = role(), items = scope(R, pk).filter(function (x) { return (R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent)) === name; });
     var r = roll(items);
-    UI.openDrawer({ eyebrow: (R === 'approver' ? 'Preparer' : 'Contributor') + ' · ' + (CM.ROLE_OF[name] || ''), title: name, sub: CM.pillar(pk).long + ' · ' + r.inN + ' of ' + r.need + ' answered · ' + r.app + ' approved', wide: true,
+    UI.openDrawer({ eyebrow: (R === 'approver' ? 'Preparer' : 'Contributor'), title: name, sub: CM.pillar(pk).long + ' · ' + r.inN + ' of ' + r.need + ' answered · ' + r.app + ' approved', wide: true,
       body: dpTable(items, R, 'person', R === 'preparer'),
       foot: '<button class="btn" type="button" data-close>Close</button>' + (r.open ? '<button class="btn primary" type="button" data-remind-people="' + esc(name) + '">Send a reminder</button>' : '') });
   }

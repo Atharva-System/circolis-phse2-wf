@@ -217,7 +217,7 @@
   }
   function renderViewbar() {
     var rs = allRoles(me), R = role(), p = UI.me();
-    document.getElementById('whoami').innerHTML = UI.avatar(p) + '<span><strong style="font-size:13.5px;color:var(--ink-strong)">' + esc(p.name) + '</strong><small class="muted" style="display:block;font-size:11.5px">' + esc(p.title) + '</small></span><button class="btn sm ghost" type="button" data-switch-person>Switch person</button>';
+    document.getElementById('whoami').innerHTML = UI.avatar(p) + '<span><strong style="font-size:13.5px;color:var(--ink-strong)">' + esc(p.name) + '</strong></span><button class="btn sm ghost" type="button" data-switch-person>Switch person</button>';
     document.getElementById('roles').innerHTML = rs.length > 1 ? '<span class="muted" style="font-size:12.5px">Working as</span><span class="seg-t" role="group">' + rs.map(function (r) { return '<button type="button" data-role="' + r + '" aria-pressed="' + (r === R) + '">' + ROLE_NAME[r] + '</button>'; }).join('') + '</span>' : rs.length ? UI.roleChip(ROLE_CODE[rs[0]], null) : '';
   }
   /* Administrator: no data actions (FFD v1.8); sees each section's state and reopens a frozen one, with a reason. */
@@ -358,7 +358,7 @@
     }
     rows = groupBy(mine, whoOf).map(function (g) {
       var r = roll(g.items), nd = uniq(g.items.map(function (x) { return x.dp.dr; })).length, reminded = Store.get('remindedPeople', {})[g.key];
-      return '<tr><td><strong>' + esc(g.key) + '</strong><span class="sub">' + esc(CM.ROLE_OF[g.key] || '') + '</span></td><td class="n">' + nd + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td>' +
+      return '<tr><td><strong>' + esc(g.key) + '</strong></td><td class="n">' + nd + '</td><td>' + mini(r.inN, r.need) + '</td><td class="n num">' + r.app + '</td><td>' + badgeFor(r.key, 'x', true) + '</td>' +
         '<td class="n"><div class="row" style="gap:6px;justify-content:flex-end">' + (r.open ? (reminded ? '<span class="muted" style="font-size:12px">Reminded</span>' : '<button class="btn sm ghost" type="button" data-remind-people="' + esc(g.key) + '">Remind</button>') : '') + '<button class="btn sm" type="button" data-open-person="' + esc(g.key) + '">Datapoints</button></div></td></tr>';
     }).join('');
     return '<div class="card pad-0"><div class="card-h"><div class="t"><h2>' + lower + (dim === 'entity' ? ' · ' + entName(ent) : '') + '</h2><p>' + (R === 'approver' ? 'Who prepares the disclosures you approve.' : 'Who you invited to answer datapoints. They see only their own.') + '</p></div>' + (R === 'preparer' ? '<button class="btn sm" type="button" data-invite>' + icon('plus', 'sm') + 'Invite contributors</button>' : '') + '</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>' + (R === 'approver' ? 'Preparer' : 'Contributor') + '</th><th class="n">Disclosures</th><th>Answered</th><th class="n">Approved</th><th>Status</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
@@ -387,7 +387,7 @@
     curPerson = name; curDr = null;
     var R = role(), items = scope(R, pk).filter(function (x) { return (R === 'approver' ? CM.preparer(x.dp.dr) || 'Not assigned' : CM.contributor(x.dp, x.ent)) === name; });
     var r = roll(items);
-    UI.openDrawer({ eyebrow: (R === 'approver' ? 'Preparer' : 'Contributor') + ' · ' + (CM.ROLE_OF[name] || ''), title: name, sub: CM.pillar(pk).long + ' · ' + r.inN + ' of ' + r.need + ' answered · ' + r.app + ' approved', wide: true,
+    UI.openDrawer({ eyebrow: (R === 'approver' ? 'Preparer' : 'Contributor'), title: name, sub: CM.pillar(pk).long + ' · ' + r.inN + ' of ' + r.need + ' answered · ' + r.app + ' approved', wide: true,
       body: dpTable(items, R, 'person', R === 'preparer'),
       foot: '<button class="btn" type="button" data-close>Close</button>' + (r.open ? '<button class="btn primary" type="button" data-remind-people="' + esc(name) + '">Send a reminder</button>' : '') });
   }
