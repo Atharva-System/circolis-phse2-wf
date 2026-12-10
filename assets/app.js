@@ -29,7 +29,7 @@
   var mem = {};
   var PREFIX = 'circolis-demo:';
   /* A browser refresh (F5, the reload button) puts the demo back to its start: every saved choice is cleared and you are the default person again.
-     Reloads the app does itself (switching person, changing the current page, generating a draft) call softReload(), which keeps the state. */
+     Reloads the app does itself (switching person, generating a draft) call softReload(), which keeps the state. Moving between pages is not a refresh. */
   window.softReload = function () { try { sessionStorage.setItem('circolis-keep', '1'); } catch (e) {} location.reload(); };
   (function () {
     var keep = false, nav = null;
@@ -1386,25 +1386,6 @@
   applyGate();
   hydrate(document);
   initTabs(document);
-  var pageRefreshPending = false;
-  function refreshCurrentPage() {
-    if (pageRefreshPending) return;
-    pageRefreshPending = true;
-    window.softReload();
-  }
-  document.addEventListener('click', function (event) {
-    var link = event.target.closest('#side a[href], #flow a[href]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target || link.hasAttribute('download')) return;
-    var destination = new URL(link.href, location.href);
-    if (destination.origin !== location.origin || destination.pathname !== location.pathname || destination.search !== location.search) return;
-    event.preventDefault();
-    history.pushState(null, '', destination.href);
-    refreshCurrentPage();
-  });
-  window.addEventListener('pageshow', function (event) {
-    if (event.persisted) refreshCurrentPage();
-  });
-  window.addEventListener('popstate', refreshCurrentPage);
   // Run after the page's own script has drawn its content.
   setTimeout(function () { animateIn(); guideReady = true; renderGuide(); }, 0);
   // Demo link: #switch opens Switch person; #switch=tom preselects a person.
