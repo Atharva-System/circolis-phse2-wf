@@ -1449,7 +1449,10 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   var editingAccess = '';
   function accessRoleField(def, role, roster) {
     var names = UI.team(def.k, role);
-    var people = roster.filter(function (m) { return m.rs.indexOf(role) >= 0; });
+    var preparers = role === 'C' ? UI.team(def.k, 'P') : [];
+    var people = roster.filter(function (m) {
+      return m.rs.indexOf(role) >= 0 || preparers.indexOf(m.u) >= 0;
+    });
     var attrs = ' data-p="' + def.k + '" data-r="' + role + '"';
     var single = def.one.indexOf(role) >= 0;
     var members = names.map(function (name, index) {
