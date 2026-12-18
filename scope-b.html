@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   /* Step 3, 30 Nov 2026: a preparer and an approver per topic (FFD v1.8), defaulted down to every DR.
      Per-DR overrides are exceptions, kept in a drawer. Contributors are not set here. */
@@ -187,7 +187,7 @@
   @media (prefers-reduced-motion: reduce) { .fly.go .fly-ic .pl, .fly.go .fly-ic .ok, .pp, .bulk { animation: none !important; } .fly.go .fly-ic .pl { opacity: 0; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style>
   /* Design B fixes for this page (2 Dec 2026): neutral column heads, cards without inner boxes or stripes, token colours only */
@@ -408,11 +408,11 @@
     </main>
   </div>
 </div>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/dma-data.js?v=e298865374fd438d"></script>
-<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/dma-data.js?v=0088267a816cc522"></script>
+<script src="assets/demo-fill-b.js?v=2e6a2bb12424c230"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
@@ -622,7 +622,7 @@
     st.textContent = sent ? 'Requests sent' : approved ? (rd.bad.length ? 'Assigning' : 'Ready to send') : NEW ? 'Not started' : UI.isBlank() ? 'Not started' : 'Waiting for DMA approval';
     document.getElementById('sc-main').hidden = NEW && !approved && !UI.isBlank();
     document.getElementById('dma-note').innerHTML = NEW && !approved && !UI.isBlank() ?
-      '<section class="card empty-state"><span class="ic-box">' + icon('target') + '</span><h2>Waiting for the 2029 DMA</h2><p>The disclosures for reporting year 2029 appear here once its double materiality assessment is approved. Preparers, approvers and catalogue settings carry over from 2028.</p><div class="row"><a class="btn primary" href="dma.html">Open the 2029 DMA' + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">2029 checklist</a></div></section>' : '';
+      '<section class="card empty-state"><span class="ic-box">' + icon('target') + '</span><h2>Waiting for the 2029 DMA</h2><p>The disclosures for reporting year 2029 appear here once its double materiality assessment is approved. Preparers, approvers and catalogue settings carry over from 2028.</p><div class="row"><a class="btn primary" href="dma.html">Open the 2029 DMA' + icon('arrow', 'sm') + '</a><a class="btn" href="dashboard.html">2029 checklist</a></div></section>' : approved ? DSB.hiddenBar('Its disclosures, preparers and approvers are not shown here.') : '';
     var o = thrOverride(); if (o && o.pos == null) o = null;
     document.getElementById('thr-note').innerHTML = o ? '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Thresholds changed to ' + thrStr([o.pos, o.neg, o.ro]) + '</strong><p>Applied ' + o.at + ' by ' + o.by + '. Locked: ' + (o.locked.length ? o.locked.join(', ') : 'none') + '. Logged in the audit trail.</p></div>' + (EDIT ? '<button class="btn sm" type="button" id="thr-restore">Restore the DMA thresholds</button>' : '') + '</div>' : '';
 

@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Dashboard (B) · Circolis platform</title>
 <!-- Design B fork of circolis-admin.html. 3 Dec 2026: the platform owner's home after "Circolis platform" sign-in on
      the landing (index-b.html): the list of customer companies. Styles: assets/ds-b.css; shell and motion: assets/ds-b.js. -->
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   /* Circolis platform console (CP-12, pilot minimum): Circolis staff create a customer's workspace after the contract is signed,
      and invite its administrator (Flavia #4; call 25 Nov, 45:15). A separate app from the customer workspace. */
@@ -25,7 +25,7 @@
   .mail .mb { padding: 18px 16px; display: grid; gap: 10px; font-size: 13.5px; }
   @media (max-width: 640px) { .cn-top { padding: 10px 16px; } .cn-main { padding: 16px; } .form-grid { grid-template-columns: minmax(0, 1fr); } .cn-top .who span.t { display: none; } }
 </style>
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style id="b-page-style">
 /* Design B: platform console (no app sidebar). Translucent bar kept clear of the floating A/B and theme switch. */
@@ -195,6 +195,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
   <a href="#companies" data-v="companies"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Companies</a>
   <a href="#usage" data-v="usage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Usage</a>
   <a href="#insights" data-v="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg>Insights</a>
+  <a href="#factors" data-v="factors"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Emission factors</a>
   <a href="#support" data-v="support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Support access</a>
   <a href="#log" data-v="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.5 9.5 0 00-6.7 2.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Activity log</a>
 </nav>
@@ -298,6 +299,16 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     </section>
   </section>
 
+  <!-- Emission factors (Excel R181; Figma #682, #590): a back-office job. Circolis loads and approves every published set, for all companies -->
+  <section class="cn-view" data-view="factors" hidden>
+    <div class="page-head" style="margin:0"><div class="titles"><div class="eyebrow">Circolis platform</div><h1>Emission factors</h1><p class="sub">Circolis loads each published set once, checks it and approves it for all companies. Companies only read them.</p></div></div>
+    <div id="fx-new"></div>
+    <section class="card pad-0">
+      <div class="card-h"><div class="t"><h2>Approved sets</h2><p>In use by the companies</p></div></div>
+      <div class="tbl-wrap"><table class="tbl cn-tbl"><thead><tr><th>Set</th><th>Publisher</th><th>Published</th><th>Applies to</th><th>Loaded by</th><th>Approved by</th><th class="n">Factors</th></tr></thead><tbody id="fx-body"></tbody></table></div>
+    </section>
+  </section>
+
   <!-- Support access (FR-050, TR-030): the Super Admin opens a company as one of its people -->
   <section class="cn-view" data-view="support" hidden>
     <div class="page-head" style="margin:0"><div class="titles"><div class="eyebrow">Circolis platform · FR-050, TR-030</div><h1>Support access</h1><p class="sub">Open a company’s workspace as one of its people. View only by default. Editing needs the company administrator’s permission, for a limited time. Every session is logged and shown to the administrator.</p></div></div>
@@ -326,11 +337,12 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
 </div>
 <div class="cn-tip" id="cn-tip" role="tooltip" hidden></div>
 
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
 <script src="assets/nace-rev21.js?v=11e2d414d33033fb"></script>
 <script src="assets/nace-picker.js?v=bbbebc61535f8fa8"></script>
+<script src="assets/factor-data.js?v=da03dbd64fab4ce4"></script>
 <script src="assets/sso.js?v=67d6208f3890ed79"></script>
 <script>
 (function () {
@@ -429,14 +441,14 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
 
   /* ---------- Console views (3 Dec 2026): Dashboard, Companies, Usage, Insights, Support access, Activity log ---------- */
   var SA = 'Alex Morgan';
-  var VIEWS = ['dashboard', 'companies', 'usage', 'insights', 'support', 'log'];
+  var VIEWS = ['dashboard', 'companies', 'usage', 'insights', 'factors', 'support', 'log'];
   function view() { var h = location.hash.replace('#', ''); return VIEWS.indexOf(h) >= 0 ? h : 'dashboard'; }
   function showView() {
     var v = view(); UI.closeLayer();
     document.querySelectorAll('.cn-view').forEach(function (s) { var on = s.getAttribute('data-view') === v; s.hidden = !on; if (on) { s.classList.remove('cn-in'); void s.offsetWidth; s.classList.add('cn-in'); } });
     document.querySelectorAll('#cn-nav [data-v]').forEach(function (a) { if (a.getAttribute('data-v') === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.title = ({ dashboard: 'Dashboard', companies: 'Companies', usage: 'Usage', insights: 'Insights', support: 'Support access', log: 'Activity log' })[v] + ' (B) · Circolis platform';
-    ({ dashboard: drawDash, companies: render, usage: drawUsage, insights: drawInsights, support: drawSupport, log: drawLog })[v]();
+    document.title = ({ dashboard: 'Dashboard', companies: 'Companies', usage: 'Usage', insights: 'Insights', factors: 'Emission factors', support: 'Support access', log: 'Activity log' })[v] + ' (B) · Circolis platform';
+    ({ dashboard: drawDash, companies: render, usage: drawUsage, insights: drawInsights, factors: drawFactors, support: drawSupport, log: drawLog })[v]();
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', showView);
@@ -457,7 +469,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
   function kestrelNow() {
     if (UI.isBlank && UI.isBlank() && window.DSB && DSB.nextStep) {
       var nx = DSB.nextStep(), k = nx && nx.s ? nx.s.k : 'done';
-      var st = { invite: 0, setup: 0, dmaSubmit: 1, dmaApprove: 1, scope: 2, data: 3, draft: 4, chapters: 4, freeze: 4, done: 5 }[k];
+      var st = { org: 0, invite: 0, setup: 0, dmaSubmit: 1, dmaApprove: 1, scope: 2, data: 3, draft: 4, chapters: 4, freeze: 4, done: 5 }[k];
       return { st: st, now: nx && nx.s ? nx.s.what : 'Report frozen' };
     }
     return { st: 3, now: 'Data collection · 83% in' };
@@ -467,7 +479,7 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     return [
       { id: 'kestrel', name: 'Kestrel Insurance Group', fy: 'FY2028', st: inv ? 0 : k.st, now: inv ? 'Invitation sent to the administrator' : k.now, due: 'Data due 28 Feb 2029', h: inv ? 'wait' : 'ok' },
       { id: 'harbour', name: 'Harbourline Logistics Group', fy: 'FY2028', st: 4, now: 'Chapters with the approvers', due: 'Report approved 30 Apr 2029', h: 'ok' },
-      { id: 'norvale', name: 'Norvale Foods plc', fy: 'FY2029', st: 1, now: 'DMA being assessed', due: 'DMA approved 30 Nov 2029', h: 'ok' },
+      { id: 'norvale', name: 'Norvale Foods plc', fy: 'FY2029', st: 0, now: 'Company settings not finished (9 days)', due: 'DMA approved 30 Nov 2029', h: 'risk' },
       { id: 'ashcombe', name: 'Ashcombe Utilities Ltd', fy: 'FY2029', st: 0, now: 'Invitation not accepted (6 days)', due: 'Link expires 19 Feb 2029', h: 'risk' }
     ];
   }
@@ -482,10 +494,15 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     }).join('');
     var att = [
       ['alert', 'Ashcombe Utilities: invitation not accepted', 'Sent 12 Feb to Ravi Mehta; the link expires tomorrow.', '<button class="btn sm" type="button" data-resend="ashcombe">Resend</button>'],
+      ['alert', 'Norvale Foods: company settings not finished', 'Started 9 Feb. Imogen Hart was reminded after 7 days; legal entities are still missing.', '<a class="btn sm ghost" href="#companies">Open</a>'],
       ['key', 'Norvale Foods: company sign-in not set up', 'Password and two-step code until SSO is connected.', '<a class="btn sm ghost" href="#companies">Open</a>'],
-      ['clock', 'Kestrel: data due in 10 days', '58 datapoints not started.', '<a class="btn sm ghost" href="#support">Support access</a>'],
+      UI.isBlank() ? null : ['clock', 'Kestrel: data due in 10 days', 'Some datapoints are still open.', '<a class="btn sm ghost" href="#support">Support access</a>'],
       ['users', 'Harbourline: assurance access ends 30 Jun', 'Eva Lindqvist’s engagement end date.', '']
-    ];
+    ].filter(Boolean);
+    /* WF-01 steps 3-5: Circolis is told when an administrator has not signed in, or the settings are still not finished */
+    var kin = Store.get('consoleInvite', null), need = UI.minSettings();
+    if (kin) att.unshift(['alert', 'Kestrel: the administrator has not signed in yet', 'Invitation sent to ' + kin.admin + ' on ' + kin.at + '.', '<button class="btn sm" type="button" data-resend="kestrel">Resend</button>']);
+    else if (need.length) att.unshift(['alert', 'Kestrel: company settings not finished', need.map(function (x) { return x.t; }).join('; ') + '.', '<button class="btn sm" type="button" data-set-remind>Remind</button>']);
     document.getElementById('db-att').innerHTML = att.map(function (a, i) { return '<div class="cn-li rise" style="--i:' + i + '">' + icon(a[0], 'sm') + '<span><strong>' + esc(a[1]) + '</strong><small>' + esc(a[2]) + '</small></span>' + a[3] + '</div>'; }).join('');
     document.getElementById('db-act').innerHTML = logRows().slice(0, 5).map(function (l, i) { return '<div class="cn-li rise" style="--i:' + i + '"><span class="cn-when">' + esc(l[0]) + '</span><span><strong>' + esc(l[4]) + '</strong><small>' + esc(l[1]) + ' · ' + esc(l[2]) + '</small></span></div>'; }).join('');
   }
@@ -510,6 +527,33 @@ body.ds-b[data-page="circolis-admin"] .cn-note { grid-column: 1 / -1; margin: 14
     var R = [['E1-6', 'Gross Scope 3 emissions, category 1', 14, 2], ['S1-6', 'Employees by contract type', 9, 2], ['E1-5', 'Energy consumption and mix', 7, 2], ['S1-16', 'Gender pay gap', 6, 1], ['G1-4', 'Confirmed incidents of corruption', 3, 1]];
     document.getElementById('in-ret').innerHTML = R.map(function (r, i) { return '<tr class="cn-row" style="--i:' + i + '"><td class="mono">' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="n mono">' + r[2] + '</td><td>' + r[3] + ' of 2</td></tr>'; }).join('');
   }
+
+  /* Emission factors: the yearly UK update is loaded by the content team and approved by a second person */
+  function drawFactors() {
+    var FX = window.FACTORS, N = FX.NEXT, ld = Store.get('desnz29Load', null), ok = Store.get('desnz29', false), by = Store.get('desnz29By', null);
+    document.getElementById('fx-new').innerHTML = ok ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>' + N.name + ': approved for ' + N.fy + '</strong><p>' + (by ? 'By ' + esc(by.by) + ', ' + esc(by.at) + '. ' : '') + 'Companies see the changes in their factor library. Earlier years keep their factors.</p></div></div>'
+      : '<section class="card"><div class="card-h"><div class="t"><h2>' + N.name + '</h2></div><span class="badge ' + (ld ? 'info' : '') + '">' + (ld ? 'Waiting for approval' : 'Not loaded') + '</span></div><div class="cn-st" style="margin:0 0 14px;font-size:13px;color:var(--b-sub)">' + (ld ? 'Loaded by ' + esc(ld.by) + ', ' + esc(ld.at) + '. ' + N.changed + ' of ' + N.count + ' factors changed. Units and completeness passed.' : 'The yearly UK government (DESNZ) set is published. Load the original file to check it.') + '</div>' +
+        '<div class="row">' + (ld ? '<button class="btn primary" type="button" id="fx-review">Review and approve</button>' : '<button class="btn primary" type="button" id="fx-load">' + icon('upload', 'sm') + 'Load the file</button>') + '</div></section>';
+    document.getElementById('fx-body').innerHTML = FX.SETS.filter(function (s) { return s[0] !== 'supplier'; }).map(function (s, i) {
+      return '<tr class="cn-row" style="--i:' + i + '"><td><strong>' + esc(s[1]) + '</strong></td><td>' + esc(s[2]) + '</td><td>' + esc(s[11]) + '</td><td>' + esc(s[8]) + '</td><td>' + esc(s[5][0]) + '<small class="cn-since">' + esc(s[5][1]) + '</small></td><td>' + esc(s[7].split(' (')[0]) + '<small class="cn-since">' + esc(s[7].split(', ')[1]) + '</small></td><td class="n mono">' + s[9] + '</td></tr>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var N = window.FACTORS.NEXT, q = function (s) { return e.target.closest && e.target.closest(s); };
+    if (q('#fx-load')) { Store.set('desnz29Load', { by: 'Circolis content team', at: D.TENANT.today }); UI.log('Platform', 'Loaded ' + N.name, N.changed + ' of ' + N.count + ' factors changed', 'Circolis content team'); drawFactors(); UI.toast('Loaded and checked. It can be used after approval.'); return; }
+    if (q('#fx-review')) {
+      UI.openModal({ eyebrow: 'Emission factors · ' + N.fy, title: 'Approve ' + N.name + '?', sub: 'For all companies, from ' + N.from + '. Earlier years do not change. These are the factors companies use most.', wide: true,
+        body: '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th class="n">2028</th><th class="n">2029</th><th class="n">Change</th></tr></thead><tbody>' + N.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="n mono">' + r[1] + '</td><td class="n mono">' + r[2] + '</td><td class="n">' + r[3] + '</td></tr>'; }).join('') + '</tbody></table></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="fx-ok">Approve for ' + N.fy + '</button>' }); return;
+    }
+    if (q('#fx-ok')) {
+      Store.set('desnz29', true); Store.set('desnz29By', { by: SA, at: D.TENANT.today }); UI.closeLayer();
+      UI.log('Platform', 'Approved ' + N.name + ' for ' + N.fy, N.used + ' factors used by Kestrel changed; FY2028 unchanged', SA);
+      UI.notify(UI.team('collect', 'P'), 'Circolis approved the <strong>' + N.name + '</strong>. They apply to ' + N.fy + '.', 'factors-b.html', 'Circolis');
+      drawFactors(); UI.toast('Approved. The companies are told.'); return;
+    }
+    if (q('[data-set-remind]')) { var ad = UI.person('james'); UI.notify([ad.name], 'Please finish the company settings. The reporting setup starts after that.', 'company-b.html?view=org', SA); UI.log('Platform', 'Reminded ' + ad.name + ' to finish the company settings', '', SA); UI.toast('Reminder sent to ' + ad.name + '.'); }
+  });
 
   /* Support access */
   function supSessions() {

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   .prog { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: center; }
   .prog .bar { grid-column: 1 / -1; height: 10px; }
@@ -53,7 +53,7 @@
   #inv-dr .chip { padding: 4px 10px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style id="b-fix-collect">
 /* Design B page fixes (collect-b.html only). Every selector is scoped to body.ds-b[data-page="collect"]. Tokens only. */
@@ -332,6 +332,9 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
       <!-- Flavia, 4 Dec 2026: "less is more". The By person / By topic / By entity tabs are gone; the page shows one view, by topic. -->
       <section id="by-topic" class="stack" data-dim="topic"></section>
 
+      <!-- Flavia, Figma #590: the factors used this year, as their own section of the environmental data -->
+      <section id="fac-used" hidden></section>
+
       <!-- Governed templates: kept for later as a shortcut to the datapoints that need a template upload (Flavia, 30 Nov 2026) -->
       <section id="templates" class="stack" hidden>
         <div class="card pad-0">
@@ -345,12 +348,13 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
     </main>
   </div>
 </div>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/dma-data.js?v=e298865374fd438d"></script>
-<script src="assets/collection-model.js?v=6adfcaecc37d3961"></script>
-<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/dma-data.js?v=0088267a816cc522"></script>
+<script src="assets/factor-data.js?v=da03dbd64fab4ce4"></script>
+<script src="assets/collection-model.js?v=5ac9121f84c3dfba"></script>
+<script src="assets/demo-fill-b.js?v=2e6a2bb12424c230"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc, CM = window.CM;
@@ -403,8 +407,9 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
 
   /* Nothing for me in the section shown first: open the first one where I have a role (an approver of Governance lands there) */
   setTimeout(function () { var mineK = function (k) { return allRoles(me).some(function (r) { return scope(r, k).length; }); }; if (Store.get('collectPillar', null) == null && allRoles(me).length && !mineK(pk)) { var f = CM.PILLARS.filter(function (p) { return mineK(p.key); })[0]; if (f) { pk = f.key; renderAll(); } } }, 0);
-  /* What the person does in this section, as (datapoint, entity) pairs. */
-  function scope(R, p) {
+  /* What the person does in this section, as (datapoint, entity) pairs. A role limited to chosen entities (Reporting setup) shows only those. */
+  function scope(R, p) { return scopeAll(R, p).filter(function (x) { return UI.entOk(x.ent, ROLE_CODE[R]); }); }
+  function scopeAll(R, p) {
     if (R === 'approver') return pairs(drsIn(p).filter(function (d) { return CM.approver(d.code) === me; }));
     if (R === 'preparer') return pairs(drsIn(p).filter(function (d) { return CM.preparer(d.code) === me; }));
     return contribPairs(me, p);
@@ -889,7 +894,7 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
   /* ---------- Actions ---------- */
   function approvePairs(list) {
     var n = 0, tell = {};
-    list.forEach(function (x) { if (ready(st(x)) && CM.contributor(x.dp, x.ent) !== me && CM.preparer(x.dp.dr) !== me) { CM.setStatus(x.dp, x.ent, { st: 'approved', app: me, by: me, act: 'Approved', at: D.TENANT.today }); n++; tell[CM.preparer(x.dp.dr)] = 1; } });
+    list.forEach(function (x) { if (UI.entOk(x.ent, 'Ap') && ready(st(x)) && CM.contributor(x.dp, x.ent) !== me && CM.preparer(x.dp.dr) !== me) { CM.setStatus(x.dp, x.ent, { st: 'approved', app: me, by: me, act: 'Approved', at: D.TENANT.today }); n++; tell[CM.preparer(x.dp.dr)] = 1; } });
     if (n) { UI.log('Data collection', me + ' approved ' + n + ' datapoint value' + (n > 1 ? 's' : ''), CM.pillar(pk).long, me); UI.notify(Object.keys(tell), me + ' approved ' + n + ' value' + (n > 1 ? 's' : '') + ' in ' + CM.pillar(pk).long, 'collect.html'); }
     return n;
   }
@@ -904,16 +909,18 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
     reopen: { from: ['approved'], to: function (x) { return CM.contributor(x.dp, x.ent) === CM.preparer(x.dp.dr) ? 'returned' : 'submitted'; }, note: 'Reason for reopening', act: 'Reopened after approval', tell: function (x) { return [CM.preparer(x.dp.dr), CM.contributor(x.dp, x.ent)]; }, patch: function () { return { app: null, rev: null }; } }
   };
   function runFlow(k, tgt, note) {
-    var f = FLOWS[k], p = tgt.split('|'), dp = cat.byId[p[0]], ents = p[1] === '*' ? dp.ents : [p[1]], n = 0, tell = [];
+    var f = FLOWS[k], p = tgt.split('|'), dp = cat.byId[p[0]], code = { accept: 'P', sendback: 'P', withdrawP: 'P', withdrawC: 'C' }[k] || 'Ap', ents = (p[1] === '*' ? dp.ents : [p[1]]).filter(function (en) { return UI.entOk(en, code); }), n = 0, held = 0, tell = [];
     if (frozen()) { UI.toast('The section is frozen. Its approver or the administrator can reopen it.'); return; }
     ents.forEach(function (en) {
       var x = { dp: dp, ent: en };
       if (f.from.indexOf(st(x)) < 0) return;
+      if (k === 'accept' && DSB.conflictOf(dp.id, en)) { held++; return; }   /* two sources: the preparer chooses the value first */
       if (k === 'approve' && (CM.contributor(dp, en) === me || CM.preparer(dp.dr) === me)) return;
       var to = typeof f.to === 'function' ? f.to(x) : f.to;
       CM.setStatus(dp, en, Object.assign({ st: to, by: me, act: f.act, note: note || '', at: D.TENANT.today }, note && f.note ? { ret: note, retBy: me } : {}, f.patch ? f.patch(x) : {}));
       tell = tell.concat(f.tell(x)); n++;
     });
+    if (held && !n) { UI.toast('Two sources give a different value. Choose one first, at the top of the page.'); return; }
     if (!n) { UI.toast('Nothing to do: it has moved on.'); return; }
     tell = uniq(tell).filter(function (w) { return w && w !== me; });
     UI.log('Data collection', f.act + ': ' + dp.id + ' ' + dp.label.slice(0, 50), (ents.length === 1 && ents[0] !== 'grp' ? entName(ents[0]) + ' · ' : '') + (note || ''), me);
@@ -955,12 +962,23 @@ body.ds-b[data-page="collect"] .cx-dp-filter .chip { padding: 4px 9px; font-size
   }
   function renderSim() {
     var box = document.getElementById('sim');
-    if (UI.isBlank() || !CM.blankNow()) { box.innerHTML = ''; return; }
+    var top = DSB.hiddenBar('Its datapoints and answers are not shown here.') + DSB.conflictCard(DSB.conflicts().filter(function (c) { return c.sec === pk && (!role() || UI.entOk(c.ent)); }));
+    if (UI.isBlank() || !CM.blankNow()) { box.innerHTML = top ? '<div class="stack">' + top + '</div>' : ''; return; }
     box.innerHTML = '<div class="banner">' + icon('send') + '<div class="grow"><strong>Requests sent. Nothing received yet.</strong><p>Contributors and preparers answer each datapoint in its disclosure workspace.<span class="demo-only"> For the demo, you can simulate their answers.</span></p></div><button class="btn primary demo-only" type="button" id="sim-all">Simulate contributors answering</button></div>';
+  }
+  window.CONF_REFRESH = function () { renderAll(); };
+  /* The factors behind this year's environmental figures (Figma #590). Read-only: Circolis loads and approves the published sets. */
+  function renderFactors() {
+    var box = document.getElementById('fac-used'), FX = window.FACTORS, only = role() === 'contributor' && allRoles(me).length === 1;
+    box.hidden = pk !== 'E' || !FX || only; if (box.hidden) { box.innerHTML = ''; return; }
+    var blank = UI.isBlank();
+    box.innerHTML = '<div class="card pad-0"><div class="card-h"><div class="t"><h2>Emission factors used in ' + UI.cycleFy() + '</h2><p>The factors that turn energy, fuel and travel into emissions. Circolis loads and approves the published sets.</p></div>' + (UI.pageOk('factors') ? '<a class="btn sm ghost" href="factors-b.html">Open the library' + icon('arrow', 'sm') + '</a>' : '') + '</div>' +
+      '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor</th><th>GHG scope</th><th>Region</th><th class="n">Value</th><th>Unit</th><th>Source</th>' + (blank ? '' : '<th class="n">Datapoints</th>') + '</tr></thead><tbody>' +
+      FX.F.map(function (f) { var s = FX.set(f[6]); return '<tr><td><strong>' + esc(f[1]) + '</strong></td><td>' + esc(f[2]) + '</td><td>' + esc(f[3]) + '</td><td class="n num">' + esc(f[4]) + '</td><td>' + esc(f[5]) + '</td><td>' + esc(s[1]) + '<span class="sub">Published ' + esc(s[11]) + '</span></td>' + (blank ? '' : '<td class="n num">' + f[9] + '</td>') + '</tr>'; }).join('') + '</tbody></table></div></div>';
   }
   function renderAll() {
     cxSave();
-    renderSim(); renderPillars(); renderViewbar();
+    renderSim(); renderPillars(); renderViewbar(); renderFactors();
     document.querySelectorAll('[data-dim]').forEach(renderTab);
     cxRestore();
     var a = document.getElementById('go-checks'), ds = UI.dataState(), n = CM.blankNow() ? 0 : ds.issues;

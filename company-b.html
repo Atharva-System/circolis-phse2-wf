@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface-2); font-size: 12.5px; display: grid; gap: 4px; }
   .kv { display: flex; justify-content: space-between; gap: 10px; }
@@ -152,13 +152,13 @@ body.ds-b[data-page="company"] .plan-tl-h h3 { font-size: 14px; margin: 0; }
 body.ds-b[data-page="company"] .plan-tl-h small { color: var(--b-sub); font-size: 12px; }
 
 </style>
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style id="b-org-split">
 /* Design B proposal (3 Dec 2026): Settings › Organisation (?view=org) holds the profile and entities;
    Step 1 · Set up the year holds who counts this year, approvers, calendar and past years. */
 body.ds-b.org-view[data-page="company"] #st-cal, body.ds-b.org-view[data-page="company"] [data-stage-li="cal"], body.ds-b.org-view[data-page="company"] #st-access, body.ds-b.org-view[data-page="company"] [data-stage-li="access"],
-body.ds-b.org-view[data-page="company"] #b-figs, body.ds-b.org-view[data-page="company"] #org-start,
+body.ds-b.org-view[data-page="company"] #b-figs,
 body.ds-b.org-view[data-page="company"] #ny-note, body.ds-b.org-view[data-page="company"] #ent-year,
 body.ds-b.org-view[data-page="company"] #st-confirm, body.ds-b.org-view[data-page="company"] [data-stage-li="confirm"], body.ds-b.org-view[data-page="company"] #copy-card { display: none !important; }
 body.ds-b.year-view[data-page="company"] #st-group, body.ds-b.year-view[data-page="company"] [data-stage-li="group"],
@@ -338,7 +338,8 @@ body.ds-b .rb-summary small { font-size: 13px; font-weight: 400; color: var(--b-
 body.ds-b .rb-summary p { margin: 0; font-size: 12px; color: var(--b-sub); }
 body.ds-b .rb-summary .link-q { justify-self: start; border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; font-size: 12px; }
 body.ds-b .rb-summary .rb-attention { background: color-mix(in srgb, var(--cat2) 7%, var(--b-panel)); }
-body.ds-b .rb-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--b-bd); overflow-x: auto; }
+body.ds-b[data-page="company"] #ent-body td.ent-w, body.ds-b[data-page="company"] #ent-body td.appr { white-space: normal !important; } body.ds-b[data-page="company"] #ent-body td.ent-w { min-width: 84px; } body.ds-b[data-page="company"] #ent-body td.appr { min-width: 128px; } #ent-body td.appr .sub { white-space: normal; } body.ds-b[data-page="company"] #entities .tbl-wrap:has(#ent-body) :is(th, td) { padding-left: 8px; padding-right: 8px; } body.ds-b[data-page="company"] #entities .tbl-wrap:has(#ent-body) :is(th, td):first-child { padding-left: 22px; } body.ds-b[data-page="company"] #ent-body td:nth-child(2) { white-space: normal; }
+body.ds-b .rb-tabs { display: flex; gap: 24px; margin-bottom: 16px; border-bottom: 1px solid var(--b-bd); overflow-x: auto; }
 body.ds-b .rb-tabs button { flex: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 0; background: transparent; color: var(--b-sub); font: 500 13px/1.5 var(--font); cursor: pointer; }
 body.ds-b .rb-tabs button[aria-selected="true"] { color: var(--b-green); border-bottom-color: var(--b-green); }
 body.ds-b .rb-tabs button:focus-visible { outline: 2px solid var(--b-green); outline-offset: -2px; }
@@ -563,7 +564,7 @@ body.ds-b[data-page="company"] #resp .sec-card header, body.ds-b[data-page="comp
 body.ds-b[data-page="company"] #resp .sec-note { grid-column: 1 / -1; }
 body.ds-b[data-page="company"] #resp .sec-card { animation: none !important; opacity: 1; transform: none; }
 body.ds-b[data-page="company"] .planner-disclosure { font-size: 12px; line-height: 1.5; color: var(--b-sub); }
-body.ds-b[data-page="company"] .plan-help { margin-top: 16px; border: 1px solid var(--b-bd); border-radius: 8px; background: var(--b-panel); padding: 12px 16px; }
+body.ds-b[data-page="company"] .plan-help { margin: 16px 0; border: 1px solid var(--b-bd); border-radius: 8px; background: var(--b-panel); padding: 12px 16px; }
 body.ds-b[data-page="company"] .plan-help[hidden] { display: none !important; }
 body.ds-b[data-page="company"] .plan-help summary { color: var(--b-sub); font-size: 12px; cursor: pointer; }
 body.ds-b[data-page="company"] .plan-help .plan-rules { display: block; border: 0; margin: 10px 0 0; }
@@ -578,6 +579,19 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   body.ds-b[data-page="company"] #resp .slot-l { display: block; width: 90px; flex: none; }
   body.ds-b[data-page="company"] .plan-context { align-items: flex-start; flex-direction: column; }
 }
+</style>
+<style id="setup-v2">
+body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .b-rh, body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .sec-card { grid-template-columns: minmax(200px, 1.4fr) 150px 150px minmax(190px, 1.1fr); }
+body.ds-b[data-page="company"] #resp .c-rem small { display: block; color: var(--b-sub); }
+.planner-tabs small { color: var(--b-sub); font-weight: 400; }
+.dg-tbl td { vertical-align: top; } .dg-tbl select { min-width: 150px; max-width: 220px; font-size: 12.5px; }
+.dg-tbl .dg-bad { display: block; margin-top: 4px; font-size: 12px; color: var(--bad, #a3382c); }
+.dg-fill { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; padding: 0 22px 16px; } .dg-fill .field { min-width: 210px; } .dg-fill p { margin: 0; font-size: 12.5px; color: var(--b-sub); flex: 1 1 220px; }
+.dg-away { padding: 12px 22px 18px; display: grid; gap: 8px; font-size: 13px; }
+tr.ent-off td { color: var(--b-sub); } tr.ent-off td:first-child { text-decoration: line-through; text-decoration-color: var(--b-bd); }
+.hl-ents { display: grid; gap: 6px; max-height: 240px; overflow: auto; border: 1px solid var(--b-bd); border-radius: 10px; padding: 10px 12px; }
+.hl-ents label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+@media (max-width: 760px) { body.ds-b[data-page="company"] #resp[data-planner-view="dates"] .sec-card { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <style id="page-access-simple">
 #access-body .access-sheet { border:1px solid var(--b-bd); border-radius:14px; background:var(--b-panel); overflow:hidden; }
@@ -689,6 +703,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
           <div class="form-grid">
             <div class="field"><label for="yr-fy">Year</label><select class="select" id="yr-fy" data-can="edit.org" data-can-mode="disable"></select><span class="muted" id="yr-fy-n" style="font-size:12px"></span></div>
             <div class="field"><label for="yr-std">Standard</label><select class="select" id="yr-std" data-can="edit.org" data-can-mode="disable"></select><span class="muted" id="yr-std-n" style="font-size:12px"></span></div>
+            <div class="field"><label for="yr-comp">The report is</label><select class="select" id="yr-comp" data-can="edit.org" data-can-mode="disable"><option value="">Choose one…</option><option value="with">In compliance with the standard</option><option value="ref">With reference to the standard</option></select><span class="muted" id="yr-comp-n" style="font-size:12px"></span></div>
             <div class="field"><label for="yr-prev">Comparative year</label><select class="select" id="yr-prev" data-can="edit.org" data-can-mode="disable"></select></div>
           </div>
           <div class="row" id="yr-act" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="button" id="yr-ok" data-can="edit.org">Set the reporting year</button></div>
@@ -714,10 +729,10 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
         </div>
 
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Legal entities</h2><p>The parent company and its subsidiaries. Data is collected by entity and consolidated to the group.</p></div><div class="row"><button class="btn sm" type="button" id="ent-send" data-icon="send" data-can="edit.org" data-can-mode="disable">Send for approval</button><button class="btn sm" type="button" id="ent-xlsx" data-icon="download">Download Excel</button><button class="btn sm" type="button" id="ent-import" data-icon="upload" data-can="edit.org" data-can-mode="disable">Import from Excel</button><button class="btn sm primary" type="button" id="add-ent" data-icon="plus" data-can="edit.org" data-can-mode="disable">Add entity</button></div></div>
+          <div class="card-h"><div class="t"><h2>Legal entities</h2><p>The parent company and its subsidiaries. Data is collected by entity and consolidated to the group.</p></div><div class="row"><button class="btn sm" type="button" id="ent-send" data-icon="send" data-can="edit.org" data-can-mode="disable">Send for approval</button><label class="switch" style="font-size:12.5px"><input type="checkbox" id="ent-off" checked> Show deactivated</label><button class="btn sm" type="button" id="ent-xlsx" data-icon="download">Download Excel</button><button class="btn sm" type="button" id="ent-import" data-icon="upload" data-can="edit.org" data-can-mode="disable">Import from Excel</button><button class="btn sm primary" type="button" id="add-ent" data-icon="plus" data-can="edit.org" data-can-mode="disable">Add entity</button></div></div>
           <div class="tbl-wrap">
             <table class="tbl">
-              <thead><tr><th>Entity</th><th>Country</th><th>Code</th><th class="n">Owned</th><th>Reporting unit</th><th>Owner</th><th>Effective from</th><th>Approval</th><th></th></tr></thead>
+              <thead><tr><th>Entity</th><th>Country</th><th>Code</th><th class="n">Owned</th><th>Reporting unit</th><th>Owner</th><th>Last change</th><th>Last report</th><th>Approval</th><th></th></tr></thead>
               <tbody id="ent-body"></tbody>
             </table>
           </div>
@@ -742,28 +757,17 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
           <p class="muted" style="font-size:12.5px">The report is prepared at group (parent) level, with drill-down by entity.</p>
         </div>
 
-      <!-- Hierarchies and mapping rules: part of Structure since 7 Dec 2026 (the separate Hierarchies tab was removed; nothing else changed) -->
-      <div id="hier" class="stack loose hier-block" hidden>
-        <!-- Hidden for now: uncomment this heading and notice, and remove hidden from #hier to restore.
-        <h2 class="blk-h">Hierarchies and mapping rules</h2>
-        <div class="banner" data-icon="info"><div class="grow"><strong>Parked</strong><p>Reporting hierarchies depend on how granular each datapoint is collected. They are defined once datapoint-level collection is agreed.</p></div></div>
-        -->
-        <!-- Hidden for now (remove the hidden attribute to show again): Reporting hierarchies and Mapping rule versions. Kept in the page, not commented out, because the script fills them. -->
-        <div class="card" hidden>
-          <div class="card-h"><div class="t"><h2>Reporting hierarchies</h2><p>One set of entities, several ways to group them.</p></div><button class="btn sm" type="button" id="rule-change" data-icon="edit" data-can="edit.org" data-can-mode="disable">Change a mapping rule</button></div>
-          <div class="radio-cards" id="h-pick">
-            <button class="radio-card" type="button" aria-pressed="true" data-h="legal"><strong>Legal structure</strong><span>Parent and subsidiaries, for the consolidated report</span></button>
-            <button class="radio-card" type="button" aria-pressed="false" data-h="mgmt"><strong>Management divisions</strong><span>Retail, Specialty, Reinsurance: for management dashboards</span></button>
-            <button class="radio-card" type="button" aria-pressed="false" data-h="geo"><strong>Geography</strong><span>UK, EU, rest of world: for S1-6 by country</span></button>
-            <button class="radio-card" type="button" aria-pressed="false" data-h="rep"><strong>Reporting units</strong><span>Units used for data collection and sign-off, each with a business owner</span></button>
-          </div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Includes</th><th>Mapping rule</th><th>Owner</th></tr></thead><tbody id="h-body"></tbody></table></div>
+      <!-- Reporting hierarchies: shown again (Dec 2026). Each customer sets its own levels; one entity can sit in more than one. -->
+      <div id="hier" class="stack loose hier-block">
+        <div class="card">
+          <div class="card-h"><div class="t"><h2>Reporting hierarchies</h2><p>One set of entities, several ways to group them. Set your own levels: group, division, entity, or building for carbon only. An entity can belong to more than one level.</p></div><div class="row"><button class="btn sm" type="button" id="h-add" data-icon="plus" data-can="edit.org" data-can-mode="disable">Add a hierarchy</button><button class="btn sm primary" type="button" id="h-lvl" data-icon="plus" data-can="edit.org" data-can-mode="disable">Add a level</button></div></div>
+          <div class="radio-cards" id="h-pick"></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Level</th><th>Type</th><th>Includes</th><th>Owner</th><th></th></tr></thead><tbody id="h-body"></tbody></table></div>
+          <div id="h-note"></div>
         </div>
-
-        <div class="card pad-0" hidden>
-          <div class="card-h"><div class="t"><h2>Mapping rule versions</h2><p>Each change keeps the previous rule, who changed it, when and why</p></div></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Effective</th><th>Change</th><th>Previous rule</th><th>By</th><th>Reason</th></tr></thead><tbody id="rv-body"></tbody></table></div>
-        </div>
+        <details class="card pad-0" id="rv-card"><summary style="padding:14px 18px;cursor:pointer"><strong>Changes to the hierarchies</strong> <span class="muted" id="rv-n"></span></summary>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Effective</th><th>Change</th><th>Before</th><th>By</th><th>Reason</th></tr></thead><tbody id="rv-body"></tbody></table></div>
+        </details>
       </div>
       </section>
 
@@ -794,12 +798,11 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 
       <div class="stage" id="st-cal">
         <header class="b-sh" data-reveal><div class="b-no">03</div><div class="b-t"><div class="b-h"><h2>Team allocation</h2><span class="b-st" id="bs-cal"></span></div><p>Select a user and tick every role they hold: Preparer, Approver, Contributor. One person can hold several. Then give each person their pages in Page access.</p></div></header>
-        <!-- Hidden for now (remove the comment markers to show again): Allocation / Dates and reminders tabs
+ <!-- WF-02 step 5 (Dec 2026): the calendar is back in the setup. Optional. -->
         <nav class="planner-tabs" role="tablist" aria-label="Team allocation">
           <button type="button" role="tab" id="planner-work-tab" data-planner-tab="work" aria-selected="true" aria-controls="resp">Allocation</button>
-          <button type="button" role="tab" id="planner-dates-tab" data-planner-tab="dates" aria-selected="false" tabindex="-1" aria-controls="resp">Dates and reminders</button>
+          <button type="button" role="tab" id="planner-dates-tab" data-planner-tab="dates" aria-selected="false" tabindex="-1" aria-controls="resp">Dates and reminders <small>optional</small></button>
         </nav>
-        -->
         <!-- The single "Plan" switch is not needed: the page has two tabs -->
         <div class="seg-t sub-seg" role="group" aria-label="Team allocation views" hidden style="display:none">
           <button type="button" id="tab-resp" data-sub="resp">Plan <span class="badge plain" id="resp-count"></span></button>
@@ -830,7 +833,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       </div>
 
       <div class="stage" id="st-confirm">
-        <header class="b-sh" data-reveal><div class="b-no">04</div><div class="b-t"><div class="b-h"><h2>Delegate</h2><span class="b-st" id="bs-confirm"></span></div><p>Review your reporting team, assign cover and manage access for this reporting year.</p></div></header>
+        <header class="b-sh" data-reveal><div class="b-no">04</div><div class="b-t"><div class="b-h"><h2>Delegate</h2><span class="b-st" id="bs-confirm"></span></div><p>Name who covers each preparer and approver, section by section.</p></div></header>
         <!-- Hidden for now (remove the comment markers to show again): Reporting team, Backup coverage, Needs attention
         <div class="rb-summary" id="rb-summary" aria-label="Team and backup coverage"></div>
         -->
@@ -839,7 +842,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
           <!--
           <button type="button" role="tab" id="rb-tab-team" data-rb-tab="team" aria-controls="roles-card" aria-selected="true">Team roles</button>
           -->
-          <button type="button" role="tab" id="rb-tab-backups" data-rb-tab="backups" aria-controls="backups" aria-selected="true">Backups and delegation</button>
+          <button type="button" role="tab" id="rb-tab-backups" data-rb-tab="backups" aria-controls="backups" aria-selected="true">Delegates by section</button>
           <!-- Hidden for now (remove the comment markers to show again): Permissions and Access review tabs -->
           <!--
           <button type="button" role="tab" id="rb-tab-permissions" data-rb-tab="permissions" aria-controls="perm-sec" aria-selected="false" tabindex="-1">Permissions</button>
@@ -877,10 +880,11 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
 
           <!-- Backups, delegation and the periodic access review: moved here from Settings › Users and roles (7 Dec 2026), tied to the reporting year -->
           <div class="card pad-0" id="backups" data-rb-panel="backups" role="tabpanel" aria-labelledby="rb-tab-backups">
-            <div class="card-h"><div class="t"><h2 id="bk-h">Backups and delegation for FY2028</h2><p>Every preparer and approver has a named backup with the same access level. A delegate never approves what they prepared.</p></div>
-              <div class="row"><button class="btn sm" type="button" id="bk-check" data-icon="check">Run backup check</button><button class="btn sm primary" type="button" id="bk-delegate" data-can="edit.org" data-can-mode="disable">Delegate approvals</button></div></div>
-            <div id="bk-res"></div>
-            <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Person</th><th>Roles</th><th>Delegate</th><th>Delegation</th></tr></thead><tbody id="bk-body"></tbody></table></div>
+            <div class="card-h"><div class="t"><h2 id="bk-h">Backups and delegation for FY2028</h2><p>One delegate per section and role. A delegate is never on the other side of the same section: who covers the approver cannot prepare it.</p></div>
+              <div class="row"><button class="btn sm" type="button" id="bk-delegate" data-icon="cal" data-can="edit.org" data-can-mode="disable">Set an absence</button></div></div>
+            <div id="bk-fill"></div>
+            <div class="tbl-wrap"><table class="tbl dg-tbl"><thead><tr><th>Section</th><th>Preparer</th><th>Delegate</th><th>Approver</th><th>Delegate</th></tr></thead><tbody id="bk-body"></tbody></table></div>
+            <div id="bk-away"></div>
           </div>
           <div class="card" id="review-box" data-rb-panel="review" role="tabpanel" aria-labelledby="rb-tab-review" hidden>
             <div class="card-h"><div class="t"><h2 id="rev-h">Periodic access review for FY2028</h2><p id="rev-p">Managers attest every user’s roles. Last done 2 Jan 2029, next due 2 Apr 2029.</p></div>
@@ -895,10 +899,10 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   </div>
 </div>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/demo-fill-b.js?v=2e6a2bb12424c230"></script>
 <script src="assets/nace-rev21.js?v=11e2d414d33033fb"></script>
 <script src="assets/nace-picker.js?v=bbbebc61535f8fa8"></script>
 <script>
@@ -1087,6 +1091,20 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function locked(code) { return apprOf(code).s !== 'draft'; }
   /* A change to an entity that is not yet approved takes effect straight away; approval then locks it */
   function settle(r) { if (!r) return; r.status = 'closed'; r.hist.push(['Applied', D.USER.name, stamp(), 'Applied while the entity is not yet approved.']); applyFx(r); saveReqs(); }
+  /* Last change of an entity with its date, and the last report it was in (agreed 7 Dec 2026, Figma #588) */
+  function entChange(e) {
+    if (e.inactive) return ['Deactivated', e.inactive];
+    var r = reqs.filter(function (x) { return x.status === 'closed' && x.fx && x.fx.code === e.code && ['Re-map', 'Rename', 'Update'].indexOf(x.kind) >= 0; })[0];
+    return r ? [{ 'Re-map': 'Moved', Rename: 'Renamed', Update: 'Updated' }[r.kind], r.eff] : ['Added', e.from];
+  }
+  function lastReport(e) {
+    if (e.last) return e.last;
+    var y = fyNum() - 1, from = yrOf(e.from);
+    return UI.isBlank() && !NEW || from > y || !BASE.some(function (b) { return b.code === e.code; }) ? '' : 'FY' + (e.inactive ? Math.min(y, yrOf(e.inactive)) : y);
+  }
+  var MALTA = { code: 'KRM30', name: 'Kestrel Re Malta Ltd', country: 'Malta', own: '100%', parent: 'KIG01', ru: 'RU-03 Europe', owner: 'Aisha Khan', from: '1 Jan 2025', inactive: '1 Feb 2028', last: 'FY2027' };
+  function entOff() { return (UI.isBlank() ? [] : [MALTA]).concat(allEntities(true).filter(function (e) { return e.inactive; })); }
+  function changeCell(e) { var c = entChange(e); return '<td style="white-space:nowrap"><span class="badge ' + (c[0] === 'Deactivated' ? 'warn' : c[0] === 'Added' ? 'plain' : 'info') + '">' + c[0] + '</span><span class="sub">' + esc(c[1]) + '</span></td><td style="white-space:nowrap">' + (lastReport(e) || '<span class="muted">Not yet reported</span>') + '</td>'; }
   function renderEnt() {
     var list = allEntities(false), rows = []; EX = []; ESELECTABLE = []; EORD = [];
     function walk(parent, depth) {
@@ -1100,30 +1118,36 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
         if (e.oldName) sub += (sub ? ' · ' : '') + 'formerly ' + e.oldName;
         var pend = pendingFor(e.code) ? ' <span class="tag pend">Change pending</span>' : '';
         /* 7 Dec 2026: no NACE column here (the industry is on the entity itself); "Included in FY" column removed */
-        EX.push([e.name, e.parent ? nameOf(e.parent) : '', e.country, e.code, e.own, e.ind ? e.ind + ' ' + indName(e.ind) : '', e.ru || 'Not mapped', e.owner || 'To name', 'From ' + e.from, ({ draft: 'Not sent', sent: 'Awaiting ' + (apprOf(e.code).to || ''), approved: 'Approved' })[apprOf(e.code).s]]);
+        EX.push([e.name, e.parent ? nameOf(e.parent) : '', e.country, e.code, e.own, e.ind ? e.ind + ' ' + indName(e.ind) : '', e.ru || 'Not mapped', e.owner || 'To name', entChange(e)[0], entChange(e)[1], lastReport(e) || 'Not yet reported', ({ draft: 'Not sent', sent: 'Awaiting ' + (apprOf(e.code).to || ''), approved: 'Approved' })[apprOf(e.code).s]]);
         var ap = apprOf(e.code), mine = ap.s === 'sent' && ap.to === UI.me().name, pick = (ap.s === 'draft' && UI.can('edit.org')) || mine;
         if (pick) ESELECTABLE.push(e.code);
         EORD.push({ code: e.code, name: e.name, depth: depth });
         rows.push('<tr class="' + (ap.s === 'approved' ? 'appr-locked' : mine ? 'appr-mine' : '') + (ESEL[e.code] ? ' sel' : '') + '"><td>' + pad + (e.parent ? '' : '<strong>') + esc(e.name) + (e.parent ? '' : '</strong>') + pend + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</td><td>' + e.country + '</td><td class="mono">' + e.code + '</td><td class="n">' + e.own + '</td>' +
-          '<td style="white-space:nowrap">' + (e.ru || '<span class="badge warn">Not mapped</span>') + '</td><td style="white-space:nowrap">' + (e.owner || '<span class="badge warn">To name</span>') + '</td><td class="num" style="white-space:nowrap">From ' + e.from + '</td><td class="appr">' + apprCell(e) + '</td>' +
+          '<td class="ent-w">' + (e.ru || '<span class="badge warn">Not mapped</span>') + '</td><td class="ent-w">' + (e.owner || '<span class="badge warn">To name</span>') + '</td>' + changeCell(e) + '<td class="appr">' + apprCell(e) + '</td>' +
           '<td>' + (e.parent ? '<button class="btn sm ghost" type="button" data-manage="' + esc(e.name) + '" data-code="' + e.code + '"' + (!UI.can('edit.org') ? ' disabled title="Not part of your role"' : locked(e.code) ? ' disabled title="' + (apprOf(e.code).s === 'approved' ? 'Approved and locked' : 'Waiting for approval') + '"' : '') + '>Manage</button>' : '') + '</td></tr>');
         walk(e.code, depth + 1);
       });
     }
     walk(null, 0);
+    var offBox = document.getElementById('ent-off');
+    if (!offBox || offBox.checked) entOff().forEach(function (e) {
+      EX.push([e.name, nameOf(e.parent), e.country, e.code, e.own, '', e.ru || '', e.owner || '', entChange(e)[0], entChange(e)[1], lastReport(e) || 'Not yet reported', 'Deactivated']);
+      rows.push('<tr class="ent-off"><td>' + esc(e.name) + '</td><td>' + e.country + '</td><td class="mono">' + e.code + '</td><td class="n">' + e.own + '</td><td style="white-space:nowrap">' + (e.ru || '—') + '</td><td style="white-space:nowrap">' + (e.owner || '—') + '</td>' + changeCell(e) + '<td><span class="muted">Read-only</span></td><td></td></tr>');
+    });
     Object.keys(ESEL).forEach(function (c) { if (ESELECTABLE.indexOf(c) < 0) delete ESEL[c]; });
     renderBulk();
     EPAGE = Math.max(0, Math.min(EPAGE, Math.ceil(rows.length / ESIZE) - 1));
     document.getElementById('ent-body').innerHTML = rows.slice(EPAGE * ESIZE, (EPAGE + 1) * ESIZE).join('');
     document.getElementById('ent-pager').innerHTML = pagerHtml('ent', EPAGE, ESIZE, rows.length);
     document.getElementById('ent-count').textContent = list.length;
-    var inact = allEntities(true).filter(function (e) { return e.inactive; }).length + 1;
-    document.getElementById('ent-foot').innerHTML = inact + ' inactive entit' + (inact > 1 ? 'ies are' : 'y is') + ' kept in the archive. Mapping owner: the person accountable for the entity’s mapping to reporting units and disclosures.';
+    var inact = entOff().length;
+    document.getElementById('ent-foot').innerHTML = (inact ? inact + ' deactivated entit' + (inact > 1 ? 'ies keep' : 'y keeps') + ' the data of past reports, read-only. ' : '') + 'Owner: the person accountable for the entity’s mapping to reporting units and disclosures.';
   }
 
   document.addEventListener('change', function (e) {
     var cb = e.target.closest && e.target.closest('[data-esel]');
     if (cb) { if (cb.checked) ESEL[cb.getAttribute('data-esel')] = 1; else delete ESEL[cb.getAttribute('data-esel')]; renderEnt(); return; }
+    if (e.target.id === 'ent-off') { renderEnt(); return; }
     if (e.target.id === 'ent-sel-all') { ESEL = {}; if (e.target.checked) ESELECTABLE.forEach(function (c) { ESEL[c] = 1; }); renderEnt(); return; }
     if (e.target.id === 'bulk-appr' && e.target.value) {
       var to = e.target.value, m = apprMap(), sent = eselSplit().draft;
@@ -1164,7 +1188,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   document.addEventListener('click', function (e) {
     var pg = e.target.closest && e.target.closest('[data-pg^="ent:"]'); if (pg && !pg.disabled) { EPAGE = +pg.getAttribute('data-pg').split(':')[1]; renderEnt(); return; }
     if (e.target.closest && e.target.closest('#ent-xlsx')) {
-      XlsxWrite.download({ sheets: [{ name: 'Legal entities', rows: [['Entity', 'Parent', 'Country', 'Code', 'Owned', 'Industry (NACE)', 'Reporting unit', 'Owner', 'Effective from', 'Approval']].concat(EX), widths: [34, 34, 22, 10, 10, 40, 24, 20, 18, 22], head: [1], freeze: 1 }] }, 'Circolis_Legal_entities.xlsx');
+      XlsxWrite.download({ sheets: [{ name: 'Legal entities', rows: [['Entity', 'Parent', 'Country', 'Code', 'Owned', 'Industry (NACE)', 'Reporting unit', 'Owner', 'Last change', 'Change date', 'Last report', 'Approval']].concat(EX), widths: [34, 34, 22, 10, 10, 40, 24, 20, 14, 14, 16, 22], head: [1], freeze: 1 }] }, 'Circolis_Legal_entities.xlsx');
       UI.log('Organisation', 'Downloaded the entity list as Excel', EX.length + ' entities'); UI.toast('Circolis_Legal_entities.xlsx downloaded (' + EX.length + ' entities).');
     }
   });
@@ -1188,27 +1212,88 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
 
   /* ---------- Hierarchies (TR-009, FR-010) ---------- */
-  var H = {
-    legal: [['Group functions', 'Kestrel Insurance Group Ltd (business travel booked centrally)', 'Entity = KIG01', '—', 6210], ['UK', 'UK Broking, Underwriting', 'Country of incorporation = UK', '—', 12274], ['Europe', 'Europe DAC, Iberia, Benelux', 'Parent = Kestrel Europe DAC', '—', 3898]],
-    mgmt: [['Retail', 'UK Broking (7 of 9 sites), Iberia', 'Cost centre prefix RT-', 'Head of Retail', 4924], ['Specialty', 'UK Broking (London HQ, Dubai), Benelux', 'Cost centre prefix SP-', 'Head of Specialty', 6966], ['Reinsurance', 'Underwriting, Europe DAC', 'Cost centre prefix RE-', 'Head of Reinsurance', 4282], ['Group functions', 'Central travel and group costs', 'Cost centre prefix GF-', 'Sarah Collins', 6210]],
-    geo: [['United Kingdom', '11 sites and centrally booked travel', 'Site country = UK', '—', 18074], ['European Union', '7 sites incl. Paris and Brussels branches', 'Site country in EU-27', '—', 3898], ['Rest of world', 'Dubai branch', 'Everything else', '—', 410]],
-    rep: [['RU-00 Group functions', 'Kestrel Insurance Group Ltd', 'Entity KIG01', 'Sarah Collins', 6210], ['RU-01 UK Broking', '9 sites', 'Entity KUB10', 'Sarah Collins', 10292], ['RU-02 Underwriting', '2 sites', 'Entity KUW11', 'Sarah Collins', 1982], ['RU-03 Europe', '7 sites', 'Entities KED20, KIB21, KBX22', 'Aisha Khan', 3898]]
-  };
+  /* Dec 2026: each customer sets its own levels, and one entity can sit in more than one (Excel R24, R28, R63).
+     Store "hiers" [{ k, name, note, levels: [{ n, t: type, e: [entity codes], b: 'buildings', owner }] }]. The legal structure is not
+     stored: it follows the parent of each entity. */
+  var H_TYPES = ['Group', 'Division', 'Entity', 'Country', 'Reporting unit', 'Building (carbon only)'];
+  var H_SEED = [
+    { k: 'mgmt', name: 'Divisions', note: 'For management dashboards', levels: [{ n: 'Retail', t: 'Division', e: ['KUB10', 'KIB21'], owner: 'Head of Retail' }, { n: 'Specialty', t: 'Division', e: ['KUB10', 'KBX22'], owner: 'Head of Specialty' }, { n: 'Reinsurance', t: 'Division', e: ['KUW11', 'KED20'], owner: 'Head of Reinsurance' }, { n: 'Group functions', t: 'Group', e: ['KIG01'], owner: 'Sarah Collins' }] },
+    { k: 'geo', name: 'Geography', note: 'For S1-6 by country', levels: [{ n: 'United Kingdom', t: 'Country', e: ['KIG01', 'KUB10', 'KUW11'], owner: '' }, { n: 'European Union', t: 'Country', e: ['KED20', 'KIB21', 'KBX22'], owner: '' }] },
+    { k: 'rep', name: 'Reporting units', note: 'For data collection and sign-off', levels: [{ n: 'RU-00 Group functions', t: 'Reporting unit', e: ['KIG01'], owner: 'Sarah Collins' }, { n: 'RU-01 UK Broking', t: 'Reporting unit', e: ['KUB10'], owner: 'Sarah Collins' }, { n: 'RU-02 Underwriting', t: 'Reporting unit', e: ['KUW11'], owner: 'Sarah Collins' }, { n: 'RU-03 Europe', t: 'Reporting unit', e: ['KED20', 'KIB21', 'KBX22'], owner: 'Aisha Khan' }] },
+    { k: 'bld', name: 'Buildings', note: 'For carbon only', levels: [{ n: 'London head office', t: 'Building (carbon only)', e: ['KUB10', 'KIG01'], owner: 'Aisha Khan' }, { n: 'Dublin office', t: 'Building (carbon only)', e: ['KED20'], owner: 'Aisha Khan' }, { n: 'Madrid office', t: 'Building (carbon only)', e: ['KIB21'], owner: 'Aisha Khan' }] }
+  ];
   var curH = 'legal';
-  function renderH() {
-    var rows = H[curH].map(function (r) { return '<tr><td><strong>' + r[0] + '</strong></td><td>' + r[1] + (curH === 'rep' && r[0] === 'RU-03 Europe' && Store.get('nordicMapped', false) ? ', Kestrel Nordic AB' : '') + '</td><td class="mono" style="font-size:12px">' + r[2] + '</td><td>' + r[3] + '</td></tr>'; });
-    var gap = Store.get('nordicOk', false) && !Store.get('nordicMapped', false) && (curH === 'mgmt' || curH === 'rep');
-    if (gap) rows.push('<tr><td colspan="4"><span class="badge warn">Not mapped</span> Kestrel Nordic AB has no level in this hierarchy <button class="btn sm" type="button" data-map-nordic>Map to Europe</button></td></tr>');
-    else rows.push('<tr class="total"><td colspan="4">' + allEntities(false).length + ' entities <span class="badge ok">All mapped</span></td></tr>');
-    document.getElementById('h-body').innerHTML = rows.join('');
+  function hiers() { return Store.get('hiers', null) || (UI.isBlank() ? [] : JSON.parse(JSON.stringify(H_SEED))); }
+  function legalLevels() {
+    var all = allEntities(false);
+    return all.filter(function (e) { return !e.parent || !all.some(function (p) { return p.code === e.parent; }) || all.some(function (x) { return x.parent === e.code; }); }).map(function (e) {
+      return { n: e.name, t: e.parent ? 'Entity' : 'Group', e: [e.code].concat(all.filter(function (x) { return x.parent === e.code; }).map(function (x) { return x.code; })), owner: e.owner };
+    });
   }
-  var RV0 = [
-    ['v1', '1 Jan 2025', 'Base-year rules for all four hierarchies', '—', 'Aisha Khan', 'Loaded from the finance entity list'],
-    ['v2', '1 Jul 2028', 'Dubai branch: Group functions → UK Broking (management, reporting units)', 'Dubai under Group functions', 'Sarah Collins', 'Branch now managed by UK Broking']
+  function renderH() {
+    var hs = hiers(), list = [{ k: 'legal', name: 'Legal structure', note: 'Follows the parent of each entity' }].concat(hs), cur = list.filter(function (h) { return h.k === curH; })[0] || list[0]; curH = cur.k;
+    document.getElementById('h-pick').innerHTML = list.map(function (h) { return '<button class="radio-card" type="button" aria-pressed="' + (h.k === curH) + '" data-h="' + h.k + '"><strong>' + esc(h.name) + '</strong><span>' + esc(h.note || '') + '</span></button>'; }).join('');
+    var lv = curH === 'legal' ? legalLevels() : cur.levels, all = allEntities(false), act = {}; all.forEach(function (e) { act[e.code] = 1; });
+    document.getElementById('h-body').innerHTML = lv.map(function (l, i) {
+      var in1 = l.e.filter(function (c) { return act[c]; });
+      return '<tr><td><strong>' + esc(l.n) + '</strong></td><td style="white-space:nowrap">' + esc(l.t) + '</td><td>' + (in1.map(nameOf).map(esc).join(', ') || '<span class="muted">No entity yet</span>') + '</td><td>' + (esc(l.owner || '') || '<span class="muted">—</span>') + '</td><td>' + (curH !== 'legal' && ADMIN ? '<button class="btn sm ghost" type="button" data-h-edit="' + i + '">Edit</button>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="muted">' + (all.length ? 'No levels yet. Add the first one.' : 'Add your entities first.') + '</td></tr>';
+    var note = document.getElementById('h-note'), multi = [], miss = [];
+    if (curH !== 'legal') all.forEach(function (e) { var l = lv.filter(function (x) { return x.e.indexOf(e.code) >= 0; }); if (l.length > 1) multi.push(e.name + ' (' + l.map(function (x) { return x.n; }).join(', ') + ')'); if (!l.length) miss.push(e.name); });
+    note.innerHTML = (multi.length ? '<p class="muted" style="font-size:12.5px;margin-top:10px">' + icon('layers', 'sm') + ' In more than one level: ' + esc(multi.join('; ')) + '. Group totals count each entity once.</p>' : '') +
+      (miss.length && lv.length && !/Building/.test(lv[0].t) ? '<p style="font-size:12.5px;margin-top:6px"><span class="badge warn">Not in a level</span> ' + esc(miss.join(', ')) + '</p>' : '');
+    var lb = document.getElementById('h-lvl'); if (lb && ADMIN) { lb.disabled = curH === 'legal'; lb.title = curH === 'legal' ? 'The legal structure follows the entities. Choose or add another hierarchy.' : ''; }
+  }
+  var HL = null;   /* level being edited: index, or -1 for a new one */
+  function openLevel(i) {
+    var h = hiers().filter(function (x) { return x.k === curH; })[0]; if (!h) return;
+    var l = i >= 0 ? h.levels[i] : { n: '', t: (h.levels[0] || { t: 'Division' }).t, e: [], owner: '' }; HL = i;
+    UI.openModal({ eyebrow: 'Hierarchy · ' + esc(h.name), title: i >= 0 ? 'Edit ' + l.n : 'Add a level', sub: 'Tick every entity that belongs here. It can also belong to another level.',
+      body: '<div class="form-grid"><div class="field"><label for="hl-n">Name</label><input class="input" id="hl-n" value="' + esc(l.n) + '" placeholder="For example: Retail"></div><div class="field"><label for="hl-t">Type</label><select class="select" id="hl-t">' + selOpts(H_TYPES, l.t) + '</select></div><div class="field"><label for="hl-o">Owner</label><input class="input" id="hl-o" value="' + esc(l.owner || '') + '" placeholder="A person or a function"></div></div>' +
+        '<div class="field" style="margin-top:12px"><span class="label">Entities</span><div class="hl-ents">' + (allEntities(false).map(function (e) { return '<label><input type="checkbox" data-hl-e="' + e.code + '"' + (l.e.indexOf(e.code) >= 0 ? ' checked' : '') + '>' + esc(e.name) + '</label>'; }).join('') || '<span class="muted">Add your entities first.</span>') + '</div></div>' +
+        '<div class="field" style="margin-top:12px"><label for="hl-why">Reason</label><input class="input" id="hl-why" placeholder="Kept with the change"></div><p class="err" id="hl-err" role="alert" hidden></p>',
+      foot: (i >= 0 ? '<button class="btn danger" type="button" id="hl-del">Remove the level</button>' : '<button class="btn" type="button" data-close>Cancel</button>') + '<button class="btn primary" type="button" id="hl-ok">Save</button>' });
+  }
+  function saveLevel(del) {
+    var hs = hiers(), h = hs.filter(function (x) { return x.k === curH; })[0], old = HL >= 0 ? h.levels[HL] : null, err = document.getElementById('hl-err');
+    var name = document.getElementById('hl-n').value.trim(), why = document.getElementById('hl-why').value.trim(), ents = [].slice.call(document.querySelectorAll('[data-hl-e]:checked')).map(function (c) { return c.getAttribute('data-hl-e'); });
+    var bad = function (m) { err.textContent = m; err.hidden = false; };
+    if (!del && !name) return bad('Give the level a name.');
+    if (!del && h.levels.some(function (x, i) { return i !== HL && x.n.toLowerCase() === name.toLowerCase(); })) return bad('This hierarchy already has a level with that name.');
+    if (!del && !ents.length) return bad('Tick at least one entity.');
+    if (!why) return bad('Give a reason. It is kept with the change.');
+    var txt = function (l) { return l ? l.e.map(nameOf).join(', ') : '—'; }, nl = { n: name, t: document.getElementById('hl-t').value, e: ents, owner: document.getElementById('hl-o').value.trim() };
+    if (del) h.levels.splice(HL, 1); else if (old) h.levels[HL] = nl; else h.levels.push(nl);
+    Store.set('hiers', hs);
+    var what = h.name + ': ' + (del ? 'removed ' + old.n : (old ? 'changed ' : 'added ') + name + ' (' + txt(nl) + ')');
+    addRuleVersion(what, old ? old.n + ' (' + txt(old) + ')' : '—', why, D.TENANT.today);
+    UI.log('Organisation', 'Hierarchy ' + what, 'Reason: ' + why);
+    UI.closeLayer(); UI.toast(del ? 'Level removed. The change is kept in the history.' : name + ' saved.'); renderH();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#h-pick [data-h], [data-h-edit], #h-add, #h-lvl, #hl-ok, #hl-del, #hn-ok'); if (!t) return;
+    if (t.hasAttribute('data-h')) { curH = t.getAttribute('data-h'); renderH(); return; }
+    if (!ADMIN) return;
+    if (t.hasAttribute('data-h-edit')) { openLevel(+t.getAttribute('data-h-edit')); return; }
+    if (t.id === 'h-lvl') { openLevel(-1); return; }
+    if (t.id === 'hl-ok' || t.id === 'hl-del') { saveLevel(t.id === 'hl-del'); return; }
+    if (t.id === 'h-add') {
+      UI.openModal({ eyebrow: 'Hierarchies', title: 'Add a hierarchy', body: '<div class="form-grid"><div class="field"><label for="hn-n">Name</label><input class="input" id="hn-n" placeholder="For example: Business lines"></div><div class="field"><label for="hn-u">What it is used for</label><input class="input" id="hn-u" placeholder="For example: management dashboards"></div></div><p class="err" id="hn-err" role="alert" hidden>Give it a name that is not used yet.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="hn-ok">Add</button>' }); return;
+    }
+    var nm = document.getElementById('hn-n').value.trim(), hs = hiers();
+    if (!nm || hs.concat([{ name: 'Legal structure' }]).some(function (h) { return h.name.toLowerCase() === nm.toLowerCase(); })) { document.getElementById('hn-err').hidden = false; return; }
+    curH = 'h' + Date.now().toString(36); hs.push({ k: curH, name: nm, note: document.getElementById('hn-u').value.trim(), levels: [] }); Store.set('hiers', hs);
+    UI.log('Organisation', 'Added the hierarchy ' + nm, ''); UI.closeLayer(); renderH(); UI.toast(nm + ' added. Now add its levels.');
+  });
+  var RV0 = UI.isBlank() ? [] : [
+    ['v1', '1 Jan 2025', 'Base-year hierarchies', '—', 'Aisha Khan', 'Loaded from the finance entity list'],
+    ['v2', '1 Jul 2028', 'Dubai branch: Group functions → UK Broking', 'Dubai under Group functions', 'Sarah Collins', 'Branch now managed by UK Broking']
   ];
   function renderRv() {
     var rv = RV0.concat(Store.get('ruleVers', []));
-    document.getElementById('rv-body').innerHTML = rv.slice().reverse().map(function (r) { return '<tr><td class="mono">' + r[0] + '</td><td class="num">' + r[1] + '</td><td>' + r[2] + '</td><td class="muted">' + r[3] + '</td><td>' + r[4] + '</td><td>' + esc(r[5]) + '</td></tr>'; }).join('');
+    document.getElementById('rv-n').textContent = rv.length ? rv.length + (rv.length > 1 ? ' versions' : ' version') : 'none yet';
+    document.getElementById('rv-body').innerHTML = rv.slice().reverse().map(function (r) { return '<tr><td class="mono">' + r[0] + '</td><td class="num">' + r[1] + '</td><td>' + esc(r[2]) + '</td><td class="muted">' + esc(r[3]) + '</td><td>' + esc(r[4]) + '</td><td>' + esc(r[5]) + '</td></tr>'; }).join('');
   }
   function addRuleVersion(change, prev, reason, eff) {
     var list = Store.get('ruleVers', []);
@@ -1220,8 +1305,8 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   var ST = { submitted: ['pend', 'Submitted · waiting for review'], rework: ['warn', 'Rework · back with submitter'], reviewed: ['pend', 'Reviewed · waiting for approval'], closed: ['ok', 'Approved and closed'] };
   /* One status look everywhere: waiting = amber tag, approved = blue tag with a check (never one combined green tag) */
   function stTag(r) { var k = ST[r.status][0]; return k === 'warn' ? '<span class="badge warn">' + ST[r.status][1] + '</span>' : '<span class="tag ' + k + '">' + (k === 'ok' ? icon('check', 'sm') : icon('clock', 'sm')) + ST[r.status][1] + '</span>'; }
-  function tagsHtml(okText, pend) {
-    return '<span class="tag ok">' + icon('check', 'sm') + esc(okText) + '</span>' + (pend ? '<span class="tag pend">' + icon('clock', 'sm') + pend + (pend > 1 ? ' changes' : ' change') + ' waiting for approval</span>' : '');
+  function tagsHtml(okText, pend, missing) {
+    return '<span class="tag ' + (missing ? 'pend' : 'ok') + '">' + icon(missing ? 'alert' : 'check', 'sm') + esc(okText) + '</span>' + (pend ? '<span class="tag pend">' + icon('clock', 'sm') + pend + (pend > 1 ? ' changes' : ' change') + ' waiting for approval</span>' : '');
   }
   function pendN() { return reqs.filter(function (r) { return r.status !== 'closed'; }).length; }
   function entN(n) { return n + (n === 1 ? ' entity' : ' entities'); }
@@ -1332,6 +1417,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   var MS = [
     ['due', 'Data due', yr('28 Feb 2029'), 'Preparers and contributors', [-14, -3, 1, 7]],
     ['approve', 'Statement approved by the board', yr('30 Apr 2029'), 'Daniel Moore', [-14]],
+    ['assure', 'External assurance complete', yr('15 May 2029'), 'External assurance', [-14, -3]],
     ['publish', 'Sustainability statement published', yr('30 Jun 2029'), 'Sarah Collins', [-14]],
     ['close', 'Close: period locked', yr('31 Jul 2029'), 'Sarah Collins', [-7]]
   ];
@@ -1344,6 +1430,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   /* Section milestones use keys "sec:<section key>" in calChanges; the current dates are mirrored to Store "secDue". */
   var SEC_DUE0 = {}; D.SECTIONS.forEach(function (s) { SEC_DUE0[s.key] = yr(s.due); });
   function msDate(k) {
+    if (k.indexOf('lock:') === 0) { var lr = DSB.plan().filter(function (r) { return r.k === 'sec:' + k.slice(5); })[0]; return lr ? lr.lock : ''; }
     var ch = calChanges().filter(function (c) { return c.ms === k; });
     if (ch.length) return ch[ch.length - 1].to;
     if (UI.isBlank()) return '';
@@ -1351,6 +1438,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[2] : '';
   }
   function msLabel(k) {
+    if (k.indexOf('lock:') === 0) { var ls = D.SECTIONS.filter(function (x) { return x.key === k.slice(5); })[0]; return (ls ? ls.name : k) + ': data lock'; }
     if (k.indexOf('sec:') === 0) { var s = D.SECTIONS.filter(function (x) { return x.key === k.slice(4); })[0]; return s ? s.name + ' (section)' : k; }
     var m = MS.filter(function (x) { return x[0] === k; })[0]; return m ? m[1] : k;
   }
@@ -1381,26 +1469,18 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   /* What is still missing in Team allocation: every part needs its people before the year can start */
   var PART_HREF = { report: 'report.html', dma: 'dma.html', disclosures: 'scope.html', collect: 'collect.html' };
   var SEC_LONG = { 'ESRS 2': 'ESRS 2', E: 'Environment', S: 'Social', G: 'Governance' };
-  function gapList() {
-    var g = [], T = UI.team;
-    UI.ALLOC_PARTS.forEach(function (def) {
-      def.roles.forEach(function (role) {
-        if (role === 'C' && def.k !== 'collect') return;
-        var word = role === 'P' ? 'preparer' : role === 'Ap' ? 'approver' : 'contributor';
-        if (!T(def.k, role).length) { g.push({ part: def.k, role: role, t: def.name + ' has no ' + word }); return; }
-        if (!def.scoped || role === 'C') return;
-        var miss = UI.ALLOC_SECS.filter(function (k) { return !T(def.k, role, k).length; });
-        if (miss.length) g.push({ part: def.k, role: role, t: def.name + ': no ' + word + ' for ' + miss.map(function (k) { return SEC_LONG[k]; }).join(', ') });
-      });
-    });
-    return g;
-  }
+  function gapList() { return UI.allocGaps(); }
   function allocTotal() { return UI.ALLOC_PARTS.reduce(function (n, d) { return n + d.roles.filter(function (r) { return r !== 'C' || d.k === 'collect'; }).length; }, 0); }
   function adminName() { var a = D.PEOPLE.filter(function (p) { return UI.rolesOf(p).some(function (r) { return r.r === 'Ad'; }); })[0]; return a ? a.name : 'The platform administrator'; }
   function first(n) { return String(n).split(' ')[0]; }
   function rel(d) { var n = Math.round((pd(d) - TODAY) / 864e5); return n > 1 ? 'in ' + n + ' days' : n === 1 ? 'tomorrow' : n === 0 ? 'today' : 'passed'; }
 
   /* One row of the plan: date, what is due, who prepares, who approves, when reminders go */
+  function lockCell(r) {
+    if (!r.sec) return '<span class="muted">—</span>';
+    var inner = r.lock ? '<strong>' + r.lock + '</strong><small>' + rel(r.lock) + '</small>' : '<strong>Choose date</strong>';
+    return ADMIN ? '<button type="button" class="due-pick c-date" data-lock="' + esc(r.sec.key) + '" aria-label="Data lock of ' + esc(r.sec.name) + ': ' + (r.lock || 'not set') + '. Change">' + inner + '</button>' : '<span class="due-pick ro c-date">' + (r.lock ? inner : 'Not set') + '</span>';
+  }
   function dateCell(r) {
     var key = r.sec ? r.sec.key : r.k, attr = r.sec ? 'data-due="' + esc(key) + '"' : 'data-cal-ms="' + esc(key) + '"';
     var inner = r.d ? '<strong>' + r.d + '</strong><small>' + rel(r.d) + '</small>' : '<strong>Choose date</strong>';
@@ -1410,16 +1490,21 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   var respDrawn = false, plannerView = 'work';
   var ROLE_NAME = { P: 'Preparer', Ap: 'Approver', C: 'Contributor' };
   var ROLE_HELP = { P: 'Prepares the work and submits it to the approver', Ap: 'Signs off or returns the work, and freezes it', C: 'Enters data or text for the tasks they are asked to do' };
-  function scopeOf(name, part) {
-    var mine = UI.alloc().filter(function (a) { return a.u === name && a.p === part; });
+  /* Sections and entities a role covers (Dec 2026: a role can be limited to chosen entities, and one person can hold different roles in different entities) */
+  var ENT_ID = { KIG01: 'grp', KUB10: 'ukb', KUW11: 'ukw', KED20: 'ie', KIB21: 'es', KBX22: 'nl' };
+  function entList() { return allEntities(false).map(function (e) { return { id: ENT_ID[e.code] || e.code, name: e.name }; }); }
+  function entLabel(ids) { var l = entList(); return ids.map(function (id) { var e = l.filter(function (x) { return x.id === id; })[0]; return e ? e.name.replace(/^Kestrel /, '').replace(/ (Ltd|SL|BV|AB|DAC|LLC)$/, '') : id; }).join(', '); }
+  function scopeOf(name, part, role) {
+    var mine = UI.alloc().filter(function (a) { return a.u === name && a.p === part && (!role || a.r === role); });
     if (!mine.length) return '';
     var keys = UI.ALLOC_SECS.filter(function (k) { return mine.some(function (a) { return !a.s || !a.s.length || a.s.indexOf(k) >= 0; }); });
-    return keys.length === UI.ALLOC_SECS.length ? 'All sections' : keys.join(', ');
+    var ents = UI.allocEnts(name, part, role);
+    return (keys.length === UI.ALLOC_SECS.length ? 'All sections' : keys.join(', ')) + (ents ? ' · ' + entLabel(ents) : '');
   }
-  /* People who can still be added to the team: User access, not in it yet */
+  /* People who can still be added to the team: anyone but Viewers, not in it yet. Administrators too (WF-02 step 4). */
   function candidates() {
     var inTeam = UI.roster().map(function (m) { return m.u; });
-    return D.PEOPLE.filter(function (p) { return inTeam.indexOf(p.name) < 0 && UI.accessOf(p) === 'U'; });
+    return D.PEOPLE.filter(function (p) { return inTeam.indexOf(p.name) < 0 && UI.accessOf(p) !== 'V'; });
   }
   function pill(r, on, attrs, label) {
     return '<button type="button" class="rq' + (on ? ' on' : '') + '" data-role="' + r + '" aria-pressed="' + (on ? 'true' : 'false') + '" ' + attrs + '>' + (on ? icon('check', 'sm') : '') + (label || ROLE_NAME[r]) + '</button>';
@@ -1447,6 +1532,18 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
 
   var editingAccess = '';
+  /* What is left for a person in this role once their work on the other side is taken out (nobody approves their own work).
+     null: nothing left. { s: [], e: [] }: everything. */
+  function freeScope(name, role, part) {
+    var def = UI.allocPart(part), opp = UI.allocOf(name).filter(function (a) { return UI.allocPart(a.p).domain === def.domain && (role === 'Ap') !== (a.r === 'Ap'); });
+    if (!opp.length) return { s: [], e: [] };
+    if (!def.scoped) return null;
+    var free = UI.ALLOC_SECS.filter(function (k) { return !UI.allocClash({ u: name, r: role, p: part, s: [k] }); });
+    if (free.length) return { s: free.length === UI.ALLOC_SECS.length ? [] : free, e: [] };
+    if (opp.some(function (a) { return !a.e || !a.e.length; })) return null;
+    var used = opp.reduce(function (o, a) { return o.concat(a.e); }, []), left = entList().map(function (x) { return x.id; }).filter(function (id) { return used.indexOf(id) < 0; });
+    return left.length ? { s: [], e: left } : null;
+  }
   function accessRoleField(def, role, roster) {
     var names = UI.team(def.k, role);
     var preparers = role === 'C' ? UI.team(def.k, 'P') : [];
@@ -1456,7 +1553,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var attrs = ' data-p="' + def.k + '" data-r="' + role + '"';
     var single = def.one.indexOf(role) >= 0;
     var members = names.map(function (name, index) {
-      var scope = def.scoped ? '<button type="button" class="link-q" data-tm-scope data-u="' + esc(name) + '" data-p="' + def.k + '">' + esc(scopeOf(name, def.k)) + '</button>' : '';
+      var scope = def.scoped ? '<button type="button" class="link-q" data-tm-scope data-u="' + esc(name) + '" data-p="' + def.k + '" data-r="' + role + '" title="Change the sections and entities">' + esc(scopeOf(name, def.k, role)) + '</button>' : '';
       var signoff = def.k === 'report' && role === 'Ap' && names.length > 1 && index === 0 ? '<small>Final sign-off</small>' : '';
       var remove = single ? '' : '<button type="button" class="remove-person" data-access-remove' + attrs + ' data-u="' + esc(name) + '" aria-label="Remove ' + esc(name) + ' as ' + ROLE_NAME[role].toLowerCase() + '">' + icon('x', 'sm') + '</button>';
       return '<div class="assigned-person">' + UI.avatar(name, 'sm') + '<span class="assigned-name">' + esc(name) + signoff + scope + '</span>' + remove + '</div>';
@@ -1472,9 +1569,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     } else {
       var options = people.filter(function (member) {
         if (names.indexOf(member.u) >= 0) return false;
-        return !UI.allocOf(member.u).some(function (a) {
-          return UI.allocPart(a.p).domain === def.domain && ((role === 'Ap') !== (a.r === 'Ap'));
-        });
+        return !!freeScope(member.u, role, def.k);
       });
       control = options.length ? '<select class="select" aria-label="' + label + '" data-access-add' + attrs + '><option value="">' + label + '</option>' +
         options.map(function (member) { return '<option value="' + esc(member.u) + '">' + esc(member.u) + '</option>'; }).join('') + '</select>' : '';
@@ -1495,7 +1590,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       var cells = roles.map(function (role) {
         var names = UI.team(part.k, role);
         var entries = names.map(function (name) {
-          var sections = part.scoped && scopeOf(name, part.k);
+          var sections = part.scoped && scopeOf(name, part.k, role);
           return '<span>' + esc(name) + (sections && sections !== 'All sections' ? '<small>' + esc(sections) + '</small>' : '') + '</span>';
         });
         var value = entries.slice(0, 2).join('');
@@ -1520,13 +1615,13 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     document.getElementById('plan-help').hidden = !isDates;
     document.getElementById('timeline-help').hidden = !isDates;
     document.getElementById('plan-rules').innerHTML = '<div>' + icon('bell', 'sm') + '<span>Reminders follow these dates and go to people with open work. Preparers can also remind their contributors.</span></div>';
-    var status = isDates ? 'Click a date to change it. Previous dates stay in history.' : '';
+    var status = isDates ? 'Optional. Click a date to change it: the tasks and reminders follow, and the people involved are told. Previous dates stay in history.' : '';
     var action = !ADMIN ? '<span class="ro-note">Read only</span>' : isDates ? '<button class="btn sm" type="button" id="cal-change">Change a date</button>' : '';
     document.getElementById('resp-top').innerHTML = (status || action) ? '<div class="resp-you">' + status + '</div><div class="resp-lead">' + action + '</div>' : '';
     var grid = document.getElementById('resp-grid');
     if (isDates) {
-      grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Deadline</span><span>Milestone</span><span>Reminders</span></div>' + rows.map(function (r) {
-        return '<article class="sec-card planner-date-row"' + (r.sec ? ' data-card="' + esc(r.sec.key) + '"' : ' data-ms="' + esc(r.k) + '"') + '>' + dateCell(r) + '<header><strong>' + esc(r.name) + '</strong></header><div class="c-rem">' + DSB.remText(r.rem) + '</div><p class="sec-note" role="status" hidden></p></article>';
+      grid.innerHTML = '<div class="b-rh" aria-hidden="true"><span>Section or milestone</span><span>Deadline</span><span>Data lock</span><span>Reminders</span></div>' + rows.map(function (r) {
+        return '<article class="sec-card planner-date-row"' + (r.sec ? ' data-card="' + esc(r.sec.key) + '"' : ' data-ms="' + esc(r.k) + '"') + '><header><strong>' + esc(r.name) + '</strong></header>' + dateCell(r) + lockCell(r) + '<div class="c-rem">' + DSB.remText(r.rem) + (r.d ? '<small>' + DSB.remDates(r.d, r.rem) + '</small>' : '') + '</div><p class="sec-note" role="status" hidden></p></article>';
       }).join('');
     } else {
       grid.innerHTML = teamHtml();
@@ -1586,8 +1681,9 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
   function grant(u, r, part) {
     var d = UI.allocPart(part), rn = ROLE_NAME[r].toLowerCase();
-    var res = UI.allocAdd(u, r, [part], []);
+    var fs = freeScope(u, r, part) || { s: [], e: [] }, res = UI.allocAdd(u, r, [part], fs.s, fs.e);
     if (res.error) { UI.toast(res.error); renderResp(); return; }
+    if (fs.s.length || fs.e.length) setTimeout(function () { UI.toast(first(u) + ' covers ' + scopeOf(u, part, r) + ' only: nobody approves their own work.'); }, 60);
     UI.rosterAdd(u, [r]);
     var member = UI.person(u);
     if (!DSB.invited(member.id)) Store.set('team', Store.get('team', ['james']).concat(member.id));
@@ -1605,21 +1701,32 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     UI.toast(first(u) + ' is no longer ' + rn + ' of ' + d.name + '.');
     afterAlloc();
   }
-  function openScope(u, part) {
-    var d = UI.allocPart(part), cur = UI.alloc().filter(function (a) { return a.u === u && a.p === part; });
-    var have = UI.ALLOC_SECS.filter(function (k) { return cur.some(function (a) { return !a.s || !a.s.length || a.s.indexOf(k) >= 0; }); });
-    UI.openModal({ eyebrow: 'Page access · ' + FY, title: d.name + ' · sections', sub: esc(u) + ' works on these sections. Tick the ones they cover.',
-      body: '<div class="al-secs" id="sc-list" data-u="' + esc(u) + '" data-p="' + part + '">' + UI.ALLOC_SECS.map(function (k) { return '<label class="al-sec' + (have.indexOf(k) >= 0 ? ' on' : '') + '"><input type="checkbox" data-sc="' + esc(k) + '"' + (have.indexOf(k) >= 0 ? ' checked' : '') + '>' + esc(SEC_LONG[k]) + '</label>'; }).join('') + '</div><p class="al-err" id="sc-err" role="alert" hidden>Tick at least one section, or remove the person from this page.</p>',
+  function openScope(u, part, role) {
+    var d = UI.allocPart(part), cur = UI.alloc().filter(function (a) { return a.u === u && a.p === part && a.r === role; });
+    var have = UI.ALLOC_SECS.filter(function (k) { return cur.some(function (a) { return !a.s || !a.s.length || a.s.indexOf(k) >= 0; }); }), ents = UI.allocEnts(u, part, role);
+    var tick = function (attr, v, on, t) { return '<label class="al-sec' + (on ? ' on' : '') + '"><input type="checkbox" ' + attr + '="' + esc(v) + '"' + (on ? ' checked' : '') + '>' + esc(t) + '</label>'; };
+    UI.openModal({ eyebrow: 'Page access · ' + FY, title: d.name + ' · what ' + first(u) + ' covers as ' + ROLE_NAME[role].toLowerCase(), sub: 'Tick the sections and the entities. The same person can hold another role elsewhere.',
+      body: '<div id="sc-list" class="stack" data-u="' + esc(u) + '" data-p="' + part + '" data-r="' + role + '"><div class="field"><span class="label">Sections</span><div class="al-secs">' + UI.ALLOC_SECS.map(function (k) { return tick('data-sc', k, have.indexOf(k) >= 0, SEC_LONG[k]); }).join('') + '</div></div>' +
+        '<div class="field"><span class="label">Entities</span><div class="al-secs">' + entList().map(function (x) { return tick('data-sce', x.id, !ents || ents.indexOf(x.id) >= 0, x.name); }).join('') + '</div></div></div><p class="al-err" id="sc-err" role="alert" hidden></p>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="sc-ok">Save</button>' });
   }
   function saveScope() {
-    var box = document.getElementById('sc-list'), u = box.getAttribute('data-u'), part = box.getAttribute('data-p');
-    var keys = [].slice.call(box.querySelectorAll('[data-sc]:checked')).map(function (i) { return i.getAttribute('data-sc'); });
-    if (!keys.length) { document.getElementById('sc-err').hidden = false; return; }
-    var all = keys.length === UI.ALLOC_SECS.length;
-    UI.allocSave(UI.alloc().map(function (a) { if (a.u === u && a.p === part) { var n = { u: a.u, r: a.r, p: a.p }; if (!all) n.s = keys.slice(); return n; } return a; }));
-    UI.log('Team allocation', 'Set the sections of ' + u + ' in ' + UI.allocPart(part).name, all ? 'All sections' : keys.join(', '));
-    UI.closeLayer(); UI.toast(first(u) + ' covers ' + (all ? 'all sections' : keys.join(', ')) + ' in ' + UI.allocPart(part).name + '.');
+    var box = document.getElementById('sc-list'), u = box.getAttribute('data-u'), part = box.getAttribute('data-p'), role = box.getAttribute('data-r'), err = document.getElementById('sc-err');
+    var bad = function (m) { err.textContent = m; err.hidden = false; };
+    var read = function (a) { return [].slice.call(box.querySelectorAll('[' + a + ']:checked')).map(function (i) { return i.getAttribute(a); }); };
+    var keys = read('data-sc'), ents = read('data-sce'), el = entList();
+    if (!keys.length) return bad('Tick at least one section, or remove the person from this page.');
+    if (el.length && !ents.length) return bad('Tick at least one entity, or remove the person from this page.');
+    var n = { u: u, r: role, p: part };
+    if (keys.length < UI.ALLOC_SECS.length) n.s = keys.slice();
+    if (ents.length < el.length) n.e = ents.slice();
+    var clash = UI.allocClash(n);
+    if (clash) return bad(first(u) + ' already ' + (clash.r === 'Ap' ? 'approves' : clash.r === 'P' ? 'prepares' : 'contributes to') + ' part of this in ' + UI.allocPart(clash.p).name + '. Nobody approves their own work.');
+    UI.allocSave(UI.alloc().filter(function (a) { return !(a.u === u && a.p === part && a.r === role); }).concat([n]));
+    var txt = scopeOf(u, part, role);
+    UI.log('Team allocation', 'Set what ' + u + ' covers as ' + ROLE_NAME[role].toLowerCase() + ' of ' + UI.allocPart(part).name, txt);
+    UI.notify(u, 'As ' + ROLE_NAME[role].toLowerCase() + ' of ' + esc(UI.allocPart(part).name) + ' you now cover: ' + esc(txt) + '.', PART_HREF[part]);
+    UI.closeLayer(); UI.toast(first(u) + ' covers ' + txt + ' in ' + UI.allocPart(part).name + '.');
     afterAlloc();
   }
 
@@ -1749,7 +1856,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       body.querySelector(edit ? '[data-access-done]' : '[data-edit-access="' + part + '"]').focus();
       return;
     }
-    var sc = t.closest('[data-tm-scope]'); if (sc) { openScope(sc.getAttribute('data-u'), sc.getAttribute('data-p')); return; }
+    var sc = t.closest('[data-tm-scope]'); if (sc) { openScope(sc.getAttribute('data-u'), sc.getAttribute('data-p'), sc.getAttribute('data-r')); return; }
     if (t.closest('#sc-ok')) { saveScope(); return; }
   });
   document.addEventListener('change', function (e) {
@@ -1771,7 +1878,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     }
     var w = t.closest && t.closest('[data-ad-who]'); if (w && ADD) { ADD.who = w.getAttribute('data-ad-who'); [].forEach.call(document.querySelectorAll('.ad-p'), function (l) { l.classList.toggle('on', l.contains(w)); }); return; }
     var r = t.closest && t.closest('[data-ad-r]'); if (r && ADD) { var k = r.getAttribute('data-ad-r'), i = ADD.roles.indexOf(k); if (r.checked && i < 0) ADD.roles.push(k); if (!r.checked && i >= 0) ADD.roles.splice(i, 1); drawAddRoles(); return; }
-    var c = t.closest && t.closest('[data-sc]'); if (c) { var l = c.closest('.al-sec'); if (l) l.classList.toggle('on', c.checked); }
+    var c = t.closest && t.closest('[data-sc], [data-sce]'); if (c) { var l = c.closest('.al-sec'); if (l) l.classList.toggle('on', c.checked); }
   });
   function setPlannerView(view) { if (view !== 'work' && view !== 'dates') return; closePop(); plannerView = view; renderResp(); }
   document.addEventListener('click', function (e) { var tab = e.target.closest('[data-planner-tab]'); if (tab) setPlannerView(tab.getAttribute('data-planner-tab')); });
@@ -1800,8 +1907,9 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function note(card, html) { var n = card && card.querySelector('.sec-note'); if (!n) return; n.innerHTML = html; n.hidden = false; clearTimeout(n._t); n._t = setTimeout(function () { n.hidden = true; }, 6000); }
 
   function openCalChange(sel) {
-    var opts = secs().map(function (s) { return '<option value="sec:' + esc(s.key) + '">' + esc(s.name) + ' · now ' + s.due + '</option>'; }).join('') +
-      MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === sel ? ' selected' : '') + '>' + m[1] + ' · now ' + msDate(m[0]) + '</option>'; }).join('');
+    var opts = secs().map(function (s) { return '<option value="sec:' + esc(s.key) + '">' + esc(s.name) + ' · now ' + (s.due || 'not set') + '</option>'; }).join('') +
+      D.SECTIONS.map(function (s) { var d = msDate('lock:' + s.key); return '<option value="lock:' + esc(s.key) + '">' + esc(s.name) + ': data lock · now ' + (d || 'not set') + '</option>'; }).join('') +
+      MS.map(function (m) { return '<option value="' + m[0] + '"' + (m[0] === sel ? ' selected' : '') + '>' + m[1] + ' · now ' + (msDate(m[0]) || 'not set') + '</option>'; }).join('');
     UI.openModal({ eyebrow: 'Reporting calendar · ' + FY, title: 'Change a date', sub: 'The previous date stays in history. Reminders follow the new date.',
       body: '<div class="field"><label for="cc-ms">Milestone</label><select class="select" id="cc-ms">' + opts + '</select></div>' +
         '<div class="field"><label for="cc-date">New date</label><input class="input" id="cc-date" value="' + (msDate(sel || 'due') ? addDays(msDate(sel || 'due'), 7) : '') + '"></div>' +
@@ -1839,29 +1947,52 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       '<div class="row pop-shift"><button type="button" class="chip" data-shift="-7">−1 week</button><button type="button" class="chip" data-shift="7">+1 week</button></div>' +
       '<p class="pop-hint">Reminders go ' + remText(SEC_REM) + ', to whoever still has open work.</p><button type="button" class="btn sm primary" data-due-save>Set date</button>';
   }
+  function lockHtml(key) {
+    var s = secByKey(key), d = msDate('lock:' + key) || (s.due ? addDays(s.due, 7) : '');
+    return '<div class="pop-h"><span class="ms-dot" style="--tone:var(--' + s.tone + ')"></span>Data lock · ' + esc(s.name) + '</div>' +
+      '<label class="sr" for="pop-date">Data-lock date</label><input class="input" type="date" id="pop-date" data-pop-focus value="' + isoOf(d) + '">' +
+      '<div class="row pop-shift"><button type="button" class="chip" data-shift="-7">−1 week</button><button type="button" class="chip" data-shift="7">+1 week</button></div>' +
+      '<p class="pop-hint">After this day the data of the section is locked for the report. On or after the deadline' + (s.due ? ' (' + s.due + ')' : '') + '.</p><button type="button" class="btn sm primary" data-lock-save>Set date</button>';
+  }
+  function setLock(key, nd, reason) {
+    var s = secByKey(key), prev = msDate('lock:' + key);
+    if (s.due && pd(nd) < pd(s.due)) return 'The data lock cannot be before the deadline (' + s.due + ').';
+    if (nd === prev) return '';
+    var list = Store.get('calChanges', []); list.push({ fy: FY, ms: 'lock:' + key, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: reason || 'Set in the calendar' }); Store.set('calChanges', list);
+    UI.log('Organisation', 'Changed the data lock of ' + s.name + ' (' + FY + ')', (prev || 'not set') + ' → ' + nd + (reason ? '. Reason: ' + reason : ''));
+    UI.notify([s.approver, s.preparer].filter(Boolean), '<strong>' + esc(s.name) + '</strong>: the data locks on ' + nd + '.', 'company.html#calendar');
+    UI.toast(s.name + ': data locks on ' + nd + '.'); return '';
+  }
   function setDue(key, nd, reason) {
     var s = secByKey(key), prev = s.due;
     if (nd === prev) return;
+    var lk = msDate('lock:' + key), moved = '';
+    if (lk && pd(lk) < pd(nd)) { var lst = Store.get('calChanges', []), nl = addDays(nd, 7); lst.push({ fy: FY, ms: 'lock:' + key, from: lk, to: nl, by: D.USER.name, at: stamp(), reason: 'Moved with the deadline' }); Store.set('calChanges', lst); moved = ' Data lock moved to ' + nl + '.'; }
     var list = Store.get('calChanges', []); list.push({ fy: FY, ms: 'sec:' + key, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: reason || 'Set with the section approvers' }); Store.set('calChanges', list);
     var sd = Store.get('secDue', {}); sd[key] = nd; Store.set('secDue', sd);
     UI.log('Organisation', 'Changed the ' + s.name + ' due date (' + FY + ')', prev + ' → ' + nd + (reason ? '. Reason: ' + reason : ''));
-    UI.notify([s.approver, s.preparer].filter(Boolean), '<strong>' + esc(s.name) + '</strong> is now due ' + nd + ' (was ' + prev + ').', 'company.html#calendar');
-    UI.toast(s.name + ' due ' + nd + '. ' + [s.approver, s.preparer].filter(Boolean).map(first).join(' and ') + ' notified.');
+    UI.notify([s.approver, s.preparer].filter(Boolean), '<strong>' + esc(s.name) + '</strong> is now due ' + nd + (prev ? ' (was ' + prev + ')' : '') + '. Your task and its reminders follow.', 'company.html#calendar');
+    var tell = [s.approver, s.preparer].filter(Boolean).map(first);
+    UI.toast(s.name + ' due ' + nd + '.' + moved + (tell.length ? ' ' + tell.join(' and ') + ' notified.' : ''));
   }
 
   /* ---------- Step 1 completes itself (3 Dec 2026): no Confirm on this page. Circolis creates the organisation
-     from the signed contract; the company administrator sets up the rest. Once every section has its approver and
-     the DMA and report have their preparer, step 1 is done, the people named are told, and step 2 opens.
+     from the signed contract; the company administrator sets up the rest. Once the settings, the year with its standard, the
+     preparers, the approvers and their delegates are all there (UI.setupNeeds is empty), step 1 is done, the people named are told, and step 2 opens.
      A new reporting year is checked from the dashboard's year checklist instead. ---------- */
   function renderConfirm() {
-    if (NEW || orgDone() || !ADMIN || gapList().length) return;
+    if (NEW || orgDone() || !ADMIN || !UI.isBlank() || UI.setupNeeds().length) return;
     Store.set('setupDone', true);
     var list = secs();
     UI.log('Organisation', 'Organisation set up for ' + FY, list.map(function (s) { return s.short + ': ' + s.approver + (s.preparer ? ' (prepares: ' + s.preparer + ')' : ''); }).join('; '));
     var who = {};
-    list.forEach(function (s) { [[s.approver, 'approve'], [s.preparer, 'prepare']].forEach(function (x) { if (x[0]) (who[x[0]] = who[x[0]] || []).push(x[1] + ' <strong>' + esc(s.name) + '</strong> (due ' + s.due + ')'); }); });
+    list.forEach(function (s) { [[s.approver, 'approve'], [s.preparer, 'prepare']].forEach(function (x) { if (x[0]) (who[x[0]] = who[x[0]] || []).push(x[1] + ' <strong>' + esc(s.name) + '</strong>' + (s.due ? ' (due ' + s.due + ')' : '')); }); });
     Object.keys(who).forEach(function (n) { UI.notify(n, 'The organisation is set up for ' + FY + '. You ' + who[n].join('; ') + '.', n === (secByKey('DMA') || {}).preparer ? 'dma.html' : 'dashboard.html'); });
-    UI.toast('Organisation set up. Double materiality is open, and ' + Object.keys(who).length + ' people are notified.');
+    /* The delegates get their invitation too (WF-02 step 5) */
+    var dg = UI.delegates(), cover = {};
+    UI.DELEG_SECS.forEach(function (x) { ['P', 'Ap'].forEach(function (r) { var n = dg[x.k + ':' + r]; if (n) (cover[n] = cover[n] || []).push((r === 'P' ? 'preparer' : 'approver') + ' of ' + x.name); }); });
+    Object.keys(cover).forEach(function (n) { UI.notify(n, 'You are the delegate for ' + FY + ': ' + esc(cover[n].join(', ')) + '.', 'company.html#backups'); });
+    UI.toast('Reporting setup complete. Double materiality is open, and everyone named is notified.');
     UI.rebuild(); railState(); renderStart();
   }
 
@@ -1911,16 +2042,17 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var incN = includedCodes().length, elN = eligible(fyNum()).length, bk = bkStat();
     /* Entities: two separate tags, never one combined status. "N entities" (approved, blue with a check) and, only while a request is open, "N change waiting for approval" (amber). */
     var entTxt = ORGVIEW ? entN(ents) : incN + ' of ' + entN(elN) + ' included';
-    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [true, entTxt], cal: [UI.roster().length > 0, DSB.team().length <= 1 && !UI.roster().length ? 'Invite the team first' : UI.roster().length ? UI.roster().length + (UI.roster().length > 1 ? ' people' : ' person') + ' in the team' : 'Add people to the team'],
+    var noYear = !ORGVIEW && UI.isBlank() && !NEW && (!Store.get('yrSet', null) || !Store.get('yrComp', ''));
+    var st = { group: [nace > 0, nace ? 'Profile set' : 'Industry missing'], ent: [!noYear, noYear ? 'Year and standard not set' : entTxt], cal: [UI.roster().length > 0, DSB.team().length <= 1 && !UI.roster().length ? 'Invite the team first' : UI.roster().length ? UI.roster().length + (UI.roster().length > 1 ? ' people' : ' person') + ' in the team' : 'Add people to the team'],
       access: [!gaps.length, gaps.length ? gaps.length + ' allocations missing' : 'All required roles assigned'],
-      confirm: [bk.n > 0 && !bk.missing.length, !bk.n ? 'Nobody to cover yet' : bk.missing.length ? bk.named + ' of ' + bk.n + ' have a backup' : 'All have a backup'] };
+      confirm: [bk.n > 0 && !bk.missing.length, !bk.n ? 'Nobody to cover yet' : bk.missing.length ? bk.missing.length + ' of ' + bk.n + ' roles without a delegate' : 'Every role has a delegate'] };
     Object.keys(st).forEach(function (k) {
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('done', st[k][0]);
       document.querySelector('[data-stage-li="' + k + '"]').classList.toggle('warn', !st[k][0] && (k === 'cal' || k === 'access' || k === 'ent' || k === 'confirm'));
       var rs = document.getElementById('rs-' + k);
       if (k === 'ent') rs.innerHTML = '<span>' + esc(st[k][1]) + '</span>' + (pend ? '<span class="rs-w"> · ' + pend + (pend > 1 ? ' changes' : ' change') + ' waiting for approval</span>' : ''); else rs.textContent = st[k][1];
       var bs = document.getElementById('bs-' + k);
-      if (bs && k === 'ent') { bs.className = 'b-tags'; bs.innerHTML = tagsHtml(st[k][1], pend); }
+      if (bs && k === 'ent') { bs.className = 'b-tags'; bs.innerHTML = tagsHtml(st[k][1], pend, !st[k][0]); }
       else if (bs) { bs.className = 'b-st' + (st[k][0] ? ' ok' : (k === 'cal' || k === 'access' || k === 'ent' || k === 'confirm') ? ' warn' : ''); bs.innerHTML = (st[k][0] ? icon('check', 'sm') : '<i></i>') + esc(st[k][1]); }
       /* Parul, Figma 3 Dec: number the parts (1 Group, 2 Entities); the colour says done */
       var cls = document.body.classList, seq = cls.contains('org-view') ? ['group', 'ent'] : cls.contains('year-view') ? ['ent', 'cal', 'access', 'confirm'] : ['group', 'ent', 'cal', 'access'];
@@ -1932,17 +2064,25 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function renderStart() {
     var box = document.getElementById('org-start'), done = orgDone(), os = document.getElementById('org-status');
     var gaps = gapList();
-    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Done') : (NEW ? 'Carried over from 2028' : gaps.length ? gaps.length + ' allocations missing' : 'To do'); }
+    if (os) { os.className = 'badge ' + (done ? 'ok' : 'info'); os.textContent = done ? (NEW ? 'Checked for 2029' : 'Done') : (NEW ? 'Carried over from 2028' : UI.setupNeeds().length ? UI.setupNeeds().length + ' to finish' : 'To do'); }
     if (NEW || !UI.isBlank()) { box.innerHTML = ''; return; }
+    var need = UI.setupNeeds(), mins = UI.minSettings();
+    /* Settings first (WF-01): the reporting setup cannot start without them */
+    if (ORGVIEW && !done) {
+      box.innerHTML = mins.length
+        ? '<div class="banner warn" id="min-banner">' + icon('alert') + '<div class="grow"><strong>Minimum settings to finish</strong><p>' + esc(mins.map(function (x) { return x.t; }).join('; ')) + '. The reporting setup starts after that.</p></div></div>'
+        : '<div class="banner ok" id="min-banner">' + icon('check') + '<div class="grow"><strong>The minimum settings are complete</strong><p>You can set up the reporting year.</p></div>' + (ADMIN ? '<a class="btn primary" href="company-b.html">Reporting setup' + icon('arrow', 'sm') + '</a>' : '') + '</div>';
+      return;
+    }
     box.innerHTML = done
       ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Organisation set up for 2028</strong><p>Step 2, double materiality, is open.</p></div><a class="btn primary" href="dma.html">Next: Double materiality' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN && !UI.yearSet()
         ? ''   /* Hidden for now: "Circolis has created your company" banner */
       : ADMIN && DSB.team().length <= 1
-        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Reporting year set</strong><p>Next, invite your team with their roles. Then name who prepares and approves each section, and set the dates.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
+        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Reporting year set</strong><p>Next, invite your team. Then name who prepares and approves each section, and their delegates. The dates are optional.</p></div><a class="btn primary" href="admin-b.html">Invite your team' + icon('arrow', 'sm') + '</a></div>'
       : ADMIN
-        ? '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Your team is invited</strong><p>Name the ' + gaps.length + ' missing ' + (gaps.length === 1 ? 'person' : 'people') + '. Double materiality opens once every section has its people.</p></div><button class="btn primary" type="button" data-goto="cal:resp">Name missing people' + icon('arrow', 'sm') + '</button></div>'
-        : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>' + esc(adminName()) + ' is setting up the organisation</strong><p>Double materiality opens once every section has its people.</p></div></div>';
+        ? '<div class="banner info" id="need-banner">' + icon('info') + '<div class="grow"><strong>Double materiality opens when this is complete</strong><p>Still needed: ' + esc(need.slice(0, 3).map(function (x) { return x.t; }).join('; ')) + (need.length > 3 ? '; and ' + (need.length - 3) + ' more' : '') + '. The dates are optional.</p></div><button class="btn primary" type="button" data-goto="' + (gaps.length ? (UI.roster().length ? 'access' : 'cal:resp') : UI.delegGaps().length ? 'confirm' : 'ent') + '">' + (gaps.length ? 'Name the people' : UI.delegGaps().length ? 'Name the delegates' : 'Finish the year') + icon('arrow', 'sm') + '</button></div>'
+        : '<div class="banner info">' + icon('info') + '<div class="grow"><strong>' + esc(adminName()) + ' is setting up the year</strong><p>Double materiality opens once the setup is complete.</p></div></div>';
   }
   /* Design B: three figures under the title, counted up when they change */
   function renderFigs() {
@@ -1962,10 +2102,10 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
   /* ---------- Reporting setup (Step 1, one financial year; 7 Dec 2026) ----------
      Settings = permanent company information. Reporting setup = what changes each year.
-     Store: entIncluded [entity codes] (+ entIncludedSeen), teamAlloc / secDue (Team allocation), backups {personId: name},
+     Store: entIncluded [entity codes] (+ entIncludedSeen), teamAlloc / secDue (Team allocation), secDelegates {'<section>:P|Ap': name},
      adminDelegations [{who, to, when, fy}], accessAttest, setupCopied. A new year (FY2029 demo) keeps its own copies under "ny:". */
   var FYS = FY;   /* FY2028, no space */
-  var INCL_KEY = NEW ? 'ny:entIncluded' : 'entIncluded', SEEN_KEY = INCL_KEY + 'Seen', BK_KEY = NEW ? 'ny:backups' : 'backups', ATT_KEY = NEW ? 'ny:accessAttest' : 'accessAttest', COPY_KEY = NEW ? 'ny:setupCopied' : 'setupCopied';
+  var INCL_KEY = NEW ? 'ny:entIncluded' : 'entIncluded', SEEN_KEY = INCL_KEY + 'Seen', ATT_KEY = NEW ? 'ny:accessAttest' : 'accessAttest', COPY_KEY = NEW ? 'ny:setupCopied' : 'setupCopied';
   var PREV_FYS = 'FY' + ((parseInt(FY.replace(/\D/g, ''), 10) || 2028) - 1);
   function fyNum() { return parseInt(String(FY).replace(/\D/g, ''), 10) || 2028; }
   function yrOf(d) { var m = /(\d{4})/.exec(String(d || '')); return m ? +m[1] : 0; }
@@ -2062,7 +2202,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
 
   /* ---------- Roles in the year (informational; set in Team allocation and in step 3) ---------- */
-  var ACC_NAME = { Ad: 'Company administrator', U: 'User', V: 'Viewer' };
   var SEC_NAME = { DMA: 'DMA', 'ESRS 2': 'ESRS 2', E: 'Environment', S: 'Social', G: 'Governance', Report: 'Report draft' };
   function gone(p) { return (Store.get('removedPeople', []) || []).indexOf(p.id) >= 0; }
   function team() { return D.PEOPLE.filter(function (p) { return DSB.invited(p.id) && !gone(p); }); }
@@ -2213,49 +2352,80 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   }
 
   /* ---------- Backups and delegation (moved from Settings › Users and roles; FR-056) ---------- */
-  var BK0 = { sarah: 'Aisha Khan', daniel: 'Sarah Collins' };
-  var DL0 = [{ who: 'Daniel Moore', to: 'Sarah Collins', when: '20–24 Feb ' + (2029 + Y), fy: 'FY2028' }];
-  function bkMap() { var m = Store.get(BK_KEY, null); return m || (NEW || UI.isBlank() ? {} : Object.assign({}, BK0)); }
-  function dels() { return (NEW ? [] : DL0).concat(Store.get('adminDelegations', []).filter(function (d) { return (d.fy || 'FY2028') === FY; })); }
-  function workers() { return team().filter(function (p) { var c = codesOf(p); return c.indexOf('P') >= 0 || c.indexOf('Ap') >= 0; }); }
-  /* A delegate must hold the same access level as the person they cover (User, Viewer or Company administrator) */
-  function sameAccess(p) { var a = UI.accessOf(p); return team().filter(function (q) { return q.id !== p.id && UI.accessOf(q) === a && !blockedWhy(q); }); }
-  function bkOptions(p) { return sameAccess(p); }
+  var DL0 = [{ who: 'Daniel Moore', to: 'James Okafor', when: '20–24 Feb ' + (2029 + Y), fy: 'FY2028' }];
+  function dels() { return (NEW || UI.isBlank() ? [] : DL0).concat(Store.get('adminDelegations', []).filter(function (d) { return (d.fy || 'FY2028') === FY; })); }
+  /* Dec 2026 (WF-02 step 4): one delegate per section and per role, kept by UI.delegates() in app.js. It also says who cannot
+     be a delegate and why: Viewers, and anyone on the other side of the same section. */
+  function dgPool() { return team().filter(function (p) { return UI.accessOf(p) !== 'V'; }); }
+  function dgCell(x, role) {
+    var who = UI.delegHolders(x.k, role), cur = UI.delegateOf(x.k, role), word = role === 'P' ? 'preparer' : 'approver';
+    if (!who.length) return '<span class="muted">Name the ' + word + ' first</span>';
+    var why = cur ? UI.delegBlocked(cur, x.k, role) : '';
+    if (!ADMIN) return cur ? whoText(cur) : '<span class="muted">Not named</span>';
+    var opts = dgPool().filter(function (p) { return who.indexOf(p.name) < 0; }).map(function (p) {
+      var no = p.name === cur ? '' : UI.delegBlocked(p.name, x.k, role);
+      return '<option value="' + esc(p.name) + '"' + (p.name === cur ? ' selected' : '') + (no ? ' disabled title="' + esc(no) + '"' : '') + '>' + esc(p.name) + (no ? ' · other side' : '') + '</option>';
+    }).join('');
+    if (cur && !dgPool().some(function (p) { return p.name === cur && who.indexOf(cur) < 0; })) opts += '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>';
+    return '<select class="select" data-dg="' + x.k + ':' + role + '" aria-label="Delegate of the ' + word + ' of ' + esc(x.name) + '"><option value="">Choose a delegate</option>' + opts + '</select>' + (why ? '<span class="dg-bad">' + esc(why) + '</span>' : '');
+  }
   function renderBk() {
     var body = document.getElementById('bk-body'); if (!body) return;
-    var d = dels(), map = bkMap();
     renderRbSummary();
-    body.innerHTML = workers().map(function (p) {
-      var mine = d.filter(function (x) { return x.who === p.name; }).pop(), cur = map[p.id] || '', bp = cur && UI.person(cur);
-      var isAp = codesOf(p).indexOf('Ap') >= 0, note = isAp && bp && codesOf(bp).indexOf('P') >= 0 ? '<span class="sub">Does not approve what they prepared</span>' : '';
-      var opts = bkOptions(p).map(function (q) { return '<option value="' + esc(q.name) + '"' + (q.name === cur ? ' selected' : '') + '>' + esc(q.name) + '</option>'; }).join('');
-      if (cur && !bkOptions(p).some(function (q) { return q.name === cur; })) opts += '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (access level differs)</option>';
-      var lvl = '<span class="sub">' + (bkOptions(p).length ? 'Listed: people with ' + ACC_NAME[UI.accessOf(p)] + ' access, the same as ' + esc(first(p.name)) : 'Nobody else has ' + ACC_NAME[UI.accessOf(p)] + ' access yet') + '</span>';
-      var cell = ADMIN ? '<select class="select" data-bk="' + p.id + '" aria-label="Delegate for ' + esc(p.name) + '"><option value="">Name a delegate</option>' + opts + '</select>' + lvl + note : (esc(cur) || '—') + note;
-      return '<tr><td><span class="who-inline">' + UI.avatar(p, 'sm') + '<strong>' + esc(p.name) + '</strong></span></td><td>' + UI.rolesOf(p).filter(function (r) { return r.r === 'P' || r.r === 'Ap'; }).map(function (r) { return UI.roleChip(r.r, r.on, false); }).join(' ') + '</td><td>' + cell + '</td><td>' +
-        (mine ? '<span class="badge info">Away ' + esc(mine.when) + '</span><span class="sub">Approvals delegated to ' + esc(mine.to) + '</span>' : '—') + '</td></tr>';
-    }).join('') || '<tr><td colspan="4" class="muted">Nobody holds a preparer or approver role yet. Invite the team in Settings › Users and roles.</td></tr>';
+    var names = function (x, r) { var l = UI.delegHolders(x.k, r); return l.length ? l.map(whoText).join('<br>') : '<span class="badge warn">Not named</span>'; };
+    body.innerHTML = UI.DELEG_SECS.map(function (x) {
+      return '<tr data-dg-row="' + x.k + '"><td><strong>' + esc(x.name) + '</strong></td><td>' + names(x, 'P') + '</td><td>' + dgCell(x, 'P') + '</td><td>' + names(x, 'Ap') + '</td><td>' + dgCell(x, 'Ap') + '</td></tr>';
+    }).join('');
+    var fill = document.getElementById('bk-fill'), pool = dgPool();
+    if (fill) fill.innerHTML = !ADMIN || !bkStat().n ? '' : '<div class="dg-fill"><p>Same person for every section? Choose once, then change single sections below.</p>' + [['P', 'All preparers are covered by'], ['Ap', 'All approvers are covered by']].map(function (r) {
+      return '<div class="field"><label for="dg-all-' + r[0] + '">' + r[1] + '</label><select class="select" id="dg-all-' + r[0] + '" data-dg-all="' + r[0] + '"><option value="">Choose…</option>' + pool.map(function (p) { return '<option>' + esc(p.name) + '</option>'; }).join('') + '</select></div>';
+    }).join('') + '</div>';
+    var aw = document.getElementById('bk-away'), d = dels();
+    if (aw) aw.innerHTML = d.length ? '<div class="dg-away"><strong>Absences</strong>' + d.map(function (x) { return '<div><span class="badge info">Away ' + esc(x.when) + '</span> ' + esc(x.who) + ' is covered by ' + esc(x.to) + '. Items the delegate prepared stay with ' + esc(first(x.who)) + '.</div>'; }).join('') + '</div>' : '';
   }
-  /* Who can take over an approver's approvals: other approvers with the same access level */
-  function delTo(name) {
-    var me0 = D.PEOPLE.filter(function (x) { return x.name === name; })[0]; if (!me0) return '';
-    var a = UI.accessOf(me0), list = team().filter(function (q) { return q.name !== name && UI.accessOf(q) === a && !blockedWhy(q); });
-    return list.length ? list.map(function (q) { return '<option value="' + esc(q.name) + '">' + esc(q.name) + '</option>'; }).join('') : '<option value="">Nobody else with ' + ACC_NAME[a] + ' access</option>';
+  /* Who covers a person while they are away: the delegates of every section and role they hold */
+  function coverOf(name) {
+    var out = [];
+    UI.DELEG_SECS.forEach(function (x) { ['P', 'Ap'].forEach(function (r) { if (UI.delegHolders(x.k, r).indexOf(name) >= 0) out.push({ sec: x.name, role: r, to: UI.delegateOf(x.k, r) }); }); });
+    return out;
   }
-  function delLvl(name) { var me0 = D.PEOPLE.filter(function (x) { return x.name === name; })[0]; return me0 ? 'Listed: people with ' + ACC_NAME[UI.accessOf(me0)] + ' access, the same as ' + esc(first(name)) : ''; }
-  document.addEventListener('change', function (e) { if (e.target && e.target.id === 'dl-who') { document.getElementById('dl-to').innerHTML = delTo(e.target.value); document.getElementById('dl-lvl').textContent = delLvl(e.target.value); } });
-  function bkStat() { var ws = workers(), map = bkMap(), named = ws.filter(function (p) { return map[p.id]; }); return { n: ws.length, named: named.length, missing: ws.filter(function (p) { return !map[p.id]; }) }; }
-
+  function coverHtml(name) {
+    var l = coverOf(name); if (!l.length) return '<p class="muted">' + esc(first(name)) + ' holds no section.</p>';
+    return '<div class="box">' + l.map(function (c) { return '<div class="kv"><span>' + esc(c.sec) + ' · ' + (c.role === 'P' ? 'preparer' : 'approver') + '</span><span>' + (c.to ? esc(c.to) : '<span class="badge warn">No delegate</span>') + '</span></div>'; }).join('') + '</div>';
+  }
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.id === 'dl-who') { document.getElementById('dl-cover').innerHTML = coverHtml(t.value); return; }
+    var one = t.closest('[data-dg]'), all = t.closest('[data-dg-all]');
+    if (one) {
+      var k = one.getAttribute('data-dg'), i = k.lastIndexOf(':'), sk = k.slice(0, i), role = k.slice(i + 1), sn = UI.DELEG_SECS.filter(function (x) { return x.k === sk; })[0].name, was = UI.delegateOf(sk, role), word = role === 'P' ? 'preparer' : 'approver';
+      var res = UI.delegSet(sk, role, one.value);
+      if (res.error) { UI.toast(res.error); renderBk(); return; }
+      UI.log('Reporting setup', (one.value ? 'Named ' + one.value + ' delegate' : 'Removed ' + was + ' as delegate') + ' of the ' + word + ' of ' + sn + ' (' + FYS + ')', '');
+      if (one.value) UI.notify(one.value, 'You are now the delegate of the <strong>' + word + '</strong> of ' + esc(sn) + ' for ' + esc(FYS) + '.', 'company.html#backups');
+      UI.toast(one.value ? one.value + ' covers the ' + word + ' of ' + sn + '.' : 'Delegate removed.');
+      refresh(); UI.rebuild(); return;
+    }
+    if (all && all.value) {
+      var r2 = all.getAttribute('data-dg-all'), nm = all.value, ok = [], no = [];
+      UI.DELEG_SECS.forEach(function (x) { if (!UI.delegHolders(x.k, r2).length) return; var rs = UI.delegSet(x.k, r2, nm); (rs.error ? no : ok).push(x.name); });
+      if (ok.length) { UI.log('Reporting setup', 'Named ' + nm + ' delegate of the ' + (r2 === 'P' ? 'preparer' : 'approver') + ' (' + FYS + ')', ok.join(', ')); UI.notify(nm, 'You are now the delegate of the <strong>' + (r2 === 'P' ? 'preparer' : 'approver') + '</strong> of ' + esc(ok.join(', ')) + ' for ' + esc(FYS) + '.', 'company.html#backups'); }
+      UI.toast((ok.length ? nm + ' covers ' + ok.length + ' section' + (ok.length > 1 ? 's' : '') + '.' : '') + (no.length ? ' Not possible for ' + no.join(', ') + ': nobody approves their own work.' : ''));
+      refresh(); UI.rebuild();
+    }
+  });
+  /* Roles (section + preparer or approver) that need a delegate, and how many have one */
+  function bkStat() {
+    var n = 0; UI.DELEG_SECS.forEach(function (x) { ['P', 'Ap'].forEach(function (r) { if (UI.delegHolders(x.k, r).length) n++; }); });
+    var miss = UI.delegGaps(); return { n: n, named: n - miss.length, missing: miss };
+  }
   function backupLabel(p) {
-    var required = codesOf(p).some(function (c) { return c === 'P' || c === 'Ap'; }), name = bkMap()[p.id];
-    return !required ? '<span class="rb-na">Not required</span>' : name ? '<span class="rb-backup">' + icon('check', 'sm') + esc(name) + '</span>' : '<span class="badge warn">Needs backup</span>';
+    var l = coverOf(p.name), to = l.map(function (c) { return c.to; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    return !l.length ? '<span class="rb-na">Not required</span>' : l.every(function (c) { return c.to; }) ? '<span class="rb-backup">' + icon('check', 'sm') + esc(to.join(', ')) + '</span>' : '<span class="badge warn">Needs a delegate</span>';
   }
   function renderRbSummary() {
     var stats = bkStat(), host = document.getElementById('rb-summary'); if (!host) return;
-    host.innerHTML = '<div><span>Reporting team</span><strong>' + team().length + '<small> ' + (team().length === 1 ? 'person' : 'people') + '</small></strong><p>' + esc(FYS) + ' assignments</p></div>' +
-      '<div><span>Backup coverage</span><strong>' + stats.named + '<small> / ' + stats.n + ' people</small></strong><p>' + (stats.n ? stats.missing.length ? stats.missing.length + ' still need a backup' : 'Everyone who needs cover has a backup' : 'Assign preparers and approvers in Planner') + '</p></div>' +
-      '<div class="' + (stats.missing.length ? 'rb-attention' : '') + '"><span>Needs attention</span><strong>' + stats.missing.length + '<small> missing backups</small></strong>' +
-      (stats.missing.length ? '<button type="button" class="link-q" data-rb-tab="backups">Assign missing backups</button>' : '<p>No backup gaps</p>') + '</div>';
+    host.innerHTML = '<div><span>Reporting team</span><strong>' + team().length + '</strong></div><div><span>Delegates</span><strong>' + stats.named + '<small> / ' + stats.n + '</small></strong></div>';
   }
   function rbView(key, sync) {
     var button = document.querySelector('.rb-tabs [data-rb-tab="' + key + '"]'); if (!button) return;
@@ -2297,10 +2467,10 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (NEW) {
       var pa = Store.forYear('teamAlloc', 'FY2028', null);
       al = pa === null ? (Store.forYear('setupDone', 'FY2028', false) || !UI.isBlank() ? UI.allocSeed() : []) : pa;
-      ent = Store.forYear('entIncluded', 'FY2028', null) || eligibleCodes(fyNum() - 1); bk = Store.forYear('backups', 'FY2028', null) || Object.assign({}, BK0);
+      ent = Store.forYear('entIncluded', 'FY2028', null) || eligibleCodes(fyNum() - 1); bk = Store.forYear('secDelegates', 'FY2028', null) || UI.delegSeed();
     } else {
       al = UI.alloc();
-      ent = eligibleCodes(fyNum() - 1); bk = Object.assign({}, BK0);
+      ent = eligibleCodes(fyNum() - 1); bk = UI.delegSeed();
     }
     return { al: al, ent: ent, bk: bk, annual: NEW ? Store.forYear('annualRoles', 'FY2028', {}) : {} };
   }
@@ -2316,15 +2486,15 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var have = UI.alloc();
     pv.al.forEach(function (a) {
       if (have.some(function (h) { return h.u === a.u && h.r === a.r && h.p === a.p; })) return;
-      var pe = UI.person(a.u); if (!pe || !DSB.invited(pe.id) || UI.accessOf(pe) !== 'U') { skip(a.u); return; }
+      var pe = UI.person(a.u); if (!pe || !DSB.invited(pe.id) || UI.accessOf(pe) === 'V') { skip(a.u); return; }
       out.roles.push(a);
     });
-    var map = bkMap();
-    team().forEach(function (p) {
-      var b = pv.bk[p.id]; if (!b || map[p.id] === b) return;
+    var map = UI.delegates();
+    UI.DELEG_SECS.forEach(function (x) { ['P', 'Ap'].forEach(function (r) {
+      var k = x.k + ':' + r, b = pv.bk[k]; if (!b || map[k] === b) return;
       var bp = UI.person(b); if (!bp || !DSB.invited(bp.id)) { skip(b); return; }
-      out.bk.push({ id: p.id, name: b });
-    });
+      out.bk.push({ k: k, sec: x.name, role: r, name: b });
+    }); });
     Object.keys(pv.annual).forEach(function (id) {
       var p = UI.person(id), role = pv.annual[id];
       if (!p || !DSB.invited(id)) { if (p) skip(p.name); return; }
@@ -2338,15 +2508,15 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (ORGVIEW || !ADMIN) { box.innerHTML = ''; return; }
     var done = Store.get(COPY_KEY, null);
     box.innerHTML = done
-      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Copied from ' + esc(done.from) + '</strong><p>' + esc(done.by) + ', ' + esc(done.at) + '. Entities, preparers, approvers, backups and year-wide roles were pre-filled. Change only what differs in ' + esc(FYS) + '.</p></div><button class="btn sm" type="button" id="copy-open">Copy again</button></div>'
-      : '<div class="copy-act"><button class="btn sm' + (NEW ? ' primary' : '') + '" type="button" id="copy-open" title="Pre-fills entities, preparers, approvers, backups and year-wide roles from ' + esc(PREV_FYS) + '. Dates are not copied.">' + icon('refresh', 'sm') + 'Copy from ' + esc(PREV_FYS) + '</button></div>';
+      ? '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Copied from ' + esc(done.from) + '</strong><p>' + esc(done.by) + ', ' + esc(done.at) + '. Entities, preparers, approvers, delegates and year-wide roles were pre-filled. Change only what differs in ' + esc(FYS) + '.</p></div><button class="btn sm" type="button" id="copy-open">Copy again</button></div>'
+      : '<div class="copy-act"><button class="btn sm' + (NEW ? ' primary' : '') + '" type="button" id="copy-open" title="Pre-fills entities, preparers, approvers, delegates and year-wide roles from ' + esc(PREV_FYS) + '. Dates are not copied.">' + icon('refresh', 'sm') + 'Copy from ' + esc(PREV_FYS) + '</button></div>';
   }
   function openCopy() {
     var pl = copyPlan(), nm = function (c) { return nameOf(c); };
     var rows = [];
     rows.push(['Entities', pl.ent.add.length || pl.ent.drop.length ? (pl.ent.add.length ? 'Include ' + pl.ent.add.map(nm).map(esc).join(', ') : '') + (pl.ent.add.length && pl.ent.drop.length ? '; ' : '') + (pl.ent.drop.length ? 'leave out ' + pl.ent.drop.map(nm).map(esc).join(', ') : '') : 'No change']);
     rows.push(['Team allocation', pl.roles.length ? pl.roles.map(function (x) { return esc(x.u) + ': ' + ROLE_NAME[x.r].toLowerCase() + ' of ' + esc(UI.allocPart(x.p).name); }).join('<br>') : 'No change']);
-    rows.push(['Backups', pl.bk.length ? pl.bk.map(function (x) { return esc(UI.person(x.id).name) + ' → ' + esc(x.name); }).join('<br>') : 'No change']);
+    rows.push(['Delegates', pl.bk.length ? pl.bk.map(function (x) { return esc(x.sec) + ', ' + (x.role === 'P' ? 'preparer' : 'approver') + ' → ' + esc(x.name); }).join('<br>') : 'No change']);
     rows.push(['Year-wide roles', pl.annual.length ? pl.annual.map(function (x) { return esc(x.name) + ': ' + esc(RN(x.role)) + ' across all sections'; }).join('<br>') : 'No change']);
     rows.push(['Not copied', 'Dates, and disclosure owners (set after the DMA)']);
     if (pl.skipped.length) rows.push(['Not in the workspace yet', pl.skipped.map(esc).join(', ')]);
@@ -2357,11 +2527,11 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function applyCopy() {
     var pl = copyPlan();
     saveIncluded(pl.want);
-    if (pl.roles.length) UI.allocSave(UI.alloc().concat(pl.roles.map(function (x) { return { u: x.u, r: x.r, p: x.p, s: x.s }; })));
-    var map = Object.assign({}, bkMap()); pl.bk.forEach(function (x) { map[x.id] = x.name; }); Store.set(BK_KEY, map);
+    if (pl.roles.length) UI.allocSave(UI.alloc().concat(pl.roles.map(function (x) { return { u: x.u, r: x.r, p: x.p, s: x.s, e: x.e }; })));
+    pl.bk.forEach(function (x) { UI.delegSet(x.k.slice(0, x.k.lastIndexOf(':')), x.role, x.name); });   /* a delegate who is now on the other side is not copied */
     var annual = Object.assign({}, Store.get('annualRoles', {})); pl.annual.forEach(function (x) { annual[x.id] = x.role; }); Store.set('annualRoles', annual);
     Store.set(COPY_KEY, { from: PREV_FYS, by: D.USER.name, at: stamp() });
-    var txt = (pl.ent.add.length + pl.ent.drop.length) + ' entity changes, ' + pl.roles.length + ' allocations, ' + pl.bk.length + ' backups, ' + pl.annual.length + ' year-wide roles';
+    var txt = (pl.ent.add.length + pl.ent.drop.length) + ' entity changes, ' + pl.roles.length + ' allocations, ' + pl.bk.length + ' delegates, ' + pl.annual.length + ' year-wide roles';
     UI.log('Reporting setup', 'Copied the setup from ' + PREV_FYS + ' into ' + FYS, txt + '. Dates not copied.');
     UI.closeLayer(); UI.toast('Copied from ' + PREV_FYS + ': ' + txt + '. Dates were not copied.');
     renderAll(); UI.rebuild();
@@ -2384,25 +2554,28 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       var hd = { ent: 'Entities this year', cal: 'Team allocation for ' + FYS, access: 'Page access for ' + FYS, confirm: 'Delegate for ' + FYS };
       Object.keys(hd).forEach(function (k) { var h = document.querySelector('#st-' + k + ' .b-sh h2'); if (h) h.textContent = hd[k]; });
       var rl = document.querySelector('[data-stage="ent"] > span:last-child'); if (rl && rl.firstChild) rl.firstChild.textContent = 'Entities this year';
-      [['roles-h', 'Year-wide roles in ' + FYS], ['bk-h', 'Backups and delegation for ' + FYS], ['rev-h', 'Periodic access review for ' + FYS]].forEach(function (x) { var h = document.getElementById(x[0]); if (h) h.textContent = x[1]; });
+      [['roles-h', 'Year-wide roles in ' + FYS], ['bk-h', 'Delegates for ' + FYS], ['rev-h', 'Periodic access review for ' + FYS]].forEach(function (x) { var h = document.getElementById(x[0]); if (h) h.textContent = x[1]; });
       var rp = document.getElementById('rev-p'); if (rp) rp.textContent = NEW ? 'Managers attest every user’s roles. First review of ' + FYS + ' due 2 Apr ' + (2029 + Y) + '.' : 'Managers attest every user’s roles. Last done 2 Jan 2029, next due 2 Apr 2029.';
       var ent = document.getElementById('st-ent');
       if (ent && !document.getElementById('ent-year')) ent.querySelector('.b-sh').insertAdjacentHTML('afterend', '<section id="ent-year" class="stack"></section>');
     }
   }
-  function refresh() { railState(); renderFigs(); renderConfirm(); renderYearEnts(); renderPerm(); renderRoles(); renderBk(); renderCopy(); }
+  function refresh() { railState(); renderFigs(); renderStart(); renderConfirm(); renderYearEnts(); renderPerm(); renderRoles(); renderBk(); renderCopy(); }
 
   function renderAll() { renderHead(); renderYearEnts(); renderNy(); renderEnt(); renderSec(); renderTags(); renderH(); renderRv(); renderOnb(); renderVer(); renderArch(); renderPast(); renderAsat(document.getElementById('asat').value); renderResp(); renderPerm(); renderRoles(); renderBk(); renderCopy(); railState(); renderStart(); renderConfirm(false); renderFigs(); }
   window.DSB_ready = function () { renderFigs(); };
+  window.ORG_REFRESH = refresh;
   renderAll(); rbFromHash();
   /* Open only the section named in the address; otherwise show the first section. */
   (function () {
     if ((location.hash || '') === '#pastyears') { location.replace('sources-b.html?view=history#previous'); return; }   /* 4 Dec 2026: Previous reports now on the Report page */
     var h = HASH[(location.hash || '').slice(1)];
+    if (/^#(calendar|remind)$/.test(location.hash)) setPlannerView('dates');
     if (h) goStage(h[0], h[1], false);
     else goStage(ORGVIEW ? 'group' : 'ent', null, false);
   })();
   window.addEventListener('hashchange', function () {
+    if (/^#(calendar|remind)$/.test(location.hash)) setPlannerView('dates');
     var target = HASH[location.hash.slice(1)]; if (target) goStage(target[0], target[1], false);
   });
   if (!ADMIN) {
@@ -2419,6 +2592,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   document.getElementById('prof-save').addEventListener('click', function () {
     if (!nace.get().length) { UI.toast('Choose the main activity (NACE).'); document.getElementById('nace-q').focus(); return; }
     var profile = {}; document.querySelectorAll('#profile input[id^="f-"], #profile select[id^="f-"]').forEach(function (field) { profile[field.id] = field.value; }); Store.set('orgProfile', profile);
+    Store.set('nace', nace.get()); renderStart(); railState();   /* minimum settings (WF-01) */
     UI.log('Organisation', 'Saved the organisation profile', 'Parent ' + document.getElementById('f-name').value + '; NACE ' + nace.labels().join(', '));
     UI.toast('Profile saved.');
   });
@@ -2432,10 +2606,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   function showErr(id) { var el = document.getElementById(id); if (el) el.hidden = false; }
 
   document.getElementById('asat').addEventListener('change', function (e) { renderAsat(e.target.value); });
-  document.getElementById('h-pick').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-h]'); if (!b) return; e.stopPropagation();
-    this.querySelectorAll('[data-h]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); curH = b.getAttribute('data-h'); renderH();
-  });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'm-par') {
       var code = e.target.getAttribute('data-code'), orig = e.target.getAttribute('data-orig'), eff = document.getElementById('m-eff').value;
@@ -2471,6 +2641,13 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (e.target.closest('[data-gap-go]')) { if (plannerView !== 'work') setPlannerView('work'); return; }
     var du = e.target.closest('[data-due]');
     if (du) { e.stopPropagation(); openPop(du, dueHtml(du.getAttribute('data-due')), { key: du.getAttribute('data-due'), anchor: 'due' + du.getAttribute('data-due') }); return; }
+    var lku = e.target.closest('[data-lock]');
+    if (lku) { e.stopPropagation(); openPop(lku, lockHtml(lku.getAttribute('data-lock')), { key: lku.getAttribute('data-lock'), anchor: 'lock' + lku.getAttribute('data-lock') }); return; }
+    if (e.target.closest('[data-lock-save]') && pop) {
+      var lkk = pop.getAttribute('data-key'), lkv = pop.querySelector('#pop-date').value, lkerr = lkv ? setLock(lkk, fromIso(lkv)) : 'Choose a date.';
+      if (lkerr) { shake(pop.querySelector('#pop-date')); UI.toast(lkerr); return; }
+      closePop(); refresh(); renderResp(); return;
+    }
     var shf = e.target.closest('[data-shift]');
     if (shf && pop) { var di = pop.querySelector('#pop-date'); if (di.value) { var nd0 = addDays(fromIso(di.value), +shf.getAttribute('data-shift')); di.value = isoOf(nd0); di.classList.remove('flash-soft'); void di.offsetWidth; di.classList.add('flash-soft'); } return; }
     if (e.target.closest('[data-due-save]') && pop) {
@@ -2606,25 +2783,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     var rr = e.target.closest('[data-req]');
     if (rr && !e.target.closest('button')) { openReq(rr.getAttribute('data-req')); return; }
 
-    /* Hierarchy mapping (TR-009, FR-010) */
-    if (e.target.closest('[data-map-nordic]')) { Store.set('nordicMapped', true); addRuleVersion('Kestrel Nordic AB mapped to Europe (management, reporting units)', 'Not mapped', 'New acquisition', '1 Oct 2028'); UI.log('Organisation', 'Mapped Kestrel Nordic AB in all hierarchies', 'Reporting unit RU-03 Europe'); UI.toast('Kestrel Nordic AB mapped. New mapping version saved.'); renderAll(); return; }
-    if (e.target.closest('#rule-change')) {
-      UI.openModal({ eyebrow: 'Mapping rule', title: 'Change a mapping rule', sub: 'The current rule is kept as the previous version.',
-        body: '<div class="field"><label for="rc-lvl">Level</label><select class="select" id="rc-lvl"><option>Specialty (management divisions): cost centre prefix SP-</option><option>RU-03 Europe (reporting units): entities KED20, KIB21, KBX22</option></select></div>' +
-          '<div class="field"><label for="rc-new">New rule</label><input class="input" id="rc-new" value="Cost centre prefix SP- or MA-"></div><div class="field"><label for="rc-eff">Effective from</label><select class="select" id="rc-eff">' + effOptions() + '</select></div>' +
-          '<div class="field"><label for="rc-reason">Reason</label><textarea class="input" id="rc-reason" rows="2" placeholder="For example: marine team moved into Specialty"></textarea><span class="err" id="rc-err" hidden>Give a reason.</span></div>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rc-ok">Save new version</button>' });
-      return;
-    }
-    if (e.target.closest('#rc-ok')) {
-      var why3 = reasonVal('rc-reason'); if (!why3) { showErr('rc-err'); return; }
-      var lvl = document.getElementById('rc-lvl').value, nw = document.getElementById('rc-new').value;
-      addRuleVersion(lvl.split(':')[0] + ': ' + nw, lvl.split(': ')[1], why3, document.getElementById('rc-eff').value);
-      UI.log('Organisation', 'Changed mapping rule: ' + lvl.split(':')[0], 'New rule: ' + nw + '. Reason: ' + why3);
-      UI.closeLayer(); UI.toast('Mapping rule saved as a new version. The previous rule stays in history.'); return;
-    }
-
-
     /* Reproduce a past report (FR-026, FR-012 AC-3, TR-006 AC-3) */
     if (e.target.closest('#repro')) {
       document.getElementById('repro-out').innerHTML = '<div class="box"><div class="kv"><span>Structure</span><span>Version 1, in force on 31 Dec 2027 (7 entities incl. Kestrel Re Malta Ltd)</span></div><div class="kv"><span>Tags</span><span>As recorded at publication</span></div><div class="kv"><span>Emission factors</span><span>DESNZ 2027, as used then (not the 2028 update)</span></div><div class="kv"><span>Operational emissions, reproduced</span><span>24,157 tCO₂e</span></div><div class="kv"><span>As published</span><span>24,157 tCO₂e</span></div></div>' +
@@ -2637,28 +2795,25 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (e.target.closest('#ent-all')) { saveIncluded(eligibleCodes(fyNum())); UI.log('Reporting setup', 'Included every approved entity in ' + FYS, ''); UI.toast('All approved entities are included in ' + FYS + '.'); refresh(); return; }
     if (e.target.closest('#copy-open')) { openCopy(); return; }
     if (e.target.closest('#copy-ok')) { applyCopy(); return; }
-    if (e.target.closest('#bk-check')) {
-      var bs0 = bkStat();
-      document.getElementById('bk-res').innerHTML = '<div class="banner ' + (bs0.n && bs0.named === bs0.n ? 'ok' : 'warn') + ' pop">' + icon(bs0.n && bs0.named === bs0.n ? 'check' : 'alert') + '<div class="grow"><strong>' + bs0.named + ' of ' + bs0.n + ' preparers and approvers have a named backup</strong><p>' + (bs0.n && bs0.named === bs0.n ? 'The check also runs every Monday and when a role changes.' : bs0.n ? 'Without a backup: ' + bs0.missing.map(function (p) { return p.name; }).join(', ') + '.' : 'Nobody holds a preparer or approver role yet.') + '</p></div></div>';
-      UI.log('Reporting setup', 'Ran the backup check (' + FYS + ')', bs0.named + ' of ' + bs0.n + ' have a named backup'); return;
-    }
     if (e.target.closest('#bk-delegate')) {
-      var appr = team().filter(function (p) { return codesOf(p).indexOf('Ap') >= 0; }).map(function (p) { return p.name; });
-      UI.openModal({ eyebrow: 'Delegation · ' + FYS, title: 'Delegate approvals', sub: 'Items the delegate prepared stay with the original approver.',
-        body: '<div class="form-grid"><div class="field"><label for="dl-who">Approver</label><select class="select" id="dl-who">' + appr.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-to">Delegate to</label><select class="select" id="dl-to">' + delTo(appr[0]) + '</select><small class="sub" id="dl-lvl">' + delLvl(appr[0]) + '</small></div><div class="field"><label for="dl-w">Dates</label><input class="input" id="dl-w" value="2–6 Mar ' + (2029 + Y) + '"></div></div><p class="err" id="dl-err" role="alert" hidden>Choose someone other than the approver.</p>',
-        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bk-dl-ok">Delegate</button>' });
+      var away = team().filter(function (p) { return coverOf(p.name).length; }).map(function (p) { return p.name; });
+      if (!away.length) { UI.toast('Name the preparers and approvers first.'); return; }
+      UI.openModal({ eyebrow: 'Delegates · ' + FYS, title: 'Set an absence', sub: 'While the person is away, the delegates of their sections act for them. Items a delegate prepared stay with the original approver.',
+        body: '<div class="form-grid"><div class="field"><label for="dl-who">Who is away</label><select class="select" id="dl-who">' + away.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select></div><div class="field"><label for="dl-w">Dates</label><input class="input" id="dl-w" value="2–6 Mar ' + (2029 + Y) + '"></div></div><div class="label" style="margin:12px 0 6px">Covered by</div><div id="dl-cover">' + coverHtml(away[0]) + '</div><p class="err" id="dl-err" role="alert" hidden>Name a delegate for at least one of these sections first.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="bk-dl-ok">Save</button>' });
       return;
     }
     if (e.target.closest('#bk-dl-ok')) {
-      var dw = document.getElementById('dl-who').value, dt = document.getElementById('dl-to').value, dd = document.getElementById('dl-w').value.trim() || '2–6 Mar ' + (2029 + Y);
-      if (!dt || dw === dt) { document.getElementById('dl-err').hidden = false; return; }
+      var dw = document.getElementById('dl-who').value, dd = document.getElementById('dl-w').value.trim() || '2–6 Mar ' + (2029 + Y);
+      var tos = coverOf(dw).map(function (c) { return c.to; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }), dt = tos.join(', ');
+      if (!dt) { document.getElementById('dl-err').hidden = false; return; }
       var dl = Store.get('adminDelegations', []); dl.push({ who: dw, to: dt, when: dd, fy: FY }); Store.set('adminDelegations', dl);
       /* Also in the control register on Approvals (FR-052), where every delegation is listed */
       var hm = new Date(), cr = Store.get('ctrlReg', []);
-      cr.unshift({ t: D.TENANT.today.replace(/ 20\d\d$/, '') + ' ' + ('0' + hm.getHours()).slice(-2) + ':' + ('0' + hm.getMinutes()).slice(-2), ev: 'Delegation', item: 'All approvals of ' + dw, by: UI.me().name, d: 'To ' + dt + ', ' + dd + ', except items they prepared' }); Store.set('ctrlReg', cr.slice(0, 200));
-      UI.log('Reporting setup', 'Delegated the approvals of ' + dw + ' (' + FYS + ')', 'To ' + dt + ', ' + dd + '; items ' + first(dt) + ' prepared stay with ' + dw);
-      UI.notify([dw, dt], 'Approvals of ' + esc(dw) + ' go to ' + esc(dt) + ', ' + esc(dd) + '.', 'approvals.html');
-      UI.closeLayer(); renderBk(); UI.toast(dt + ' can approve for ' + dw + ', ' + dd + '. Both are notified.'); return;
+      cr.unshift({ t: D.TENANT.today.replace(/ 20\d\d$/, '') + ' ' + ('0' + hm.getHours()).slice(-2) + ':' + ('0' + hm.getMinutes()).slice(-2), ev: 'Delegation', item: 'All sections of ' + dw, by: UI.me().name, d: 'To ' + dt + ', ' + dd + ', except items they prepared' }); Store.set('ctrlReg', cr.slice(0, 200));
+      UI.log('Reporting setup', 'Delegated the work of ' + dw + ' (' + FYS + ')', 'To ' + dt + ', ' + dd + '; items a delegate prepared stay with ' + dw);
+      UI.notify([dw].concat(tos), esc(dw) + ' is covered by ' + esc(dt) + ', ' + esc(dd) + '.', 'approvals.html');
+      UI.closeLayer(); renderBk(); UI.toast(dt + ' cover' + (tos.length > 1 ? '' : 's') + ' for ' + dw + ', ' + dd + '. Everyone is notified.'); return;
     }
     if (e.target.closest('#role-new')) { openRoleNew(); return; }
     if (e.target.closest('#role-save')) { saveRoleNames(); return; }
@@ -2677,6 +2832,7 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
       var why4 = reasonVal('cc-reason'), ms = document.getElementById('cc-ms').value, nd = document.getElementById('cc-date').value.trim();
       if (!why4) { showErr('cc-err'); return; }
       try { if (isNaN(pd(nd).getTime())) throw 0; } catch (x) { UI.toast('Use a date like 7 Mar 2029.'); return; }
+      if (ms.indexOf('lock:') === 0) { var lerr = setLock(ms.slice(5), nd, why4); if (lerr) { UI.toast(lerr); return; } UI.closeLayer(); refresh(); renderResp(); return; }
       if (ms.indexOf('sec:') === 0) { UI.closeLayer(); setDue(ms.slice(4), nd, why4); refresh(); renderResp(ms.slice(4)); return; }
       var prev = msDate(ms), list2 = Store.get('calChanges', []);
       list2.push({ fy: FY, ms: ms, from: prev, to: nd, by: D.USER.name, at: stamp(), reason: why4 });
@@ -2695,16 +2851,6 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   document.addEventListener('change', function (e) {
     var ic0 = e.target.closest && e.target.closest('[data-incl]');
     if (ic0) { setIncluded(ic0.getAttribute('data-incl'), ic0.checked); return; }
-    var bk0 = e.target.closest && e.target.closest('[data-bk]');
-    if (bk0) {
-      var pid = bk0.getAttribute('data-bk'), p0 = UI.person(pid), map = Object.assign({}, bkMap());
-      if (bk0.value) map[pid] = bk0.value; else delete map[pid];
-      Store.set(BK_KEY, map);
-      UI.log('Reporting setup', (bk0.value ? 'Named ' + bk0.value + ' backup of ' + p0.name : 'Removed the backup of ' + p0.name) + ' (' + FYS + ')', '');
-      if (bk0.value) UI.notify(bk0.value, 'You are now the backup of <strong>' + esc(p0.name) + '</strong> for ' + esc(FYS) + '.', 'company.html#backups');
-      UI.toast(bk0.value ? bk0.value + ' is now the backup of ' + p0.name + ' for ' + FYS + '.' : 'Backup removed.');
-      renderBk(); renderRoles(); railState(); return;
-    }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-req]')) openReq(e.target.getAttribute('data-req')); });
   function tidy() { var box = document.getElementById('ent-suggest'); if (box && !box.querySelector('.ai-row')) box.remove(); }
@@ -2730,6 +2876,16 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
   if (started) sel.disabled = true;
   sel.addEventListener('change', function () { S.set('yrStd', sel.value); U.log('Set up the year', 'Standard for ' + fy + ': ' + sel.options[sel.selectedIndex].text, ''); note(); });
   note();
+  /* WF-02 step 2 (Dec 2026): the report is in compliance with the standard, or written with reference to it. Mandatory. */
+  var comp = document.getElementById('yr-comp'), compN = document.getElementById('yr-comp-n');
+  var COMP = { 'with': 'Every requirement that applies is met. The report can say so.', ref: 'The report uses parts of the standard and says which ones.' };
+  var compShow = function () { compN.textContent = started ? 'Fixed: the ' + fy + ' assessment has started.' : COMP[comp.value] || 'Required. It is stated in the report.'; };
+  comp.value = S.get('yrComp', U.isBlank() ? '' : 'with'); if (started) comp.disabled = true; compShow();
+  comp.addEventListener('change', function () {
+    S.set('yrComp', comp.value); comp.classList.remove('err-in'); compShow();
+    U.log('Set up the year', comp.value ? 'The report is ' + comp.options[comp.selectedIndex].text.toLowerCase() : 'Cleared how the report relates to the standard', fy);
+    if (window.ORG_REFRESH) window.ORG_REFRESH();
+  });
   var prev = document.getElementById('yr-prev');
   prev.innerHTML = '<option>FY' + (y - 1) + '</option><option>None (first report)</option>';
   prev.value = S.get('yrPrev', 'FY' + (y - 1));
@@ -2746,9 +2902,12 @@ body.ds-b[data-page="company"] .year-role-effect { color: var(--b-sub); font-siz
     if (started) fySel.disabled = true;
   };
   okBtn.addEventListener('click', function () {
+    if (!comp.value) { compN.textContent = 'Choose one: it is required.'; comp.focus(); U.toast('Say whether the report is in compliance with the standard or with reference to it.'); return; }
+    S.set('yrStd', sel.value); S.set('yrPrev', prev.value); S.set('yrComp', comp.value);
     S.set('yrSet', { fy: fySel.value, by: U.me().name, at: U.D.TENANT.today });
     U.log('Set up the year', 'Reporting year set: ' + fySel.value, sel.options[sel.selectedIndex].text);
     U.toast('Reporting year set: ' + fySel.value + '.');
+    if (window.ORG_REFRESH) window.ORG_REFRESH();
     if (U.rebuild) U.rebuild(); yearShow();
   });
   yearShow();

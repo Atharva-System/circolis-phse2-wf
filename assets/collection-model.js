@@ -100,7 +100,8 @@ window.CM = (function () {
     if (CAT) return CAT;
     CAT = { drs: [], byId: {}, byDr: {} };
     var cfg = Store.get('drCfg', {});
-    D.STDS.filter(function (s) { return IN_SCOPE.indexOf(s.code) >= 0; }).forEach(function (s) {
+    var hid = Store.get('dmaHidden', []) || [];   /* no longer material after a DMA reopening: the data is kept, the topic is hidden (Excel R86) */
+    D.STDS.filter(function (s) { return IN_SCOPE.indexOf(s.code) >= 0 && (s.always || hid.indexOf(s.code) < 0); }).forEach(function (s) {
       s.drs.forEach(function (d) {
         var c = cfg[d[0]] || {};
         if (!s.always && c.scope === false) return;

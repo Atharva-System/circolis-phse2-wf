@@ -282,6 +282,13 @@ window.DSB = (function () {
     }
     /* 7 Dec 2026 (Flavia, Parul): Settings holds the company-level things only, in this order. Data dictionary and Historical data
        are views of the data-sources page (?view=dictionary, ?view=history). Only the entries the signed-in role may open are kept. */
+    /* Figma #681, #683, #684: on a Settings page the Settings menu shows, with that page marked. Data sources, Emission factors and the
+       Evidence library are left out of the menu elsewhere (data.js, 4 Dec 2026). Set SHOW_LIBS to true to list them everywhere. */
+    var SHOW_LIBS = false, LIBS = [['sources', 'Data sources'], ['factors', 'Emission factors'], ['evidence', 'Evidence library']], here = document.body.getAttribute('data-page');
+    if (SHOW_LIBS || LIBS.some(function (l) { return l[0] === here; })) {
+      LIBS.forEach(function (l) { if (window.UI && UI.pageOk(l[0]) && !out.settings.some(function (x) { return x.href.indexOf(l[0]) === 0; })) out.settings.push({ href: l[0] + '-b.html', label: l[1], on: l[0] === here }); });
+      if (LIBS.some(function (l) { return l[0] === here; })) out.links.forEach(function (x) { x.on = false; });
+    }
     if (out.settings.length) {
       var by = {}; out.settings.forEach(function (x) { var m = /^([a-z-]+?)(?:-b)?\.html/.exec(x.href); if (m) by[m[1]] = x; });
       var pg = document.body.getAttribute('data-page'), vw = (/[?&]view=([a-z]+)/.exec(location.search) || [])[1] || '';
@@ -435,10 +442,13 @@ window.DSB = (function () {
   var PLAN_MS = [
     { k: 'due', name: 'Data due', d: '28 Feb 2029', rem: [-14, -3, 1, 7], step: 'collect' },
     { k: 'approve', name: 'Board approves the statement', d: '30 Apr 2029', rem: [-14] },
+    { k: 'assure', name: 'External assurance complete', d: '15 May 2029', rem: [-14, -3] },   /* WF-02 step 5: assurance, then publishing, close the calendar */
     { k: 'publish', name: 'Statement published', d: '30 Jun 2029', rem: [-14] },
     { k: 'close', name: 'Period locked', d: '31 Jul 2029', rem: [-7] }
   ];
   var SEC_REM = [-14, -3];
+  /* Data lock per section (WF-02 step 5): after this day the section's data is frozen for the report. One week after the approval deadline. */
+  var LOCK0 = { DMA: '27 Jan 2029', 'ESRS 2': '28 Mar 2029', E: '28 Mar 2029', S: '28 Mar 2029', G: '28 Mar 2029', Report: '7 Apr 2029' };
   function plan() {
     var U = window.UI; if (!U) return [];
     var NEW = U.isNew && U.isNew(), Y = NEW ? 1 : 0, FY = NEW ? 'FY2029' : 'FY2028';
@@ -450,9 +460,9 @@ window.DSB = (function () {
     var rows = secs.map(function (s) {
       var ap = s.approver, pr = (s.key === 'DMA' || s.key === 'Report') ? s.preparer : null;
       return { k: 'sec:' + s.key, sec: s, name: s.key === 'DMA' ? 'Double materiality approved' : s.key === 'Report' ? 'Report draft approved' : s.name + ' approved and frozen',
-        d: cur('sec:' + s.key, s.due), approver: ap, preparer: pr, rem: SEC_REM, step: s.key === 'DMA' ? 'dma' : s.key === 'Report' ? 'report' : 'collect' };
+        d: cur('sec:' + s.key, s.due), lock: cur('lock:' + s.key, LOCK0[s.key] || s.due), approver: ap, preparer: pr, rem: SEC_REM, step: s.key === 'DMA' ? 'dma' : s.key === 'Report' ? 'report' : 'collect' };
     }).concat(PLAN_MS.map(function (m) {
-      var who = m.k === 'due' ? 'Contributors and preparers' : m.k === 'approve' ? (rep.approver || '') : (rep.preparer || '');
+      var who = m.k === 'due' ? 'Contributors and preparers' : m.k === 'approve' ? (rep.approver || '') : m.k === 'assure' ? assurer() : (rep.preparer || '');
       return { k: m.k, name: m.name, d: cur(m.k, m.d), owner: who, rem: m.rem, step: m.step || '' };
     }));
     rows.forEach(function (r) { r.t = pd(r.d).getTime(); });
@@ -460,6 +470,9 @@ window.DSB = (function () {
   }
   /* Who a row involves, for "your deadlines" and the reminder line */
   function planPeople(r) { return [r.preparer, r.approver, r.owner].filter(function (x) { return x && x !== 'Contributors and preparers'; }); }
+  function assurer() { var p = (CIRCOLIS.PEOPLE || []).filter(function (x) { return (x.roles || []).some(function (r) { return r.r === 'As'; }) && invited(x.id); })[0]; return p ? p.name : ''; }
+  /* The days the reminders of a date go out: they move with the date */
+  function remDates(d, o) { if (!d) return ''; return (o || []).map(function (n) { var t = pd(d); t.setDate(t.getDate() + n); return t.getDate() + ' ' + MON3[t.getMonth()]; }).join(', '); }
   function remText(o) { return o.map(function (n) { return n < 0 ? (-n) + ' days before' : n + ' day' + (n > 1 ? 's' : '') + ' after'; }).join(', '); }
 
   /* ---------- Who is in the workspace (blank start) ----------
@@ -497,10 +510,17 @@ window.DSB = (function () {
     return [
       { ph: 'Set up', k: 'org', who: adminName(), role: 'Company administrator', what: 'Set up the organisation: profile, entities and the reporting year', href: 'company-b.html?view=org',
         done: function () { return !!S.get('yrSet', null); },
-        run: function () { S.set('yrSet', { fy: UI.cycleFy(), by: adminName(), at: now }); },
-        sub: [{ p: 'company-b.html?view=org', sel: '#profile', t: 'The group', d: 'Name, industry (NACE) and how the group reports. It applies to every year.' },
+        run: function () {
+          /* The minimum settings come first (WF-01), then the year with its standard (WF-02 step 2) */
+          S.set('orgLoaded', true);
+          if (!S.get('orgProfile', null)) S.set('orgProfile', { 'f-grp': CIRCOLIS.TENANT.name, 'f-name': CIRCOLIS.TENANT.legal });
+          if (!(S.get('nace', []) || []).length) S.set('nace', ['65.12', '66.22']);
+          if (!S.get('yrComp', '')) S.set('yrComp', 'with');
+          S.set('yrSet', { fy: UI.cycleFy(), by: adminName(), at: now });
+        },
+        sub: [{ p: 'company-b.html?view=org', sel: '#prof-save,#profile', t: 'The group', d: 'Name, industry (NACE) and how the group reports. Check it and save it: the reporting setup starts after that.' },
           { p: 'company-b.html?view=org', sel: '#st-ent', t: 'Entities', d: 'The legal entities in the boundary. Changes go through a dated request, so past years keep their references.' },
-          { p: 'company-b.html', sel: '#yr-card', t: 'Choose the reporting year', d: 'The year this report covers and the version of the standard it uses.' }] },
+          { p: 'company-b.html', sel: '#yr-card', t: 'Choose the reporting year', d: 'The year this report covers, the comparative year, the standard, and whether the report is in compliance with it or with reference to it.' }] },
       { ph: 'Set up', k: 'invite', who: adminName(), role: 'Company administrator', what: 'Invite the team, with their roles', href: 'admin-b.html',
         done: function () { return team().length >= (CIRCOLIS.PEOPLE || []).length; },
         run: function () {
@@ -514,16 +534,18 @@ window.DSB = (function () {
         sub: [{ p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has one access level: Company administrator, User or Viewer.' },
           { p: 'admin-b.html', sel: '#p-act .btn.primary,#p-act', t: 'Invite a member', d: 'Add a work email and choose an access level. Click to try it.' },
           { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms.' }] },
-      { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Allocate people to Report, DMA, Disclosures and Data collection, and set the dates', href: 'company-b.html#resp',
+      { ph: 'Set up', k: 'setup', who: adminName(), role: 'Company administrator', what: 'Allocate people to Report, DMA, Disclosures and Data collection, and name their delegates', href: 'company-b.html#resp',
         done: function () { return !!S.get('setupDone', false); },
         run: function () {
           /* Team allocation: one preparer, approver and contributor on every part they can hold, unless the administrator already allocated people */
           if (!UI.alloc().length) UI.allocSave(UI.allocSeed());
+          if (UI.delegGaps().length) S.set('secDelegates', Object.assign({}, UI.delegSeed(), S.get('secDelegates', {}) || {}));
           S.set('setupDone', true);
         },
         sub: [{ p: 'company-b.html#resp', sel: '#resp-grid', t: 'Team allocation', d: 'Pick a person and a role, then the parts they cover. Nobody approves their own work.' },
           { p: 'company-b.html#access', sel: '#access-body', t: 'Page access', d: 'Switch each team member on for Report, DMA, Disclosures and Data collection.' },
-          { p: 'company-b.html#resp', sel: '#plan-rules,#resp-top', t: 'Dates and reminders', d: 'Deadlines per section; reminders go out from them.' }] },
+          { p: 'company-b.html#confirm', sel: '#backups', t: 'Delegates', d: 'One per section and role, for when the preparer or approver is away. Never someone on the other side of the same section.' },
+          { p: 'company-b.html#calendar', sel: '#resp-grid', t: 'Dates and reminders (optional)', d: 'A deadline and a data-lock date per section. Reminders follow the dates.' }] },
       /* 4 Dec 2026: the DMA in its own stages (Prepare, Assess, Review results, Approval), one demo step each */
       { ph: 'Double materiality', k: 'dmaPrepare', who: sec('DMA').preparer, role: 'DMA preparer', what: 'Prepare the DMA: formula, thresholds and weighting', href: 'dma-b.html#prepare',
         done: function () { return !!(S.get('dmaSource', null) || S.get('dmaSubmitted', false) || S.get('dmaApproved', false) || ['load', 'review'].indexOf(S.get('dmaPhase', '')) >= 0); },
@@ -878,7 +900,7 @@ window.DSB = (function () {
   var TOUR_BAK = 'circolis-tour-backup', EXAMPLE = [['setupDone', true], ['orgLoaded', true], ['dmaSource', 'upload'], ['dmaPhase', 'review'], ['dmaSubmitted', true], ['dmaApproved', true], ['scopeSent', true]];
   var TOURS = {
     Ad: { as: 'james', name: 'Company administrator', steps: [
-      { p: 'dashboard-b.html', t: 'You are James, the company administrator', d: 'Circolis created the workspace and invited you. You bring in the team and set up the year. You do not enter or approve data.' },
+      { p: 'dashboard-b.html', t: 'You are James, the company administrator', d: 'Circolis created the workspace and invited you. You bring in the team and set up the year. You can also prepare, approve or cover a section if you give yourself that role.' },
       { p: 'admin-b.html', sel: '#p-grid', t: 'Everyone in the workspace', d: 'Each person has an access level and one or more roles. One person can prepare one section and approve another.' },
       { p: 'admin-b.html', sel: '#p-act .btn.primary', t: 'Add a member', d: 'Invite by work email and pick their roles. They see only what their roles cover.' },
       { p: 'company-b.html#who', sel: '#role-card', t: 'Roles', d: 'Five workflow roles and the administrator. Rename them to your own terms; what each may do stays fixed.' },
@@ -1045,10 +1067,59 @@ window.DSB = (function () {
     }, true);
   }
 
+  /* ---------- Two sources for one datapoint (Excel R26, TR-007, Dec 2026) ----------
+     When two sources give a different value, Circolis flags it and stops. It never picks one: the preparer chooses, with a reason.
+     Store srcPick: { id: { s: 'a' | 'b', why, by, at } }. Dummy mode has one example; a new workspace has none. */
+  var CONFLICTS = [{ id: 'sc1', dp: 'E1-5_01', ent: 'ie', sec: 'E', std: 'E1', label: 'Electricity consumed from purchased sources', where: 'Kestrel Europe DAC', unit: 'MWh',
+    a: { src: 'Facility records', file: 'ESB_Statements_2028_IE.pdf', v: 905.0, by: 'Aisha Khan', at: '16 Feb 2029' },
+    b: { src: 'Supplier portal export', file: 'ESB_Portal_Export_2028.csv', v: 918.4, by: 'Aisha Khan', at: '17 Feb 2029' } }];
+  function conflicts(all) {
+    var U = window.UI; if (!U || U.isBlank() || U.isNew()) return [];
+    var p = U.Store.get('srcPick', {}) || {};
+    return CONFLICTS.map(function (c) { return Object.assign({ pick: p[c.id] || null }, c); }).filter(function (c) { return all || !c.pick; });
+  }
+  function conflictOf(dp, ent, all) { return conflicts(all).filter(function (c) { return c.dp === dp && (!ent || c.ent === ent); })[0] || null; }
+  function cfNum(c, s) { return c[s].v.toLocaleString('en-GB', { minimumFractionDigits: 1 }) + ' ' + c.unit; }
+  function conflictCard(list) {
+    var U = window.UI;
+    return (list || conflicts()).map(function (c) {
+      var may = U.can('dp.prepare', c.std) && U.entOk(c.ent, 'P');
+      return '<div class="banner warn" data-conf="' + c.id + '">' + U.icon('alert') + '<div class="grow"><strong>Two sources give a different value: <span class="code">' + c.dp + '</span> ' + U.esc(c.label) + ', ' + U.esc(c.where) + '</strong>' +
+        '<p>' + U.esc(c.a.src) + ': <b>' + cfNum(c, 'a') + '</b>. ' + U.esc(c.b.src) + ': <b>' + cfNum(c, 'b') + '</b>. ' + (may ? 'Choose the one to report. It cannot go to the approver before that.' : 'The preparer chooses the one to report.') + '</p></div>' +
+        (may ? '<button class="btn sm primary" type="button" data-conf-open="' + c.id + '">Choose the value</button>' : '') + '</div>';
+    }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var U = window.UI, t = e.target.closest && e.target.closest('[data-conf-open],[data-conf-ok]'); if (!t || !U) return;
+    var id = t.getAttribute('data-conf-open') || t.getAttribute('data-conf-ok'), c = conflicts(true).filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    if (t.hasAttribute('data-conf-open')) {
+      var opt = function (s) { return '<label class="cf-o"><input type="radio" name="cf" value="' + s + '"><span><strong>' + cfNum(c, s) + '</strong><small>' + U.esc(c[s].src) + '</small><small>' + U.esc(c[s].file) + ', added by ' + U.esc(c[s].by) + ' on ' + c[s].at + '</small></span></label>'; };
+      U.openModal({ eyebrow: c.dp + ' · ' + U.esc(c.where), title: 'Which value do you report?', sub: U.esc(c.label) + '. The difference is ' + Math.abs(c.b.v - c.a.v).toFixed(1) + ' ' + c.unit + '. The other value is kept in the audit trail.',
+        body: '<div class="cf-l" role="radiogroup" aria-label="Value to report">' + opt('a') + opt('b') + '</div><div class="field"><label for="cf-why">Why this one (required)</label><textarea class="input" id="cf-why" rows="3" placeholder="For example: the statement covers the whole year, the export misses December."></textarea></div><p class="err" id="cf-err" role="alert" hidden>Choose a value and say why.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-conf-ok="' + c.id + '">Use this value</button>' });
+      return;
+    }
+    var r = document.querySelector('input[name="cf"]:checked'), why = document.getElementById('cf-why').value.trim();
+    if (!r || !why) { document.getElementById('cf-err').hidden = false; return; }
+    var p = U.Store.get('srcPick', {}) || {}, s = r.value, o = s === 'a' ? 'b' : 'a', me = U.me().name; p[id] = { s: s, why: why, by: me, at: U.D.TENANT.today }; U.Store.set('srcPick', p);
+    U.log('Data sources', 'Chose ' + c[s].src + ' for ' + c.dp + ', ' + c.where + ': ' + cfNum(c, s), 'Not used: ' + c[o].src + ', ' + cfNum(c, o) + ' · ' + why, me);
+    U.closeLayer(); U.toast(cfNum(c, s) + ' from ' + c[s].src + ' is used.');
+    if (window.CONF_REFRESH) window.CONF_REFRESH();
+  });
+
+  /* Excel R86: topics that stopped being material after a DMA reopening. Their data is kept and hidden, and the pages say so. */
+  function hiddenTopics() { var U = window.UI; return U ? U.Store.get(U.isNew() ? 'ny:dmaHidden' : 'dmaHidden', []) || [] : []; }
+  function hiddenBar(what) {
+    var U = window.UI, l = hiddenTopics(); if (!l.length) return '';
+    var nm = l.map(function (c) { var s = U.D.STDS.filter(function (x) { return x.code === c; })[0]; return c + (s ? ' ' + s.name : ''); }).join(', ');
+    return '<div class="banner info" id="hid-topics">' + U.icon('eye') + '<div class="grow"><strong>Hidden because no longer material: ' + U.esc(nm) + '</strong><p>' + what + ' Nothing was deleted. It comes back if the topic becomes material again.</p></div>' + (U.pageOk('dma') ? '<a class="btn sm" href="dma-b.html#approval">Open the DMA</a>' : '') + '</div>';
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
   return { scrollTo: scrollTo, rail: rail, tabs: tabs, count: count, observe: observe, nums: nums, show: show, toB: toB,
-    plan: plan, planPeople: planPeople, remText: remText, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
+    plan: plan, planPeople: planPeople, remText: remText, remDates: remDates, team: team, invited: invited, openSlots: openSlots, ALL_SLOTS: ALL_SLOTS,
     flow: FLOWSTEPS, nextStep: nextStep, runStep: runStep, simulateUntil: simulateUntil, dock: dock,
-    go: go, isLive: isLive, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd };
+    go: go, isLive: isLive, tourStart: tourStart, tourEnd: tourEnd, tourLen: tourLen, TOURS: TOURS, impStart: impStart, impEnd: impEnd,
+    conflicts: conflicts, conflictOf: conflictOf, conflictCard: conflictCard, hiddenTopics: hiddenTopics, hiddenBar: hiddenBar };
 })();

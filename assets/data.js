@@ -351,9 +351,9 @@ window.CIRCOLIS = (function () {
   /* Example queries (moved here from the audit page, so the dashboards show the same ones) */
   var QUERIES = [
     { id: 'Q-03', dp: 'G1-4_01', dr: 'G1-4', ent: 'grp', from: 'Eva Lindqvist', to: 'Daniel Moore', t: '17 Feb 2029 15:20', q: 'The value was withdrawn on 30 Jan. Will the case under legal review be reported as confirmed?', st: 'open' },
-    { id: 'Q-02', dp: 'E1-5_01', dr: 'E1-5', ent: 'ukb', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '18 Feb 2029 08:40', q: 'The night units were corrected from 3,150 to 3,450 kWh. Please confirm the read on page 2 of the invoice.', st: 'open' },
-    { id: 'Q-01', dp: 'E1-6_01', dr: 'E1-6', ent: 'es', from: 'Eva Lindqvist', to: 'Sarah Collins', t: '16 Feb 2029 14:10', q: 'Iberia Q4 fleet fuel is an estimate. Which method, and who approved it?', st: 'answered',
-      a: 'Proxy method M-07: prior quarter scaled by days. Approved with the value on 15 Feb; the Q4 statement arrives after the close.', by: 'Sarah Collins', at: '17 Feb 2029 09:02' }
+    { id: 'Q-02', dp: 'E1-5_01', dr: 'E1-5', ent: 'ukb', from: 'Eva Lindqvist', to: 'Daniel Moore', t: '18 Feb 2029 08:40', q: 'The night units were corrected from 3,150 to 3,450 kWh. Please confirm the read on page 2 of the invoice.', st: 'open' },
+    { id: 'Q-01', dp: 'E1-6_01', dr: 'E1-6', ent: 'es', from: 'Eva Lindqvist', to: 'Daniel Moore', t: '16 Feb 2029 14:10', q: 'Iberia Q4 fleet fuel is an estimate. Which method, and who approved it?', st: 'answered',
+      a: 'Proxy method M-07: prior quarter scaled by days. Approved with the value on 15 Feb; the Q4 statement arrives after the close.', by: 'Daniel Moore', at: '17 Feb 2029 09:02' }
   ];
   return { QUERIES: QUERIES, ACCESS: ACCESS, ROLE_DEFS: ROLE_DEFS, SECTIONS: SECTIONS, PEOPLE: PEOPLE, FLOW: FLOW, TENANT: TENANT, YEARS: YEARS, USER: USER, MARKETPLACE: MARKETPLACE, WORKSPACE: WORKSPACE, STEPS: STEPS, NAV: NAV, ORDER: ORDER, PARENT: PARENT, TITLES: TITLES, THRESHOLD: THRESHOLD, TOPICS: TOPICS, score: score, STDS: STDS, ENTITIES: ENTITIES, GAPS: GAPS, CHECKS: CHECKS, TOTAL_DP: TOTAL_DP, TRACE: TRACE, ASSIST: ASSIST };
 })();

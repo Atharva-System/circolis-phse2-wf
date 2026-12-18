@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style id="b-page-fix">
 /* Design B styles for this page. Every selector is scoped to this page; tokens only, so dark mode follows. */
@@ -100,12 +100,14 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
 
       <!-- Data sources: golden source per kind of data, uploads, upload history -->
       <section class="vw" data-vw="sources">
+        <div id="conf" class="stack"></div>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Golden data sources</h2></div><button class="btn sm" type="button" data-gs-add data-icon="plus">Add golden source</button></div>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Golden source</th><th>Owner</th><th>Provided as</th><th>Latest file</th><th></th></tr></thead><tbody id="gs-body"></tbody></table></div>
+          <div class="card-h"><div class="t"><h2>Golden data sources</h2><p>One kind of data can have more than one source: by entity, country or part of the year. The most exact one is used.</p></div><button class="btn sm" type="button" data-gs-add data-can="report.files" data-icon="plus">Add golden source</button></div>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Golden source</th><th>Applies to</th><th>Owner</th><th>Provided as</th><th>Latest file</th><th></th></tr></thead><tbody id="gs-body"></tbody></table></div>
         </div>
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Uploaded documents</h2></div></div>
+          <div class="row" role="group" aria-label="Filter the uploaded documents" style="padding:0 22px 14px;gap:8px"><select class="select" style="width:auto" id="up-fy" aria-label="Reporting year"></select><select class="select" style="width:auto" id="up-src" aria-label="Golden source"></select></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>File name</th><th>Source</th><th>Uploaded by</th><th>Date</th><th>Reporting year</th><th class="n">Size</th></tr></thead><tbody id="up-body"></tbody></table></div>
         </div>
       </section>
@@ -141,7 +143,7 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
     </main>
   </div>
 </div>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
 <script>
 /* Which view this is (?view=), set before the shell is built so the title, crumb and first paint are right. Old deep links (#t-hist, #t-model) land on the matching view. */
 (function () {
@@ -155,9 +157,9 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
   if (window.CIRCOLIS && CIRCOLIS.TITLES) CIRCOLIS.TITLES.sources = T[v];
 })();
 </script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/doc-viewer.js?v=1a35edf0c6bfc614"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/doc-viewer.js?v=9bbf83b00b10d179"></script>
 <script>
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store, D = UI.D || window.CIRCOLIS, esc = UI.esc;
@@ -223,7 +225,9 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
   /* ---------- Golden data sources: the authoritative source for each kind of data, provided as a file ---------- */
   var GOLDEN = [
     { id: 'hr', data: 'Headcount and workforce', drs: 'S1-6', source: 'HR system', note: 'Headcount export', owner: 'Sarah Collins', how: 'Manual upload', fmt: 'CSV or Excel', accept: '.csv,.xlsx,.xls' },
+    { id: 'hr-es', data: 'Headcount and workforce', drs: 'S1-6', source: 'Iberia payroll', note: 'Not on the HR system yet', sc: { k: 'ent', v: 'es' }, owner: 'Aisha Khan', how: 'Manual upload', fmt: 'CSV or Excel', accept: '.csv,.xlsx,.xls' },
     { id: 'energy', data: 'Energy and utilities', drs: 'E1-5, E1-6', source: 'Facility records', note: 'Utility bills by site', owner: 'Sarah Collins', how: 'Manual upload', fmt: 'Excel template', accept: '.xlsx,.xls,.csv' },
+    { id: 'energy-ie', data: 'Energy and utilities', drs: 'E1-5, E1-6', source: 'Supplier portal export', note: 'Meter data from the supplier', sc: { k: 'country', v: 'Ireland' }, owner: 'Aisha Khan', how: 'Manual upload', fmt: 'CSV', accept: '.csv,.xlsx' },
     { id: 'nzc', data: 'Emissions, Scope 3', drs: 'E1-6', source: 'Net Zero Cloud', note: 'Yearly emissions export file', owner: 'Aisha Khan', how: 'Manual upload', fmt: 'CSV', accept: '.csv,.xlsx' },
     { id: 'fin', data: 'Finance and net revenue', drs: 'E1-6', source: 'Finance records', note: 'Year-end close file', owner: 'Daniel Moore', how: 'Manual upload', fmt: 'CSV or Excel', accept: '.csv,.xlsx,.xls' },
     { id: 'proc', data: 'Purchasing and supplier spend', drs: 'E1-6, G1-2', source: 'Procurement records', note: 'Spend by supplier', owner: 'Aisha Khan', how: 'Manual upload', fmt: 'Excel or CSV', accept: '.xlsx,.xls,.csv' },
@@ -232,6 +236,8 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
   // Seed upload history (newest first). Hidden on a blank day-one workspace.
   var SEED_UP = [
     { file: 'Kestrel_utilities_Jan2029.xlsx', src: 'energy', by: 'Sarah Collins', date: '12 Feb 2029', year: 2028, size: '1.4 MB' },
+    { file: 'ESB_Portal_Export_2028.csv', src: 'energy-ie', by: 'Aisha Khan', date: '17 Feb 2029', year: 2028, size: '96 KB' },
+    { file: 'Iberia_payroll_Dec2028.xlsx', src: 'hr-es', by: 'Aisha Khan', date: '11 Feb 2029', year: 2028, size: '74 KB' },
     { file: 'HR_headcount_Feb2029.csv', src: 'hr', by: 'Sarah Collins', date: '10 Feb 2029', year: 2028, size: '640 KB' },
     { file: 'Finance_FY2028_close.csv', src: 'fin', by: 'Daniel Moore', date: '5 Feb 2029', year: 2028, size: '212 KB' },
     { file: 'Purchasing_spend_Jan2029.xlsx', src: 'proc', by: 'Aisha Khan', date: '1 Feb 2029', year: 2028, size: '388 KB' },
@@ -243,23 +249,42 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
   function uploads() { return Store.get('srcUploads', []).concat(BLANK ? [] : SEED_UP); }
   function latestFor(id) { return uploads().filter(function (u) { return u.src === id; })[0]; }
 
+  /* Where a source applies (Excel R46, Dec 2026): everywhere, one entity, one country, or part of the year. sc: { k, v } */
+  var HALVES = ['January to June', 'July to December', 'Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4'];
+  function scText(g) {
+    var c = g.sc; if (!c || !c.v) return 'All entities, whole year';
+    if (c.k === 'ent') { var e = D.ENTITIES.filter(function (x) { return x.id === c.v; })[0]; return e ? e.name : c.v; }
+    return c.v;
+  }
+  function scOptions(k) {
+    var l = k === 'ent' ? D.ENTITIES.filter(function (e) { return e.id !== 'grp'; }).map(function (e) { return [e.id, e.name]; })
+      : k === 'country' ? D.ENTITIES.map(function (e) { return e.country; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).map(function (c) { return [c, c]; })
+      : k === 'period' ? HALVES.map(function (h) { return [h, h]; }) : [];
+    return l.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+  }
+  function kinds() { return goldens().map(function (g) { return g.data; }).filter(function (d, i, a) { return a.indexOf(d) === i; }); }
   function renderGolden() {
-    document.getElementById('gs-body').innerHTML = goldens().map(function (g) {
-      var u = latestFor(g.id);
-      return '<tr><td><strong>' + esc(g.data) + '</strong>' + (g.drs ? '<span class="sub">' + esc(g.drs) + '</span>' : '') + '</td>' +
+    var rows = [], last = '', may = UI.can('report.files'); kinds().forEach(function (d) { rows = rows.concat(goldens().filter(function (g) { return g.data === d; }).sort(function (a, b) { return (a.sc ? 1 : 0) - (b.sc ? 1 : 0); })); });
+    document.getElementById('gs-body').innerHTML = rows.map(function (g) {
+      var u = latestFor(g.id), same = g.data === last; last = g.data;
+      return '<tr><td>' + (same ? '<span class="sr">' + esc(g.data) + '</span>' : '<strong>' + esc(g.data) + '</strong>' + (g.drs ? '<span class="sub">' + esc(g.drs) + '</span>' : '')) + '</td>' +
         '<td>' + esc(g.source) + (g.note ? '<span class="sub">' + esc(g.note) + '</span>' : '') + '</td>' +
-        '<td class="nw">' + esc(g.owner) + '</td>' +
+        '<td>' + esc(scText(g)) + '</td><td class="nw">' + esc(g.owner) + '</td>' +
         '<td>' + esc(g.how) + '<span class="sub">' + esc(g.fmt) + '</span></td>' +
         '<td>' + (u ? esc(u.file) + '<span class="sub">' + esc(u.date) + ' · ' + fy(u.year) + '</span>' : '<span class="none">No file uploaded yet</span>') + '</td>' +
-        '<td class="n"><button class="btn sm" type="button" data-up="' + esc(g.id) + '">' + icon('upload', 'sm') + 'Upload file</button></td></tr>';
+        '<td class="n">' + (may ? '<button class="btn sm" type="button" data-up="' + esc(g.id) + '">' + icon('upload', 'sm') + 'Upload file</button>' : '') + '</td></tr>';
     }).join('');
   }
   function renderUploads() {
-    var list = uploads();
+    /* Figma #581: filter by reporting year and golden source */
+    var all = uploads(), fs = document.getElementById('up-fy'), ss = document.getElementById('up-src'), y = fs.value, sv = ss.value;
+    fs.innerHTML = '<option value="">All reporting years</option>' + all.map(function (u) { return u.year; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).sort().reverse().map(function (x) { return '<option value="' + x + '"' + (String(x) === y ? ' selected' : '') + '>' + fy(x) + '</option>'; }).join('');
+    ss.innerHTML = '<option value="">All golden sources</option>' + goldens().map(function (g) { return '<option value="' + esc(g.id) + '"' + (g.id === sv ? ' selected' : '') + '>' + esc(g.source) + '</option>'; }).join('');
+    var list = all.filter(function (u) { return (!y || String(u.year) === y) && (!sv || u.src === sv); });
     document.getElementById('up-body').innerHTML = list.length ? list.map(function (u) {
       var g = goldenById(u.src);
       return '<tr><td>' + icon('file', 'sm') + ' ' + esc(u.file) + '</td><td>' + esc(g ? g.source : '') + '</td><td>' + esc(u.by) + '</td><td class="nw">' + esc(u.date) + '</td><td class="nw">' + fy(u.year) + '</td><td class="n">' + esc(u.size) + '</td></tr>';
-    }).join('') : '<tr class="empty"><td colspan="6">No documents uploaded yet.</td></tr>';
+    }).join('') : '<tr class="empty"><td colspan="6">' + (all.length ? 'No document matches these filters.' : 'No documents uploaded yet.') + '</td></tr>';
   }
 
   /* ---------- Upload dialog (shared): a file, plus the fields the caller asks for ---------- */
@@ -366,12 +391,17 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
   }
 
   /* ---------- Render the active view ---------- */
-  if (VIEW === 'sources') { renderGolden(); renderUploads(); }
+  function renderConf() { document.getElementById('conf').innerHTML = DSB.conflictCard(); }
+  window.CONF_REFRESH = renderConf;
+  if (VIEW === 'sources') { renderConf(); renderGolden(); renderUploads(); }
   if (VIEW === 'dictionary') { renderDictFilter(); renderDict(); }
   if (VIEW === 'history') { renderHistory(); }
 
   /* ---------- Events ---------- */
   document.addEventListener('change', function (e) {
+    if (e.target.id === 'up-fy' || e.target.id === 'up-src') { renderUploads(); return; }
+    if (/^ga-/.test(e.target.id)) document.getElementById('ga-err').hidden = true;
+    if (e.target.id === 'ga-k') { var kv = e.target.value, box = document.getElementById('ga-v-f'); box.hidden = !kv; document.getElementById('ga-v').innerHTML = scOptions(kv); document.getElementById('ga-v-l').textContent = { ent: 'Entity', country: 'Country', period: 'Part of the year' }[kv] || ''; return; }
     if (e.target.id === 'up-file') { var f = e.target.files && e.target.files[0]; PICK = f ? { name: f.name, size: fmtSize(f.size) } : null; showPick(); }
   });
   document.addEventListener('input', function (e) { if (e.target.id === 'dd-q') { DD.q = e.target.value; renderDict(); } });
@@ -412,21 +442,27 @@ body.ds-b[data-page="sources"] .modal .input[type="file"] { padding: 7px 10px; }
     /* Data sources: add a golden source */
     if (e.target.closest('[data-gs-add]')) {
       UI.openModal({ eyebrow: 'Data sources', title: 'Add golden source',
-        body: '<div class="form-grid"><div class="field"><label for="ga-d">Data</label><input class="input" id="ga-d" placeholder="For example Business travel" data-autofocus></div>' +
+        body: '<div class="form-grid"><div class="field"><label for="ga-d">Data</label><input class="input" id="ga-d" list="ga-dl" placeholder="Choose one, or type a new one" data-autofocus><datalist id="ga-dl">' + kinds().map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist></div>' +
           '<div class="field"><label for="ga-s">Golden source</label><input class="input" id="ga-s" placeholder="For example Travel booking records"></div>' +
+          '<div class="field"><label for="ga-k">Applies to</label><select class="select" id="ga-k"><option value="">All entities, whole year</option><option value="ent">One entity</option><option value="country">One country</option><option value="period">Part of the year</option></select></div>' +
+          '<div class="field" id="ga-v-f" hidden><label for="ga-v" id="ga-v-l"></label><select class="select" id="ga-v"></select></div>' +
           '<div class="field"><label for="ga-o">Owner</label><select class="select" id="ga-o">' + PEOPLE.map(function (p) { return '<option>' + p + '</option>'; }).join('') + '</select></div>' +
-          '<div class="field"><label for="ga-f">Provided as</label><select class="select" id="ga-f"><option value="csv">CSV or Excel</option><option value="pdf">PDF</option></select></div></div>',
+          '<div class="field"><label for="ga-f">Provided as</label><select class="select" id="ga-f"><option value="csv">CSV or Excel</option><option value="pdf">PDF</option></select></div></div><p class="err" id="ga-err" role="alert" hidden></p>',
         foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-gs-save>Add golden source</button>' });
       return;
     }
-    if (e.target.closest('[data-gs-save]')) {
+    if (e.target.closest('[data-gs-save]') && UI.can('report.files')) {
       var gd = document.getElementById('ga-d').value.trim(), gs = document.getElementById('ga-s').value.trim();
       if (!gd || !gs) { UI.toast('Name the data and its golden source first.'); return; }
+      var gk = document.getElementById('ga-k').value, sc = gk ? { k: gk, v: document.getElementById('ga-v').value } : null, key = function (c) { return c ? c.k + ':' + c.v : ''; };
+      var dup = goldens().filter(function (g) { return g.data.toLowerCase() === gd.toLowerCase() && key(g.sc) === key(sc); })[0];
+      if (dup) { var ge = document.getElementById('ga-err'); ge.textContent = dup.source + ' is already the source for ' + dup.data + ', ' + scText(dup) + '. Choose another entity, country or part of the year.'; ge.hidden = false; return; }
+      var first = goldens().filter(function (g) { return g.data.toLowerCase() === gd.toLowerCase(); })[0]; if (first) gd = first.data;
       var pdf = document.getElementById('ga-f').value === 'pdf';
-      var row = { id: 'c' + Date.now(), data: gd, drs: '', source: gs, note: '', owner: document.getElementById('ga-o').value, how: 'Manual upload', fmt: pdf ? 'PDF' : 'CSV or Excel', accept: pdf ? '.pdf' : '.csv,.xlsx,.xls' };
+      var row = { id: 'c' + Date.now(), data: gd, drs: first ? first.drs : '', source: gs, note: '', sc: sc, owner: document.getElementById('ga-o').value, how: 'Manual upload', fmt: pdf ? 'PDF' : 'CSV or Excel', accept: pdf ? '.pdf' : '.csv,.xlsx,.xls' };
       var gl = Store.get('gsCustom2', []); gl.push(row); Store.set('gsCustom2', gl);
-      UI.closeLayer(); renderGolden();
-      UI.log('Data sources', 'Added a golden source: ' + gs, gd + ' · ' + row.how + ' · owner ' + row.owner);
+      UI.closeLayer(); renderGolden(); renderUploads();
+      UI.log('Data sources', 'Added a golden source: ' + gs, gd + ' · ' + scText(row) + ' · ' + row.how + ' · owner ' + row.owner);
       UI.toast(esc(gs) + ' added as the golden source for ' + esc(gd) + '.');
       return;
     }

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   /* One disclosure requirement, full screen: its datapoints as questions down the page, the selected one in the right panel.
      FR-028 entry and validation, FR-030 evidence per datapoint, FR-032 basis of reporting, FR-034 actual/estimate/proxy,
@@ -75,7 +75,7 @@
   @media (max-width: 860px) { .val-unit { grid-template-columns: minmax(0, 1fr) 96px; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style id="b-fix-datapoint">
 /* Design B page fixes (datapoint-b.html only). Every selector is scoped to body.ds-b[data-page="datapoint"]. Tokens only. */
@@ -437,12 +437,12 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
     </main>
   </div>
 </div>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/dma-data.js?v=e298865374fd438d"></script>
-<script src="assets/collection-model.js?v=6adfcaecc37d3961"></script>
-<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/dma-data.js?v=0088267a816cc522"></script>
+<script src="assets/collection-model.js?v=5ac9121f84c3dfba"></script>
+<script src="assets/demo-fill-b.js?v=2e6a2bb12424c230"></script>
 <script>
 (function () {
   var UI = window.UI, Store = UI.Store, icon = UI.icon, D = UI.D, esc = UI.esc;
@@ -616,11 +616,14 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
   }
   /* A datapoint the preparer asked someone for (Invite, Data collection) is theirs to answer while it is open (Tejas, 4 Dec 2026). */
   DR.dps.forEach(function (q) { var o = dpOwners[q.id]; if (o) q.rows.forEach(function (r) { if (r.st === 'draft' || r.st === 'none' || r.st === 'returned') r.who = o; }); });
+  /* Two sources (Excel R26): the value and file the preparer chose */
+  DR.dps.forEach(function (q) { q.rows.forEach(function (r) { var c = DSB.conflictOf(q.id, r.k, true); if (c && c.pick) { r.v = c[c.pick.s].v; if (c.pick.s === 'b') r.ev = [{ f: c.b.file, by: c.b.by, at: c.b.at, hash: '8b41…2fe' }]; } }); });
   DR.code = drId;
   var info = drInfo(drId), STDX = STD[stdOf(drId)] || {}, CFG = drCfg[drId] || {};
   DR.owner = drOwners[drId] || (UNASSIGNED[drId] ? '' : stdOwners[stdOf(drId)] || UI.topicDefault(stdOf(drId)) || '');
   if (DR.owner === 'To assign') DR.owner = '';
-  DR.inScope = STDX.always ? true : CFG.scope !== false;
+  var HID = !STDX.always && DSB.hiddenTopics().indexOf(stdOf(drId)) >= 0;   /* no longer material after a DMA reopening: kept, hidden, read-only (Excel R86) */
+  DR.inScope = STDX.always ? true : CFG.scope !== false && !HID;
   DR.due = CFG.due || '28 Feb 2029';
   (function () { var r = info && info[3] ? { taken: true, first: 2028, years: parseInt(info[3], 10) } : { taken: false, first: 2028, years: 1 }; r = Object.assign(r, CFG.relief || {}); DR.relief = r.taken && 2028 >= r.first && 2028 < r.first + r.years ? (r.years === 1 ? '1 year (omitted in FY' + r.first + ')' : r.years + ' years (omitted FY' + r.first + ' to FY' + (r.first + r.years - 1) + ')') : ''; })();
   function qOwner(q) { return (q && dpPreps[q.id]) || DR.owner || DR.backup; }
@@ -746,6 +749,9 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
   function hist(q, who, what) { S.hist.unshift([now(), who, what, q.id]); save(); UI.log('Data collection', drId + ' · ' + q.q.slice(0, 60) + ': ' + what, '', who); }
   /* No separate reviewer (FFD v1.8): the preparer accepts contributor work; the preparer's own answers go straight to the approver. */
   function reviewerOf(r, q) { return q ? qOwner(q) : (DR.owner || DR.backup); }
+  /* A role can be limited to chosen entities (Reporting setup, Dec 2026): outside them the person only reads */
+  function isRev(r, q) { return view === reviewerOf(r, q) && UI.entOk(r.ent, 'P'); }
+  function isApr(r) { return view === DR.approver && UI.entOk(r.ent, 'Ap'); }
   function pillarKey() { return window.CM ? CM.pillarOf(drId) : ''; }
   function tellWho(names, what) { UI.notify(names.filter(function (n, i, a) { return n && n !== view && a.indexOf(n) === i; }), what, 'datapoint.html?dr=' + encodeURIComponent(drId) + '&dp=' + encodeURIComponent(selId || '')); }
   function entLabel(r) { return r.ent === 'grp' ? 'Group' : ENT[r.ent].short; }
@@ -828,7 +834,7 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
   }
   function err(id, f) { var e = (errors[id] || []).filter(function (x) { return x[0] === f; })[0]; return e ? '<span class="err" role="alert">' + esc(e[1]) + '</span>' : ''; }
   function bad(id, f) { return (errors[id] || []).some(function (x) { return x[0] === f; }) ? ' bad' : ''; }
-  function editable(r) { return DR.inScope !== false && view !== 'assurer' && (view === r.who || YEAR_CONTRIBUTOR) && (r.st === 'draft' || r.st === 'returned'); }
+  function editable(r) { return DR.inScope !== false && view !== 'assurer' && (view === r.who || YEAR_CONTRIBUTOR) && UI.entOk(r.ent) && (r.st === 'draft' || r.st === 'returned'); }
 
   /* ---------- Pieces ---------- */
   function evBlock(q, r, edit) {
@@ -911,12 +917,12 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
       return '<span class="muted" style="font-size:12px">With ' + esc(rv) + '</span>';
     }
     if (r.st === 'reviewed') {
-      if (view === DR.approver && r.by !== view && r.rev !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Return</button></div>';
+      if (isApr(r) && r.by !== view && r.rev !== view) return '<div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-approve="' + e + '">Approve</button><button class="btn sm" type="button" data-return="' + e + '">Return</button></div>';
       if (view === r.rev || (view === r.by && view === reviewerOf(r, q))) return '<div class="row" style="gap:6px"><span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span><button class="btn sm ghost" type="button" data-withdraw="' + e + '">Withdraw</button>' + PROP + '</div>';
       if (view === DR.approver) return '<span class="muted" style="font-size:12px" title="Nobody approves their own work">You entered this; another approver signs off</span>';
       return '<span class="muted" style="font-size:12px">With ' + esc(DR.approver) + '</span>';
     }
-    if (r.st === 'approved' && view === DR.approver) return '<div class="row" style="gap:6px"><span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span><button class="btn sm ghost" type="button" data-reopen="' + e + '">Reopen</button>' + PROP + '</div>';
+    if (r.st === 'approved' && isApr(r)) return '<div class="row" style="gap:6px"><span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span><button class="btn sm ghost" type="button" data-reopen="' + e + '">Reopen</button>' + PROP + '</div>';
     if (r.st === 'approved') return '<span class="stamp" style="padding:3px 7px;font-size:9.5px">' + icon('check', 'sm') + 'Approved</span>';
     return '';
   }
@@ -965,9 +971,9 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
   function canDo(q, act) {
     return rows(q).some(function (r) {
       if (act === 'submitted') return editable(r);
-      if (act === 'reviewed') return r.st === 'submitted' && view === reviewerOf(r, q);
-      if (act === 'approved') return r.st === 'reviewed' && view === DR.approver && r.by !== view;
-      if (act === 'returned') return (r.st === 'submitted' && view === reviewerOf(r, q)) || (r.st === 'reviewed' && view === DR.approver);
+      if (act === 'reviewed') return r.st === 'submitted' && isRev(r, q);
+      if (act === 'approved') return r.st === 'reviewed' && isApr(r) && r.by !== view;
+      if (act === 'returned') return (r.st === 'submitted' && isRev(r, q)) || (r.st === 'reviewed' && isApr(r));
       return false;
     });
   }
@@ -1066,12 +1072,14 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
   function banners() {
     var h = '';
     if (!DR.owner && !CONLY) h += '<div class="banner bad">' + icon('alert') + '<div class="grow"><strong>No preparer for ' + drId + '</strong><p>Assign one on the Disclosures page. Until then ' + DR.backup + ' reviews submitted values.</p></div><a class="btn sm" href="scope.html">Assign a preparer</a></div>';
-    if (!DR.inScope) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Out of scope for FY2028</strong><p>Set on the Disclosures page. Nothing is collected for ' + drId + ' this year.</p></div><a class="btn sm" href="scope.html">Disclosures</a></div>';
+    if (HID) h += DSB.hiddenBar('The answers on this page are kept and can be read, not changed.');
+    else if (!DR.inScope) h += '<div class="banner">' + icon('info') + '<div class="grow"><strong>Out of scope for FY2028</strong><p>Set on the Disclosures page. Nothing is collected for ' + drId + ' this year.</p></div><a class="btn sm" href="scope.html">Disclosures</a></div>';
     if (DR.relief) h += '<div class="banner info">' + icon('info') + '<div class="grow"><strong>Transition relief: ' + DR.relief + '</strong><p>' + drId + ' can be left out of the FY2028 statement. Collecting it now is optional and prepares the first year it is required.</p></div></div>';
     if (DR.restricted) h += '<div class="banner">' + icon('lock') + '<div class="grow"><strong>Restricted access</strong><p>Visible to Compliance, the approver and the assurance provider only. Case records stay in ' + DR.restricted + '; only counts and references are held here.</p></div></div>';
     if (FROZEN) h += '<div class="banner frozen-card">' + icon('lock') + '<div class="grow"><strong>' + esc((UI.section(pillarKey()) || {}).name || pillarKey()) + ' is frozen</strong><p>Approved and frozen by ' + esc(FROZEN.by) + ' on ' + esc(FROZEN.at) + '. Its approver or the administrator can reopen it, with a reason.</p></div><span class="stamp frozen">' + icon('lock', 'sm') + 'Frozen</span></div>';
     else if (RO_LINK) h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Read-only</strong><p>Opened from the audit trail. Values, evidence and history only.</p></div><a class="btn sm" href="audit.html">Back to the audit trail</a></div>';
     else if (view === 'assurer') h += '<div class="banner info">' + icon('eye') + '<div class="grow"><strong>Assurance view</strong><p>Read-only access to every datapoint: values, evidence per input, the basis of reporting and the history.</p></div></div>';
+    if (!CONLY) h += DSB.conflictCard(DSB.conflicts().filter(function (c) { return DR.dps.some(function (q) { return q.id === c.dp; }); }));
     DR.dps.forEach(function (q) { rows(q).forEach(function (r) {
       if (r.st === 'returned' && r.who === view) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned to you: ' + esc(q.q) + '</strong><p>' + esc(r.retBy) + ': “' + esc(r.ret) + '”</p></div></div>';
       if (r.st === 'submitted' && r.ret && view === reviewerOf(r, q)) h += '<div class="banner warn">' + icon('alert') + '<div class="grow"><strong>Returned by ' + esc(r.retBy) + ': ' + esc(q.q) + '</strong><p>“' + esc(r.ret) + '” Fix it and submit again, or send it back to ' + esc(r.who) + '.</p></div></div>';
@@ -1082,7 +1090,7 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
     if (CONLY && !rows(q).some(function (r) { return r.who === view; })) return false;
     if (flt.st && qState(q).key !== flt.st) return false;
     if (flt.ty && (flt.ty === 'num') !== (q.kind === 'quant')) return false;
-    if (flt.mine && !rows(q).some(function (r) { return r.who === view || (view === reviewerOf(r, q) && r.st === 'submitted') || (view === DR.approver && r.st === 'reviewed'); })) return false;
+    if (flt.mine && !rows(q).some(function (r) { return r.who === view || (isRev(r, q) && r.st === 'submitted') || (isApr(r) && r.st === 'reviewed'); })) return false;
     return true;
   }
   /* ---------- Design B: split view (3 Dec 2026) ----------
@@ -1108,14 +1116,14 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
     var rv = reviewerOf(r, q);
     if (r.st === 'draft' || r.st === 'returned') return esc(r.who) + ' answers this' + (r.st === 'returned' ? ' (sent back)' : '') + '. You can read it and comment.';
     if (r.st === 'submitted') return view === rv && r.by !== view ? 'Sent to you by ' + esc(r.by || r.who) + '. Accept and submit it, or return it.' : 'With ' + esc(rv) + ', the preparer. Only they can accept it or return it.';
-    if (r.st === 'reviewed') return view === DR.approver && r.by !== view && r.rev !== view ? 'Submitted to you. Approve it, or return it to the preparer with a comment.' : 'With ' + esc(DR.approver) + ' for approval.';
+    if (r.st === 'reviewed') return isApr(r) && r.by !== view && r.rev !== view ? 'Submitted to you. Approve it, or return it to the preparer with a comment.' : 'With ' + esc(DR.approver) + ' for approval.';
     if (r.st === 'approved') return 'Approved' + (r.app ? ' by ' + esc(r.app) : '') + '. ' + (view === DR.approver ? 'To change it, reopen it with a reason.' : 'It can no longer be edited.');
     return '';
   }
   function needsMe(q) {
     if (view === 'assurer') return false;
     return rows(q).some(function (r) {
-      return editable(r) || (r.st === 'submitted' && view === reviewerOf(r, q) && r.by !== view) || (r.st === 'reviewed' && view === DR.approver && r.by !== view && r.rev !== view);
+      return editable(r) || (r.st === 'submitted' && isRev(r, q) && r.by !== view) || (r.st === 'reviewed' && isApr(r) && r.by !== view && r.rev !== view);
     });
   }
   function ctxBar(p) {
@@ -1226,7 +1234,8 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
     return true;
   }
   function flashRow(id) { setTimeout(function () { var el = document.getElementById('entry-' + id) || document.querySelector('[data-row="' + id + '"]') || document.querySelector('[data-q="' + (id.split('|')[0]) + '"]'); if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, 30); }
-  function review(id) { var p = parse(id), r = row(p.q, p.k); put(p.q, p.k, { st: 'reviewed', rev: view, ret: null, retBy: null }); hist(p.q, view, 'Accepted ' + entLabel(r) + ' and submitted it for approval'); tellWho([DR.approver], 'To approve: ' + drId + ' · ' + p.q.q.slice(0, 70)); tellWho([r.by], 'Accepted by ' + view + ': ' + p.q.q.slice(0, 70)); render(); flashRow(id); UI.toast('Submitted. ' + DR.approver + ' is asked to approve.'); }
+  function review(id) { var p = parse(id), r = row(p.q, p.k); if (DSB.conflictOf(p.q.id, p.k)) { UI.toast('Two sources give a different value. Choose one first.'); render(); return; } put(p.q, p.k, { st: 'reviewed', rev: view, ret: null, retBy: null }); hist(p.q, view, 'Accepted ' + entLabel(r) + ' and submitted it for approval'); tellWho([DR.approver], 'To approve: ' + drId + ' · ' + p.q.q.slice(0, 70)); tellWho([r.by], 'Accepted by ' + view + ': ' + p.q.q.slice(0, 70)); render(); flashRow(id); UI.toast('Submitted. ' + DR.approver + ' is asked to approve.'); }
+  window.CONF_REFRESH = function () { window.softReload(); };   /* the rows are built at load */
   function approve(id) { var p = parse(id), r = row(p.q, p.k); if (r.by === view || r.rev === view) { UI.toast('Nobody approves their own work.'); return; } put(p.q, p.k, { st: 'approved', app: view, excOk: r.exc ? 1 : 0 }); hist(p.q, view, 'Approved ' + entLabel(r) + (r.exc ? ' and accepted the evidence exception' : '')); tellWho([r.rev, r.by], 'Approved by ' + view + ': ' + drId + ' · ' + p.q.q.slice(0, 60)); render(); flashRow(id); var s = qState(p.q); UI.toast(s.app === s.n ? 'Approved. This datapoint is fully approved.' : 'Approved.'); }
   function askReturn(id) {
     var p = parse(id), r = row(p.q, p.k), toPrep = r.st === 'reviewed' && r.rev && r.rev !== r.who;
@@ -1254,9 +1263,9 @@ body.ds-b[data-page="datapoint"] #panel { padding: 8px 4px 24px; }
     if (t.id === 'st-pick') {
       var q = Q(selId), v = t.value, ids = rows(q).map(function (r) { return rk(q, r.k); });
       if (v === 'submitted') { var mine = rows(q).filter(editable); if (mine.length) submit(rk(q, mine[0].k)); else render(); return; }
-      if (v === 'reviewed') { rows(q).forEach(function (r) { if (r.st === 'submitted' && view === reviewerOf(r, q)) review(rk(q, r.k)); }); return; }
-      if (v === 'approved') { rows(q).forEach(function (r) { if (r.st === 'reviewed' && view === DR.approver && r.by !== view) approve(rk(q, r.k)); }); return; }
-      if (v === 'returned') { var rr = rows(q).filter(function (r) { return (r.st === 'submitted' && view === reviewerOf(r, q)) || (r.st === 'reviewed' && view === DR.approver); })[0]; if (rr) askReturn(rk(q, rr.k)); render(); return; }
+      if (v === 'reviewed') { rows(q).forEach(function (r) { if (r.st === 'submitted' && isRev(r, q)) review(rk(q, r.k)); }); return; }
+      if (v === 'approved') { rows(q).forEach(function (r) { if (r.st === 'reviewed' && isApr(r) && r.by !== view) approve(rk(q, r.k)); }); return; }
+      if (v === 'returned') { var rr = rows(q).filter(function (r) { return (r.st === 'submitted' && isRev(r, q)) || (r.st === 'reviewed' && isApr(r)); })[0]; if (rr) askReturn(rk(q, rr.k)); render(); return; }
       UI.toast('The status follows the work: it changes when values are entered, submitted, reviewed or approved.'); render(); return;
     }
     if ((a = t.getAttribute && t.getAttribute('data-d'))) { var i = a.lastIndexOf('|'); setDraft(a.slice(0, i), a.slice(i + 1), t.value); if (/\|(m|u)$/.test(a)) render(); else refresh(a.slice(0, i)); return; }

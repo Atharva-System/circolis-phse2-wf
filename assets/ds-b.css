@@ -1315,3 +1315,21 @@ body.ds-b .page-back-link:hover { color: var(--b-ink); }
 body.ds-b .page-back-link:focus-visible { outline-color: var(--b-green); }
 body.ds-b #page-back + .page-head { margin-top: 0; }
 body.ds-b .page-foot:empty { display: none; }
+
+/* What is still needed before a step opens (gate box in app.js, Dec 2026) */
+.need-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 0; max-width: 640px; }
+.need-list li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--b-bd); font-size: 13.5px; }
+.need-list li:last-child { border-bottom: 0; }
+.need-list li span { flex: 1; min-width: 0; }
+.need-list li .icon, .need-list li svg { flex: none; color: var(--b-sub); }
+/* Choosing between two sources (ds-b.js, Dec 2026) */
+.cf-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.cf-o { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--b-bd); border-radius: 10px; cursor: pointer; }
+.cf-o:hover { background: var(--b-hover); } .cf-o:has(input:checked) { border-color: var(--b-green); background: var(--b-green-soft); }
+.cf-o span { display: grid; gap: 3px; min-width: 0; } .cf-o strong { font-size: 15px; color: var(--b-ink); } .cf-o small { font-size: 12px; color: var(--b-sub); overflow-wrap: anywhere; }
+@media (max-width: 640px) { .cf-l { grid-template-columns: minmax(0, 1fr); } }
+body.ds-b .modal p.err { color: var(--b-red, #c0362c); font-size: 12.5px; margin: 8px 0 0; }
+/* Reminders above the dashboard, and messages with a button: the button stays on the right, the next block keeps its distance (17 Dec 2026) */
+body.ds-b #setup-alerts { display: grid; gap: 10px; margin-bottom: 24px; }
+body.ds-b .banner > .grow { flex: 1 1 260px; min-width: 0; }
+@media (min-width: 701px) { body.ds-b #setup-alerts .banner { flex-wrap: nowrap; } body.ds-b #setup-alerts .banner > .btn { flex: none; } }

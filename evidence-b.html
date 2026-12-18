@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   .filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 12px; }
   .filters .select { width: auto; min-width: 0; max-width: 100%; }
@@ -25,7 +25,7 @@
 body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; color: var(--b-ink); min-width: 230px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <script>try{if(localStorage.getItem("b-theme")==="dark")document.documentElement.classList.add("b-dark")}catch(e){}</script>
 <style>
   /* Design B: Evidence and methods (page-scoped) */
@@ -107,7 +107,7 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
           <p class="sub">The master library: every document uploaded in any reporting year, the datapoints it supports, and the basis of reporting and methods behind them.</p>
           <div data-reqs="FR-030,FR-031,FR-032,FR-060,FR-049"></div>
         </div>
-        <div class="row"><button class="btn" type="button" id="up-btn" data-icon="upload" data-can="evidence.edit">Upload evidence</button><button class="btn primary" type="button" data-can="export" title="One download for the assurance provider: the evidence, basis of reporting and methodology register for the year. They can also read everything in Circolis with read-only access (FR-059)." data-toast="Assurance pack built: documents, basis of reporting and methodology register for FY2028 (prototype)." data-icon="download">Build assurance pack</button></div>
+        <div class="row"><button class="btn" type="button" id="up-btn" data-icon="upload" data-can="evidence.edit">Upload evidence</button><button class="btn primary" type="button" data-can="export" id="pack" data-icon="download">Download for the assurance provider</button></div>
       </div>
 
       <div class="tabs" role="tablist" data-tabs>
@@ -152,10 +152,13 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
 
       <section id="t-bor" role="tabpanel" aria-labelledby="tb-bor" class="stack" hidden>
         <div class="card pad-0">
-          <div class="card-h"><div class="t"><h2>Basis of reporting, per datapoint</h2><p>How each datapoint is defined, sourced and calculated, and how much of its value is estimated.</p></div><button class="btn sm primary" type="button" id="bor-check" data-can="dp.prepare">Run the completeness check</button></div>
+          <div class="card-h"><div class="t"><h2>Basis of reporting, per datapoint</h2><p>How each datapoint is defined, sourced and calculated, and how much of its value is estimated.</p></div><button class="btn sm" type="button" id="bor-check" data-can="dp.prepare">Find datapoints without a method</button></div>
+          <div style="font-size:12.5px;color:var(--b-sub);padding:0 22px 10px">Every datapoint in the report needs a method that says how it is calculated. The button lists the ones that have none yet.</div>
+          <div class="filters" role="group" aria-label="Filter the basis of reporting"><label class="top-search" style="margin:0;width:min(240px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="bor-q" type="search" placeholder="Search" aria-label="Search the basis of reporting"></label>
+            <select class="select" id="bor-dr" aria-label="Disclosure requirement"></select><select class="select" id="bor-type" aria-label="Type of method"></select></div>
           <div id="bor-out"></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Datapoint</th><th>Definition and boundary</th><th>Source</th><th>Method</th><th class="n">Share of the value estimated</th><th>Basis version</th><th></th></tr></thead><tbody id="bor-body"></tbody></table></div>
-          <p class="detail muted" style="font-size:12px;padding:10px 18px">Shown for a sample of E1 and S1 datapoints. The completeness check covers all 386 in-scope datapoints.</p>
+          <p class="detail muted" style="font-size:12px;padding:10px 18px">Shown for a sample of E1 and S1 datapoints. The search for missing methods covers all 386 in-scope datapoints.</p>
         </div>
       </section>
 
@@ -163,6 +166,8 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
         <div class="card pad-0">
           <div class="card-h"><div class="t"><h2>Methodology and assumptions register</h2><p>Calculation methods, estimation methods and proxies, each versioned with an effective date, an approver and the outputs it affects. Open one for its history.</p></div>
             <div class="row"><label class="sr" for="m-per">Methods in force for</label><select class="select" id="m-per" style="width:auto"><option value="FY2029">In force for FY2029</option><option value="FY2028" selected>In force for FY2028</option><option value="FY2027">In force for FY2027</option></select><button class="btn sm" type="button" id="m-new" data-icon="plus">New method</button></div></div>
+          <div class="filters" role="group" aria-label="Filter the methods"><label class="top-search" style="margin:0;width:min(240px,100%)"><span data-icon="search" data-icon-cls="sm"></span><input id="m-q" type="search" placeholder="Search" aria-label="Search the methods"></label>
+            <select class="select" id="m-dr" aria-label="Disclosure requirement"></select><select class="select" id="m-type" aria-label="Type of method"></select></div>
           <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method</th><th>Type</th><th>Formula</th><th>Key assumptions</th><th>Method version</th><th>Effective from</th><th>Approved by</th><th>Approved on</th></tr></thead><tbody id="m-body"></tbody></table></div>
         </div>
         <div class="card pad-0">
@@ -175,11 +180,11 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
     </main>
   </div>
 </div>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/doc-viewer.js?v=1a35edf0c6bfc614"></script>
-<script src="assets/evidence-lib-b.js?v=b5e7705d86abda33"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/doc-viewer.js?v=9bbf83b00b10d179"></script>
+<script src="assets/evidence-lib-b.js?v=073517c4258d5d71"></script>
 <script>
 (function () {
   var UI = window.UI, icon = UI.icon, Store = UI.Store, esc = UI.esc, LIB = window.EVLIB, fyl = LIB.fy, CUR = UI.cycleFy();
@@ -309,14 +314,17 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
     'Gender pay gap': [['Mean hourly pay by gender', '14.2% gap', 'Workday_headcount_31Dec2028.xlsx']]
   };
   function renderBor() {
-    var fixed = Store.get('borFixed', false);
+    var fixed = Store.get('borFixed', false), V = function (id) { var x = document.getElementById(id); return x ? x.value : ''; }, q = V('bor-q').toLowerCase();
+    /* Figma #595: search, and filters by disclosure requirement and type of method */
+    var typeOf = function (id) { return (M.filter(function (m) { return m[0] === id; })[0] || [])[2] || ''; };
     var rows = BOR.map(function (b, i) {
+      if ((q && b.join(' ').toLowerCase().indexOf(q) < 0) || (V('bor-dr') && b[0] !== V('bor-dr')) || (V('bor-type') && typeOf(b[4]) !== V('bor-type'))) return '';
       return '<tr><td><span class="code">' + b[0] + '</span> ' + b[1] + '</td><td>' + b[2] + '</td><td>' + b[3] + '</td><td><a href="#t-meth" data-m="' + b[4] + '">' + b[4] + ' ' + b[5] + '</a></td><td class="n">' + b[6] + '</td><td>' + b[7] + '</td><td class="n"><button class="btn sm" type="button" data-inp="' + i + '">Inputs and evidence</button></td></tr>';
     });
     if (Store.get('borChecked', false)) rows = MISSING.map(function (m, i) {
       return '<tr class="' + (fixed ? '' : 'hl') + '"><td><span class="code">' + m[0] + '</span> ' + m[1] + '</td><td>' + m[2] + '</td><td>Finance</td><td>' + (fixed ? '<a href="#t-meth" data-m="' + (i ? 'M-09' : 'M-08') + '">' + (i ? 'M-09 Payment days v1' : 'M-08 Climate scenario v1') + '</a>' : '<span class="badge bad">No reference</span>') + '</td><td class="n">' + (i ? '0%' : '100%') + '</td><td>' + (fixed ? 'v1 · today' : '—') + '</td><td class="n">' + (fixed ? '' : '<button class="btn sm" type="button" data-assign="' + i + '">Assign method</button>') + '</td></tr>';
     }).concat(rows);
-    document.getElementById('bor-body').innerHTML = rows.join('');
+    document.getElementById('bor-body').innerHTML = rows.join('') || '<tr><td colspan="7" class="muted">Nothing matches.</td></tr>';
   }
   function borCheck() {
     Store.set('borChecked', true);
@@ -338,12 +346,12 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
   /* ---------- Methodology register (FR-060, FR-032 AC-2, AC-3) ----------
      [id, name, type, assumptions, versions [[v, effective from, approver, change, outputs]]] */
   var M = [
-    ['M-01', 'Fuel combustion', 'Calculation method', 'Gross calorific value; DESNZ conversion factors; refrigerant leaks from service logs × AR4 GWP', [['v1', '1 Jan 2025', 'Sarah Collins, 10 Jan 2026', 'First version'], ['v2', '1 Jan 2028', 'Sarah Collins, 3 Jan 2029', 'Refrigerant leaks added']], ['E1-6 Scope 1: 412 t', 'Statement E1-6 table']],
-    ['M-02', 'Scope 2 market-based', 'Calculation method', 'REGO- or GO-backed kWh count as zero; residual mix for the rest; supplier-specific factor where available', [['v2', '1 Jan 2025', 'Sarah Collins, 10 Jan 2026', 'Residual mix for all non-certified kWh'], ['v3', '1 Jan 2027', 'Sarah Collins, 9 Jan 2029', 'Supplier-specific factors; FY2027 restated']], ['E1-6 Scope 2 market-based: 418 t', 'FY2027 comparative: 602 t (restated)', 'Statement E1-6 table', 'Carbon Reduction Plan']],
-    ['M-03', 'Distance-based travel', 'Calculation method', 'Great-circle distance + 8%; class factors; 1.7 radiative forcing uplift', [['v1', '1 Jan 2025', 'Sarah Collins, 10 Jan 2026', 'First version'], ['v2', '1 Jan 2028', 'Sarah Collins, 3 Jan 2029', 'Radiative forcing uplift added']], ['E1-6 Scope 3 category 6: 6,210 t']],
+    ['M-01', 'Fuel combustion', 'Calculation method', 'Gross calorific value; DESNZ conversion factors; refrigerant leaks from service logs × AR4 GWP', [['v1', '1 Jan 2025', 'Daniel Moore, 10 Jan 2026', 'First version'], ['v2', '1 Jan 2028', 'Daniel Moore, 3 Jan 2029', 'Refrigerant leaks added']], ['E1-6 Scope 1: 412 t', 'Statement E1-6 table']],
+    ['M-02', 'Scope 2 market-based', 'Calculation method', 'REGO- or GO-backed kWh count as zero; residual mix for the rest; supplier-specific factor where available', [['v2', '1 Jan 2025', 'Daniel Moore, 10 Jan 2026', 'Residual mix for all non-certified kWh'], ['v3', '1 Jan 2027', 'Daniel Moore, 9 Jan 2029', 'Supplier-specific factors; FY2027 restated']], ['E1-6 Scope 2 market-based: 418 t', 'FY2027 comparative: 602 t (restated)', 'Statement E1-6 table', 'Carbon Reduction Plan']],
+    ['M-03', 'Distance-based travel', 'Calculation method', 'Great-circle distance + 8%; class factors; 1.7 radiative forcing uplift', [['v1', '1 Jan 2025', 'Daniel Moore, 10 Jan 2026', 'First version'], ['v2', '1 Jan 2028', 'Daniel Moore, 3 Jan 2029', 'Radiative forcing uplift added']], ['E1-6 Scope 3 category 6: 6,210 t']],
     ['M-04', 'PCAF estimate, category 15', 'Estimation method', 'Attribution by share of enterprise value; sector averages where no reported data; data-quality score 3.6', [['v1', '1 Jan 2028', 'Daniel Moore, 3 Jan 2029', 'First version']], ['E1-6 Scope 3 category 15 (shown separately)']],
-    ['M-05', 'Headcount', 'Calculation method', 'People on payroll on 31 Dec; contractors excluded', [['v1', '1 Jan 2025', 'Sarah Collins, 3 Jan 2029', 'First version']], ['S1-6 Employees']],
-    ['M-06', 'Gender pay gap', 'Calculation method', 'Mean hourly pay including bonus; all employees', [['v1', '1 Jan 2025', 'Sarah Collins, 3 Jan 2029', 'First version']], ['S1-16 Pay gap']],
+    ['M-05', 'Headcount', 'Calculation method', 'People on payroll on 31 Dec; contractors excluded', [['v1', '1 Jan 2025', 'Daniel Moore, 3 Jan 2029', 'First version']], ['S1-6 Employees']],
+    ['M-06', 'Gender pay gap', 'Calculation method', 'Mean hourly pay including bonus; all employees', [['v1', '1 Jan 2025', 'Daniel Moore, 3 Jan 2029', 'First version']], ['S1-16 Pay gap']],
     ['M-07', 'Proxy for missing quarterly fuel', 'Proxy', 'Prior quarter × (days in quarter ÷ days in prior quarter); flagged as estimate; needs approval', [['v1', '1 Jan 2028', 'Aisha Khan, 3 Jan 2029', 'First version']], ['E1-6 Scope 1: Iberia Q4 fleet fuel']]
   ];
   var extraV = Store.get('methVersions', {});
@@ -374,12 +382,19 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
   function who(x) { return String(x).split(', ')[0]; }
   function when(x) { var p = String(x).split(', '); return p.length > 1 ? p.slice(1).join(', ') : '—'; }
   function renderM() {
-    var fy = document.getElementById('m-per').value;
+    var fy = document.getElementById('m-per').value, q = document.getElementById('m-q').value.toLowerCase(), fd = document.getElementById('m-dr').value, ft = document.getElementById('m-type').value;
     document.getElementById('m-body').innerHTML = M.map(function (m) {
+      if ((q && (m.slice(0, 4).join(' ') + (FORMULA[m[0]] || '')).toLowerCase().indexOf(q) < 0) || (fd && methDrs(m).indexOf(fd) < 0) || (ft && m[2] !== ft)) return '';
       var v = inForce(m, fy);
       if (!v) return '<tr class="dim"><td><span class="code">' + m[0] + '</span> <strong>' + m[1] + '</strong></td><td>' + m[2] + '</td><td colspan="6" class="muted">Not in force for ' + fy + '</td></tr>';
       return '<tr id="' + m[0] + '" class="clickable" data-meth="' + m[0] + '" tabindex="0"><td><span class="code">' + m[0] + '</span> <strong>' + m[1] + '</strong></td><td>' + m[2] + '</td><td class="m-formula">' + (FORMULA[m[0]] || '') + '</td><td style="min-width:220px">' + m[3] + '</td><td>' + v[0] + (m[4].length > 1 ? '<span class="sub">' + m[4].length + ' versions kept</span>' : '') + '</td><td>' + v[1] + '</td><td>' + who(v[2]) + '</td><td class="num">' + when(v[2]) + '</td></tr>';
-    }).join('');
+    }).join('') || '<tr><td colspan="8" class="muted">Nothing matches.</td></tr>';
+  }
+  function methDrs(m) { return uniq(m[5].map(function (o) { var x = /\b([ESG]\d-\d+)\b/.exec(o); return x ? x[1] : ''; }).filter(Boolean)); }
+  function fillMeth() {
+    var fill = function (id, all, vals) { document.getElementById(id).innerHTML = '<option value="">' + all + '</option>' + uniq(vals).sort().map(function (v) { return '<option>' + v + '</option>'; }).join(''); };
+    fill('bor-dr', 'All disclosure requirements', BOR.map(function (b) { return b[0]; })); fill('m-dr', 'All disclosure requirements', [].concat.apply([], M.map(methDrs)));
+    fill('bor-type', 'All types', M.map(function (m) { return m[2]; })); fill('m-type', 'All types', M.map(function (m) { return m[2]; }));
   }
   function openMeth(id) {
     var m = M.filter(function (x) { return x[0] === id; })[0];
@@ -387,23 +402,23 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
       body: '<h3>Versions</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Method version</th><th>Effective from</th><th>Approved by</th><th>Approved on</th><th>Change</th></tr></thead><tbody>' + m[4].slice().reverse().map(function (v, k) { return '<tr><td>' + v[0] + (k ? ' <span class="badge plain">Retained</span>' : ' <span class="badge ok">Current</span>') + '</td><td>' + v[1] + '</td><td>' + who(v[2]) + '</td><td class="num">' + when(v[2]) + '</td><td>' + v[3] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
         '<h3>Outputs this method affects</h3><div class="list">' + m[5].map(function (o) { return '<div class="list-item"><span class="ic-box">' + icon('file') + '</span><div class="grow"><strong>' + o + '</strong></div></div>'; }).join('') + '</div>' +
         '<div class="stack tight"><h3>Propose a new version</h3><div class="field"><label for="nv-ch">What changes</label><input class="input" id="nv-ch" value="Updated DESNZ conversion factors"></div><div class="field"><label for="nv-eff">Effective from</label><input class="input" id="nv-eff" value="1 Jan 2029"></div>' +
-        '<div class="row"><button class="btn sm primary" type="button" id="nv-ok" data-for="' + m[0] + '">Approve the new version (as Sarah Collins)</button></div></div>',
+        '<div class="row"><button class="btn sm primary" type="button" id="nv-ok" data-for="' + m[0] + '">Approve the new version (as Daniel Moore)</button></div></div>',
       foot: '<button class="btn primary" type="button" data-close>Close</button>' });
   }
   function newVersion(id) {
     var m = M.filter(function (x) { return x[0] === id; })[0], last = m[4][m[4].length - 1], n = 'v' + (+last[0].slice(1) + 1);
-    var v = [n, document.getElementById('nv-eff').value || '1 Jan 2029', 'Sarah Collins, 18 Feb 2029', document.getElementById('nv-ch').value || 'Update'];
+    var v = [n, document.getElementById('nv-eff').value || '1 Jan 2029', 'Daniel Moore, 18 Feb 2029', document.getElementById('nv-ch').value || 'Update'];
     m[4].push(v); extraV[id] = (extraV[id] || []).concat([v]); Store.set('methVersions', extraV);
     UI.log('Evidence', 'Approved ' + id + ' ' + n, 'Effective ' + v[1] + '; ' + last[0] + ' retained; affects ' + m[5].length + ' outputs');
     UI.closeLayer(); renderM(); UI.toast(id + ' ' + n + ' approved and dated. ' + last[0] + ' is kept for earlier periods.');
   }
 
   /* Restatements (FR-032 AC-3, US-2) */
-  var RS = [['RS-01', 'FY2027 Scope 2, market-based', '655 t', '602 t', 'M-02 v3', 'v1', '1 Jan 2027', 'Sarah Collins, 9 Jan 2029']].concat(Store.get('restatements', []));
+  var RS = [['RS-01', 'FY2027 Scope 2, market-based', '655 t', '602 t', 'M-02 v3', 'v1', '1 Jan 2027', 'Daniel Moore, 9 Jan 2029']].concat(Store.get('restatements', []));
   function renderRs() { document.getElementById('rs-body').innerHTML = RS.map(function (r) { return '<tr><td><span class="code">' + r[0] + '</span></td><td>' + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + who(r[7]) + '</td><td class="num">' + when(r[7]) + '</td></tr>'; }).join(''); }
   function openRs() {
     UI.openModal({ eyebrow: 'Restatement', title: 'Record a restatement', sub: 'Saved with a version, an effective date and an approver.',
-      body: '<div class="form-grid"><div class="field"><label for="rs-what">What is restated</label><input class="input" id="rs-what" value="FY2027 Scope 1, Benelux gas"></div><div class="field"><label for="rs-m">Method</label><select class="select" id="rs-m"><option>M-01 v2</option><option>M-02 v3</option></select></div><div class="field"><label for="rs-b">Before</label><input class="input" id="rs-b" value="36 t"></div><div class="field"><label for="rs-a">After</label><input class="input" id="rs-a" value="41 t"></div><div class="field"><label for="rs-eff">Effective</label><input class="input" id="rs-eff" value="1 Jan 2027"></div><div class="field"><label for="rs-ap">Approver</label><select class="select" id="rs-ap"><option>Sarah Collins</option><option>Daniel Moore</option></select></div></div><div class="field"><label for="rs-why">Reason</label><input class="input" id="rs-why" value="Units error found in the FY2027 Benelux gas statement"></div>',
+      body: '<div class="form-grid"><div class="field"><label for="rs-what">What is restated</label><input class="input" id="rs-what" value="FY2027 Scope 1, Benelux gas"></div><div class="field"><label for="rs-m">Method</label><select class="select" id="rs-m"><option>M-01 v2</option><option>M-02 v3</option></select></div><div class="field"><label for="rs-b">Before</label><input class="input" id="rs-b" value="36 t"></div><div class="field"><label for="rs-a">After</label><input class="input" id="rs-a" value="41 t"></div><div class="field"><label for="rs-eff">Effective</label><input class="input" id="rs-eff" value="1 Jan 2027"></div><div class="field"><label for="rs-ap">Approver</label><select class="select" id="rs-ap"><option>Daniel Moore</option><option>James Okafor</option></select></div></div><div class="field"><label for="rs-why">Reason</label><input class="input" id="rs-why" value="Units error found in the FY2027 Benelux gas statement"></div>',
       foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="rs-ok">Record and approve</button>' });
   }
   function saveRs() {
@@ -432,14 +447,21 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
       /* Flavia, Figma 3 Dec: a blocked value needs a clear next action: remind the preparer, or attach the evidence. */
       if (p[1] === 'remind') { UI.log('Evidence', 'Reminded ' + b.who + ' to attach evidence for ' + b.dp, b.what, 'Sarah Collins'); UI.toast('Reminder sent to ' + b.who + '.'); return; }
       if (p[1] === 'evidence') { st[p[0]] = 'evidence'; UI.log('Evidence', 'Attached evidence to ' + b.dp + ': ' + b.what, 'Virus scan passed', b.who); }
-      if (p[1] === 'exception') { st[p[0]] = 'exception'; UI.log('Evidence', 'Requested an evidence exception for ' + b.dp, b.what + '; sent to Sarah Collins', b.who); }
-      if (p[1] === 'approve') { st[p[0]] = 'exception-ok'; UI.log('Evidence', 'Approved an evidence exception for ' + b.dp, b.what, 'Sarah Collins'); }
+      if (p[1] === 'exception') { st[p[0]] = 'exception'; UI.log('Evidence', 'Requested an evidence exception for ' + b.dp, b.what + '; sent to Daniel Moore', b.who); }
+      if (p[1] === 'approve') { st[p[0]] = 'exception-ok'; UI.log('Evidence', 'Approved an evidence exception for ' + b.dp, b.what, MYN); }
       Store.set('evBlk', st); renderBlk(); return;
     }
     if (ev.target.closest('#ret-run')) {
       document.getElementById('ret-out').innerHTML = '<div class="banner ok">' + icon('check') + '<div class="grow"><strong>Retention policy run: 12 documents from FY2018 reached the end of their period</strong><p>10 deleted and logged with their hashes. 2 kept because they are on legal hold. Nothing from FY2019 onwards is affected.</p></div></div>';
       UI.log('Evidence', 'Retention policy ran', '12 documents past retention: 10 deleted, 2 kept on legal hold', 'System'); return;
     }
+    /* Figma #592: say what the pack is before it is made */
+    if (ev.target.closest('#pack')) {
+      UI.openModal({ eyebrow: 'Assurance · ' + fyl(CUR), title: 'One file for the assurance provider', sub: 'For auditors who want a copy outside Circolis. They can also read everything here with their own read-only access.',
+        body: '<div class="box"><div class="kv"><span>Evidence</span><span>Every document of ' + fyl(CUR) + ', with its file hash</span></div><div class="kv"><span>Basis of reporting</span><span>How each datapoint is defined and sourced</span></div><div class="kv"><span>Methods</span><span>The methods and factors in force, with their versions</span></div></div>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="pack-ok">' + icon('download', 'sm') + 'Download</button>' }); return;
+    }
+    if (ev.target.closest('#pack-ok')) { UI.log('Evidence', 'Downloaded the file for the assurance provider', fyl(CUR)); UI.closeLayer(); UI.toast('The file for the assurance provider is ready (prototype).'); return; }
     if (ev.target.closest('#bor-check')) { borCheck(); return; }
     var as = ev.target.closest('[data-assign]');
     if (as) { Store.set('borFixed', true); UI.log('Evidence', 'Assigned basis-of-reporting references to E1-9 and G1-6', 'Methods M-08 and M-09 v1, approved by Daniel Moore'); UI.toast('References assigned. Run the check again.'); window.softReload(); return; }
@@ -450,8 +472,10 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
   });
   document.addEventListener('change', function (e) {
     if (e.target.closest && e.target.closest('.filters')) render();
-    if (e.target.id === 'm-per') renderM();
+    if (/^m-(per|dr|type)$/.test(e.target.id)) renderM();
+    if (/^bor-(dr|type)$/.test(e.target.id)) renderBor();
   });
+  document.getElementById('m-q').addEventListener('input', renderM); document.getElementById('bor-q').addEventListener('input', renderBor);
   document.getElementById('q').addEventListener('input', render);
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Enter' || !ev.target.matches) return;
@@ -464,7 +488,7 @@ body.ds-b #m-body td.m-formula { font-family: var(--b-mono); font-size: 12px; co
     var link = function (page, href, txt) { return UI.pageOk(page) ? '<a href="' + href + '">' + txt + '</a>' : txt; };
     document.getElementById('ev-ptr').innerHTML = 'Evidence for ' + fyl(CUR) + ' by section is in ' + link('collect', 'collect-b.html', 'Data collection') + '. For assurance, use the ' + link('audit', 'audit-b.html?from=report&fy=' + CUR, 'Audit trail') + ', which shows one reporting year at a time.';
   })();
-  fillFilters(); render(); renderBlk(); renderBor(); renderM(); renderRs();
+  fillMeth(); fillFilters(); render(); renderBlk(); renderBor(); renderM(); renderRs();
   if (Store.get('borChecked', false)) borCheck();
   if (UI.isNew()) { document.getElementById('m-per').value = 'FY2029'; renderM(); }
 })();

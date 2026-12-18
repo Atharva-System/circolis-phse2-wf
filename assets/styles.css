@@ -48,8 +48,9 @@
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --r: 10px;
 }
+/* Design B pages (body.ds-b) have their own light and dark switch, so they do not follow the computer's dark setting (17 Dec 2026) */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not(:has(> body.ds-b)) {
     --bg: #0c130f; --surface: #131c17; --surface-2: #17221c; --ink: #d0d9d3; --ink-strong: #eff4f0; --muted: #94a199;
     --line: #233029; --line-strong: #30403a; --brand: #69bf8a; --brand-hover: #82cf9f; --brand-ink: #08160d; --brand-soft: #18301f; --brand-2: #3f8f5e;
     --accent: #f8c005; --ai: #a68cf0; --ai-soft: #1f1a2e; --ai-line: #4a3c78; --ai-ink: #c9b8ff; --neutral-soft: #1f2924;
@@ -622,7 +623,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
 .mkt-link .ic { width: 14px; height: 14px; }
 .opt-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; color: var(--muted); background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; text-decoration: none; vertical-align: middle; }
 .opt-badge:hover { background: var(--surface-2); text-decoration: none; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .opt-badge { color: #c9b8f5; background: #251d3a; border-color: #5c4a92; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(:has(> body.ds-b)) .opt-badge { color: #c9b8f5; background: #251d3a; border-color: #5c4a92; } }
 :root[data-theme="dark"] .opt-badge { color: #c9b8f5; background: #251d3a; border-color: #5c4a92; }
 .reqs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 11.5px; color: var(--muted); }
 .reqs > span { margin-right: 2px; }
@@ -934,7 +935,7 @@ h1 { font-size: 26px; }
   --shadow-lift: 0 2px 4px rgba(40, 34, 20, .05), 0 14px 32px rgba(40, 34, 20, .09);
 }
 body { background: radial-gradient(1100px 520px at 105% -8%, var(--paper-1) 0, transparent 62%), radial-gradient(900px 480px at -12% 112%, var(--paper-2) 0, transparent 58%), var(--bg); background-attachment: fixed; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper-1: transparent; --paper-2: transparent; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(:has(> body.ds-b)) { --paper-1: transparent; --paper-2: transparent; } }
 :root[data-theme="dark"] { --paper-1: transparent; --paper-2: transparent; }
 .page-head h1 { font-family: var(--serif); font-weight: 600; font-size: 31px; letter-spacing: -.015em; }
 .page-head .eyebrow { font-weight: 500; letter-spacing: .02em; }

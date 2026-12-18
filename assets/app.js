@@ -43,7 +43,7 @@
       localStorage.setItem(PREFIX + 'me', JSON.stringify('james'));
     } catch (e) {}
   })();
-  var YEAR_KEYS = ['teamAlloc', 'teamRoster', 'annualRoles', 'drCfg', 'dpOwners', 'reportStyle', 'reportGenerated', 'reportChapters', 'reportFrozen', 'reportVer', 'reportGaps', 'stmtDocs', 'collectSim', 'secLock', 'secApprovers', 'secPreparers', 'secDue', 'secOpen', 'stdOwners', 'drOwners', 'stdApprovers', 'drApprovers'];
+  var YEAR_KEYS = ['teamAlloc', 'teamRoster', 'annualRoles', 'drCfg', 'dpOwners', 'reportStyle', 'reportGenerated', 'reportChapters', 'reportFrozen', 'reportVer', 'reportGaps', 'stmtDocs', 'collectSim', 'secLock', 'secApprovers', 'secPreparers', 'secDue', 'secOpen', 'stdOwners', 'drOwners', 'stdApprovers', 'drApprovers', 'secDelegates'];
   function storageKey(k) {
     if (k.indexOf('fy2028:') === 0) return k.slice(7);
     if (YEAR_KEYS.indexOf(k) < 0 && !/^(dpwB:|dpcB:)/.test(k)) return k;
@@ -175,8 +175,8 @@
      Every person has one access level: Company administrator, User or Viewer. Preparer, Approver and Contributor are NOT part of a
      person: the administrator allocates them for the year in Reporting setup > Team allocation, one person and role at a time, to one
      or more parts of the work: Report, Double materiality, Disclosures, Data collection.
-     Store "teamAlloc" (per year): [{ u: name, r: 'P' | 'Ap' | 'C', p: part, s: [section keys] }]. s only applies to Disclosures and
-     Data collection (empty = every section). Everything else (sections, roles, pickers, defaults) is derived from it, on every page. */
+     Store "teamAlloc" (per year): [{ u: name, r: 'P' | 'Ap' | 'C', p: part, s: [section keys], e: [entity ids] }]. s and e only apply to
+     Disclosures and Data collection (empty = every section, every entity). e (Dec 2026): a role can be limited to chosen entities. Everything else (sections, roles, pickers, defaults) is derived from it, on every page. */
   var ALLOC_PARTS = [
     { k: 'report', name: 'Report', roles: ['P', 'Ap', 'C'], one: [], domain: 'report', note: 'The report draft: its preparer, its approver, and contributors who draft or review text' },
     { k: 'dma', name: 'Double materiality', roles: ['P', 'Ap', 'C'], one: ['Ap'], domain: 'dma', note: 'The double materiality assessment. The first preparer leads; preparers and contributors on this page can be invited to single IROs' },
@@ -203,11 +203,12 @@
   }
   function allocSave(list) { Store.set('teamAlloc', list); }
   /* Names allocated to a role in a part, first allocated first. sec narrows Disclosures / Data collection to one section. */
-  function team(part, role, sec) {
+  function team(part, role, sec, ent) {
     var out = [];
     alloc().forEach(function (a) {
       if (a.p !== part || a.r !== role) return;
       if (sec && a.s && a.s.length && a.s.indexOf(sec) < 0) return;
+      if (ent && a.e && a.e.length && a.e.indexOf(ent) < 0) return;
       if (out.indexOf(a.u) < 0) out.push(a.u);
     });
     return out;
@@ -234,7 +235,7 @@
     if (!P) return { error: 'Choose a person.' };
     if (!roles.length) return { error: 'Choose at least one role.' };
     var acc = accessOf(P);
-    if (acc === 'Ad') return { error: P.name.split(' ')[0] + ' is a Company administrator. Administrators manage the workspace and hold no work role.' };
+    /* WF-02 step 4 (Dec 2026): an administrator can also be preparer, approver or delegate. Only Viewers cannot. */
     if (acc === 'V') return { error: P.name.split(' ')[0] + ' is a Viewer: read-only access.' };
     var list = roster(), m = list.filter(function (x) { return x.u === name; })[0];
     if (m) m.rs = sortRoles(m.rs.concat(roles)); else list.push({ u: name, rs: roles });
@@ -272,7 +273,23 @@
   }
   function secOverlap(a, b) {
     var x = a.s && a.s.length ? a.s : ALLOC_SECS, y = b.s && b.s.length ? b.s : ALLOC_SECS;
+    if (a.e && a.e.length && b.e && b.e.length && !a.e.some(function (k) { return b.e.indexOf(k) >= 0; })) return false;   /* different entities never overlap */
     return x.some(function (k) { return y.indexOf(k) >= 0; });
+  }
+  /* Nobody approves their own work: the entry (if any) that stops this person taking this role here */
+  function allocClash(entry, list) {
+    var def = allocPart(entry.p), opps = entry.r === 'Ap' ? ['P', 'C'] : ['Ap'];
+    return (list || alloc()).filter(function (a) { var d = allocPart(a.p); return a.u === entry.u && opps.indexOf(a.r) >= 0 && d && def && d.domain === def.domain && secOverlap(a, entry); })[0] || null;
+  }
+  /* Entities a person covers in a role on a part; null = every entity */
+  function allocEnts(name, part, role) {
+    var l = alloc().filter(function (a) { return a.u === name && a.p === part && (!role || a.r === role); });
+    if (!l.length || l.some(function (a) { return !a.e || !a.e.length; })) return null;
+    return l.reduce(function (o, a) { return o.concat(a.e); }, []);
+  }
+  /* May the signed-in person work on this entity's data? Only limits people whose role is limited to chosen entities. */
+  function entOk(ent, role) {
+    var l = allocEnts(me().name, 'collect', role); return !l || !ent || l.indexOf(ent) >= 0;
   }
   /* Clear what a person held through this allocation: topic and requirement assignments on Disclosures, datapoints given to them */
   function allocRelease(name, role, part) {
@@ -291,13 +308,12 @@
     if (Store.get('teamRoster', null)) rosterSave(Store.get('teamRoster', []).filter(function (x) { return x.u !== name; }));
   }
   /* Allocate one person, in one role, to one or more parts. Returns { error } or { replaced: [{ part, name }], parts: n } */
-  function allocAdd(name, role, parts, secsSel) {
+  function allocAdd(name, role, parts, secsSel, entsSel) {
     var P = person(name);
     if (!P) return { error: 'Choose a person.' };
     if (!ALLOC_ROLES[role]) return { error: 'Choose a role.' };
     if (!parts || !parts.length) return { error: 'Tick at least one part.' };
     var acc = accessOf(P);
-    if (acc === 'Ad') return { error: P.name.split(' ')[0] + ' is a Company administrator. Administrators manage the workspace and hold no work role.' };
     if (acc === 'V') return { error: P.name.split(' ')[0] + ' is a Viewer: read-only access. Change the access level on the Users page first.' };
     var list = alloc().slice(), replaced = [], err = '';
     parts.forEach(function (pk) {
@@ -306,9 +322,9 @@
       if (def.roles.indexOf(role) < 0) { err = ALLOC_ROLES[role] + ' does not apply to ' + def.name + '.'; return; }
       var entry = { u: name, r: role, p: pk };
       if (def.scoped && secsSel && secsSel.length && secsSel.length < ALLOC_SECS.length) entry.s = secsSel.slice();
+      if (def.scoped && entsSel && entsSel.length) entry.e = entsSel.slice();
       /* Nobody approves their own work: the same person cannot prepare and approve in the same area */
-      var opps = role === 'Ap' ? ['P', 'C'] : ['Ap'];
-      var clash = list.filter(function (a) { var d = allocPart(a.p); return a.u === name && opps.indexOf(a.r) >= 0 && d && d.domain === def.domain && secOverlap(a, entry); })[0];
+      var clash = allocClash(entry, list);
       if (clash) { err = P.name.split(' ')[0] + ' already ' + (clash.r === 'Ap' ? 'approves' : clash.r === 'P' ? 'prepares' : 'contributes to') + ' ' + allocPart(clash.p).name + '. Nobody approves their own work.'; return; }
       list = list.filter(function (a) {
         if (a.u === name && a.r === role && a.p === pk) return false;
@@ -340,6 +356,100 @@
   }
   function section(key) { return sections().filter(function (s) { return s.key === key; })[0]; }
   function person(x) { return PBYID[x] || PBYNAME[x] || null; }
+
+  /* ---------- Delegates (WF-02 step 4, Dec 2026) ----------
+     One delegate per section and per role, not one per person. A delegate can never be on the other side of the same section
+     (nobody approves their own work). Store "secDelegates" (per year): { 'DMA:P': name, 'DMA:Ap': name, ... }. */
+  var DELEG_SECS = [
+    { k: 'DMA', name: 'Double materiality', p: 'dma' }, { k: 'Disc', name: 'Disclosures', p: 'disclosures' },
+    { k: 'ESRS 2', name: 'ESRS 2', p: 'collect', s: 'ESRS 2' }, { k: 'E', name: 'Environment', p: 'collect', s: 'E' },
+    { k: 'S', name: 'Social', p: 'collect', s: 'S' }, { k: 'G', name: 'Governance', p: 'collect', s: 'G' },
+    { k: 'Report', name: 'Final report', p: 'report' }
+  ];
+  function delegSec(k) { return DELEG_SECS.filter(function (x) { return x.k === k; })[0]; }
+  function delegHolders(k, role) { var x = delegSec(k); return x ? team(x.p, role, x.s) : []; }
+  function delegSeed() {
+    var m = {}; DELEG_SECS.forEach(function (x) { m[x.k + ':P'] = 'Aisha Khan'; m[x.k + ':Ap'] = 'James Okafor'; }); return m;
+  }
+  function delegates() { return Store.get('secDelegates', null) || (isBlank() || isNew() ? {} : delegSeed()); }
+  function delegateOf(k, role) { return delegates()[k + ':' + role] || ''; }
+  /* Why this person cannot be the delegate; '' when they can */
+  function delegBlocked(name, k, role) {
+    var P = person(name), x = delegSec(k), one = String(name || '').split(' ')[0]; if (!P || !x) return 'Choose a person.';
+    if (accessOf(P) === 'V') return one + ' has read-only access.';
+    if (delegHolders(k, role).indexOf(P.name) >= 0) return one + ' already ' + (role === 'P' ? 'prepares' : 'approves') + ' ' + x.name + '.';
+    var opps = role === 'Ap' ? ['P', 'C'] : ['Ap'], dom = allocPart(x.p).domain, me1 = { s: x.s ? [x.s] : [] };
+    var hit = alloc().filter(function (a) { var d = allocPart(a.p); return a.u === P.name && opps.indexOf(a.r) >= 0 && d && d.domain === dom && secOverlap(a, me1); })[0];
+    if (hit) return one + ' ' + (hit.r === 'Ap' ? 'approves' : hit.r === 'P' ? 'prepares' : 'contributes to') + ' ' + allocPart(hit.p).name + ', so cannot cover the ' + (role === 'Ap' ? 'approver' : 'preparer') + ' of ' + x.name + '.';
+    if (delegateOf(k, role === 'P' ? 'Ap' : 'P') === P.name) return one + ' is already the delegate of the ' + (role === 'P' ? 'approver' : 'preparer') + ' of ' + x.name + '.';
+    return '';
+  }
+  function delegSet(k, role, name) {
+    var m = Object.assign({}, delegates()), key = k + ':' + role;
+    if (name) { var why = delegBlocked(name, k, role); if (why) return { error: why }; m[key] = name; } else delete m[key];
+    Store.set('secDelegates', m); return { ok: true };
+  }
+  /* Sections that have a preparer or approver but nobody valid to cover them */
+  function delegGaps() {
+    var g = [];
+    DELEG_SECS.forEach(function (x) {
+      ['P', 'Ap'].forEach(function (r) {
+        if (!delegHolders(x.k, r).length) return;
+        var d = delegateOf(x.k, r), word = r === 'P' ? 'preparer' : 'approver';
+        if (!d) g.push({ k: x.k, role: r, t: x.name + ': no delegate for the ' + word });
+        else if (delegBlocked(d, x.k, r)) g.push({ k: x.k, role: r, t: x.name + ': ' + delegBlocked(d, x.k, r) });
+      });
+    });
+    return g;
+  }
+  /* Parts of the work without a preparer, approver or contributor */
+  function allocGaps() {
+    var g = [], LONG = { 'ESRS 2': 'ESRS 2', E: 'Environment', S: 'Social', G: 'Governance' };
+    ALLOC_PARTS.forEach(function (def) {
+      def.roles.forEach(function (role) {
+        if (role === 'C' && def.k !== 'collect') return;
+        var word = role === 'P' ? 'preparer' : role === 'Ap' ? 'approver' : 'contributor';
+        if (!team(def.k, role).length) { g.push({ part: def.k, role: role, t: def.name + ' has no ' + word }); return; }
+        if (!def.scoped || role === 'C') return;
+        var miss = ALLOC_SECS.filter(function (k) { return !team(def.k, role, k).length; });
+        if (miss.length) g.push({ part: def.k, role: role, t: def.name + ': no ' + word + ' for ' + miss.map(function (k) { return LONG[k]; }).join(', ') });
+      });
+    });
+    return g;
+  }
+
+  /* ---------- What must be ready before a step opens (WF-01 and WF-02, Dec 2026) ----------
+     minSettings: without the minimum settings the reporting setup cannot start.
+     setupNeeds: the DMA opens only when every part of the reporting setup is complete. The calendar is optional, so it is not here. */
+  var WS_OPENED = '9 Feb 2029';   /* the day Circolis opened the (Empty) workspace for its administrator */
+  var MON12 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayNo(s) { var p = String(s || '').trim().split(/\s+/), t = Date.UTC(+p[2], MON12.indexOf(p[1]), +p[0]); return isNaN(t) ? null : Math.round(t / 864e5); }
+  function wsAge() { return dayNo(D.TENANT.today) - dayNo(WS_OPENED); }
+  function minSettings() {
+    if (!isB() || !isBlank()) return [];
+    var g = [], fx = Store.get('entFx', null) || {};
+    if (!Store.get('orgProfile', null)) g.push({ t: 'Organisation profile: check it and save it', href: 'company-b.html?view=org#profile' });
+    if (!(Store.get('nace', []) || []).length) g.push({ t: 'Main activity (NACE)', href: 'company-b.html?view=org#profile' });
+    if (!Store.get('orgLoaded', false) && !(fx.added || []).length) g.push({ t: 'Legal entities: add at least one', href: 'company-b.html?view=org#entities' });
+    return g;
+  }
+  function setupNeeds() {
+    if (!isB() || !isBlank() || isNew()) return [];
+    var g = minSettings();
+    if (!Store.get('yrSet', null)) g.push({ t: 'Reporting year, comparative year and standard', href: 'company-b.html#year' });
+    if (!Store.get('yrComp', '')) g.push({ t: '“In compliance with” or “With reference to” the standard', href: 'company-b.html#year' });
+    allocGaps().forEach(function (x) { g.push({ t: x.t, href: 'company-b.html#access' }); });
+    var dg = delegGaps(); if (dg.length) g.push({ t: dg.length === 1 ? dg[0].t : dg.length + ' roles have no delegate', href: 'company-b.html#confirm' });
+    return g;
+  }
+  /* The DMA date has passed while the reporting setup is still open */
+  function dmaOverdue() {
+    if (!isB() || !isBlank() || isNew() || stepDone('org')) return '';
+    var d = (Store.get('secDue', {}) || {}).DMA, n = dayNo(d);
+    return d && n !== null && n < dayNo(D.TENANT.today) ? d : '';
+  }
+  function adminNames() { return D.PEOPLE.filter(function (p) { return hasAd(p); }).map(function (p) { return p.name; }); }
+  function hasAd(p) { return rolesOf(p).some(function (r) { return r.r === 'Ad'; }); }
   function yearRole(p) {
     p = typeof p === 'string' ? person(p) : p;
     return p ? (Store.get('annualRoles', {})[p.id] || '') : '';
@@ -415,7 +525,7 @@
   /* What the signed-in person may do. on = a section key (DMA, ESRS 2, E, S, G, Report), standard or entity. */
   function can(action, on) {
     // Empty-mode administrators can enter drafts; approval and freezing still require assigned approvers.
-    if (isB() && isBlank() && hasRole('Ad') && ['dma.prepare', 'report.prepare', 'dp.answer'].indexOf(action) >= 0) return true;
+    if (isB() && isBlank() && hasRole('Ad') && ['dma.prepare', 'report.prepare', 'dp.answer'].indexOf(action) >= 0 && !(action === 'dma.prepare' && hasRole('Ap', 'DMA'))) return true;
     switch (action) {
       case 'admin': case 'edit.org': case 'edit.users': return hasRole('Ad');
       /* One-pagers roles table (p. 50): the approver permits a controlled reopening, with a reason; the administrator can too */
@@ -423,7 +533,8 @@
       case 'evidence.edit': return hasRole('C') || hasRole('P');
       case 'report.files': return hasRole('Ad') || hasRole('P', 'Report');
       case 'assign': return hasRole('Ad') || hasRole('P', 'DMA');
-      case 'dma.prepare': return hasRole('P', 'DMA');
+      /* WF-02 (Dec 2026): any administrator can edit the DMA too, unless they approve it */
+      case 'dma.prepare': return hasRole('P', 'DMA') || (isB() && hasRole('Ad') && !hasRole('Ap', 'DMA'));
       case 'dma.approve': return hasRole('Ap', 'DMA');
       case 'dp.answer': return hasRole('C', on) || hasRole('P', on);
       case 'dp.prepare': return hasRole('P', on);
@@ -443,9 +554,11 @@
     Ad: ['dashboard', 'company', 'dma', 'scope', 'collect', 'report', 'report-preview', 'audit', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'evidence', 'workflow'],
     P: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'factors', 'regulations', 'carbon', 'workflow'],
     Ap: ['dashboard', 'calculations', 'company', 'admin', 'dma', 'scope', 'collect', 'datapoint', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'regulations', 'carbon', 'workflow'],
-    C: ['dashboard', 'dma', 'collect', 'datapoint', 'extract', 'evidence', 'workflow'],
-    As: ['dashboard', 'calculations', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
-    R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
+    /* WF-02: contributors of other sections cannot open the DMA; a DMA contributor can (pageOk below) */
+    C: ['dashboard', 'collect', 'datapoint', 'extract', 'evidence', 'workflow'],
+    /* WF-01 step 5: settings are open to the Reviewer and to external assurance, read-only */
+    As: ['dashboard', 'calculations', 'company', 'admin', 'sources', 'factors', 'dma', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow'],
+    R: ['dashboard', 'calculations', 'carbon', 'regulations', 'company', 'admin', 'sources', 'factors', 'dma', 'scope', 'collect', 'datapoint', 'report', 'report-preview', 'audit', 'evidence', 'workflow']
   };
   var APP_PAGES = ['dashboard', 'calculations', 'company', 'dma', 'scope', 'collect', 'datapoint', 'extract', 'review', 'approvals', 'report', 'report-editor', 'report-preview', 'audit', 'evidence', 'sources', 'admin', 'regulations', 'carbon', 'factors', 'workflow'];
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-example-here]')) setDemo('example', true); });
@@ -746,7 +859,8 @@
     }
   }
   function stepOpen(k) {
-    if (isB() && demoMode() === 'blank') return true;
+    /* WF-02: the DMA opens only when the reporting setup is complete. The other steps stay open in Empty mode. */
+    if (isB() && demoMode() === 'blank') return k !== 'dma' || isNew() || stepDone('org');
     if (!isBlank()) return true;
     var p = PRE[k];
     return !p || stepDone(p);
@@ -793,8 +907,51 @@
   }
 
   /* Blank start: a step page stays empty until the step before it is done. */
+  /* Design B, Empty mode: two places wait for something before them, and say exactly what is missing.
+     Reporting setup waits for the minimum settings; the DMA waits for the whole reporting setup. */
+  function applyGateB() {
+    if (isNew()) return;
+    var orgView = /[?&]view=org\b/.test(location.search), set = page === 'company' && !orgView && minSettings().length, dma = page === 'dma' && !stepOpen('dma');
+    if (!set && !dma) return;
+    var main = document.querySelector('main.page'); if (!main) return;
+    document.body.classList.add('gated');
+    Array.prototype.forEach.call(main.children, function (c) { if (!c.classList.contains('page-head') && c.id !== 'page-foot' && c.id !== 'page-back' && !c.hasAttribute('data-gate-keep')) c.classList.add('ny-hide'); });
+    var list = set ? minSettings() : setupNeeds(), ad = hasRole('Ad'), boss = adminNames()[0] || 'The administrator';
+    var items = list.slice(0, 8).map(function (x) { return '<li>' + icon('alert', 'sm') + '<span>' + esc(x.t) + '</span>' + (ad ? '<a href="' + x.href + '">Open</a>' : '') + '</li>'; }).join('') + (list.length > 8 ? '<li><span class="muted">and ' + (list.length - 8) + ' more</span></li>' : '');
+    var box = '<section class="card empty-state" id="gate"><span class="ic-box">' + icon('lock') + '</span><h2>' + (set ? 'Finish the minimum settings first' : 'Double materiality opens when the reporting setup is complete') + '</h2>' +
+      '<p>' + (set ? 'The reporting setup starts once the company settings below are saved.' : 'The dates are optional. Everything else below is needed.') + (ad ? '' : ' ' + esc(boss) + ' completes this.') + '</p>' +
+      '<ul class="need-list">' + (items || '<li>' + icon('alert', 'sm') + '<span>Open the reporting setup once to finish it</span></li>') + '</ul><div class="row">' +
+      (ad ? '<a class="btn primary" href="' + (set ? list[0].href : minSettings().length ? 'company-b.html?view=org' : 'company-b.html') + '">' + (set ? 'Go to Settings' : 'Go to Reporting setup') + icon('arrow', 'sm') + '</a>' : '<button class="btn primary" type="button" data-nudge-admin="' + (set ? 'settings' : 'setup') + '">Remind ' + esc(boss.split(' ')[0]) + '</button>') +
+      '<button class="btn" type="button" data-example-here>Show it with example data</button></div></section>';
+    var head = main.querySelector('.page-head');
+    if (head) head.insertAdjacentHTML('afterend', box); else main.insertAdjacentHTML('afterbegin', box);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-nudge-admin]'); if (!b) return;
+    notify(adminNames(), esc(me().name) + ' is waiting for the ' + (b.getAttribute('data-nudge-admin') === 'settings' ? 'company settings' : 'reporting setup') + '.', 'dashboard.html');
+    b.disabled = true; toast('Reminder sent.');
+  });
+
+  /* Alerts an administrator sees every time they come back, until the work is done (WF-01 steps 3-5, WF-02 flowchart).
+     The same events go to their notifications once. Circolis is told too: see circolis-admin-b.html. */
+  function setupAlerts() {
+    if (!isB() || !isBlank() || isNew()) return;
+    var need = minSettings(), late = dmaOverdue(), told = Store.get('setupTold', {}) || {}, ads = adminNames(), ch = false;
+    if (need.length && wsAge() >= 7 && !told.settings) { notify(ads, 'Reminder: the company settings are not finished. ' + need.length + ' thing' + (need.length > 1 ? 's' : '') + ' left. The reporting setup starts after that.', 'company-b.html?view=org', 'Circolis'); told.settings = D.TENANT.today; ch = true; }
+    if (late && !told.dma) { notify(ads, '<strong>DMA is overdue</strong> as the reporting setup is not complete. It was due ' + late + '.', 'company-b.html', 'Circolis'); told.dma = D.TENANT.today; ch = true; }
+    if (ch) Store.set('setupTold', told);
+    if (page !== 'dashboard' || !hasRole('Ad')) return;
+    var main = document.querySelector('main.page'), head = main && main.querySelector('.page-head'); if (!main || document.getElementById('setup-alerts')) return;
+    var h = '';
+    if (late) h += '<div class="banner bad" id="al-dma">' + icon('alert') + '<div class="grow"><strong>DMA is overdue as the reporting setup is not complete</strong><p>It was due ' + esc(late) + '. Still needed: ' + esc(setupNeeds().slice(0, 3).map(function (x) { return x.t; }).join('; ')) + (setupNeeds().length > 3 ? '; and ' + (setupNeeds().length - 3) + ' more' : '') + '.</p></div><a class="btn sm" href="' + (need.length ? 'company-b.html?view=org' : 'company-b.html') + '">Finish the setup</a></div>';
+    if (need.length) h += '<div class="banner warn" id="al-settings">' + icon('alert') + '<div class="grow"><strong>Finish the company settings</strong><p>' + esc(need.map(function (x) { return x.t; }).join('; ')) + '. The reporting setup starts after that.' + (told.settings ? ' Reminder sent ' + esc(told.settings) + ', 7 days after the workspace opened.' : '') + '</p></div><a class="btn sm primary" href="' + need[0].href + '">Open Settings</a></div>';
+    if (!h) return;
+    h = '<div id="setup-alerts" class="stack">' + h + '</div>';
+    if (head) head.insertAdjacentHTML('afterend', h); else main.insertAdjacentHTML('afterbegin', h);
+  }
+
   function applyGate() {
-    if (isB() && demoMode() === 'blank') return;
+    if (isB() && demoMode() === 'blank') { applyGateB(); return; }
     if (!isBlank()) return;
     var s = stepOf(page), need = null;
     if (s && !stepOpen(s.key)) need = stepByKey(PRE[s.key]);
@@ -832,7 +989,7 @@
           /* Role-wise steps: administrators, reviewers and assurance see the whole flow. Preparers and approvers see Disclosures, Data collection
              and Report, plus Double materiality only when they hold a DMA role; Reporting setup is the administrator's. Contributors: Data collection only. */
           var allSteps = hasRole('Ad') || hasRole('R') || hasRole('As');
-          var steps = D.STEPS.filter(function (s) { return pageOk(s.pages[0]) && (allSteps || (s.key === 'org' ? false : s.key === 'dma' ? (hasRole('P', 'DMA') || hasRole('Ap', 'DMA')) : true)); });
+          var steps = D.STEPS.filter(function (s) { return pageOk(s.pages[0]) && (allSteps || (s.key === 'org' ? false : s.key === 'dma' && !isB() ? (hasRole('P', 'DMA') || hasRole('Ap', 'DMA')) : true)); });   /* WF-02: other preparers and approvers see the DMA read-only; pageOk keeps other contributors out */
           if (!steps.length) return '';
           return '<div class="nav-group">' + steps.map(function (s, si) {
             var st = stepStatus(s), subs = (s.subs || []).filter(function (x) { return pageOk(x.p); }), onSub = subs.some(function (x) { return x.p === page; });
@@ -1384,7 +1541,8 @@
   buildShell();
   applyNewYear();
   applyRoleGate();
-  applyGate();
+  if (!isB() || !document.getElementById('role-gate')) applyGate();
+  setupAlerts();
   hydrate(document);
   initTabs(document);
   // Run after the page's own script has drawn its content.
@@ -1392,7 +1550,7 @@
   // Demo link: #switch opens Switch person; #switch=tom preselects a person.
   (function () { var m = /(?:^#|&)switch(?:=([a-z]+))?/.exec(location.hash || ''); if (m) setTimeout(function () { openSwitcher(m[1]); }, 60); })();
 
-  window.UI = { registerInvite: registerInvite, roster: roster, rosterSave: rosterSave, rosterRoles: rosterRoles, rosterAdd: rosterAdd, rosterSetRoles: rosterSetRoles, rosterRemove: rosterRemove, ALLOC_PARTS: ALLOC_PARTS, ALLOC_ROLES: ALLOC_ROLES, ALLOC_SECS: ALLOC_SECS, alloc: alloc, allocSave: allocSave, allocSeed: allocSeed, allocAdd: allocAdd, allocRemove: allocRemove, allocRemovePerson: allocRemovePerson, allocOf: allocOf, allocLine: allocLine, allocPart: allocPart, team: team, topicDefault: topicDefault, eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, yearRole: yearRole, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
+  window.UI = { registerInvite: registerInvite, roster: roster, rosterSave: rosterSave, rosterRoles: rosterRoles, rosterAdd: rosterAdd, rosterSetRoles: rosterSetRoles, rosterRemove: rosterRemove, ALLOC_PARTS: ALLOC_PARTS, ALLOC_ROLES: ALLOC_ROLES, ALLOC_SECS: ALLOC_SECS, alloc: alloc, allocSave: allocSave, allocSeed: allocSeed, allocAdd: allocAdd, allocRemove: allocRemove, allocRemovePerson: allocRemovePerson, allocOf: allocOf, allocLine: allocLine, allocPart: allocPart, allocClash: allocClash, allocEnts: allocEnts, entOk: entOk, DELEG_SECS: DELEG_SECS, delegates: delegates, delegateOf: delegateOf, delegHolders: delegHolders, delegBlocked: delegBlocked, delegSet: delegSet, delegSeed: delegSeed, delegGaps: delegGaps, allocGaps: allocGaps, minSettings: minSettings, setupNeeds: setupNeeds, dmaOverdue: dmaOverdue, wsAge: wsAge, WS_OPENED: WS_OPENED, team: team, topicDefault: topicDefault, eligible: eligible, chain: chain, queries: queries, raiseQuery: raiseQuery, me: me, myRoles: myRoles, rolesOf: rolesOf, yearRole: yearRole, accessOf: accessOf, hasRole: hasRole, can: can, person: person, sections: sections, section: section, roleChip: roleChip, avatar: avatar, notify: notify, inbox: inbox, landing: landing, pageOk: pageOk, openSwitcher: openSwitcher, switchTo: switchTo, animateIn: animateIn, countUp: countUp,
     Store: Store, icon: icon, esc: esc, fmt: fmt, toast: toast, openDrawer: openDrawer, openModal: openModal, closeLayer: closeLayer, openTrace: openTrace, openAssistant: openAssistant, hydrate: hydrate, initTabs: initTabs, page: page, D: D, dataState: dataState, log: log, rebuild: buildShell, cycle: cycle, cycleFy: cycleFy, yearSet: yearSet, fyLabel: fyLabel, isNew: isNew, setCycle: setCycle, isBlank: isBlank, demoMode: demoMode, setDemo: setDemo, stepDone: stepDone, stepOpen: stepOpen, stepStatus: stepStatus };
 })();
 

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script data-site-cache src="assets/build-info.js?v=683abc55832b1a33"></script>
-<script data-site-cache src="assets/site-cache.js?v=9e04c99b941a21e4"></script>
+<script data-site-cache src="assets/build-info.js?v=0de9102f43373480"></script>
+<script data-site-cache src="assets/site-cache.js?v=7a4f2d981a496810"></script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/styles.css?v=670900e53e1a45a6">
+<link rel="stylesheet" href="assets/styles.css?v=b82cff598b37079f">
 <style>
   /* Double materiality (Step 2): Prepare · Assess · Review results · Approval, one screen each (30 Nov call with Flavia).
      Page-level styles only. Method colours: pch = impact, mint = financial, lav = material, beige = not material.
@@ -20,7 +20,7 @@
   :root { --pch: #fbefea; --pch-line: #e9b9a8; --pch-ink: #7d2a12; --mint: #e8f5ee; --mint-line: #a9d6bd; --mint-ink: #1b5a3a;
     --lav: #eff0fd; --lav-line: #b4b9ee; --lav-ink: #2d3787; --beige: #f2efe8; --beige-line: #d6d0c2; --beige-ink: #5a5446;
     --c-neg: #c0392b; --c-pos: #2e8540; --c-risk: #c27c0e; --c-opp: #2c6aa8; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not(:has(> body.ds-b)) {
     --pch: #2e1f19; --pch-line: #6b3f2e; --pch-ink: #f3b49b; --mint: #16291f; --mint-line: #2f6146; --mint-ink: #9fdcb9;
     --lav: #1d1f36; --lav-line: #474d8f; --lav-ink: #c3c8ff; --beige: #26241f; --beige-line: #4a463c; --beige-ink: #d8d1c0;
     --c-neg: #f07a6c; --c-pos: #6cc76f; --c-risk: #f0b04a; --c-opp: #86b5e8; } }
@@ -358,6 +358,16 @@
   .fx-i:hover::after, .fx-i:focus-visible::after { content: attr(data-tip); position: absolute; left: -6px; top: calc(100% + 8px); width: 280px; max-width: 70vw; padding: 9px 11px; border-radius: 8px; background: var(--ink-strong); color: #fff; font: 400 12.5px/1.45 var(--font); font-style: normal; text-align: left; z-index: 60; box-shadow: 0 12px 32px rgba(0, 0, 0, .18); white-space: normal; }
   body.ds-b .fx-i:hover::after, body.ds-b .fx-i:focus-visible::after { background: var(--b-ink); color: var(--b-on-ink); }
   .evb-req { display: inline-block; margin: 4px 0 0 6px; padding: 1px 8px; border: 1px solid var(--b-bd); border-radius: 999px; font-size: 11px; color: var(--b-sub); background: var(--b-panel); vertical-align: middle; }
+  .evb-own { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--b-sub); }
+  .evb-own b { color: var(--b-ink); font-weight: 600; } .evb-own .btn { height: 24px; padding: 0 8px; font-size: 11.5px; }
+  .evb-flt { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 14px 20px 4px; }
+  .evb-flt label { display: grid; gap: 4px; font-size: 12px; color: var(--b-sub); } .evb-flt .select { min-width: 150px; font-size: 12.5px; }
+  .evb-flt .n { font-size: 12.5px; color: var(--b-sub); padding-bottom: 9px; }
+  .iro-acts { display: flex; gap: 4px; margin-top: 8px; } .iro-acts .btn { height: 26px; padding: 0 10px; font-size: 12px; }
+  .sf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; } .sf-grid .wide { grid-column: 1 / -1; }
+  .sf-score { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--b-bd); border-radius: 12px; font-size: 13px; background: var(--b-head); }
+  .sf-score b { font-size: 20px; color: var(--b-ink); } .sf-hide { display: none !important; }
+  @media (max-width: 760px) { .sf-grid { grid-template-columns: minmax(0, 1fr); } }
   .evb-inv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
   .evb-inv .chip-p { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; border: 1px solid var(--b-bd); border-radius: 999px; font-size: 11.5px; color: var(--b-ink); background: var(--b-panel); }
   .evb-inv .chip-p small { color: var(--b-faint); font-size: 10.5px; }
@@ -376,7 +386,7 @@
   .gross input { accent-color: var(--b-ink, var(--ink-strong)); }
   .evb-tip { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--b-sub, var(--muted)); margin: 0; padding: 8px 20px 0; }
 </style>
-<link rel="stylesheet" href="assets/ds-b.css?v=43d73d8747a07dd8">
+<link rel="stylesheet" href="assets/ds-b.css?v=878d9b55db7e21d2">
 <style>
   /* Flavia, 4 Dec 2026: the threshold what-if sits under the approval summary, before the DMA is frozen */
   body.ds-b[data-page="dma"] .ap-left { display: grid; gap: 16px; min-width: 0; align-content: start; }
@@ -416,12 +426,12 @@
     </main>
   </div>
 </div>
-<script src="assets/data.js?v=55618a11f6c8ffab"></script>
-<script src="assets/app.js?v=68bfae84b8e3487e"></script>
-<script src="assets/ds-b.js?v=7352ea0afd3887cb"></script>
-<script src="assets/dma-data.js?v=e298865374fd438d"></script>
-<script src="assets/collection-model.js?v=6adfcaecc37d3961"></script>
-<script src="assets/demo-fill-b.js?v=8059eb824a12a09d"></script>
+<script src="assets/data.js?v=f062a6ce58f77ca4"></script>
+<script src="assets/app.js?v=47661c8a0c6374e0"></script>
+<script src="assets/ds-b.js?v=ef33abba896a89ce"></script>
+<script src="assets/dma-data.js?v=0088267a816cc522"></script>
+<script src="assets/collection-model.js?v=5ac9121f84c3dfba"></script>
+<script src="assets/demo-fill-b.js?v=2e6a2bb12424c230"></script>
 <script src="assets/xlsx-read.js?v=68122fd222b4e603"></script>
 <script src="assets/xlsx-write.js?v=3ca2d2951acb73e9"></script>
 <script>
@@ -514,6 +524,14 @@
     if (!NEW) return BLANK ? 'FY2028 v1' : source ? 'FY2028 v3' : 'FY2028 v2';
     return source === 'reuse' ? 'FY2028 v3, reused' : 'FY2029 v1';
   }
+  /* Dec 2026 (Excel R52): the DMA is uploaded or done on screen. settings.route is the choice in Prepare; source says what was done. */
+  function onScreen() { return source ? source === 'screen' : settings.route === 'screen'; }
+  function srcName() { return source === 'screen' ? 'Done on screen' : source === 'reuse' ? 'Reused' : source ? ((DMA.upload() || {}).name || fileName(2)) : 'Draft'; }
+  /* Who submitted it: an administrator can do so for the preparer, and then cannot approve it */
+  function subBy() { return Store.get(K('SubmittedBy'), '') || PREP; }
+  /* IRO owner (Excel R90): a platform user or free text */
+  var iroOwner = Store.get(K('IroOwner'), {}), OWN0 = BLANK ? {} : { E1: 'Aisha Khan', S1: 'Head of HR', G1: 'Group Compliance' };
+  function ownerOf(i) { return Object.prototype.hasOwnProperty.call(iroOwner, i.id) ? iroOwner[i.id] : i.owner || OWN0[i.sub.slice(0, 2)] || ''; }
   function upl() { return run && run.real && !run.real.errors.length ? run.real : DMA.upload(); }
   function rat(code) {
     if (rationale[code]) return rationale[code];
@@ -552,6 +570,8 @@
     if (nmGap.length) b.push(nmGap.length + ' non-material IRO' + (nmGap.length === 1 ? '' : 's') + ' without evidence or rationale, both are compulsory (' + nmGap.map(function (i) { return i.id; }).slice(0, 4).join(', ') + (nmGap.length > 4 ? '…' : '') + ')');
     if (f.all) b.push('Every topic is material: review the thresholds and scores');
     if (f.none) b.push('No topic is material: review the thresholds and scores');
+    if (source === 'screen' && !DMA.IROS.length) { b = ['No IRO added yet']; }
+    if (source === 'screen' && DMA.IROS.length && !settings.grossOk) b.push('Confirm in Assess that the scores are gross');
     if (SELF) b.push(PREP + ' is both preparer and approver; set another approver in Step 1');
     return b;
   }
@@ -606,6 +626,7 @@
     if (hs[0] === 'matrix' && hs[1]) { h = 'matrix'; sel = hs[1]; }   // deep link to a point: #matrix:E1.1-01
     var map = { prepare: 1, assess: 2, results: 3, ranking: 3, matrix: 3, drs: 3, approval: 4 };
     if (map[h] && map[h] <= maxStage()) { if (h === 'matrix') resView = 'mx'; if (h === 'drs') resView = 'dr'; return map[h]; }
+    if (IS_P && source === 'screen' && !DMA.IROS.length) return 2;
     if (IS_P) return workStage();
     if (approved() || submitted()) return (IS_A || IS_AD) ? 4 : 3;
     return source ? 3 : 1;
@@ -619,7 +640,7 @@
     var use = (NEW || BLANK) && !source ? 'no DMA yet' : 'DMA ' + version() + (approved() ? ', approved' : !NEW && !source ? ', draft' : '');
     document.getElementById('year-use').innerHTML = icon('cal', 'sm') + 'Reporting year ' + YR + ' uses <strong>' + use + '</strong>';
     var cur = workStage(), mx = maxStage();
-    var labels = [['Prepare', 'Scale, thresholds, weighting'], ['Assess', 'Upload, evidence, rationale'], ['Review results', 'Ranking and matrix'], ['Approval', APPR ? first(APPR) + ' approves' : 'Approver']];
+    var labels = [['Prepare', 'Scale, thresholds, weighting'], ['Assess', (onScreen() ? 'IROs' : 'Upload') + ', evidence, rationale'], ['Review results', 'Ranking and matrix'], ['Approval', APPR ? first(APPR) + ' approves' : 'Approver']];
     document.getElementById('wiz').innerHTML = labels.map(function (l, i) {
       var n = i + 1, done = (n < cur && source) || (n === 4 && approved()) || (n === 1 && cur > 1);
       return '<li class="' + (done ? 'done' : '') + '"><button type="button" data-stage="' + n + '"' + (n === view ? ' aria-current="step"' : '') + (n > mx ? ' disabled' : '') + '><span class="n">' + (done ? icon('check', 'sm') : n) + '</span><span class="lbl">' + l[0] + '<small>' + l[1] + '</small></span></button></li>';
@@ -631,10 +652,11 @@
     if (SELF) out += '<div class="role-line warn">' + icon('alert', 'sm') + '<span><b>' + esc(PREP) + '</b> is both preparer and approver of the DMA. Nobody approves their own work: set another approver in Step 1.</span><a class="btn sm" href="company.html">Step 1</a></div>';
     if (r && !submitted() && !approved()) out += '<div class="role-line bad">' + icon('back', 'sm') + '<span>Returned by <b>' + esc(r.by) + '</b> on ' + esc(r.at) + ': <q>' + esc(r.note) + '</q></span></div>';
     if (ro && !approved()) out += '<div class="role-line info">' + icon('refresh', 'sm') + '<span>Reopened by <b>' + esc(ro.by) + '</b> on ' + esc(ro.at) + ': <q>' + esc(ro.reason) + '</q> · ' + esc(APPR) + ' approves again.</span></div>';
+    if (IS_P && IS_AD && ME !== PREP && PREP) return out + '<div class="role-line">' + UI.roleChip('Ad', null, true) + '<span>You can edit this DMA as an administrator. Preparer: <b>' + esc(PREP) + '</b>. Approver: <b>' + esc(APPR) + '</b>.</span></div>';
     if (IS_P) return out;
     var who = 'Prepared by <b>' + esc(PREP) + '</b> · approved by <b>' + esc(APPR) + '</b>.';
-    if (IS_A) out += '<div class="role-line">' + UI.roleChip('Ap', ['DMA'], true) + '<span>' + (submitted() && !approved() ? 'Submitted by <b>' + esc(PREP) + '</b>. Approve it or return it.' : approved() ? 'You approved and froze this DMA.' : 'Read-only until <b>' + esc(PREP) + '</b> submits it. You are notified.') + '</span></div>';
-    else if (IS_AD) out += '<div class="role-line">' + UI.roleChip('Ad', null, true) + '<span>Read-only: administrators do not enter or approve data. ' + who + (approved() ? ' You can reopen the frozen DMA, with a reason.' : '') + '</span></div>';
+    if (IS_A) out += '<div class="role-line">' + UI.roleChip('Ap', ['DMA'], true) + '<span>' + (submitted() && !approved() ? 'Submitted by <b>' + esc(subBy()) + '</b>. Approve it or return it.' : approved() ? 'You approved and froze this DMA.' : 'Read-only until <b>' + esc(PREP) + '</b> submits it. You are notified.') + '</span></div>';
+    else if (IS_AD) out += '<div class="role-line">' + UI.roleChip('Ad', null, true) + '<span>Read-only for you: the approver does not edit the DMA. ' + who + (approved() ? ' You can reopen the frozen DMA, with a reason.' : '') + '</span></div>';
     else out += '<div class="role-line">' + icon('eye', 'sm') + '<span>Read-only. ' + who + '</span></div>';
     return out;
   }
@@ -645,26 +667,26 @@
     var thr = thrText(), appr = approved() ? esc(APPR) + ', ' + TODAY : '—';
     var file = function (n) { return '<button class="btn ghost sm" type="button" data-toast="' + n + ' downloaded: the original file, kept as evidence (prototype)." style="padding:0 4px">File</button>'; };
     var locked2 = '<span class="state k-frozen">Frozen</span>', repl = '<span class="badge plain">Replaced, read-only</span>';
-    var cur = [], prev = [];
+    var cur = [], prev = [], mine = source === 'screen' ? '<span class="muted">On screen</span>' : file(fileName(2));
     if (NEW) {
-      if (source === 'upload' || source === 'score') cur.push(['FY2029 v1', st, thr, appr, file(fileName(2))]);
+      if (source === 'upload' || source === 'score' || source === 'screen') cur.push(['FY2029 v1', st, thr, appr, mine]);
       if (source === 'reuse') cur.push(['FY2028 v3<small>Reused: used by FY2028, FY2029</small>', st, '2.5 / 2.5', 'Daniel Moore, 12 Feb 2029' + (approved() ? '<small>For 2029: ' + appr + '</small>' : ''), '']);
       prev.push(['FY2028 v3', locked2, '2.5 / 2.5', 'Daniel Moore, 12 Feb 2029', '']);
     } else if (BLANK) {
-      if (source) cur.push(['FY2028 v1', st, thr, appr, file(fileName(2))]);
+      if (source) cur.push(['FY2028 v1', st, thr, appr, mine]);
     } else {
-      if (source) cur.push(['FY2028 v3', st, thr, appr, file(fileName(2))]);
+      if (source) cur.push(['FY2028 v3', st, thr, appr, mine]);
       cur.push(['FY2028 v2', source ? repl : '<span class="state k-draft">In progress</span>', '2.5 / 2.5', '—', file('Kestrel_DMA_FY2028_v2.xlsx')]);
       cur.push(['FY2028 v1', repl, '2.5 / 2.5', '—', '']);
     }
     if (!BLANK) prev.push(['FY2027 v1', locked2, '2.5 / 2.5', 'Daniel Moore, 21 Jan 2028', '<button class="btn ghost sm" type="button" data-ver="FY2027" style="padding:0 4px">View</button>']);
     var tbl = function (rows) { return '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Version</th><th>Status</th><th>Thresholds</th><th>Approved</th><th></th></tr></thead><tbody>' +
       rows.map(function (r) { return '<tr><td class="mono nowrap">' + r[0] + '</td><td>' + r[1] + '</td><td class="nowrap">' + r[2] + '</td><td>' + r[3] + '</td><td class="nowrap">' + r[4] + '</td></tr>'; }).join('') + '</tbody></table></div>'; };
-    document.getElementById('versions').innerHTML = '<div class="ver-year"><div class="label">Reporting year ' + YR + '</div>' + (cur.length ? tbl(cur) : '<p class="muted" style="font-size:13px">No version yet. The first upload becomes ' + FY + ' v1.</p>') + '</div>' +
+    document.getElementById('versions').innerHTML = '<div class="ver-year"><div class="label">Reporting year ' + YR + '</div>' + (cur.length ? tbl(cur) : '<p class="muted" style="font-size:13px">No version yet. The first assessment becomes ' + FY + ' v1.</p>') + '</div>' +
       '<details class="ver-prev"><summary>Previous years <span class="muted">' + prev.map(function (r) { return r[0]; }).join(', ') + '</span></summary>' + tbl(prev) + '</details>';
   }
   function openVersions() {
-    UI.openDrawer({ eyebrow: 'Double materiality', title: 'Version history', wide: true, sub: 'Each upload is a new version of the reporting year; approved and replaced versions are read-only.', body: '<div class="stack" id="ver-tbl">' + document.getElementById('versions').innerHTML + '</div>' });
+    UI.openDrawer({ eyebrow: 'Double materiality', title: 'Version history', wide: true, sub: 'Each assessment is a new version of the reporting year; approved and replaced versions are read-only.', body: '<div class="stack" id="ver-tbl">' + document.getElementById('versions').innerHTML + '</div>' });
   }
   function openHistory() {
     var P = DMA.PREV;
@@ -732,23 +754,151 @@
     return h + '<div><span class="ai-tag">' + icon('spark', 'sm') + 'AI-generated · cites ' + mat.length + ' IROs</span></div><p style="font-size:13px">' + txt + '</p>' +
       (st === 'accepted' ? '<div><span class="badge ok" style="white-space:normal">Accepted by ' + esc(APPR) + ' for IRO-1</span></div>' : '<div class="row"><button class="btn sm" type="button" id="ai-discard" data-can="dma.prepare">Discard</button><button class="btn primary sm" type="button" id="ai-accept" data-can="dma.approve">Accept for IRO-1</button></div>') + end;
   }
-  /* Phase 2 (Flavia, 3 Dec 2026): the DMA done fully in the platform. Shown so the option is visible; the pilot route is the template upload. */
-  function openOnScreen() {
-    var sel = function (v) { return '<select class="select" disabled style="min-width:' + (v.length > 3 ? 120 : 70) + 'px"><option>' + v + '</option></select>'; };
-    UI.openModal({ eyebrow: 'Double materiality · <span class="badge">Phase 2</span>', title: 'Do the DMA on screen', wide: true,
-      sub: 'The same steps, scores and thresholds as the template, done in Circolis instead of Excel. In the pilot, the DMA is filled in the template and uploaded.',
-      body: '<ol class="stack tight" style="padding-left:18px;font-size:13.5px;margin:0">' +
-          '<li>Pick the applicable topics and subtopics, and write why for the rest.</li>' +
-          '<li>Add the impacts, risks and opportunities (IROs) for each subtopic.</li>' +
-          '<li>Score each IRO on screen with the same formula: impact = (scale + scope + irremediability) × likelihood; risk or opportunity = magnitude × likelihood.</li>' +
-          '<li>Stakeholders score the same IROs in their own view, if used.</li>' +
-          '<li>Results, matrix and approval work as they do after an upload.</li>' +
-          '<li>AI drafts the ESRS 2 IRO-1 description from the results (FR-002); the approver accepts it.</li></ol>' +
-        '<div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>Example IRO</th><th>Scale</th><th>Scope</th><th>Irremediability</th><th>Likelihood</th><th class="n">Impact score</th></tr></thead><tbody>' +
-          '<tr><td><strong>E1 · GHG emissions from business travel</strong><small class="muted" style="display:block">Negative impact, actual</small></td><td>' + sel('3') + '</td><td>' + sel('3') + '</td><td>' + sel('2') + '</td><td>' + sel('Actual (5)') + '</td><td class="n mono">40</td></tr>' +
-        '</tbody></table></div><p class="muted" style="font-size:12.5px;margin:8px 0 0">Preview only. Nothing here is saved.</p>',
-      foot: '<button class="btn primary" type="button" data-close>Close</button>' });
+  /* ---------- The DMA done on screen (Excel R52: "the platform must support both"). Same scoring, thresholds, results and
+     approval as the upload. Every IRO is kept in the same place as an uploaded one, so nothing else changes. ---------- */
+  var SF = null;   /* the IRO in the form: its id, or '' for a new one */
+  function saveScreen() {
+    var u = DMA.upload() || {};
+    Store.set(K('Upload'), { name: 'DMA done on screen', screen: true, at: TODAY, by: ME, iros: JSON.parse(JSON.stringify(DMA.IROS)), topicWhy: u.topicWhy || {}, gross: !!settings.grossOk });
   }
+  function startScreen(keep) {
+    if (!canEdit()) return;
+    var was = source;
+    if (!keep) { DMA.useIros([], true); evid = {}; iroWhy = {}; iroOwner = {}; Store.set(K('Evidence'), evid); Store.set(K('IroWhy'), iroWhy); Store.set(K('IroOwner'), iroOwner); edits = {}; }
+    settings.route = 'screen'; source = 'screen'; phase = 'review'; run = null; reup = false; Store.set(K('Added'), []); Store.set(K('Returned'), null);
+    save(); saveScreen();
+    UI.log('Materiality', keep ? 'Continued the DMA on screen' : 'Started the DMA on screen for reporting year ' + YR, keep ? DMA.IROS.length + ' IROs kept from ' + (was === 'reuse' ? 'FY2028 v3' : 'the uploaded file') : version());
+    view = 2; render(); UI.rebuild(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function lvls(k, v) { var n = k === 'lk' ? (settings.scales || DMA.DEFAULTS.scales).lk[1] : (settings.scales || DMA.DEFAULTS.scales).crit[1]; return '<option value="">Choose…</option>' + DMA.GUIDE[k].levels.slice(0, n).map(function (l, x) { return '<option value="' + (x + 1) + '"' + (+v === x + 1 ? ' selected' : '') + ' title="' + esc(l[1]) + '">' + (x + 1) + ' · ' + esc(l[0]) + '</option>'; }).join(''); }
+  function sOpts(list, v) { return list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === v ? ' selected' : '') + '>' + x[1] + '</option>'; }).join(''); }
+  function ownerList() { return '<datalist id="own-list">' + D.PEOPLE.filter(function (p) { return UI.accessOf(p) !== 'V'; }).map(function (p) { return '<option value="' + esc(p.name) + '">'; }).join('') + '</datalist>'; }
+  function openIroForm(id) {
+    var i = id ? DMA.IROS.filter(function (x) { return x.id === id; })[0] : null; if (id && !i) return; SF = id || '';
+    if (i && edits[i.id]) i = Object.assign({}, i, edits[i.id]);
+    var v = i || { t: 'I', pn: '-', ap: 'A', h: '', vc: '', sub: '' }, o = O(), fld = function (cls, lab, idf, inner) { return '<div class="field ' + cls + '"><label for="' + idf + '">' + lab + '</label>' + inner + '</div>'; }, se = function (idf, opts) { return '<select class="select" id="' + idf + '" data-sf>' + opts + '</select>'; };
+    var ex = settings.excluded, subs = '<option value="">Choose a subtopic</option>' + DMA.TOPICS.map(function (t) {
+      var l = DMA.SUBS.filter(function (s) { return s.topic === t.code && !Object.prototype.hasOwnProperty.call(ex, s.code); });
+      return l.length ? '<optgroup label="' + t.code + ' ' + esc(t.name) + '">' + l.map(function (s) { return '<option value="' + s.code + '"' + (s.code === v.sub || !i && !v.sub && s.code === lastSub ? ' selected' : '') + '>' + s.code + ' ' + esc(s.name) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('');
+    UI.openModal({ eyebrow: 'DMA ' + version() + ' · on screen', title: i ? 'Edit IRO ' + i.id : 'Add an impact, risk or opportunity', wide: true, sub: 'Score it before mitigation (gross). The result is calculated as you go.',
+      body: '<div class="sf-grid">' +
+        fld('', 'Subtopic', 'sf-sub', se('sf-sub', subs)) + fld('', 'Type', 'sf-t', se('sf-t', sOpts([['I', 'Impact'], ['R', 'Risk'], ['O', 'Opportunity']], v.t))) +
+        fld('wide', 'Description', 'sf-d', '<textarea class="input" id="sf-d" rows="2" placeholder="What happens, to whom or to what, and why">' + esc(v.d || '') + '</textarea>') +
+        fld('sf-i', 'Positive or negative', 'sf-pn', se('sf-pn', sOpts([['-', 'Negative'], ['+', 'Positive']], v.pn || '-'))) + fld('sf-i', 'Actual or potential', 'sf-ap', se('sf-ap', sOpts([['A', 'Actual'], ['P', 'Potential']], v.ap || 'A'))) +
+        fld('', 'Time horizon', 'sf-h', se('sf-h', '<option value="">Choose…</option>' + DMA.HORIZONS.map(function (h) { return '<option' + (h === v.h ? ' selected' : '') + '>' + h + '</option>'; }).join(''))) +
+        fld('', 'Value chain stage', 'sf-vc', se('sf-vc', '<option value="">Choose…</option>' + ['Upstream', 'Own operations', 'Downstream'].map(function (h) { return '<option' + (h === v.vc ? ' selected' : '') + '>' + h + '</option>'; }).join(''))) +
+        fld('sf-i', 'Scale', 'sf-sc', se('sf-sc', lvls('sc', v.sc))) + fld('sf-i', 'Scope', 'sf-sp', se('sf-sp', lvls('sp', v.sp))) + fld('sf-i sf-neg', 'Irremediability', 'sf-rm', se('sf-rm', lvls('rm', v.rm))) +
+        fld('sf-ro', 'Magnitude', 'sf-mag', se('sf-mag', lvls('mag', v.mag))) + fld('sf-lk', 'Likelihood', 'sf-lk', se('sf-lk', lvls('lk', v.lk))) +
+        (settings.stake ? fld('', 'Stakeholder score, 0 to 5 <small class="muted">optional</small>', 'sf-st', '<input class="input" id="sf-st" data-sf type="number" min="0" max="5" step="0.1" value="' + (v.st == null ? '' : v.st) + '">') : '') +
+        fld('', 'Owner <small class="muted">a user or a function, optional</small>', 'sf-own', '<input class="input" id="sf-own" list="own-list" value="' + esc(i ? ownerOf(i) : '') + '">' + ownerList()) +
+        fld('wide', 'Rationale', 'sf-why', '<textarea class="input" id="sf-why" rows="2" placeholder="Fact and source · value chain and horizon · score against the threshold">' + esc(i ? whyOf(i) : '') + '</textarea>') +
+        '<div class="wide sf-score" id="sf-score"></div></div><p class="err" id="sf-err" role="alert" hidden></p>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button>' + (i ? '' : '<button class="btn" type="button" id="sf-more">Save and add another</button>') + '<button class="btn primary" type="button" id="sf-ok">Save</button>' });
+    sfDraw();
+  }
+  var lastSub = '';
+  function sfRead() {
+    var g = function (x) { var e = document.getElementById('sf-' + x); return e ? e.value.trim() : ''; }, n = function (x) { var v = g(x); return v === '' ? null : +v; };
+    var i = { sub: g('sub'), t: g('t'), d: g('d').replace(/\s+/g, ' '), h: g('h'), vc: g('vc') };
+    if (i.t === 'I') { i.pn = g('pn'); i.ap = g('ap'); i.sc = n('sc'); i.sp = n('sp'); if (i.pn === '-') i.rm = n('rm'); if (i.ap === 'P') i.lk = n('lk'); }
+    else { i.mag = n('mag'); i.lk = n('lk'); }
+    if (n('st') !== null) i.st = n('st');
+    return i;
+  }
+  function sfGaps(i) {
+    var m = []; if (!i.sub) m.push('subtopic'); if (!i.d) m.push('description'); if (!i.h) m.push('time horizon'); if (!i.vc) m.push('value chain stage');
+    if (i.t === 'I') { if (!i.sc) m.push('scale'); if (!i.sp) m.push('scope'); if (i.pn === '-' && !i.rm) m.push('irremediability'); if (i.ap === 'P' && !i.lk) m.push('likelihood'); }
+    else { if (!i.mag) m.push('magnitude'); if (!i.lk) m.push('likelihood'); }
+    return m;
+  }
+  function sfDraw() {
+    var box = document.getElementById('sf-score'); if (!box) return;
+    var i = sfRead(), tg = function (c, on) { document.querySelectorAll('.sf-grid .' + c).forEach(function (e) { e.classList.toggle('sf-hide', !on); }); };
+    tg('sf-i', i.t === 'I'); tg('sf-ro', i.t !== 'I'); if (i.t === 'I') tg('sf-neg', i.pn === '-'); tg('sf-lk', i.t !== 'I' || i.ap === 'P');
+    var left = sfGaps(i).filter(function (x) { return ['scale', 'scope', 'irremediability', 'likelihood', 'magnitude'].indexOf(x) >= 0; });
+    if (left.length) { box.innerHTML = '<span class="muted">Score: still to choose ' + left.join(', ') + '.</span>'; return; }
+    i.id = '?'; var s = DMA.score(i, Object.assign({}, settings, { edits: {} }));
+    box.innerHTML = '<span><b>' + s.final.toFixed(1) + '</b> / ' + s.max + '</span><span>' + esc(DMA.formula(i, settings)) + ' = ' + s.company.toFixed(1) + (s.stake != null ? ', with stakeholders ' + s.final.toFixed(1) : '') + '</span><span class="badge ' + (s.mat ? 'ok' : 'plain') + '">' + (s.mat ? 'Material' : 'Not material') + '</span><span class="muted">Threshold ' + s.thr + '</span>';
+  }
+  function saveIro(more) {
+    var err = document.getElementById('sf-err'), bad = function (m) { err.textContent = m; err.hidden = false; }, i = sfRead(), miss = sfGaps(i), own = document.getElementById('sf-own').value.trim(), why = document.getElementById('sf-why').value.trim();
+    if (!canEdit()) return;
+    if (miss.length) return bad('Still needed: ' + miss.join(', ') + '.');
+    if (i.st != null && (isNaN(i.st) || i.st < 0 || i.st > 5)) return bad('The stakeholder score is from 0 to 5.');
+    var dup = DMA.IROS.filter(function (x) { return x.id !== SF && x.sub === i.sub && x.d.toLowerCase() === i.d.toLowerCase(); })[0];
+    if (dup) return bad('This repeats IRO ' + dup.id + '.');
+    var old = SF ? DMA.IROS.filter(function (x) { return x.id === SF; })[0] : null;
+    if (old && old.sub === i.sub) i.id = old.id;
+    else { var n = 1; while (DMA.IROS.some(function (x) { return x.id === i.sub + '-' + ('0' + n).slice(-2); })) n++; i.id = i.sub + '-' + ('0' + n).slice(-2); }
+    if (old) {
+      i.ev = old.ev; DMA.IROS[DMA.IROS.indexOf(old)] = i; delete edits[old.id];
+      if (old.id !== i.id) { if (evid[old.id]) evid[i.id] = evid[old.id]; delete evid[old.id]; delete iroWhy[old.id]; delete iroOwner[old.id]; if (dmaInv[old.id]) { dmaInv[i.id] = dmaInv[old.id]; delete dmaInv[old.id]; Store.set(K('Invites'), dmaInv); } }
+    } else DMA.IROS.push(i);
+    DMA.IROS.sort(function (a, b) { return a.sub === b.sub ? (a.id < b.id ? -1 : 1) : DMA.SUBS.indexOf(DMA.sub(a.sub)) - DMA.SUBS.indexOf(DMA.sub(b.sub)); });
+    iroWhy[i.id] = why; var was = iroOwner[i.id] || ''; iroOwner[i.id] = own; asTab = i.sub.charAt(0); lastSub = i.sub; evF = { t: '', mat: '', ev: '' };
+    Store.set(K('IroWhy'), iroWhy); Store.set(K('IroOwner'), iroOwner); Store.set(K('Evidence'), evid); save(); saveScreen();
+    UI.log('Materiality', (old ? 'Changed' : 'Added') + ' IRO ' + i.id + ' on screen', tyName(i) + '; ' + DMA.formula(i, settings) + ' = ' + DMA.companyScore(i, settings));
+    if (own && own !== was) tellOwner(i.id, own);
+    UI.closeLayer(); render(); drawEv(i.id); UI.toast('IRO ' + i.id + ' saved.');
+    if (more) setTimeout(function () { openIroForm(''); }, 60);
+  }
+  function removeIro(id) {
+    DMA.IROS.splice(DMA.IROS.findIndex(function (x) { return x.id === id; }), 1);
+    [evid, iroWhy, iroOwner, edits].forEach(function (m) { delete m[id]; }); Store.set(K('Evidence'), evid); Store.set(K('IroWhy'), iroWhy); Store.set(K('IroOwner'), iroOwner); save(); saveScreen();
+    UI.log('Materiality', 'Removed IRO ' + id, 'On screen'); UI.closeLayer(); render(); UI.toast('IRO ' + id + ' removed.');
+  }
+  function tellOwner(id, own) { if (UI.person(own) && own !== ME) UI.notify([own], ME + ' named you owner of IRO ' + id + ' in the double materiality assessment.', 'dma.html#assess'); }
+  function openOwner(id) {
+    var i = DMA.IROS.filter(function (x) { return x.id === id; })[0]; if (!i) return;
+    UI.openModal({ eyebrow: 'IRO ' + esc(id), title: 'Who owns this IRO?', sub: 'A platform user, or a function or person outside the platform.',
+      body: '<div class="field"><label for="own-in">Owner</label><input class="input" id="own-in" list="own-list" data-own="' + esc(id) + '" value="' + esc(ownerOf(i)) + '" placeholder="For example: Head of HR">' + ownerList() + '</div>',
+      foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="own-ok">Save</button>' });
+  }
+  function ownRow(i) {
+    var own = ownerOf(i), p = own && UI.person(own), can = canIro(i.id) && !approved();
+    if (!own && !can) return '';
+    return '<div class="evb-own">' + (p ? UI.avatar(p, 'sm') : icon('users', 'sm')) + '<span>Owner ' + (own ? '<b>' + esc(own) + '</b>' : 'not named') + '</span>' + (can ? '<button class="btn sm ghost" type="button" data-own-set="' + i.id + '">' + (own ? 'Change' : 'Name') + '</button>' : '') + '</div>';
+  }
+  function screenCard(ro) {
+    var n = evIros().length, none = !n;
+    return '<section class="card imp-bar rise" id="scr-card"><div class="row between"><div class="row" style="flex-wrap:nowrap"><span class="ic-b">' + icon('grid') + '</span><span><strong>DMA on screen</strong><small>DMA ' + version() + ' · ' + n + ' IRO' + (n === 1 ? '' : 's') + ' · thresholds ' + thrText() + ' · ' + calLine().toLowerCase() + '</small></span></div>' +
+      (ro ? '' : '<div class="row">' + (none ? (BLANK ? '' : '<button class="btn sm" type="button" id="scr-copy">' + icon('history', 'sm') + 'Start from the ' + DMA.BUILTIN.length + ' IROs of ' + (NEW ? 'FY2028' : 'the draft') + '</button>') : '') + '<button class="btn sm ghost" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a file instead</button><button class="btn sm primary" type="button" id="iro-add">' + icon('plus', 'sm') + 'Add an IRO</button></div>') + '</div>' +
+      (ro ? '' : '<label class="gross" style="margin-top:12px"><input type="checkbox" id="scr-gross"' + (settings.grossOk ? ' checked' : '') + '> <span>The scores are <b>gross</b>: assessed before mitigation and remediation actions.</span> <button class="btn ghost sm" type="button" id="gross-why">Why</button></label>') + '</section>';
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-onscreen], [data-route-up], #iro-add, [data-iro-edit], [data-iro-del], #iro-del-ok, #sf-ok, #sf-more, #scr-copy, #scr-keep, [data-own-set], #own-ok'); if (!t) return;
+    var a = function (n) { return t.getAttribute(n); };
+    if (t.hasAttribute('data-own-set')) { if (canIro(a('data-own-set'))) openOwner(a('data-own-set')); return; }
+    if (t.id === 'own-ok') {
+      var oi = document.getElementById('own-in'), oid = oi.getAttribute('data-own'), ov = oi.value.trim(); if (!canIro(oid)) return;
+      iroOwner[oid] = ov; Store.set(K('IroOwner'), iroOwner); UI.log('Materiality', ov ? 'Named ' + ov + ' owner of IRO ' + oid : 'Removed the owner of IRO ' + oid, ''); if (ov) tellOwner(oid, ov);
+      UI.closeLayer(); drawEv(oid); UI.toast(ov ? ov + ' owns IRO ' + oid + '.' : 'Owner removed.'); return;
+    }
+    if (!canEdit()) return;
+    if (t.hasAttribute('data-onscreen')) {
+      if (source && source !== 'screen') { startScreen(true); UI.toast('The IROs are kept. Change them on screen.'); return; }
+      settings.route = 'screen'; save(); render(); return;
+    }
+    if (t.hasAttribute('data-route-up')) { if (source) { reup = true; run = null; view = 2; } else { settings.route = 'upload'; save(); } render(); return; }
+    if (t.id === 'scr-keep') { startScreen(true); return; }
+    if (t.id === 'iro-add') { openIroForm(''); return; }
+    if (t.hasAttribute('data-iro-edit')) { openIroForm(a('data-iro-edit')); return; }
+    if (t.hasAttribute('data-iro-del')) {
+      var did = a('data-iro-del'), d0 = DMA.IROS.filter(function (x) { return x.id === did; })[0];
+      UI.openModal({ eyebrow: 'IRO ' + esc(did), title: 'Remove this IRO?', body: '<p style="font-size:13.5px">' + esc(d0.d) + '</p><p class="muted" style="font-size:13px">Its scores, rationale and evidence link are removed. The audit trail keeps a line.</p>',
+        foot: '<button class="btn" type="button" data-close>Cancel</button><button class="btn danger" type="button" id="iro-del-ok" data-id="' + esc(did) + '">Remove</button>' }); return;
+    }
+    if (t.id === 'iro-del-ok') { removeIro(a('data-id')); return; }
+    if (t.id === 'sf-ok' || t.id === 'sf-more') { saveIro(t.id === 'sf-more'); return; }
+    if (t.id === 'scr-copy') { DMA.useIros(JSON.parse(JSON.stringify(DMA.BUILTIN))); DMA.IROS.forEach(function (x) { if (x.ev) evid[x.id] = x.ev; }); Store.set(K('Evidence'), evid); save(); saveScreen(); UI.log('Materiality', 'Copied ' + DMA.IROS.length + ' IROs to start from', 'On screen'); render(); UI.toast(DMA.IROS.length + ' IROs copied. Check every score.'); }
+  });
+  document.addEventListener('input', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-sf')) sfDraw(); });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.hasAttribute) return;
+    if (t.hasAttribute('data-sf')) sfDraw();
+    if (t.id === 'scr-gross' && canEdit()) { settings.grossOk = t.checked; save(); saveScreen(); UI.log('Materiality', (t.checked ? 'Confirmed' : 'Withdrew the confirmation that') + ' the DMA scores are gross (before mitigation)', 'On screen'); }
+    if (t.hasAttribute('data-evf')) { evF[t.getAttribute('data-evf')] = t.value; drawEv(); }
+  });
   function openAi() { UI.openDrawer({ eyebrow: 'Double materiality · reporting year ' + YR, title: 'IRO-1 description', sub: 'AI-generated text is labelled, cites its IROs and needs the approver’s acceptance.', body: aiSummary(), wide: true }); }
   function redrawAi() { var b = document.getElementById('ai-sum'); if (b) { b.outerHTML = aiSummary(); UI.hydrate(document.querySelector('.drawer') || document); } }
 
@@ -860,11 +1010,11 @@
   }
   function renderPrepare() {
     var ro = !canEdit();
-    return '<section class="card rise" id="prep"><div class="card-h"><div class="t"><h2>Prepare</h2><p>Written into the DMA template and its formulas.</p></div></div>' +
-      '<div class="routes" role="group" aria-label="Route" hidden style="display:none">' +
-        '<button class="route" type="button" aria-pressed="true"' + (ro ? ' disabled style="cursor:default;opacity:1;border-style:solid"' : '') + '><span class="ic-b">' + icon('upload') + '</span><span><strong>Upload the DMA template</strong><small>Fill in the Circolis template, then upload it in Assess.</small></span></button>' +
-        '<button class="route" type="button" aria-pressed="false" data-onscreen title="Phase 2: see how it will work"><span class="ic-b">' + icon('grid') + '</span><span><strong>Do the DMA on screen <span class="badge">Phase 2</span></strong><small>Score each IRO in Circolis, stage by stage. See how it will work.</small></span></button>' +
-      '</div>' + tplStrip() +
+    return '<section class="card rise" id="prep"><div class="card-h"><div class="t"><h2>Prepare</h2><p>' + (onScreen() ? 'Used to score every IRO on screen.' : 'Written into the DMA template and its formulas.') + '</p></div></div>' +
+      '<div class="routes" role="group" aria-label="How to do the DMA" style="margin-bottom:16px">' +
+        '<button class="route" type="button" data-route-up aria-pressed="' + !onScreen() + '"' + (ro ? ' disabled' : '') + '><span class="ic-b">' + icon('upload') + '</span><span><strong>Upload the DMA template</strong><small>Fill in the Circolis template, then upload it in Assess.</small></span></button>' +
+        '<button class="route" type="button" data-onscreen aria-pressed="' + onScreen() + '"' + (ro ? ' disabled' : '') + '><span class="ic-b">' + icon('grid') + '</span><span><strong>Do the DMA on screen</strong><small>Add and score each IRO in Circolis. Same formula and thresholds.</small></span></button>' +
+      '</div>' + (onScreen() ? '' : tplStrip()) +
       '<div class="prep-grid" id="prep-grid">' + prepCards(ro) + '</div>' +
       '<div class="row between stage-foot" id="prep-foot">' + prepFoot(ro) + '</div></section>';
   }
@@ -952,7 +1102,7 @@
     var fm = DMA.fileMeta(FY), cc = DMA.counts(O());
     var u = DMA.upload(), what = source === 'reuse' ? 'Reused DMA FY2028 v3' : u ? u.name : fileName(2), hash = u ? (u.sha256 || '').slice(0, 12) : fm.hash;
     return '<section class="card imp-bar rise"><div class="row between"><div class="row" style="flex-wrap:nowrap"><span class="ic-b">' + icon(source === 'reuse' ? 'history' : 'file') + '</span><span><strong>' + esc(what) + '</strong><small>DMA ' + version() + ' · ' + cc.iros + ' IROs · all checks passed' + (u ? ' · uploaded ' + esc(u.at) + ' by ' + esc(u.by) : '') + (source === 'reuse' || !hash ? '' : ' · SHA-256 ' + hash + '…') + '</small></span></div>' +
-      '<div class="row">' + (ro ? '' : '<button class="btn sm" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a corrected file</button>') + '</div></div></section>';
+      '<div class="row">' + (ro ? '' : '<button class="btn sm" type="button" id="reup">' + icon('upload', 'sm') + 'Upload a corrected file</button><button class="btn sm" type="button" id="scr-keep">' + icon('edit', 'sm') + 'Edit on screen</button>') + '</div></div></section>';
   }
   function evIros() { return DMA.applicableIros(O()); }
   function evName(i) { return i.ev || DMA.sub(i.sub).name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' + YR + '.pdf'; }
@@ -962,6 +1112,7 @@
   /* Design B (3 Dec 2026): evidence and rationale as one ledger. No inner scroll; each row shows whether it is
      complete; the rationale is typed in place and saved as you go; evidence is dropped on the row or browsed. */
   function evDone(i) { return !!evid[i.id] && !!whyOf(i); }
+  var evF = { t: '', mat: '', ev: '' };
   function evCard(ro) {
     var o = O(), all = evIros(), tps = DMA.topics(o), doneN = all.filter(evDone).length;
     var seg = all.map(function (i) { var e = !!evid[i.id], w = !!whyOf(i); return '<i class="' + (e && w ? 'ok' : e || w ? 'part' : '') + '" title="' + i.id + '"></i>'; }).join('');
@@ -969,7 +1120,11 @@
       var l = all.filter(function (i) { return i.sub.charAt(0) === t[0]; }), d = l.filter(evDone).length;
       return '<button type="button" role="tab" data-astab="' + t[0] + '" aria-selected="' + (asTab === t[0]) + '">' + t[1] + ' <span class="evb-tn' + (d === l.length ? ' ok' : '') + '">' + d + '/' + l.length + '</span></button>';
     }).join('');
-    var list = all.filter(function (i) { return i.sub.charAt(0) === asTab; });
+    var inTab = all.filter(function (i) { return i.sub.charAt(0) === asTab; });
+    /* Figma #616: filter by result, type and evidence */
+    var list = inTab.filter(function (i) { return (!evF.t || i.t === evF.t) && (!evF.mat || DMA.score(i, o).mat === (evF.mat === 'y')) && (!evF.ev || (evF.ev === 'y') === !!evid[i.id]); });
+    var fs = function (k, lab, ops) { return '<label>' + lab + '<select class="select" data-evf="' + k + '">' + sOpts(ops, evF[k]) + '</select></label>'; };
+    var flt = '<div class="evb-flt" id="ev-flt">' + fs('mat', 'Result', [['', 'All'], ['y', 'Material'], ['n', 'Not material']]) + fs('t', 'Type', [['', 'All'], ['I', 'Impact'], ['R', 'Risk'], ['O', 'Opportunity']]) + fs('ev', 'Evidence', [['', 'All'], ['y', 'Attached'], ['n', 'Missing']]) + '<span class="n">' + list.length + ' of ' + inTab.length + ' IROs</span></div>';
     var nm = tps.filter(function (t) { return t.code.charAt(0) === asTab && t.assessed > 0 && !t.mat; });
     var strip = nm.length ? '<div class="evb-nm"><span>Not material, rationale needed</span>' + nm.map(function (t) { var r = rat(t.code); return '<button class="evb-nmc' + (r ? ' ok' : '') + '" type="button" data-rat="' + t.code + '" title="' + esc(r || 'Add the rationale') + '">' + (r ? icon('check', 'sm') : icon('plus', 'sm')) + '<b>' + t.code + '</b> ' + esc(t.name) + '</button>'; }).join('') + '</div>' : '';
     var rows = list.map(function (i, k) {
@@ -984,7 +1139,7 @@
       if (nonMat && !f) ev += req;
       return '<tr data-ev-row="' + i.id + '" class="evb-r st-' + st + '" style="--i:' + k + '">' +
         '<td class="evb-st"><span class="evb-c" title="' + (st === 'ok' ? 'Complete' : st === 'part' ? (f ? 'Rationale missing' : 'Evidence missing') : 'Evidence and rationale missing') + '">' + (st === 'ok' ? icon('check', 'sm') : '') + '</span></td>' +
-        '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span>' + iroInv(i) + '</td>' +
+        '<td class="evb-iro"><span class="iro-id">' + i.id + ' · ' + esc(DMA.sub(i.sub).name) + '</span><span class="iro-d">' + esc(i.d) + '</span><span class="evb-ty">' + tyCell(i, s.mat) + '<em>Score ' + n1(s.company) + '</em></span>' + ownRow(i) + iroInv(i) + (source === 'screen' && !ro ? '<div class="iro-acts"><button class="btn sm" type="button" data-iro-edit="' + i.id + '">' + icon('edit', 'sm') + 'Edit</button><button class="btn sm ghost" type="button" data-iro-del="' + i.id + '">Remove</button></div>' : '') + '</td>' +
         '<td class="evb-ev" data-ev-target="' + (rro ? '' : i.id) + '">' + ev + '</td><td class="evb-wy">' + why + '</td></tr>';
     }).join('');
     var foot;
@@ -993,9 +1148,9 @@
     return '<section class="card pad-0 rise" id="ev-card"><div class="evb-h"><h2>Evidence and rationale</h2>' +
         '<div class="evb-prog"><span><b id="evb-done">' + doneN + '</b> of ' + all.length + ' IROs complete</span><span class="evb-seg" id="evb-seg">' + seg + '</span></div>' +
         (ro ? '' : '<div class="evb-act"><label class="btn sm" for="ev-files" id="ev-drop">' + icon('upload', 'sm') + 'Add several files<input id="ev-files" type="file" multiple class="sr"></label><button class="btn ghost sm" type="button" id="ev-sample">Use sample evidence and rationale</button></div>') + '</div>' +
-      (ro ? '' : '<p class="evb-tip">' + icon('info', 'sm') + 'Files are matched to IROs by the name in the EVIDENCE FILE NAME column. A rationale states the fact and its source, the value chain stage and time horizon, and how the score compares with the threshold.</p>') +
-      '<div class="tabs as-tabs" role="tablist" aria-label="ESRS pillar">' + tabs + '</div>' + strip +
-      '<table class="tbl evb"><thead><tr><th class="evb-st"><span class="sr">Status</span></th><th>IRO</th><th>Evidence</th><th>Rationale</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="muted">No IROs in this pillar.</td></tr>') + '</tbody></table>' +
+      (ro ? '' : '<p class="evb-tip">' + icon('info', 'sm') + (source === 'screen' ? 'Drop each evidence file on its IRO.' : 'Files are matched to IROs by the name in the EVIDENCE FILE NAME column.') + ' A rationale states the fact and its source, the value chain stage and time horizon, and how the score compares with the threshold.</p>') +
+      '<div class="tabs as-tabs" role="tablist" aria-label="ESRS pillar">' + tabs + '</div>' + flt + strip +
+      '<table class="tbl evb"><thead><tr><th class="evb-st"><span class="sr">Status</span></th><th>IRO</th><th>Evidence</th><th>Rationale</th></tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="muted">' + (inTab.length ? 'No IRO matches these filters.' : source === 'screen' && !ro ? 'No IROs here yet. Use “Add an IRO”.' : 'No IROs in this pillar.') + '</td></tr>') + '</tbody></table>' +
       '<div class="row between as-foot">' + foot + '</div></section>';
   }
   /* Rationale typed in place: save while typing, update the row and the progress without redrawing (focus stays) */
@@ -1120,9 +1275,9 @@
   function renderAssess() {
     var ro = !canEdit(), h = '';
     if (!source || reup) {
-      if (!IS_P) return '<section class="card empty-state rise"><span class="ic-box">' + icon('upload') + '</span><h2>No DMA uploaded yet</h2><p>' + esc(PREP) + ' uploads the completed template here.</p></section>';
+      if (!IS_P) return '<section class="card empty-state rise"><span class="ic-box">' + icon('upload') + '</span><h2>No DMA uploaded yet</h2><p>' + esc(PREP) + ' uploads the template, or adds the IROs on screen.</p></section>';
       h += uploadCard();
-    } else h += importedBar(ro);
+    } else h += source === 'screen' ? screenCard(ro) : importedBar(ro);
     if ((source && !reup) || passed()) h += evCard(ro || (reup && !passed()));
     return h;
   }
@@ -1135,6 +1290,7 @@
   function saveEv(id) { Store.set(K('Evidence'), evid); drawEv(id); }
   function matchEv(files) {
     if (!canEdit()) return;
+    if (source === 'screen' && !DMA.IROS.length) { UI.toast('Add an IRO first.'); return; }
     if (!files && !DMA.IROS.length) {
       if (run && run.real && !run.sample) { UI.toast('Upload a workbook containing IROs first.'); return; }
       DMA.useIros(JSON.parse(JSON.stringify(DMA.BUILTIN)));
@@ -1216,7 +1372,7 @@
     if (r) { Store.set(K('Upload'), { name: run.name, sha256: r.sha256, at: TODAY, by: ME, sheet: r.sheet, iros: r.iros, topicWhy: r.topicWhy, warns: r.warns.length, gross: true }); Store.set(K('Added'), []); Store.set(K('IroWhy'), iroWhy); }
     else Store.set(K('Upload'), { name: nm, at: TODAY, by: ME, iros: JSON.parse(JSON.stringify(DMA.IROS)), sample: true, gross: true });
     Store.set(K('IroWhy'), iroWhy);
-    source = 'upload'; phase = 'review'; run = null; reup = false; grossOk = false; save();
+    source = 'upload'; settings.route = 'upload'; phase = 'review'; run = null; reup = false; grossOk = false; save();
     Store.set(K('Evidence'), evid); Store.set(K('Returned'), null);
     UI.log('Materiality', 'Imported the DMA for reporting year ' + YR + ' as ' + version(), nm + ', SHA-256 ' + hash + '…; ' + DMA.IROS.length + ' IROs; all checks passed; scores confirmed gross; evidence ' + (evIros().length - evMissing()) + ' of ' + evIros().length + (NEW || BLANK ? '' : '; FY2028 v2 kept read-only'));
     view = 3; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); UI.rebuild();
@@ -1480,6 +1636,13 @@
   }
 
   /* ---------- Stage 4: Approval: submit, withdraw (proposal), send back, approve and freeze, reopen ---------- */
+  /* Excel R86: after a reopening, a topic that is no longer material keeps its data; the data is hidden. The list is kept in K('Hidden'). */
+  function lostTopics() { var now = DMA.materialTopics(O()); return (Store.get(K('WasMat'), null) || []).filter(function (c) { return now.indexOf(c) < 0; }); }
+  function topNames(l) { return l.map(function (c) { return c + ' ' + DMA.topic(c).name; }).join(', '); }
+  function hiddenNote() {
+    var l = approved() ? Store.get(K('Hidden'), []) : lostTopics(); if (!l.length) return '';
+    return '<div class="banner info" id="hid-note" style="margin-bottom:14px">' + icon('eye') + '<div class="grow"><strong>No longer material: ' + esc(topNames(l)) + '</strong><p>' + (approved() ? 'The data already collected is kept and hidden. It comes back if the topic becomes material again.' : 'When this is approved, the data already collected is kept and hidden. Nothing is deleted.') + '</p></div></div>';
+  }
   function renderApproval() {
     var o = O(), c = DMA.counts(o), u = DMA.unlocked(o), ok = approved(), sub = submitted(), fm = DMA.fileMeta(FY), lk = Store.get('secLock', {}).DMA;
     var tiles = '<div class="ap-tiles">' +
@@ -1488,7 +1651,7 @@
       '<div class="ap-tile"><b data-count="' + u.drs.length + '">' + u.drs.length + '</b><span>Disclosure requirements</span></div>' +
       '<div class="ap-tile sm"><b>' + thrText(o) + '</b><span>Thresholds</span></div>' +
       '<div class="ap-tile sm"><b>' + calLine().replace(' · ', '<br>') + '</b><span>Calibration</span></div>' +
-      '<div class="ap-tile sm"><b>DMA ' + version() + '</b><span>' + (source === 'upload' ? fileName(2) : source === 'reuse' ? 'Reused' : 'Draft') + '</span></div></div>';
+      '<div class="ap-tile sm"><b>DMA ' + version() + '</b><span>' + esc(srcName()) + '</span></div></div>';
     var left = '<section class="card rise' + (ok ? ' frozen-card' : '') + '" id="ap-sum">' + (ok ? '<div class="frz-rib">' + icon('lock') + 'Frozen ' + esc(lk ? lk.at : TODAY) + ' by ' + esc(lk ? lk.by : APPR) + ' · the approver or an administrator can reopen it, in exceptional cases</div>' : '') +
       '<div class="card-h"><div class="t"><div class="label">Approval · reporting year ' + YR + '</div><h2>' + (ok ? 'Approved and frozen' : sub ? 'Awaiting approval by ' + esc(APPR) : 'Ready to submit?') + '</h2></div></div>' + tiles +
       '<div class="row" style="gap:8px"><span class="label" style="margin-right:4px">Disclosures</span>' + drSplit(u) + '</div>' +
@@ -1506,8 +1669,8 @@
         (CAN_REOPEN ? '<div class="ap-btns"><button class="btn" type="button" id="reopen">' + icon('refresh', 'sm') + 'Reopen DMA</button><span class="ap-note">With a reason. Logged; ' + esc(APPR) + ' and ' + esc(PREP) + ' are notified.</span></div>' : '') +
         ((IS_P || IS_A) ? '<a class="btn primary" href="scope.html" style="justify-content:center">Next: disclosures' + icon('arrow', 'sm') + '</a>' : '');
     } else if (sub) {
-      act = '<div class="ap-state">' + statePill('submitted') + '<span class="who">' + UI.avatar(PREP, 'sm') + UI.avatar(APPR, 'sm') + '</span></div>';
-      if (IS_A && ME !== PREP && !SELF) act += '<div class="ap-btns"><button class="btn primary" type="button" id="approve">' + icon('lock', 'sm') + 'Approve and freeze</button><button class="btn" type="button" id="sendback">' + icon('back', 'sm') + 'Return with a comment</button></div>';
+      act = '<div class="ap-state">' + statePill('submitted') + '<span class="who">' + UI.avatar(subBy(), 'sm') + UI.avatar(APPR, 'sm') + '</span></div>';
+      if (IS_A && ME !== PREP && ME !== subBy() && !SELF) act += '<div class="ap-btns"><button class="btn primary" type="button" id="approve">' + icon('lock', 'sm') + 'Approve and freeze</button><button class="btn" type="button" id="sendback">' + icon('back', 'sm') + 'Return with a comment</button></div>';
       else if (IS_A) act += '<div class="blk"><b>You cannot approve this DMA</b><span>Nobody approves their own work.</span></div>';
       if (IS_P) act += '<div class="ap-btns"><button class="btn" type="button" id="withdraw">' + icon('back', 'sm') + 'Withdraw <span class="tag prop" title="Our proposal, not in the Functional Flow v1.8">Proposal</span></button><span class="ap-note">Possible until ' + esc(first(APPR)) + ' acts. Back to Assess; ' + esc(first(APPR)) + ' is notified.</span>' +
         (IS_A ? '' : '<button class="btn ghost sm demo-only" type="button" data-as="' + esc(APPR) + '">See it as ' + esc(APPR) + ' (demo)</button>') + '</div>';
@@ -1523,7 +1686,7 @@
     var right = '<section class="card ap-act rise" style="--i:1" id="ap-act"><div class="label">Decision</div>' + act +
       (tl.length ? '<div class="label" style="margin-top:4px">History</div><ol class="tl">' + tl.slice().reverse().map(function (e) { return '<li>' + UI.avatar(e.who, 'sm') + '<span><b>' + esc(e.who) + '</b> ' + esc(e.what.charAt(0).toLowerCase() + e.what.slice(1)) + '<small>' + esc(e.t) + '</small>' + (e.note ? '<q>' + esc(e.note) + '</q>' : '') + '</span></li>'; }).join('') + '</ol>' : '') + '</section>';
     justApproved = false;
-    return '<div class="ap-grid">' + left + right + '</div>';
+    return hiddenNote() + '<div class="ap-grid">' + left + right + '</div>';
   }
 
   /* ---------- Drawers ---------- */
@@ -1565,6 +1728,7 @@
         '<div class="kv"><span>IRO type</span><span>' + tyName(i) + (i.t === 'I' ? ' · ' + tySub(i).toLowerCase() : '') + '</span></div>' +
         '<div class="kv"><span>Time horizon</span><span>' + i.h + '</span></div>' +
         '<div class="kv"><span>Value chain stage</span><span>' + i.vc + '</span></div>' +
+        '<div class="kv"><span>Owner</span><span>' + (esc(ownerOf(i)) || 'Not named') + '</span></div>' +
         (i.ss ? '<div class="kv"><span>Sub-subtopic</span><span>' + esc(i.ss) + '</span></div>' : '') +
         '<div class="kv"><span>Stable ID</span><span class="mono">' + i.id + '</span></div></div></div>' +
       '<h3 class="dr-h3">Company score</h3><div class="tbl-wrap"><table class="tbl"><tbody>' + crit.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="sc">' + r[1] + '</td></tr>'; }).join('') +
@@ -1640,7 +1804,6 @@
     if (tg('[data-thr]')) { openThr(); return; }
     if (tg('[data-why]')) { openWhy(); return; }
     if (tg('[data-ai]')) { openAi(); return; }
-    if (tg('[data-onscreen]')) { openOnScreen(); return; }
     var ex = tg('[data-export]'); if (ex) { doExport(ex.getAttribute('data-export')); return; }
     var as = tg('[data-as]'); if (as) { var pp = UI.person(as.getAttribute('data-as')); if (pp) UI.switchTo(pp.id); return; }
     if (tg('#fx-conf')) { openFx(); return; }
@@ -1723,7 +1886,8 @@
         UI.log('Materiality', 'Confirmed the materiality thresholds for reporting year ' + YR, 'Positive impact ' + settings.thrPos + ', negative impact ' + settings.thrNeg + ', risk or opportunity ' + settings.thrRO);
       }
       UI.log('Materiality', 'Saved the DMA set-up for reporting year ' + YR, DMA.counts(O()).subtopics + ' of 37 subtopics applicable; thresholds ' + thrText() + '; stakeholders ' + (settings.stake ? 'involved' : 'none') + '; calibration ' + calLine().toLowerCase());
-      if (source) go('review', 3); else go('load', 2);
+      if (!source && settings.route === 'screen') { startScreen(false); return; }
+      if (source === 'screen' && !DMA.IROS.length) go('review', 2); else if (source) go('review', 3); else go('load', 2);
       return;
     }
 
@@ -1754,6 +1918,7 @@
         view = 4; render(); UI.rebuild(); UI.toast('Returned. ' + PREP + ' is notified.'); return;
       }
       if (kind === 'reopen') {
+        Store.set(K('WasMat'), DMA.materialTopics(O()).concat(Store.get(K('Hidden'), [])));
         Store.set(K('Approved'), false); Store.set(K('Reopened'), { by: ME, at: TODAY, reason: txt });
         var L = Store.get('secLock', {}); delete L.DMA; Store.set('secLock', L);
         addTrail('Reopened the frozen DMA', txt);
@@ -1776,8 +1941,8 @@
     /* Approval */
     if (tg('#submit')) {
       if (!IS_P || blockers().length) return;
-      Store.set(K('Submitted'), true); Store.set(K('Returned'), null); Store.set(K('Reopened'), null);
       addTrail('Submitted for approval');
+      Store.set(K('Submitted'), true); Store.set(K('SubmittedBy'), ME); Store.set(K('Returned'), null); Store.set(K('Reopened'), null);
       UI.log('Materiality', 'Submitted DMA ' + version() + ' to ' + APPR + ' for approval', DMA.counts(O()).materialSubtopics + ' material subtopics; ' + DMA.counts(O()).materialIros + ' material IROs');
       UI.notify([APPR], ME + ' submitted DMA ' + version() + ' for your approval.', 'dma.html#approval');
       view = 4; render(); UI.rebuild(); UI.toast('Submitted. ' + APPR + ' is notified.');
@@ -1801,17 +1966,19 @@
       return;
     }
     if (tg('#confirm-approve')) {
-      if (!IS_A || ME === PREP || SELF) return;
+      if (!IS_A || ME === PREP || ME === subBy() || SELF) return;
+      var hid = lostTopics(); Store.set(K('Hidden'), hid);
       Store.set(K('Approved'), true); Store.set(K('Returned'), null); Store.set(K('Reopened'), null);
       var L2 = Store.get('secLock', {}); L2.DMA = { by: ME, at: TODAY }; Store.set('secLock', L2);
       addTrail('Approved and froze the DMA');
       UI.log('Materiality', 'Approved and froze DMA ' + version() + ' for reporting year ' + YR, DMA.materialTopics(O()).join(', ') + ' material; ' + DMA.unlocked(O()).drs.length + ' disclosure requirements unlocked', ME);
-      UI.notify([PREP].concat(withRole('Ad'), withRole('As')), ME + ' approved and froze DMA ' + version() + '. Disclosures can now be set up.', 'dma.html#approval');
+      if (hid.length) UI.log('Materiality', 'Hid the data of topics that are no longer material', topNames(hid) + '. Nothing was deleted');
+      UI.notify([PREP].concat(withRole('Ad'), withRole('As')), ME + ' approved and froze DMA ' + version() + '. Disclosures can now be set up.' + (hid.length ? ' Hidden, with the data kept: ' + esc(topNames(hid)) + '.' : ''), 'dma.html#approval');
       UI.closeLayer(); justApproved = true; view = 4; render(); UI.rebuild();
       UI.toast('Approved and frozen. ' + PREP + ' is notified.');
       return;
     }
-    if (tg('#reopen')) { if (!CAN_REOPEN) return; askText({ kind: 'reopen', eyebrow: (IS_AD ? 'Administrator' : 'Approver') + ' · DMA ' + version(), title: 'Reopen the frozen DMA?', sub: 'The reason is logged. ' + APPR + ' must approve it again; ' + PREP + ' can then withdraw it to make changes.', label: 'Reason', placeholder: 'e.g. Acquisition of Atlas Re changes the scope.', ok: 'Reopen' }); return; }
+    if (tg('#reopen')) { if (!CAN_REOPEN) return; askText({ kind: 'reopen', eyebrow: (IS_AD ? 'Administrator' : 'Approver') + ' · DMA ' + version(), title: 'Reopen the frozen DMA?', sub: 'The reason is logged. ' + APPR + ' must approve it again; ' + PREP + ' can then withdraw it to make changes.<br><br><b>If a topic is no longer material,</b> its data is kept and hidden. If it becomes material again, the data comes back.', label: 'Reason', placeholder: 'e.g. Acquisition of Atlas Re changes the scope.', ok: 'Reopen' }); return; }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMenu();
@@ -1869,6 +2036,12 @@
     Object.keys(settings.excluded).forEach(function (code) { if (!settings.excluded[code]) settings.excluded[code] = 'Sample: this subtopic does not apply to the group operations.'; });
     save();
     if (view === 1) { drawPrep(); UI.toast('Preparation fields filled. Continue to Assess when ready.'); return; }
+    if (source === 'screen') {
+      if (!DMA.IROS.length) DMA.useIros(JSON.parse(JSON.stringify(DMA.BUILTIN)));
+      settings.grossOk = true;
+      DMA.topics(O()).forEach(function (t) { if (!rat(t.code)) rationale[t.code] = 'Sample rationale: assessed against the group activities and sample records. Review the topic and its supporting evidence before approval.'; });
+      save(); saveScreen(); render(); matchEv(); UI.toast('Sample IROs, evidence and rationales filled. Approval remains a separate action.'); return;
+    }
     if (!DMA.IROS.length) DMA.useIros(JSON.parse(JSON.stringify(DMA.BUILTIN)));
     if (!source && (!run || !passed())) { clearInterval(timer); run = { file: 2, step: steps().length, name: 'Kestrel DMA sample', sample: true }; }
     DMA.topics(O()).forEach(function (t) { if (!rat(t.code)) rationale[t.code] = 'Sample rationale: assessed against the group activities and sample records. Review the topic and its supporting evidence before approval.'; });

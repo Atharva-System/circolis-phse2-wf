@@ -23,6 +23,7 @@
     S.set('orgLoaded', true);
     merge('orgProfile', { 'f-grp': 'Kestrel Insurance Group', 'f-name': 'Kestrel Insurance Group Ltd', 'f-hqa': '1 Demo Street, London EC3A 1AA, United Kingdom', 'f-no': '01234567', 'f-cur': 'GBP \u00a3', 'f-fy': '1 January to 31 December', 'f-own': 'Private company' });
     if (!S.get('nace', []).length) S.set('nace', ['65.12', '66.22']);
+    if (!S.get('yrComp', '')) S.set('yrComp', 'with');
     if (!S.get('yrSet', null)) S.set('yrSet', { fy: U.cycleFy(), by: U.me().name, at: U.D.TENANT.today });
     team();
     var due = {}, changes = S.get('calChanges', []), fy = U.cycleFy(), nextYear = +(fy.match(/\d{4}/) || ['2028'])[0] + 1;
@@ -30,11 +31,11 @@
       due[sec.key] = sec.due.replace(/20\d\d/, String(nextYear));
       if (!changes.some(function (c) { return c.fy === fy && c.ms === 'sec:' + sec.key; })) changes.push({ fy: fy, ms: 'sec:' + sec.key, to: due[sec.key], by: U.me().name, at: U.D.TENANT.today, reason: 'Sample deadline' });
     });
-    [['due', '28 Feb '], ['approve', '30 Apr '], ['publish', '30 Jun '], ['close', '31 Jul ']].forEach(function (m) {
+    [['due', '28 Feb '], ['approve', '30 Apr '], ['assure', '15 May '], ['publish', '30 Jun '], ['close', '31 Jul ']].forEach(function (m) {
       if (!changes.some(function (c) { return c.fy === fy && c.ms === m[0]; })) changes.push({ fy: fy, ms: m[0], to: m[1] + nextYear, by: U.me().name, at: U.D.TENANT.today, reason: 'Sample deadline' });
     });
     merge('secDue', due); S.set('calChanges', changes);
-    merge(U.isNew() ? 'ny:backups' : 'backups', { sarah: 'Aisha Khan', daniel: 'Sarah Collins' });
+    if (U.delegGaps().length) merge('secDelegates', U.delegSeed());
   }
   function disclosures() {
     var owners = {}, approvers = {}, cfg = S.get('drCfg', {}), dueYear = +(U.cycleFy().match(/\d{4}/) || ['2028'])[0] + 1;
@@ -93,6 +94,8 @@
   }
   function fill() {
     if (!U.isBlank()) return;
+    /* The DMA is closed until the reporting setup is complete: nothing to fill here yet */
+    if (page === 'dma' && document.getElementById('gate')) { U.toast('Finish the reporting setup first. It has its own “Use dummy data”.'); return; }
     if (['report', 'report-editor', 'report-preview'].indexOf(page) >= 0 && window.RF && RF.frozen()) { U.toast('Reopen the report before changing its fields.'); return; }
     var event = new CustomEvent('circolis:use-dummy', { detail: { handled: false } });
     document.dispatchEvent(event);

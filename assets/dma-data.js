@@ -420,7 +420,7 @@ window.DMA = (function () {
       if (!h) E(rn, 'Time horizon', hz ? '“' + hz + '”: use Short-term, Medium-term or Long-term.' : 'Missing.');
       var vcs = norm(at(row, 'VALUE CHAIN STAGE')), vc = /up/i.test(vcs) ? 'Upstream' : /own/i.test(vcs) ? 'Own operations' : /down/i.test(vcs) ? 'Downstream' : '';
       if (!vc) E(rn, 'Value chain stage', vcs ? '“' + vcs + '”: use Upstream, Own operations or Downstream.' : 'Missing.');
-      var i = { sub: sb.code, t: t, h: h, vc: vc, d: d, why: why, ev: norm(at(row, 'EVIDENCE FILE NAME')), row: rn };
+      var i = { sub: sb.code, t: t, h: h, vc: vc, d: d, why: why, ev: norm(at(row, 'EVIDENCE FILE NAME')), owner: norm(at(row, 'IRO OWNER')), row: rn };
       var rng = function (name, label, lo, hi, need) {
         var v = num(at(row, name));
         if (v === null) { if (need) E(rn, label, 'Missing.'); return null; }
@@ -537,9 +537,9 @@ window.DMA = (function () {
   }
 
   /* Uploaded IROs replace the built-in example for the year in view (kept in the Store until a new upload) */
-  function useIros(list) { IROS.splice.apply(IROS, [0, IROS.length].concat(list && list.length ? list : window.UI && UI.isBlank() ? [] : BUILTIN)); }
+  function useIros(list, exact) { IROS.splice.apply(IROS, [0, IROS.length].concat(list && (list.length || exact) ? list : window.UI && UI.isBlank() ? [] : BUILTIN)); }
   function upload() { return get('Upload', null); }
-  function applyUpload() { var u = upload(); useIros(u && u.iros); return u; }
+  function applyUpload() { var u = upload(); useIros(u && u.iros, u && u.screen); return u;   /* an assessment done on screen can start empty */ }
 
   /* The settings of the reporting year in view (reads the demo Store when the page shell is loaded). */
   function key(k) { var UI = window.UI; return (UI && UI.isNew && UI.isNew() ? 'ny:dma' : 'dma') + k; }
